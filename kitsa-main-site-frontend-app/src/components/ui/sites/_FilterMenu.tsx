@@ -5,7 +5,9 @@ import { useRouter, usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
-import Select from "react-select";
+import Select from "@/components/ui/Select";
+import Autocomplete from "@/components/ui/Autocomplete";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
   Layer,
   SelectOption,
@@ -19,7 +21,7 @@ interface FilterMenuProps extends BaseFilterMenuProps {
   // Layer-related props
   selectedLayer?: string | null;
   onToggleLayer?: (layerId: string | null) => void;
-  
+
   // Cancer type props
   cancerTypes?: string[];
   selectedCancerType?: string;
@@ -54,8 +56,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-        ? "#F9FAFB"
-        : "white",
+      ? "#F9FAFB"
+      : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -115,8 +117,9 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
-      }`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${
+      isLoading ? "opacity-60 cursor-wait" : ""
+    }`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -133,8 +136,9 @@ const LayerButton = ({
         height="16"
       />
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
-          }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${
+          isSelected ? "text-[#1677ff]" : "text-gray-700"
+        }`}
       >
         {layer.name}
       </span>
@@ -177,6 +181,11 @@ const FilterMenu = ({
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
   const [showNotification, setShowNotification] = useState(true);
+  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
+  const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
+  const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
+  const [isKitsa, setIsKitsa] = useState(false);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -188,6 +197,17 @@ const FilterMenu = ({
       setShowNotification(true);
     }
   }, [loadingState?.message]);
+
+  // Determine if active organization is kitsa
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("active-org");
+      const obj = raw ? JSON.parse(raw) : null;
+      setIsKitsa(obj?.org_type === "kitsa");
+    } catch {
+      setIsKitsa(false);
+    }
+  }, []);
 
   // Update URL when filters change in map view
   useEffect(() => {
@@ -204,7 +224,15 @@ const FilterMenu = ({
       filterState.facilityName,
       filterState.nctID,
       filterState.locationValue,
-    ].filter((filter) => filter.trim() !== "");
+    ].filter((filter) => filter && filter.toString().trim() !== "");
+
+    // Only include organization/site groups in count when kitsa org is active
+    if (isKitsa) {
+      if (filterState.organizationId) filters.push("org");
+      if (filterState.siteGroups && filterState.siteGroups.length > 0) {
+        filters.push("siteGroups");
+      }
+    }
 
     return {
       count: filters.length,
@@ -215,7 +243,9 @@ const FilterMenu = ({
     filterState.sponsor,
     filterState.facilityName,
     filterState.nctID,
+    filterState.siteGroups,
     filterState.locationValue,
+    isKitsa,
   ]);
 
   // Memoized cancer type options
@@ -304,6 +334,94 @@ const FilterMenu = ({
     [updateFilterState]
   );
 
+  const handleOrganizationChange = useCallback(
+    (option: any) => {
+      updateFilterState({ organizationId: option?.value || undefined });
+    },
+    [updateFilterState]
+  );
+
+  const handleSiteGroupsChange = useCallback(
+    (selectedOptions: any) => {
+      const values = selectedOptions?.map((option: any) => option.value) || [];
+      updateFilterState({ siteGroups: values });
+    },
+    [updateFilterState]
+  );
+
+  // Fetch organizations
+  const fetchOrganizations = useCallback(async () => {
+    if (organizations.length > 0) return; // Already loaded
+
+    setIsLoadingOrgs(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "all_org_list",
+      });
+
+      const orgsData = response?.organizations || [];
+      const orgOptions: SelectOption[] = orgsData.map((org: any) => ({
+        value: org.org_id,
+        label: org.name,
+      }));
+
+      setOrganizations(orgOptions);
+    } catch (error) {
+      console.error("Failed to fetch organizations:", error);
+    } finally {
+      setIsLoadingOrgs(false);
+    }
+  }, [organizations.length]);
+
+  // Fetch site groups
+  const fetchSiteGroups = useCallback(async () => {
+    if (siteGroups.length > 0) return; // Already loaded
+
+    setIsLoadingSiteGroups(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "site_curation_dashboard",
+      });
+
+      const siteGroupsData = response?.site_tags || [];
+      const siteGroupOptions: SelectOption[] = siteGroupsData.map(
+        (group: string) => ({
+          value: group,
+          label: group,
+        })
+      );
+
+      setSiteGroups(siteGroupOptions);
+    } catch (error) {
+      console.error("Failed to fetch site groups:", error);
+    } finally {
+      setIsLoadingSiteGroups(false);
+    }
+  }, [siteGroups.length]);
+
+  // Load organizations and site groups on mount
+  useEffect(() => {
+    fetchOrganizations();
+    fetchSiteGroups();
+  }, [fetchOrganizations, fetchSiteGroups]);
+
+  // Memoized selected organization option
+  const selectedOrgOption = useMemo(
+    () =>
+      organizations.find((org) => org.value === filterState.organizationId) ||
+      null,
+    [organizations, filterState.organizationId]
+  );
+
+  // Memoized selected site groups
+  const selectedSiteGroups = useMemo(
+    () =>
+      siteGroups.filter((group) =>
+        filterState.siteGroups?.includes(group.value)
+      ),
+    [siteGroups, filterState.siteGroups]
+  );
+
   // OPTIMIZED: Immediate view toggle with request cancellation
   const handleToggleView = useCallback(
     (view: "map" | "list") => {
@@ -373,7 +491,8 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${
+            error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -433,7 +552,7 @@ const FilterMenu = ({
   );
 
   const handleChangeCancerType = useCallback(
-    async (option: SelectOption | null) => {
+    async (option: any) => {
       if (!option || !setSelectedCancerType) return;
 
       const newCancerType = option.value;
@@ -542,7 +661,7 @@ const FilterMenu = ({
                     >
                       Cancer Type
                     </label>
-                    <Select<SelectOption, false>
+                    <Select
                       id="cancer-type-select"
                       name="cancerType"
                       value={selectedCancerOption}
@@ -588,11 +707,13 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                    } ${activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  } ${
+                    activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                    }`}
+                  }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -629,6 +750,32 @@ const FilterMenu = ({
                   </span>
                 </button>
               </div>
+            )}
+
+            {/* Organization and Site Groups - only for kitsa orgs */}
+            {isKitsa && (
+              <>
+                <div className="hidden md:block" style={{ minWidth: "150px" }}>
+                  <Select
+                    value={selectedOrgOption}
+                    onChange={handleOrganizationChange}
+                    options={organizations}
+                    isLoading={isLoadingOrgs}
+                    placeholder="Organization"
+                    isClearable
+                  />
+                </div>
+                <div className="hidden md:block" style={{ minWidth: "150px" }}>
+                  <Autocomplete
+                    value={selectedSiteGroups}
+                    onChange={handleSiteGroupsChange}
+                    options={siteGroups}
+                    loading={isLoadingSiteGroups}
+                    placeholder="Site Groups"
+                    isMulti
+                  />
+                </div>
+              </>
             )}
           </div>
 
@@ -715,8 +862,9 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
-                }`}
+              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
+                isFiltersLoading ? "cursor-wait" : ""
+              }`}
               style={{
                 letterSpacing: 0,
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -788,8 +936,9 @@ const FilterMenu = ({
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                  !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"

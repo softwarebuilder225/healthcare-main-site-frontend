@@ -1,11 +1,25 @@
 import { FilterState } from "@/types/sites/site-finder";
 
+function isKitsaActiveOrg(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = localStorage.getItem("active-org");
+    if (!raw) return false;
+    const obj = JSON.parse(raw || "null");
+    return obj?.org_type === "kitsa";
+  } catch {
+    return false;
+  }
+}
+
 // URL parameter mapping
 const URL_PARAM_MAP = {
   f: "facilityName",
   s: "sponsor",
   c: "condition",
   t: "nctID",
+  o: "organizationId",
+  g: "siteGroups",
 } as const;
 
 const REVERSE_URL_PARAM_MAP = {
@@ -13,6 +27,8 @@ const REVERSE_URL_PARAM_MAP = {
   sponsor: "s",
   condition: "c",
   nctID: "t",
+  organizationId: "o",
+  siteGroups: "g",
 } as const;
 
 /**
@@ -35,6 +51,14 @@ export function filterStateToUrlParams(
   if (filterState.nctID?.trim()) {
     params.set("t", filterState.nctID.trim());
   }
+  if (isKitsaActiveOrg()) {
+    if (filterState.organizationId) {
+      params.set("o", filterState.organizationId.toString());
+    }
+    if (filterState.siteGroups && filterState.siteGroups.length > 0) {
+      params.set("g", filterState.siteGroups.join(","));
+    }
+  }
 
   return params;
 }
@@ -51,6 +75,8 @@ export function urlParamsToFilterState(
   const sponsor = searchParams.get("s");
   const condition = searchParams.get("c");
   const nctID = searchParams.get("t");
+  const organizationId = searchParams.get("o");
+  const siteGroups = searchParams.get("g");
 
   if (facilityName) {
     updates.facilityName = facilityName;
@@ -63,6 +89,12 @@ export function urlParamsToFilterState(
   }
   if (nctID) {
     updates.nctID = nctID;
+  }
+  if (organizationId) {
+    updates.organizationId = Number(organizationId);
+  }
+  if (siteGroups) {
+    updates.siteGroups = siteGroups.split(",").filter(Boolean);
   }
 
   return updates;
@@ -87,7 +119,7 @@ export function updateUrlWithFilters(
   const currentParams = new URLSearchParams(url.search);
 
   // Remove existing filter params
-  ["f", "s", "c", "t"].forEach((param) => {
+  ["f", "s", "c", "t", "o", "g"].forEach((param) => {
     currentParams.delete(param);
   });
 
@@ -108,7 +140,9 @@ export function updateUrlWithFilters(
  * Check if URL has filter parameters
  */
 export function hasUrlFilters(searchParams: URLSearchParams): boolean {
-  return ["f", "s", "c", "t"].some((param) => searchParams.has(param));
+  return ["f", "s", "c", "t", "o", "g"].some((param) =>
+    searchParams.has(param)
+  );
 }
 
 /**
@@ -124,7 +158,7 @@ export function clearUrlFilters() {
   if (!currentPath.startsWith("/s")) return;
 
   // Remove filter params
-  ["f", "s", "c", "t"].forEach((param) => {
+  ["f", "s", "c", "t", "o", "g"].forEach((param) => {
     url.searchParams.delete(param);
   });
 

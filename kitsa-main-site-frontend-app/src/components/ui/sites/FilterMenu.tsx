@@ -6,12 +6,12 @@ import { Icon } from "@iconify/react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
-import {
-  SelectOption,
-  FilterMenuProps,
-} from "@/types/sites/site-finder";
+import { SelectOption, FilterMenuProps } from "@/types/sites/site-finder";
 import { LayerInfo } from "@/app/api/site/layers";
 import { updateUrlWithFilters } from "@/utils/urlFilters";
+import CustomSelect from "@/components/ui/Select";
+import Autocomplete from "@/components/ui/Autocomplete";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -41,8 +41,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-        ? "#F9FAFB"
-        : "white",
+      ? "#F9FAFB"
+      : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -122,7 +122,7 @@ const HierarchicalLayerButton = ({
       return [];
     }
     return layer.l1_levels
-      .filter(l1 => l1.l1_v_value && l1.l1_v_label)
+      .filter((l1) => l1.l1_v_value && l1.l1_v_label)
       .map((l1) => ({
         value: l1.l1_v_value!,
         label: l1.l1_v_label!,
@@ -134,11 +134,12 @@ const HierarchicalLayerButton = ({
     if (!selectedL1 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
       return [];
     }
-    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
-    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels)) return [];
+    const l1Level = layer.l1_levels.find((l1) => l1.l1_v_value === selectedL1);
+    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels))
+      return [];
 
     return l1Level.l2_levels
-      .filter(l2 => l2.l2_v_value && l2.l2_v_label && l2.layer_id)
+      .filter((l2) => l2.l2_v_value && l2.l2_v_label && l2.layer_id)
       .map((l2) => ({
         value: l2.l2_v_value!,
         label: l2.l2_v_label!,
@@ -148,7 +149,11 @@ const HierarchicalLayerButton = ({
 
   // Get dynamic level names
   const l1LevelName = useMemo(() => {
-    if (!layer.l1_levels || !Array.isArray(layer.l1_levels) || layer.l1_levels.length === 0) {
+    if (
+      !layer.l1_levels ||
+      !Array.isArray(layer.l1_levels) ||
+      layer.l1_levels.length === 0
+    ) {
       return "Level 1";
     }
     const firstL1 = layer.l1_levels[0];
@@ -159,8 +164,13 @@ const HierarchicalLayerButton = ({
     if (!selectedL1 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
       return "Level 2";
     }
-    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
-    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels) || l1Level.l2_levels.length === 0) {
+    const l1Level = layer.l1_levels.find((l1) => l1.l1_v_value === selectedL1);
+    if (
+      !l1Level ||
+      !l1Level.l2_levels ||
+      !Array.isArray(l1Level.l2_levels) ||
+      l1Level.l2_levels.length === 0
+    ) {
       return "Level 2";
     }
     const firstL2 = l1Level.l2_levels[0];
@@ -186,8 +196,9 @@ const HierarchicalLayerButton = ({
           }
           setIsExpanded(!isExpanded);
         }}
-        className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
-          }`}
+        className={`flex items-center w-full text-left transition-colors duration-200 ${
+          isLoading ? "opacity-60 cursor-wait" : ""
+        }`}
         disabled={isLoading}
         style={{
           height: "40px",
@@ -206,8 +217,9 @@ const HierarchicalLayerButton = ({
           />
           <div className="flex-1 flex items-center gap-2">
             <span
-              className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
-                }`}
+              className={`text-xs md:text-sm font-normal leading-[18px] ${
+                isSelected ? "text-[#1677ff]" : "text-gray-700"
+              }`}
             >
               {layer.name}
             </span>
@@ -229,63 +241,74 @@ const HierarchicalLayerButton = ({
               {layer.is_public ? "Public" : "Private"}
             </span>
           </div>
-          {layer.l1_levels && Array.isArray(layer.l1_levels) && layer.l1_levels.length > 0 && (
-            <Icon
-              icon={isExpanded ? "mingcute:up-line" : "mingcute:down-line"}
-              color="#3E3E3E"
-              width="14"
-              height="14"
-            />
-          )}
+          {layer.l1_levels &&
+            Array.isArray(layer.l1_levels) &&
+            layer.l1_levels.length > 0 && (
+              <Icon
+                icon={isExpanded ? "mingcute:up-line" : "mingcute:down-line"}
+                color="#3E3E3E"
+                width="14"
+                height="14"
+              />
+            )}
         </div>
       </button>
 
       {/* 2-Level Hierarchical Selection Panel */}
-      {isExpanded && layer.l1_levels && Array.isArray(layer.l1_levels) && layer.l1_levels.length > 0 && (
-        <div className="ml-6 mr-3 mt-2 space-y-3 pb-2">
-          {/* L1 Selection */}
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
-              Select {l1LevelName}
-            </label>
-            <Select<SelectOption, false>
-              value={selectedL1Option}
-              onChange={(option) => onL1Change?.(option?.value || "", layer)}
-              options={l1Options}
-              styles={SELECT_STYLES}
-              isDisabled={isLoading}
-              placeholder={`Select ${l1LevelName.toLowerCase()}...`}
-              menuPortalTarget={document.body}
-            />
-          </div>
-
-          {/* L2 Selection */}
-          {selectedL1 && l2Options.length > 0 && !layer.l1_levels?.find(l1 => l1.l1_v_value === selectedL1)?.layer_id && (
+      {isExpanded &&
+        layer.l1_levels &&
+        Array.isArray(layer.l1_levels) &&
+        layer.l1_levels.length > 0 && (
+          <div className="ml-6 mr-3 mt-2 space-y-3 pb-2">
+            {/* L1 Selection */}
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                Select {l2LevelName}
+                Select {l1LevelName}
               </label>
               <Select<SelectOption, false>
-                value={selectedL2Option}
-                onChange={(option: any) => {
-                  if (option && option.layerId) {
-                    onL2Change?.(option.value, option.layerId, layer);
-                  } else {
-                    console.warn('Invalid option or missing layerId:', option); // Debug log
-                  }
-                }}
-                options={l2Options}
+                value={selectedL1Option}
+                onChange={(option) => onL1Change?.(option?.value || "", layer)}
+                options={l1Options}
                 styles={SELECT_STYLES}
                 isDisabled={isLoading}
-                placeholder={`Select ${l2LevelName.toLowerCase()}...`}
+                placeholder={`Select ${l1LevelName.toLowerCase()}...`}
                 menuPortalTarget={document.body}
-                isSearchable={true}
-                maxMenuHeight={200}
               />
             </div>
-          )}
-        </div>
-      )}
+
+            {/* L2 Selection */}
+            {selectedL1 &&
+              l2Options.length > 0 &&
+              !layer.l1_levels?.find((l1) => l1.l1_v_value === selectedL1)
+                ?.layer_id && (
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    Select {l2LevelName}
+                  </label>
+                  <Select<SelectOption, false>
+                    value={selectedL2Option}
+                    onChange={(option: any) => {
+                      if (option && option.layerId) {
+                        onL2Change?.(option.value, option.layerId, layer);
+                      } else {
+                        console.warn(
+                          "Invalid option or missing layerId:",
+                          option
+                        ); // Debug log
+                      }
+                    }}
+                    options={l2Options}
+                    styles={SELECT_STYLES}
+                    isDisabled={isLoading}
+                    placeholder={`Select ${l2LevelName.toLowerCase()}...`}
+                    menuPortalTarget={document.body}
+                    isSearchable={true}
+                    maxMenuHeight={200}
+                  />
+                </div>
+              )}
+          </div>
+        )}
     </div>
   );
 };
@@ -322,12 +345,24 @@ const FilterMenu = ({
   const [isLayerLoading, setIsLayerLoading] = useState(false);
   const [showNotification, setShowNotification] = useState(true);
 
+  // Organization and Site Groups state
+  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
+  const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
+  const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
+  const [isKitsa, setIsKitsa] = useState(false);
+
   // Changed: Use Map to store independent state for each layer
-  const [layerStates, setLayerStates] = useState<Map<string, {
-    selectedL1: string;
-    selectedL2: string;
-    currentLayerId: number | null;
-  }>>(new Map());
+  const [layerStates, setLayerStates] = useState<
+    Map<
+      string,
+      {
+        selectedL1: string;
+        selectedL2: string;
+        currentLayerId: number | null;
+      }
+    >
+  >(new Map());
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -335,33 +370,36 @@ const FilterMenu = ({
 
   // Helper function to check if a layer is hierarchical
   const isHierarchicalLayer = (layer: any): layer is LayerInfo => {
-    return 'layer_table_name' in layer && 'l1_levels' in layer;
+    return "layer_table_name" in layer && "l1_levels" in layer;
   };
 
   // Add event listeners for layer loading events
   useEffect(() => {
     const handleLayerLoadingStart = (event: Event) => {
       const customEvent = event as CustomEvent;
-      console.log('Layer loading started:', customEvent.detail);
+      console.log("Layer loading started:", customEvent.detail);
       setIsLayerLoading(true);
     };
 
     const handleLayerLoadingEnd = (event: Event) => {
       const customEvent = event as CustomEvent;
-      console.log('Layer loading ended:', customEvent.detail);
+      console.log("Layer loading ended:", customEvent.detail);
       setIsLayerLoading(false);
     };
 
     // Add event listeners
-    window.addEventListener('layer-loading-start', handleLayerLoadingStart);
-    window.addEventListener('layer-loading-end', handleLayerLoadingEnd);
+    window.addEventListener("layer-loading-start", handleLayerLoadingStart);
+    window.addEventListener("layer-loading-end", handleLayerLoadingEnd);
 
     // Cleanup function to remove event listeners
     return () => {
-      window.removeEventListener('layer-loading-start', handleLayerLoadingStart);
-      window.removeEventListener('layer-loading-end', handleLayerLoadingEnd);
+      window.removeEventListener(
+        "layer-loading-start",
+        handleLayerLoadingStart
+      );
+      window.removeEventListener("layer-loading-end", handleLayerLoadingEnd);
     };
-  }, [])
+  }, []);
 
   // Reset notification visibility when loading state changes
   useEffect(() => {
@@ -369,6 +407,17 @@ const FilterMenu = ({
       setShowNotification(true);
     }
   }, [loadingState?.message]);
+
+  // Determine if active organization is kitsa
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("active-org");
+      const obj = raw ? JSON.parse(raw) : null;
+      setIsKitsa(obj?.org_type === "kitsa");
+    } catch {
+      setIsKitsa(false);
+    }
+  }, []);
 
   // Update URL when filters change in map view
   useEffect(() => {
@@ -385,7 +434,15 @@ const FilterMenu = ({
       filterState.facilityName,
       filterState.nctID,
       filterState.locationValue,
-    ].filter((filter) => filter.trim() !== "");
+    ].filter((filter) => filter && filter.toString().trim() !== "");
+
+    // Only include organization/site groups in count when kitsa org is active
+    if (isKitsa) {
+      if (filterState.organizationId) filters.push("org");
+      if (filterState.siteGroups && filterState.siteGroups.length > 0) {
+        filters.push("siteGroups");
+      }
+    }
 
     return {
       count: filters.length,
@@ -396,7 +453,9 @@ const FilterMenu = ({
     filterState.sponsor,
     filterState.facilityName,
     filterState.nctID,
+    filterState.siteGroups,
     filterState.locationValue,
+    isKitsa,
   ]);
 
   // Memoized dropdown position calculation
@@ -424,21 +483,20 @@ const FilterMenu = ({
   );
 
   // Updated Map Layer button styles with mobile optimization
-  const mapLayerButtonStyles = useMemo(
-    () => {
-      // Check if any layer is currently selected
-      const hasActiveLayer = Array.from(layerStates.values()).some(state => state.currentLayerId !== null);
-      
-      return {
-        height: window.innerWidth < 768 ? "32px" : "40px",
-        paddingLeft: window.innerWidth < 768 ? "8px" : "14px",
-        paddingRight: window.innerWidth < 768 ? "8px" : "14px",
-        border: `1px solid ${hasActiveLayer ? "#3E3E3E" : "#DDDDDD"}`,
-        gap: window.innerWidth < 768 ? "4px" : "8px",
-      };
-    },
-    [layerStates]
-  );
+  const mapLayerButtonStyles = useMemo(() => {
+    // Check if any layer is currently selected
+    const hasActiveLayer = Array.from(layerStates.values()).some(
+      (state) => state.currentLayerId !== null
+    );
+
+    return {
+      height: window.innerWidth < 768 ? "32px" : "40px",
+      paddingLeft: window.innerWidth < 768 ? "8px" : "14px",
+      paddingRight: window.innerWidth < 768 ? "8px" : "14px",
+      border: `1px solid ${hasActiveLayer ? "#3E3E3E" : "#DDDDDD"}`,
+      gap: window.innerWidth < 768 ? "4px" : "8px",
+    };
+  }, [layerStates]);
 
   // Filter change handlers
   const handleFacilityNameChange = useCallback(
@@ -468,6 +526,143 @@ const FilterMenu = ({
     },
     [updateFilterState]
   );
+
+  const handleOrganizationChange = useCallback(
+    (option: any) => {
+      updateFilterState({ organizationId: option?.value || undefined });
+    },
+    [updateFilterState]
+  );
+
+  const handleSiteGroupsChange = useCallback(
+    (selectedOptions: any) => {
+      const values = selectedOptions?.map((option: any) => option.value) || [];
+      updateFilterState({ siteGroups: values });
+    },
+    [updateFilterState]
+  );
+
+  // Fetch organizations
+  const fetchOrganizations = useCallback(async () => {
+    if (organizations.length > 0) return; // Already loaded
+    setIsLoadingOrgs(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "all_org_list",
+      });
+      const orgsData = response?.organizations || [];
+      const orgOptions: SelectOption[] = orgsData.map((org: any) => ({
+        value: org.org_id,
+        label: org.name,
+      }));
+      setOrganizations(orgOptions);
+
+      // Update the filter state with the organization options
+      // This ensures FilterChips can find the organization by value
+      if (typeof window !== "undefined") {
+        const storedFilters = localStorage.getItem("list-view-table-filters");
+        if (storedFilters) {
+          try {
+            const filters = JSON.parse(storedFilters);
+            const updatedFilters = filters.map((filter: any) => {
+              if (filter.key === "organizationId") {
+                return {
+                  ...filter,
+                  options: orgOptions,
+                };
+              }
+              return filter;
+            });
+            localStorage.setItem(
+              "list-view-table-filters",
+              JSON.stringify(updatedFilters)
+            );
+          } catch (error) {
+            console.error(
+              "Error updating filters with organization options:",
+              error
+            );
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching organizations:", error);
+    } finally {
+      setIsLoadingOrgs(false);
+    }
+  }, [organizations.length]);
+
+  // Fetch site groups
+  const fetchSiteGroups = useCallback(async () => {
+    if (siteGroups.length > 0) return; // Already loaded
+    setIsLoadingSiteGroups(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "site_curation_dashboard",
+      });
+      const siteGroupsData = response?.site_tags || [];
+      const siteGroupOptions: SelectOption[] = siteGroupsData.map(
+        (group: any) => ({
+          value: group,
+          label: group,
+        })
+      );
+      setSiteGroups(siteGroupOptions);
+
+      // Update the filter state with the site group options
+      // This ensures FilterChips can find the site groups by value
+      if (typeof window !== "undefined") {
+        const storedFilters = localStorage.getItem("list-view-table-filters");
+        if (storedFilters) {
+          try {
+            const filters = JSON.parse(storedFilters);
+            const updatedFilters = filters.map((filter: any) => {
+              if (filter.key === "siteGroups") {
+                return {
+                  ...filter,
+                  options: siteGroupOptions,
+                };
+              }
+              return filter;
+            });
+            localStorage.setItem(
+              "list-view-table-filters",
+              JSON.stringify(updatedFilters)
+            );
+          } catch (error) {
+            console.error(
+              "Error updating filters with site group options:",
+              error
+            );
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching site groups:", error);
+    } finally {
+      setIsLoadingSiteGroups(false);
+    }
+  }, [siteGroups.length]);
+
+  // Memoized selected options
+  const selectedOrgOption = useMemo(() => {
+    return (
+      organizations.find((org) => org.value === filterState.organizationId) ||
+      null
+    );
+  }, [organizations, filterState.organizationId]);
+
+  const selectedSiteGroups = useMemo(() => {
+    return siteGroups.filter((group) =>
+      filterState.siteGroups?.includes(group.value)
+    );
+  }, [siteGroups, filterState.siteGroups]);
+
+  // Fetch organizations and site groups on mount
+  useEffect(() => {
+    fetchOrganizations();
+    fetchSiteGroups();
+  }, [fetchOrganizations, fetchSiteGroups]);
 
   // OPTIMIZED: Immediate view toggle with request cancellation
   const handleToggleView = useCallback(
@@ -522,79 +717,98 @@ const FilterMenu = ({
     setShowNotification(false);
   }, []);
 
-  const handleToggleLayer = useCallback((layers: any[], layerId: string | null) => {
-    window.dispatchEvent(
-      new CustomEvent("layer-toggle", {
-        detail: { layers, layerId, isActive: layerId !== null },
-      })
-    );
-  }, []);
+  const handleToggleLayer = useCallback(
+    (layers: any[], layerId: string | null) => {
+      window.dispatchEvent(
+        new CustomEvent("layer-toggle", {
+          detail: { layers, layerId, isActive: layerId !== null },
+        })
+      );
+    },
+    []
+  );
 
   // Helper function to get layer state
-  const getLayerState = useCallback((layerKey: string) => {
-    return layerStates.get(layerKey) || {
-      selectedL1: "",
-      selectedL2: "",
-      currentLayerId: null,
-    };
-  }, [layerStates]);
+  const getLayerState = useCallback(
+    (layerKey: string) => {
+      return (
+        layerStates.get(layerKey) || {
+          selectedL1: "",
+          selectedL2: "",
+          currentLayerId: null,
+        }
+      );
+    },
+    [layerStates]
+  );
 
   // Helper function to update layer state
-  const updateLayerState = useCallback((layerKey: string, updates: Partial<{
-    selectedL1: string;
-    selectedL2: string;
-    currentLayerId: number | null;
-  }>) => {
-    setLayerStates(prev => {
-      const newMap = new Map(prev);
-      const currentState = newMap.get(layerKey) || {
-        selectedL1: "",
-        selectedL2: "",
-        currentLayerId: null,
-      };
-      newMap.set(layerKey, { ...currentState, ...updates });
-      return newMap;
-    });
-  }, []);
+  const updateLayerState = useCallback(
+    (
+      layerKey: string,
+      updates: Partial<{
+        selectedL1: string;
+        selectedL2: string;
+        currentLayerId: number | null;
+      }>
+    ) => {
+      setLayerStates((prev) => {
+        const newMap = new Map(prev);
+        const currentState = newMap.get(layerKey) || {
+          selectedL1: "",
+          selectedL2: "",
+          currentLayerId: null,
+        };
+        newMap.set(layerKey, { ...currentState, ...updates });
+        return newMap;
+      });
+    },
+    []
+  );
 
   // Helper function to clear all layers except the specified one
-  const clearAllLayersExcept = useCallback((keepLayerKey: string) => {
-    setLayerStates(prev => {
-      const newMap = new Map();
-      // Keep only the specified layer's state, clear all others
-      prev.forEach((state, key) => {
-        if (key === keepLayerKey) {
-          newMap.set(key, state);
-        } else {
-          // Clear other layers and remove them from the map if they were active
-          if (state.currentLayerId !== null && layerControls) {
-            const layerIdStr = state.currentLayerId.toString();
-            layerControls.removeLayer(layerIdStr);
+  const clearAllLayersExcept = useCallback(
+    (keepLayerKey: string) => {
+      setLayerStates((prev) => {
+        const newMap = new Map();
+        // Keep only the specified layer's state, clear all others
+        prev.forEach((state, key) => {
+          if (key === keepLayerKey) {
+            newMap.set(key, state);
+          } else {
+            // Clear other layers and remove them from the map if they were active
+            if (state.currentLayerId !== null && layerControls) {
+              const layerIdStr = state.currentLayerId.toString();
+              layerControls.removeLayer(layerIdStr);
+            }
+            // Set cleared state
+            newMap.set(key, {
+              selectedL1: "",
+              selectedL2: "",
+              currentLayerId: null,
+            });
           }
-          // Set cleared state
-          newMap.set(key, {
-            selectedL1: "",
-            selectedL2: "",
-            currentLayerId: null,
-          });
-        }
+        });
+        return newMap;
       });
-      return newMap;
-    });
-  }, [layerControls]);
+    },
+    [layerControls]
+  );
 
   // Handler for L1 selection - now takes layerKey parameter
   const handleL1Change = useCallback(
     async (l1Value: string, layer?: LayerInfo) => {
       if (!layer) return;
       const layerKey = layer.layer_table_name;
-      
+
       // Clear all other layers first (exclusive selection)
       clearAllLayersExcept(layerKey);
-      
+
       // Find the selected L1 level
-      const selectedL1Level = layer.l1_levels?.find(l1 => l1.l1_v_value === l1Value);
-      
+      const selectedL1Level = layer.l1_levels?.find(
+        (l1) => l1.l1_v_value === l1Value
+      );
+
       // Check if this L1 level has a layer_id
       if (selectedL1Level?.layer_id) {
         // L1 has layer_id, load the layer immediately
@@ -610,7 +824,7 @@ const FilterMenu = ({
             const layerIdStr = selectedL1Level.layer_id.toString();
             handleToggleLayer(layers, layerIdStr);
           } catch (error) {
-            console.error('Error loading L1 layer:', error);
+            console.error("Error loading L1 layer:", error);
           }
         }
       } else {
@@ -622,7 +836,14 @@ const FilterMenu = ({
         });
       }
     },
-    [updateLayerState, clearAllLayersExcept, map, layerControls, handleToggleLayer, layers]
+    [
+      updateLayerState,
+      clearAllLayersExcept,
+      map,
+      layerControls,
+      handleToggleLayer,
+      layers,
+    ]
   );
 
   // Handler for L2 selection - now takes layerKey parameter
@@ -630,10 +851,10 @@ const FilterMenu = ({
     async (l2Value: string, layerId: number, layer?: LayerInfo) => {
       if (!layer) return;
       const layerKey = layer.layer_table_name;
-      
+
       // Clear all other layers first (exclusive selection)
       clearAllLayersExcept(layerKey);
-      
+
       updateLayerState(layerKey, {
         selectedL2: l2Value,
         currentLayerId: layerId,
@@ -648,20 +869,30 @@ const FilterMenu = ({
           // Only call onToggleLayer - this prevents the duplicate loading issue
           handleToggleLayer(layers, layerIdStr);
         } catch (error) {
-          console.error('Error loading layer:', error);
+          console.error("Error loading layer:", error);
         }
       } else {
-        console.warn('Missing dependencies:', { map: !!map, layerControls: !!layerControls });
+        console.warn("Missing dependencies:", {
+          map: !!map,
+          layerControls: !!layerControls,
+        });
       }
     },
-    [map, layerControls, updateLayerState, clearAllLayersExcept, handleToggleLayer, layers]
+    [
+      map,
+      layerControls,
+      updateLayerState,
+      clearAllLayersExcept,
+      handleToggleLayer,
+      layers,
+    ]
   );
 
   // Layer toggle handler for hierarchical layers - now takes layerKey parameter
   const handleHierarchicalLayerToggle = useCallback(
     (layerId: number | null, layerKey: string) => {
       const currentState = getLayerState(layerKey);
-      
+
       if (layerId === null) {
         // Deselect layer - remove it from the map
         if (currentState.currentLayerId !== null && layerControls) {
@@ -670,7 +901,7 @@ const FilterMenu = ({
         }
         handleToggleLayer(layers, null);
         layerControls?.removeLegend();
-        
+
         updateLayerState(layerKey, {
           selectedL1: "",
           selectedL2: "",
@@ -681,7 +912,14 @@ const FilterMenu = ({
         clearAllLayersExcept(layerKey);
       }
     },
-    [layerControls, layers, getLayerState, updateLayerState, handleToggleLayer, clearAllLayersExcept]
+    [
+      layerControls,
+      layers,
+      getLayerState,
+      updateLayerState,
+      handleToggleLayer,
+      clearAllLayersExcept,
+    ]
   );
 
   // Cancel requests immediately and navigate without waiting
@@ -737,10 +975,10 @@ const FilterMenu = ({
         <div className="space-y-0">
           {layers.map((layer: any, index: number) => {
             if (!isHierarchicalLayer(layer)) return null;
-            
+
             const layerKey = layer.layer_table_name;
             const layerState = getLayerState(layerKey);
-            
+
             return (
               <div
                 key={layerKey}
@@ -756,7 +994,9 @@ const FilterMenu = ({
                   layer={layer}
                   isSelected={layerState.currentLayerId !== null}
                   isLoading={isLayerLoading}
-                  onToggle={(layerId) => handleHierarchicalLayerToggle(layerId, layerKey)}
+                  onToggle={(layerId) =>
+                    handleHierarchicalLayerToggle(layerId, layerKey)
+                  }
                   selectedL1={layerState.selectedL1}
                   selectedL2={layerState.selectedL2}
                   onL1Change={handleL1Change}
@@ -800,11 +1040,13 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                    } ${activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  } ${
+                    activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                    }`}
+                  }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -841,6 +1083,33 @@ const FilterMenu = ({
                   </span>
                 </button>
               </div>
+            )}
+
+            {/* Organization and Site Groups - only for kitsa orgs */}
+            {isKitsa && (
+              <>
+                <div className="hidden md:block" style={{ minWidth: "150px" }}>
+                  <CustomSelect
+                    value={selectedOrgOption}
+                    onChange={handleOrganizationChange}
+                    options={organizations}
+                    isLoading={isLoadingOrgs}
+                    placeholder="Organization"
+                    isClearable
+                  />
+                </div>
+
+                <div className="hidden md:block" style={{ minWidth: "150px" }}>
+                  <Autocomplete
+                    value={selectedSiteGroups}
+                    onChange={handleSiteGroupsChange}
+                    options={siteGroups}
+                    loading={isLoadingSiteGroups}
+                    placeholder="Site Groups"
+                    isMulti
+                  />
+                </div>
+              </>
             )}
           </div>
 
@@ -927,8 +1196,9 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
-                }`}
+              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
+                isFiltersLoading ? "cursor-wait" : ""
+              }`}
               style={{
                 letterSpacing: 0,
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -1000,8 +1270,9 @@ const FilterMenu = ({
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  }`}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                  !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                }`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"

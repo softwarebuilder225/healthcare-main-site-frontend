@@ -108,6 +108,9 @@ export default function ListViewPage() {
         facilityName:
           filters.find((f) => f.key === "facility_name")?.value || "",
         nctID: filters.find((f) => f.key === "nct_id")?.value || "",
+        organizationId:
+          filters.find((f) => f.key === "organizationId")?.value || "",
+        siteGroups: filters.find((f) => f.key === "siteGroups")?.value || [],
         locationType: stateValue
           ? "state"
           : cityValue
@@ -136,6 +139,10 @@ export default function ListViewPage() {
             ? state.facilityName
             : filter.key === "nct_id"
             ? state.nctID
+            : filter.key === "organizationId"
+            ? state.organizationId || ""
+            : filter.key === "siteGroups"
+            ? state.siteGroups || []
             : filter.key === "state"
             ? state.locationType === "state"
               ? state.locationValue
@@ -204,6 +211,8 @@ export default function ListViewPage() {
               ? urlFilters.facilityName || ""
               : filter.key === "nct_id"
               ? urlFilters.nctID || ""
+              : filter.key === "organizationId"
+              ? urlFilters.organizationId || ""
               : filter.key === "state"
               ? filterState.locationType === "state"
                 ? filterState.locationValue
@@ -515,6 +524,8 @@ export default function ListViewPage() {
         sponsors?: string;
         facility_name?: string;
         nct_id?: string;
+        org_id?: string | number;
+        site_tags?: string;
         state?: string;
         city?: string;
         zip?: string;
@@ -531,6 +542,8 @@ export default function ListViewPage() {
             sponsors: filterState.sponsor || "",
             facility_name: filterState.facilityName || "",
             nct_id: filterState.nctID || "",
+            org_id: filterState.organizationId || "",
+            site_tags: filterState.siteGroups?.join(",") || "",
             state:
               filterState.locationType === "state"
                 ? filterState.locationValue
@@ -558,7 +571,11 @@ export default function ListViewPage() {
       const responseData = await getSiteList({
         page: page - 1,
         limit: pagination.pageSize,
-        ...payload,
+        ...{
+          ...payload,
+          org_id:
+            payload.org_id !== undefined ? String(payload.org_id) : undefined,
+        },
       });
 
       if (responseData.status === "error") {
@@ -630,6 +647,9 @@ export default function ListViewPage() {
         break;
       case "nct_id":
         updates.nctID = "";
+        break;
+      case "organizationId":
+        updates.organizationId = undefined;
         break;
       case "state":
       case "city":
@@ -746,7 +766,10 @@ export default function ListViewPage() {
             searchValue={search}
             onSearch={setSearch}
             pagination={pagination}
-            filters={filters}
+            filters={filters.filter(
+              (item: any) =>
+                item.key !== "siteGroups" && item.key !== "organizationId"
+            )}
             onApplyFilters={handleApplyFilters}
             onResetFilters={handleResetFilters}
             onRemoveFilter={handleRemoveFilter}

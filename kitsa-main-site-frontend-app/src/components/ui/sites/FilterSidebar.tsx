@@ -1,9 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { FilterSidebarProps, FilterState } from "@/types/sites/site-finder";
+import Select from "@/components/ui/Select";
+import Autocomplete from "@/components/ui/Autocomplete";
+import { websiteGeneralFilterValues } from "@/app/api/common";
+import {
+  FilterSidebarProps,
+  FilterState,
+  SelectOption,
+} from "@/types/sites/site-finder";
 import Button from "@/components/ui/Button";
 import { DEFAULT_FILTERS } from "@/constants/sites";
 
@@ -20,6 +27,78 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 }) => {
   const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
+  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
+  const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
+  const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
+  const [isKitsa, setIsKitsa] = useState(false);
+
+  // Fetch organizations
+  const fetchOrganizations = useCallback(async () => {
+    if (organizations.length > 0) return; // Already loaded
+
+    setIsLoadingOrgs(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "all_org_list",
+      });
+
+      const orgsData = response?.organizations || [];
+      const orgOptions: SelectOption[] = orgsData.map((org: any) => ({
+        value: org.org_id,
+        label: org.name,
+      }));
+
+      setOrganizations(orgOptions);
+    } catch (error) {
+      console.error("Failed to fetch organizations:", error);
+    } finally {
+      setIsLoadingOrgs(false);
+    }
+  }, [organizations.length]);
+
+  // Fetch site groups
+  const fetchSiteGroups = useCallback(async () => {
+    if (siteGroups.length > 0) return; // Already loaded
+
+    setIsLoadingSiteGroups(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "site_curation_dashboard",
+      });
+
+      const siteGroupsData = response?.site_tags || [];
+      const siteGroupOptions: SelectOption[] = siteGroupsData.map(
+        (group: string) => ({
+          value: group,
+          label: group,
+        })
+      );
+
+      setSiteGroups(siteGroupOptions);
+    } catch (error) {
+      console.error("Failed to fetch site groups:", error);
+    } finally {
+      setIsLoadingSiteGroups(false);
+    }
+  }, [siteGroups.length]);
+
+  // Load organizations and site groups on mount
+  useEffect(() => {
+    fetchOrganizations();
+    fetchSiteGroups();
+  }, [fetchOrganizations, fetchSiteGroups]);
+
+  // Determine if active organization is kitsa
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("active-org");
+      const obj = raw ? JSON.parse(raw) : null;
+      setIsKitsa(obj?.org_type === "kitsa");
+    } catch {
+      setIsKitsa(false);
+    }
+  }, []);
 
   // Detect mobile based on screen size
   useEffect(() => {
@@ -36,7 +115,23 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Convert FilterState to the value for a specific field key
+  // Memoized selected organization option
+  const selectedOrgOption = useMemo(() => {
+    return (
+      organizations.find((org) => org.value === filterState.organizationId) ||
+      null
+    );
+  }, [organizations, filterState.organizationId]);
+
+  // Memoized selected site groups
+  const selectedSiteGroups = useMemo(
+    () =>
+      siteGroups.filter((group) =>
+        filterState.siteGroups?.includes(group.value)
+      ),
+    [siteGroups, filterState.siteGroups]
+  );
+
   const getFieldValue = (fieldKey: string): string => {
     switch (fieldKey) {
       case "condition":
@@ -47,6 +142,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         return filterState.facilityName || "";
       case "nct_id":
         return filterState.nctID || "";
+      case "organizationId":
+        return "";
+      case "siteGroups":
+        return ""; // This will be handled by the Autocomplete component
       case "state":
         return filterState.locationType === "state"
           ? filterState.locationValue || ""
@@ -81,6 +180,12 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       case "nct_id":
         updates.nctID = value;
         break;
+      case "organizationId":
+        updates.organizationId = parseInt(value);
+        break;
+      case "siteGroups":
+        // This will be handled by the Autocomplete component
+        break;
     }
 
     updateFilterState(updates);
@@ -95,6 +200,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   const handleLocationValueChange = (value: string) => {
     updateFilterState({ locationValue: value });
+  };
+
+  const handleSiteGroupsChange = (selectedOptions: any) => {
+    const values = selectedOptions?.map((option: any) => option.value) || [];
+    updateFilterState({ siteGroups: values });
   };
 
   return (
@@ -136,16 +246,44 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             className={`bg-white p-6 w-full max-w-sm flex-1 overflow-y-auto`}
           >
             {/* Regular filter fields */}
-            {DEFAULT_FILTERS
-              .filter((f) => !["state", "city", "zip"].includes(f.key))
-              .map((field) => (
-                <div key={field.key} className="mb-6">
-                  <label
-                    htmlFor={`${field.key}-input`}
-                    className="block text-sm font-medium text-[#3E3E3E] mb-2"
-                  >
-                    {field.label}
-                  </label>
+            {DEFAULT_FILTERS.filter((f) => {
+              const excludeKeys = ["state", "city", "zip"];
+              // Also exclude organizationId and siteGroups when not kitsa
+              if (!isKitsa) {
+                excludeKeys.push("organizationId", "siteGroups");
+              }
+              return !excludeKeys.includes(f.key);
+            }).map((field) => (
+              <div key={field.key} className="mb-6">
+                <label
+                  htmlFor={`${field.key}-input`}
+                  className="block text-sm font-medium text-[#3E3E3E] mb-2"
+                >
+                  {field.label}
+                </label>
+                {field.key === "organizationId" && isKitsa ? (
+                  <Select
+                    value={selectedOrgOption}
+                    onChange={(option: any) =>
+                      updateFilterState({
+                        organizationId: option?.value || undefined,
+                      })
+                    }
+                    options={organizations}
+                    isLoading={isLoadingOrgs}
+                    placeholder="Select Organization"
+                    isClearable
+                  />
+                ) : field.key === "siteGroups" && isKitsa ? (
+                  <Autocomplete
+                    value={selectedSiteGroups}
+                    onChange={handleSiteGroupsChange}
+                    options={siteGroups}
+                    loading={isLoadingSiteGroups}
+                    placeholder="Select Site Groups"
+                    isMulti
+                  />
+                ) : (
                   <input
                     id={`${field.key}-input`}
                     name={field.key}
@@ -163,8 +301,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                     }}
                     className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
                   />
-                </div>
-              ))}
+                )}
+              </div>
+            ))}
 
             {/* Location Filters */}
             {!isMapView && (
@@ -269,7 +408,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             </div>
 
             {/* Enhanced Register Site Section */}
-            <div className="absolute flex bottom-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
+            <div className="flex mt-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
               <div className="relative bg-[#F9FAFC] rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
                 <div className="relative z-10">
                   {/* Content */}

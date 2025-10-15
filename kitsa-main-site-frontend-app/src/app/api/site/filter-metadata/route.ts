@@ -15,6 +15,8 @@ export async function GET(request: Request) {
     const sponsors = url.searchParams.get("sponsors");
     const facilityName = url.searchParams.get("facility_name");
     const nctID = url.searchParams.get("nct_id");
+    const orgId = url.searchParams.get("org_id");
+    const siteTags = url.searchParams.get("site_tags");
     const city = url.searchParams.get("city");
     const state = url.searchParams.get("state");
     const zip = url.searchParams.get("zip");
@@ -46,6 +48,8 @@ export async function GET(request: Request) {
     if (sponsors) backendParams.append("sponsors", sponsors);
     if (facilityName) backendParams.append("facility_name", facilityName);
     if (nctID) backendParams.append("nct_id", nctID);
+    if (orgId) backendParams.append("org_id", orgId);
+    if (siteTags) backendParams.append("site_tags", siteTags);
     if (city) backendParams.append("city", city);
     if (state) backendParams.append("state", state);
     if (zip) backendParams.append("zip", zip);

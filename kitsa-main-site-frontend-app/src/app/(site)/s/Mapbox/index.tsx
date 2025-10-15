@@ -5,7 +5,10 @@ import mapboxgl from "mapbox-gl";
 import { LoaderCircle, Search } from "lucide-react";
 
 // project imports
-import { OptimizedMapboxProps as BaseOptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
+import {
+  OptimizedMapboxProps as BaseOptimizedMapboxProps,
+  Feature,
+} from "@/types/sites/site-finder";
 import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
@@ -150,14 +153,27 @@ const Mapbox = ({
               ["sponsor", "sponsors"],
               ["facility_name", "facility_name"],
               ["nct_id", "nct_id"],
+              ["organizationId", "org_id"],
+              ["siteGroups", "site_tags"],
             ] as const;
 
             filterParams.forEach(([filterKey, apiParam]) => {
               const filter = filters.find((f: any) => f.key === filterKey);
               if (filter?.value) {
-                queryParams.push(
-                  `${apiParam}=${encodeURIComponent(filter.value)}`
-                );
+                // Handle array values (like siteGroups)
+                if (Array.isArray(filter.value)) {
+                  if (filter.value.length > 0) {
+                    queryParams.push(
+                      `${apiParam}=${encodeURIComponent(
+                        filter.value.join(",")
+                      )}`
+                    );
+                  }
+                } else {
+                  queryParams.push(
+                    `${apiParam}=${encodeURIComponent(filter.value)}`
+                  );
+                }
               }
             });
 

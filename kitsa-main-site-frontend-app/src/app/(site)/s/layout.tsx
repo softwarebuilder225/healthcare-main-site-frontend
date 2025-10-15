@@ -110,6 +110,22 @@ export default function SiteFinderLayout({
       placeholder: "Filter NCT ID",
     },
     {
+      key: "organizationId",
+      label: "Organization",
+      chipLabel: "Organization",
+      type: "select",
+      value: "",
+      options: [],
+    },
+    {
+      key: "siteGroups",
+      label: "Site Groups",
+      chipLabel: "Site Groups",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
+    {
       key: "state",
       label: "State",
       chipLabel: "State",
@@ -161,6 +177,10 @@ export default function SiteFinderLayout({
             facilityName:
               filters.find((f: any) => f.key === "facility_name")?.value || "",
             nctID: filters.find((f: any) => f.key === "nct_id")?.value || "",
+            organizationId:
+              filters.find((f: any) => f.key === "organizationId")?.value || "",
+            siteGroups:
+              filters.find((f: any) => f.key === "siteGroups")?.value || [],
             locationType: stateValue
               ? "state"
               : cityValue
@@ -191,6 +211,10 @@ export default function SiteFinderLayout({
             ? filterState.facilityName
             : filter.key === "nct_id"
             ? filterState.nctID
+            : filter.key === "organizationId"
+            ? filterState.organizationId
+            : filter.key === "siteGroups"
+            ? filterState.siteGroups
             : filter.key === "state"
             ? filterState.locationType === "state"
               ? filterState.locationValue
@@ -226,6 +250,10 @@ export default function SiteFinderLayout({
               ? urlFilters.facilityName || ""
               : filter.key === "nct_id"
               ? urlFilters.nctID || ""
+              : filter.key === "organizationId"
+              ? urlFilters.organizationId || ""
+              : filter.key === "siteGroups"
+              ? urlFilters.siteGroups || []
               : filter.key === "state"
               ? filterState.locationType === "state"
                 ? filterState.locationValue
@@ -309,7 +337,19 @@ export default function SiteFinderLayout({
         endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""),
         window.location.origin
       );
-      const filterEndpoint = `/api/site/filter-metadata${originalUrl.search}`;
+      // If active organization is kitsa, strip org/site tag params from metadata query
+      let search = originalUrl.search;
+      try {
+        const activeRaw = localStorage.getItem("active-org");
+        const active = activeRaw ? JSON.parse(activeRaw) : null;
+        if (active?.org_type !== "kitsa") {
+          const sp = new URLSearchParams(originalUrl.search);
+          sp.delete("org_id");
+          sp.delete("site_tags");
+          search = sp.toString() ? `?${sp.toString()}` : "";
+        }
+      } catch {}
+      const filterEndpoint = `/api/site/filter-metadata${search}`;
 
       const response = await fetch(filterEndpoint, {
         method: "GET",
@@ -396,6 +436,14 @@ export default function SiteFinderLayout({
     }
     if (filterMetadata.nct_id) {
       updates.nctID = filterMetadata.nct_id;
+    }
+    if (filterMetadata.org_id) {
+      updates.organizationId = filterMetadata.org_id;
+    }
+    if (filterMetadata.site_tags) {
+      updates.siteGroups = Array.isArray(filterMetadata.site_tags)
+        ? filterMetadata.site_tags
+        : [filterMetadata.site_tags];
     }
 
     // Handle location

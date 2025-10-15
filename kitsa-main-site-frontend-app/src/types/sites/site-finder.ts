@@ -15,6 +15,8 @@ export interface FilterState {
   sponsor: string;
   facilityName: string;
   nctID: string;
+  organizationId?: number; // org filter (id as string for URL/localStorage compatibility)
+  siteGroups: string[]; // site groups filter (array of strings for multiple selection)
   locationType: "state" | "city" | "zip";
   locationValue: string;
   searchQuery: string;

@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Select from "@/components/ui/Select";
+import Autocomplete from "@/components/ui/Autocomplete";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import Button from "@/components/ui/Button";
-import { FilterState } from "@/types/sites/site-finder";
+import { FilterState, SelectOption } from "@/types/sites/site-finder";
 
 type LeftDrawerProps = {
   loading: boolean;
@@ -23,11 +26,106 @@ export function LeftDrawer({
   onApply,
   onReset,
 }: LeftDrawerProps) {
+  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
+  const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
+  const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
+  const [isKitsa, setIsKitsa] = useState(false);
+
+  // Fetch organizations
+  const fetchOrganizations = useCallback(async () => {
+    if (organizations.length > 0) return; // Already loaded
+
+    setIsLoadingOrgs(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "all_org_list",
+      });
+
+      const orgsData = response?.organizations || [];
+      const orgOptions: SelectOption[] = orgsData.map((org: any) => ({
+        value: org.org_id,
+        label: org.name,
+      }));
+
+      setOrganizations(orgOptions);
+    } catch (error) {
+      console.error("Failed to fetch organizations:", error);
+    } finally {
+      setIsLoadingOrgs(false);
+    }
+  }, [organizations.length]);
+
+  // Fetch site groups
+  const fetchSiteGroups = useCallback(async () => {
+    if (siteGroups.length > 0) return; // Already loaded
+
+    setIsLoadingSiteGroups(true);
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "site_curation_dashboard",
+      });
+
+      const siteGroupsData = response?.site_tags || [];
+      const siteGroupOptions: SelectOption[] = siteGroupsData.map(
+        (group: string) => ({
+          value: group,
+          label: group,
+        })
+      );
+
+      setSiteGroups(siteGroupOptions);
+    } catch (error) {
+      console.error("Failed to fetch site groups:", error);
+    } finally {
+      setIsLoadingSiteGroups(false);
+    }
+  }, [siteGroups.length]);
+
+  // Load organizations and site groups on mount
+  useEffect(() => {
+    fetchOrganizations();
+    fetchSiteGroups();
+  }, [fetchOrganizations, fetchSiteGroups]);
+
+  // Determine if active organization is kitsa
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("active-org");
+      const obj = raw ? JSON.parse(raw) : null;
+      setIsKitsa(obj?.org_type === "kitsa");
+    } catch {
+      setIsKitsa(false);
+    }
+  }, []);
+
+  // Memoized selected organization option
+  const selectedOrgOption = useMemo(() => {
+    return (
+      organizations.find((org) => org.value === filterState.organizationId) ||
+      null
+    );
+  }, [organizations, filterState.organizationId]);
+
+  // Memoized selected site groups
+  const selectedSiteGroups = useMemo(
+    () =>
+      siteGroups.filter((group) =>
+        filterState.siteGroups?.includes(group.value)
+      ),
+    [siteGroups, filterState.siteGroups]
+  );
+
   const handleLocationTypeChange = (locationType: "state" | "city" | "zip") => {
     updateFilterState({
       locationType,
       locationValue: "", // Reset location value when type changes
     });
+  };
+
+  const handleSiteGroupsChange = (selectedOptions: any) => {
+    const values = selectedOptions?.map((option: any) => option.value) || [];
+    updateFilterState({ siteGroups: values });
   };
 
   const router = useRouter();
@@ -169,6 +267,50 @@ export function LeftDrawer({
             />
           </div>
 
+          {/* Organization Filter - only for kitsa orgs */}
+          {isKitsa && (
+            <div className="mb-6">
+              <label
+                htmlFor="organization-id-input"
+                className="block text-sm font-medium text-[#3E3E3E] mb-2"
+              >
+                Organization
+              </label>
+              <Select
+                value={selectedOrgOption}
+                onChange={(option: any) =>
+                  updateFilterState({
+                    organizationId: option?.value || undefined,
+                  })
+                }
+                options={organizations}
+                isLoading={isLoadingOrgs}
+                placeholder="Select Organization"
+                isClearable
+              />
+            </div>
+          )}
+
+          {/* Site Groups Filter - only for kitsa orgs */}
+          {isKitsa && (
+            <div className="mb-6">
+              <label
+                htmlFor="site-groups-input"
+                className="block text-sm font-medium text-[#3E3E3E] mb-2"
+              >
+                Site Groups
+              </label>
+              <Autocomplete
+                value={selectedSiteGroups}
+                onChange={handleSiteGroupsChange}
+                options={siteGroups}
+                loading={isLoadingSiteGroups}
+                placeholder="Select Site Groups"
+                isMulti
+              />
+            </div>
+          )}
+
           {/* Location Filters */}
           {/* <div className="mb-1">
             <label className="block text-sm font-medium text-[#3E3E3E] mb-2">
@@ -262,7 +404,7 @@ export function LeftDrawer({
               {loading ? "Applying..." : "Apply"}
             </button>
           </div>
-          <div className="absolute flex bottom-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
+          <div className="flex mt-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
             <div className="relative bg-[#F9FAFC] rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
               <div className="relative z-10">
                 {/* Content */}

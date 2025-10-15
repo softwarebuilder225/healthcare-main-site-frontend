@@ -17,7 +17,11 @@ import {
   FILTERS_STORAGE_KEY,
   DEFAULT_FILTERS,
 } from "@/constants/sites";
-import { getLayersList, LayersHierarchyResponse, LayerInfo } from "@/app/api/site/layers";
+import {
+  getLayersList,
+  LayersHierarchyResponse,
+  LayerInfo,
+} from "@/app/api/site/layers";
 import { urlParamsToFilterState, hasUrlFilters } from "@/utils/urlFilters";
 
 // Use dynamic import for Mapbox
@@ -162,6 +166,10 @@ export default function SiteFinderLayout({
             facilityName:
               filters.find((f: any) => f.key === "facility_name")?.value || "",
             nctID: filters.find((f: any) => f.key === "nct_id")?.value || "",
+            organizationId:
+              filters.find((f: any) => f.key === "organizationId")?.value || "",
+            siteGroups:
+              filters.find((f: any) => f.key === "siteGroups")?.value || [],
             locationType: stateValue
               ? "state"
               : cityValue
@@ -289,12 +297,17 @@ export default function SiteFinderLayout({
 
       if (response.status === "success" && response.data) {
         setLayersData(response.data.layers);
-        console.log("Layers loaded successfully:", response.data.layers.length, "layers");
+        console.log(
+          "Layers loaded successfully:",
+          response.data.layers.length,
+          "layers"
+        );
       } else {
         throw new Error(response.message || "Failed to load layers");
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
       console.error("Error fetching layers:", errorMessage);
     } finally {
       setLayersLoading(false);

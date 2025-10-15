@@ -26,6 +26,8 @@ export interface GetSiteListData {
   sponsors?: string;
   facility_name?: string;
   nct_id?: string;
+  org_id?: string;
+  site_tags?: string;
   city?: string;
   state?: string;
   zip?: string;
@@ -35,12 +37,12 @@ export interface GetSiteListData {
   north?: number;
   page?: number;
   limit?: number;
-  sort_by?: 'name' | 'date' | 'status' | 'location' | 'distance';
-  sort_dir?: 'asc' | 'desc';
+  sort_by?: "name" | "date" | "status" | "location" | "distance";
+  sort_dir?: "asc" | "desc";
 }
 
 export interface Site {
-  id: number;                      // number, not string
+  id: number; // number, not string
   profile_id: string;
   name: string;
   image?: string; // can be null
@@ -48,7 +50,7 @@ export interface Site {
   email?: string; // can be null
   website?: string; // can be null
   nct_id?: string; // can be null
-  address: string | null;          // can be null
+  address: string | null; // can be null
   city?: string;
   state?: string;
   zip?: string;

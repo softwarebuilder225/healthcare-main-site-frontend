@@ -10,6 +10,8 @@ export const DEFAULT_FILTER_STATE: FilterState = {
   sponsor: "",
   facilityName: "",
   nctID: "",
+  organizationId: undefined,
+  siteGroups: [],
   locationType: "state",
   locationValue: "",
   searchQuery: "",
@@ -51,6 +53,22 @@ export const DEFAULT_FILTERS: FilterField[] = [
     placeholder: "Filter NCT ID",
   },
   {
+    key: "organizationId" as keyof FilterState,
+    label: "Organization",
+    chipLabel: "Organization",
+    type: "select" as const,
+    value: "",
+    options: [],
+  },
+  {
+    key: "siteGroups" as keyof FilterState,
+    label: "Site Groups",
+    chipLabel: "Site Groups",
+    type: "autocomplete" as const,
+    value: [],
+    options: [],
+  },
+  {
     key: "state",
     label: "State",
     chipLabel: "State",
@@ -73,16 +91,34 @@ export const DEFAULT_FILTERS: FilterField[] = [
   },
 ];
 
-
 // ================ MOCK LAYER DATA ================
 export const DEFAULT_LAYERS = [
   { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
-  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
+  {
+    id: "2016-2020-county-cancer-profile",
+    name: "2016 - 2020 County Cancer Profile",
+  },
 ];
 
 export const CANCER_TYPES = [
-  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
-  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
-  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
+  "Breast",
+  "Bladder",
+  "Brain",
+  "Cervix",
+  "Childhood",
+  "Colon",
+  "Esophagus",
+  "Kidney",
+  "Leukemia",
+  "Liver",
+  "Lung",
+  "Skin",
+  "Oral",
+  "Ovary",
+  "Pancreas",
+  "Prostate",
+  "Stomach",
+  "Thyroid",
+  "Uterus",
 ];
 // =================================================
