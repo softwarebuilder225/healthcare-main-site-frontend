@@ -2,6 +2,7 @@
 import React from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
 import { DownloadOutlined } from "@ant-design/icons";
 
 interface FormDetailModalProps {
@@ -37,9 +38,7 @@ const FormDetailModal: React.FC<FormDetailModalProps> = ({
           <h3 className="text-xl font-semibold text-gray-900 flex-1">
             Form Details
           </h3>
-          <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-            {form.version}
-          </span>
+          <Chip label={form.version} />
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100 ml-2"
@@ -64,16 +63,6 @@ const FormDetailModal: React.FC<FormDetailModalProps> = ({
       size="xl"
       footer={
         <div className="flex justify-end gap-3">
-          <Button
-            variant="secondary"
-            title="Download"
-            endIcon={<DownloadOutlined />}
-            onClick={() => {
-              // TODO: Implement download functionality
-              console.log("Download form:", form.fileUrl);
-            }}
-            className="px-6 py-2"
-          />
           <Button title="Close" onClick={onClose} className="px-6 py-2" />
         </div>
       }
