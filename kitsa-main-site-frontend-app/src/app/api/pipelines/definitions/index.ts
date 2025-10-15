@@ -56,7 +56,6 @@ const pipelineDefinitionUpdateSchema = Yup.object().shape({
 const pipelineParameterSchema = Yup.object().shape({
   parameters: Yup.array(
     Yup.object().shape({
-      id: Yup.number().nullable(),
       name: Yup.string().required(),
       param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
       default: Yup.string().required(),
