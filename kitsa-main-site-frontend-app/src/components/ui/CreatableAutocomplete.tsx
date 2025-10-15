@@ -18,6 +18,7 @@ interface CreatableAutocompleteProps {
   inputValue?: string;
   isClearable?: boolean;
   isSearchable?: boolean;
+  hideCreateLabel?: boolean;
   // Any other react-select props can be added as needed
 }
 
@@ -140,6 +141,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
       inputValue,
       isClearable = true,
       isSearchable = true,
+      hideCreateLabel = true,
       ...otherProps
     },
     ref
@@ -171,7 +173,9 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
             IndicatorSeparator: () => null,
             NoOptionsMessage: () => null,
           }}
-          formatCreateLabel={(inputValue) => inputValue}
+          {...(hideCreateLabel && {
+            formatCreateLabel: (inputValue) => inputValue,
+          })}
           {...otherProps}
         />
         {helperText && (

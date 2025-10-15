@@ -23,6 +23,7 @@ interface EditableTagCellProps {
   maxVisible?: number;
   className?: string;
   editTooltip?: string;
+  saveTooltip?: string;
 }
 
 interface ReadOnlyTagCellProps {
@@ -36,6 +37,7 @@ interface ReadOnlyTagCellProps {
   maxVisible?: number;
   className?: string;
   editTooltip?: string;
+  saveTooltip?: string;
 }
 
 type TagCellProps = EditableTagCellProps | ReadOnlyTagCellProps;
@@ -51,6 +53,7 @@ const TagCell: React.FC<TagCellProps> = ({
   maxVisible = 2,
   className = "",
   editTooltip = "Edit Tags",
+  saveTooltip = "Save Tags",
 }) => {
   const initialTags = useMemo(
     () =>
@@ -191,7 +194,9 @@ const TagCell: React.FC<TagCellProps> = ({
                 saving ? (
                   <Spin size="small" />
                 ) : (
-                  <SaveOutlined style={{ fontSize: "16px", color: "#22c55e" }} />
+                  <SaveOutlined
+                    style={{ fontSize: "16px", color: "#22c55e" }}
+                  />
                 )
               }
               disabled={saving}
@@ -199,7 +204,7 @@ const TagCell: React.FC<TagCellProps> = ({
               className="border-none px-[0px]"
             />
             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-              Save Tags
+              {saveTooltip}
             </div>
           </div>
         </>
@@ -222,7 +227,9 @@ const TagCell: React.FC<TagCellProps> = ({
                 }}
                 title=""
                 endIcon={
-                  <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+                  <EditOutlined
+                    style={{ fontSize: "16px", color: "#1890ff" }}
+                  />
                 }
                 noGap
                 className="border-none px-[0px]"

@@ -117,6 +117,7 @@ export const AddBulkSiteGroupsModal = ({
                 className="w-full"
                 isClearable={true}
                 isSearchable={true}
+                hideCreateLabel={false}
               />
               {selectedSiteGroups.length === 0 && message?.type === "error" && (
                 <p className="mt-1 text-sm text-red-600">
