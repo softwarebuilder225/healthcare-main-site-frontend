@@ -25,8 +25,7 @@ import { getSiteDetailTeamMembers } from "@/app/api/site/detail";
 export default function SiteFeasibilityPage() {
   const router = useRouter();
   const params = useParams();
-  const { uqId: siteSelectionId, siteId } = params;
-  const siteSelectionSiteId = siteSelectionId as string;
+  const { uqId, siteId } = params;
 
   const FILTERS_STORAGE_KEY = `site-feasibility-activities-${siteId}-filters`;
 
@@ -132,10 +131,10 @@ export default function SiteFeasibilityPage() {
     setSelectedDocument(null);
   };
 
-  const ExpandedRow = ({ row, priorityOptions, siteSelectionSiteId, onEdit }: {
+  const ExpandedRow = ({ row, priorityOptions, siteId, onEdit }: {
     row: any;
     priorityOptions: Array<{ label: string; value: string }>;
-    siteSelectionSiteId: string;
+    siteId: string;
     onEdit: (val: any) => void;
   }) => {
     return (
@@ -152,7 +151,7 @@ export default function SiteFeasibilityPage() {
               valueKey="priority"
               api={updateSiteSelectionActivity}
               buildPayload={(row, priority) => ({
-                site_selection_site_id: parseInt(siteSelectionSiteId),
+                site_selection_site_id: parseInt(siteId as string),
                 activity_id: row.id,
                 priority,
               })}
@@ -170,7 +169,7 @@ export default function SiteFeasibilityPage() {
               value={row.notes || ""}
               api={updateSiteSelectionActivity}
               buildPayload={(row: any, notes) => ({
-                site_selection_site_id: parseInt(siteSelectionSiteId),
+                site_selection_site_id: parseInt(siteId as string),
                 activity_id: row.id,
                 notes,
               })}
@@ -271,7 +270,7 @@ export default function SiteFeasibilityPage() {
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
-    { title: `${siteFeasibilityData?.trialId}`, to: `/site-selection/${siteSelectionSiteId}/dashboard` },
+    { title: `${siteFeasibilityData?.trialId}`, to: `/site-selection/${uqId}/dashboard` },
     {
       title: `Site Feasibility (${siteFeasibilityData?.kitsaId || "N/A"})`,
     },
@@ -281,10 +280,41 @@ export default function SiteFeasibilityPage() {
     <div className="flex items-center text-sm text-secondary">
       <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
       <span className="truncate">
-        {siteFeasibilityData ? siteFeasibilityData.address : "No Address"}
+        {siteFeasibilityData?.address || "No Address"}
       </span>
     </div>
   );
+
+  // Add this new component for the breadcrumb actions
+  const breadcrumbActionsComponent = siteFeasibilityData ? (
+    <div className="flex items-center gap-3 mt-2">
+      {/* Status Display */}
+      <div className="flex items-center gap-2">
+        <Chip
+          label={
+            siteFeasibilityData.availableStatus?.find(
+              (s: any) => s.value === siteFeasibilityData.status
+            )?.label || siteFeasibilityData.status || "Shortlisted"
+          }
+          status={siteFeasibilityData?.status || "shortlisted"}
+        />
+      </div>
+
+      {/* Site Details Button */}
+      <Button
+        variant="quaternary"
+        size="small"
+        title="View Site Details"
+        onClick={() => {
+          window.open(
+            `/s/${siteFeasibilityData.profileId}`,
+            '_blank'
+          );
+        }}
+        className="whitespace-nowrap shadow-none"
+      />
+    </div>
+  ) : null;
 
   // Initialize data
   useEffect(() => {
@@ -367,16 +397,12 @@ export default function SiteFeasibilityPage() {
 
     setLoadingTeamMembers(true);
     try {
-      console.log("Fetching team members for profileId:", siteFeasibilityData.profileId);
       const response = await getSiteDetailTeamMembers({
         profile_id: siteFeasibilityData.profileId,
       });
 
-      console.log("Team members response:", response);
       setTeamMembers(response?.data?.members || []);
     } catch (err: any) {
-      console.error("Error fetching team members:", err);
-      showErrorToast(err?.message || "Failed to load team members");
       setTeamMembers([]);
     } finally {
       setLoadingTeamMembers(false);
@@ -404,7 +430,7 @@ export default function SiteFeasibilityPage() {
         };
 
       const response = await getSiteSelectionActivities({
-        site_selection_site_id: parseInt(siteSelectionSiteId),
+        site_selection_site_id: parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
         page: pagination.page - 1,
         page_size: pagination.pageSize,
         ...payload,
@@ -447,7 +473,7 @@ export default function SiteFeasibilityPage() {
     setIsDeleting(true);
     try {
       await deleteSiteSelectionActivity({
-        site_selection_site_id: parseInt(siteSelectionSiteId),
+        site_selection_site_id: parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
         activity_id: activityToDelete.id,
       });
 
@@ -570,6 +596,7 @@ export default function SiteFeasibilityPage() {
           links={breadcrumbLinks}
           heading={siteFeasibilityData ? siteFeasibilityData.name : "Site Feasibility"}
           subheading={subheadingComponent}
+          actions={breadcrumbActionsComponent}
         />
 
         {/* Team Members Section */}
@@ -604,10 +631,10 @@ export default function SiteFeasibilityPage() {
                         </h3>
                         {member.role && (
                           <div className="mt-1">
-                            <Chip 
-                              label={member.role} 
-                              status="note" 
-                              className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0" 
+                            <Chip
+                              label={member.role}
+                              status="note"
+                              className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0"
                             />
                           </div>
                         )}
@@ -689,7 +716,7 @@ export default function SiteFeasibilityPage() {
                       {member.notes && (
                         <div className="mt-2 pt-2 border-t border-gray-100">
                           <p className="text-[10px] text-gray-500 line-clamp-2 italic" title={member.notes}>
-                            {member.notes}
+                            <span className="font-bold">Notes: </span>{member.notes}
                           </p>
                         </div>
                       )}
@@ -721,7 +748,7 @@ export default function SiteFeasibilityPage() {
             <ExpandedRow
               row={row}
               priorityOptions={priorityOptions}
-              siteSelectionSiteId={siteSelectionSiteId}
+              siteId={Array.isArray(siteId) ? siteId[0] : siteId}
               onEdit={handleRowEdit}
             />
           )}
@@ -733,7 +760,7 @@ export default function SiteFeasibilityPage() {
         isOpen={showActivityModal}
         onClose={handleCloseActivityModal}
         onActivityUpdated={handleActivityUpdated}
-        siteSelectionSiteId={siteSelectionSiteId}
+        siteId={Array.isArray(siteId) ? siteId[0] : siteId}
         activityTypeOptions={activityTypeOptions}
         priorityOptions={priorityOptions}
         mode={activityModalMode}
@@ -797,7 +824,7 @@ export default function SiteFeasibilityPage() {
                       <Chip label="Inactive" status="error" />
                     )}
                   </div>
-                  
+
                   <div className="flex flex-wrap gap-2 items-center">
                     {selectedTeamMember.role && (
                       <Chip label={selectedTeamMember.role} status="primary" />

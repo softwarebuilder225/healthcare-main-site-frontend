@@ -6,13 +6,11 @@ import {
   LoadingOutlined,
   FileOutlined,
 } from "@ant-design/icons";
-import CreatableSelect from "react-select/creatable";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import Chip from "@/components/ui/Chip";
-import ChipItems from "@/components/ui/ChipItems";
 import { addSiteSelectionActivity, editSiteSelectionActivity } from "@/app/api/site-selection";
 import { showErrorToast } from "@/components/ui/Toast";
 
@@ -20,7 +18,7 @@ interface ActivityModalProps {
   isOpen: boolean;
   onClose: () => void;
   onActivityUpdated: () => void;
-  siteSelectionSiteId: string;
+  siteId: string;
   activityTypeOptions: Array<{ label: string; value: string }>;
   priorityOptions: Array<{ label: string; value: string }>;
   // tagOptions: Array<{ label: string; value: string }>;
@@ -56,7 +54,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   isOpen,
   onClose,
   onActivityUpdated,
-  siteSelectionSiteId,
+  siteId,
   activityTypeOptions,
   priorityOptions,
   // tagOptions,
@@ -254,7 +252,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
     // Build data object matching the API interface
     const activityData = {
-      site_selection_site_id: parseInt(siteSelectionSiteId),
+      site_selection_site_id: parseInt(siteId),
       activity_type: activityType,
       activity_detail: activityDetail.trim(),
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
@@ -299,13 +297,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       .filter(doc => doc.markedForDeletion && doc.document_id)
       .map(doc => doc.document_id!);
 
-    // Debug: Log the documents to delete
-    console.log('Documents marked for deletion:', documentsToDelete);
-    console.log('Existing documents state:', existingDocuments);
-
     // Build data object for full edit (using PUT endpoint with FormData)
     const editData = {
-      site_selection_site_id: parseInt(siteSelectionSiteId),
+      site_selection_site_id: parseInt(siteId),
       activity_id: activity.id,
       activity_detail: activityDetail.trim() || undefined,
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
@@ -396,103 +390,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       urgent: "error",
     };
     return statusMap[priority] || "tag";
-  };
-
-  const creatableSelectStyles = {
-    control: (provided: any, state: any) => ({
-      ...provided,
-      minHeight: "41.13px",
-      borderRadius: "10px",
-      borderColor: "#D1D5DB",
-      boxShadow: state.isFocused ? "0 0 0 1.5px #1677ff" : provided.boxShadow,
-      "&:hover": { borderColor: "#1677ff" },
-      backgroundColor: state.isDisabled ? "#f4f4f5" : "#fff",
-    }),
-    multiValue: (provided: any) => ({
-      ...provided,
-      backgroundColor: "#e6fffb",
-      border: "1px solid #e6fffb",
-      borderRadius: "4px",
-      padding: "0 4px",
-      display: "flex",
-      alignItems: "center",
-      margin: "2px 4px 2px 0",
-      minHeight: "24px",
-      height: "24px",
-    }),
-    multiValueLabel: (provided: any) => ({
-      ...provided,
-      color: "#262626",
-      fontWeight: 400,
-      fontSize: "1em",
-      padding: "0 4px 0 4px",
-      lineHeight: 1.2,
-      display: "flex",
-      alignItems: "center",
-    }),
-    multiValueRemove: (provided: any) => ({
-      ...provided,
-      background: "#13c2c2",
-      borderRadius: "20px",
-      color: "#fff",
-      fontSize: "10px",
-      margin: "0 2px 0 0",
-      cursor: "pointer",
-      padding: 0,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      height: "14px",
-      width: "14px",
-      minWidth: "14px",
-      ":hover": {
-        backgroundColor: "#13c2c2",
-        color: "#fff",
-      },
-    }),
-    clearIndicator: (provided: any) => ({
-      ...provided,
-      display: "none",
-    }),
-    input: (provided: any) => ({
-      ...provided,
-      padding: "0 !important",
-      margin: "0 !important",
-    }),
-    valueContainer: (provided: any) => ({
-      ...provided,
-      padding: "3px 9px",
-    }),
-    option: (provided: any, state: any) => ({
-      ...provided,
-      textAlign: "left",
-      color: state.isSelected ? "#1677ff" : "#212121",
-      backgroundColor: state.isSelected
-        ? "#E0F2FE"
-        : state.isFocused
-          ? "#F0F7FF"
-          : "#fff",
-      fontWeight: state.isSelected ? 600 : 500,
-      borderRadius: "8px",
-      padding: "8px 12px",
-      cursor: "pointer",
-      transition: "background 0.2s, color 0.2s",
-    }),
-    menu: (provided: any) => ({
-      ...provided,
-      borderRadius: "10px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-      zIndex: 20,
-    }),
-    menuList: (provided: any) => ({
-      ...provided,
-      padding: "4px",
-    }),
-    placeholder: (provided: any) => ({
-      ...provided,
-      color: "#A0A0A0",
-      fontSize: "14px",
-    }),
   };
 
   const renderDetailView = () => (
@@ -711,8 +608,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               <div
                 key={index}
                 className={`border rounded-lg p-3 transition-all ${doc.markedForDeletion
-                    ? 'bg-red-50 border-red-300 opacity-60'
-                    : 'bg-gray-50 border-gray-200'
+                  ? 'bg-red-50 border-red-300 opacity-60'
+                  : 'bg-gray-50 border-gray-200'
                   }`}
               >
                 <div className="flex items-center justify-between">
@@ -722,15 +619,15 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                     />
                     <div className="min-w-0 flex-1">
                       <p className={`text-sm font-medium truncate ${doc.markedForDeletion
-                          ? "text-red-700 line-through"
-                          : "text-gray-900"
+                        ? "text-red-700 line-through"
+                        : "text-gray-900"
                         }`}>
                         {doc.file_name}
                       </p>
                       {doc.description && (
                         <p className={`text-xs truncate ${doc.markedForDeletion
-                            ? "text-red-600 line-through"
-                            : "text-gray-600"
+                          ? "text-red-600 line-through"
+                          : "text-gray-600"
                           }`}>
                           {doc.description}
                         </p>
@@ -746,8 +643,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                     onClick={() => handleToggleExistingDocumentDeletion(index)}
                     disabled={isSaving}
                     className={`p-2 rounded transition-colors flex-shrink-0 ml-3 ${doc.markedForDeletion
-                        ? "text-blue-600 hover:bg-blue-50"
-                        : "text-red-500 hover:bg-red-50"
+                      ? "text-blue-600 hover:bg-blue-50"
+                      : "text-red-500 hover:bg-red-50"
                       }`}
                     aria-label={doc.markedForDeletion ? "Restore document" : "Remove document"}
                     title={doc.markedForDeletion ? "Restore document" : "Remove document"}
@@ -878,6 +775,68 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         />
       </div>
 
+      {/* Documents - Show BEFORE Activity Detail for document_upload activity type */}
+      {activityType === 'document_upload' && (
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-medium text-gray-700">
+              Documents <span className="text-red-500">*</span>
+            </label>
+            {documents.length < 10 && (
+              <Button
+                variant="tertiary"
+                title="Add Document"
+                size="small"
+                onClick={handleAddDocument}
+                disabled={isSaving}
+                startIcon={<PlusOutlined />}
+              />
+            )}
+          </div>
+          {documents.map((doc) => (
+            <div key={doc.id} className="border rounded-lg p-3 mb-2 bg-gray-50">
+              <div className="flex gap-2 mb-2">
+                <div className="flex-1">
+                  <input
+                    type="file"
+                    accept={ALLOWED_EXTENSIONS.join(',')}
+                    onChange={(e) => handleDocumentFileChange(doc.id, e.target.files?.[0] || null)}
+                    disabled={isSaving}
+                    className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  {doc.file && (
+                    <p className="text-xs text-gray-600 mt-1">
+                      {doc.file.name} ({(doc.file.size / 1024).toFixed(2)} KB)
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={() => handleRemoveDocument(doc.id)}
+                  disabled={isSaving}
+                  className="p-2 text-red-500 hover:bg-red-100 rounded"
+                  aria-label="Remove document"
+                >
+                  <DeleteOutlined />
+                </button>
+              </div>
+              <TextField
+                id={`desc-${doc.id}`}
+                value={doc.description}
+                onChange={(e) => handleDocumentDescriptionChange(doc.id, e.target.value)}
+                placeholder="Description (optional)"
+                disabled={isSaving}
+              />
+            </div>
+          ))}
+          {documents.length === 0 && (
+            <p className="text-sm text-red-500 mb-2">At least one document is required for document upload activities</p>
+          )}
+          <p className="text-xs text-gray-500">
+            Max 10 files. Allowed: {ALLOWED_EXTENSIONS.join(', ')} (Max {MAX_FILE_SIZE / (1024 * 1024)}MB each)
+          </p>
+        </div>
+      )}
+
       {/* Activity Detail */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -937,66 +896,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             </button>
           </div>
         ))}
-      </div>
-
-      {/* Documents */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-medium text-gray-700">
-            Documents {activityType === 'document_upload' && <span className="text-red-500">*</span>}
-          </label>
-          {documents.length < 10 && (
-            <Button
-              variant="tertiary"
-              title="Add Document"
-              size="small"
-              onClick={handleAddDocument}
-              disabled={isSaving}
-              startIcon={<PlusOutlined />}
-            />
-          )}
-        </div>
-        {documents.map((doc) => (
-          <div key={doc.id} className="border rounded-lg p-3 mb-2 bg-gray-50">
-            <div className="flex gap-2 mb-2">
-              <div className="flex-1">
-                <input
-                  type="file"
-                  accept={ALLOWED_EXTENSIONS.join(',')}
-                  onChange={(e) => handleDocumentFileChange(doc.id, e.target.files?.[0] || null)}
-                  disabled={isSaving}
-                  className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                />
-                {doc.file && (
-                  <p className="text-xs text-gray-600 mt-1">
-                    {doc.file.name} ({(doc.file.size / 1024).toFixed(2)} KB)
-                  </p>
-                )}
-              </div>
-              <button
-                onClick={() => handleRemoveDocument(doc.id)}
-                disabled={isSaving}
-                className="p-2 text-red-500 hover:bg-red-100 rounded"
-                aria-label="Remove document"
-              >
-                <DeleteOutlined />
-              </button>
-            </div>
-            <TextField
-              id={`desc-${doc.id}`}
-              value={doc.description}
-              onChange={(e) => handleDocumentDescriptionChange(doc.id, e.target.value)}
-              placeholder="Description (optional)"
-              disabled={isSaving}
-            />
-          </div>
-        ))}
-        {activityType === 'document_upload' && documents.length === 0 && (
-          <p className="text-sm text-red-500 mb-2">At least one document is required for document upload activities</p>
-        )}
-        <p className="text-xs text-gray-500">
-          Max 10 files. Allowed: {ALLOWED_EXTENSIONS.join(', ')} (Max {MAX_FILE_SIZE / (1024 * 1024)}MB each)
-        </p>
       </div>
 
       {/* Priority */}

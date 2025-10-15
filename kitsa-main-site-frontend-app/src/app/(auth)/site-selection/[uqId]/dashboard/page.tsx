@@ -228,6 +228,11 @@ export default function SiteSelectionDashboardPage() {
         const trialId = siteSelectionDetails?.trial_id || 'N/A';
         const kitsaId = row.site?.kitsa_id || 'N/A';
         const profileId = row.site?.profile_id || row.site?.id;
+        const status = row.status || 'shorlisted';
+        const availableStatus = filters
+          .filter((f) => f.key === "status")
+          .map((f) => f.options)[0] || []
+
         const siteAddr = [row.site?.location?.city, row.site?.location?.state, row.site?.location?.zip]
           .filter(Boolean)
           .join(", ")
@@ -237,6 +242,8 @@ export default function SiteSelectionDashboardPage() {
           kitsaId: kitsaId,
           profileId: profileId,
           address: siteAddr,
+          status: status,
+          availableStatus: availableStatus
         }
         return (
           <div className="flex gap-2 items-center">
@@ -248,11 +255,11 @@ export default function SiteSelectionDashboardPage() {
               onClick={() => {
                 // Temporarily store section name in localStorage for use in feasibility page
                 localStorage.setItem(
-                  `site-feasibility-data-${row.site.id}`,
+                  `site-feasibility-data-${row.id}`,
                   JSON.stringify(siteData)
                 );
                 router.push(
-                  `/site-selection/${siteSelectionId}/dashboard/${row.site.id}/feasibility`
+                  `/site-selection/${siteSelectionId}/dashboard/${row.id}/feasibility`
                 );
               }}
             />
@@ -467,9 +474,9 @@ export default function SiteSelectionDashboardPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-          }
+          ...f,
+          value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+        }
         : f
     );
     setFilters(newFilters);
