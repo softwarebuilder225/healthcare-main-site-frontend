@@ -84,7 +84,7 @@ export const ParameterFormModal = ({
 
     try {
       const parameter: Parameter = {
-        id: data?.id,
+        id: data?.id || undefined,
         name: data.name.trim(),
         param_type: data.param_type,
         default: String(data.default).trim(),
