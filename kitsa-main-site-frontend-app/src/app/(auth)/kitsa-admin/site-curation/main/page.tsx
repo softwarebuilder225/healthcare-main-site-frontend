@@ -637,6 +637,8 @@ export default function SiteCurationMainPage() {
             handleAfterSaveSiteTag(updatedTags, row.site_id);
           }}
           value={row.site_tags || []}
+          editTooltip="Edit Site Groups"
+          saveTooltip="Save Site Groups"
         />
       ),
     },
@@ -2329,7 +2331,7 @@ export default function SiteCurationMainPage() {
         }}
         onConfirm={handleConfirmAddSiteGroups}
         sites={sitesToAddBulkSiteGroups?.sites || []}
-        availableSiteGroups={[]}
+        availableSiteGroups={availableSiteGroups || []}
         loading={addBulkSiteGroupsLoading}
       />
 
