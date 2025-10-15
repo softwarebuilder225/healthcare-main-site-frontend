@@ -51,10 +51,17 @@ export function filterStateToUrlParams(
   if (filterState.nctID?.trim()) {
     params.set("t", filterState.nctID.trim());
   }
-  if (isKitsaActiveOrg()) {
+
+  // Include o/g parameters if: 1) org_type is kitsa, OR 2) they exist in filterState (from manual URL)
+  if (isKitsaActiveOrg() || filterState.organizationId) {
     if (filterState.organizationId) {
       params.set("o", filterState.organizationId.toString());
     }
+  }
+  if (
+    isKitsaActiveOrg() ||
+    (filterState.siteGroups && filterState.siteGroups.length > 0)
+  ) {
     if (filterState.siteGroups && filterState.siteGroups.length > 0) {
       params.set("g", filterState.siteGroups.join(","));
     }

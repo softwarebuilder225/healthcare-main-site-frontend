@@ -337,18 +337,8 @@ export default function SiteFinderLayout({
         endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""),
         window.location.origin
       );
-      // If active organization is kitsa, strip org/site tag params from metadata query
+      // Use the original search params as-is (including manually added o/g params)
       let search = originalUrl.search;
-      try {
-        const activeRaw = localStorage.getItem("active-org");
-        const active = activeRaw ? JSON.parse(activeRaw) : null;
-        if (active?.org_type !== "kitsa") {
-          const sp = new URLSearchParams(originalUrl.search);
-          sp.delete("org_id");
-          sp.delete("site_tags");
-          search = sp.toString() ? `?${sp.toString()}` : "";
-        }
-      } catch {}
       const filterEndpoint = `/api/site/filter-metadata${search}`;
 
       const response = await fetch(filterEndpoint, {
