@@ -1,6 +1,7 @@
 // Updated UserManagementPage.tsx - Converted to PipelineDefinitionsPage
 "use client";
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -46,6 +47,7 @@ import { formatDate } from "@/utils/datetime";
 import RecurringRunModal from "./RecurringRunModal";
 
 export default function PipelineDefinitionsPage() {
+  const router = useRouter();
   const [data, setData] = useState<PipelineDefinition[]>([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -274,6 +276,8 @@ export default function PipelineDefinitionsPage() {
     }).then(({ data, status }) => {
       console.log(status, data);
       setLoading(false);
+      const { run_id } = data;
+      router.push(`/kitsa-admin/pipelines/runs`);
     });
   };
 

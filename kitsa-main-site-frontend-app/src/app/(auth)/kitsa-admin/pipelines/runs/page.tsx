@@ -196,10 +196,7 @@ export default function PipelineRunsPage() {
     parameters: ParameterValue[],
     resource_config: ResourceOption
   ) => {
-    if (
-      !selectedRun ||
-      (selectedRun.status !== "failed" && selectedRun.status !== "cancelled")
-    ) {
+    if (!selectedRun) {
       return;
     }
 
@@ -337,17 +334,13 @@ export default function PipelineRunsPage() {
                   },
                 ]
               : []),
-            ...(row.status === "failed" ||
-            row.status === "cancelled" ||
-            row.status === "initiated"
-              ? [
-                  {
-                    icon: <ReloadOutlined className="text-green-500" />,
-                    onClick: () => onClickRerun(row),
-                    ariaLabel: "retry-run",
-                  },
-                ]
-              : []),
+            ...[
+              {
+                icon: <ReloadOutlined className="text-green-500" />,
+                onClick: () => onClickRerun(row),
+                ariaLabel: "retry-run",
+              },
+            ],
           ]}
         />
       ),
