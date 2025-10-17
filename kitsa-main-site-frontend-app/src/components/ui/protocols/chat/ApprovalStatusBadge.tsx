@@ -9,10 +9,12 @@ import { CheckCircleOutlined, LockOutlined } from "@ant-design/icons";
 import Button from "../../Button";
 import { showSuccessToast, showErrorToast } from "../../Toast";
 import { OAuthUser } from "@/types/auth";
+import { ActiveOrgUser } from "@/types/user";
 
 interface ApprovalStatusBadgeProps {
   sectionContent: ProtocolSectionContent;
   user: OAuthUser;
+  orgUsers: ActiveOrgUser[];
   isEditing: boolean;
   changed: boolean;
   setIsEditing: (value: boolean) => void;
@@ -33,6 +35,7 @@ interface ApprovalStatusBadgeProps {
 export default function ApprovalStatusBadge({
   sectionContent,
   user,
+  orgUsers,
   isEditing,
   changed,
   setIsEditing,
@@ -95,6 +98,10 @@ export default function ApprovalStatusBadge({
     }
     setIsEditing(false);
   };
+
+  const locker = orgUsers.find(
+    (item) => item.user_id === sectionContent.locked_by
+  );
 
   const getActionButtons = () => {
     if (currentStage.member_ids.includes(parseInt(user.id))) {
@@ -201,7 +208,7 @@ export default function ApprovalStatusBadge({
         return (
           <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
             <LockOutlined className="text-sm" />
-            Locked
+            Locked{locker && ` by ${locker.name}(${locker.role})}`}
           </span>
         );
       }

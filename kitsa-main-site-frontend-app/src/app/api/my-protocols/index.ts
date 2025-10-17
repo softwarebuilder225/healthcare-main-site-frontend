@@ -325,7 +325,11 @@ export const myProtocolsEdit = async (data: MyProtocolsEditData) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to edit protocol");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to edit protocol");
+      }
     }
 
     return responseData?.data;
@@ -350,7 +354,11 @@ export const myProtocolsUpdate = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update protocol");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to update protocol");
+      }
     }
 
     return responseData?.data;
@@ -372,7 +380,11 @@ export const myProtocolsDetail = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocol details");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to fetch protocol details");
+      }
     }
 
     return responseData?.data;
@@ -398,7 +410,11 @@ export const createProtocolMember = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to add member to protocol");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to add member to protocol");
+      }
     }
 
     return responseData?.data;
@@ -424,7 +440,11 @@ export const updateProtocolMember = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update member from protocol");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to update member from protocol");
+      }
     }
 
     return responseData?.data;
@@ -450,7 +470,11 @@ export const deleteProtocolMember = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete member from protocol");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to delete member from protocol");
+      }
     }
 
     return responseData?.data;
@@ -479,7 +503,11 @@ export const filterProtocolSections = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocols");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to fetch protocols");
+      }
     }
 
     return responseData?.data;
@@ -500,7 +528,11 @@ export const createProtocolSection = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to create protocol section");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to create protocol section");
+      }
     }
 
     return responseData?.data;
@@ -527,7 +559,11 @@ export const retrieveProtocolSection = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocol section details");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to fetch protocol section details");
+      }
     }
 
     return responseData?.data;
@@ -554,7 +590,11 @@ export const editProtocolSection = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update protocol section");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to update protocol section");
+      }
     }
 
     return responseData?.data;
@@ -581,7 +621,11 @@ export const updateProtocolSection = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update protocol section");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to update protocol section");
+      }
     }
 
     return responseData?.data;
@@ -608,7 +652,11 @@ export const updateProtocolSectionMembers = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update protocol section members");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to update protocol section members");
+      }
     }
 
     return responseData?.data;
@@ -635,7 +683,11 @@ export const deleteProtocolSection = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete protocol section");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to delete protocol section");
+      }
     }
 
     return responseData?.data;
@@ -666,7 +718,11 @@ export const retrieveProtocolSectionContent = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocol section content details");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to fetch protocol section content details");
+      }
     }
 
     return responseData?.data;
@@ -694,7 +750,11 @@ export const updateProtocolSectionContentLock = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(`Failed to ${action} content`);
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error(`Failed to ${action} content`);
+      }
     }
 
     return responseData?.data;
@@ -722,7 +782,11 @@ export const updateProtocolSectionContent = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(`Failed to update content`);
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error(`Failed to update content`);
+      }
     }
 
     return responseData?.data;
@@ -750,7 +814,11 @@ export const retrieveWorkflowDetails = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to retrieve workflow details");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to retrieve workflow details");
+      }
     }
 
     return responseData?.data;
@@ -778,7 +846,11 @@ export const updateWorkflowStatus = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(`Failed to update workflow status`);
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error(`Failed to update workflow status`);
+      }
     }
 
     return responseData?.data;
@@ -813,7 +885,11 @@ export const updateWorkflowStageEditability = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(`Failed to update workflow stage editability`);
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error(`Failed to update workflow stage editability`);
+      }
     }
 
     return responseData?.data;
@@ -840,7 +916,11 @@ export const retrieveWorkflowActivities = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to retrieve workflow activities");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to retrieve workflow activities");
+      }
     }
 
     return responseData?.data;
@@ -867,7 +947,11 @@ export const filterProtocolSectionChatHistory = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch chat history");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to fetch chat history");
+      }
     }
 
     return responseData?.data;
@@ -894,7 +978,11 @@ export const enterProtocolSectionChat = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to enter chat");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to enter chat");
+      }
     }
 
     return responseData?.data;
@@ -919,7 +1007,11 @@ export const getProtocolConverstion = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch chat");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to fetch chat");
+      }
     }
 
     return responseData?.data;
@@ -945,7 +1037,11 @@ export const streamConversation = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to start conversation streaming");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to start conversation streaming");
+      }
     }
 
     return responseData?.data;
@@ -975,7 +1071,11 @@ export const startNewChat = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to start conversation streaming");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to start conversation streaming");
+      }
     }
 
     return responseData?.data;
@@ -1003,7 +1103,11 @@ export const sendMessage = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to send message");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to send message");
+      }
     }
 
     return responseData?.data;
@@ -1031,7 +1135,11 @@ export const myProtocolsDashboard = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocols");
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to fetch protocols");
+      }
     }
 
     return responseData?.data;

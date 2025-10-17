@@ -276,7 +276,6 @@ export default function PipelineDefinitionsPage() {
     }).then(({ data, status }) => {
       console.log(status, data);
       setLoading(false);
-      const { run_id } = data;
       router.push(`/kitsa-admin/pipelines/runs`);
     });
   };

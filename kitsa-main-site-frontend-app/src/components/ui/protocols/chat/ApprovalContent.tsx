@@ -19,6 +19,7 @@ import ApprovalStatusBadge from "./ApprovalStatusBadge";
 import ContentFeedback from "./ContentFeedback";
 import { OAuthUser } from "@/types/auth";
 import WorkflowStatus from "./WorkflowStatus";
+import { ActiveOrgUser } from "@/types/user";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -29,6 +30,7 @@ interface ApprovalContentProps {
   feedbackItems: SectionComment[];
   saving: boolean;
   user: OAuthUser;
+  orgUsers: ActiveOrgUser[];
   updateLockStatus: (action: string) => Promise<void>;
   updateContent: (content: string) => Promise<void>;
   updateWorkflowStatus: (
@@ -59,6 +61,7 @@ export default function ApprovalContent({
   feedbackItems,
   saving,
   user,
+  orgUsers,
   addFeedback,
   editFeedback,
   resolveFeedback,
@@ -210,6 +213,7 @@ export default function ApprovalContent({
                 updateContent={updateContent}
                 updateWorkflowStatus={updateWorkflowStatus}
                 user={user}
+                orgUsers={orgUsers}
                 stages={stages}
                 currentStage={currentStage}
               />

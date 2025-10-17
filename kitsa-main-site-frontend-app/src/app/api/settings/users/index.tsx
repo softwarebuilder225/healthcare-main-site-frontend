@@ -112,7 +112,7 @@ export const addOrgUser = async (data: AddUserForm) => {
   }
 };
 
-export const getOrgUsers = async (data: GetOrgUsersData) => {
+export const getCustomerOrgUsers = async (data: GetOrgUsersData) => {
   try {
     await GetOrgUsersDataSchema.validate(data);
     const response = await apiClient.get("/organization/get_org_users", {
