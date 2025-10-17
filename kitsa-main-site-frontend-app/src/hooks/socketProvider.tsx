@@ -60,7 +60,7 @@ export function useProtocolChatWebSocket(
 
 // Message type definitions for type safety
 export interface ProtocolChatMessage extends WebSocketMessage {
-  type: "error" | "status" | "data";
+  type: "error" | "status" | "data" | "output";
   message: string;
 }
 
@@ -73,6 +73,7 @@ export function useProtocolChat(
     onProcessingStart?: () => void;
     onProcessingComplete?: () => void;
     onDataReceived?: (message: string) => void;
+    onStreamingReceived?: (message: string) => void;
   },
   endpoint?: string
 ) {
@@ -108,6 +109,14 @@ export function useProtocolChat(
               }
             } catch (error) {
               console.error("Failed to process data message:", error);
+            }
+            break;
+
+          case "output":
+            if (!handlers?.onStreamingReceived) {
+              console.log(chatData.message);
+            } else {
+              handlers.onStreamingReceived(chatData.message);
             }
             break;
 

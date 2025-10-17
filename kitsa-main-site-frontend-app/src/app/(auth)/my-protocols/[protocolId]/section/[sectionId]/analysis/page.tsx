@@ -194,32 +194,53 @@ export default function ProtocolFeasibilityAnalysisPage({
   }, []);
 
   // WebSocket connection with improved lifecycle management
-  const webSocket = useProtocolChat(protocolId, {
-    onError: (message: string) => {
-      showErrorToast(message);
-      setSending(false);
+  const webSocket = useProtocolChat(
+    protocolId,
+    {
+      onError: (message: string) => {
+        showErrorToast(message);
+        setSending(false);
+      },
+      onExpiredToken: () => {
+        logout();
+      },
+      onProcessingStart: () => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now(),
+            role: "agent",
+            content: "Analyzing...",
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        setSending(true);
+      },
+      onProcessingComplete: () => {
+        setSending(false);
+      },
+      onDataReceived: (message: string) => {
+        // setMessages((prev) => [
+        //   ...prev,
+        //   {
+        //     id: Date.now(),
+        //     role: "agent",
+        //     content: message,
+        //     timestamp: new Date().toISOString(),
+        //   },
+        // ]);
+        console.log(message);
+      },
+      onStreamingReceived: (message: string) => {
+        setMessages((prev) =>
+          prev.map((item, idx) =>
+            idx === prev.length - 1 ? { ...item, content: message } : item
+          )
+        );
+      },
     },
-    onExpiredToken: () => {
-      logout();
-    },
-    onProcessingStart: () => {
-      setSending(true);
-    },
-    onProcessingComplete: () => {
-      setSending(false);
-    },
-    onDataReceived: (message: string) => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          role: "agent",
-          content: message,
-          timestamp: new Date().toISOString(),
-        },
-      ]);
-    },
-  });
+    `/ws/abp/protocol/${protocolId}/ws/tool`
+  );
 
   // Update messages when conversation changes
   useEffect(() => {
