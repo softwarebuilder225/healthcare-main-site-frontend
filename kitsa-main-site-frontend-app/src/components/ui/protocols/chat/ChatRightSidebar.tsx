@@ -16,6 +16,7 @@ interface ChatRightSidebarProps {
   selectedComment: SectionComment | null;
   setSelectedComment: (item: SectionComment) => void;
   events: SectionEvent[];
+  onShowEventDetails: (event: SectionEvent) => void;
   onAddComment: (comment: string) => Promise<void>;
   onDeleteComment: (commentId: number) => Promise<void>;
   onResolveComment: (commentId: number) => Promise<void>;
@@ -35,6 +36,7 @@ export default function ChatRightSideBar({
   selectedComment,
   setSelectedComment,
   events,
+  onShowEventDetails,
   onAddComment,
   onDeleteComment,
   onResolveComment,
@@ -243,7 +245,11 @@ export default function ChatRightSideBar({
               <div className="p-6">
                 <div className="space-y-6">
                   {events.map((event) => (
-                    <ActivityItem key={event.id} event={event} />
+                    <ActivityItem
+                      key={event.id}
+                      event={event}
+                      onShowEventDetails={onShowEventDetails}
+                    />
                   ))}
                 </div>
               </div>
