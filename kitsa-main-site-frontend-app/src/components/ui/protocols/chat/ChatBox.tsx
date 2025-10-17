@@ -10,7 +10,6 @@ import {
 
 import { Message } from "@/types/protocol-agent";
 import MessageItem from "./MessageItem";
-// import WritingAnimation from "./WritingAnimation";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -155,23 +154,6 @@ export default function ChatBox({
                   compact={true}
                 />
               ))}
-              {/* {sending && (
-                <div className="flex items-start gap-3 mb-3">
-                  <div className="w-6 h-6 mt-1 rounded flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
-                    <img
-                      src="/images/Logo/logo-small.png"
-                      alt="Agent"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 max-w-[85%]">
-                    <div className="bg-gray-100 text-gray-800 px-3 py-2 rounded-lg text-sm">
-                      <WritingAnimation />
-                    </div>
-                  </div>
-                </div>
-              )} */}
-
               <div ref={messagesEndRef} />
             </>
           )}
