@@ -160,6 +160,7 @@ export interface WorkflowStage {
   workflow_actions: {
     forward_stage?: WorkflowStageAction;
     backward_stage?: WorkflowStageAction;
+    current_stage?: WorkflowStageAction;
   };
   user_is_assigned: boolean;
   min_approvers: number;

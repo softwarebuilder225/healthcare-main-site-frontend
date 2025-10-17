@@ -50,6 +50,8 @@ export default function ApprovalStatusBadge({
 }: ApprovalStatusBadgeProps) {
   const backwardAction: WorkflowStageAction | undefined =
     currentStage.workflow_actions?.backward_stage;
+  const currentStageAction: WorkflowStageAction | undefined =
+    currentStage.workflow_actions?.current_stage;
   const forwardAction: WorkflowStageAction | undefined =
     currentStage.workflow_actions?.forward_stage;
 
@@ -163,6 +165,21 @@ export default function ApprovalStatusBadge({
                       updateWorkflowStatus("backward_stage", backwardAction, "")
                     }
                     title={backwardAction.label}
+                  />
+                )}
+                {currentStageAction && (
+                  <Button
+                    variant="quaternary"
+                    size="small"
+                    disabled={saving}
+                    onClick={() =>
+                      updateWorkflowStatus(
+                        "current_stage",
+                        currentStageAction,
+                        ""
+                      )
+                    }
+                    title={currentStageAction.label}
                   />
                 )}
                 {forwardAction && (
