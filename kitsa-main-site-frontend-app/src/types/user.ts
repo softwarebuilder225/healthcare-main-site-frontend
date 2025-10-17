@@ -123,6 +123,12 @@ export type Profile = {
   profile_photo_medium_url: string | null;
 };
 
+export type SimplifiedUserDetails = {
+  email: string;
+  name?: string;
+  profile_photo_thumbnail_url?: string;
+};
+
 // Types for form data and validation
 export type PersonalInfoFormData = {
   name: string;

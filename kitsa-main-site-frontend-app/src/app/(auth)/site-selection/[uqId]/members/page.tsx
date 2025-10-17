@@ -28,7 +28,7 @@ import {
   updateSiteSelectionTeamMembers,
   getSiteSelectionTeamMembers,
 } from "@/app/api/site-selection";
-import { getOrgUsers } from "@/app/api/settings/users";
+import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import NewSiteSelectionMemberModal from "@/components/ui/site-selection/NewSiteSelectionMemberModal";
 import EditSiteSelectionMemberModal from "@/components/ui/site-selection/EditSiteSelectionMemberModal";
 import { UserOrg } from "@/types/auth";
@@ -243,7 +243,7 @@ export default function SiteSelectionMembersPage() {
       ? JSON.parse(localStorage.getItem("active-org") || "{}")
       : null;
 
-    getOrgUsers({
+    getCustomerOrgUsers({
       page: 0,
       limit: 100,
       org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,

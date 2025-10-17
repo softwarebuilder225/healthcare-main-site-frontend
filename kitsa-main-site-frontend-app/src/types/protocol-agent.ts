@@ -1,3 +1,5 @@
+import { SimplifiedUserDetails } from "./user";
+
 export interface TrialInfoResponse {
   type: "trial_info";
   trialId: string;
@@ -67,11 +69,7 @@ export interface ProtocolTeamMember {
   can_edit: boolean;
   can_manage_team: boolean;
   created_at?: string | null;
-  details: {
-    email: string;
-    name?: string;
-    profile_photo_thumbnail_url?: string;
-  };
+  details: SimplifiedUserDetails;
 }
 
 export interface ProtocolDetails {
@@ -162,6 +160,7 @@ export interface WorkflowStage {
   workflow_actions: {
     forward_stage?: WorkflowStageAction;
     backward_stage?: WorkflowStageAction;
+    current_stage?: WorkflowStageAction;
   };
   user_is_assigned: boolean;
   min_approvers: number;
@@ -193,8 +192,7 @@ export interface SectionEvent {
   content_status: string;
   action: string;
   user_id: number;
-  user_name: string;
-  user_email: string;
+  user_details: SimplifiedUserDetails;
   from_status: string;
   to_status: string;
   from_stage_id: number;

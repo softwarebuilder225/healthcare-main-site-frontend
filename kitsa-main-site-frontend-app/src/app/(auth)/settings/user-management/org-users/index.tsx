@@ -24,7 +24,7 @@ import {
   GetOrgUsersData,
 } from "@/types/org";
 import {
-  getOrgUsers,
+  getCustomerOrgUsers,
   addOrgUser,
   deleteOrgUser,
   updateOrgUserRole,
@@ -576,7 +576,9 @@ export default function UserManagementSection({
         )
       );
 
-      const responseData = await getOrgUsers(cleanPayload as GetOrgUsersData);
+      const responseData = await getCustomerOrgUsers(
+        cleanPayload as GetOrgUsersData
+      );
 
       const users = responseData?.data?.users || [];
 

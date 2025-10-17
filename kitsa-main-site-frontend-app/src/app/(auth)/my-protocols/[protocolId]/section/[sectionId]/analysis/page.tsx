@@ -53,9 +53,12 @@ import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import { OAuthUser } from "@/types/auth";
+import { ActiveOrgUser } from "@/types/user";
+import { getCustomerOrgUsers } from "@/app/api/settings/users";
 
 // Import the new WebSocket hook
 import { useProtocolChat } from "@/hooks/socketProvider";
+import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -71,6 +74,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
+  const [loadingContentVersion, setLoadingContentVersion] = useState(false);
 
   const LAYOUT_MODE_KAY = "analysis-layout-mode";
   const LEFT_SIDEBAR_COLLAPSED_KEY = "analysis-left-sidebar-collapsed";
@@ -116,6 +120,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [showStartModal, setShowStartModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [showContentVersionModal, setShowContentVersionModal] = useState(false);
 
   // Data states
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
@@ -136,11 +141,17 @@ export default function ProtocolFeasibilityAnalysisPage({
     null
   );
   const [events, setEvents] = useState<SectionEvent[]>([]);
+  const [contentVersions, setContentVersions] = useState<
+    ProtocolSectionContent[]
+  >([]);
+  const [selectedContentVersion, setSelectedContentVersion] =
+    useState<ProtocolSectionContent | null>(null);
   const [feedbackItems, setFeedbackItems] = useState<SectionComment[]>([]);
   const [replyToComment, setReplyToComment] = useState<number | null>(null);
   const [newFeedback, setNewFeedback] = useState("");
   const [selectedText, setSelectedText] = useState("");
   const [selectedRange, setSelectedRange] = useState<any | null>(null);
+  const [orgMembers, setOrgMembers] = useState<ActiveOrgUser[]>([]);
 
   // Auto-collapse sidebars based on layout mode
   useEffect(() => {
@@ -165,6 +176,22 @@ export default function ProtocolFeasibilityAnalysisPage({
       String(rightSidebarCollapsed)
     );
   }, [rightSidebarCollapsed]);
+
+  useEffect(() => {
+    getCustomerOrgUsers({
+      page: 0,
+      limit: 100,
+    })
+      .then(({ data }) => {
+        const { users = [] } = data;
+
+        setOrgMembers(users);
+      })
+      .catch((err) => {
+        console.error(err);
+        showErrorToast(err?.message || "Failed to fetch organization users");
+      });
+  }, []);
 
   // WebSocket connection with improved lifecycle management
   const webSocket = useProtocolChat(protocolId, {
@@ -247,6 +274,40 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
   };
 
+  const onShowEventDetails = (event: SectionEvent) => {
+    const found = contentVersions.find(
+      (item) => item.id === event.content_version_id
+    );
+
+    if (found) {
+      setSelectedContentVersion(found);
+      setShowContentVersionModal(true);
+      return;
+    }
+
+    setSelectedContentVersion(null);
+    setLoadingContentVersion(true);
+    setShowContentVersionModal(true);
+    retrieveProtocolSectionContent(
+      protocolId,
+      sectionId,
+      event.content_version_id
+    )
+      .then((data) => {
+        console.log("contentVersion: ", data);
+        setContentVersions([...contentVersions, data]);
+        setSelectedContentVersion(data);
+      })
+      .catch((error: any) => {
+        showErrorToast(
+          error?.message || "Failed to retrieve the content version."
+        );
+      })
+      .finally(() => {
+        setLoadingContentVersion(false);
+      });
+  };
+
   useEffect(() => {
     fetchComments();
   }, [protocolId, sectionId, sectionContent]);
@@ -300,6 +361,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         setProtocol(protocolData);
         setSection(sectionData);
         setSectionContent(sectionContentData);
+        setContentVersions([sectionContentData]);
         setWorkflowStages(workflow_stages);
         setFeedbackItems(
           content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
@@ -814,6 +876,7 @@ export default function ProtocolFeasibilityAnalysisPage({
                         saving={saving}
                         setMobileMenuOpen={setMobileMenuOpen}
                         user={user as OAuthUser}
+                        orgUsers={orgMembers}
                         stages={workflowStages}
                         currentStage={currentWorkflowStage}
                         updateLockStatus={handleContentLockStatusUpdate}
@@ -844,6 +907,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               comments={comments}
               currentUser={user}
               events={events}
+              onShowEventDetails={onShowEventDetails}
               onAddComment={handleAddComment("comment")}
               onDeleteComment={handleDeleteComment("comment")}
               onResolveComment={handleResolveComment("comment")}
@@ -873,6 +937,15 @@ export default function ProtocolFeasibilityAnalysisPage({
         onClose={() => setShowHistoryModal(false)}
         onSelect={handleHistoryClick}
         conversations={history}
+      />
+
+      <ContentVersionModal
+        isOpen={showContentVersionModal}
+        onClose={() => {
+          setShowContentVersionModal(false);
+        }}
+        loading={loadingContentVersion}
+        contentVersion={selectedContentVersion}
       />
 
       {/* Feedback Modal */}

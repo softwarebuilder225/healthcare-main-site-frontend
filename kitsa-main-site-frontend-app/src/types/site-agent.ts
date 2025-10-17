@@ -1,3 +1,5 @@
+import { SimplifiedUserDetails } from "./user";
+
 export interface ListItem {
   name: string;
   description: string;
@@ -41,7 +43,14 @@ export interface SuggestionResponse {
   suggestions: string[];
 }
 
-export type ResponseItem = string | ListResponse | FileUploadResponse | SiteListResponse | LoadingResponse | DocumentResponse | SuggestionResponse;
+export type ResponseItem =
+  | string
+  | ListResponse
+  | FileUploadResponse
+  | SiteListResponse
+  | LoadingResponse
+  | DocumentResponse
+  | SuggestionResponse;
 
 export interface ChatMessage {
   query: string;
@@ -103,11 +112,7 @@ export interface SiteSelectionTrial {
 export interface SiteSelectionTeamMember {
   id: number;
   user_id: number;
-  details: {
-    email: string;
-    name: string;
-    profile_photo_thumbnail_url: string | null;
-  };
+  details: SimplifiedUserDetails;
   role: string;
   can_edit: boolean;
   can_manage_team: boolean;
