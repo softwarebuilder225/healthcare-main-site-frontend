@@ -7,48 +7,33 @@ import {
   PhoneOutlined,
   UserOutlined,
   GlobalOutlined,
-  DeleteOutlined,
-  EyeOutlined,
-  PlusOutlined,
 } from "@ant-design/icons";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import Table from "@/components/ui/table/Table";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import { LoadingOutlined } from "@ant-design/icons";
+import Autocomplete from "@/components/ui/Autocomplete";
+import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import Checkbox from "@/components/ui/Checkbox";
 
 import { EditSiteNameModal } from "../EditSiteNameModal";
 import { EditSiteLocationModal } from "../EditSiteLocationModal";
 import { EditSiteCoordsModal } from "../EditSiteCoordsModal";
 import SiteInformationModal from "../SiteInformationModal";
 import PrimaryContactModal from "../PrimaryContactModal";
-import AddTeamMemberModal from "../AddTeamMemberModal";
-import EditTeamMemberModal from "../EditTeamMemberModal";
-import ViewTeamMemberModal from "../ViewTeamMemberModal";
 
-import {
-  getSiteDetailInfo,
-  getSiteDetailTeamMembers,
-} from "@/app/api/site/detail";
-import {
-  createSiteTeamMember,
-  updateSiteTeamMember,
-  deleteSiteTeamMember,
-} from "@/app/api/manage-sites";
+import { getSiteDetailInfo, getSiteDetailQA } from "@/app/api/site/detail";
+import { getQADefinitions, updateSiteQA } from "@/app/api/manage-sites";
 import {
   renameSitesImmediate,
   updateSiteLocationsImmediate,
   updateSiteCoordinatesImmediate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
-
-import { FilterField } from "@/types";
-import { Edit } from "lucide-react";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -160,26 +145,8 @@ export default function InformationPage() {
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
 
-  const FILTERS_STORAGE_KEY = "manage-sites-clinical-trials-table";
-  const defaultFilters: FilterField[] = [];
-
-  const [filters, setFilters] = useState<FilterField[]>(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {}
-      }
-    }
-    return defaultFilters;
-  });
-
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [siteDetails, setSiteDetails] = useState<any>(null);
-  const [siteDetailLoading, setSiteDetailLoading] = useState(false);
-  const [data, setData] = useState<any[]>([]);
-  const [teamMembersLoading, setTeamMembersLoading] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
@@ -187,123 +154,157 @@ export default function InformationPage() {
   const [isSiteInfoModalOpen, setIsSiteInfoModalOpen] = useState(false);
   const [isPrimaryContactModalOpen, setIsPrimaryContactModalOpen] =
     useState(false);
-  const [isDeleteTeamMemberModalOpen, setIsDeleteTeamMemberModalOpen] =
-    useState(false);
-  const [teamMemberToDelete, setTeamMemberToDelete] = useState<any>(null);
-  const [isAddTeamMemberModalOpen, setIsAddTeamMemberModalOpen] =
-    useState(false);
-  const [isEditTeamMemberModalOpen, setIsEditTeamMemberModalOpen] =
-    useState(false);
-  const [teamMemberToEdit, setTeamMemberToEdit] = useState<any>(null);
-  const [isViewTeamMemberModalOpen, setIsViewTeamMemberModalOpen] =
-    useState(false);
-  const [teamMemberToView, setTeamMemberToView] = useState<any>(null);
 
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 10,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-  const [search, setSearch] = useState("");
+  // QA form state
+  const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
+  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const initialize = async () => {
       try {
-        await Promise.all([fetchSiteDetails(), fetchSiteTeamMembers(false)]);
+        setLoading(true);
+        await Promise.all([fetchSiteDetails(), fetchQADefList()]);
+        await fetchSiteQA();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch site details.");
       } finally {
-        setIsInitialLoad(false);
+        setLoading(false);
       }
     };
     initialize();
   }, [profileId]);
 
-  useEffect(() => {
-    if (isInitialLoad) return;
-    const fetchData = async () => {
-      setTeamMembersLoading(true);
-      await fetchSiteTeamMembers(false);
-      setTeamMembersLoading(false);
-    };
-    fetchData();
-  }, [pagination.page, pagination.pageSize]);
-
   const fetchSiteDetails = async () => {
-    try {
-      setSiteDetailLoading(true);
-      const responseData = await getSiteDetailInfo({
-        profile_id: String(profileId),
-      });
-      setSiteDetails(responseData.data);
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch site details.");
-    } finally {
-      setSiteDetailLoading(false);
-    }
+    const responseData = await getSiteDetailInfo({
+      profile_id: String(profileId),
+    });
+    setSiteDetails(responseData.data);
   };
 
-  const fetchSiteTeamMembers = async (isReset: boolean) => {
-    try {
-      setTeamMembersLoading(true);
-      const responseData = await getSiteDetailTeamMembers({
-        profile_id: String(profileId),
-      });
-      const { data } = responseData;
-      setData(data?.members || []);
-      setPagination((p) => ({
-        ...p,
-        total: data?.total_members || 0,
-      }));
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch site team members.");
-    } finally {
-      setTeamMembersLoading(false);
-    }
+  const fetchQADefList = async () => {
+    const responseData = await getQADefinitions({ include_inactive: false });
+    setQADefinitions(responseData.data?.groups || []);
   };
 
-  const handleFilterChange = (newFilters: FilterField[]) => {
-    setFilters(newFilters);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
-    }
-  };
-
-  const handleApplyFilters = async () => {
-    setTeamMembersLoading(true);
-    await fetchSiteTeamMembers(false);
-    setTeamMembersLoading(false);
-  };
-
-  const handleResetFilters = async () => {
-    setFilters(defaultFilters);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
-    }
-    setTeamMembersLoading(true);
-    await fetchSiteTeamMembers(true);
-    setTeamMembersLoading(false);
-  };
-
-  const handleRemoveFilter = (key: string) => {
-    setFilters((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                  ? []
-                  : "",
+  const fetchSiteQA = async () => {
+    const responseData = await getSiteDetailQA({
+      profile_id: String(profileId),
+    });
+    if (responseData.status === "success" && responseData.data?.groups) {
+      const formDataFromAPI: Record<string, any> = {};
+      Object.entries(responseData.data.groups).forEach(
+        ([, groupData]: [string, any]) => {
+          Object.entries(groupData).forEach(
+            ([questionId, value]: [string, any]) => {
+              if (value !== null && value !== undefined) {
+                if (typeof value === "object" && value.standard !== undefined) {
+                  formDataFromAPI[questionId] = {
+                    standard: value.standard || [],
+                    custom: value.custom || [],
+                  };
+                } else if (Array.isArray(value)) {
+                  formDataFromAPI[questionId] = value;
+                } else {
+                  formDataFromAPI[questionId] = value;
+                }
+              }
             }
-          : f
-      )
-    );
+          );
+        }
+      );
+      setFormData(formDataFromAPI);
+    }
+  };
+
+  const handleInputChange = (questionId: string, value: any) => {
+    setFormData((prev) => ({ ...prev, [questionId]: value }));
+  };
+
+  const buildDefinitionMap = (groups: any[]) => {
+    const defMap: Record<string, any> = {};
+    groups.forEach((group) => {
+      (group.questions || []).forEach((q: any) => {
+        defMap[q.question_id] = q;
+      });
+    });
+    return defMap;
+  };
+
+  const buildPayloadFromFormData = () => {
+    const defMap = buildDefinitionMap(qaDefinitions);
+    const payload: Record<string, any> = {};
+
+    Object.entries(formData).forEach(([questionId, value]) => {
+      const def = defMap[questionId];
+      if (!def) return;
+
+      if (def.form_field_type === "multiselect_with_other") {
+        if (
+          value &&
+          typeof value === "object" &&
+          value.standard !== undefined
+        ) {
+          const options = def?.allowed_values?.options || [];
+          const standardValues = (value.standard || []).map((label: string) => {
+            const option = options.find((opt: any) => opt.label === label);
+            return option?.value || label;
+          });
+          payload[questionId] = {
+            standard: standardValues,
+            custom: value.custom || [],
+          };
+        } else if (Array.isArray(value)) {
+          const options = def?.allowed_values?.options || [];
+          const standardSet = new Set(
+            options.map((opt: any) =>
+              opt?.value !== undefined ? opt.value : opt
+            )
+          );
+          const selectedValues: string[] = value as string[];
+          const standard: string[] = [];
+          const custom: string[] = [];
+          selectedValues.forEach((v) => {
+            if (standardSet.has(v)) standard.push(v);
+            else if (typeof v === "string" && v.trim().length > 0)
+              custom.push(v);
+          });
+          payload[questionId] = { standard, custom };
+        } else {
+          payload[questionId] = { standard: [], custom: [] };
+        }
+      } else if (def.form_field_type === "multiselect") {
+        const options = def?.allowed_values?.options || [];
+        const convertedValues = (value || []).map((label: string) => {
+          const option = options.find((opt: any) => opt.label === label);
+          return option?.value || label;
+        });
+        payload[questionId] = convertedValues;
+      } else {
+        payload[questionId] = value;
+      }
+    });
+
+    return payload;
+  };
+
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      const answersPayload = buildPayloadFromFormData();
+      const response = await updateSiteQA(Number(siteDetails?.site_id), {
+        answers: answersPayload,
+      });
+      if (response.status === "success") {
+        showSuccessToast("Site Q&A information updated successfully");
+      } else {
+        showErrorToast(response.message || "Failed to update site Q&A");
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to update site Q&A");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleRenameSite = async (newSiteName: string) => {
@@ -536,140 +537,336 @@ export default function InformationPage() {
     }
   };
 
-  const handleDeleteTeamMember = (teamMember: any) => {
-    setTeamMemberToDelete(teamMember);
-    setIsDeleteTeamMemberModalOpen(true);
-  };
+  const renderFormField = (question: any) => {
+    const { question_id, label, form_field_type, allowed_values } = question;
+    const value = formData[question_id];
 
-  const handleConfirmDeleteTeamMember = async () => {
-    if (!teamMemberToDelete) return;
-    setModalLoading(true);
-    try {
-      const response = await deleteSiteTeamMember(teamMemberToDelete.id);
-      if (response?.status === "success") {
-        showSuccessToast(
-          response?.message || "Team member deleted successfully"
+    switch (form_field_type) {
+      case "number":
+        return (
+          <div
+            key={question_id}
+            className="mb-4 w-full md:w-full lg:w-1/3 pr-2"
+          >
+            <TextField
+              label={label}
+              type="number"
+              value={value || ""}
+              onChange={(e) =>
+                handleInputChange(question_id, parseInt(e.target.value) || null)
+              }
+              placeholder={`Enter ${label.toLowerCase()}`}
+              fullWidth
+              showArrow={false}
+            />
+          </div>
         );
-        setIsDeleteTeamMemberModalOpen(false);
-        setData((prev) =>
-          prev.filter((member) => member.id !== teamMemberToDelete.id)
+
+      case "textarea":
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <TextField
+              label={label}
+              multiple={true}
+              rows={4}
+              value={value || ""}
+              onChange={(e) => handleInputChange(question_id, e.target.value)}
+              placeholder={`Enter ${label.toLowerCase()}`}
+              fullWidth
+            />
+          </div>
         );
-        setTeamMemberToDelete(null);
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete team member");
-    } finally {
-      setModalLoading(false);
+
+      case "boolean":
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <Checkbox
+              label={label}
+              checked={value || false}
+              onChange={(e) => handleInputChange(question_id, e.target.checked)}
+            />
+          </div>
+        );
+
+      case "multiselect":
+        const multiselectOptions =
+          allowed_values?.options?.map((option: any) => ({
+            label: option.label || option,
+            value: option.value || option,
+          })) || [];
+
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <Autocomplete
+              isMulti={true}
+              options={multiselectOptions}
+              value={
+                value
+                  ? value.map((v: string) => ({
+                      label:
+                        multiselectOptions.find((opt: any) => opt.value === v)
+                          ?.label || v,
+                      value: v,
+                    }))
+                  : []
+              }
+              onChange={(selected) => {
+                const values = selected
+                  ? selected.map((item: any) => item.value)
+                  : [];
+                handleInputChange(question_id, values);
+              }}
+              placeholder={`Select ${label.toLowerCase()}`}
+              fullWidth
+            />
+          </div>
+        );
+
+      case "multiselect_with_other":
+        const standardOptions =
+          allowed_values?.options?.map((option: any) => ({
+            label: option.label || option,
+            value: option.value || option,
+          })) || [];
+
+        let standardValue: Array<{ label: string; value: string }> = [];
+        let customValue: Array<{ label: string; value: string }> = [];
+
+        if (
+          value &&
+          typeof value === "object" &&
+          value.standard !== undefined
+        ) {
+          standardValue = (value.standard || []).map((v: string) => ({
+            label:
+              standardOptions.find((opt: any) => opt.value === v)?.label || v,
+            value: v,
+          }));
+          customValue = (value.custom || []).map((v: string) => ({
+            label: v,
+            value: v,
+          }));
+        } else if (Array.isArray(value)) {
+          const standardSet = new Set(
+            standardOptions.map((opt: any) => opt.value)
+          );
+          const standardValues: string[] = [];
+          const customValues: string[] = [];
+          value.forEach((v: string) => {
+            if (standardSet.has(v)) standardValues.push(v);
+            else customValues.push(v);
+          });
+          standardValue = standardValues.map((v: string) => ({
+            label:
+              standardOptions.find((opt: any) => opt.value === v)?.label || v,
+            value: v,
+          }));
+          customValue = customValues.map((v: string) => ({
+            label: v,
+            value: v,
+          }));
+        }
+
+        const handleStandardChange = (selected: any) => {
+          const standardValues = selected
+            ? selected.map((item: any) => item.value)
+            : [];
+          const currentFormData = formData[question_id];
+          let currentCustom: string[] = [];
+          if (Array.isArray(currentFormData)) {
+            const standardSet = new Set(
+              standardOptions.map((opt: any) => opt.value)
+            );
+            currentCustom = currentFormData.filter(
+              (v: string) => !standardSet.has(v)
+            );
+          } else if (
+            currentFormData &&
+            typeof currentFormData === "object" &&
+            currentFormData.custom
+          ) {
+            currentCustom = currentFormData.custom;
+          }
+          handleInputChange(question_id, {
+            standard: standardValues,
+            custom: currentCustom,
+          });
+        };
+
+        const handleCustomChange = (selected: any) => {
+          const customValues = selected
+            ? selected.map((item: any) => item.value)
+            : [];
+          const currentFormData = formData[question_id];
+          let currentStandard: string[] = [];
+          if (Array.isArray(currentFormData)) {
+            const standardSet = new Set(
+              standardOptions.map((opt: any) => opt.value)
+            );
+            currentStandard = currentFormData.filter((v: string) =>
+              standardSet.has(v)
+            );
+          } else if (
+            currentFormData &&
+            typeof currentFormData === "object" &&
+            currentFormData.standard
+          ) {
+            currentStandard = currentFormData.standard;
+          }
+          handleInputChange(question_id, {
+            standard: currentStandard,
+            custom: customValues,
+          });
+        };
+
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <Autocomplete
+                  isMulti={true}
+                  options={standardOptions}
+                  value={standardValue}
+                  onChange={handleStandardChange}
+                  placeholder={`Select ${label.toLowerCase()}`}
+                  fullWidth
+                />
+              </div>
+              <div className="flex-1">
+                <CreatableAutocomplete
+                  isMulti={true}
+                  options={[]}
+                  value={customValue}
+                  onChange={handleCustomChange}
+                  placeholder={`Add custom ${label.toLowerCase()}`}
+                  fullWidth
+                />
+              </div>
+            </div>
+          </div>
+        );
+
+      default:
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <TextField
+              label={label}
+              type="text"
+              value={value || ""}
+              onChange={(e) => handleInputChange(question_id, e.target.value)}
+              placeholder={`Enter ${label.toLowerCase()}`}
+              fullWidth
+            />
+          </div>
+        );
     }
   };
 
-  const handleAddTeamMember = async (data: any) => {
-    setModalLoading(true);
-    try {
-      const response = await createSiteTeamMember(data);
-      if (response?.status === "success") {
-        showSuccessToast(response?.message || "Team member added successfully");
-        setIsAddTeamMemberModalOpen(false);
-        // Refresh the team members list
-        await fetchSiteTeamMembers(false);
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to add team member");
-    } finally {
-      setModalLoading(false);
-    }
+  const renderGroup = (group: any) => {
+    const { group_name, questions } = group;
+    if (group_name === "therapeautic_experience") return null;
+
+    const groupedQuestions = questions.reduce((acc: any, question: any) => {
+      const cat = question.category;
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(question);
+      return acc;
+    }, {});
+
+    return Object.entries(groupedQuestions).map(
+      ([categoryName, categoryQuestions]: [string, any]) => (
+        <div
+          key={`${group_name}-${categoryName}`}
+          className="rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]"
+        >
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">
+            {categoryName}
+          </h3>
+          <div className="lg:flex lg:flex-wrap">
+            {categoryQuestions.map((question: any) =>
+              renderFormField(question)
+            )}
+          </div>
+        </div>
+      )
+    );
   };
 
-  const handleEditTeamMember = (teamMember: any) => {
-    setTeamMemberToEdit(teamMember);
-    setIsEditTeamMemberModalOpen(true);
+  const processGroups = (groups: any[]) => {
+    const capabilityGroups = [
+      "phase_capabilities",
+      "additional_capabilities",
+      "essential_capabilities",
+    ];
+    const infrastructureGroups = [
+      "infra_statistics",
+      "imaging_equipment",
+      "laboratory_capabilities",
+    ];
+    const excludedGroups = [...capabilityGroups, ...infrastructureGroups];
+    const otherGroups = groups.filter(
+      (group) => !excludedGroups.includes(group.group_name)
+    );
+
+    const phaseGroup = groups.find(
+      (g) => g.group_name === "phase_capabilities"
+    );
+    const additionalGroup = groups.find(
+      (g) => g.group_name === "additional_capabilities"
+    );
+    const essentialGroup = groups.find(
+      (g) => g.group_name === "essential_capabilities"
+    );
+
+    const combinedCapabilityGroup = {
+      group_name: "capabilities_experience",
+      group_label: "Capabilities & Experience",
+      questions: [
+        ...(phaseGroup?.questions || []),
+        ...(additionalGroup?.questions || []),
+        ...(essentialGroup?.questions || []),
+      ],
+    };
+
+    const infraStatsGroup = groups.find(
+      (g) => g.group_name === "infra_statistics"
+    );
+    const imagingGroup = groups.find(
+      (g) => g.group_name === "imaging_equipment"
+    );
+    const labGroup = groups.find(
+      (g) => g.group_name === "laboratory_capabilities"
+    );
+
+    const combinedInfrastructureGroup = {
+      group_name: "infrastructure",
+      group_label: "Infrastructure",
+      questions: [
+        ...(infraStatsGroup?.questions || []),
+        ...(imagingGroup?.questions || []),
+        ...(labGroup?.questions || []),
+      ],
+    };
+
+    return [
+      ...otherGroups,
+      combinedCapabilityGroup,
+      combinedInfrastructureGroup,
+    ];
   };
 
-  const handleViewTeamMember = (teamMember: any) => {
-    setTeamMemberToView(teamMember);
-    setIsViewTeamMemberModalOpen(true);
-  };
-
-  const handleUpdateTeamMember = async (data: any) => {
-    if (!teamMemberToEdit) return;
-    setModalLoading(true);
-    try {
-      const response = await updateSiteTeamMember(teamMemberToEdit.id, data);
-      if (response?.status === "success") {
-        showSuccessToast(
-          response?.message || "Team member updated successfully"
-        );
-        setIsEditTeamMemberModalOpen(false);
-        setTeamMemberToEdit(null);
-        // Refresh the team members list
-        await fetchSiteTeamMembers(false);
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update team member");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const columns = [
-    {
-      label: "Display Name",
-      accessor: "display_name",
-      sortable: true,
-    },
-    { label: "Role", accessor: "role", sortable: true },
-    { label: "Email", accessor: "email", sortable: true },
-    { label: "Phone", accessor: "phone", sortable: true },
-    { label: "URL for CV", accessor: "cv_url", sortable: true },
-    {
-      label: "Actions",
-      accessor: "action",
-      renderCell: (row: any) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: (
-                <EyeOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
-              ),
-              onClick: () => handleViewTeamMember(row),
-              ariaLabel: "view-team-member",
-              title: "View Team Member",
-            },
-            {
-              icon: <EditOutlined className="text-blue-500" />,
-              onClick: () => handleEditTeamMember(row),
-              ariaLabel: "edit-team-member",
-              title: "Edit Team Member",
-            },
-            {
-              icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => handleDeleteTeamMember(row),
-              ariaLabel: "delete-team-member",
-              title: "Delete Team Member",
-            },
-          ]}
-        />
-      ),
-    },
-  ];
-
-  const tableButtons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: () => setIsAddTeamMemberModalOpen(true),
-      ariaLabel: "add-team-member",
-      title: "Add Team Member",
-      variant: "primary" as const,
-    },
-  ];
+  if (loading) {
+    return (
+      <div className="w-full flex justify-center py-10">
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
-      {siteDetailLoading && (
-        <div className="w-full flex justify-center py-10">
-          <Spin size="large" />
-        </div>
-      )}
       {siteDetails && (
         <div className="mb-6 container">
           <div className="flex flex-col sm:flex-row gap-12 px-2 mb-6">
@@ -867,22 +1064,23 @@ export default function InformationPage() {
           </div>
         </div>
       )}
-
-      <Table
-        id={"manage-sites-clinical-trials-table"}
-        columns={columns}
-        data={data}
-        loading={teamMembersLoading}
-        searchValue={search}
-        onSearch={setSearch}
-        pagination={pagination}
-        buttons={tableButtons}
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        onApplyFilters={handleApplyFilters}
-        onResetFilters={handleResetFilters}
-        onRemoveFilter={handleRemoveFilter}
-      />
+      <div className="w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {processGroups(qaDefinitions).map((group) => renderGroup(group))}
+        </div>
+        <div className="flex justify-end items-center mt-6">
+          <Button
+            title="Save Changes"
+            variant="secondary"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="px-6"
+            endIcon={
+              isSubmitting ? <Spin size="small" color="white" /> : undefined
+            }
+          />
+        </div>
+      </div>
 
       <EditSiteNameModal
         isOpen={isRenameModalOpen}
@@ -936,50 +1134,6 @@ export default function InformationPage() {
           primary_contact_info: siteDetails?.primary_contact_info,
         }}
         loading={modalLoading}
-      />
-
-      <ConfirmModal
-        isOpen={isDeleteTeamMemberModalOpen}
-        onClose={() => {
-          setIsDeleteTeamMemberModalOpen(false);
-          setTeamMemberToDelete(null);
-        }}
-        onConfirm={handleConfirmDeleteTeamMember}
-        title="Delete Team Member"
-        description={`Are you sure you want to delete ${
-          teamMemberToDelete?.display_name || "this team member"
-        }? This action cannot be undone.`}
-        confirmText="Delete"
-        loading={modalLoading}
-        confirmLoadingStartIcon={<LoadingOutlined />}
-      />
-
-      <AddTeamMemberModal
-        isOpen={isAddTeamMemberModalOpen}
-        onClose={() => setIsAddTeamMemberModalOpen(false)}
-        onSuccess={handleAddTeamMember}
-        profileId={String(profileId)}
-        loading={modalLoading}
-      />
-
-      <EditTeamMemberModal
-        isOpen={isEditTeamMemberModalOpen}
-        onClose={() => {
-          setIsEditTeamMemberModalOpen(false);
-          setTeamMemberToEdit(null);
-        }}
-        onSuccess={handleUpdateTeamMember}
-        teamMember={teamMemberToEdit}
-        loading={modalLoading}
-      />
-
-      <ViewTeamMemberModal
-        isOpen={isViewTeamMemberModalOpen}
-        onClose={() => {
-          setIsViewTeamMemberModalOpen(false);
-          setTeamMemberToView(null);
-        }}
-        teamMember={teamMemberToView}
       />
     </div>
   );

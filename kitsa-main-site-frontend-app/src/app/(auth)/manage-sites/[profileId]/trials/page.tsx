@@ -55,7 +55,7 @@ const getStatusValueFromDisplay = (displayText: string): string => {
 export default function TrialsPage() {
   const { profileId } = useParams();
 
-  const FILTERS_STORAGE_KEY = "manage-sites-clinical-trials-table";
+  const FILTERS_STORAGE_KEY = "site-detail-trials-table-filters";
   const defaultFilters: FilterField[] = [
     {
       key: "nct_id",
@@ -133,12 +133,21 @@ export default function TrialsPage() {
 
   const fetchTrials = async (isReset: boolean) => {
     try {
+      const payload = isReset
+        ? {
+            nct_id: undefined,
+          }
+        : {
+            nct_id:
+              filters
+                .filter((f) => f.key === "nct_id")
+                .map((f) => f.value)[0] || undefined,
+          };
       const responseData = await getSiteDetailTrials({
         profile_id: String(profileId),
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        sort_by: "start_date",
-        sort_dir: "desc",
+        ...payload,
       });
 
       const { data } = responseData;
@@ -184,11 +193,7 @@ export default function TrialsPage() {
           ? {
               ...f,
               value:
-                f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                  ? []
-                  : "",
+                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
             }
           : f
       )
@@ -364,7 +369,7 @@ export default function TrialsPage() {
         Trial Information
       </h2>
       <Table
-        id={"manage-sites-clinical-trials-table"}
+        id={"site-detail-trials-table"}
         columns={columns}
         data={data}
         loading={trialsLoading}

@@ -2,7 +2,7 @@ import * as Yup from "yup";
 import apiClient from "@/app/api/client";
 
 // Schema definitions
-const siteCurationDashboardSchema = Yup.object().shape({
+const SiteCurationDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
   action_type: Yup.array().of(Yup.string()).optional(),
@@ -30,7 +30,7 @@ const siteCurationDashboardSchema = Yup.object().shape({
   download_results: Yup.boolean().optional(),
 });
 
-const getPendingCurationItemsSchema = Yup.object().shape({
+const GetPendingCurationItemsSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
 
@@ -45,7 +45,7 @@ const getPendingCurationItemsSchema = Yup.object().shape({
 });
 
 // Reject pending requests schema
-const rejectPendingRequestsSchema = Yup.object().shape({
+const RejectPendingRequestsSchema = Yup.object().shape({
   rejections: Yup.array()
     .of(
       Yup.object().shape({
@@ -59,27 +59,27 @@ const rejectPendingRequestsSchema = Yup.object().shape({
 });
 
 // Get site curation history schema
-const getSiteCurationHistorySchema = Yup.object().shape({
+const GetSiteCurationHistorySchema = Yup.object().shape({
   kitsaId: Yup.string().required(),
 });
 
 // Deletion schemas
-const submitDeleteSitesSchema = Yup.object().shape({
+const SubmitDeleteSitesSchema = Yup.object().shape({
   site_ids: Yup.array().of(Yup.number()).required(),
   reason: Yup.string().required(),
 });
 
-const approveDeleteSitesSchema = Yup.object().shape({
+const ApproveDeleteSitesSchema = Yup.object().shape({
   kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
-const immediateDeleteSitesSchema = Yup.object().shape({
+const ImmediateDeleteSitesSchema = Yup.object().shape({
   site_ids: Yup.array().of(Yup.number()).required(),
   reason: Yup.string().required(),
 });
 
 // Rename schemas
-const submitRenameSitesSchema = Yup.object().shape({
+const SubmitRenameSitesSchema = Yup.object().shape({
   site_renames: Yup.array()
     .of(
       Yup.object().shape({
@@ -91,11 +91,11 @@ const submitRenameSitesSchema = Yup.object().shape({
   reason: Yup.string().required(),
 });
 
-const approveRenameSitesSchema = Yup.object().shape({
+const ApproveRenameSitesSchema = Yup.object().shape({
   kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
-const immediateRenameSitesSchema = Yup.object().shape({
+const ImmediateRenameSitesSchema = Yup.object().shape({
   site_renames: Yup.array()
     .of(
       Yup.object().shape({
@@ -108,7 +108,7 @@ const immediateRenameSitesSchema = Yup.object().shape({
 });
 
 // Location schemas
-const submitLocationSitesSchema = Yup.object().shape({
+const SubmitLocationSitesSchema = Yup.object().shape({
   site_locations: Yup.array()
     .of(
       Yup.object().shape({
@@ -128,11 +128,11 @@ const submitLocationSitesSchema = Yup.object().shape({
   reason: Yup.string().required(),
 });
 
-const approveLocationSitesSchema = Yup.object().shape({
+const ApproveLocationSitesSchema = Yup.object().shape({
   kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
-const immediateLocationSitesSchema = Yup.object().shape({
+const ImmediateLocationSitesSchema = Yup.object().shape({
   site_locations: Yup.array()
     .of(
       Yup.object().shape({
@@ -153,7 +153,7 @@ const immediateLocationSitesSchema = Yup.object().shape({
 });
 
 // Coordinates schemas
-const submitCoordinatesSitesSchema = Yup.object().shape({
+const SubmitCoordinatesSitesSchema = Yup.object().shape({
   site_coordinates: Yup.array()
     .of(
       Yup.object().shape({
@@ -167,11 +167,11 @@ const submitCoordinatesSitesSchema = Yup.object().shape({
   reason: Yup.string().required(),
 });
 
-const approveCoordinatesSitesSchema = Yup.object().shape({
+const ApproveCoordinatesSitesSchema = Yup.object().shape({
   kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
-const immediateCoordinatesSitesSchema = Yup.object().shape({
+const ImmediateCoordinatesSitesSchema = Yup.object().shape({
   site_coordinates: Yup.array()
     .of(
       Yup.object().shape({
@@ -186,41 +186,41 @@ const immediateCoordinatesSitesSchema = Yup.object().shape({
 });
 
 // Merge schemas
-const submitMergeSitesSchema = Yup.object().shape({
+const SubmitMergeSitesSchema = Yup.object().shape({
   parent_site_id: Yup.number().required(),
   child_site_ids: Yup.array().of(Yup.number()).required(),
   reason: Yup.string().required(),
 });
 
-const approveMergeSitesSchema = Yup.object().shape({
+const ApproveMergeSitesSchema = Yup.object().shape({
   child_kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
-const immediateMergeSitesSchema = Yup.object().shape({
+const ImmediateMergeSitesSchema = Yup.object().shape({
   parent_site_id: Yup.number().required(),
   child_site_ids: Yup.array().of(Yup.number()).required(),
   reason: Yup.string().required(),
 });
 
 // Update schemas
-const updateSiteTagsNotesSchema = Yup.object().shape({
+const UpdateSiteTagsNotesSchema = Yup.object().shape({
   kitsa_id: Yup.string().required(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
 });
 
-const updateSiteBadgesSchema = Yup.object().shape({
+const UpdateSiteBadgesSchema = Yup.object().shape({
   site_id: Yup.number().required(),
   is_verified: Yup.boolean().optional(),
   is_ehr_connected: Yup.boolean().optional(),
 });
 
-const updateOrgSiteAssociationSchema = Yup.object().shape({
+const UpdateOrgSiteAssociationSchema = Yup.object().shape({
   site_id: Yup.number().required(),
   org_ids: Yup.array().of(Yup.number()).required(),
 });
 
-const bulkAddOrgToSitesSchema = Yup.object().shape({
+const BulkAddOrgToSitesSchema = Yup.object().shape({
   site_ids: Yup.array()
     .of(Yup.number())
     .required()
@@ -228,7 +228,7 @@ const bulkAddOrgToSitesSchema = Yup.object().shape({
   org_id: Yup.number().required(),
 });
 
-const bulkAddTagsSchema = Yup.object().shape({
+const BulkAddTagsSchema = Yup.object().shape({
   kitsa_ids: Yup.array()
     .of(Yup.string())
     .required()
@@ -239,7 +239,7 @@ const bulkAddTagsSchema = Yup.object().shape({
     .min(1, "At least one tag is required"),
 });
 
-const bulkAddTeamMembersSchema = Yup.object().shape({
+const BulkAddTeamMembersSchema = Yup.object().shape({
   kitsa_ids: Yup.array()
     .of(Yup.string())
     .required()
@@ -253,7 +253,7 @@ const bulkAddTeamMembersSchema = Yup.object().shape({
     .required("Role is required"),
 });
 
-const bulkRemoveOrgFromSitesSchema = Yup.object().shape({
+const BulkRemoveOrgFromSitesSchema = Yup.object().shape({
   site_ids: Yup.array()
     .of(Yup.number())
     .required()
@@ -261,7 +261,7 @@ const bulkRemoveOrgFromSitesSchema = Yup.object().shape({
   org_id: Yup.number().required("Organization ID is required"),
 });
 
-const bulkRemoveTagsSchema = Yup.object().shape({
+const BulkRemoveTagsSchema = Yup.object().shape({
   kitsa_ids: Yup.array()
     .of(Yup.string())
     .required()
@@ -272,7 +272,7 @@ const bulkRemoveTagsSchema = Yup.object().shape({
     .min(1, "At least one tag is required"),
 });
 
-const bulkAddSiteTagsSchema = Yup.object().shape({
+const BulkAddSiteTagsSchema = Yup.object().shape({
   kitsa_ids: Yup.array()
     .of(Yup.string())
     .required()
@@ -283,7 +283,7 @@ const bulkAddSiteTagsSchema = Yup.object().shape({
     .min(1, "At least one site tag is required"),
 });
 
-const bulkRemoveSiteTagsSchema = Yup.object().shape({
+const BulkRemoveSiteTagsSchema = Yup.object().shape({
   kitsa_ids: Yup.array()
     .of(Yup.string())
     .required()
@@ -294,7 +294,7 @@ const bulkRemoveSiteTagsSchema = Yup.object().shape({
     .min(1, "At least one site tag is required"),
 });
 
-const bulkRemoveTeamMembersSchema = Yup.object().shape({
+const BulkRemoveTeamMembersSchema = Yup.object().shape({
   kitsa_ids: Yup.array()
     .of(Yup.string())
     .required()
@@ -308,12 +308,12 @@ const bulkRemoveTeamMembersSchema = Yup.object().shape({
     .required("Role is required"),
 });
 
-const updateSiteTagsSchema = Yup.object().shape({
+const UpdateSiteTagsSchema = Yup.object().shape({
   kitsa_id: Yup.string().required("Kitsa ID is required"),
   site_tags: Yup.array().of(Yup.string()).required("Site tags are required"),
 });
 
-const updateTeamMembersSchema = Yup.object().shape({
+const UpdateTeamMembersSchema = Yup.object().shape({
   kitsa_id: Yup.string().required("Kitsa ID is required"),
   role: Yup.string()
     .oneOf(["KITSA_SITE_OWNER", "CURATION_TEAM_MEMBER"], "Invalid role")
@@ -324,7 +324,7 @@ const updateTeamMembersSchema = Yup.object().shape({
 // Main dashboard function
 export const siteCurationDashboard = async (data: any) => {
   try {
-    await siteCurationDashboardSchema.validate(data);
+    await SiteCurationDashboardSchema.validate(data);
     const { ...queryParams } = data;
     const response = await apiClient.get(`/curation/list`, {
       params: {
@@ -355,7 +355,7 @@ export const siteCurationDashboard = async (data: any) => {
 // Download Excel function
 export const downloadSiteCurationExcel = async (data: any) => {
   try {
-    await siteCurationDashboardSchema.validate(data);
+    await SiteCurationDashboardSchema.validate(data);
     const { ...queryParams } = data;
 
     // Build query string for the dedicated download route with proper array formatting
@@ -423,7 +423,7 @@ export const downloadSiteCurationExcel = async (data: any) => {
 // Get pending curation items
 export const getPendingCurationItems = async (data: any) => {
   try {
-    await getPendingCurationItemsSchema.validate(data);
+    await GetPendingCurationItemsSchema.validate(data);
     const response = await apiClient.get(`/curation/list_pending`, {
       params: data,
     });
@@ -451,7 +451,7 @@ export const getPendingCurationItems = async (data: any) => {
 // Get curation history for a specific site
 export const getSiteCurationHistory = async (kitsaId: string) => {
   try {
-    await getSiteCurationHistorySchema.validate({ kitsaId });
+    await GetSiteCurationHistorySchema.validate({ kitsaId });
 
     const response = await apiClient.get(`/curation/history/${kitsaId}`);
 
@@ -484,7 +484,7 @@ export const rejectPendingRequests = async (data: {
   rejection_reason?: string;
 }) => {
   try {
-    await rejectPendingRequestsSchema.validate(data);
+    await RejectPendingRequestsSchema.validate(data);
 
     const response = await apiClient.post(`/curation/reject_pending`, data);
 
@@ -514,7 +514,7 @@ export const rejectPendingRequests = async (data: {
 
 export const updateSiteTagsNotes = async (data: any) => {
   try {
-    await updateSiteTagsNotesSchema.validate(data);
+    await UpdateSiteTagsNotesSchema.validate(data);
     const response = await apiClient.post(`/curation/update/tags_notes`, data);
 
     const responseData = response.data;
@@ -539,7 +539,7 @@ export const updateSiteTagsNotes = async (data: any) => {
 
 export const updateSiteBadges = async (data: any) => {
   try {
-    await updateSiteBadgesSchema.validate(data);
+    await UpdateSiteBadgesSchema.validate(data);
     const response = await apiClient.post(`/curation/update/badges`, data);
 
     const responseData = response.data;
@@ -562,7 +562,7 @@ export const updateSiteBadges = async (data: any) => {
 
 export const updateOrgSiteAssociation = async (data: any) => {
   try {
-    await updateOrgSiteAssociationSchema.validate(data);
+    await UpdateOrgSiteAssociationSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/org_association`,
       data
@@ -591,7 +591,7 @@ export const updateOrgSiteAssociation = async (data: any) => {
 
 export const bulkAddOrgToSites = async (data: any) => {
   try {
-    await bulkAddOrgToSitesSchema.validate(data);
+    await BulkAddOrgToSitesSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_add_org_to_sites`,
       data
@@ -622,7 +622,7 @@ export const bulkAddTags = async (data: {
   tags: string[];
 }) => {
   try {
-    await bulkAddTagsSchema.validate(data);
+    await BulkAddTagsSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_add_tags`,
       data
@@ -654,7 +654,7 @@ export const bulkAddTeamMembers = async (data: {
   role: "KITSA_SITE_OWNER" | "CURATION_TEAM_MEMBER";
 }) => {
   try {
-    await bulkAddTeamMembersSchema.validate(data);
+    await BulkAddTeamMembersSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_add_team_members`,
       data
@@ -685,7 +685,7 @@ export const bulkRemoveOrgFromSites = async (data: {
   org_id: number;
 }) => {
   try {
-    await bulkRemoveOrgFromSitesSchema.validate(data);
+    await BulkRemoveOrgFromSitesSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_remove_org_from_sites`,
       data
@@ -716,7 +716,7 @@ export const bulkRemoveTags = async (data: {
   tags: string[];
 }) => {
   try {
-    await bulkRemoveTagsSchema.validate(data);
+    await BulkRemoveTagsSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_remove_tags`,
       data
@@ -747,7 +747,7 @@ export const bulkAddSiteTags = async (data: {
   site_tags: string[];
 }) => {
   try {
-    await bulkAddSiteTagsSchema.validate(data);
+    await BulkAddSiteTagsSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_add_site_tags`,
       data
@@ -778,7 +778,7 @@ export const bulkRemoveSiteTags = async (data: {
   site_tags: string[];
 }) => {
   try {
-    await bulkRemoveSiteTagsSchema.validate(data);
+    await BulkRemoveSiteTagsSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_remove_site_tags`,
       data
@@ -810,7 +810,7 @@ export const bulkRemoveTeamMembers = async (data: {
   role: "KITSA_SITE_OWNER" | "CURATION_TEAM_MEMBER";
 }) => {
   try {
-    await bulkRemoveTeamMembersSchema.validate(data);
+    await BulkRemoveTeamMembersSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/bulk_remove_team_members`,
       data
@@ -841,7 +841,7 @@ export const updateSiteTags = async (data: {
   site_tags: string[];
 }) => {
   try {
-    await updateSiteTagsSchema.validate(data);
+    await UpdateSiteTagsSchema.validate(data);
     const response = await apiClient.post(`/curation/update/site_tags`, data);
 
     const responseData = response.data;
@@ -866,7 +866,7 @@ export const updateTeamMembers = async (data: {
   user_ids: number[];
 }) => {
   try {
-    await updateTeamMembersSchema.validate(data);
+    await UpdateTeamMembersSchema.validate(data);
     const response = await apiClient.post(
       `/curation/update/team_members`,
       data
@@ -896,7 +896,7 @@ export const updateTeamMembers = async (data: {
 
 export const submitSitesForDeletion = async (data: any) => {
   try {
-    await submitDeleteSitesSchema.validate(data);
+    await SubmitDeleteSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/submit-delete`, data);
 
     const responseData = response.data;
@@ -921,7 +921,7 @@ export const submitSitesForDeletion = async (data: any) => {
 
 export const approveSiteDeletions = async (data: any) => {
   try {
-    await approveDeleteSitesSchema.validate(data);
+    await ApproveDeleteSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/approve-delete`, data);
 
     const responseData = response.data;
@@ -946,7 +946,7 @@ export const approveSiteDeletions = async (data: any) => {
 
 export const deleteSitesImmediate = async (data: any) => {
   try {
-    await immediateDeleteSitesSchema.validate(data);
+    await ImmediateDeleteSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/delete-immediate`, data);
 
     const responseData = response.data;
@@ -975,7 +975,7 @@ export const deleteSitesImmediate = async (data: any) => {
 
 export const submitSitesForRename = async (data: any) => {
   try {
-    await submitRenameSitesSchema.validate(data);
+    await SubmitRenameSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/submit-rename`, data);
 
     const responseData = response.data;
@@ -1000,7 +1000,7 @@ export const submitSitesForRename = async (data: any) => {
 
 export const approveSiteRenames = async (data: any) => {
   try {
-    await approveRenameSitesSchema.validate(data);
+    await ApproveRenameSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/approve-rename`, data);
 
     const responseData = response.data;
@@ -1025,7 +1025,7 @@ export const approveSiteRenames = async (data: any) => {
 
 export const renameSitesImmediate = async (data: any) => {
   try {
-    await immediateRenameSitesSchema.validate(data);
+    await ImmediateRenameSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/rename-immediate`, data);
 
     const responseData = response.data;
@@ -1054,7 +1054,7 @@ export const renameSitesImmediate = async (data: any) => {
 
 export const submitSitesForLocationUpdate = async (data: any) => {
   try {
-    await submitLocationSitesSchema.validate(data);
+    await SubmitLocationSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/submit-location`, data);
 
     const responseData = response.data;
@@ -1079,7 +1079,7 @@ export const submitSitesForLocationUpdate = async (data: any) => {
 
 export const approveSiteLocationUpdates = async (data: any) => {
   try {
-    await approveLocationSitesSchema.validate(data);
+    await ApproveLocationSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/approve-location`, data);
 
     const responseData = response.data;
@@ -1104,7 +1104,7 @@ export const approveSiteLocationUpdates = async (data: any) => {
 
 export const updateSiteLocationsImmediate = async (data: any) => {
   try {
-    await immediateLocationSitesSchema.validate(data);
+    await ImmediateLocationSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/location-immediate`, data);
 
     const responseData = response.data;
@@ -1133,7 +1133,7 @@ export const updateSiteLocationsImmediate = async (data: any) => {
 
 export const submitSitesForCoordinatesUpdate = async (data: any) => {
   try {
-    await submitCoordinatesSitesSchema.validate(data);
+    await SubmitCoordinatesSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/submit-coordinates`, data);
 
     const responseData = response.data;
@@ -1158,7 +1158,7 @@ export const submitSitesForCoordinatesUpdate = async (data: any) => {
 
 export const approveSiteCoordinatesUpdates = async (data: any) => {
   try {
-    await approveCoordinatesSitesSchema.validate(data);
+    await ApproveCoordinatesSitesSchema.validate(data);
     const response = await apiClient.post(
       `/curation/approve-coordinates`,
       data
@@ -1186,7 +1186,7 @@ export const approveSiteCoordinatesUpdates = async (data: any) => {
 
 export const updateSiteCoordinatesImmediate = async (data: any) => {
   try {
-    await immediateCoordinatesSitesSchema.validate(data);
+    await ImmediateCoordinatesSitesSchema.validate(data);
     const response = await apiClient.post(
       `/curation/coordinates-immediate`,
       data
@@ -1218,7 +1218,7 @@ export const updateSiteCoordinatesImmediate = async (data: any) => {
 
 export const submitSitesForMerge = async (data: any) => {
   try {
-    await submitMergeSitesSchema.validate(data);
+    await SubmitMergeSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/submit-merge`, data);
 
     const responseData = response.data;
@@ -1243,7 +1243,7 @@ export const submitSitesForMerge = async (data: any) => {
 
 export const approveSiteMerges = async (data: any) => {
   try {
-    await approveMergeSitesSchema.validate(data);
+    await ApproveMergeSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/approve-merge`, data);
 
     const responseData = response.data;
@@ -1266,7 +1266,7 @@ export const approveSiteMerges = async (data: any) => {
 
 export const mergeSitesImmediate = async (data: any) => {
   try {
-    await immediateMergeSitesSchema.validate(data);
+    await ImmediateMergeSitesSchema.validate(data);
     const response = await apiClient.post(`/curation/merge-immediate`, data);
 
     const responseData = response.data;

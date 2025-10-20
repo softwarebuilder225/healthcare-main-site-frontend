@@ -7,7 +7,7 @@ import { usePathname, useParams } from "next/navigation";
 import {
   InfoCircleOutlined,
   InteractionOutlined,
-  QuestionCircleOutlined,
+  LockOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -53,10 +53,10 @@ export default function ManageSiteLayout({
       shortName: "Trial",
     },
     {
-      name: "QA",
-      href: `/manage-sites/${profileId}/qa`,
-      icon: <QuestionCircleOutlined />,
-      shortName: "QA",
+      name: "Private",
+      href: `/manage-sites/${profileId}/private`,
+      icon: <LockOutlined />,
+      shortName: "Private",
     },
   ];
 

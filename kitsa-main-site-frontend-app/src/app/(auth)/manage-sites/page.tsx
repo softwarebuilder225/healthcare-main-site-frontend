@@ -160,20 +160,20 @@ export default function ManageSitesPage() {
     },
     {
       label: "Total Trials",
-      accessor: "site.statistics.total_trials_count",
+      accessor: "statistics.total_trials_count",
       renderCell: (row: any) => (
         <div className="text-[#262626] text-sm font-semibold">
-          {row?.site?.statistics?.total_trials_count}
+          {row?.statistics?.total_trials_count || 0}
         </div>
       ),
       sortable: true,
     },
     {
       label: "Active Trials",
-      accessor: "site.statistics.active_trials_count",
+      accessor: "statistics.recruiting_trials_count",
       renderCell: (row: any) => (
         <div className="text-[#262626] text-sm font-semibold">
-          {row?.site?.statistics?.active_trials_count || 0}
+          {row?.statistics?.recruiting_trials_count || 0}
         </div>
       ),
       sortable: true,
@@ -312,7 +312,6 @@ export default function ManageSitesPage() {
               ...f,
               value:
                 f.type === "checkbox" ||
-                f.type === "select" ||
                 f.type === "autocomplete" ||
                 f.type === "creatableautocomplete"
                   ? []
