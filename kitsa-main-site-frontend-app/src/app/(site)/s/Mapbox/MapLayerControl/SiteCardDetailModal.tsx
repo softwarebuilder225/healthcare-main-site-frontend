@@ -759,6 +759,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
             }),
             getSiteDetailTrials({
               profile_id: String(profileId),
+              show_visible: true,
               page: page,
               limit: pageSize,
             }),

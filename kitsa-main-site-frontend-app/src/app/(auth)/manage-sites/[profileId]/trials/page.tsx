@@ -298,6 +298,7 @@ export default function TrialsPage() {
           ))}
         </div>
       ),
+      width: "300px",
     },
     {
       label: "Visible",
@@ -321,6 +322,7 @@ export default function TrialsPage() {
               { label: "No", value: "no" },
             ]}
             valueKey="is_visible"
+            className="min-w-[100px]"
           />
         );
       },
