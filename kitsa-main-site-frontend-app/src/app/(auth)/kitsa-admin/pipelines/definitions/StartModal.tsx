@@ -65,6 +65,7 @@ export default function StartModal({
           } as AutocompleteOption)
       )
     );
+    setSelectedResource(definition.resource_config);
   }, [definition]);
 
   const handleInputChange = (index: number, value: string) => {
@@ -182,6 +183,7 @@ export default function StartModal({
                         onChange={(e) =>
                           handleInputChange(index, e.target.value)
                         }
+                        readOnly
                         disabled={loading}
                         className="border border-gray-300 rounded px-3 py-1 w-full"
                       />
@@ -193,6 +195,7 @@ export default function StartModal({
                         onChange={(e) =>
                           handleInputChange(index, e.target.value)
                         }
+                        readOnly
                         disabled={loading}
                         className="border border-gray-300 rounded px-3 py-1 w-full"
                       />
@@ -203,7 +206,7 @@ export default function StartModal({
                         onChange={(e) =>
                           handleInputChange(index, e.target.value)
                         }
-                        disabled={loading}
+                        disabled={true}
                         className="border border-gray-300 rounded px-3 py-1 w-full"
                       >
                         {param.choices?.map((choice, idx) => (
