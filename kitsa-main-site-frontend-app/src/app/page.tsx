@@ -3,8 +3,8 @@ import { generateMetadata } from "@/utils/seo";
 import Home from "@/app/(site)/home";
 
 export const metadata: Metadata = generateMetadata({
-  title: "Clinical Trial Management Software for Sponsors | Kitsa Health",
-  description: "Streamline your clinical trials with our comprehensive clinical trial management system. Site selection, patient recruitment, and data management solutions for sponsors.",
+  title: "Kitsa",
+  description: "Kitsa is a clinical research network and marketplace of agentic AI solutions for sponsors and sites—prescreening, protocol, csr, and site selection.",
   keywords: [
     "clinical trial solutions",
     "clinical trial recruitment",
@@ -24,7 +24,7 @@ export const metadata: Metadata = generateMetadata({
   ],
   canonical: "https://kitsa.com",
   ogImage: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
-  ogImageAlt: "Kitsa - Clinical Trials Recruitment AI",
+  ogImageAlt: "Kitsa - Clinical Reserach Network",
 });
 
 export default function HomePage() {
