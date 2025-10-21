@@ -166,10 +166,12 @@ export default function PipelineDefinitionModal({
       setValue("ecs_params", template.ecs_params);
 
       // Keep existing resource config or use defaults
-      const currentResourceConfig = watch("resource_config");
+      const [biggest, ..._] = template.stages
+        .map(({ resource_config }) => resource_config)
+        .sort((a, b) => b.cpu - a.cpu);
       setValue(
         "resource_config",
-        currentResourceConfig || {
+        biggest || {
           cpu: 1024,
           memory: 2048,
         }
@@ -262,6 +264,31 @@ export default function PipelineDefinitionModal({
       }))
     );
   }, [templates]);
+
+  useEffect(() => {
+    if (!selectedTemplateOption) return;
+
+    const curTemplate = templates.find(
+      (item) => item.pipeline_id === selectedTemplateOption.value
+    );
+
+    if (!curTemplate) return;
+
+    const [biggest, ..._] = curTemplate.stages
+      .filter((item) => stages.map((_) => _.stage_id).includes(item.stage_id))
+      .map(({ resource_config }) => resource_config)
+      .sort((a, b) => b.cpu - a.cpu);
+
+    if (!biggest) return;
+
+    setValue(
+      "resource_config",
+      biggest || {
+        cpu: 1024,
+        memory: 2048,
+      }
+    );
+  }, [stages]);
 
   // Handle template selection - this is the key functionality
   useEffect(() => {
