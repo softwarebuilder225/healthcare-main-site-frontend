@@ -520,26 +520,26 @@ export default function SiteSelectionDashboardPage() {
         router.push(`/site-selection/${siteSelectionId}`);
       },
     },
-    {
-      id: "site-feasibility-forms",
-      label: "Feasibility Forms",
-      buttonType: "primary" as const,
-      onClick: () => {
-        localStorage.setItem(`site-feasibility-forms-trial-id-${siteSelectionId}`, siteSelectionDetails?.trial_id || '');
-        window.open(
-          `/site-selection/${siteSelectionId}/site-feasibility-forms`,
-          '_blank'
-        );
-      },
-    },
-    {
-      id: "evaluate-sites",
-      label: "Evaluate Sites",
-      buttonType: "primary" as const,
-      onClick: () => {
-        router.push(`#`);
-      },
-    },
+    // {
+    //   id: "site-feasibility-forms",
+    //   label: "Feasibility Forms",
+    //   buttonType: "primary" as const,
+    //   onClick: () => {
+    //     localStorage.setItem(`site-feasibility-forms-trial-id-${siteSelectionId}`, siteSelectionDetails?.trial_id || '');
+    //     window.open(
+    //       `/site-selection/${siteSelectionId}/site-feasibility-forms`,
+    //       '_blank'
+    //     );
+    //   },
+    // },
+    // {
+    //   id: "evaluate-sites",
+    //   label: "Evaluate Sites",
+    //   buttonType: "primary" as const,
+    //   onClick: () => {
+    //     router.push(`#`);
+    //   },
+    // },
   ];
 
   const tableButtons = [

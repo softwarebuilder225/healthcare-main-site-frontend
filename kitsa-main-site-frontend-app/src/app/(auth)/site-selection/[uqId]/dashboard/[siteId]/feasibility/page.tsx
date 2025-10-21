@@ -17,7 +17,7 @@ import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import ActivityModal from "./ActivityModal";
-import { getSiteSelectionActivities, deleteSiteSelectionActivity, updateSiteSelectionActivity } from "@/app/api/site-selection";
+import { getSiteSelectionActivities, deleteSiteSelectionActivity, updateSiteSelectionActivity, updateSiteSelectionSite } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getSiteDetailTeamMembers } from "@/app/api/site/detail";
 
@@ -288,15 +288,30 @@ export default function SiteFeasibilityPage() {
   // Add this new component for the breadcrumb actions
   const breadcrumbActionsComponent = siteFeasibilityData ? (
     <div className="flex items-center gap-3 mt-2">
-      {/* Status Display */}
       <div className="flex items-center gap-2">
-        <Chip
-          label={
-            siteFeasibilityData.availableStatus?.find(
-              (s: any) => s.value === siteFeasibilityData.status
-            )?.label || siteFeasibilityData.status || "Shortlisted"
-          }
-          status={siteFeasibilityData?.status || "shortlisted"}
+        <StatusCell
+          availableStatus={siteFeasibilityData.availableStatus || []}
+          row={{
+            id: siteFeasibilityData.siteSelectionSiteId || parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
+            status: siteFeasibilityData.status || "shortlisted"
+          }}
+          valueKey="status"
+          api={updateSiteSelectionSite}
+          buildPayload={(row, status) => ({
+            site_selection_id: parseInt(uqId as string),
+            site_selection_site_id: row.id,
+            status,
+          })}
+          className={"min-w-[120px]"}
+          onSave={async (newStatus) => {
+            // Update local storage with new status
+            const updatedData = {
+              ...siteFeasibilityData,
+              status: newStatus
+            };
+            localStorage.setItem(`site-feasibility-data-${siteId}`, JSON.stringify(updatedData));
+            setSiteFeasibilityData(updatedData);
+          }}
         />
       </div>
 
@@ -578,12 +593,12 @@ export default function SiteFeasibilityPage() {
       title: "Add Activity",
       variant: "secondary" as const,
     },
-    {
-      onClick: () => { },
-      ariaLabel: "evaluate-site",
-      title: "Evaluate Site",
-      variant: "primary" as const,
-    },
+    // {
+    //   onClick: () => { },
+    //   ariaLabel: "evaluate-site",
+    //   title: "Evaluate Site",
+    //   variant: "primary" as const,
+    // },
   ];
 
   return (
