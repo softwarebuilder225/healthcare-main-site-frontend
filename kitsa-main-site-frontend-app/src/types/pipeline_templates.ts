@@ -1,3 +1,5 @@
+import { ResourceOption } from "./pipelines";
+
 export interface ParameterTemplate {
   name: string;
   param_type: string;
@@ -10,6 +12,7 @@ export interface PipelineStageTemplate {
   stage_name: string;
   stage_description: string;
   parameters: ParameterTemplate[];
+  resource_config: ResourceOption;
   stage_run_config: object;
 }
 
