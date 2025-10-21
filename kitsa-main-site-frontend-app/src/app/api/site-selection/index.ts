@@ -106,7 +106,7 @@ const updateSiteSelectionSiteSchema = Yup.object().shape({
 
 const deleteSiteSelectionSiteSchema = Yup.object().shape({
   site_selection_id: Yup.number().required(),
-  site_selection_site_id: Yup.number().required(),
+  site_selection_site_ids: Yup.array().of(Yup.number().required()).required(),
 });
 
 const addSiteSelectionActivitySchema = Yup.object().shape({
@@ -263,7 +263,7 @@ interface UpdateSiteSelectionSiteData {
 
 interface DeleteSiteSelectionSiteData {
   site_selection_id: number;
-  site_selection_site_id: number;
+  site_selection_site_ids: number[];
 }
 
 interface AddSiteSelectionActivityData {
@@ -735,15 +735,22 @@ export const updateSiteSelectionSite = async (data: UpdateSiteSelectionSiteData)
 export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteData) => {
   try {
     await deleteSiteSelectionSiteSchema.validate(data);
-    const { site_selection_id, site_selection_site_id } = data;
-    const response = await apbApiClient.delete(
-      `/site-selection/delete/${site_selection_id}/${site_selection_site_id}`
+    const { site_selection_id, site_selection_site_ids } = data;
+    
+    const response = await apbApiClient.post(  // Changed from .request to .post
+      `/site-selection/delete/${site_selection_id}`,
+      {
+        site_selection_site_ids,
+        user_id: 0,
+        org_id: 0,
+        site_selection_id: site_selection_id
+      }
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete site from site selection");
+      throw new Error(responseData?.message || "Failed to delete site(s) from site selection");
     }
 
     return responseData?.data;
@@ -751,7 +758,7 @@ export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteD
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while deleting site from site selection");
+      throw new Error("An unexpected error occurred while deleting site(s) from site selection");
     }
   }
 };
