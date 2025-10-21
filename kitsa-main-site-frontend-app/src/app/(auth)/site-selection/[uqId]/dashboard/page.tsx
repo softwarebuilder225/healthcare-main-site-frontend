@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined } from "@ant-design/icons";
+import { DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -585,7 +585,7 @@ export default function SiteSelectionDashboardPage() {
     try {
       await deleteSiteFromSiteSelection({
         site_selection_id: parseInt(siteSelectionId),
-        site_selection_site_id: siteToDelete.id
+        site_selection_site_ids: [siteToDelete.id] // Changed from site_selection_site_id to site_selection_site_ids array
       });
 
       // Refresh the data after deletion
@@ -698,6 +698,7 @@ export default function SiteSelectionDashboardPage() {
         onConfirm={confirmDeleteSingleSite}
         confirmText="Delete Site"
         cancelText="Cancel"
+        confirmLoadingEndIcon={<LoadingOutlined className="ml-2" />}
       />
     </div>
   );
