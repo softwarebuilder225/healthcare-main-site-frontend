@@ -324,10 +324,6 @@ export default function InformationPage() {
           `photos[${photoId}][description]`,
           `Uploaded site photo ${photoId}`
         );
-        formData.append(
-          `photos[${photoId}][is_primary]`,
-          index === 0 ? "true" : "false"
-        );
       });
 
       // Use the uploadSitePhotos function with FormData
@@ -907,7 +903,7 @@ export default function InformationPage() {
         return (
           <div key={question_id} className="mb-4 w-full">
             <label className="block text-sm text-link-100 mb-1">{label}</label>
-            <div className="flex gap-3">
+            <div className="flex gap-3 flex-col xl:flex-row">
               <div className="flex-1">
                 <Autocomplete
                   isMulti={true}
@@ -1052,9 +1048,9 @@ export default function InformationPage() {
   return (
     <div className="w-full">
       {siteDetails && (
-        <div className="mb-6 container">
-          <div className="flex flex-col sm:flex-row gap-12 px-2 mb-6">
-            <div className="w-full sm:w-[35%] min-h-[250px]">
+        <div className="mb-6 w-full">
+          <div className="flex flex-col lg:flex-row gap-12 px-2 mb-6">
+            <div className="w-full lg:w-[35%] min-h-[250px]">
               <SiteLocationMap
                 latitude={siteDetails?.locations?.[0]?.latitude}
                 longitude={siteDetails?.locations?.[0]?.longitude}
@@ -1062,7 +1058,7 @@ export default function InformationPage() {
                 onEdit={() => setIsCoordinatesModalOpen(true)}
               />
             </div>
-            <div className="w-full sm:w-[65%] flex flex-col">
+            <div className="w-full lg:w-[65%] flex flex-col">
               <MainCard className="flex flex-col p-6" border={true}>
                 <div className="flex flex-col items-start gap-1 mb-4">
                   <div className="flex items-center gap-2">
@@ -1119,47 +1115,47 @@ export default function InformationPage() {
                     </button>
                   </div>
                   <div className="flex flex-col gap-2 mt-2">
-                    <div className="flex flex-row justify-between">
-                      <div className="flex w-1/3">
+                    <div className="flex flex-col gap-2 md:flex-row justify-between">
+                      <div className="flex w-full md:w-1/3">
                         <div className="flex items-center gap-3 text-gray-700">
                           <span className="w-[16px] h-[16px] flex justify-center items-center">
                             <MailOutlined className="text-sm text-[#4A5565]" />
                           </span>
                           <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-[#3E3E3E]">
+                            <span className="text-sm text-[#3E3E3E]">
                               Email
                             </span>
-                            <span className="text-xs text-[#101828] break-all">
+                            <span className="text-sm text-[#101828] break-all">
                               {siteDetails?.email || "N/A"}
                             </span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex w-1/3">
+                      <div className="flex w-full md:w-1/3">
                         <div className="flex items-center gap-3 text-gray-700">
                           <span className="w-[16px] h-[16px] flex justify-center items-center">
                             <GlobalOutlined className="text-sm text-[#4A5565]" />
                           </span>
                           <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-[#3E3E3E]">
+                            <span className="text-sm text-[#3E3E3E]">
                               Website
                             </span>
-                            <span className="text-xs text-[#101828] break-all">
+                            <span className="text-sm text-[#101828] break-all">
                               {siteDetails?.website_url || "N/A"}
                             </span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex w-1/3">
+                      <div className="flex w-full md:w-1/3">
                         <div className="flex items-center gap-3">
                           <span className="w-[16px] h-[16px] flex justify-center items-center">
                             <PhoneOutlined className="text-sm text-[#4A5565]" />
                           </span>
                           <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-[#3E3E3E]">
+                            <span className="text-sm text-[#3E3E3E]">
                               Phone
                             </span>
-                            <span className="text-xs text-[#101828] break-all">
+                            <span className="text-sm text-[#101828] break-all">
                               {siteDetails?.phone || "N/A"}
                             </span>
                           </div>
@@ -1186,56 +1182,56 @@ export default function InformationPage() {
                   </button>
                 </div>
                 <div className="flex flex-col gap-2 mt-2">
-                  <div className="flex flex-row justify-between">
-                    <div className="flex w-1/4">
+                  <div className="flex flex-col gap-2 md:flex-row justify-between">
+                    <div className="flex w-full md:w-1/4">
                       <div className="flex items-center gap-3 text-gray-700">
                         <span className="w-[16px] h-[16px] flex justify-center items-center">
                           <UserOutlined className="text-sm text-[#4A5565]" />
                         </span>
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-xs text-[#3E3E3E]">
+                          <span className="text-sm text-[#3E3E3E]">
                             Contact Person
                           </span>
-                          <span className="text-xs text-[#101828] break-all">
+                          <span className="text-sm text-[#101828] break-all">
                             {siteDetails?.primary_contact_info?.name || "N/A"}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="flex w-1/4">
+                    <div className="flex w-full md:w-1/4">
                       <div className="flex items-center gap-3 text-gray-700">
                         <span className="w-[16px] h-[16px] flex justify-center items-center">
                           <UserOutlined className="text-sm text-[#4A5565]" />
                         </span>
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-xs text-[#3E3E3E]">Role</span>
-                          <span className="text-xs text-[#101828] break-all">
+                          <span className="text-sm text-[#3E3E3E]">Role</span>
+                          <span className="text-sm text-[#101828] break-all">
                             {siteDetails?.primary_contact_info?.role || "N/A"}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="flex w-1/4">
+                    <div className="flex w-full md:w-1/4">
                       <div className="flex items-center gap-3 text-gray-700">
                         <span className="w-[16px] h-[16px] flex justify-center items-center">
                           <MailOutlined className="text-sm text-[#4A5565]" />
                         </span>
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-xs text-[#3E3E3E]">Email</span>
-                          <span className="text-xs text-[#101828] break-all">
+                          <span className="text-sm text-[#3E3E3E]">Email</span>
+                          <span className="text-sm text-[#101828] break-all">
                             {siteDetails?.primary_contact_info?.email || "N/A"}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="flex w-1/4">
+                    <div className="flex w-full md:w-1/4">
                       <div className="flex items-center gap-3">
                         <span className="w-[16px] h-[16px] flex justify-center items-center">
                           <PhoneOutlined className="text-sm text-[#4A5565]" />
                         </span>
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-xs text-[#3E3E3E]">Phone</span>
-                          <span className="text-xs text-[#101828] break-all">
+                          <span className="text-sm text-[#3E3E3E]">Phone</span>
+                          <span className="text-sm text-[#101828] break-all">
                             {siteDetails?.primary_contact_info?.phone || "N/A"}
                           </span>
                         </div>
@@ -1251,9 +1247,9 @@ export default function InformationPage() {
 
       {/* Site Photos Section */}
       {siteDetails && (
-        <div className="mb-6 container">
+        <div className="mb-6 w-full">
           <MainCard className="p-6" border={true}>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col gap-2 md:flex-row justify-between mb-4">
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold text-gray-800">
                   Site Photos
