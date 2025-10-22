@@ -5,7 +5,22 @@ import apiClient from "../client";
 const MyVolunteersDashboardSchema = Yup.object().shape({
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
-  conditions: Yup.string().optional(),
+  conditions: Yup.string().optional().nullable(),
+  conditions_not: Yup.boolean().optional().nullable(),
+  minimum_age: Yup.number().optional().nullable(),
+  maximum_age: Yup.number().optional().nullable(),
+  gender: Yup.array()
+    .of(Yup.string().oneOf(["male", "female", "other"]))
+    .optional()
+    .nullable(),
+  race: Yup.array().optional().nullable(),
+  ethnicity: Yup.array().optional().nullable(),
+  tags: Yup.array().optional().nullable(),
+  notes: Yup.string().optional().nullable(),
+  medications: Yup.string().optional().nullable(),
+  medications_not: Yup.boolean().optional().nullable(),
+  last_seen_days: Yup.number().optional().nullable(),
+  volunteer_name: Yup.string().optional().nullable(),
 });
 
 const MyVolunteersDetailsSchema = Yup.object().shape({
@@ -91,12 +106,12 @@ const MyVolunteersDownloadReportSchema = Yup.object().shape({
 });
 
 const MyVolunteersUpdateDetailsSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
-  notes: Yup.string(),
-  volunteer_list_names: Yup.array(),
-  observation: Yup.string(),
-  list_observation: Yup.boolean(),
-  archive_observation: Yup.string(),
+  volunteer_id: Yup.number().required(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  observation: Yup.string().optional(),
+  list_observation: Yup.boolean().optional(),
+  archive_observation: Yup.string().optional(),
 });
 
 const MyVolunteersDSUploadSchema = Yup.object().shape({
@@ -283,12 +298,28 @@ export const addDummyVolunteers = async (data: Record<string, any>) => {
   }
 };
 
-export const myVolunteersDashboard = async (
-  data: MyVolunteersDashboardData
-) => {
+export const myVolunteersDashboard = async (data: any) => {
   try {
     await MyVolunteersDashboardSchema.validate(data);
-    const response = await apiClient.post("/my_volunteers/dashboard", data);
+
+    const params: Record<string, string | number | undefined> = {
+      page: data.page,
+      limit: data.limit,
+      conditions: data?.conditions,
+      conditions_not: data?.conditions_not,
+      minimum_age: data?.minimum_age,
+      maximum_age: data?.maximum_age,
+      gender: data?.gender,
+      race: data?.race,
+      ethnicity: data?.ethnicity,
+      tags: data?.tags,
+      notes: data?.notes,
+      medications: data?.medications,
+      medications_not: data?.medications_not,
+      last_seen_days: data?.last_seen_days,
+      volunteer_name: data?.volunteer_name,
+    };
+    const response = await apiClient.get("/volunteers/list", { params });
     return response.data;
   } catch (error) {
     if (error instanceof Error) {
@@ -301,13 +332,9 @@ export const myVolunteersDashboard = async (
   }
 };
 
-export const myVolunteersDetails = async (data: MyVolunteersDetailsData) => {
+export const myVolunteersDetails = async (volunteerId: number) => {
   try {
-    await MyVolunteersDetailsSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/volunteer_details",
-      data
-    );
+    const response = await apiClient.get(`/volunteers/details/${volunteerId}`);
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {
@@ -328,7 +355,7 @@ export const myVolunteersDetails = async (data: MyVolunteersDetailsData) => {
   }
 };
 
-export const myVolunteersInfo = async (data: MyVolunteersInfoData) => {
+export const myVolunteersInfo = async (data: any) => {
   try {
     await MyVolunteersInfoSchema.validate(data);
     const response = await apiClient.post(
@@ -355,9 +382,7 @@ export const myVolunteersInfo = async (data: MyVolunteersInfoData) => {
 
 export const myVolunteersQueryStructure = async () => {
   try {
-    const response = await apiClient.post("/my_volunteers/query", {
-      action: "structure",
-    });
+    const response = await apiClient.get("/volunteers/queries");
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {
@@ -581,14 +606,13 @@ export const myVolunteersDownloadReport = async (
   }
 };
 
-export const myVolunteersUpdateDetails = async (
-  data: MyVolunteersUpdateDetailsData
-) => {
+export const myVolunteersUpdateDetails = async (data: any) => {
   try {
     await MyVolunteersUpdateDetailsSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/update_volunteer_details",
-      data
+    const { volunteer_id, ...params } = data;
+    const response = await apiClient.patch(
+      `/volunteers/update/${volunteer_id}`,
+      params
     );
     const responseData = response.data;
 
@@ -756,14 +780,9 @@ export const myVolunteersQueriesEdit = async (
   }
 };
 
-export const myVolunteersQueriesLoad = async (
-  data: MyVolunteersQueriesLoadData
-) => {
+export const myVolunteersQueriesLoad = async () => {
   try {
-    const response = await apiClient.post(
-      "/my_volunteers/queries/dashboard",
-      data
-    );
+    const response = await apiClient.get("/volunteers/queries");
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {

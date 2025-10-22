@@ -33,8 +33,7 @@ interface ClinicalNotesProps {
   relevantNotes?: string[];
   histories: HistoryItem[];
   setHistories: (histories: HistoryItem[]) => void;
-  selectedVid: string;
-  extraPayload?: any;
+  selectedVid: number;
   isVolunteerDetailPage?: boolean;
 }
 
@@ -50,7 +49,6 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
   histories,
   setHistories,
   selectedVid,
-  extraPayload,
   isVolunteerDetailPage = true,
 }) => {
   const [isSavingObservation, setIsSavingObservation] = useState(false);
@@ -103,7 +101,6 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
       const payload = { volunteer_id: selectedVid, observation: observation };
       const responseData = await myVolunteersUpdateDetails({
         ...payload,
-        ...extraPayload,
       });
       setObservation("");
       setHistories(responseData);
@@ -121,7 +118,6 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
       const payload = { volunteer_id: selectedVid, archive_observation: id };
       const responseData = await myVolunteersUpdateDetails({
         ...payload,
-        ...extraPayload,
       });
       setHistories(responseData);
       showSuccessToast("Observation archived successfully");

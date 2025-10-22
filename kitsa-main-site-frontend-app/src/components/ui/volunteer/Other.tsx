@@ -35,8 +35,7 @@ interface OtherNotesProps {
   textRef: React.RefObject<HTMLDivElement>;
   histories: HistoryItem[];
   setHistories: (histories: HistoryItem[]) => void;
-  selectedVid: string;
-  extraPayload?: any;
+  selectedVid: number;
   isVolunteerDetailPage?: boolean;
 }
 
@@ -50,7 +49,6 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
   histories,
   setHistories,
   selectedVid,
-  extraPayload,
   isVolunteerDetailPage = true,
 }) => {
   const [isSavingObservation, setIsSavingObservation] = useState(false);
@@ -89,12 +87,11 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
     setIsSavingObservation(true);
     try {
       const payload = { volunteer_id: selectedVid, observation: observation };
-      const responseData = await myVolunteersUpdateDetails({
+      const { data = {} } = await myVolunteersUpdateDetails({
         ...payload,
-        ...extraPayload,
       });
       setObservation("");
-      setHistories(responseData);
+      setHistories(data?.observations || []);
       showSuccessToast("Observation saved successfully");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save observation");
@@ -107,11 +104,10 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
     setLoadingId(id);
     try {
       const payload = { volunteer_id: selectedVid, archive_observation: id };
-      const responseData = await myVolunteersUpdateDetails({
+      const { data = {} } = await myVolunteersUpdateDetails({
         ...payload,
-        ...extraPayload,
       });
-      setHistories(responseData);
+      setHistories(data?.observations || []);
       showSuccessToast("Observation archived successfully");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to archive observation");
