@@ -17,6 +17,7 @@ import {
   getSiteDetailInfo,
   getSiteDetailTrials,
   getSiteDetailQA,
+  listSitePhotos,
 } from "@/app/api/site/detail";
 import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
@@ -44,6 +45,7 @@ import Button from "@/components/ui/Button";
 // Map imports
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import ProfileImage from "@/components/ui/ProfileImage";
 
 // Constants
 const HEADER_TABS: HeaderItem[] = [
@@ -184,50 +186,23 @@ const ErrorDisplay: React.FC<{ onClose: () => void }> = ({ onClose }) => (
 // Image Slider Component for Site Gallery
 const SiteImageSlider: React.FC<{
   siteName?: string;
-}> = ({ siteName }) => {
+  photos: any[];
+}> = ({ siteName, photos }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Mockup images - you can replace these with actual site images
-  const images = [
-    {
-      src: "/images/FeaturedSites/crp/crp1.webp",
-      title: "1",
-    },
-    {
-      src: "/images/FeaturedSites/crp/crp2.webp",
-      title: "2",
-    },
-    {
-      src: "/images/FeaturedSites/crp/crp3.webp",
-      title: "3",
-    },
-    {
-      src: "/images/FeaturedSites/crp/crp4.webp",
-      title: "4",
-    },
-    {
-      src: "/images/FeaturedSites/crp/crp5.webp",
-      title: "5",
-    },
-    {
-      src: "/images/FeaturedSites/crp/crp6.webp",
-      title: "6",
-    },
-  ];
-
   const nextSlide = useCallback(() => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === images.length - 1 ? 0 : prevIndex + 1
+      prevIndex === photos.length - 1 ? 0 : prevIndex + 1
     );
-  }, [images.length]);
+  }, [photos.length]);
 
   const prevSlide = useCallback(() => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? images.length - 1 : prevIndex - 1
+      prevIndex === 0 ? photos.length - 1 : prevIndex - 1
     );
-  }, [images.length]);
+  }, [photos.length]);
 
   const goToSlide = useCallback((index: number) => {
     setCurrentIndex(index);
@@ -266,12 +241,11 @@ const SiteImageSlider: React.FC<{
     >
       {/* Main Image */}
       <div className="relative w-full h-full">
-        <Image
-          src={images[currentIndex].src}
-          alt={""}
-          fill
-          className="object-cover transition-transform duration-500 ease-in-out"
-          priority
+        <ProfileImage
+          src={photos[currentIndex].medium_url || ""}
+          alt={photos[currentIndex].title}
+          fallbackSrc=""
+          className="w-full h-full object-cover"
         />
 
         {/* Overlay with site name */}
@@ -311,7 +285,7 @@ const SiteImageSlider: React.FC<{
 
       {/* Dots Indicator */}
       <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-2">
-        {images.map((_, index) => (
+        {photos.map((photo, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}
@@ -327,7 +301,7 @@ const SiteImageSlider: React.FC<{
 
       {/* Image Counter */}
       <div className="absolute top-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">
-        {currentIndex + 1} / {images.length}
+        {currentIndex + 1} / {photos.length}
       </div>
     </div>
   );
@@ -749,7 +723,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       updateState({ isLoading: true, error: null });
 
       try {
-        const [siteInfoResponse, qaResponse, trialsResponse] =
+        const [siteInfoResponse, qaResponse, trialsResponse, photosResponse] =
           await Promise.all([
             getSiteDetailInfo({
               profile_id: String(profileId),
@@ -762,6 +736,9 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
               show_visible: true,
               page: page,
               limit: pageSize,
+            }),
+            listSitePhotos({
+              profile_id: String(profileId),
             }),
           ]);
 
@@ -781,6 +758,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           );
         }
 
+        if (photosResponse.status !== "success") {
+          throw new Error(
+            photosResponse?.message || "Failed to get site photos"
+          );
+        }
+
         // Combine the responses to match the expected structure
         const combinedResponse = {
           ...siteInfoResponse.data,
@@ -789,6 +772,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           clinical_trials_total:
             trialsResponse.data.pagination?.total_items || 0,
           qa: qaResponse.data?.groups || [],
+          photos: photosResponse.data?.photos,
         };
 
         updateState({
@@ -1106,8 +1090,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     <div className="w-full sm:w-[45%] min-h-[250px]">
                       {/* Toggle Buttons */}
                       <div className="flex gap-2 mb-3">
-                        {facilityId ===
-                          "clinical-resear-philadelph-pennsylvania-f7b195" && (
+                        {state.apiResponse?.photos.length > 0 && (
                           <button
                             onClick={() => setShowMap(false)}
                             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
@@ -1140,8 +1123,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       </div>
 
                       {/* Conditional Rendering */}
-                      {facilityId ===
-                      "clinical-resear-philadelph-pennsylvania-f7b195" ? (
+                      {state.apiResponse?.photos.length > 0 ? (
                         <>
                           {showMap ? (
                             <SiteLocationMap
@@ -1156,6 +1138,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           ) : (
                             <SiteImageSlider
                               siteName={state.apiResponse?.locations?.[0]?.name}
+                              photos={state.apiResponse?.photos || []}
                             />
                           )}
                         </>

@@ -49,8 +49,6 @@ import {
   updateSiteCoordinatesImmediate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
-import { getUserProfile } from "@/app/api/user/profile";
-import { Profile } from "@/types/user";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -188,14 +186,11 @@ export default function InformationPage() {
     useState(false);
   const [isAllPhotosDeleting, setIsAllPhotosDeleting] = useState(false);
 
-  const [profile, setProfile] = useState<Profile | null>(null);
-
   useEffect(() => {
     const initialize = async () => {
       try {
         setLoading(true);
         await Promise.all([
-          fetchUser(),
           fetchSiteDetails(),
           fetchQADefList(),
           fetchSitePhotos(),
@@ -209,14 +204,6 @@ export default function InformationPage() {
     };
     initialize();
   }, [profileId]);
-
-  const fetchUser = async () => {
-    if (user?.id) {
-      const responseData = await getUserProfile({ user_id: user?.id });
-      const updatedProfile = { ...user, ...responseData };
-      setProfile(updatedProfile);
-    }
-  };
 
   const fetchSiteDetails = async () => {
     const responseData = await getSiteDetailInfo({
@@ -279,6 +266,19 @@ export default function InformationPage() {
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
     if (files.length > 0) {
+      // Check if adding these files would exceed the 10 photo limit
+      const currentPhotoCount = sitePhotos.length;
+      const totalPhotosAfterUpload = currentPhotoCount + files.length;
+
+      if (totalPhotosAfterUpload > 10) {
+        showErrorToast(
+          `You cannot upload more than 10 photos. You currently have ${currentPhotoCount} photos and are trying to upload ${
+            files.length
+          } more. Maximum allowed: ${10 - currentPhotoCount} additional photos.`
+        );
+        return;
+      }
+
       setSelectedFiles(files);
       setShowPhotoUpload(true);
     }
@@ -290,13 +290,34 @@ export default function InformationPage() {
     try {
       setIsUploadingPhotos(true);
 
+      // Get existing photo IDs to avoid conflicts
+      const existingPhotoIds = new Set(
+        sitePhotos.map((photo) => photo.photo_id)
+      );
+
+      // Find available photo IDs (1-10) that are not already used
+      const availableIds: number[] = [];
+      for (let i = 1; i <= 10; i++) {
+        if (!existingPhotoIds.has(i)) {
+          availableIds.push(i);
+        }
+      }
+
+      // Check if we have enough available IDs
+      if (availableIds.length < selectedFiles.length) {
+        showErrorToast(
+          `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
+        );
+        return;
+      }
+
       // Create FormData for multipart upload
       const formData = new FormData();
       formData.append("profile_id", String(profileId));
 
-      // Add photos to FormData with proper structure
+      // Add photos to FormData with proper structure using available IDs
       selectedFiles.forEach((file, index) => {
-        const photoId = index + 1; // Start from 1
+        const photoId = availableIds[index]; // Use available ID
         formData.append(`photos[${photoId}][file]`, file);
         formData.append(`photos[${photoId}][title]`, `Site photo ${photoId}`);
         formData.append(
@@ -1233,9 +1254,14 @@ export default function InformationPage() {
         <div className="mb-6 container">
           <MainCard className="p-6" border={true}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-800">
-                Site Photos
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Site Photos
+                </h2>
+                <span className="text-sm text-gray-500">
+                  ({sitePhotos.length}/10)
+                </span>
+              </div>
               <div className="flex gap-2">
                 <input
                   type="file"
@@ -1243,14 +1269,21 @@ export default function InformationPage() {
                   multiple
                   accept="image/*"
                   onChange={handleFileSelect}
+                  disabled={sitePhotos.length >= 10}
                   className="hidden"
                 />
                 <label
                   htmlFor="photo-upload"
-                  className="flex items-center gap-2 px-4 py-2 text-white bg-[#007BFF] hover:bg-[#1677ff] shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] cursor-pointer text-sm"
+                  className={`flex items-center gap-2 px-4 py-2 text-white shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] text-sm ${
+                    sitePhotos.length >= 10
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-[#007BFF] hover:bg-[#1677ff] cursor-pointer"
+                  }`}
                 >
                   <PlusOutlined />
-                  Add Photos
+                  {sitePhotos.length >= 10
+                    ? "Max Photos (10/10)"
+                    : "Add Photos"}
                 </label>
                 {sitePhotos.length > 0 && (
                   <Button
@@ -1279,17 +1312,6 @@ export default function InformationPage() {
               </div>
             ) : (
               <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                {profile && (
-                  <ProfileImage
-                    src={
-                      profile?.profile_photo_medium_url || "/images/profile.png"
-                    }
-                    fallbackSrc="/images/profile.png"
-                    alt="Profile"
-                    className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 `}
-                  />
-                )}
-
                 {sitePhotos.map((photo: any) => (
                   <div key={photo.photo_id} className="relative group">
                     <div className="aspect-square rounded-lg overflow-hidden border border-gray-200">
