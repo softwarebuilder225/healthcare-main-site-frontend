@@ -272,6 +272,9 @@ export default function PrivatePage() {
   return (
     <div className="w-full">
       <div className="mt-2">
+        <h2 className="text-lg font-semibold text-gray-800 mb-2">
+          Team Members
+        </h2>
         <h2 className="text-sm text-gray-500 mb-4">
           This Information will not be shown on the Site Detail Page. It is only
           to be shared with Sponsors when selecting Sites.

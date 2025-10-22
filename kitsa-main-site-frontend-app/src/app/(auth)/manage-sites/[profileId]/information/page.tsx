@@ -7,6 +7,11 @@ import {
   PhoneOutlined,
   UserOutlined,
   GlobalOutlined,
+  CameraOutlined,
+  DeleteOutlined,
+  UploadOutlined,
+  PlusOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -14,6 +19,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Button from "@/components/ui/Button";
@@ -26,7 +32,14 @@ import { EditSiteCoordsModal } from "../EditSiteCoordsModal";
 import SiteInformationModal from "../SiteInformationModal";
 import PrimaryContactModal from "../PrimaryContactModal";
 
-import { getSiteDetailInfo, getSiteDetailQA } from "@/app/api/site/detail";
+import {
+  getSiteDetailInfo,
+  getSiteDetailQA,
+  listSitePhotos,
+  uploadSitePhotos,
+  deleteSitePhoto,
+  deleteAllSitePhotos,
+} from "@/app/api/site/detail";
 import { getQADefinitions, updateSiteQA } from "@/app/api/manage-sites";
 import {
   renameSitesImmediate,
@@ -160,11 +173,25 @@ export default function InformationPage() {
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Photo management state
+  const [sitePhotos, setSitePhotos] = useState<any[]>([]);
+  const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);
+  const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
+  const [isDeleteAllPhotosModalOpen, setIsDeleteAllPhotosModalOpen] =
+    useState(false);
+  const [isAllPhotosDeleting, setIsAllPhotosDeleting] = useState(false);
+
   useEffect(() => {
     const initialize = async () => {
       try {
         setLoading(true);
-        await Promise.all([fetchSiteDetails(), fetchQADefList()]);
+        await Promise.all([
+          fetchSiteDetails(),
+          fetchQADefList(),
+          fetchSitePhotos(),
+        ]);
         await fetchSiteQA();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch site details.");
@@ -214,6 +241,126 @@ export default function InformationPage() {
         }
       );
       setFormData(formDataFromAPI);
+    }
+  };
+
+  const fetchSitePhotos = async () => {
+    try {
+      setIsLoadingPhotos(true);
+      const responseData = await listSitePhotos({
+        profile_id: String(profileId),
+      });
+      if (responseData.status === "success") {
+        setSitePhotos(responseData.data?.photos || []);
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch site photos.");
+    } finally {
+      setIsLoadingPhotos(false);
+    }
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length > 0) {
+      setSelectedFiles(files);
+      setShowPhotoUpload(true);
+    }
+  };
+
+  const handleUploadPhotos = async () => {
+    if (selectedFiles.length === 0) return;
+
+    try {
+      setIsUploadingPhotos(true);
+
+      // Create FormData for multipart upload
+      const formData = new FormData();
+      formData.append("profile_id", String(profileId));
+
+      // Add photos to FormData with proper structure
+      selectedFiles.forEach((file, index) => {
+        const photoId = index + 1; // Start from 1
+        formData.append(`photos[${photoId}][file]`, file);
+        formData.append(`photos[${photoId}][title]`, `Site photo ${photoId}`);
+        formData.append(
+          `photos[${photoId}][description]`,
+          `Uploaded site photo ${photoId}`
+        );
+        formData.append(
+          `photos[${photoId}][is_primary]`,
+          index === 0 ? "true" : "false"
+        );
+      });
+
+      // Use the uploadSitePhotos function with FormData
+      const response = await uploadSitePhotos({
+        profile_id: String(profileId),
+        photos: formData,
+      });
+
+      if (response.status === "success") {
+        showSuccessToast("Photos uploaded successfully!");
+        setShowPhotoUpload(false);
+        setSelectedFiles([]);
+
+        await fetchSitePhotos();
+      } else {
+        showErrorToast(response.message || "Failed to upload photos");
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to upload photos");
+    } finally {
+      setIsUploadingPhotos(false);
+    }
+  };
+
+  const handleDeletePhoto = async (photoId: number) => {
+    try {
+      const response = await deleteSitePhoto({
+        profile_id: String(profileId),
+        photo_id: photoId,
+      });
+
+      if (response.status === "success") {
+        showSuccessToast("Photo deleted successfully!");
+
+        // Update local state instead of API call
+        setSitePhotos((prev) =>
+          prev.filter((photo) => photo.photo_id !== photoId)
+        );
+      } else {
+        showErrorToast(response.message || "Failed to delete photo");
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to delete photo");
+    }
+  };
+
+  const handleDeleteAllPhotos = () => {
+    setIsDeleteAllPhotosModalOpen(true);
+  };
+
+  const handleConfirmDeleteAllPhotos = async () => {
+    try {
+      setIsAllPhotosDeleting(true);
+      const response = await deleteAllSitePhotos({
+        profile_id: String(profileId),
+      });
+
+      if (response.status === "success") {
+        showSuccessToast("All photos deleted successfully!");
+        setIsDeleteAllPhotosModalOpen(false);
+
+        // Update local state instead of API call
+        setSitePhotos([]);
+      } else {
+        showErrorToast(response.message || "Failed to delete photos");
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to delete photos");
+    } finally {
+      setIsAllPhotosDeleting(false);
     }
   };
 
@@ -1064,6 +1211,146 @@ export default function InformationPage() {
           </div>
         </div>
       )}
+
+      {/* Site Photos Section */}
+      {siteDetails && (
+        <div className="mb-6 container">
+          <MainCard className="p-6" border={true}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-gray-800">
+                Site Photos
+              </h2>
+              <div className="flex gap-2">
+                <input
+                  type="file"
+                  id="photo-upload"
+                  multiple
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+                <label
+                  htmlFor="photo-upload"
+                  className="flex items-center gap-2 px-4 py-2 text-white bg-[#007BFF] hover:bg-[#1677ff] shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] cursor-pointer text-sm"
+                >
+                  <PlusOutlined />
+                  Add Photos
+                </label>
+                {sitePhotos.length > 0 && (
+                  <Button
+                    title="Delete All"
+                    variant="tertiary"
+                    size="medium"
+                    onClick={handleDeleteAllPhotos}
+                    startIcon={<DeleteOutlined />}
+                    className="text-red-600 hover:text-red-700"
+                  />
+                )}
+              </div>
+            </div>
+
+            {isLoadingPhotos ? (
+              <div className="flex justify-center py-8">
+                <Spin size="large" />
+              </div>
+            ) : sitePhotos.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                <CameraOutlined className="text-4xl mb-2" />
+                <p>No photos uploaded yet</p>
+                <p className="text-sm">
+                  Click "Add Photos" to upload site photos
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                {sitePhotos.map((photo: any) => (
+                  <div key={photo.photo_id} className="relative group">
+                    <div className="aspect-square rounded-lg overflow-hidden border border-gray-200">
+                      <img
+                        src={photo.medium_url || photo.url}
+                        alt={photo.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    {photo.is_primary && (
+                      <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
+                        Primary
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                      <Button
+                        title="Delete"
+                        variant="tertiary"
+                        size="small"
+                        onClick={() => handleDeletePhoto(photo.photo_id)}
+                        startIcon={<DeleteOutlined />}
+                        className="bg-red-600 text-white hover:bg-red-700"
+                      />
+                    </div>
+                    <div className="mt-2">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {photo.title}
+                      </p>
+                      {photo.description && (
+                        <p className="text-xs text-gray-500 truncate">
+                          {photo.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Upload Modal */}
+            {showPhotoUpload && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+                  <h3 className="text-lg font-semibold mb-4">Upload Photos</h3>
+                  <div className="mb-4">
+                    <p className="text-sm text-gray-600 mb-2">
+                      Selected {selectedFiles.length} file(s)
+                    </p>
+                    <div className="space-y-1">
+                      {selectedFiles.map((file, index) => (
+                        <div key={index} className="text-sm text-gray-700">
+                          {file.name}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <Button
+                      title="Cancel"
+                      variant="tertiary"
+                      onClick={() => {
+                        setShowPhotoUpload(false);
+                        setSelectedFiles([]);
+                      }}
+                      className="flex-1"
+                    />
+                    <Button
+                      title={isUploadingPhotos ? "Uploading..." : "Upload"}
+                      variant="secondary"
+                      onClick={handleUploadPhotos}
+                      disabled={isUploadingPhotos}
+                      endIcon={
+                        isUploadingPhotos ? (
+                          <Spin size="small" color="white" />
+                        ) : (
+                          <UploadOutlined />
+                        )
+                      }
+                      className="flex-1"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </MainCard>
+        </div>
+      )}
+
       <div className="w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {processGroups(qaDefinitions).map((group) => renderGroup(group))}
@@ -1134,6 +1421,17 @@ export default function InformationPage() {
           primary_contact_info: siteDetails?.primary_contact_info,
         }}
         loading={modalLoading}
+      />
+
+      <ConfirmModal
+        isOpen={isDeleteAllPhotosModalOpen}
+        onClose={() => setIsDeleteAllPhotosModalOpen(false)}
+        onConfirm={handleConfirmDeleteAllPhotos}
+        title="Delete All Photos"
+        description="Are you sure you want to delete all photos? This action cannot be undone."
+        confirmText="Delete All"
+        loading={isAllPhotosDeleting}
+        confirmLoadingEndIcon={<LoadingOutlined />}
       />
     </div>
   );

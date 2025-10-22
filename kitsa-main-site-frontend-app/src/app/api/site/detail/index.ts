@@ -238,44 +238,15 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
 // Upload Site Photos
 export const uploadSitePhotos = async (data: {
   profile_id: string;
-  photos: Record<
-    number,
-    {
-      file: File;
-      title?: string;
-      description?: string;
-      is_primary?: boolean;
-    }
-  >;
+  photos: FormData;
 }) => {
   try {
-    await SitePhotoUploadSchema.validate(data);
+    // Validate profile_id
+    if (!data.profile_id) {
+      throw new Error("Profile ID is required");
+    }
 
-    // Create FormData for file upload
-    const formData = new FormData();
-    formData.append("profile_id", data.profile_id);
-
-    // Add photos to FormData
-    Object.entries(data.photos).forEach(([photoId, photoInfo]) => {
-      formData.append(`photos[${photoId}][file]`, photoInfo.file);
-      if (photoInfo.title) {
-        formData.append(`photos[${photoId}][title]`, photoInfo.title);
-      }
-      if (photoInfo.description) {
-        formData.append(
-          `photos[${photoId}][description]`,
-          photoInfo.description
-        );
-      }
-      if (photoInfo.is_primary !== undefined) {
-        formData.append(
-          `photos[${photoId}][is_primary]`,
-          photoInfo.is_primary.toString()
-        );
-      }
-    });
-
-    const response = await apiClient.post("/site/photos/upload", formData, {
+    const response = await apiClient.post("/site/photos/upload", data.photos, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
