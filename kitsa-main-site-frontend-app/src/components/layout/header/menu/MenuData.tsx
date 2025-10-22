@@ -119,6 +119,12 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/my-protocols",
   },
   {
+    label: "My Trials",
+    href: "/my-trials",
+    id: "mytr",
+    path: "/my-trials",
+  },
+  {
     label: "My Volunteers",
     href: "/my-volunteers",
     id: "myvo",
@@ -171,6 +177,11 @@ export const mobileAuthMenu: HeaderItem[] = [
         label: "Manage Protocols",
         id: "kitsa-admin-manage-protocols",
         href: "/kitsa-admin/manage-protocols/protocols",
+      },
+      {
+        label: "Manage My Trials",
+        id: "kitsa-admin-manage-my-trials",
+        href: "/kitsa-admin/manage-my-trials/protocols",
       },
       {
         label: "Manage Site Selection",
@@ -308,6 +319,12 @@ export const desktopAuthMenu: HeaderItem[] = [
     path: "/my-protocols",
   },
   {
+    label: "My Trials",
+    href: "/my-trials",
+    id: "mytr",
+    path: "/my-trials",
+  },
+  {
     label: "My Volunteers",
     href: "/my-volunteers",
     id: "myvo",
@@ -360,6 +377,11 @@ export const desktopAuthMenu: HeaderItem[] = [
         label: "Manage Protocols",
         id: "kitsa-admin-manage-protocols",
         href: "/kitsa-admin/manage-protocols/protocols",
+      },
+      {
+        label: "Manage My Trials",
+        id: "kitsa-admin-manage-my-trials",
+        href: "/kitsa-admin/manage-my-trials/protocols",
       },
       {
         label: "Manage Site Selection",

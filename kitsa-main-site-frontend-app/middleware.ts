@@ -7,6 +7,7 @@ const PROTECTED_ROUTES = [
   "/account-settings",
   "/my-volunteers",
   "/my-protocols",
+  "/my-trials",
   "/manage-sites",
   "/site-agent",
   "/trial-finder",
