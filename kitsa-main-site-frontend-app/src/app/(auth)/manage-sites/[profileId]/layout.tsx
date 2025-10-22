@@ -12,6 +12,8 @@ import {
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Button from "@/components/ui/Button";
+import Spin from "@/components/ui/Spin";
 import { getSiteDetailInfo } from "@/app/api/site/detail";
 
 export default function ManageSiteLayout({
@@ -22,21 +24,24 @@ export default function ManageSiteLayout({
   const pathname = usePathname();
   const params = useParams();
   const profileId = params?.profileId as string;
-  const [siteName, setSiteName] = useState<string>("");
+  const [siteDetails, setSiteDetails] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchName = async () => {
+    const fetchSiteDetails = async () => {
       try {
+        setLoading(true);
         const response = await getSiteDetailInfo({
           profile_id: String(profileId),
         });
-        const name = response?.data?.locations?.[0]?.name;
-        if (name) setSiteName(name);
+        setSiteDetails(response?.data);
       } catch (e) {
         // silent fail; fallback to profileId
+      } finally {
+        setLoading(false);
       }
     };
-    if (profileId) fetchName();
+    if (profileId) fetchSiteDetails();
   }, [profileId]);
 
   const tabs = [
@@ -66,12 +71,32 @@ export default function ManageSiteLayout({
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          links={[
-            { title: "Manage Sites", to: "/manage-sites" },
-            { title: siteName },
-          ]}
-        />
+        {!loading && (
+          <Breadcrumbs
+            links={[
+              { title: "Manage Sites", to: "/manage-sites" },
+              { title: siteDetails?.kitsa_id },
+            ]}
+            heading={siteDetails?.locations[0]?.name}
+            actions={
+              <div className="flex gap-2">
+                <div className="flex items-center text-sm text-secondary">
+                  Profile ID: {siteDetails?.profile_id}
+                </div>
+                <Button
+                  variant="quaternary"
+                  size="small"
+                  title="Site Detail"
+                  onClick={() => {
+                    window.open(`/s/${siteDetails?.profile_id}`, "_blank");
+                  }}
+                  className="whitespace-nowrap shadow-none"
+                />
+              </div>
+            }
+          />
+        )}
+
         <div className="mb-2 md:mb-4">
           <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">
             {tabs.map((tab) => (
