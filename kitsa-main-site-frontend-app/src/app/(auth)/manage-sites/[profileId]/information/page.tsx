@@ -16,10 +16,12 @@ import {
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
+import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import ProfileImage from "@/components/ui/ProfileImage";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Button from "@/components/ui/Button";
@@ -47,6 +49,8 @@ import {
   updateSiteCoordinatesImmediate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
+import { getUserProfile } from "@/app/api/user/profile";
+import { Profile } from "@/types/user";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -153,6 +157,7 @@ const SiteLocationMap: React.FC<{
 
 export default function InformationPage() {
   const { profileId } = useParams();
+  const { user } = useAuth();
 
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
@@ -183,11 +188,14 @@ export default function InformationPage() {
     useState(false);
   const [isAllPhotosDeleting, setIsAllPhotosDeleting] = useState(false);
 
+  const [profile, setProfile] = useState<Profile | null>(null);
+
   useEffect(() => {
     const initialize = async () => {
       try {
         setLoading(true);
         await Promise.all([
+          fetchUser(),
           fetchSiteDetails(),
           fetchQADefList(),
           fetchSitePhotos(),
@@ -201,6 +209,14 @@ export default function InformationPage() {
     };
     initialize();
   }, [profileId]);
+
+  const fetchUser = async () => {
+    if (user?.id) {
+      const responseData = await getUserProfile({ user_id: user?.id });
+      const updatedProfile = { ...user, ...responseData };
+      setProfile(updatedProfile);
+    }
+  };
 
   const fetchSiteDetails = async () => {
     const responseData = await getSiteDetailInfo({
@@ -1263,12 +1279,24 @@ export default function InformationPage() {
               </div>
             ) : (
               <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                {profile && (
+                  <ProfileImage
+                    src={
+                      profile?.profile_photo_medium_url || "/images/profile.png"
+                    }
+                    fallbackSrc="/images/profile.png"
+                    alt="Profile"
+                    className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 `}
+                  />
+                )}
+
                 {sitePhotos.map((photo: any) => (
                   <div key={photo.photo_id} className="relative group">
                     <div className="aspect-square rounded-lg overflow-hidden border border-gray-200">
-                      <img
-                        src={photo.medium_url || photo.url}
+                      <ProfileImage
+                        src={photo.medium_url || ""}
                         alt={photo.title}
+                        fallbackSrc=""
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -1287,7 +1315,7 @@ export default function InformationPage() {
                         className="bg-red-600 text-white hover:bg-red-700"
                       />
                     </div>
-                    <div className="mt-2">
+                    {/* <div className="mt-2">
                       <p className="text-sm font-medium text-gray-900 truncate">
                         {photo.title}
                       </p>
@@ -1296,7 +1324,7 @@ export default function InformationPage() {
                           {photo.description}
                         </p>
                       )}
-                    </div>
+                    </div> */}
                   </div>
                 ))}
               </div>
