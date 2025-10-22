@@ -1,14 +1,9 @@
 import React from "react";
 import ResultsTable from "./ResultsTable";
-
-interface CarePlanRecord {
-  created?: string;
-  text_div?: string;
-  [key: string]: any;
-}
+import { CarePlanItem } from "@/types/volunteers";
 
 interface CarePlansTableProps {
-  data: CarePlanRecord[];
+  data: CarePlanItem[];
   searchText?: string;
 }
 
@@ -40,12 +35,12 @@ const CarePlansTable: React.FC<CarePlansTableProps> = ({
 }) => {
   const columns = [
     {
-      accessor: "created",
+      accessor: "created_date",
       name: "Created",
       highlight: true,
     },
     {
-      accessor: "text_div",
+      accessor: "care_plan_text",
       name: "Text",
       highlight: true,
       render: (value: string) => {

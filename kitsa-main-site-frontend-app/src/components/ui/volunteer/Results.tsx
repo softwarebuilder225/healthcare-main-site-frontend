@@ -3,26 +3,22 @@ import React, { useEffect, useState, useRef } from "react";
 import { SearchOutlined } from "@ant-design/icons";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
-import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
 import { showErrorToast } from "@/components/ui/Toast";
 import ClinicalNotes from "./ClinicalNotes";
 import OtherNotes from "./Other";
-import { isSmo } from "@/hooks";
 
-interface NotesData {
-  [key: string]: any[] | string[] | undefined;
-  relevant_notes?: string[];
-}
+// interface NotesData {
+//   [key: string]: any[] | string[] | undefined;
+//   relevant_notes?: string[];
+// }
 
 interface VolunteerDetailResultsProps {
-  selectedVid: string;
-  volOrgID?: string;
-  notesData: NotesData;
+  selectedVid: number;
+  notesData: any;
 }
 
 const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
   selectedVid,
-  volOrgID,
   notesData,
 }) => {
   const [histories, setHistories] = useState<any[]>([]);
@@ -33,8 +29,6 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
   const [currentNotesData, setCurrentNotesData] = useState<any>({});
   const [currentOccurrenceIndex, setCurrentOccurrenceIndex] = useState(0);
   const [availableEntities, setAvailableEntities] = useState<string[]>([]);
-
-  const extraPayload = isSmo() && volOrgID ? { org_id: volOrgID } : {};
 
   const mappings = {
     care_plan_results: { label: "Care Plans", component: OtherNotes },
@@ -78,23 +72,8 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
   };
 
   useEffect(() => {
-    if (selectedVid) {
-      updateVolunteerDetailsApi();
-    }
-  }, [selectedVid]);
-
-  const updateVolunteerDetailsApi = async () => {
-    try {
-      const payload = { volunteer_id: selectedVid, list_observation: true };
-      const responseData = await myVolunteersUpdateDetails({
-        ...payload,
-        ...extraPayload,
-      });
-      setHistories(responseData);
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch volunteer details");
-    }
-  };
+    setHistories(notesData?.observations || []);
+  });
 
   useEffect(() => {
     if (Object.keys(notesData).length > 0 && entity) {
@@ -432,7 +411,6 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
               histories={histories}
               setHistories={setHistories}
               selectedVid={selectedVid}
-              extraPayload={extraPayload}
               isVolunteerDetailPage={true}
             />
           ) : (
@@ -446,7 +424,6 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
               histories={histories}
               setHistories={setHistories}
               selectedVid={selectedVid}
-              extraPayload={extraPayload}
               isVolunteerDetailPage={true}
             />
           )
