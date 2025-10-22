@@ -332,7 +332,7 @@ export const myVolunteersDashboard = async (data: any) => {
   }
 };
 
-export const myVolunteersDetails = async (volunteerId: number) => {
+export const myVolunteersDetails = async (volunteerId: string) => {
   try {
     const response = await apiClient.get(`/volunteers/details/${volunteerId}`);
     const responseData = response.data;
