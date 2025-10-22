@@ -1,16 +1,14 @@
 import Link from "next/link";
 
-import { isSmo } from "@/hooks";
+import { Volunteer } from "@/types/volunteers";
 
 type NameCellProps = {
-  row: any;
+  row: Volunteer;
   name: string;
 };
 
 export default function VolunteerNameCell({ row, name }: NameCellProps) {
-  const link = isSmo()
-    ? `/my-volunteers/details/${row.volunteer_id}/${row.org_id}`
-    : `/my-volunteers/details/${row.volunteer_id}`;
+  const link = `/my-volunteers/${row.id}`;
 
   return (
     <Link

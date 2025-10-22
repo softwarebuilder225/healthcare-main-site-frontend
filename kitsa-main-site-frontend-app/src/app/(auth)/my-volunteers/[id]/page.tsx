@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
 import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -10,74 +9,58 @@ import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
   myVolunteersDetails,
-  myVolunteersInfo,
   myVolunteersUpdateDetails,
 } from "@/app/api/volunteer";
 import VolunteerDetailResults from "@/components/ui/volunteer/Results";
+import { VolunteerDetails } from "@/types/volunteers";
 
-export default function VolunteerDetailPage() {
-  const params = useParams();
-  const id = params?.id as string;
-  const orgId = params?.orgId as string;
+export default function VolunteerDetailPage({
+  params,
+}: {
+  params: { id: number };
+}) {
+  const { id } = params;
 
   // State for volunteer details
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<string>("");
   const [keyTrial, setKeyTrial] = useState<string>("");
   const [notes, setNotes] = useState("");
-  const [volunteerData, setVolunteerData] = useState<any>({});
+  const [volunteerData, setVolunteerData] = useState<VolunteerDetails | null>(
+    null
+  );
 
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
 
   const fetchData = async () => {
     await fetchVolunteerDetails();
-    await fetchVolunteerInfo();
   };
 
   // Effects
   useEffect(() => {
-    if (id) {
-      fetchData();
-    }
-  }, [id]);
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (!volunteerData) return;
+
+    // TODO: What to do with this display_enrollment_status?
+    // setStatus(volunteerData.display_enrollment_status);
+    setKeyTrial(volunteerData.key_trial || "");
+    setNotes(volunteerData.notes || "");
+  }, [volunteerData]);
 
   // API functions
   const fetchVolunteerDetails = async () => {
     setLoaded(false);
-    let payload = { volunteer_id: id };
-    if (orgId) {
-      payload = { ...payload, org_id: orgId } as any;
-    }
-    return myVolunteersDetails(payload)
-      .then((responseData) => {
-        setStatus(responseData?.display_enrollment_status);
-        setKeyTrial(responseData?.key_trial);
-        setNotes(responseData?.notes || "");
+    return myVolunteersDetails(id)
+      .then(({ data }) => {
+        setVolunteerData(data);
         setLoaded(true);
       })
       .catch((err) => {
         setLoaded(true);
         showErrorToast(err.message || "Failed to fetch volunteer details");
-      });
-  };
-
-  const fetchVolunteerInfo = async () => {
-    setLoaded(false);
-    let payload = { volunteer_id: id, info: ["all"], relevant_info: {} };
-
-    // if (isSmo()) {
-    //   payload = { ...payload, org_id: orgId } as any;
-    // }
-
-    return myVolunteersInfo(payload)
-      .then((responseData) => {
-        setVolunteerData(responseData);
-      })
-      .catch((err) => {
-        showErrorToast(err.message || "Failed to fetch volunteer info");
-      })
-      .finally(() => {
-        setLoaded(true);
       });
   };
 
@@ -89,9 +72,6 @@ export default function VolunteerDetailPage() {
   const updateNote = () => {
     setIsNoteUpdating(true);
     let payload = { volunteer_id: id, notes: notes };
-    if (orgId) {
-      payload = { ...payload, org_id: orgId } as any;
-    }
 
     myVolunteersUpdateDetails(payload)
       .then(() => {
@@ -107,7 +87,7 @@ export default function VolunteerDetailPage() {
 
   const breadcrumbLinks = [
     { title: "My Volunteers", to: "/my-volunteers" },
-    { title: id },
+    { title: id.toString() },
   ];
 
   if (!loaded) {
@@ -239,7 +219,7 @@ export default function VolunteerDetailPage() {
               </div>
             )}
 
-            {volunteerData?.display_demographic_details?.marital_status && (
+            {/* {volunteerData?.display_demographic_details?.marital_status && (
               <div className="flex items-center space-x-2">
                 <span className="text-sm">Marital Status:</span>
                 <span className="text-sm font-medium">
@@ -308,15 +288,11 @@ export default function VolunteerDetailPage() {
                   }
                 </span>
               </div>
-            )}
+            )} */}
           </div>
         </div>
 
-        <VolunteerDetailResults
-          selectedVid={id}
-          volOrgID={orgId}
-          notesData={volunteerData}
-        />
+        <VolunteerDetailResults selectedVid={id} notesData={volunteerData} />
       </MainCard>
     </div>
   );
