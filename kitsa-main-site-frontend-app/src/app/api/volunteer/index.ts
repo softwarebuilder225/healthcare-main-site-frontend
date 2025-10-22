@@ -106,7 +106,7 @@ const MyVolunteersDownloadReportSchema = Yup.object().shape({
 });
 
 const MyVolunteersUpdateDetailsSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
+  volunteer_id: Yup.string().required(),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   observation: Yup.string().optional(),

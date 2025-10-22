@@ -33,7 +33,7 @@ interface ClinicalNotesProps {
   relevantNotes?: string[];
   histories: HistoryItem[];
   setHistories: (histories: HistoryItem[]) => void;
-  selectedVid: number;
+  selectedVid: string;
   isVolunteerDetailPage?: boolean;
 }
 

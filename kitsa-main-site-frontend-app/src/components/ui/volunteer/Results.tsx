@@ -13,7 +13,7 @@ import OtherNotes from "./Other";
 // }
 
 interface VolunteerDetailResultsProps {
-  selectedVid: number;
+  selectedVid: string;
   notesData: any;
 }
 
