@@ -18,6 +18,7 @@ import ProcedureResults from "./tables/ProcedureResults";
 import MedAdminResultTable from "./tables/MedAdminResultTable";
 import AllergyIntoleranceTable from "./tables/AllergyIntoleranceTable";
 import VitalSignsTable from "./tables/VitalSignsTable";
+import { DocumentResultItem } from "@/types/volunteers";
 
 interface HistoryItem {
   id: string;
@@ -55,6 +56,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
   const [isSavingObservation, setIsSavingObservation] = useState(false);
   const [observation, setObservation] = useState("");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [downloadingDocs, setDownloadingDocs] = useState<string[]>([]);
 
   useEffect(() => {
     if (searchText && textRef.current) {
@@ -117,20 +119,36 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
     }
   };
 
-  const onOpenDocument = async (record: any) => {
+  const onOpenDocument = async (record: DocumentResultItem) => {
     if (!record.s3_key) {
       showErrorToast("Document key not found");
       return;
     }
+
+    setDownloadingDocs([...downloadingDocs, record.s3_key]);
+
     try {
-      const response = await myVolunteersDownloadReport({
-        report_s3_key: record.s3_key,
+      const { data } = await myVolunteersDownloadReport({
+        s3_key: record.s3_key,
       });
-      window.open(response, "_blank");
+      const { presigned_url } = data;
+
+      // Create a temporary anchor element and trigger click
+      const link = document.createElement("a");
+      link.href = presigned_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     } catch (err: any) {
       console.error(err);
       showErrorToast("Failed to open document");
     }
+
+    setDownloadingDocs(
+      downloadingDocs.filter((item) => item === record.s3_key)
+    );
   };
 
   const renderEntityData = (entity: string, entityData: any[]) => {
@@ -182,6 +200,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
         return (
           <DocumentsTable
             data={entityData}
+            downloading={downloadingDocs}
             searchText={searchText}
             onClick={onOpenDocument}
           />

@@ -6,18 +6,21 @@ import {
   FileUnknownOutlined,
   FileOutlined,
   CodeOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import ResultsTable from "./ResultsTable";
 import { DocumentResultItem } from "@/types/volunteers";
 
 interface DocumentsTableProps {
   data: DocumentResultItem[];
+  downloading?: string[];
   searchText?: string;
   onClick: (record: DocumentResultItem) => void;
 }
 
 const DocumentsTable: React.FC<DocumentsTableProps> = ({
   data,
+  downloading = [],
   searchText,
   onClick,
 }) => {
@@ -44,9 +47,12 @@ const DocumentsTable: React.FC<DocumentsTableProps> = ({
     onClick(record);
   };
 
-  const getFileIcon = (docType?: string) => {
+  const getFileIcon = (docType: string, s3_key: string) => {
     const fileExtension = (docType || "").toLowerCase();
     const iconProps = { style: { fontSize: 18 } };
+
+    if (downloading.includes(s3_key)) return <LoadingOutlined {...iconProps} />;
+
     switch (fileExtension) {
       case "application/pdf":
         return <FilePdfOutlined {...iconProps} />;
@@ -111,7 +117,7 @@ const DocumentsTable: React.FC<DocumentsTableProps> = ({
             }}
           >
             <span className="mr-2 flex items-center">
-              {getFileIcon(fileType)}
+              {getFileIcon(fileType, record.s3_key)}
             </span>
             <span className="underline">{fileType}</span>
           </div>
