@@ -374,7 +374,11 @@ export default function ListViewPage() {
       accessor: "name",
       renderCell: (row: Site) => (
         <SiteDetailCell
-          site={row}
+          name={row.name}
+          profile_id={row.profile_id}
+          city={row.city}
+          state={row.state}
+          zip={row.zip}
           onViewDetails={() => {
             setSelectedSiteId(row.profile_id || row.id || null);
             setSelectedSiteName(row.name || "");

@@ -1,17 +1,24 @@
 import Image from "next/image";
 import { EnvironmentOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
-import { Site } from "@/types/sites/list";
 
 type SiteDetailCellProps = {
   title?: string;
-  site: Site;
+  name?: string;
+  profile_id: string;
+  city?: string;
+  state?: string;
+  zip?: string;
   onViewDetails?: () => void;
 };
 
 export default function SiteDetailCell({
   title = "Site Details",
-  site,
+  name,
+  profile_id,
+  city,
+  state,
+  zip,
   onViewDetails,
 }: SiteDetailCellProps) {
   return (
@@ -38,7 +45,7 @@ export default function SiteDetailCell({
         {/* Title row */}
         <div className="mb-1">
           <h2 className="text-[#262626] md:text-base font-semibold md:pr-0 line-clamp-2">
-            {site.name || site.profile_id}
+            {name || profile_id}
           </h2>
         </div>
 
@@ -46,7 +53,7 @@ export default function SiteDetailCell({
         <div className="flex items-center text-sm text-secondary">
           <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
           <span className="truncate">
-            {[site.city, site.state, site.zip].filter(Boolean).join(", ")}
+            {[city, state, zip].filter(Boolean).join(", ")}
           </span>
         </div>
       </div>

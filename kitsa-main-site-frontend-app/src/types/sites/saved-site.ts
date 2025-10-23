@@ -37,3 +37,41 @@ export interface GetSavedSitesData {
   location_type?: string;
   location_value?: string;
 }
+
+interface Location {
+  name: string;
+  address: string | null;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+}
+
+interface Site {
+  id: number;
+  name: string;
+  profile_id: string;
+  location: Location;
+  statistics: Statistics;
+}
+
+export interface Statistics {
+  recruiting_trials_count: number;
+  total_trials_count: number;
+  unique_sponsors_count: number;
+  unique_conditions_count: number;
+  conditions: string[];
+  sponsors: string[];
+}
+
+export interface SavedSiteRecord {
+  id: number;
+  site_id: number;
+  site: Site;
+  tags: string[];
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
