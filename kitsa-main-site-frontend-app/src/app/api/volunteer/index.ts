@@ -102,7 +102,7 @@ const MyVolunteersUploadReportSchema = Yup.object().shape({
 });
 
 const MyVolunteersDownloadReportSchema = Yup.object().shape({
-  report_s3_key: Yup.string(),
+  s3_key: Yup.string(),
 });
 
 const MyVolunteersUpdateDetailsSchema = Yup.object().shape({
@@ -222,7 +222,7 @@ interface MyVolunteersUploadReportData {
 }
 
 interface MyVolunteersDownloadReportData {
-  report_s3_key: string;
+  s3_key: string;
 }
 
 interface MyVolunteersUpdateDetailsData {
@@ -587,10 +587,7 @@ export const myVolunteersDownloadReport = async (
 ) => {
   try {
     await MyVolunteersDownloadReportSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/activity/download_report",
-      data
-    );
+    const response = await apiClient.post("/volunteers/documents/url", data);
 
     if (response.status === 200) {
       return response.data;
