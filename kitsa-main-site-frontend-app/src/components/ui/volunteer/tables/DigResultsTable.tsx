@@ -1,16 +1,9 @@
 import React from "react";
 import ResultsTable from "./ResultsTable";
-
-interface DigResultRecord {
-  effective_date_time?: string;
-  code_text?: string;
-  status?: string;
-  issued?: string;
-  [key: string]: any;
-}
+import { DiagnosticReportItem } from "@/types/volunteers";
 
 interface DigResultsTableProps {
-  data: DigResultRecord[];
+  data: DiagnosticReportItem[];
   searchText?: string;
 }
 
@@ -20,22 +13,22 @@ const DigResultsTable: React.FC<DigResultsTableProps> = ({
 }) => {
   const columns = [
     {
-      accessor: "effective_date_time",
+      accessor: "report_start_date",
       name: "Effective DateTime",
       highlight: true,
     },
     {
-      accessor: "code_text",
+      accessor: "report_name",
       name: "Report Name",
       highlight: true,
     },
     {
-      accessor: "status",
+      accessor: "report_status",
       name: "Status",
       highlight: true,
     },
     {
-      accessor: "issued",
+      accessor: "report_end_date",
       name: "Issued",
       highlight: true,
     },

@@ -1,16 +1,9 @@
 import React from "react";
 import ResultsTable from "./ResultsTable";
-
-interface ConditionRecord {
-  onset_date_time?: string;
-  code_coding?: string;
-  verification_status_coding?: string;
-  clinical_status_coding?: string;
-  [key: string]: any;
-}
+import { ConditionResultItem } from "@/types/volunteers";
 
 interface ConditionsTableProps {
-  data: ConditionRecord[];
+  data: ConditionResultItem[];
   searchText?: string;
 }
 
@@ -20,22 +13,22 @@ const ConditionsTable: React.FC<ConditionsTableProps> = ({
 }) => {
   const columns = [
     {
-      accessor: "onset_date_time",
+      accessor: "condition_start_date",
       name: "DateTime",
       highlight: true,
     },
     {
-      accessor: "code_coding",
+      accessor: "condition_code",
       name: "Condition",
       highlight: true,
     },
     {
-      accessor: "verification_status_coding",
-      name: "Verification Status",
+      accessor: "condition_category",
+      name: "Categirt",
       highlight: true,
     },
     {
-      accessor: "clinical_status_coding",
+      accessor: "condition_status",
       name: "Clinical Status",
       highlight: true,
     },

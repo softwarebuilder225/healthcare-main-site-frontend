@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import { showErrorToast } from "@/components/ui/Toast";
 import ClinicalNotes from "./ClinicalNotes";
 import OtherNotes from "./Other";
+import { VolunteerDetails } from "@/types/volunteers";
 
 // interface NotesData {
 //   [key: string]: any[] | string[] | undefined;
@@ -14,7 +15,7 @@ import OtherNotes from "./Other";
 
 interface VolunteerDetailResultsProps {
   selectedVid: number;
-  notesData: any;
+  notesData: VolunteerDetails | any;
 }
 
 const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
@@ -43,10 +44,9 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
       label: "Medication Administrations",
       component: OtherNotes,
     },
-    obs_results: { label: "Vital Signs", component: OtherNotes },
-    lab_results: { label: "Lab results", component: OtherNotes },
     procedure_results: { label: "Procedures", component: OtherNotes },
     vs_results: { label: "Vital Signs", component: OtherNotes },
+    lab_results: { label: "Lab results", component: OtherNotes },
     con_results: { label: "Conditions", component: OtherNotes },
     proc_results: { label: "Procedures", component: OtherNotes },
     prob_results: { label: "Problems", component: OtherNotes },
