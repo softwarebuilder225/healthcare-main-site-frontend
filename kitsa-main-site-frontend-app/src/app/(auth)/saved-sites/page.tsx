@@ -14,6 +14,7 @@ import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { getSavedSites, updateSavedSite } from "@/app/api/user/saved-sites";
+import { SavedSiteRecord } from "@/types/sites/saved-site";
 
 const ExpandedRow = ({ row }: { row: any }) => {
   const { site } = row;
@@ -117,7 +118,7 @@ export default function SavedSitesPage() {
     return defaultFilters;
   });
 
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<SavedSiteRecord[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [loadingRowId, setLoadingRowId] = useState<number | null>(null);
 
@@ -125,9 +126,17 @@ export default function SavedSitesPage() {
     {
       label: "Sites",
       accessor: "site.name",
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: SavedSiteRecord,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <SiteDetailCell
-          row={row}
+          name={row.site.name}
+          profile_id={row.site.profile_id}
+          city={row.site.location.city}
+          state={row.site.location.state}
+          zip={row.site.location.zip}
           onViewDetails={() => {
             setSelectedSiteId(row.site.profile_id || row.site.id || null);
             setSelectedSiteName(row.site.name || "");

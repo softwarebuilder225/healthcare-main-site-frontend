@@ -11,6 +11,7 @@ import ChipItems from "@/components/ui/ChipItems";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { filterManagedSites } from "@/app/api/manage-sites";
+import { ManageSite } from "@/types/sites/manage-site";
 
 const ExpandedRow = ({ row }: { row: any }) => {
   const { statistics } = row;
@@ -135,16 +136,20 @@ export default function ManageSitesPage() {
     return defaultFilters;
   });
 
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<ManageSite[]>([]);
 
   const columns = [
     {
       label: "Sites",
       accessor: "location",
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+      renderCell: (row: ManageSite, value: any, onEdit: (val: any) => void) => (
         <SiteDetailCell
           title="Edit Site Details"
-          row={{ site: row }}
+          name={row.location.name}
+          profile_id={row.profile_id}
+          city={row.location.city}
+          state={row.location.state}
+          zip={row.location.zip}
           onViewDetails={() => {
             // setSelectedSiteId(row.profile_id || row.id || null);
             // setSelectedSiteName(row.name || "");

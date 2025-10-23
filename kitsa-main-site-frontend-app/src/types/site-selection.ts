@@ -32,3 +32,43 @@ export interface AdminSiteSelectionForm {
   tags?: string[];
   notes?: string;
 }
+
+export interface SiteSelectionSiteRecord {
+  id: number;
+  site_id: number;
+  site: Site;
+  status: string;
+  tags: string[];
+  notes: string | null;
+  created_at: string; // ISO 8601 timestamp
+  updated_at: string; // ISO 8601 timestamp
+}
+
+interface Site {
+  id: number;
+  name: string;
+  kitsa_id?: string; // Optional because it may not exist in all records
+  profile_id: string;
+  location: Location;
+  statistics: Statistics;
+}
+
+interface Location {
+  name: string;
+  address: string | null;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+}
+
+interface Statistics {
+  recruiting_trials_count: number;
+  total_trials_count: number;
+  unique_sponsors_count: number;
+  unique_conditions_count: number;
+  conditions: string[];
+  sponsors: string[];
+}
