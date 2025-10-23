@@ -683,16 +683,18 @@ export default function Table<T extends object>({
       }
     }
 
-    if (drawerOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      // Prevent body scroll on mobile when drawer is open
-      if (window.innerWidth < 1024) {
-        document.body.style.overflow = "hidden";
-      }
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "unset";
-    }
+    // Wen Zheng: Temporarily commented out (This is somewhat important for table mobile responsive)
+
+    // if (drawerOpen) {
+    //   document.addEventListener("mousedown", handleClickOutside);
+    //   // Prevent body scroll on mobile when drawer is open
+    //   if (window.innerWidth < 1024) {
+    //     document.body.style.overflow = "hidden";
+    //   }
+    // } else {
+    //   document.removeEventListener("mousedown", handleClickOutside);
+    //   document.body.style.overflow = "unset";
+    // }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -945,378 +947,379 @@ export default function Table<T extends object>({
       )}
 
       {/* Main Content */}
-      <div className="flex-1">
-        {/* Header */}
-        {!isBasicTable && (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-4">
-                {filters.length > 0 && (
-                  <Button
-                    variant="tertiary"
-                    title={"Filters"}
-                    onClick={() => setDrawerOpen((prev) => !prev)}
-                    className="h-[40px] rounded-[48px] px-[20px] font-normal"
-                    startIcon={
-                      drawerOpen ? (
-                        <MenuOutlined
-                          style={{
-                            color: "#FF5722",
-                            width: "10px",
-                            height: "15px",
-                          }}
-                        />
-                      ) : (
-                        <MenuOutlined
-                          style={{ width: "10px", height: "15px" }}
-                        />
-                      )
-                    }
-                  />
-                )}
-
-                {onSearch && (
-                  <DebouncedInput
-                    value={searchValue || ""}
-                    onChange={onSearch}
-                    placeholder={searchPlaceholder || "Search"}
-                    className="h-[40px] rounded-[48px]"
-                  />
-                )}
-
-                {advancedFilter}
-
-                {/* Updated pagination display with search-aware counts */}
-                {pagination && pagination.total > 0 && (
-                  <span className="text-sm text-gray-700 whitespace-nowrap">
-                    {searchValue && searchValue.trim() !== "" ? (
-                      <>
-                        Found{" "}
-                        <span className="font-bold">
-                          {searchedAndSortedData.length}
-                        </span>
-                        {" of "}
-                        <span className="font-bold">{pagination.total}</span>
-                        {" results"}
-                      </>
-                    ) : (
-                      <>
-                        Showing <span className="font-semibold">{start}</span>
-                        {" - "}
-                        <span className="font-semibold">{end}</span>
-                        {" of "}
-                        <span className="font-semibold">
-                          {pagination.total}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                {headerActions}
-
-                {buttons &&
-                  buttons.map((button) =>
-                    button.type === "ActionButton" ? (
-                      <ActionButtons
-                        key={button.title}
-                        menuItems={button.menuItems || []}
-                        defaultSelected={button.defaultSelected}
-                        isLoading={button.isLoading}
-                        loadingButtonId={button.loadingButtonId}
-                        minWidth={button.minWidth}
-                      />
-                    ) : (
-                      <Button
-                        key={button.title}
-                        variant={button.variant}
-                        title={button.title || ""}
-                        onClick={button.onClick}
-                        startIcon={button.icon}
-                        disabled={button.disabled}
-                      />
-                    )
+      <div className="flex-1 overflow-x-auto">
+        <div className="w-full">
+          {/* Header */}
+          {!isBasicTable && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-4">
+                  {filters.length > 0 && (
+                    <Button
+                      variant="tertiary"
+                      title={"Filters"}
+                      onClick={() => setDrawerOpen((prev) => !prev)}
+                      className="h-[40px] rounded-[48px] px-[20px] font-normal"
+                      startIcon={
+                        drawerOpen ? (
+                          <MenuOutlined
+                            style={{
+                              color: "#FF5722",
+                              width: "10px",
+                              height: "15px",
+                            }}
+                          />
+                        ) : (
+                          <MenuOutlined
+                            style={{ width: "10px", height: "15px" }}
+                          />
+                        )
+                      }
+                    />
                   )}
 
-                {trialSearchAutocomplete && (
-                  <TrialSearchAutocomplete
-                    onTrialSelect={trialSearchAutocomplete.onTrialSelect}
-                    placeholder={trialSearchAutocomplete.placeholder}
-                    className={trialSearchAutocomplete.className}
-                    minSearchLength={trialSearchAutocomplete.minSearchLength}
-                    debounceMs={trialSearchAutocomplete.debounceMs}
-                    style={trialSearchAutocomplete.style}
-                  />
-                )}
+                  {onSearch && (
+                    <DebouncedInput
+                      value={searchValue || ""}
+                      onChange={onSearch}
+                      placeholder={searchPlaceholder || "Search"}
+                      className="h-[40px] rounded-[48px]"
+                    />
+                  )}
 
-                {isColumnVisibilityEnabled && (
-                  <ColumnVisibility
-                    columns={columns}
-                    columnVisibility={columnVisibility}
-                    onColumnVisibilityChange={(colKey, visible) => {
-                      setColumnVisibility((prev) => {
-                        // Build a new visibility map for all columns
-                        const newVisibility = { ...prev, [colKey]: visible };
-                        columns.forEach((col) => {
-                          const key = String(col.accessor);
-                          if (!(key in newVisibility)) {
-                            newVisibility[key] = visible;
-                          }
+                  {advancedFilter}
+
+                  {/* Updated pagination display with search-aware counts */}
+                  {pagination && pagination.total > 0 && (
+                    <span className="text-sm text-gray-700 whitespace-nowrap">
+                      {searchValue && searchValue.trim() !== "" ? (
+                        <>
+                          Found{" "}
+                          <span className="font-bold">
+                            {searchedAndSortedData.length}
+                          </span>
+                          {" of "}
+                          <span className="font-bold">{pagination.total}</span>
+                          {" results"}
+                        </>
+                      ) : (
+                        <>
+                          Showing <span className="font-semibold">{start}</span>
+                          {" - "}
+                          <span className="font-semibold">{end}</span>
+                          {" of "}
+                          <span className="font-semibold">
+                            {pagination.total}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  {headerActions}
+
+                  {buttons &&
+                    buttons.map((button) =>
+                      button.type === "ActionButton" ? (
+                        <ActionButtons
+                          key={button.title}
+                          menuItems={button.menuItems || []}
+                          defaultSelected={button.defaultSelected}
+                          isLoading={button.isLoading}
+                          loadingButtonId={button.loadingButtonId}
+                          minWidth={button.minWidth}
+                        />
+                      ) : (
+                        <Button
+                          key={button.title}
+                          variant={button.variant}
+                          title={button.title || ""}
+                          onClick={button.onClick}
+                          startIcon={button.icon}
+                          disabled={button.disabled}
+                        />
+                      )
+                    )}
+
+                  {trialSearchAutocomplete && (
+                    <TrialSearchAutocomplete
+                      onTrialSelect={trialSearchAutocomplete.onTrialSelect}
+                      placeholder={trialSearchAutocomplete.placeholder}
+                      className={trialSearchAutocomplete.className}
+                      minSearchLength={trialSearchAutocomplete.minSearchLength}
+                      debounceMs={trialSearchAutocomplete.debounceMs}
+                      style={trialSearchAutocomplete.style}
+                    />
+                  )}
+
+                  {isColumnVisibilityEnabled && (
+                    <ColumnVisibility
+                      columns={columns}
+                      columnVisibility={columnVisibility}
+                      onColumnVisibilityChange={(colKey, visible) => {
+                        setColumnVisibility((prev) => {
+                          // Build a new visibility map for all columns
+                          const newVisibility = { ...prev, [colKey]: visible };
+                          columns.forEach((col) => {
+                            const key = String(col.accessor);
+                            if (!(key in newVisibility)) {
+                              newVisibility[key] = visible;
+                            }
+                          });
+                          return newVisibility;
                         });
-                        return newVisibility;
-                      });
-                    }}
-                  />
-                )}
+                      }}
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-            {filters.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              {filters.length > 0 && (
                 <FilterChips
                   filters={filters}
                   onApply={onApplyFilters}
                   onReset={onResetFilters}
                   onRemoveFilter={onRemoveFilter}
                 />
-              </div>
-            )}
-          </>
-        )}
+              )}
+            </>
+          )}
 
-        {/* Table */}
-        <div className="bg-white">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead>
-              <tr className="bg-[#f5f5f5]">
-                {selectableRows && (
-                  <th className="w-8 px-4 py-2">
-                    {isMultipleSelectable ? (
-                      <Checkbox
-                        ref={selectAllCheckboxRef}
-                        checked={isAllSelected}
-                        onChange={(e) => handleSelectAll(e.target.checked)}
-                      />
-                    ) : (
-                      <></>
-                    )}
-                  </th>
-                )}
-                {expandableRows && <th className="w-8"></th>}
-                {visibleColumns.map((col) => (
-                  <th
-                    key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
-                      col.sortable ? "cursor-pointer group" : ""
-                    }`}
-                    style={col.width ? { width: col.width } : undefined}
-                    onClick={
-                      col.sortable
-                        ? () => {
-                            console.log(
-                              "Column clicked:",
-                              col.accessor,
-                              "current sortBy:",
-                              sortBy,
-                              "current direction:",
-                              sortDirection
-                            );
-                            if (sortBy !== col.accessor) {
-                              setSortBy(col.accessor as string);
-                              setSortDirection("asc");
-                            } else if (sortDirection === "asc") {
-                              setSortDirection("desc");
-                            } else if (sortDirection === "desc") {
-                              setSortBy(null);
-                              setSortDirection(null);
-                            } else {
-                              setSortDirection("asc");
-                            }
-                          }
-                        : undefined
-                    }
-                  >
-                    <span className="inline-flex items-center gap-1">
-                      {col.label}
-                      {col.sortable && (
-                        <span className="flex flex-col ml-1 gap-[2px]">
-                          <CaretUpOutlined
-                            className={`text-xs ${
-                              sortBy === col.accessor && sortDirection === "asc"
-                                ? "text-[#D9D9D9] font-semibold"
-                                : "text-[#8C8C8C]"
-                            }`}
-                            style={{ fontSize: "10px" }}
-                          />
-                          <CaretDownOutlined
-                            className={`text-xs -mt-1 ${
-                              sortBy === col.accessor &&
-                              sortDirection === "desc"
-                                ? "text-[#D9D9D9] font-semibold"
-                                : "text-[#8C8C8C]"
-                            }`}
-                            style={{ fontSize: "10px" }}
-                          />
-                        </span>
+          {/* Table */}
+          <div className="bg-white">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead>
+                <tr className="bg-[#f5f5f5]">
+                  {selectableRows && (
+                    <th className="w-8 px-4 py-2">
+                      {isMultipleSelectable ? (
+                        <Checkbox
+                          ref={selectAllCheckboxRef}
+                          checked={isAllSelected}
+                          onChange={(e) => handleSelectAll(e.target.checked)}
+                        />
+                      ) : (
+                        <></>
                       )}
-                    </span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="font-normal text-sm">
-              {loading ? (
-                <tr>
-                  <td
-                    colSpan={
-                      visibleColumns.length +
-                      (expandableRows ? 1 : 0) +
-                      (selectableRows ? 1 : 0)
-                    }
-                    className="text-center py-8"
-                  >
-                    <Spin size="medium" color="#1677ff" />
-                  </td>
-                </tr>
-              ) : data.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={
-                      visibleColumns.length +
-                      (expandableRows ? 1 : 0) +
-                      (selectableRows ? 1 : 0)
-                    }
-                    className="text-center py-8 text-gray-500 text-sm"
-                  >
-                    No available data found
-                  </td>
-                </tr>
-              ) : (
-                searchedAndSortedData?.map((row, idx) => (
-                  <React.Fragment key={idx}>
-                    <tr
-                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
-                        expandableRows ? "cursor-pointer" : ""
+                    </th>
+                  )}
+                  {expandableRows && <th className="w-8"></th>}
+                  {visibleColumns.map((col) => (
+                    <th
+                      key={col.accessor as string}
+                      className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
+                        col.sortable ? "cursor-pointer group" : ""
                       }`}
+                      style={col.width ? { width: col.width } : undefined}
                       onClick={
-                        expandableRows ? () => handleExpand(idx) : undefined
+                        col.sortable
+                          ? () => {
+                              console.log(
+                                "Column clicked:",
+                                col.accessor,
+                                "current sortBy:",
+                                sortBy,
+                                "current direction:",
+                                sortDirection
+                              );
+                              if (sortBy !== col.accessor) {
+                                setSortBy(col.accessor as string);
+                                setSortDirection("asc");
+                              } else if (sortDirection === "asc") {
+                                setSortDirection("desc");
+                              } else if (sortDirection === "desc") {
+                                setSortBy(null);
+                                setSortDirection(null);
+                              } else {
+                                setSortDirection("asc");
+                              }
+                            }
+                          : undefined
                       }
                     >
-                      {selectableRows && (
-                        <td className="px-4 py-2">
-                          {isMultipleSelectable ? (
-                            <Checkbox
-                              checked={!!selectedRows[idx]}
-                              onChange={(e) => {
-                                e.stopPropagation(); // Prevent row expansion when clicking checkbox
-                                handleRowSelect(idx, e.target.checked);
-                              }}
+                      <span className="inline-flex items-center gap-1">
+                        {col.label}
+                        {col.sortable && (
+                          <span className="flex flex-col ml-1 gap-[2px]">
+                            <CaretUpOutlined
+                              className={`text-xs ${
+                                sortBy === col.accessor &&
+                                sortDirection === "asc"
+                                  ? "text-[#D9D9D9] font-semibold"
+                                  : "text-[#8C8C8C]"
+                              }`}
+                              style={{ fontSize: "10px" }}
                             />
-                          ) : (
-                            <input
-                              type="radio"
-                              name="row-selection"
-                              checked={!!selectedRows[idx]}
-                              onChange={(e) => {
-                                e.stopPropagation();
-                                handleRowSelect(idx, e.target.checked);
-                              }}
-                              className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                            <CaretDownOutlined
+                              className={`text-xs -mt-1 ${
+                                sortBy === col.accessor &&
+                                sortDirection === "desc"
+                                  ? "text-[#D9D9D9] font-semibold"
+                                  : "text-[#8C8C8C]"
+                              }`}
+                              style={{ fontSize: "10px" }}
                             />
-                          )}
-                        </td>
-                      )}
-                      {expandableRows && (
-                        <td
-                          className="pl-4 border-b border-[#E0E0E0]"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button onClick={() => handleExpand(idx)}>
-                            {expandedRows[idx] ? (
-                              <CaretDownOutlined
-                                style={{ fontSize: 12, color: "#0000008a" }}
+                          </span>
+                        )}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="font-normal text-sm">
+                {loading ? (
+                  <tr>
+                    <td
+                      colSpan={
+                        visibleColumns.length +
+                        (expandableRows ? 1 : 0) +
+                        (selectableRows ? 1 : 0)
+                      }
+                      className="text-center py-8"
+                    >
+                      <Spin size="medium" color="#1677ff" />
+                    </td>
+                  </tr>
+                ) : data.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={
+                        visibleColumns.length +
+                        (expandableRows ? 1 : 0) +
+                        (selectableRows ? 1 : 0)
+                      }
+                      className="text-center py-8 text-gray-500 text-sm"
+                    >
+                      No available data found
+                    </td>
+                  </tr>
+                ) : (
+                  searchedAndSortedData?.map((row, idx) => (
+                    <React.Fragment key={idx}>
+                      <tr
+                        className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
+                          expandableRows ? "cursor-pointer" : ""
+                        }`}
+                        onClick={
+                          expandableRows ? () => handleExpand(idx) : undefined
+                        }
+                      >
+                        {selectableRows && (
+                          <td className="px-4 py-2">
+                            {isMultipleSelectable ? (
+                              <Checkbox
+                                checked={!!selectedRows[idx]}
+                                onChange={(e) => {
+                                  e.stopPropagation(); // Prevent row expansion when clicking checkbox
+                                  handleRowSelect(idx, e.target.checked);
+                                }}
                               />
-                            ) : (
-                              <CaretRightOutlined
-                                style={{ fontSize: 12, color: "#0000008a" }}
-                              />
-                            )}
-                          </button>
-                        </td>
-                      )}
-                      {visibleColumns.map((col, colIdx) => (
-                        <td
-                          key={col.accessor as string}
-                          className="px-4 py-2 border-b border-[#E0E0E0]"
-                          style={col.width ? { width: col.width } : undefined}
-                        >
-                          {col.editable && onEditCell ? (
-                            col.renderCell ? (
-                              <div onClick={(e) => e.stopPropagation()}>
-                                {col.renderCell(
-                                  row,
-                                  row[col.accessor as keyof T],
-                                  (val) => onEditCell(row, col, val, idx)
-                                )}
-                              </div>
                             ) : (
                               <input
-                                className="input input-sm"
-                                value={row[col.accessor as keyof T] as any}
+                                type="radio"
+                                name="row-selection"
+                                checked={!!selectedRows[idx]}
                                 onChange={(e) => {
                                   e.stopPropagation();
-                                  onEditCell(row, col, e.target.value, idx);
+                                  handleRowSelect(idx, e.target.checked);
                                 }}
-                                onClick={(e) => e.stopPropagation()}
+                                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
                               />
-                            )
-                          ) : col.renderCell ? (
-                            col.renderCell(
-                              row,
-                              row[col.accessor as keyof T],
-                              () => {}
-                            )
-                          ) : (
-                            (row[col.accessor as keyof T] as any)
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                    {expandableRows &&
-                      expandedRows[idx] &&
-                      renderExpandedRow && (
-                        <tr>
-                          <td
-                            colSpan={
-                              visibleColumns.length +
-                              (selectableRows ? 1 : 0) +
-                              1
-                            }
-                            className="bg-gray-50 border-b border-[#E0E0E0]"
-                          >
-                            {renderExpandedRow(row)}
+                            )}
                           </td>
-                        </tr>
-                      )}
-                  </React.Fragment>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        {!isBasicTable && pagination && (
-          <div className="mt-4">
-            <TableFooter
-              page={pagination.page}
-              pageSize={pagination.pageSize}
-              total={pagination.total}
-              onPageChange={pagination.onPageChange}
-              onPageSizeChange={pagination.onPageSizeChange}
-            />
+                        )}
+                        {expandableRows && (
+                          <td
+                            className="pl-4 border-b border-[#E0E0E0]"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button onClick={() => handleExpand(idx)}>
+                              {expandedRows[idx] ? (
+                                <CaretDownOutlined
+                                  style={{ fontSize: 12, color: "#0000008a" }}
+                                />
+                              ) : (
+                                <CaretRightOutlined
+                                  style={{ fontSize: 12, color: "#0000008a" }}
+                                />
+                              )}
+                            </button>
+                          </td>
+                        )}
+                        {visibleColumns.map((col, colIdx) => (
+                          <td
+                            key={col.accessor as string}
+                            className="px-4 py-2 border-b border-[#E0E0E0]"
+                            style={col.width ? { width: col.width } : undefined}
+                          >
+                            {col.editable && onEditCell ? (
+                              col.renderCell ? (
+                                <div onClick={(e) => e.stopPropagation()}>
+                                  {col.renderCell(
+                                    row,
+                                    row[col.accessor as keyof T],
+                                    (val) => onEditCell(row, col, val, idx)
+                                  )}
+                                </div>
+                              ) : (
+                                <input
+                                  className="input input-sm"
+                                  value={row[col.accessor as keyof T] as any}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    onEditCell(row, col, e.target.value, idx);
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                />
+                              )
+                            ) : col.renderCell ? (
+                              col.renderCell(
+                                row,
+                                row[col.accessor as keyof T],
+                                () => {}
+                              )
+                            ) : (
+                              (row[col.accessor as keyof T] as any)
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                      {expandableRows &&
+                        expandedRows[idx] &&
+                        renderExpandedRow && (
+                          <tr>
+                            <td
+                              colSpan={
+                                visibleColumns.length +
+                                (selectableRows ? 1 : 0) +
+                                1
+                              }
+                              className="bg-gray-50 border-b border-[#E0E0E0]"
+                            >
+                              {renderExpandedRow(row)}
+                            </td>
+                          </tr>
+                        )}
+                    </React.Fragment>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
-        )}
+
+          {/* Pagination */}
+          {!isBasicTable && pagination && (
+            <div className="mt-4">
+              <TableFooter
+                page={pagination.page}
+                pageSize={pagination.pageSize}
+                total={pagination.total}
+                onPageChange={pagination.onPageChange}
+                onPageSizeChange={pagination.onPageSizeChange}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
