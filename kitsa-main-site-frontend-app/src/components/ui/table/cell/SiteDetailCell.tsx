@@ -1,21 +1,19 @@
 import Image from "next/image";
 import { EnvironmentOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import { Site } from "@/types/sites/list";
 
 type SiteDetailCellProps = {
   title?: string;
-  row: any;
+  site: Site;
   onViewDetails?: () => void;
 };
 
 export default function SiteDetailCell({
   title = "Site Details",
-  row,
+  site,
   onViewDetails,
 }: SiteDetailCellProps) {
-  const { site } = row;
-  const { location } = site;
-
   return (
     <div
       className="px-3 md:px-4 py-2 flex flex-col md:flex-row md:items-center cursor-pointer relative"
@@ -40,7 +38,7 @@ export default function SiteDetailCell({
         {/* Title row */}
         <div className="mb-1">
           <h2 className="text-[#262626] md:text-base font-semibold md:pr-0 line-clamp-2">
-            {site?.location?.name || site.profile_id}
+            {site.name || site.profile_id}
           </h2>
         </div>
 
@@ -48,9 +46,7 @@ export default function SiteDetailCell({
         <div className="flex items-center text-sm text-secondary">
           <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
           <span className="truncate">
-            {[location.city, location.state, location.zip]
-              .filter(Boolean)
-              .join(", ")}
+            {[site.city, site.state, site.zip].filter(Boolean).join(", ")}
           </span>
         </div>
       </div>
