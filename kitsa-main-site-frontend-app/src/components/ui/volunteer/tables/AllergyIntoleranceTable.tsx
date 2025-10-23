@@ -1,20 +1,9 @@
 import React from "react";
 import ResultsTable from "./ResultsTable";
-
-interface ClinicalStatusCoding {
-  code: string;
-  [key: string]: any;
-}
-
-interface AllergyIntoleranceRecord {
-  code_text?: string;
-  clinical_status_coding?: ClinicalStatusCoding[] | string;
-  criticality?: string;
-  [key: string]: any;
-}
+import { AllergyIntoleranceItem } from "@/types/volunteers";
 
 interface AllergyIntoleranceTableProps {
-  data: AllergyIntoleranceRecord[];
+  data: AllergyIntoleranceItem[];
   searchText?: string;
 }
 
@@ -24,23 +13,17 @@ const AllergyIntoleranceTable: React.FC<AllergyIntoleranceTableProps> = ({
 }) => {
   const columns = [
     {
-      accessor: "code_text",
+      accessor: "alrgint_name",
       name: "Name",
       highlight: true,
     },
     {
-      accessor: "clinical_status_coding",
+      accessor: "alrgint_status",
       name: "Clinical Status",
-      render: (value: ClinicalStatusCoding[] | string) => {
-        if (Array.isArray(value)) {
-          return value.map(({ code }) => code).join(",");
-        }
-        return "";
-      },
       highlight: true,
     },
     {
-      accessor: "criticality",
+      accessor: "alrgint_severity",
       name: "Criticality",
       highlight: true,
     },

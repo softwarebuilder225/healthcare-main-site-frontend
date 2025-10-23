@@ -1,18 +1,9 @@
 import React from "react";
 import ResultsTable from "./ResultsTable";
-
-interface MedicationRecord {
-  med_start_date?: string;
-  med_end_date?: string;
-  med_code?: string;
-  med_name?: string;
-  med_dosage?: string;
-  med_status?: string;
-  [key: string]: any;
-}
+import { MedicationResultItem } from "@/types/volunteers";
 
 interface MedResultsTableProps {
-  data: MedicationRecord[];
+  data: MedicationResultItem[];
   searchText?: string;
 }
 

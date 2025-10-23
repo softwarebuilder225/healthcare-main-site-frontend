@@ -8,22 +8,12 @@ import {
   CodeOutlined,
 } from "@ant-design/icons";
 import ResultsTable from "./ResultsTable";
-
-interface DocumentRecord {
-  doc_title?: string;
-  doc_date?: string;
-  doc_type?: string;
-  doc_category?: string;
-  doc_status?: string;
-  doc_filetype?: string;
-  s3_key?: string;
-  [key: string]: any;
-}
+import { DocumentResultItem } from "@/types/volunteers";
 
 interface DocumentsTableProps {
-  data: DocumentRecord[];
+  data: DocumentResultItem[];
   searchText?: string;
-  onClick: (record: DocumentRecord) => void;
+  onClick: (record: DocumentResultItem) => void;
 }
 
 const DocumentsTable: React.FC<DocumentsTableProps> = ({
@@ -42,7 +32,7 @@ const DocumentsTable: React.FC<DocumentsTableProps> = ({
     }
   }, []);
 
-  const handleDocumentClick = (record: DocumentRecord) => {
+  const handleDocumentClick = (record: DocumentResultItem) => {
     if (!record.s3_key) return;
     const newOpenedDocuments = new Set(openedDocuments);
     newOpenedDocuments.add(record.s3_key);
@@ -102,7 +92,7 @@ const DocumentsTable: React.FC<DocumentsTableProps> = ({
     {
       name: "File Type",
       accessor: "doc_filetype",
-      render: (fileType: string, record: DocumentRecord) => {
+      render: (fileType: string, record: DocumentResultItem) => {
         const isOpened = record.s3_key
           ? openedDocuments.has(record.s3_key)
           : false;

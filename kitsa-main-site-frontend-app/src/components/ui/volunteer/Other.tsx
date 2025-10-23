@@ -10,13 +10,14 @@ import {
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MedResultsTable from "./tables/MedResultsTable";
 import ConditionsTable from "./tables/ConditionsTable";
-import ObservationsTable from "./tables/ObservationsTable";
+import LabResultsTable from "./tables/LabResultsTable";
 import CarePlansTable from "./tables/CarePlansTable";
 import DigResultsTable from "./tables/DigResultsTable";
 import DocumentsTable from "./tables/DocumentsTable";
 import ProcedureResults from "./tables/ProcedureResults";
 import MedAdminResultTable from "./tables/MedAdminResultTable";
 import AllergyIntoleranceTable from "./tables/AllergyIntoleranceTable";
+import VitalSignsTable from "./tables/VitalSignsTable";
 
 interface HistoryItem {
   id: string;
@@ -140,9 +141,9 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
       case "con_results":
         return <ConditionsTable data={entityData} searchText={searchText} />;
 
-      case "obs_results":
+      case "vs_results":
         return (
-          <ObservationsTable
+          <VitalSignsTable
             data={entityData}
             searchText={searchText}
             code={"Vital Sign Name"}
@@ -151,7 +152,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
 
       case "lab_results":
         return (
-          <ObservationsTable
+          <LabResultsTable
             data={entityData}
             searchText={searchText}
             code={"Lab Result Name"}

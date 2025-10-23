@@ -1,15 +1,9 @@
 import React from "react";
 import ResultsTable from "./ResultsTable";
-
-interface ProcedureRecord {
-  code_coding?: string;
-  status?: string;
-  performed_date_time?: string;
-  [key: string]: any;
-}
+import { ProcedureResultItem } from "@/types/volunteers";
 
 interface ProcedureResultsProps {
-  data: ProcedureRecord[];
+  data: ProcedureResultItem[];
   searchText?: string;
 }
 
@@ -19,17 +13,17 @@ const ProcedureResults: React.FC<ProcedureResultsProps> = ({
 }) => {
   const columns = [
     {
-      accessor: "code_coding",
+      accessor: "proc_code",
       name: "Procedure",
       highlight: true,
     },
     {
-      accessor: "status",
+      accessor: "proc_status",
       name: "Status",
       highlight: true,
     },
     {
-      accessor: "performed_date_time",
+      accessor: "proc_start_date",
       name: "Performed At",
       highlight: false,
     },

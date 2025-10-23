@@ -292,7 +292,9 @@ export default function VolunteerDetailPage({
           </div>
         </div>
 
-        <VolunteerDetailResults selectedVid={id} notesData={volunteerData} />
+        {volunteerData && (
+          <VolunteerDetailResults selectedVid={id} notesData={volunteerData} />
+        )}
       </MainCard>
     </div>
   );
