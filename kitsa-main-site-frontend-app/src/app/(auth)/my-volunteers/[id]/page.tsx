@@ -17,7 +17,7 @@ import { VolunteerDetails } from "@/types/volunteers";
 export default function VolunteerDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: { id: number };
 }) {
   const { id } = params;
 

@@ -24,11 +24,11 @@ const MyVolunteersDashboardSchema = Yup.object().shape({
 });
 
 const MyVolunteersDetailsSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
 });
 
 const MyVolunteersInfoSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   info: Yup.array().required(),
   relevant_info: Yup.object(),
 });
@@ -61,7 +61,7 @@ const MyVolunteersDeleteSchema = Yup.object().shape({
 const addDummyVolunteersSchema = Yup.object().shape({});
 
 const MyVolunteersStageUpdateSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   nct_id: Yup.string().required(),
   stage_id: Yup.string().required(),
   job_id: Yup.string(),
@@ -69,7 +69,7 @@ const MyVolunteersStageUpdateSchema = Yup.object().shape({
 });
 
 const MyVolunteersStageStatusUpdateSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   nct_id: Yup.string().required(),
   stage_id: Yup.string().required(),
   stage_status_id: Yup.string().required(),
@@ -84,14 +84,14 @@ const MyVolunteersTrialDashboardSchema = Yup.object().shape({
 });
 
 const MyVolunteersActivityDashboardSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   nct_id: Yup.string().required(),
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
 });
 
 const MyVolunteersActivityAddSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   nct_id: Yup.string().required(),
   activity_type: Yup.string().required(),
   activity_details: Yup.object().required(),
@@ -106,7 +106,7 @@ const MyVolunteersDownloadReportSchema = Yup.object().shape({
 });
 
 const MyVolunteersUpdateDetailsSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   observation: Yup.string().optional(),
@@ -115,21 +115,21 @@ const MyVolunteersUpdateDetailsSchema = Yup.object().shape({
 });
 
 const MyVolunteersDSUploadSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
 });
 
 const MyVolunteersDSAddSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
 });
 
 const MyVolunteersDSDashboardSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
 });
 
 const MyVolunteersDSLastDataIdSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
 });
 
 const MyVolunteersQueriesSaveSchema = Yup.object().shape({
@@ -155,11 +155,11 @@ interface MyVolunteersDashboardData {
 }
 
 interface MyVolunteersDetailsData {
-  volunteer_id: string;
+  volunteer_id: number;
 }
 
 interface MyVolunteersInfoData {
-  volunteer_id: string;
+  volunteer_id: number;
   info: any[];
   relevant_info?: any;
 }
@@ -181,7 +181,7 @@ interface MyVolunteersDeleteData {
 }
 
 interface MyVolunteersStageUpdateData {
-  volunteer_id: string;
+  volunteer_id: number;
   nct_id: string;
   stage_id: string;
   job_id?: string;
@@ -189,7 +189,7 @@ interface MyVolunteersStageUpdateData {
 }
 
 interface MyVolunteersStageStatusUpdateData {
-  volunteer_id: string;
+  volunteer_id: number;
   nct_id: string;
   stage_id: string;
   stage_status_id: string;
@@ -204,14 +204,14 @@ interface MyVolunteersTrialDashboardData {
 }
 
 interface MyVolunteersActivityDashboardData {
-  volunteer_id: string;
+  volunteer_id: number;
   nct_id: string;
   page: number;
   limit: number;
 }
 
 interface MyVolunteersActivityAddData {
-  volunteer_id: string;
+  volunteer_id: number;
   nct_id: string;
   activity_type: string;
   activity_details: any;
@@ -226,7 +226,7 @@ interface MyVolunteersDownloadReportData {
 }
 
 interface MyVolunteersUpdateDetailsData {
-  volunteer_id: string;
+  volunteer_id: number;
   notes?: string;
   volunteer_list_names?: any[];
   observation?: string;
@@ -235,21 +235,21 @@ interface MyVolunteersUpdateDetailsData {
 }
 
 interface MyVolunteersDSUploadData {
-  volunteer_id: string;
+  volunteer_id: number;
 }
 
 interface MyVolunteersDSAddData {
-  volunteer_id: string;
+  volunteer_id: number;
 }
 
 interface MyVolunteersDSDashboardData {
-  volunteer_id: string;
+  volunteer_id: number;
   page: number;
   limit: number;
 }
 
 interface MyVolunteersDSLastDataIdData {
-  volunteer_id: string;
+  volunteer_id: number;
 }
 
 interface MyVolunteersQueriesSaveData {
@@ -332,7 +332,7 @@ export const myVolunteersDashboard = async (data: any) => {
   }
 };
 
-export const myVolunteersDetails = async (volunteerId: string) => {
+export const myVolunteersDetails = async (volunteerId: number) => {
   try {
     const response = await apiClient.get(`/volunteers/details/${volunteerId}`);
     const responseData = response.data;

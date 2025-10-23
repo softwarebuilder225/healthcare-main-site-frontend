@@ -20,7 +20,7 @@ import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
 
 interface PatientInformationModalProps {
   orgId?: string;
-  selectedVid?: string;
+  selectedVid: number;
   notesData: any;
 }
 
@@ -473,7 +473,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                   relevantNotes={notesData["relevant_notes"] || []}
                   histories={histories}
                   setHistories={setHistories}
-                  selectedVid={selectedVid || ""}
+                  selectedVid={selectedVid}
                   isVolunteerDetailPage={false}
                 />
               ) : (
@@ -486,7 +486,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                   textRef={textRef as React.RefObject<HTMLDivElement>}
                   histories={histories}
                   setHistories={setHistories}
-                  selectedVid={selectedVid || ""}
+                  selectedVid={selectedVid}
                   isVolunteerDetailPage={false}
                 />
               )

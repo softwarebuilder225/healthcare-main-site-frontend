@@ -49,10 +49,11 @@ const SmartMatchDetailPage = () => {
     orgId,
     jobId: jobIdStr,
     versionId: versionIdStr,
-    volunteerId,
+    volunteerId: volunteerIdStr,
   } = params;
   const jobId = parseInt(jobIdStr as string, 10);
   const eligibilityVersionId = parseInt(versionIdStr as string, 10);
+  const volunteerId = parseInt(volunteerIdStr as string, 10);
 
   const [loaded, setLoaded] = useState(true);
   const [smartmatchDetailData, setSmartmatchDetailData] = useState<any>({});
@@ -111,7 +112,7 @@ const SmartMatchDetailPage = () => {
       nct_id: nctId as string,
       org_id: orgId as string,
       job_id: jobId,
-      volunteer_id: volunteerId as string,
+      volunteer_id: volunteerId,
       version_id: eligibilityVersionId,
     };
 
@@ -545,7 +546,7 @@ const SmartMatchDetailPage = () => {
     }
 
     const payload = {
-      volunteer_id: volunteerId as string,
+      volunteer_id: volunteerId,
       info: [info],
       relevant_info: relevantInfo,
       org_id: orgId as string,
@@ -3455,7 +3456,7 @@ const SmartMatchDetailPage = () => {
       org_id: orgId as string,
       nct_id: nctId as string,
       job_id: jobId,
-      volunteer_id: volunteerId as string,
+      volunteer_id: volunteerId,
       stage_id: stageId,
       stage_status_id: stageStatusId,
       version_id: eligibilityVersionId,
@@ -3571,7 +3572,7 @@ const SmartMatchDetailPage = () => {
       org_id: orgId as string,
       nct_id: nctId as string,
       job_id: jobId,
-      volunteer_id: volunteerId as string,
+      volunteer_id: volunteerId,
       version_id: eligibilityVersionId,
       smart_match_details: {
         gender,
@@ -3610,7 +3611,7 @@ const SmartMatchDetailPage = () => {
         org_id: orgId as string,
         job_id: jobId,
         nct_id: nctId as string,
-        get_next_volunteer_id: volunteerId as string,
+        get_next_volunteer_id: volunteerId,
       };
 
       const response = await smartmatchTrialDashboard(payload);
@@ -4545,7 +4546,7 @@ const SmartMatchDetailPage = () => {
                 <div className="p-4">
                   <Ehr
                     orgId={orgId as string}
-                    selectedVid={volunteerId as string}
+                    selectedVid={volunteerId}
                     notesData={notesData}
                   />
                 </div>
@@ -4555,7 +4556,7 @@ const SmartMatchDetailPage = () => {
 
           {/* Modals */}
           <ProfileModal
-            selectedVid={volunteerId as string}
+            selectedVid={volunteerId}
             profileOpen={profileOpen}
             setProfileOpen={setProfileOpen}
             demographicData={demographicData}

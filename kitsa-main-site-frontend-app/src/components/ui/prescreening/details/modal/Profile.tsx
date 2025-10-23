@@ -61,7 +61,7 @@ interface DemographicData {
 }
 
 interface ProfileModalProps {
-  selectedVid?: string;
+  selectedVid: number;
   profileOpen: boolean;
   setProfileOpen: (open: boolean) => void;
   demographicData?: DemographicData;

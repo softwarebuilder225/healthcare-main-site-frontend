@@ -12,14 +12,14 @@ const smartmatchTrialDashboardSchema = Yup.object().shape({
 const smartmatchDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   job_id: Yup.number().required(),
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   version_id: Yup.number().required(),
 });
 
 const smartmatchDetailUpdateSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   job_id: Yup.number().required(),
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   version_id: Yup.number().required(),
   smart_match_details: Yup.object().shape({
     minimum_age: Yup.object().shape({
@@ -145,7 +145,7 @@ const smartmatchCriteriaSaveSchema = Yup.object().shape({
 const smartmatchStageUpdateSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   job_id: Yup.number().required(),
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   stage_id: Yup.string().nullable(),
   version_id: Yup.number().required(),
 });
@@ -153,14 +153,14 @@ const smartmatchStageUpdateSchema = Yup.object().shape({
 const smartmatchStageStatusUpdateSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   job_id: Yup.number().required(),
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   stage_id: Yup.string().required(),
   stage_status_id: Yup.string().nullable(),
   version_id: Yup.number().required(),
 });
 
 const smartmatchVolunteerDetailsUpdateSchema = Yup.object().shape({
-  volunteer_id: Yup.string().required(),
+  volunteer_id: Yup.number().required(),
   nct_id: Yup.string().required(),
   version_id: Yup.string().required(),
   notes: Yup.string(),
@@ -178,14 +178,14 @@ interface SmartmatchTrialDashboardData {
 interface SmartmatchDetailData {
   nct_id: string;
   job_id: number;
-  volunteer_id: string;
+  volunteer_id: number;
   version_id: number;
 }
 
 interface SmartmatchDetailUpdateData {
   nct_id: string;
   job_id: number;
-  volunteer_id: string;
+  volunteer_id: number;
   version_id: number;
   smart_match_details: {
     minimum_age: {
@@ -294,7 +294,7 @@ interface SmartmatchCriteriaSaveData {
 interface SmartmatchStageUpdateData {
   nct_id: string;
   job_id: number;
-  volunteer_id: string;
+  volunteer_id: number;
   stage_id: string | null;
   version_id: number;
 }
@@ -302,14 +302,14 @@ interface SmartmatchStageUpdateData {
 interface SmartmatchStageStatusUpdateData {
   nct_id: string;
   job_id: number;
-  volunteer_id: string;
+  volunteer_id: number;
   stage_id: string;
   stage_status_id: string | null;
   version_id: number;
 }
 
 interface SmartmatchVolunteerDetailsUpdateData {
-  volunteer_id: string;
+  volunteer_id: number;
   nct_id: string;
   version_id: string;
   notes?: string;
