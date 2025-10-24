@@ -40,7 +40,7 @@ const isValidLongitude = (lng: number): boolean => {
 // Validation schema
 const CreateSiteSchema = Yup.object({
   site_name: Yup.string().required("Site name is required"),
-  site_address: Yup.string().required("Site address is required"),
+  site_address: Yup.string().required("Address is required"),
   site_address_line2: Yup.string().optional().default(""),
   site_city: Yup.string().required("City is required"),
   site_state: Yup.string().required("State is required"),
@@ -70,19 +70,25 @@ const SiteLocationMap: React.FC<{
   longitude?: number;
   siteName?: string;
   onMapClick?: (lat: number, lng: number) => void;
-}> = ({ latitude, longitude, siteName, onMapClick }) => {
+}> = ({ latitude = 0, longitude = 0, siteName, onMapClick }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
 
   // Validate coordinates
-  const validLatitude = latitude && isValidLatitude(latitude) ? latitude : null;
+  const validLatitude =
+    latitude !== undefined && isValidLatitude(latitude) ? latitude : null;
   const validLongitude =
-    longitude && isValidLongitude(longitude) ? longitude : null;
+    longitude !== undefined && isValidLongitude(longitude) ? longitude : null;
 
   // Initialize map when valid coordinates are available
   useEffect(() => {
-    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
+    if (
+      !mapContainerRef.current ||
+      validLatitude === null ||
+      validLongitude === null
+    )
+      return;
 
     // Set Mapbox access token
     const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -175,7 +181,7 @@ const SiteLocationMap: React.FC<{
     }
   }, [validLatitude, validLongitude, siteName]);
 
-  if (!validLatitude || !validLongitude) {
+  if (validLatitude === null || validLongitude === null) {
     return (
       <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
         <p className="text-gray-500 text-sm">
@@ -325,7 +331,6 @@ export default function CreateSiteModal({
 
       clearErrors();
       reset(); // Reset form after successful submission
-      onClose();
     } catch (error) {
       console.error(`Error: `, error);
 
@@ -539,86 +544,89 @@ export default function CreateSiteModal({
                     </div>
                   </div>
                   {/* Site Location Map */}
-                  <div>
-                    <div className="flex items-center mb-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Click on map to select coordinates
-                      </label>
-                    </div>
-                    <SiteLocationMap
-                      latitude={watch("site_latitude")}
-                      longitude={watch("site_longitude")}
-                      siteName={watch("site_name")}
-                      onMapClick={handleMapClick}
-                    />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Click anywhere on the map to set new coordinates, or enter
-                      them manually below
-                    </p>
-                  </div>
-                  {/* Coordinates Fields */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <TextField
-                        label="Latitude"
-                        placeholder="Click on map or enter manually (-90 to 90)"
-                        value={watch("site_latitude")?.toString() || ""}
-                        onChange={(e) => {
-                          const value = parseFloat(e.target.value) || 0;
-                          setValue("site_latitude", value);
-                        }}
-                        type="number"
-                        step="any"
-                        min="-90"
-                        max="90"
-                        disabled={loading}
-                        className="w-full"
-                        required
-                        error={
-                          (watch("site_latitude") !== undefined &&
-                            !isValidLatitude(watch("site_latitude"))) ||
-                          (errors.site_latitude && !!errors.site_latitude)
-                        }
-                        helperText={
-                          watch("site_latitude") !== undefined &&
-                          !isValidLatitude(watch("site_latitude"))
-                            ? "Latitude must be between -90 and 90 degrees"
-                            : errors.site_latitude?.message || ""
-                        }
-                      />
-                    </div>
-                    <div>
-                      <TextField
-                        label="Longitude"
-                        placeholder="Click on map or enter manually (-180 to 180)"
-                        value={watch("site_longitude")?.toString() || ""}
-                        onChange={(e) => {
-                          const value = parseFloat(e.target.value) || 0;
-                          setValue("site_longitude", value);
-                        }}
-                        type="number"
-                        step="any"
-                        min="-180"
-                        max="180"
-                        disabled={loading}
-                        className="w-full"
-                        required
-                        error={
-                          (watch("site_longitude") !== undefined &&
-                            !isValidLongitude(watch("site_longitude"))) ||
-                          (errors.site_longitude && !!errors.site_longitude)
-                        }
-                        helperText={
-                          watch("site_longitude") !== undefined &&
-                          !isValidLongitude(watch("site_longitude"))
-                            ? "Longitude must be between -180 and 180 degrees"
-                            : errors.site_longitude?.message || ""
-                        }
-                      />
-                    </div>
-                  </div>
                 </div>
               )}
+
+            <div className="flex flex-col gap-4">
+              <div>
+                <div className="flex items-center mb-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Click on map to select coordinates
+                  </label>
+                </div>
+                <SiteLocationMap
+                  latitude={watch("site_latitude") ?? 0}
+                  longitude={watch("site_longitude") ?? 0}
+                  siteName={watch("site_name")}
+                  onMapClick={handleMapClick}
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Click anywhere on the map to set new coordinates, or enter
+                  them manually below
+                </p>
+              </div>
+              {/* Coordinates Fields */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <TextField
+                    label="Latitude"
+                    placeholder="Click on map or enter manually (-90 to 90)"
+                    value={watch("site_latitude")?.toString() || ""}
+                    onChange={(e) => {
+                      const value = parseFloat(e.target.value) || 0;
+                      setValue("site_latitude", value);
+                    }}
+                    type="number"
+                    step="any"
+                    min="-90"
+                    max="90"
+                    disabled={loading}
+                    className="w-full"
+                    required
+                    error={
+                      (watch("site_latitude") !== undefined &&
+                        !isValidLatitude(watch("site_latitude"))) ||
+                      (errors.site_latitude && !!errors.site_latitude)
+                    }
+                    helperText={
+                      watch("site_latitude") !== undefined &&
+                      !isValidLatitude(watch("site_latitude"))
+                        ? "Latitude must be between -90 and 90 degrees"
+                        : errors.site_latitude?.message || ""
+                    }
+                  />
+                </div>
+                <div>
+                  <TextField
+                    label="Longitude"
+                    placeholder="Click on map or enter manually (-180 to 180)"
+                    value={watch("site_longitude")?.toString() || ""}
+                    onChange={(e) => {
+                      const value = parseFloat(e.target.value) || 0;
+                      setValue("site_longitude", value);
+                    }}
+                    type="number"
+                    step="any"
+                    min="-180"
+                    max="180"
+                    disabled={loading}
+                    className="w-full"
+                    required
+                    error={
+                      (watch("site_longitude") !== undefined &&
+                        !isValidLongitude(watch("site_longitude"))) ||
+                      (errors.site_longitude && !!errors.site_longitude)
+                    }
+                    helperText={
+                      watch("site_longitude") !== undefined &&
+                      !isValidLongitude(watch("site_longitude"))
+                        ? "Longitude must be between -180 and 180 degrees"
+                        : errors.site_longitude?.message || ""
+                    }
+                  />
+                </div>
+              </div>
+            </div>
 
             {/* Hidden fields for city, state, zip, country */}
             <div className="hidden">

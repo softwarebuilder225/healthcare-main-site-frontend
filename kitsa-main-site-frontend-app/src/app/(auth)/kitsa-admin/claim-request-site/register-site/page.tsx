@@ -48,6 +48,8 @@ export default function KitsaAdminRegisterSitePage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
 
+  const [isCreatingSite, setIsCreatingSite] = useState(false);
+
   const defaultFilters: FilterField[] = [
     {
       key: "status",
@@ -339,7 +341,7 @@ export default function KitsaAdminRegisterSitePage() {
   };
 
   const handleCreateSite = async (data: CreateSiteForm) => {
-    setLoading(true);
+    setIsCreatingSite(true);
     try {
       const responseData = await createSite(data);
       if (responseData) {
@@ -349,7 +351,7 @@ export default function KitsaAdminRegisterSitePage() {
     } catch (err: any) {
       console.error(err?.message || "Failed to create site register request");
     } finally {
-      setLoading(false);
+      setIsCreatingSite(false);
     }
   };
 
@@ -452,7 +454,7 @@ export default function KitsaAdminRegisterSitePage() {
         onClose={() => {
           setShowNewModal(false);
         }}
-        loading={loading}
+        loading={isCreatingSite}
         onSave={handleCreateSite}
       />
       {selectedRequest && (
