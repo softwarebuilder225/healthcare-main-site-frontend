@@ -28,7 +28,7 @@ import { RemoveBulkSiteGroupsModal } from "./RemoveBulkSiteGroupsModal";
 import { RemoveSitesFromOrgModal } from "./RemoveSitesFromOrgModal";
 import { AddBulkTeamMembersModal } from "./AddBulkTeamMembersModal";
 import { RemoveBulkTeamMembersModal } from "./RemoveBulkTeamMembersModal";
-import NewSiteRegistrationModal from "../../claim-request-site/register-site/NewRegisterSiteModal";
+import CreateSiteModal from "../../claim-request-site/register-site/NewRegisterSiteModal";
 
 import {
   siteCurationDashboard,
@@ -2421,7 +2421,7 @@ export default function SiteCurationMainPage() {
         loading={removeBulkTeamMembersLoading}
       />
 
-      <NewSiteRegistrationModal
+      <CreateSiteModal
         isOpen={isNewSiteModalOpen}
         onClose={handleCloseNewSiteModal}
         onSave={handleCreateSite}

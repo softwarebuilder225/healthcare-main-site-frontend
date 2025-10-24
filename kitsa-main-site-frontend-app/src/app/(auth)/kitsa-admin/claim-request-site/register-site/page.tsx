@@ -23,7 +23,7 @@ import {
   RegisterSiteRequest,
   CreateSiteForm,
 } from "@/types/managed_sites/site_register";
-import NewSiteRegistrationModal from "./NewRegisterSiteModal";
+import CreateSiteModal from "./NewRegisterSiteModal";
 import { OrganizationInfo } from "@/types/org";
 import RegisterSiteDetailsModal from "./RegisterSiteDetailsModal";
 
@@ -447,7 +447,7 @@ export default function KitsaAdminRegisterSitePage() {
         onResetFilters={handleResetFilters}
         onRemoveFilter={handleRemoveFilter}
       />
-      <NewSiteRegistrationModal
+      <CreateSiteModal
         isOpen={showNewModal}
         onClose={() => {
           setShowNewModal(false);

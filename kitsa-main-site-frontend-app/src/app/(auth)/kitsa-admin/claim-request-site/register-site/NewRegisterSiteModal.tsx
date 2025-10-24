@@ -38,7 +38,7 @@ const isValidLongitude = (lng: number): boolean => {
 };
 
 // Validation schema
-const registerSiteRequestSchema = Yup.object({
+const CreateSiteSchema = Yup.object({
   site_name: Yup.string().required("Site name is required"),
   site_address: Yup.string().required("Site address is required"),
   site_address_line2: Yup.string().optional().default(""),
@@ -62,7 +62,7 @@ const registerSiteRequestSchema = Yup.object({
     ),
 });
 
-type CreateSiteFormValues = Yup.InferType<typeof registerSiteRequestSchema>;
+type CreateSiteFormValues = Yup.InferType<typeof CreateSiteSchema>;
 
 // Simple Map Component for Site Location
 const SiteLocationMap: React.FC<{
@@ -199,7 +199,7 @@ const SiteLocationMap: React.FC<{
 };
 
 // Add/Edit Organization Modal Component
-export default function NewSiteRegistrationModal({
+export default function CreateSiteModal({
   isOpen,
   onClose,
   loading,
@@ -227,7 +227,7 @@ export default function NewSiteRegistrationModal({
     formState: { errors, isDirty },
     clearErrors,
   } = useForm<CreateSiteFormValues>({
-    resolver: yupResolver(registerSiteRequestSchema),
+    resolver: yupResolver(CreateSiteSchema),
     defaultValues: {
       site_name: "",
       site_address: "",
