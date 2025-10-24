@@ -76,6 +76,7 @@ export default function KitsaAdminClaimSitePage() {
       accessor: "created_at",
       sortable: true,
       renderCell: (row: Object, value: string) => formatDate(value),
+      width: "150px",
     },
     {
       label: "Site ID",

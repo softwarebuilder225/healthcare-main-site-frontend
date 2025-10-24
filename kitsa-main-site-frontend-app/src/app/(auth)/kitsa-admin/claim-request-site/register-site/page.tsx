@@ -125,6 +125,7 @@ export default function KitsaAdminRegisterSitePage() {
       accessor: "created_at",
       sortable: true,
       renderCell: (row: Object, value: string) => formatDate(value),
+      width: "150px",
     },
     {
       label: "Name",
@@ -202,7 +203,7 @@ export default function KitsaAdminRegisterSitePage() {
           value={row.tags}
         />
       ),
-      width: "300px",
+      width: "250px",
     },
     {
       label: "Notes",
@@ -220,7 +221,7 @@ export default function KitsaAdminRegisterSitePage() {
         />
       ),
       sortable: true,
-      width: "300px",
+      width: "250px",
     },
     {
       label: "Actions",
