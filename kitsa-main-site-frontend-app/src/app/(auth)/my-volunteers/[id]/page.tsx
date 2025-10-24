@@ -8,8 +8,8 @@ import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
-  myVolunteersDetails,
-  myVolunteersUpdateDetails,
+  getVolunteerDetails,
+  updateVolunteerDetails,
 } from "@/app/api/volunteer";
 import VolunteerDetailResults from "@/components/ui/volunteer/Results";
 import { VolunteerDetails } from "@/types/volunteers";
@@ -53,7 +53,7 @@ export default function VolunteerDetailPage({
   // API functions
   const fetchVolunteerDetails = async () => {
     setLoaded(false);
-    return myVolunteersDetails(id)
+    return getVolunteerDetails(id)
       .then(({ data }) => {
         setVolunteerData(data);
         setLoaded(true);
@@ -73,7 +73,7 @@ export default function VolunteerDetailPage({
     setIsNoteUpdating(true);
     let payload = { volunteer_id: id, notes: notes };
 
-    myVolunteersUpdateDetails(payload)
+    updateVolunteerDetails(payload)
       .then(() => {
         showSuccessToast("Notes updated successfully");
       })

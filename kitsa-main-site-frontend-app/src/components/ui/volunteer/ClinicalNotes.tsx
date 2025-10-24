@@ -5,7 +5,7 @@ import HighlightWithinTextarea from "react-highlight-within-textarea";
 import MainCard from "@/components/ui/MainCard";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
-import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
+import { updateVolunteerDetails } from "@/app/api/volunteer";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 interface ClinicalNotesData {
@@ -99,7 +99,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
     setIsSavingObservation(true);
     try {
       const payload = { volunteer_id: selectedVid, observation: observation };
-      const responseData = await myVolunteersUpdateDetails({
+      const responseData = await updateVolunteerDetails({
         ...payload,
       });
       setObservation("");
@@ -116,7 +116,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
     setLoadingId(id);
     try {
       const payload = { volunteer_id: selectedVid, archive_observation: id };
-      const responseData = await myVolunteersUpdateDetails({
+      const responseData = await updateVolunteerDetails({
         ...payload,
       });
       setHistories(responseData);
