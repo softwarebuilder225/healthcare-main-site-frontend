@@ -5,10 +5,7 @@ import TextField from "@/components/ui/TextField";
 import TagInput from "@/components/ui/TagInput";
 import { DeleteOutlined } from "@ant-design/icons";
 import { ActionMeta } from "react-select";
-import {
-  QUERY_CONDITION_COMPARATOR,
-  QueryCondition,
-} from "@/types/volunteer-query";
+import { QueryCondition } from "@/types/volunteer-query";
 
 // Define comparators by data type
 const comparatorsByType = {
@@ -227,7 +224,7 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
     if (option) {
       onUpdate({
         ...rowData,
-        comparator: option.value as QUERY_CONDITION_COMPARATOR,
+        comparator: option.value,
         value: ["IN", "NOT IN"].includes(option.value) ? [] : "",
       });
     }
