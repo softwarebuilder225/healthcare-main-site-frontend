@@ -16,7 +16,7 @@ import ClinicalNotes from "@/components/ui/volunteer/ClinicalNotes";
 import Other from "@/components/ui/volunteer/Other";
 
 // API
-import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
+import { updateVolunteerDetails } from "@/app/api/volunteer";
 
 interface PatientInformationModalProps {
   orgId?: string;
@@ -101,7 +101,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
 
     let payload = { volunteer_id: selectedVid, list_observation: true };
 
-    myVolunteersUpdateDetails({ ...payload, ...extraPayload })
+    updateVolunteerDetails({ ...payload, ...extraPayload })
       .then((responseData) => {
         setHistories(responseData);
       })
@@ -364,7 +364,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
 
     setIsSavingObservation(true);
     let payload = { volunteer_id: selectedVid, observation: observation };
-    myVolunteersUpdateDetails({ ...payload, ...extraPayload })
+    updateVolunteerDetails({ ...payload, ...extraPayload })
       .then((responseData) => {
         setObservation("");
         setHistories(responseData);
@@ -383,7 +383,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
 
     setLoadingId(id);
     let payload = { volunteer_id: selectedVid, archive_observation: id };
-    myVolunteersUpdateDetails({ ...payload, ...extraPayload })
+    updateVolunteerDetails({ ...payload, ...extraPayload })
       .then((responseData) => {
         setHistories(responseData);
         showSuccessToast("Observation archived successfully");

@@ -267,7 +267,7 @@ export default function MyVolunteersPage() {
         await Promise.all([
           // fetchTableDefinitions(),
           fetchFilterValues(),
-          fetchMyVolunteers(false),
+          handleApplyFilters(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -335,7 +335,6 @@ export default function MyVolunteersPage() {
   };
 
   const fetchMyVolunteers = async (isReset: boolean) => {
-    console.log(filters);
     try {
       const payload = isReset
         ? {
@@ -433,6 +432,38 @@ export default function MyVolunteersPage() {
     }
   };
 
+  const resetFilters = (filters: FilterField[]): FilterField[] => {
+    return filters.map((f) => {
+      let resetValue: any;
+
+      switch (f.type) {
+        case "autocomplete":
+          resetValue = [];
+          break;
+        case "checkbox":
+          resetValue = [];
+          break;
+        case "text":
+          resetValue = "";
+          break;
+        case "number":
+          resetValue = 0;
+          break;
+        case "range":
+          resetValue = [null, null];
+          break;
+        default:
+          resetValue = f.value;
+          break;
+      }
+
+      return {
+        ...f,
+        value: resetValue,
+      };
+    });
+  };
+
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
     if (typeof window !== "undefined") {
@@ -455,12 +486,20 @@ export default function MyVolunteersPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchMyVolunteers(false);
-    setLoading(false);
+    const errors = validateQuery(queryData, true);
+    if (errors.length === 0) {
+      handleApplyQuery(queryData).then(() => {
+        setLoading(false);
+      });
+    } else {
+      fetchMyVolunteers(false).then(() => {
+        setLoading(false);
+      });
+    }
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(resetFilters(filters));
     setQueryData(initialQueryData);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
@@ -558,7 +597,10 @@ export default function MyVolunteersPage() {
     [tableDefinitions]
   );
 
-  const validateQuery = (queryDataToValidate: any, noTitle = false) => {
+  const validateQuery = (
+    queryDataToValidate: VolunteerQueryRecord,
+    noTitle = false
+  ) => {
     const errors: string[] = [];
     const {
       query_title,
@@ -631,7 +673,7 @@ export default function MyVolunteersPage() {
     []
   );
 
-  const handleApplyQuery = (
+  const handleApplyQuery = async (
     queryDataToApply: VolunteerQueryRecord,
     noTitle = true
   ) => {
@@ -643,7 +685,7 @@ export default function MyVolunteersPage() {
     }
 
     setQueryData(queryDataToApply);
-    queryVolunteers(queryDataToApply).then(() => {
+    return queryVolunteers(queryDataToApply).then(() => {
       setQueryModalOpen(false);
       if (!noTitle) {
         setNewQueryData(initialQueryData);
