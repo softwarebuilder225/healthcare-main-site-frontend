@@ -11,8 +11,7 @@ import LogicOperator from "./LogicOperator";
 import SavedFilterTable from "./SavedFilterTable";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import { VolunteerQueryRecord, QueryCondition, QUERY_CONDITION_OPERATOR } from '@/types/volunteer-query';
-
+import { VolunteerQueryRecord, QueryCondition } from "@/types/volunteer-query";
 
 interface QueryBuilderModalProps {
   open: boolean;
@@ -39,7 +38,10 @@ interface QueryBuilderModalProps {
   isRunning: boolean;
   isEditMode: boolean;
   onClose: () => void;
-  onApply: (query: VolunteerQueryRecord | VolunteerQueryRecord, isNew: boolean) => void;
+  onApply: (
+    query: VolunteerQueryRecord | VolunteerQueryRecord,
+    isNew: boolean
+  ) => void;
   generateQueryString: (
     conditions: QueryCondition[],
     leftBrackets: number[],
@@ -108,7 +110,7 @@ const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
       query: {
         ...newQueryData?.query,
         conditions: [...conditions, getInitialCondition()],
-        operators: newOperators as QUERY_CONDITION_OPERATOR[],
+        operators: newOperators,
       },
     });
   };
@@ -160,7 +162,7 @@ const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
   };
 
   // Update a logical operator
-  const updateOperator = (index: number, value: QUERY_CONDITION_OPERATOR) => {
+  const updateOperator = (index: number, value: string) => {
     const newOperators = [...operators];
     newOperators[index] = value;
 

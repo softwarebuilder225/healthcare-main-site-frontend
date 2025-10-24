@@ -16,7 +16,7 @@ export interface QueryCondition {
   table: string;
   column: string;
   columnType: string;
-  comparator: QUERY_CONDITION_COMPARATOR;
+  comparator: string;
   value: string | string[];
 }
 
@@ -24,7 +24,7 @@ export interface VolunteerQuery {
   conditions: QueryCondition[];
   leftBrackets: number[];
   rightBrackets: number[];
-  operators: QUERY_CONDITION_OPERATOR[];
+  operators: string[];
 }
 
 export interface VolunteerQueryRecord {

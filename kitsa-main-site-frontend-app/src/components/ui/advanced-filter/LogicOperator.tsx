@@ -1,11 +1,11 @@
 "use client";
-import { QUERY_CONDITION_OPERATOR } from "@/types/volunteer-query";
+
 import React from "react";
 
 interface LogicOperatorProps {
   value: string;
   index: number;
-  onChange: (index: number, value: QUERY_CONDITION_OPERATOR) => void;
+  onChange: (index: number, value: string) => void;
 }
 
 // Logic operator component (AND/OR)
@@ -16,7 +16,7 @@ const LogicOperator: React.FC<LogicOperatorProps> = ({
 }) => {
   const handleChange = (newValue: string) => {
     if (newValue !== value) {
-      onChange(index, newValue as QUERY_CONDITION_OPERATOR);
+      onChange(index, newValue);
     }
   };
 
