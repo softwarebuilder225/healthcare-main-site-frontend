@@ -291,6 +291,8 @@ interface GetSiteSelectionActivitiesData {
   priority?: string;
   tags?: string[];
   search?: string;
+  sort_by?: string;
+  sort_dir?: string;
 }
 
 interface UpdateSiteSelectionActivityData {
@@ -317,92 +319,115 @@ interface EditSiteSelectionActivityData {
 // Helper function to build FormData
 const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => {
   const formData = new FormData();
-  
+
   // Required fields
   formData.append('site_selection_site_id', data.site_selection_site_id.toString());
   formData.append('activity_type', data.activity_type);
-  
+
   // Activity detail - required field, send even if empty string
   formData.append('activity_detail', data.activity_detail || '');
-  
+
   // Optional fields
   if (data.activity_info && Object.keys(data.activity_info).length > 0) {
     formData.append('activity_info', JSON.stringify(data.activity_info));
   }
-  
+
   if (data.priority) {
     formData.append('priority', data.priority);
   }
-  
+
   if (data.tags && data.tags.length > 0) {
     formData.append('tags', JSON.stringify(data.tags));
   }
-  
+
   if (data.notes) {
     formData.append('notes', data.notes);
   }
-  
-  // Files - append BEFORE file_descriptions
+
+  // Files and descriptions
   if (data.files && data.files.length > 0) {
+    // Append all files
     data.files.forEach(file => {
       formData.append('files', file);
     });
-    
-    // File descriptions - MUST be a JSON array string
+
+    // Create descriptions array - one per file
+    // If file_descriptions is provided, use it; otherwise, create empty descriptions
+    const descriptions: string[] = [];
     if (data.file_descriptions && data.file_descriptions.length > 0) {
-      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+      // Use provided descriptions, pad with empty strings if needed
+      for (let i = 0; i < data.files.length; i++) {
+        descriptions.push(data.file_descriptions[i] || '');
+      }
+    } else {
+      // Create empty descriptions for all files
+      descriptions.push(...new Array(data.files.length).fill(''));
     }
+
+    // Send as JSON array string
+    formData.append('file_descriptions', JSON.stringify(descriptions));
   }
-  
+
   return formData;
 };
 
 // Helper function to build FormData for editing activity
 const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormData => {
   const formData = new FormData();
-  
+
   // Required fields
   formData.append('site_selection_site_id', data.site_selection_site_id.toString());
   formData.append('activity_id', data.activity_id.toString());
-  
+
   // Optional fields
   if (data.activity_detail !== undefined) {
     formData.append('activity_detail', data.activity_detail);
   }
-  
+
   if (data.activity_info && Object.keys(data.activity_info).length > 0) {
     formData.append('activity_info', JSON.stringify(data.activity_info));
   }
-  
+
   if (data.priority) {
     formData.append('priority', data.priority);
   }
-  
+
   if (data.tags && data.tags.length > 0) {
     formData.append('tags', JSON.stringify(data.tags));
   }
-  
+
   if (data.notes !== undefined) {
     formData.append('notes', data.notes);
   }
-  
-  // Files - append BEFORE file_descriptions
+
+  // Files and descriptions
   if (data.files && data.files.length > 0) {
+    // Append all files
     data.files.forEach(file => {
       formData.append('files', file);
     });
-    
-    // File descriptions - MUST be a JSON array string
+
+    // Create descriptions array - one per file
+    const descriptions: string[] = [];
     if (data.file_descriptions && data.file_descriptions.length > 0) {
-      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+      // Use provided descriptions, pad with empty strings if needed
+      for (let i = 0; i < data.files.length; i++) {
+        descriptions.push(data.file_descriptions[i] || '');
+      }
+    } else {
+      // Create empty descriptions for all files
+      descriptions.push(...new Array(data.files.length).fill(''));
     }
+
+    // Send as JSON array string
+    formData.append('file_descriptions', JSON.stringify(descriptions));
   }
-  
-  // Document deletion IDs - MUST be a JSON array string - THIS WAS MISSING!
+
+  // Document deletion IDs
   if (data.delete_document_ids && data.delete_document_ids.length > 0) {
     formData.append('delete_document_ids', JSON.stringify(data.delete_document_ids));
   }
-  
+
   return formData;
 };
 
@@ -736,7 +761,7 @@ export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteD
   try {
     await deleteSiteSelectionSiteSchema.validate(data);
     const { site_selection_id, site_selection_site_ids } = data;
-    
+
     const response = await apbApiClient.post(  // Changed from .request to .post
       `/site-selection/delete/${site_selection_id}`,
       {
@@ -766,12 +791,13 @@ export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteD
 // Site Feasibility Management APIs
 export const addSiteSelectionActivity = async (data: AddSiteSelectionActivityData) => {
   try {
+    console.log('**************************:::', data)
     // Validate the data
     await addSiteSelectionActivitySchema.validate(data);
-    
+
     // Build FormData
     const formData = buildActivityFormData(data);
-    
+
     // Send request without manually setting Content-Type
     const response = await apbApiClient.post(
       '/site-selection/activity/add',
@@ -821,31 +847,35 @@ export const deleteSiteSelectionActivity = async (data: DeleteSiteSelectionActiv
 export const getSiteSelectionActivities = async (data: GetSiteSelectionActivitiesData) => {
   try {
     await getSiteSelectionActivitiesSchema.validate(data);
-    const { site_selection_site_id, ...queryParams } = data;
-    
-    // Clean up the query params - convert empty strings to undefined
-    const cleanedParams = Object.entries(queryParams).reduce((acc, [key, value]) => {
-      if (value === "" || value === null || value === undefined) {
-        return acc;
-      }
-      // For arrays, only include if not empty
-      if (Array.isArray(value) && value.length === 0) {
-        return acc;
-      }
-      return { ...acc, [key]: value };
-    }, {});
-    
+    const { site_selection_site_id, page = 0, page_size = 25, sort_by = "created_at", sort_dir = "desc", activity_type, priority, tags } = data;
+
+    // Build params object, using array params for activity_type, priority, tags[]
+    const params: Record<string, any> = {
+      page,
+      page_size,
+      sort_by,
+      sort_dir,
+    };
+
+    if (activity_type && activity_type.length > 0) {
+      params.activity_type = activity_type; // Axios will serialize as repeated params
+    }
+    if (priority && priority.length > 0) {
+      params.priority = priority;
+    }
+    if (tags && tags.length > 0) {
+      params["tags[]"] = tags; // Use brackets for tags[]
+    }
+
     const response = await apbApiClient.get(
       `/site-selection/activity/list/${site_selection_site_id}`,
-      {
-        params: cleanedParams,
-      }
+      { params }
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch site selection activities");
+      throw new Error(responseData?.message || "Failed to fetch site selection activities");
     }
 
     return responseData?.data;
@@ -892,19 +922,19 @@ export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityD
   try {
     // Validate the data
     await editSiteSelectionActivitySchema.validate(data);
-    
+
     const { site_selection_site_id, activity_id } = data;
-    
+
     // Build FormData
     const formData = buildEditActivityFormData(data);
-    
+
     // Debug: Log FormData contents
     console.log('FormData contents:');
     const entries = Array.from(formData.entries());
     entries.forEach(([key, value]) => {
       console.log(`${key}:`, value);
     });
-    
+
     // Send request without manually setting Content-Type
     const response = await apbApiClient.put(
       `/site-selection/activity/edit/${site_selection_site_id}/${activity_id}`,

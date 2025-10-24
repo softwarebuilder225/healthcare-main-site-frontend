@@ -46,6 +46,14 @@ export default function SiteFeasibilityPage() {
       value: "",
       options: [],
     },
+    {
+      key: "activity_detail",
+      label: "Activity Detail",
+      chipLabel: "Detail",
+      type: "text" as const,
+      value: "",
+      placeholder: "Search activity details...",
+    },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -131,56 +139,6 @@ export default function SiteFeasibilityPage() {
     setSelectedDocument(null);
   };
 
-  const ExpandedRow = ({ row, priorityOptions, siteId, onEdit }: {
-    row: any;
-    priorityOptions: Array<{ label: string; value: string }>;
-    siteId: string;
-    onEdit: (val: any) => void;
-  }) => {
-    return (
-      <div className="flex flex-col px-16 py-5 gap-4">
-        <div className="flex flex-row gap-8 w-full">
-          {/* Priority */}
-          <div className="flex flex-col gap-2">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
-              Priority
-            </h3>
-            <StatusCell
-              availableStatus={priorityOptions}
-              row={row}
-              valueKey="priority"
-              api={updateSiteSelectionActivity}
-              buildPayload={(row, priority) => ({
-                site_selection_site_id: parseInt(siteId as string),
-                activity_id: row.id,
-                priority,
-              })}
-              className={"min-w-[120px]"}
-            />
-          </div>
-
-          {/* Notes */}
-          <div className="flex flex-col gap-2 w-[400px]">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
-              Notes
-            </h3>
-            <NoteCell
-              row={row}
-              value={row.notes || ""}
-              api={updateSiteSelectionActivity}
-              buildPayload={(row: any, notes) => ({
-                site_selection_site_id: parseInt(siteId as string),
-                activity_id: row.id,
-                notes,
-              })}
-              onSave={onEdit}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   const columns = useMemo(() => [
     {
       label: "Date",
@@ -204,7 +162,7 @@ export default function SiteFeasibilityPage() {
       label: "Activity Type",
       accessor: "activity_type",
       sortable: true,
-      width: "15%",
+      width: "20%",
       renderCell: (row: any, value: any) => {
         const label = getActivityTypeLabel(value);
         return <Chip label={label} status={value} />;
@@ -244,6 +202,28 @@ export default function SiteFeasibilityPage() {
       },
     },
     {
+      label: "Priority",
+      accessor: "priority",
+      sortable: true,
+      width: "15%",
+      renderCell: (row: any, value: any) => {
+        return (
+          <StatusCell
+            availableStatus={priorityOptions}
+            row={row}
+            valueKey="priority"
+            api={updateSiteSelectionActivity}
+            buildPayload={(row, priority) => ({
+              site_selection_site_id: parseInt(siteId as string),
+              activity_id: row.id,
+              priority,
+            })}
+            className={"min-w-[120px]"}
+          />
+        );
+      },
+    },
+    {
       label: "Action",
       accessor: "action",
       width: "10%",
@@ -266,7 +246,7 @@ export default function SiteFeasibilityPage() {
         );
       },
     },
-  ], [activityTypeOptions]);
+  ], [activities, activityTypeOptions]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -285,7 +265,6 @@ export default function SiteFeasibilityPage() {
     </div>
   );
 
-  // Add this new component for the breadcrumb actions
   const breadcrumbActionsComponent = siteFeasibilityData ? (
     <div className="flex items-center gap-3 mt-2">
       <div className="flex items-center gap-2">
@@ -378,7 +357,15 @@ export default function SiteFeasibilityPage() {
           module: "site_feasibility_dashboard",
         });
 
-      setActivityTypeOptions(activity_type);
+      // Convert activity_type array to options format
+      const activityTypeOptions = activity_type.map((type: string) => ({
+        value: type,
+        label: type.split('_').map((word: string) => 
+          word.charAt(0).toUpperCase() + word.slice(1)
+        ).join(' ')
+      }));
+
+      setActivityTypeOptions(activityTypeOptions);
       setPriorityOptions(priority);
 
       setFilters((prev) =>
@@ -387,7 +374,7 @@ export default function SiteFeasibilityPage() {
             case "activity_type":
               return {
                 ...f,
-                options: activity_type,
+                options: activityTypeOptions,
               };
             case "priority":
               return {
@@ -428,19 +415,23 @@ export default function SiteFeasibilityPage() {
     try {
       const activityTypeValue = filters.find((f) => f.key === "activity_type")?.value || "";
       const priorityValue = filters.find((f) => f.key === "priority")?.value || "";
+      const activityDetailValue = filters.find((f) => f.key === "activity_detail")?.value || "";
 
       const cleanActivityType = typeof activityTypeValue === "string" ? activityTypeValue : "";
       const cleanPriority = typeof priorityValue === "string" ? priorityValue : "";
+      const cleanActivityDetail = typeof activityDetailValue === "string" ? activityDetailValue : "";
 
       const payload = isReset
         ? {
           activity_type: "",
           priority: "",
+          activity_detail: "",
           search: "",
         }
         : {
           activity_type: cleanActivityType,
           priority: cleanPriority,
+          activity_detail: cleanActivityDetail,
           search: search || "",
         };
 
@@ -570,10 +561,6 @@ export default function SiteFeasibilityPage() {
   const handleCloseActivityModal = () => {
     setShowActivityModal(false);
     setSelectedActivity(null);
-  };
-
-  const handleRowEdit = async (updatedRow: any) => {
-    await fetchActivities();
   };
 
   const handleViewTeamMember = (member: any) => {
@@ -758,15 +745,15 @@ export default function SiteFeasibilityPage() {
           onRemoveFilter={handleRemoveFilter}
           buttons={tableButtons}
           searchPlaceholder="Search activities..."
-          expandableRows={true}
-          renderExpandedRow={(row) => (
-            <ExpandedRow
-              row={row}
-              priorityOptions={priorityOptions}
-              siteId={Array.isArray(siteId) ? siteId[0] : siteId}
-              onEdit={handleRowEdit}
-            />
-          )}
+          expandableRows={false}
+        // renderExpandedRow={(row) => (
+        //   <ExpandedRow
+        //     row={row}
+        //     priorityOptions={priorityOptions}
+        //     siteId={Array.isArray(siteId) ? siteId[0] : siteId}
+        //     onEdit={handleRowEdit}
+        //   />
+        // )}
         />
       </MainCard>
 
