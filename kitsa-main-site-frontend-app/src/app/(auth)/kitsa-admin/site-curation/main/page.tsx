@@ -28,6 +28,7 @@ import { RemoveBulkSiteGroupsModal } from "./RemoveBulkSiteGroupsModal";
 import { RemoveSitesFromOrgModal } from "./RemoveSitesFromOrgModal";
 import { AddBulkTeamMembersModal } from "./AddBulkTeamMembersModal";
 import { RemoveBulkTeamMembersModal } from "./RemoveBulkTeamMembersModal";
+import NewSiteRegistrationModal from "../../claim-request-site/register-site/NewRegisterSiteModal";
 
 import {
   siteCurationDashboard,
@@ -51,6 +52,8 @@ import {
   bulkAddSiteTags,
   bulkRemoveSiteTags,
 } from "@/app/api/kitsa-admin/site-curation/index";
+import { createSite } from "@/app/api/kitsa-admin/claim-request-site/register-site";
+import { CreateSiteForm } from "@/types/managed_sites/site_register";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
@@ -809,6 +812,10 @@ export default function SiteCurationMainPage() {
     useState<{ sites: any[] } | null>(null);
   const [removeBulkTeamMembersLoading, setRemoveBulkTeamMembersLoading] =
     useState(false);
+
+  // Modal state for new site registration
+  const [isNewSiteModalOpen, setIsNewSiteModalOpen] = useState(false);
+  const [newSiteLoading, setNewSiteLoading] = useState(false);
 
   // Initialize data
   useEffect(() => {
@@ -2103,12 +2110,41 @@ export default function SiteCurationMainPage() {
     );
   };
 
+  const handleAddNewSite = () => {
+    setIsNewSiteModalOpen(true);
+  };
+
+  const handleCloseNewSiteModal = () => {
+    setIsNewSiteModalOpen(false);
+  };
+
+  const handleCreateSite = async (data: CreateSiteForm) => {
+    setNewSiteLoading(true);
+    try {
+      const responseData = await createSite(data);
+      if (responseData) {
+        setIsNewSiteModalOpen(false);
+      }
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create new site");
+      throw err;
+    } finally {
+      setNewSiteLoading(false);
+    }
+  };
+
   const menuItems = [
     {
       id: "download-result",
       label: "Download",
       buttonType: "primary" as const,
       onClick: handleDownloadResult,
+    },
+    {
+      id: "add-new-site",
+      label: "Add New Site",
+      buttonType: "primary" as const,
+      onClick: handleAddNewSite,
     },
     {
       id: "delete-site",
@@ -2383,6 +2419,13 @@ export default function SiteCurationMainPage() {
         onConfirm={handleConfirmRemoveTeamMembers}
         sites={sitesToRemoveBulkTeamMembers?.sites || []}
         loading={removeBulkTeamMembersLoading}
+      />
+
+      <NewSiteRegistrationModal
+        isOpen={isNewSiteModalOpen}
+        onClose={handleCloseNewSiteModal}
+        onSave={handleCreateSite}
+        loading={newSiteLoading}
       />
     </div>
   );

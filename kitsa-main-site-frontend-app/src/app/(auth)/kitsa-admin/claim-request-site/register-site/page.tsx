@@ -13,7 +13,6 @@ import {
   approveSiteRegisterRequest,
   rejectSiteRegisterRequest,
   createSite,
-  createSiteRegisterRequest,
   deleteSiteRegisterRequest,
   filterSiteRegisterRequests,
   updatedSiteRegisterRequest,
@@ -22,7 +21,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 
 import {
   RegisterSiteRequest,
-  RegisterSiteRequestForm,
+  CreateSiteForm,
 } from "@/types/managed_sites/site_register";
 import NewSiteRegistrationModal from "./NewRegisterSiteModal";
 import { OrganizationInfo } from "@/types/org";
@@ -113,7 +112,7 @@ export default function KitsaAdminRegisterSitePage() {
       icon: <PlusOutlined />,
       onClick: () => setShowNewModal(true),
       ariaLabel: "add-pipeline",
-      title: "Add New",
+      title: "Add New Site",
       variant: "primary" as const,
     },
   ];
@@ -339,12 +338,10 @@ export default function KitsaAdminRegisterSitePage() {
     setLoading(false);
   };
 
-  const handleCreateSiteRegisterRequest = async (
-    data: RegisterSiteRequestForm
-  ) => {
+  const handleCreateSite = async (data: CreateSiteForm) => {
     setLoading(true);
     try {
-      const responseData = await createSiteRegisterRequest(data);
+      const responseData = await createSite(data);
       if (responseData) {
         setShowNewModal(false);
         await fetchSiteRegisterRequests(false);
@@ -387,19 +384,6 @@ export default function KitsaAdminRegisterSitePage() {
           : f
       )
     );
-  };
-
-  const handleCreateSite = async (requestId: number) => {
-    setLoading(true);
-    try {
-      await createSite(requestId);
-      await fetchSiteRegisterRequests(false);
-    } catch (err: any) {
-      console.error(err?.message || "Failed to create site from request");
-      throw err;
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleApproveSiteRegisterRequest = async (
@@ -469,7 +453,7 @@ export default function KitsaAdminRegisterSitePage() {
           setShowNewModal(false);
         }}
         loading={loading}
-        onSave={handleCreateSiteRegisterRequest}
+        onSave={handleCreateSite}
       />
       {selectedRequest && (
         <>

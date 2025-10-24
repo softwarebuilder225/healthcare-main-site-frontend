@@ -26,8 +26,14 @@ const createSiteRegisterRequestSchema = Yup.object().shape({
   site_state: Yup.string().required(),
   site_zip_code: Yup.string().required(),
   site_country: Yup.string().required(),
-  site_latitude: Yup.number().required(),
-  site_longitude: Yup.number().required(),
+  site_latitude: Yup.number()
+    .required()
+    .min(-90, "Latitude must be between -90 and 90 degrees")
+    .max(90, "Latitude must be between -90 and 90 degrees"),
+  site_longitude: Yup.number()
+    .required()
+    .min(-180, "Longitude must be between -180 and 180 degrees")
+    .max(180, "Longitude must be between -180 and 180 degrees"),
 });
 
 const updateSiteRegistrationRequestSchema = Yup.object().shape({
@@ -35,6 +41,23 @@ const updateSiteRegistrationRequestSchema = Yup.object().shape({
   tags: Yup.array().of(Yup.string()).optional(),
   status: Yup.string().optional(),
   notes: Yup.string().optional(),
+});
+
+const createSiteSchema = Yup.object().shape({
+  site_name: Yup.string().required(),
+  site_address: Yup.string().required(),
+  site_city: Yup.string().required(),
+  site_state: Yup.string().required(),
+  site_zip_code: Yup.string().required(),
+  site_country: Yup.string().required(),
+  site_latitude: Yup.number()
+    .required()
+    .min(-90, "Latitude must be between -90 and 90 degrees")
+    .max(90, "Latitude must be between -90 and 90 degrees"),
+  site_longitude: Yup.number()
+    .required()
+    .min(-180, "Longitude must be between -180 and 180 degrees")
+    .max(180, "Longitude must be between -180 and 180 degrees"),
 });
 
 export const filterSiteRegisterRequests = async (data: any) => {
@@ -138,19 +161,15 @@ export const deleteSiteRegisterRequest = async (id: number) => {
   }
 };
 
-export const createSite = async (requestId: number) => {
+export const createSite = async (data: any) => {
   try {
-    const response = await apiClient.post(
-      `/manage/register-site/create-site/${requestId}`,
-      {}
-    );
+    await createSiteSchema.validate(data);
+    const response = await apiClient.post(`/manage/create-site`, data);
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to create site from claim request"
-      );
+      throw new Error(responseData?.message || "Failed to create site");
     }
 
     return responseData?.data;
@@ -158,9 +177,7 @@ export const createSite = async (requestId: number) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error(
-        "An unexpected error occurred while creating site from claim request"
-      );
+      throw new Error("An unexpected error occurred while creating site");
     }
   }
 };

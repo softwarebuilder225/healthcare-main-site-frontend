@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -12,30 +12,191 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 
 import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
-import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
+import { CreateSiteForm } from "@/types/managed_sites/site_register";
+
+// Map imports
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 // Initialize the countries library
 countries.registerLocale(en);
 
+// Helper function to validate coordinates
+const isValidCoordinate = (value: any): boolean => {
+  if (typeof value !== "number") return false;
+  return !isNaN(value) && isFinite(value);
+};
+
+// Helper function to validate latitude
+const isValidLatitude = (lat: number): boolean => {
+  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
+};
+
+// Helper function to validate longitude
+const isValidLongitude = (lng: number): boolean => {
+  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
+};
+
 // Validation schema
 const registerSiteRequestSchema = Yup.object({
-  contact_name: Yup.string().required(),
-  contact_email: Yup.string().required(),
-  contact_phone: Yup.string().default(""),
-  role: Yup.string().default(""),
-  site_name: Yup.string().required(),
-  site_address: Yup.string().required(),
-  site_city: Yup.string().required(),
-  site_state: Yup.string().required(),
-  site_zip_code: Yup.string().required(),
-  site_country: Yup.string().required(),
-  site_latitude: Yup.number().required(),
-  site_longitude: Yup.number().required(),
+  site_name: Yup.string().required("Site name is required"),
+  site_address: Yup.string().required("Site address is required"),
+  site_address_line2: Yup.string().optional().default(""),
+  site_city: Yup.string().required("City is required"),
+  site_state: Yup.string().required("State is required"),
+  site_zip_code: Yup.string().required("Zip code is required"),
+  site_country: Yup.string().required("Country is required"),
+  site_latitude: Yup.number()
+    .required("Latitude is required")
+    .test(
+      "valid-latitude",
+      "Latitude must be between -90 and 90 degrees",
+      (value) => value !== undefined && isValidLatitude(value)
+    ),
+  site_longitude: Yup.number()
+    .required("Longitude is required")
+    .test(
+      "valid-longitude",
+      "Longitude must be between -180 and 180 degrees",
+      (value) => value !== undefined && isValidLongitude(value)
+    ),
 });
 
-type registerSiteRequestFormValues = Yup.InferType<
-  typeof registerSiteRequestSchema
->;
+type CreateSiteFormValues = Yup.InferType<typeof registerSiteRequestSchema>;
+
+// Simple Map Component for Site Location
+const SiteLocationMap: React.FC<{
+  latitude?: number;
+  longitude?: number;
+  siteName?: string;
+  onMapClick?: (lat: number, lng: number) => void;
+}> = ({ latitude, longitude, siteName, onMapClick }) => {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markerRef = useRef<mapboxgl.Marker | null>(null);
+
+  // Validate coordinates
+  const validLatitude = latitude && isValidLatitude(latitude) ? latitude : null;
+  const validLongitude =
+    longitude && isValidLongitude(longitude) ? longitude : null;
+
+  // Initialize map when valid coordinates are available
+  useEffect(() => {
+    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
+
+    // Set Mapbox access token
+    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+    if (!accessToken) {
+      console.warn("Mapbox access token not found");
+      return;
+    }
+    mapboxgl.accessToken = accessToken;
+
+    // Create map instance only if it doesn't exist
+    if (!mapRef.current) {
+      try {
+        mapRef.current = new mapboxgl.Map({
+          container: mapContainerRef.current,
+          style: "mapbox://styles/mapbox/streets-v12",
+          center: [validLongitude, validLatitude],
+          zoom: 12,
+          attributionControl: false,
+        });
+
+        // Add navigation control
+        mapRef.current.addControl(
+          new mapboxgl.NavigationControl(),
+          "top-right"
+        );
+
+        // Handle map clicks to update coordinates
+        if (onMapClick) {
+          mapRef.current.on("click", (e) => {
+            const { lng, lat } = e.lngLat;
+            onMapClick(lat, lng);
+
+            // Update marker position immediately
+            if (markerRef.current) {
+              markerRef.current.setLngLat([lng, lat]);
+            } else if (mapRef.current) {
+              // Create new marker if it doesn't exist
+              markerRef.current = new mapboxgl.Marker({
+                color: "#FF5722",
+                scale: 1.2,
+              })
+                .setLngLat([lng, lat])
+                .addTo(mapRef.current);
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Error initializing map:", error);
+        return;
+      }
+    }
+
+    // Cleanup function
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        markerRef.current = null;
+      }
+    };
+  }, [validLatitude, validLongitude]); // Depend on valid coordinates
+
+  // Add marker after map is created
+  useEffect(() => {
+    if (!mapRef.current || !validLatitude || !validLongitude) return;
+
+    try {
+      // Create marker if it doesn't exist
+      if (!markerRef.current) {
+        markerRef.current = new mapboxgl.Marker({
+          color: "#0E82FF",
+          scale: 1.2,
+        })
+          .setLngLat([validLongitude, validLatitude])
+          .addTo(mapRef.current);
+
+        // Add popup if site name is provided
+        if (siteName) {
+          const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+            `<h3 class="font-semibold text-sm">${siteName}</h3>`
+          );
+          markerRef.current.setPopup(popup);
+        }
+      } else {
+        // Update existing marker position
+        markerRef.current.setLngLat([validLongitude, validLatitude]);
+      }
+    } catch (error) {
+      console.error("Error updating marker position:", error);
+    }
+  }, [validLatitude, validLongitude, siteName]);
+
+  if (!validLatitude || !validLongitude) {
+    return (
+      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
+        <p className="text-gray-500 text-sm">
+          {latitude !== undefined && longitude !== undefined
+            ? "Invalid coordinates - please enter valid latitude (-90 to 90) and longitude (-180 to 180)"
+            : "Location not available"}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
+      <div
+        key={`${validLatitude}-${validLongitude}`}
+        ref={mapContainerRef}
+        className="w-full h-full"
+      />
+    </div>
+  );
+};
 
 // Add/Edit Organization Modal Component
 export default function NewSiteRegistrationModal({
@@ -47,7 +208,7 @@ export default function NewSiteRegistrationModal({
   isOpen: boolean;
   onClose: () => void;
   loading: boolean;
-  onSave: (data: RegisterSiteRequestForm) => Promise<void>;
+  onSave: (data: CreateSiteForm) => Promise<void>;
 }) {
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -62,17 +223,15 @@ export default function NewSiteRegistrationModal({
     reset,
     control,
     setValue,
+    watch,
     formState: { errors, isDirty },
     clearErrors,
-  } = useForm<registerSiteRequestFormValues>({
+  } = useForm<CreateSiteFormValues>({
     resolver: yupResolver(registerSiteRequestSchema),
     defaultValues: {
-      contact_name: "",
-      contact_email: "",
-      contact_phone: "",
-      role: "",
       site_name: "",
       site_address: "",
+      site_address_line2: "",
       site_city: "",
       site_state: "",
       site_zip_code: "",
@@ -101,8 +260,8 @@ export default function NewSiteRegistrationModal({
           country: { name: site_country = "" } = {},
           place: { name: site_city = "" } = {},
           region: { name: site_state = "" } = {},
+          postcode: { name: post_code = "" } = {},
         } = {},
-        name: site_address = "",
         zipcode: zip_code = "",
       } = {},
     } = result;
@@ -116,11 +275,19 @@ export default function NewSiteRegistrationModal({
 
       setValue("site_city", site_city);
       setValue("site_state", site_state);
-      setValue("site_zip_code", zip_code);
+      setValue("site_zip_code", zip_code || post_code);
       setValue("site_country", site_country);
-      setValue("site_address", site_address);
 
+      // Clear any existing error messages and form errors
       clearMessage();
+      clearErrors([
+        "site_city",
+        "site_state",
+        "site_zip_code",
+        "site_country",
+        "site_latitude",
+        "site_longitude",
+      ]);
     } catch (error) {
       console.error("Error parsing geocoder result:", error);
       setMessage("Error parsing address. Please fill in the fields manually.");
@@ -128,18 +295,24 @@ export default function NewSiteRegistrationModal({
     }
   };
 
-  const onSubmit = async (data: registerSiteRequestFormValues) => {
+  // Handle map click to update coordinates
+  const handleMapClick = useCallback(
+    (lat: number, lng: number) => {
+      setValue("site_latitude", lat);
+      setValue("site_longitude", lng);
+    },
+    [setValue]
+  );
+
+  const onSubmit = async (data: CreateSiteFormValues) => {
     clearMessage(); // Clear any existing messages
 
     try {
       // Convert form data to the expected format
-      const formData: RegisterSiteRequestForm = {
-        contact_name: data.contact_name,
-        contact_email: data.contact_email,
-        contact_phone: data.contact_phone,
-        role: data.role,
+      const formData: CreateSiteForm = {
         site_name: data.site_name,
         site_address: data.site_address,
+        site_address_line2: data.site_address_line2 || "",
         site_city: data.site_city,
         site_state: data.site_state,
         site_zip_code: data.site_zip_code,
@@ -156,7 +329,9 @@ export default function NewSiteRegistrationModal({
     } catch (error) {
       console.error(`Error: `, error);
 
-      let errorMessage = error instanceof Error && error.message || `Failed to register site request. Please try again.`;
+      let errorMessage =
+        (error instanceof Error && error.message) ||
+        `Failed to register site request. Please try again.`;
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -230,194 +405,252 @@ export default function NewSiteRegistrationModal({
 
           <form
             onSubmit={handleSubmit(onSubmit, onFormError)}
-            className="space-y-6"
+            className="space-y-2"
           >
-            {/* Contact Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">
-                {`Contact Information`}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Name"
-                    fullWidth
-                    required
-                    error={!!errors.contact_name}
-                    helperText={errors.contact_name?.message}
-                    placeholder="Enter contact name"
-                    disabled={loading}
-                    {...register("contact_name")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("contact_name").onChange(e);
-                    }}
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Email"
-                    fullWidth
-                    required
-                    type="email"
-                    error={!!errors.contact_email}
-                    helperText={errors.contact_email?.message}
-                    placeholder="Enter contact email"
-                    disabled={loading}
-                    {...register("contact_email")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("contact_email").onChange(e);
-                    }}
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Phone"
-                    fullWidth
-                    error={!!errors.contact_phone}
-                    helperText={errors.contact_phone?.message}
-                    placeholder="Enter contact phone"
-                    disabled={loading}
-                    {...register("contact_phone")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("contact_phone").onChange(e);
-                    }}
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Role"
-                    fullWidth
-                    error={!!errors.role}
-                    helperText={errors.role?.message}
-                    placeholder="Enter role"
-                    disabled={loading}
-                    {...register("role")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("role").onChange(e);
-                    }}
-                  />
-                </div>
-              </div>
-            </MainCard>
-
             {/* Site Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Site Information</div>
-              {/* Geocoder Search */}
-              <div className="mb-6">
+            <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
+              Please provide your Site Name and Address.
+            </p>
+
+            <div className="grid grid-cols-1 mb-4">
+              <div className="col-span-1">
+                <TextField
+                  label="Site Name"
+                  id="site_name"
+                  placeholder="Enter your site/facility name"
+                  required
+                  error={!!errors.site_name}
+                  helperText={errors.site_name?.message}
+                  disabled={loading}
+                  {...register("site_name")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("site_name").onChange(e);
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Geocoder Search - Only show after site name is entered */}
+            {watch("site_name") && (
+              <div className="mb-4">
+                <div className="flex items-center mb-1 h-6">
+                  <label className="block text-sm text-link-100">
+                    Site Address
+                  </label>
+                  <span className="text-red-600 ml-1" aria-label="required">
+                    *
+                  </span>
+                </div>
                 <GeocoderSearchbox
                   className="w-full"
                   placeholder="Search by address, city, or Zip Code"
                   style={{
-                    height: 58,
+                    height: 40,
                     borderRadius: 32,
-                    paddingRight: 12,
-                    paddingLeft: 24,
+                    paddingRight: 28,
+                    paddingLeft: 12,
                     gap: 12,
-                    fontSize: 16,
+                    fontSize: 14,
                     position: "relative",
                     zIndex: 10,
                   }}
                   onSelect={handleGeocoderSelect}
                   closeOnSelect={true}
                 />
+                <p className="text-xs text-gray-500 mt-1">
+                  Start typing your address to auto-fill the location fields
+                  below
+                </p>
+                {/* Only show error when there are validation errors */}
+                {(!watch("site_city") ||
+                  !watch("site_state") ||
+                  !watch("site_zip_code")) &&
+                  errors.site_address && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.site_address.message}
+                    </p>
+                  )}
               </div>
+            )}
 
-              <div className="grid grid-cols-1 gap-6">
-                {/* Address Fields - Readonly */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="col-span-1">
-                    <TextField
-                      label="Site Name"
-                      fullWidth
-                      required
-                      error={!!errors.site_name}
-                      helperText={errors.site_name?.message}
-                      placeholder="Enter site name"
-                      disabled={loading}
-                      {...register("site_name")}
-                      onChange={(e) => {
-                        clearMessage();
-                        register("site_name").onChange(e);
-                      }}
-                    />
+            {/* Address Details and Map - Only show after address is selected */}
+            {watch("site_city") &&
+              watch("site_state") &&
+              watch("site_zip_code") && (
+                <div className="flex flex-col gap-4">
+                  {/* Address Fields */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <TextField
+                        label="Address (Line 1)"
+                        id="site_address"
+                        placeholder="Enter your street address"
+                        required
+                        error={!!errors.site_address}
+                        helperText={errors.site_address?.message}
+                        disabled={loading}
+                        {...register("site_address")}
+                        onChange={(e) => {
+                          clearMessage();
+                          register("site_address").onChange(e);
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="Address (Line 2)"
+                        id="site_address_line2"
+                        placeholder="Apartment, suite, unit, building, floor, etc. (optional)"
+                        disabled={loading}
+                        {...register("site_address_line2")}
+                        onChange={(e) => {
+                          clearMessage();
+                          register("site_address_line2").onChange(e);
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Address"
-                      fullWidth
-                      required
-                      error={!!errors.site_address}
-                      helperText={errors.site_address?.message}
-                      placeholder="Select an address using the search box above"
-                      disabled={loading}
-                      {...register("site_address")}
-                    />
+                  <div>
+                    <div className="col-span-1">
+                      {/* Address Display - Only show when city, state, zip are available */}
+                      {watch("site_city") &&
+                        watch("site_state") &&
+                        watch("site_zip_code") && (
+                          <div className="bg-green-50 p-3 rounded">
+                            <div className="flex flex-col gap-1">
+                              <span className="text-sm text-green-800 dark:text-white">
+                                Please Verify Complete Address:
+                              </span>
+                              <span className="text-base font-medium text-green-700 dark:text-white">
+                                {[
+                                  watch("site_address"),
+                                  watch("site_city"),
+                                  watch("site_state"),
+                                  watch("site_zip_code"),
+                                  watch("site_country"),
+                                ]
+                                  .filter(Boolean)
+                                  .join(", ")}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                    </div>
                   </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="City"
-                      fullWidth
-                      required
-                      readOnly
-                      error={!!errors.site_city}
-                      helperText={errors.site_city?.message}
-                      placeholder="Auto-filled from address search"
-                      disabled={true}
-                      {...register("site_city")}
-                      className="bg-gray-50"
+                  {/* Site Location Map */}
+                  <div>
+                    <div className="flex items-center mb-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Click on map to select coordinates
+                      </label>
+                    </div>
+                    <SiteLocationMap
+                      latitude={watch("site_latitude")}
+                      longitude={watch("site_longitude")}
+                      siteName={watch("site_name")}
+                      onMapClick={handleMapClick}
                     />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Click anywhere on the map to set new coordinates, or enter
+                      them manually below
+                    </p>
                   </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="State"
-                      fullWidth
-                      required
-                      readOnly
-                      error={!!errors.site_state}
-                      helperText={errors.site_state?.message}
-                      placeholder="Auto-filled from address search"
-                      disabled={true}
-                      {...register("site_state")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Zip Code"
-                      fullWidth
-                      required
-                      readOnly
-                      error={!!errors.site_zip_code}
-                      helperText={errors.site_zip_code?.message}
-                      placeholder="Auto-filled from address search"
-                      disabled={true}
-                      {...register("site_zip_code")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Country"
-                      fullWidth
-                      required
-                      readOnly
-                      error={!!errors.site_country}
-                      helperText={errors.site_country?.message}
-                      placeholder="Auto-filled from address search"
-                      disabled={true}
-                      {...register("site_country")}
-                      className="bg-gray-50"
-                    />
+                  {/* Coordinates Fields */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <TextField
+                        label="Latitude"
+                        placeholder="Click on map or enter manually (-90 to 90)"
+                        value={watch("site_latitude")?.toString() || ""}
+                        onChange={(e) => {
+                          const value = parseFloat(e.target.value) || 0;
+                          setValue("site_latitude", value);
+                        }}
+                        type="number"
+                        step="any"
+                        min="-90"
+                        max="90"
+                        disabled={loading}
+                        className="w-full"
+                        required
+                        error={
+                          (watch("site_latitude") !== undefined &&
+                            !isValidLatitude(watch("site_latitude"))) ||
+                          (errors.site_latitude && !!errors.site_latitude)
+                        }
+                        helperText={
+                          watch("site_latitude") !== undefined &&
+                          !isValidLatitude(watch("site_latitude"))
+                            ? "Latitude must be between -90 and 90 degrees"
+                            : errors.site_latitude?.message || ""
+                        }
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="Longitude"
+                        placeholder="Click on map or enter manually (-180 to 180)"
+                        value={watch("site_longitude")?.toString() || ""}
+                        onChange={(e) => {
+                          const value = parseFloat(e.target.value) || 0;
+                          setValue("site_longitude", value);
+                        }}
+                        type="number"
+                        step="any"
+                        min="-180"
+                        max="180"
+                        disabled={loading}
+                        className="w-full"
+                        required
+                        error={
+                          (watch("site_longitude") !== undefined &&
+                            !isValidLongitude(watch("site_longitude"))) ||
+                          (errors.site_longitude && !!errors.site_longitude)
+                        }
+                        helperText={
+                          watch("site_longitude") !== undefined &&
+                          !isValidLongitude(watch("site_longitude"))
+                            ? "Longitude must be between -180 and 180 degrees"
+                            : errors.site_longitude?.message || ""
+                        }
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </MainCard>
+              )}
+
+            {/* Hidden fields for city, state, zip, country */}
+            <div className="hidden">
+              <TextField
+                label="City"
+                value={watch("site_city") || ""}
+                onChange={(e) => setValue("site_city", e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+              <TextField
+                label="State"
+                value={watch("site_state") || ""}
+                onChange={(e) => setValue("site_state", e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+              <TextField
+                label="Zip Code"
+                value={watch("site_zip_code") || ""}
+                onChange={(e) => setValue("site_zip_code", e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+              <TextField
+                label="Country"
+                value={watch("site_country") || ""}
+                onChange={(e) => setValue("site_country", e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+            </div>
           </form>
         </div>
 
