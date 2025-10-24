@@ -1077,6 +1077,8 @@ export default function Table<T extends object>({
               {filters.length > 0 && (
                 <FilterChips
                   filters={filters}
+                  advancedFilterQuery={advancedFilterQuery}
+                  clearAdvancedFilterQuery={clearAdvancedFilterQuery}
                   onApply={onApplyFilters}
                   onReset={onResetFilters}
                   onRemoveFilter={onRemoveFilter}

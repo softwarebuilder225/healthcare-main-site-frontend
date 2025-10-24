@@ -298,7 +298,7 @@ export const addDummyVolunteers = async (data: Record<string, any>) => {
   }
 };
 
-export const myVolunteersDashboard = async (data: any) => {
+export const filterVolunteers = async (data: any) => {
   try {
     await MyVolunteersDashboardSchema.validate(data);
 
@@ -332,7 +332,7 @@ export const myVolunteersDashboard = async (data: any) => {
   }
 };
 
-export const myVolunteersDetails = async (volunteerId: number) => {
+export const getVolunteerDetails = async (volunteerId: number) => {
   try {
     const response = await apiClient.get(`/volunteers/details/${volunteerId}`);
     const responseData = response.data;
@@ -380,30 +380,7 @@ export const myVolunteersInfo = async (data: any) => {
   }
 };
 
-export const myVolunteersQueryStructure = async () => {
-  try {
-    const response = await apiClient.get("/volunteers/queries");
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(
-        responseData.message || "Failed to fetch table structure"
-      );
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching table structure"
-      );
-    }
-  }
-};
-
-export const myVolunteersQuery = async (data: MyVolunteersQueryData) => {
+export const executeVolunteersQuery = async (data: MyVolunteersQueryData) => {
   try {
     await MyVolunteersQuerySchema.validate(data);
     const {
@@ -413,8 +390,7 @@ export const myVolunteersQuery = async (data: MyVolunteersQueryData) => {
       rightBrackets: right_brackets,
     } = data;
 
-    const response = await apiClient.post("/my_volunteers/query", {
-      action: "query",
+    const response = await apiClient.post("/volunteers/queries/execute", {
       query: {
         conditions,
         operators,
@@ -424,8 +400,8 @@ export const myVolunteersQuery = async (data: MyVolunteersQueryData) => {
     });
     const responseData = response.data;
 
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to query volunteers");
+    if (responseData.status !== "success") {
+      throw new Error(responseData?.message || "Failed to query volunteers");
     }
 
     return responseData;
@@ -603,7 +579,7 @@ export const myVolunteersDownloadReport = async (
   }
 };
 
-export const myVolunteersUpdateDetails = async (data: any) => {
+export const updateVolunteerDetails = async (data: any) => {
   try {
     await MyVolunteersUpdateDetailsSchema.validate(data);
     const { volunteer_id, ...params } = data;
@@ -733,16 +709,16 @@ export const myVolunteersDSLastDataId = async (
   }
 };
 
-export const myVolunteersQueriesSave = async (
+export const createVolunteersQuery = async (
   data: MyVolunteersQueriesSaveData
 ) => {
   try {
     await MyVolunteersQueriesSaveSchema.validate(data);
-    const response = await apiClient.post("/my_volunteers/queries/save", data);
+    const response = await apiClient.post("/volunteers/queries/create", data);
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to save query");
+      throw new Error(responseData.message || "Failed to create query");
     }
 
     return responseData;
@@ -750,17 +726,21 @@ export const myVolunteersQueriesSave = async (
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while saving query");
+      throw new Error("An unexpected error occurred while creating query");
     }
   }
 };
 
-export const myVolunteersQueriesEdit = async (
+export const updateVolunteersQuery = async (
   data: MyVolunteersQueriesEditData
 ) => {
   try {
     await MyVolunteersQueriesEditSchema.validate(data);
-    const response = await apiClient.post("/my_volunteers/queries/edit", data);
+    const { id: queryId, ...params } = data;
+    const response = await apiClient.patch(
+      `/volunteers/queries/update/${queryId}`,
+      params
+    );
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {
@@ -777,9 +757,12 @@ export const myVolunteersQueriesEdit = async (
   }
 };
 
-export const myVolunteersQueriesLoad = async () => {
+export const fetchVolunteersQuery = async (data: any) => {
   try {
-    const response = await apiClient.get("/volunteers/queries");
+    const { page = 0, limit = 25 } = data;
+    const response = await apiClient.get(
+      `/volunteers/queries/list?page=${page}&limit=${limit}`
+    );
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {
@@ -796,14 +779,10 @@ export const myVolunteersQueriesLoad = async () => {
   }
 };
 
-export const myVolunteersQueriesDelete = async (
-  data: MyVolunteersQueriesDeleteData
-) => {
+export const deleteVolunteersQuery = async (queryId: number) => {
   try {
-    await MyVolunteersQueriesDeleteSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/queries/delete",
-      data
+    const response = await apiClient.delete(
+      `/volunteers/queries/delete/${queryId}`
     );
     const responseData = response.data;
 

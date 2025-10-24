@@ -18,7 +18,7 @@ import {
   kaIELocalQueriesLoad,
   kaIELocalQueriesSave,
 } from "@/app/api/kitsa-admin";
-import { myVolunteersQueryStructure } from "@/app/api/volunteer";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 
 // Utils
 import { weightOptions } from "@/constants/prescreening";
@@ -201,8 +201,10 @@ const TrialEligibilityPage = () => {
 
   const fetchVolunteersTable = async () => {
     try {
-      const responseData = await myVolunteersQueryStructure();
-      setTableDefinitions(responseData);
+      const { tables = {} } = await websiteGeneralFilterValues({
+        module: "volunteers_dashboard",
+      });
+      setTableDefinitions(tables);
     } catch (err: any) {
       showErrorToast(err.message || "Failed to load volunteer table structure");
     }

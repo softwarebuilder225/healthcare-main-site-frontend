@@ -11,19 +11,19 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
-  myVolunteersDashboard,
-  myVolunteersQueryStructure,
-  myVolunteersUpdateDetails,
-  // myVolunteersQuery,
-  // myVolunteersQueriesLoad,
-  // myVolunteersQueriesSave,
-  // myVolunteersQueriesDelete,
-  // myVolunteersQueriesEdit,
+  filterVolunteers,
+  updateVolunteerDetails,
+  executeVolunteersQuery,
+  fetchVolunteersQuery,
+  createVolunteersQuery,
+  deleteVolunteersQuery,
+  updateVolunteersQuery,
 } from "@/app/api/volunteer";
 import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 import { Volunteer } from "@/types/volunteers";
+import { QueryCondition, VolunteerQueryRecord } from "@/types/volunteer-query";
 // import { isSmo } from "@/hooks";
-// import QueryBuilderModal from "@/components/ui/advanced-filter/QueryBuilderModal";
+import QueryBuilderModal from "@/components/ui/advanced-filter/QueryBuilderModal";
 // import Button from "@/components/ui/Button";
 
 export default function MyVolunteersPage() {
@@ -143,60 +143,6 @@ export default function MyVolunteersPage() {
     return defaultFilters;
   });
   const [data, setData] = useState<Volunteer[]>([]);
-  const columns = [
-    {
-      label: "Name",
-      accessor: "volunteer_id",
-      renderCell: (row: Volunteer) => (
-        <VolunteerNameCell row={row} name={row.display_name || "NA"} />
-      ),
-      sortable: true,
-    },
-    { label: "Age", accessor: "age", sortable: true },
-    { label: "Gender", accessor: "gender", sortable: true },
-    { label: "Race", accessor: "display_race", sortable: true },
-    { label: "Ethnicity", accessor: "display_ethnicity", sortable: true },
-    {
-      label: "Notes",
-      accessor: "notes",
-      editable: true,
-      renderCell: (row: Volunteer, value: any, onEdit: (val: any) => void) => (
-        <NoteCell
-          row={row}
-          value={value}
-          api={myVolunteersUpdateDetails}
-          buildPayload={(row, notes) => ({
-            volunteer_id: row.id,
-            notes,
-            ...(row.org_id ? { org_id: row.org_id } : {}),
-          })}
-        />
-      ),
-      sortable: true,
-      width: "150px",
-    },
-    {
-      label: "Tags",
-      accessor: "tags",
-      editable: true,
-      renderCell: (row: Volunteer, value: any, onEdit: (val: any) => void) => (
-        <TagCell
-          row={row}
-          api={myVolunteersUpdateDetails}
-          buildPayload={(row: any, tags: any) => ({
-            volunteer_id: row.id,
-            tags: tags,
-            ...(row.org_id ? { org_id: row.org_id } : {}),
-          })}
-          tagOptions={[]}
-          onSave={onEdit}
-          value={row.tags}
-        />
-      ),
-      sortable: true,
-    },
-    { label: "Last Seen Date", accessor: "last_seen_datetime", sortable: true },
-  ];
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
@@ -228,28 +174,9 @@ export default function MyVolunteersPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
-  const [savedQueries, setSavedQueries] = useState<any[]>([]);
+  const [savedQueries, setSavedQueries] = useState<VolunteerQueryRecord[]>([]);
 
-  interface QueryCondition {
-    table: string;
-    column: string;
-    columnType: string;
-    comparator: string;
-    value: string | string[];
-  }
-
-  interface QueryData {
-    query_title: string;
-    query_display: string;
-    query: {
-      conditions: QueryCondition[];
-      operators: string[];
-      leftBrackets: number[];
-      rightBrackets: number[];
-    };
-  }
-
-  const initialQueryData: QueryData = {
+  const initialQueryData: VolunteerQueryRecord = {
     query_title: "",
     query: {
       conditions: [],
@@ -260,7 +187,7 @@ export default function MyVolunteersPage() {
     query_display: "",
   };
 
-  const [queryData, setQueryData] = useState<QueryData>(() => {
+  const [queryData, setQueryData] = useState<VolunteerQueryRecord>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
@@ -272,10 +199,65 @@ export default function MyVolunteersPage() {
     }
     return initialQueryData;
   });
-  const [newQueryData, setNewQueryData] = useState<QueryData & { id?: number }>(
-    initialQueryData
-  );
+  const [newQueryData, setNewQueryData] = useState<
+    VolunteerQueryRecord & { id?: number }
+  >(initialQueryData);
   const [advancedFilterQuery, setAdvancedFilterQuery] = useState<string>("");
+
+  const columns = [
+    {
+      label: "Name",
+      accessor: "volunteer_id",
+      renderCell: (row: Volunteer) => (
+        <VolunteerNameCell row={row} name={row.display_name || "NA"} />
+      ),
+      sortable: true,
+    },
+    { label: "Age", accessor: "age", sortable: true },
+    { label: "Gender", accessor: "gender", sortable: true },
+    { label: "Race", accessor: "display_race", sortable: true },
+    { label: "Ethnicity", accessor: "display_ethnicity", sortable: true },
+    {
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      renderCell: (row: Volunteer, value: any, onEdit: (val: any) => void) => (
+        <NoteCell
+          row={row}
+          value={value}
+          api={updateVolunteerDetails}
+          buildPayload={(row, notes) => ({
+            volunteer_id: row.id,
+            notes,
+            ...(row.org_id ? { org_id: row.org_id } : {}),
+          })}
+        />
+      ),
+      sortable: true,
+      width: "150px",
+    },
+    {
+      label: "Tags",
+      accessor: "tags",
+      editable: true,
+      renderCell: (row: Volunteer, value: any, onEdit: (val: any) => void) => (
+        <TagCell
+          row={row}
+          api={updateVolunteerDetails}
+          buildPayload={(row: any, tags: any) => ({
+            volunteer_id: row.id,
+            tags: tags,
+            ...(row.org_id ? { org_id: row.org_id } : {}),
+          })}
+          tagOptions={[]}
+          onSave={onEdit}
+          value={row.tags}
+        />
+      ),
+      sortable: true,
+    },
+    { label: "Last Seen Date", accessor: "last_seen_datetime", sortable: true },
+  ];
 
   // Initialize data
   useEffect(() => {
@@ -285,7 +267,7 @@ export default function MyVolunteersPage() {
         await Promise.all([
           // fetchTableDefinitions(),
           fetchFilterValues(),
-          fetchMyVolunteers(false),
+          handleApplyFilters(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -311,20 +293,18 @@ export default function MyVolunteersPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchTableDefinitions = async () => {
-    try {
-      const responseData = await myVolunteersQueryStructure();
-      setTableDefinitions(responseData);
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch table definitions");
-    }
-  };
-
   const fetchFilterValues = async () => {
     try {
-      const responseData = await websiteGeneralFilterValues({
+      const {
+        tags = [],
+        races = [],
+        ethnicities = [],
+        tables = {},
+      } = await websiteGeneralFilterValues({
         module: "volunteers_dashboard",
       });
+
+      setTableDefinitions(tables);
 
       setFilters((prev) =>
         prev.map((f) => {
@@ -332,17 +312,17 @@ export default function MyVolunteersPage() {
             case "tags":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.tags || []),
+                options: convertSingleOptions(tags || []),
               };
             case "race":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.races || []),
+                options: convertSingleOptions(races || []),
               };
             case "ethnicity":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.ethnicities || []),
+                options: convertSingleOptions(ethnicities || []),
               };
             default:
               return f;
@@ -355,7 +335,6 @@ export default function MyVolunteersPage() {
   };
 
   const fetchMyVolunteers = async (isReset: boolean) => {
-    console.log(filters);
     try {
       const payload = isReset
         ? {
@@ -435,7 +414,7 @@ export default function MyVolunteersPage() {
                 .filter((f) => f.key === "volunteer_name")
                 .map((f) => f.value)[0] || "",
           };
-      const { data } = await myVolunteersDashboard({
+      const { data } = await filterVolunteers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
@@ -451,6 +430,38 @@ export default function MyVolunteersPage() {
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch my volunteers");
     }
+  };
+
+  const resetFilters = (filters: FilterField[]): FilterField[] => {
+    return filters.map((f) => {
+      let resetValue: any;
+
+      switch (f.type) {
+        case "autocomplete":
+          resetValue = [];
+          break;
+        case "checkbox":
+          resetValue = [];
+          break;
+        case "text":
+          resetValue = "";
+          break;
+        case "number":
+          resetValue = 0;
+          break;
+        case "range":
+          resetValue = [null, null];
+          break;
+        default:
+          resetValue = f.value;
+          break;
+      }
+
+      return {
+        ...f,
+        value: resetValue,
+      };
+    });
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
@@ -475,12 +486,20 @@ export default function MyVolunteersPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchMyVolunteers(false);
-    setLoading(false);
+    const errors = validateQuery(queryData, true);
+    if (errors.length === 0) {
+      handleApplyQuery(queryData).then(() => {
+        setLoading(false);
+      });
+    } else {
+      fetchMyVolunteers(false).then(() => {
+        setLoading(false);
+      });
+    }
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(resetFilters(filters));
     setQueryData(initialQueryData);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
@@ -578,7 +597,10 @@ export default function MyVolunteersPage() {
     [tableDefinitions]
   );
 
-  const validateQuery = (queryDataToValidate: any, noTitle = false) => {
+  const validateQuery = (
+    queryDataToValidate: VolunteerQueryRecord,
+    noTitle = false
+  ) => {
     const errors: string[] = [];
     const {
       query_title,
@@ -626,151 +648,164 @@ export default function MyVolunteersPage() {
     return errors;
   };
 
-  // const queryVolunteers = useCallback((queryDataToApply: any) => {
-  //   setFilterTableLoaded(false);
-  //   return myVolunteersQuery(queryDataToApply.query)
-  //     .then(({ data, total }: any) => {
-  //       setData(data);
-  //       setPagination((p) => ({ ...p, total }));
-  //     })
-  //     .catch((err: any) => {
-  //       showErrorToast(err?.message || "Failed to query volunteers");
-  //     })
-  //     .finally(() => {
-  //       setFilterTableLoaded(true);
-  //     });
-  // }, []);
+  const queryVolunteers = useCallback(
+    (queryDataToApply: VolunteerQueryRecord) => {
+      setFilterTableLoaded(false);
+      return executeVolunteersQuery(queryDataToApply.query)
+        .then(
+          ({
+            data: {
+              volunteers = {},
+              pagination: { total_pages = 0 },
+            },
+          }) => {
+            setData(volunteers);
+            setPagination((prev) => ({ ...prev, total: total_pages }));
+          }
+        )
+        .catch((err: any) => {
+          showErrorToast(err?.message || "Failed to query volunteers");
+        })
+        .finally(() => {
+          setFilterTableLoaded(true);
+        });
+    },
+    []
+  );
 
-  // const handleApplyQuery = (queryDataToApply: any, noTitle = true) => {
-  //   const errors = validateQuery(queryDataToApply, noTitle);
+  const handleApplyQuery = async (
+    queryDataToApply: VolunteerQueryRecord,
+    noTitle = true
+  ) => {
+    const errors = validateQuery(queryDataToApply, noTitle);
 
-  //   if (errors.length > 0) {
-  //     showErrorToast(errors.join("\n"));
-  //     return;
-  //   }
+    if (errors.length > 0) {
+      showErrorToast(errors.join("\n"));
+      return;
+    }
 
-  //   setQueryData(queryDataToApply);
-  //   queryVolunteers(queryDataToApply).then(() => {
-  //     setQueryModalOpen(false);
-  //     if (!noTitle) {
-  //       setNewQueryData(initialQueryData);
-  //     }
-  //   });
-  // };
+    setQueryData(queryDataToApply);
+    return queryVolunteers(queryDataToApply).then(() => {
+      setQueryModalOpen(false);
+      if (!noTitle) {
+        setNewQueryData(initialQueryData);
+      }
+    });
+  };
 
-  // const handleSaveQueryFilter = async () => {
-  //   if (!newQueryData?.query_title || newQueryData.query_title.trim() === "") {
-  //     setTitleError("Query Title is required");
-  //     return;
-  //   }
+  const handleSaveQueryFilter = async () => {
+    if (!newQueryData?.query_title || newQueryData.query_title.trim() === "") {
+      setTitleError("Query Title is required");
+      return;
+    }
 
-  //   setTitleError("");
+    setTitleError("");
 
-  //   const errors = validateQuery(newQueryData);
+    const errors = validateQuery(newQueryData);
 
-  //   if (errors.length > 0) {
-  //     showErrorToast(errors.join("\n"));
-  //     return;
-  //   }
+    if (errors.length > 0) {
+      showErrorToast(errors.join("\n"));
+      return;
+    }
 
-  //   setIsSaving(true);
-  //   if (isEditMode) {
-  //     if (!newQueryData?.id) {
-  //       setTitleError("Query ID is required for editing");
-  //       setIsSaving(false);
-  //       return;
-  //     }
+    setIsSaving(true);
+    if (isEditMode) {
+      if (!newQueryData?.id) {
+        setTitleError("Query ID is required for editing");
+        setIsSaving(false);
+        return;
+      }
 
-  //     const payload = {
-  //       id: newQueryData.id,
-  //       query_title: newQueryData?.query_title,
-  //       query: newQueryData?.query,
-  //       query_display: newQueryData?.query_display,
-  //     };
+      const payload = {
+        id: newQueryData.id,
+        query_title: newQueryData?.query_title,
+        query: newQueryData?.query,
+        query_display: newQueryData?.query_display,
+      };
 
-  //     return myVolunteersQueriesEdit(payload)
-  //       .then((responseData: any) => {
-  //         showSuccessToast(
-  //           responseData?.message || "Query updated successfully"
-  //         );
-  //         setSavedQueries((prevSavedQueries) =>
-  //           prevSavedQueries.map((query) =>
-  //             query.id === newQueryData?.id
-  //               ? {
-  //                   ...query,
-  //                   query_title: newQueryData?.query_title,
-  //                   query: newQueryData?.query,
-  //                   query_display: newQueryData?.query_display,
-  //                 }
-  //               : query
-  //           )
-  //         );
-  //         setNewQueryData(initialQueryData);
-  //         setIsEditMode(false);
-  //       })
-  //       .catch((err: any) => {
-  //         setTitleError(err.message);
-  //       })
-  //       .finally(() => {
-  //         setIsSaving(false);
-  //       });
-  //   } else {
-  //     const payload = {
-  //       query_title: newQueryData?.query_title,
-  //       query: newQueryData?.query,
-  //       query_display: newQueryData?.query_display,
-  //     };
+      return updateVolunteersQuery(payload)
+        .then((responseData: any) => {
+          showSuccessToast(
+            responseData?.message || "Query updated successfully"
+          );
+          setSavedQueries((prevSavedQueries) =>
+            prevSavedQueries.map((query) =>
+              query.id === newQueryData?.id
+                ? {
+                    ...query,
+                    query_title: newQueryData?.query_title,
+                    query: newQueryData?.query,
+                    query_display: newQueryData?.query_display,
+                  }
+                : query
+            )
+          );
+          setNewQueryData(initialQueryData);
+          setIsEditMode(false);
+        })
+        .catch((err: any) => {
+          setTitleError(err.message);
+        })
+        .finally(() => {
+          setIsSaving(false);
+        });
+    } else {
+      const payload = {
+        query_title: newQueryData?.query_title,
+        query: newQueryData?.query,
+        query_display: newQueryData?.query_display,
+      };
 
-  //     return myVolunteersQueriesSave(payload)
-  //       .then((responseData: any) => {
-  //         showSuccessToast("Query Saved Successfully");
-  //         setSavedQueries([...savedQueries, responseData]);
-  //         setNewQueryData(initialQueryData);
-  //       })
-  //       .catch((err: any) => {
-  //         setTitleError(err.message);
-  //       })
-  //       .finally(() => {
-  //         setIsSaving(false);
-  //       });
-  //   }
-  // };
+      return createVolunteersQuery(payload)
+        .then(({ data }) => {
+          showSuccessToast("Query Saved Successfully");
+          setSavedQueries([...savedQueries, data]);
+          setNewQueryData(initialQueryData);
+        })
+        .catch((err: any) => {
+          setTitleError(err.message);
+        })
+        .finally(() => {
+          setIsSaving(false);
+        });
+    }
+  };
 
   const clearAdvancedFilterQuery = () => {
     setQueryData(initialQueryData);
   };
 
-  // const handleVolunteersQueriesLoad = async (
-  //   page: number,
-  //   pageSize: number
-  // ) => {
-  //   return myVolunteersQueriesLoad()
-  //     .then((responseData: any) => {
-  //       setSavedQueries(responseData?.data || []);
-  //     })
-  //     .catch((err: any) => {
-  //       showErrorToast(err?.message || "Failed to load saved queries");
-  //     });
-  // };
+  const handleVolunteersQueriesLoad = async (
+    page: number,
+    pageSize: number
+  ) => {
+    return fetchVolunteersQuery({ page, limit: pageSize })
+      .then(({ data: { queries = [] } }) => {
+        setSavedQueries(queries);
+      })
+      .catch((err: any) => {
+        showErrorToast(err?.message || "Failed to load saved queries");
+      });
+  };
 
-  // const handleVolunteersQueriesDelete = async (id: string) => {
-  //   setIsDeleting(true);
-  //   setFilterTableLoaded(false);
-  //   return myVolunteersQueriesDelete({ id: parseInt(id) })
-  //     .then((responseData: any) => {
-  //       showSuccessToast(responseData?.message || "Query deleted successfully");
-  //       setSavedQueries((prevSavedQueries) =>
-  //         prevSavedQueries.filter((query) => query.id !== id)
-  //       );
-  //     })
-  //     .catch((err: any) => {
-  //       showErrorToast(err?.message || "Failed to delete query");
-  //     })
-  //     .finally(() => {
-  //       setIsDeleting(false);
-  //       setFilterTableLoaded(true);
-  //     });
-  // };
+  const handleVolunteersQueriesDelete = async (id: number) => {
+    setIsDeleting(true);
+    setFilterTableLoaded(false);
+    return deleteVolunteersQuery(id)
+      .then((responseData: any) => {
+        showSuccessToast(responseData?.message || "Query deleted successfully");
+        setSavedQueries((prevSavedQueries) =>
+          prevSavedQueries.filter((query) => query.id !== id)
+        );
+      })
+      .catch((err: any) => {
+        showErrorToast(err?.message || "Failed to delete query");
+      })
+      .finally(() => {
+        setIsDeleting(false);
+        setFilterTableLoaded(true);
+      });
+  };
 
   const handleVolunteersQueriesEdit = async (queryToEdit: any) => {
     setNewQueryData(queryToEdit);
@@ -778,7 +813,7 @@ export default function MyVolunteersPage() {
   };
 
   // Function to save queryData to localStorage
-  const saveQueryDataToStorage = (newQueryData: QueryData) => {
+  const saveQueryDataToStorage = (newQueryData: VolunteerQueryRecord) => {
     if (typeof window !== "undefined") {
       const existingData = localStorage.getItem(FILTERS_STORAGE_KEY);
       let existingParsed = {};
@@ -865,7 +900,7 @@ export default function MyVolunteersPage() {
         />
 
         {/* QueryBuilderModal */}
-        {/* <QueryBuilderModal
+        <QueryBuilderModal
           open={queryModalOpen}
           filterTableLoaded={filterTableLoaded}
           setFilterTableLoaded={setFilterTableLoaded}
@@ -886,7 +921,7 @@ export default function MyVolunteersPage() {
           handleVolunteersQueriesLoad={handleVolunteersQueriesLoad}
           handleVolunteersQueriesDelete={handleVolunteersQueriesDelete}
           handleVolunteersQueriesEdit={handleVolunteersQueriesEdit}
-        /> */}
+        />
       </MainCard>
     </div>
   );

@@ -35,3 +35,15 @@ export type RegisterSiteRequestForm = {
   site_latitude: number;
   site_longitude: number;
 };
+
+export type CreateSiteForm = {
+  site_name: string;
+  site_address: string;
+  site_address_line2?: string;
+  site_city: string;
+  site_state: string;
+  site_zip_code: string;
+  site_country: string;
+  site_latitude: number;
+  site_longitude: number;
+};
