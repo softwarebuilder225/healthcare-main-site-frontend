@@ -181,7 +181,7 @@ export const mobileAuthMenu: HeaderItem[] = [
       {
         label: "Manage My Trials",
         id: "kitsa-admin-manage-my-trials",
-        href: "/kitsa-admin/manage-my-trials/protocols",
+        href: "/kitsa-admin/manage-my-trials",
       },
       {
         label: "Manage Site Selection",
@@ -381,7 +381,7 @@ export const desktopAuthMenu: HeaderItem[] = [
       {
         label: "Manage My Trials",
         id: "kitsa-admin-manage-my-trials",
-        href: "/kitsa-admin/manage-my-trials/protocols",
+        href: "/kitsa-admin/manage-my-trials",
       },
       {
         label: "Manage Site Selection",

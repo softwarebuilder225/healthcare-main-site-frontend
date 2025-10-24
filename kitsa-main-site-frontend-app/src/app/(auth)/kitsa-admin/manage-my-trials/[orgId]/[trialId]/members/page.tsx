@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -17,25 +17,22 @@ import { ActiveOrgUser } from "@/types/user";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileImage from "@/components/ui/ProfileImage";
 import {
-  NewProtocolMemberFormData,
   ProtocolTeamMember,
-  UpdateProtocolMemberFormData,
 } from "@/types/protocol-agent";
 import {
-  adminProtocolsDetail,
-  adminCreateProtocolMember,
-  adminUpdateProtocolMember,
-  adminDeleteProtocolMember,
-} from "@/app/api/kitsa-admin/manage/protocols";
+  getTeamMembers,
+  addTeamMembers,
+  updateTeamMembers,
+  deleteTeamMembers,
+} from "@/app/api/my-trials/apb";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
 import EditProtocolMemberModal from "@/components/ui/protocols/EditProtocolMemberModal";
-import { UserOrg } from "@/types/auth";
 
-export default function ProtocolMembersPage() {
+export default function TrialMembersPage() {
   const params = useParams();
-  const FILTERS_STORAGE_KEY = "my-protocol-members-table-filters";
-  const { orgId, protocolId } = params;
+  const FILTERS_STORAGE_KEY = "my-trial-members-table-filters";
+  const { orgId, trialId } = params;
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -56,11 +53,9 @@ export default function ProtocolMembersPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
 
-  const [protocolMembers, setProtocolMembers] = useState<ProtocolTeamMember[]>(
-    []
-  );
+  const [trialMembers, setTrialMembers] = useState<ProtocolTeamMember[]>([]);
   const [curMember, setCurMember] = useState<ProtocolTeamMember | null>(null);
-  const [filteredProtocolMembers, setFilteredProtocolMembers] = useState<
+  const [filteredTrialMembers, setFilteredTrialMembers] = useState<
     ProtocolTeamMember[]
   >([]);
 
@@ -86,24 +81,24 @@ export default function ProtocolMembersPage() {
     const roleFilter = filters.find((value) => value.key == "role");
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
-        ? protocolMembers.filter(
-          (member) =>
-            member.role
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-            (member.created_at || "")
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0
-        )
-        : protocolMembers;
+        ? trialMembers.filter(
+            (member) =>
+              member.role
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+              (member.created_at || "")
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0
+          )
+        : trialMembers;
     if (roleFilter && !!roleFilter.value.length) {
-      setFilteredProtocolMembers(
+      setFilteredTrialMembers(
         keywordFilterResult.filter(
           (member) => member.role.indexOf(roleFilter.value) >= 0
         )
       );
     } else {
-      setFilteredProtocolMembers(keywordFilterResult);
+      setFilteredTrialMembers(keywordFilterResult);
     }
   };
 
@@ -140,10 +135,10 @@ export default function ProtocolMembersPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-          }
+              ...f,
+              value:
+                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+            }
           : f
       )
     );
@@ -151,33 +146,21 @@ export default function ProtocolMembersPage() {
 
   const deleteMemberHandler = async () => {
     if (!curMember) return;
-
     setIsDeleting(true);
-    adminDeleteProtocolMember({
-      org_id: parseInt(orgId as string),
-      protocol_id: parseInt(protocolId as string),
-      user_ids: [curMember.user_id],
-    })
-      .then(({ deleted_members: deletedMembers }) => {
-        setProtocolMembers(
-          protocolMembers.filter(
-            (member) =>
-              !deletedMembers
-                .map((item: any) => item?.user_id)
-                .includes(member.user_id)
-          )
-        );
-        showSuccessToast(
-          `${curMember.user_id}(${curMember.role}) was deleted successfully.`
-        );
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to delete user.");
-      })
-      .finally(() => {
-        setShowDeleteModal(false);
-        setIsDeleting(false);
-      });
+    try {
+      await deleteTeamMembers(Number(trialId), [curMember.user_id]);
+      setTrialMembers(
+        trialMembers.filter((member) => member.user_id !== curMember.user_id)
+      );
+      showSuccessToast(
+        `${curMember.user_id}(${curMember.role}) was deleted successfully.`
+      );
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to delete user.");
+    } finally {
+      setShowDeleteModal(false);
+      setIsDeleting(false);
+    }
   };
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -197,7 +180,7 @@ export default function ProtocolMembersPage() {
       onClick: () => {
         setShowNewModal(true);
       },
-      ariaLabel: "add-protocol-member",
+      ariaLabel: "add-trial-member",
       title: "Add New Member",
       variant: "secondary" as const,
     },
@@ -211,7 +194,6 @@ export default function ProtocolMembersPage() {
       kitsa_admin: true,
     }).then(({ data }) => {
       const { organizations = [] } = data;
-
       if (organizations.length === 0) {
         showErrorToast("The organization has no member yet.");
         return;
@@ -222,36 +204,31 @@ export default function ProtocolMembersPage() {
         ...p,
         total: users.length,
       }));
-
       setOrgMembers(users);
     });
   }, []);
 
   useEffect(() => {
-    setFilteredProtocolMembers(protocolMembers);
-  }, [protocolMembers]);
+    setFilteredTrialMembers(trialMembers);
+  }, [trialMembers]);
 
-  const retrieveProtocolDetails = useCallback(() => {
+  const retrieveTrialMembers = useCallback(() => {
     setLoading(true);
-    adminProtocolsDetail(
-      parseInt(orgId as string),
-      parseInt(protocolId as string)
-    )
-      .then(({ team_members = [] }) => {
-        setProtocolMembers(team_members);
+    getTeamMembers(Number(trialId))
+      .then((members) => {
+        setTrialMembers(members || []);
       })
       .catch((err) => {
-        console.error(err);
-        showErrorToast(err?.message || "Failed to fetch protocol details");
+        showErrorToast(err?.message || "Failed to fetch trial members");
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [protocolId]);
+  }, [trialId]);
 
   useEffect(() => {
-    retrieveProtocolDetails();
-  }, [protocolId]);
+    retrieveTrialMembers();
+  }, [trialId]);
 
   const columns = [
     {
@@ -331,7 +308,7 @@ export default function ProtocolMembersPage() {
                   setCurMember(row);
                   setShowDeleteModal(true);
                 },
-                ariaLabel: "protocol-delete",
+                ariaLabel: "trial-member-delete",
                 disabled: loading,
               },
             ]}
@@ -341,65 +318,47 @@ export default function ProtocolMembersPage() {
     },
   ];
 
-  const createProtocolMemberHandler = async (
-    data: NewProtocolMemberFormData
-  ) => {
+  const createTrialMemberHandler = async (data: any) => {
     setIsSaving(true);
-    adminCreateProtocolMember({
-      org_id: parseInt(orgId as string),
-      protocol_id: parseInt(protocolId as string),
-      team_members: [data],
-    })
-      .then(({ added_members: newMembers }) => {
-        setProtocolMembers((prev) => [...prev, ...newMembers]);
-        setShowNewModal(false);
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to create protocol Member");
-      })
-      .finally(() => {
-        setIsSaving(false);
-      });
+    try {
+      await addTeamMembers(Number(trialId), [data]);
+      retrieveTrialMembers();
+      setShowNewModal(false);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to create trial member");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const updateProtocolMemberHandler = async (
-    data: UpdateProtocolMemberFormData
-  ) => {
+  const updateTrialMemberHandler = async (data: any) => {
     if (!curMember) return;
-
     setIsSaving(true);
-
-    adminUpdateProtocolMember({
-      org_id: parseInt(orgId as string),
-      protocol_id: parseInt(protocolId as string),
-      team_members: [{ user_id: curMember.user_id, ...data }],
-    })
-      .then(() => {
-        retrieveProtocolDetails();
-        showSuccessToast("Successfully updated.");
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to update protocol member.");
-      })
-      .finally(() => {
-        setIsSaving(false);
-        setShowEditModal(false);
-      });
+    try {
+      await updateTeamMembers(Number(trialId), [{ user_id: curMember.user_id, ...data }]);
+      retrieveTrialMembers();
+      showSuccessToast("Successfully updated.");
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to update trial member.");
+    } finally {
+      setIsSaving(false);
+      setShowEditModal(false);
+    }
   };
 
   return (
     <div className="flex-1 min-h-0">
       <div className="mb-4 sm:mb-6 flex-shrink-0">
         <h2 className="text-lg font-medium text-gray-800">
-          Protocol Management
+          Trial Management
         </h2>
-        <p className="text-sm text-gray-600 mt-1">Edit Protocol Members.</p>
+        <p className="text-sm text-gray-600 mt-1">Edit Trial Members.</p>
       </div>
       <div className="flex-1 min-h-0">
         <Table
-          id={"my-protocol-members-table"}
+          id={"my-trial-members-table"}
           columns={columns}
-          data={filteredProtocolMembers}
+          data={filteredTrialMembers}
           loading={loading}
           searchValue={search}
           onSearch={setSearch}
@@ -426,7 +385,7 @@ export default function ProtocolMembersPage() {
               isOpen={showEditModal}
               onClose={() => setShowEditModal(false)}
               protocolMember={curMember}
-              onSave={updateProtocolMemberHandler}
+              onSave={updateTrialMemberHandler}
             />
           </>
         )}
@@ -438,11 +397,11 @@ export default function ProtocolMembersPage() {
           loading={isSaving}
           orgUsers={orgMembers.filter(
             (member) =>
-              !protocolMembers
+              !trialMembers
                 .map((item) => item.user_id)
                 .includes(member.user_id)
           )}
-          onSave={createProtocolMemberHandler}
+          onSave={createTrialMemberHandler}
         />
       </div>
     </div>

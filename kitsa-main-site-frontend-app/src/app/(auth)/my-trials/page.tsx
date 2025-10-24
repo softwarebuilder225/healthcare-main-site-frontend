@@ -11,15 +11,21 @@ import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { Protocol } from "@/types/protocol-agent";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  myProtocolsDashboard,
-  myProtocolsUpdate,
-} from "@/app/api/my-protocols";
+  adminListMyTrials,
+} from "@/app/api/kitsa-admin/manage/my-trials";
+import {
+  updateTrial,
+  getTeamMembers,
+} from "@/app/api/my-trials/apb";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
+
+// TODO: Replace with actual user id from context/auth
+const USER_ID = 1;
 
 export default function MyTrialsPage() {
   const router = useRouter();
@@ -53,7 +59,6 @@ export default function MyTrialsPage() {
 
   const [availableTags, setAvailableTags] = useState<any[]>([]);
   const [statusOptions, setStatusOptions] = useState<any[]>([]);
-
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
@@ -66,11 +71,20 @@ export default function MyTrialsPage() {
     return defaultFilters;
   });
 
-  const handleEditProtocol = async (protocolId: number) => {
-    router.push(`/my-trials/${protocolId}`);
-  };
-
   const [data, setData] = useState<Protocol[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
+  const [search, setSearch] = useState("");
+
+  // Table columns
   const columns = [
     {
       label: "Trial ID",
@@ -98,9 +112,10 @@ export default function MyTrialsPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={myProtocolsUpdate}
+          api={async (payload: any) => {
+            await updateTrial(row.id, { status: payload.status });
+          }}
           buildPayload={(row, status) => ({
-            protocol_id: row.id,
             status,
           })}
           availableStatus={
@@ -120,9 +135,10 @@ export default function MyTrialsPage() {
         <NoteCell
           row={row}
           value={value}
-          api={myProtocolsUpdate}
+          api={async (payload: any) => {
+            await updateTrial(row.id, { notes: payload.notes });
+          }}
           buildPayload={(row, notes) => ({
-            protocol_id: row.id,
             notes,
           })}
         />
@@ -137,12 +153,13 @@ export default function MyTrialsPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={myProtocolsUpdate}
+          api={async (payload: any) => {
+            await updateTrial(row.id, { tags: payload.tags });
+          }}
           buildPayload={(row: any, tags: any) => ({
-            protocol_id: row.id,
-            tags: tags,
+            tags,
           })}
-          tagOptions={[]}
+          tagOptions={availableTags}
           onSave={onEdit}
           value={row.tags}
         />
@@ -164,7 +181,7 @@ export default function MyTrialsPage() {
                     </div>
                   </div>
                 ),
-                onClick: () => handleEditProtocol(row.id),
+                onClick: () => router.push(`/my-trials/${row.id}`),
                 ariaLabel: "trial-edit",
               },
               {
@@ -176,7 +193,9 @@ export default function MyTrialsPage() {
                     </div>
                   </div>
                 ),
-                onClick: () => {
+                onClick: async () => {
+                  // Optionally fetch team members before navigating
+                  await getTeamMembers(row.id);
                   router.push(`/my-trials/${row.id}/members`);
                 },
                 ariaLabel: "protocol-members",
@@ -187,49 +206,8 @@ export default function MyTrialsPage() {
       },
     },
   ];
-  const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-  const [search, setSearch] = useState("");
 
-  // Initialize data
-  useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      try {
-        await Promise.all([fetchFilterValues(), fetchMyTrialsDashboard(false)]);
-        // await Promise.all([fetchMyTrialsDashboard(false)]);
-      } catch (error) {
-        console.log("Error initializing data: " + error);
-      } finally {
-        setLoading(false);
-        setIsInitialLoad(false);
-      }
-    };
-
-    initializeData();
-  }, []);
-
-  // Handle pagination changes
-  useEffect(() => {
-    if (isInitialLoad) return;
-
-    const fetchData = async () => {
-      setLoading(true);
-      await fetchMyTrialsDashboard(false);
-      setLoading(false);
-    };
-
-    fetchData();
-  }, [pagination.page, pagination.pageSize]);
-
+  // Fetch filter values
   const fetchFilterValues = async () => {
     try {
       const responseData = await agenticPlatformGeneralFilterValues({
@@ -261,62 +239,95 @@ export default function MyTrialsPage() {
     }
   };
 
-  const fetchMyTrialsDashboard = async (isReset: boolean) => {
+  // Fetch trials using adminListMyTrials
+  const fetchTrials = async (isReset: boolean) => {
     try {
       const payload = isReset
         ? {
-          trial_id: "",
-          status: [],
-          tags: [],
-        }
+            trial_id: "",
+            status: [],
+            tags: [],
+            notes: "",
+            page: pagination.page - 1,
+            limit: pagination.pageSize,
+            user_id: USER_ID,
+          }
         : {
-          trial_id:
-            filters
-              .filter((f) => f.key === "trial_id")
-              .map((f) => f.value)[0] || "",
-          status:
-            filters
-              .filter((f) => f.key === "status")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-        };
+            trial_id:
+              filters
+                .filter((f) => f.key === "trial_id")
+                .map((f) => f.value)[0] || "",
+            status:
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            notes: "",
+            page: pagination.page - 1,
+            limit: pagination.pageSize,
+            user_id: USER_ID,
+          };
 
-      const responseData = await myProtocolsDashboard({
-        page: pagination.page - 1,
-        limit: pagination.pageSize,
-        ...payload,
-      });
+      const responseData = await adminListMyTrials(payload);
 
-      setData(responseData?.protocols || []);
+      setData(responseData?.trials || []);
       setPagination((p) => ({
         ...p,
         total: responseData?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      // showErrorToast(err?.message || "Failed to fetch my protocols");
-      console.log(err?.message || "Failed to fetch my protocols");
+      showErrorToast(err?.message || "Failed to fetch my trials");
     }
   };
 
+  // Initial load
+  useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([fetchFilterValues(), fetchTrials(false)]);
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+        setIsInitialLoad(false);
+      }
+    };
+    initializeData();
+  }, []);
+
+  // Pagination changes
+  useEffect(() => {
+    if (isInitialLoad) return;
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchTrials(false);
+      setLoading(false);
+    };
+    fetchData();
+  }, [pagination.page, pagination.pageSize]);
+
+  // Filter change
   const handleFilterChange = (newFilters: FilterField[]) => {
-    console.log("newFilters", newFilters);
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
     }
   };
 
+  // Apply filters
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchMyTrialsDashboard(false);
+    await fetchTrials(false);
     setLoading(false);
   };
 
+  // Reset filters
   const handleResetFilters = async () => {
     setFilters(
       defaultFilters.map((f) => ({
@@ -329,23 +340,24 @@ export default function MyTrialsPage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
-    await fetchMyTrialsDashboard(true);
+    await fetchTrials(true);
     setLoading(false);
   };
 
+  // Remove filter
   const handleRemoveFilter = (key: string) => {
     setFilters((prev) =>
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );

@@ -17,7 +17,7 @@ export default function ProtocolFeasibilityTrialPage() {
   const router = useRouter();
 
   const params = useParams();
-  const { orgId, protocolId } = params;
+  const { orgId, trialId } = params;
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -44,7 +44,7 @@ export default function ProtocolFeasibilityTrialPage() {
     setLoading(true);
     adminProtocolsDetail(
       parseInt(orgId as string),
-      parseInt(protocolId as string)
+      parseInt(trialId as string)
     )
       .then((responseData: any) => {
         setSponsorTrial({
@@ -58,7 +58,7 @@ export default function ProtocolFeasibilityTrialPage() {
       .finally(() => {
         setLoading(false);
       });
-  }, [protocolId]);
+  }, [trialId]);
 
   useEffect(() => {
     setTargetDemographicItems(sponsorTrial.target_demographic?.value || []);
@@ -70,7 +70,7 @@ export default function ProtocolFeasibilityTrialPage() {
 
       const payload = {
         org_id: parseInt(orgId as string),
-        protocol_id: parseInt(protocolId as string),
+        protocol_id: parseInt(trialId as string),
         trial_id: sponsorTrial.trial_id,
         trial_title: sponsorTrial.trial_title,
         protocol_version_name: sponsorTrial.protocol_version_name,
@@ -150,61 +150,53 @@ export default function ProtocolFeasibilityTrialPage() {
 
   return (
     <div className="flex-1 min-h-0">
-      <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
-          Protocol Management
-        </h2>
-        <p className="text-sm text-gray-600 mt-1">Edit Protocol.</p>
-      </div>
-      <div className="flex-1 min-h-0">
-        {loading ? (
-          <Spin size="large" />
-        ) : (
-          <>
-            {/* Header Actions */}
-            <div className="flex justify-between items-center mb-4">
-              <Button variant="tertiary" title="Back" onClick={handleBack} />
-              <div className="flex gap-2">
-                <Button
-                  variant="secondary"
-                  title={"Update"}
-                  onClick={handleSave}
-                  disabled={isSaving || !changed}
-                  endIcon={isSaving ? <LoadingOutlined /> : null}
-                />
-              </div>
+      {loading ? (
+        <Spin size="large" />
+      ) : (
+        <>
+          {/* Header Actions */}
+          <div className="flex justify-between items-center mb-4">
+            <Button variant="tertiary" title="Back" onClick={handleBack} />
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                title={"Update"}
+                onClick={handleSave}
+                disabled={isSaving || !changed}
+                endIcon={isSaving ? <LoadingOutlined /> : null}
+              />
             </div>
+          </div>
 
-            {/* Page Title */}
-            <div className="flex justify-between items-center mb-4">
-              <h1 className="text-xl font-semibold text-gray-900">
-                {"Edit Protocol"}
-              </h1>
-            </div>
+          {/* Page Title */}
+          <div className="flex justify-between items-center mb-4">
+            <h1 className="text-xl font-semibold text-gray-900">
+              {"Edit Protocol"}
+            </h1>
+          </div>
 
-            {/* Form */}
-            <ProtocolForm
-              protocol={sponsorTrial}
-              isAddMode={false}
-              isAdmin={true}
-              docFiles={docFiles}
-              target_demographic={targetDemographicItems}
-              onAddDocFile={handleAddFileUploader}
-              onAddTargetDemographicRecord={handleAddTargetDemographicRecord}
-              onChangeTargetDemographicRecord={
-                handleChangeTargetDemographicRecord
-              }
-              onRemoveTargetDemographicRecord={
-                handleRemoveTargetDemographicRecord
-              }
-              onChange={handleSponsorTrialChange}
-              onChangeConditions={handleConditionsChange}
-              onChangeDocFile={handleChangeDocFile}
-              onRemoveDocFile={handleRemoveFileUploader}
-            />
-          </>
-        )}
-      </div>
+          {/* Form */}
+          <ProtocolForm
+            protocol={sponsorTrial}
+            isAddMode={false}
+            isAdmin={true}
+            docFiles={docFiles}
+            target_demographic={targetDemographicItems}
+            onAddDocFile={handleAddFileUploader}
+            onAddTargetDemographicRecord={handleAddTargetDemographicRecord}
+            onChangeTargetDemographicRecord={
+              handleChangeTargetDemographicRecord
+            }
+            onRemoveTargetDemographicRecord={
+              handleRemoveTargetDemographicRecord
+            }
+            onChange={handleSponsorTrialChange}
+            onChangeConditions={handleConditionsChange}
+            onChangeDocFile={handleChangeDocFile}
+            onRemoveDocFile={handleRemoveFileUploader}
+          />
+        </>
+      )}
     </div>
   );
 }
