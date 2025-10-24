@@ -1238,6 +1238,23 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                 </div>
                               </div>
                             )}
+                            {state.apiResponse?.phone && (
+                              <div className="flex w-1/2 mb-2">
+                                <div className="flex items-center gap-3 text-gray-700">
+                                  <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                    <PhoneOutlined className="text-sm text-[#4A5565]" />
+                                  </span>
+                                  <div className="flex flex-col min-w-0 flex-1">
+                                    <span className="text-xs text-[#3E3E3E]">
+                                      Phone
+                                    </span>
+                                    <span className="text-xs text-[#101828] break-all">
+                                      {state.apiResponse?.phone}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                           </div>
                           {(state.apiResponse?.primary_contact_info?.name ||
                             state.apiResponse?.primary_contact_info?.email ||
