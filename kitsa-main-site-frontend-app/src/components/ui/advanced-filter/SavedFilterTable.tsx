@@ -6,29 +6,24 @@ import {
   PlayCircleOutlined,
 } from "@ant-design/icons";
 
+import { VolunteerQueryRecord } from "@/types/volunteer-query";
 import Spin from "@/components/ui/Spin";
 import DebouncedInput from "@/components/ui/DebouncedInput";
 import Button from "@/components/ui/Button";
 import TableFooter from "@/components/ui/table/TableFooter";
 
-interface SavedQuery {
-  id: string;
-  query_title: string;
-  query_display: string;
-}
-
 interface SavedFilterTableProps {
   loaded: boolean;
   setLoaded: (loaded: boolean) => void;
-  savedQueries: SavedQuery[];
+  savedQueries: VolunteerQueryRecord[];
   isDeleting: boolean;
-  handleVolunteersQueriesDelete: (id: string) => void;
+  handleVolunteersQueriesDelete: (id: number) => void;
   handleVolunteersQueriesLoad: (
     page: number,
     pageSize: number
   ) => Promise<void>;
-  handleVolunteersQueriesEdit: (query: SavedQuery) => void;
-  handleRunSavedFilter: (query: SavedQuery) => void;
+  handleVolunteersQueriesEdit: (query: VolunteerQueryRecord) => void;
+  handleRunSavedFilter: (query: VolunteerQueryRecord) => void;
 }
 
 const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
@@ -45,7 +40,9 @@ const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [total, setTotal] = useState(0);
-  const [filteredQueries, setFilteredQueries] = useState<SavedQuery[]>([]);
+  const [filteredQueries, setFilteredQueries] = useState<
+    VolunteerQueryRecord[]
+  >([]);
   const [searchValue, setSearchValue] = useState("");
 
   const fetchData = async () => {
@@ -155,7 +152,10 @@ const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
                     <Button
                       variant="tertiary"
                       title=""
-                      onClick={() => handleVolunteersQueriesDelete(query.id)}
+                      onClick={() => {
+                        if (!query.id) return;
+                        handleVolunteersQueriesDelete(query.id);
+                      }}
                       disabled={isDeleting}
                       endIcon={<DeleteOutlined />}
                       size="small"
