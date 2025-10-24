@@ -4,7 +4,7 @@ import { InboxOutlined } from "@ant-design/icons";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
 import {
-  myVolunteersUpdateDetails,
+  updateVolunteerDetails,
   myVolunteersDownloadReport,
 } from "@/app/api/volunteer";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -90,7 +90,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
     setIsSavingObservation(true);
     try {
       const payload = { volunteer_id: selectedVid, observation: observation };
-      const { data = {} } = await myVolunteersUpdateDetails({
+      const { data = {} } = await updateVolunteerDetails({
         ...payload,
       });
       setObservation("");
@@ -107,7 +107,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
     setLoadingId(id);
     try {
       const payload = { volunteer_id: selectedVid, archive_observation: id };
-      const { data = {} } = await myVolunteersUpdateDetails({
+      const { data = {} } = await updateVolunteerDetails({
         ...payload,
       });
       setHistories(data?.observations || []);
