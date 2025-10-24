@@ -1,10 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  DeleteOutlined,
-  PlusOutlined,
-  EyeOutlined,
-} from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined, EyeOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -31,6 +27,8 @@ import {
 import NewSiteRegistrationModal from "./NewRegisterSiteModal";
 import { OrganizationInfo } from "@/types/org";
 import RegisterSiteDetailsModal from "./RegisterSiteDetailsModal";
+
+import { formatDate } from "@/utils";
 
 export default function KitsaAdminRegisterSitePage() {
   const FILTERS_STORAGE_KEY = "register-site-table-filters";
@@ -122,6 +120,12 @@ export default function KitsaAdminRegisterSitePage() {
 
   const [data, setData] = useState<any[]>([]);
   const columns = [
+    {
+      label: "Created At",
+      accessor: "created_at",
+      sortable: true,
+      renderCell: (row: Object, value: string) => formatDate(value),
+    },
     {
       label: "Name",
       accessor: "site_name",

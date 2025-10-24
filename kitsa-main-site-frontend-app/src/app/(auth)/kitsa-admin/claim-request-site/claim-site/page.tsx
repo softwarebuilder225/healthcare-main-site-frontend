@@ -19,6 +19,8 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { EyeOutlined } from "@ant-design/icons";
 import RequestDetailsModal from "../modal/RequestDetailsModal";
 
+import { formatDate } from "@/utils";
+
 export default function KitsaAdminClaimSitePage() {
   const FILTERS_STORAGE_KEY = "claim-site-table-filters";
 
@@ -69,6 +71,12 @@ export default function KitsaAdminClaimSitePage() {
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
   const [data, setData] = useState<any[]>([]);
   const columns = [
+    {
+      label: "Created At",
+      accessor: "created_at",
+      sortable: true,
+      renderCell: (row: Object, value: string) => formatDate(value),
+    },
     {
       label: "Site ID",
       accessor: "site_info.site_id",
