@@ -51,7 +51,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
         )}
         {title}
       </h3>
-      <div className="flex rounded-[12px] p-4 bg-white text-[#344545] text-sm">
+      <div className="flex rounded-[12px] p-4 bg-white text-[#344545] text-base">
         {siteOverview}
       </div>
     </div>

@@ -78,7 +78,7 @@ const ChipItems = ({
   // Determine size-related styles
   const sizeStyles = {
     small: "px-[8px] py-[2.5px] text-xs",
-    medium: "px-2.5 py-1.5 text-sm sm:text-sm",
+    medium: "px-2.5 py-1 text-sm sm:text-sm",
     large: "px-3 py-2 text-md",
   };
 

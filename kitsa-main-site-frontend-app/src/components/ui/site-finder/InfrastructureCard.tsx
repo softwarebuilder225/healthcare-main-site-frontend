@@ -19,7 +19,7 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
   qaData,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 rounded-[12px] p-4 bg-white relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -79,10 +79,10 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
       onClick={onClick}
     >
       <div className="flex flex-col gap-2 sm:flex-row">
-        <h3 className="flex text-base font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[30%] flex items-center">
+        <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[25%] flex items-center">
           {icon && (
             <div
-              className="mr-2"
+              className="mr-[8px]"
               style={{
                 width: "14px",
                 height: "14px",
@@ -94,7 +94,7 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
           )}
           {title}
         </h3>
-        <div className="flex flex-row gap-2 sm:w-[70%] md:w-[70%]">
+        <div className="flex flex-row gap-2 sm:w-[75%]">
           {examRooms && (
             <div
               className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
@@ -146,22 +146,22 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
         </div>
       </div>
       {imagingEquipmentArray.length > 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-            Imaging Equipment
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
+            <div className="pl-0 sm:pl-[22px]">Imaging Equipment</div>
           </h3>
-          <div className="flex-1 text-left">
-            <ChipItems items={imagingEquipmentArray} size="small" />
+          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
+            <ChipItems items={imagingEquipmentArray} size="medium" />
           </div>
         </div>
       )}
       {labCapabilitiesArray.length > 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-            Laboratory Capabilities
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
+            <div className="pl-0 sm:pl-[22px]">Laboratory Capabilities</div>
           </h3>
-          <div className="flex-1 text-left">
-            <ChipItems items={labCapabilitiesArray} size="small" />
+          <div className="flex items-center flex-1 text-left px-4 sm:px-0 ">
+            <ChipItems items={labCapabilitiesArray} size="medium" />
           </div>
         </div>
       )}
