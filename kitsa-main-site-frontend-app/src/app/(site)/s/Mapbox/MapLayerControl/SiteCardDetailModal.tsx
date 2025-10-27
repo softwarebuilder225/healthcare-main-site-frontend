@@ -206,8 +206,8 @@ const SiteInfoSkeleton: React.FC = () => (
 );
 
 const StatisticsSkeleton: React.FC = () => (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-2 mb-4">
-    {[...Array(6)].map((_, i) => (
+  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 px-2 mb-4">
+    {[...Array(8)].map((_, i) => (
       <div key={i} className="bg-gray-50 p-3 rounded-md border border-gray-200">
         <div className="h-3 bg-gray-200 rounded animate-pulse mb-2"></div>
         <div className="h-6 bg-gray-200 rounded animate-pulse"></div>
@@ -567,7 +567,7 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-2">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 px-2">
         {validStats.map((item) => {
           if (item.type === "status") {
             return (
@@ -1381,10 +1381,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                       <MailOutlined className="text-sm text-[#4A5565]" />
                                     </span>
                                     <div className="flex flex-col min-w-0 flex-1">
-                                      <span className="text-xs text-[#3E3E3E]">
+                                      <span className="text-sm text-[#3E3E3E]">
                                         Email
                                       </span>
-                                      <span className="text-xs text-[#101828] break-all">
+                                      <span className="text-sm text-[#101828] break-all">
                                         {state.apiResponse?.email}
                                       </span>
                                     </div>
@@ -1400,10 +1400,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                       <GlobalOutlined className="text-sm text-[#4A5565]" />
                                     </span>
                                     <div className="flex flex-col min-w-0 flex-1">
-                                      <span className="text-xs text-[#3E3E3E]">
+                                      <span className="text-sm text-[#3E3E3E]">
                                         Website
                                       </span>
-                                      <span className="text-xs text-[#101828] break-all">
+                                      <span className="text-sm text-[#1677FF] hover:underline break-all">
                                         <a
                                           href={state.apiResponse.website_url}
                                           target="_blank"
@@ -1422,10 +1422,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                       <PhoneOutlined className="text-sm text-[#4A5565]" />
                                     </span>
                                     <div className="flex flex-col min-w-0 flex-1">
-                                      <span className="text-xs text-[#3E3E3E]">
+                                      <span className="text-sm text-[#3E3E3E]">
                                         Phone
                                       </span>
-                                      <span className="text-xs text-[#101828] break-all">
+                                      <span className="text-sm text-[#101828] break-all">
                                         {state.apiResponse?.phone}
                                       </span>
                                     </div>
@@ -1453,10 +1453,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             <UserOutlined className="text-sm text-[#4A5565]" />
                                           </span>
                                           <div className="flex flex-col min-w-0 flex-1">
-                                            <span className="text-xs text-[#3E3E3E]">
+                                            <span className="text-sm text-[#3E3E3E]">
                                               Contact Person
                                             </span>
-                                            <span className="text-xs text-[#101828] break-all">
+                                            <span className="text-sm text-[#101828] break-all">
                                               {
                                                 state.apiResponse
                                                   ?.primary_contact_info?.name
@@ -1476,10 +1476,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             <MailOutlined className="text-sm text-[#4A5565]" />
                                           </span>
                                           <div className="flex flex-col min-w-0 flex-1">
-                                            <span className="text-xs text-[#3E3E3E]">
+                                            <span className="text-sm text-[#3E3E3E]">
                                               Email
                                             </span>
-                                            <span className="text-xs text-[#101828] break-all">
+                                            <span className="text-sm text-[#101828] break-all">
                                               {
                                                 state.apiResponse
                                                   ?.primary_contact_info?.email
@@ -1499,10 +1499,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             <PhoneOutlined className="text-sm text-[#4A5565]" />
                                           </span>
                                           <div className="flex flex-col min-w-0 flex-1">
-                                            <span className="text-xs text-[#3E3E3E]">
+                                            <span className="text-sm text-[#3E3E3E]">
                                               Phone
                                             </span>
-                                            <span className="text-xs text-[#101828] break-all">
+                                            <span className="text-sm text-[#101828] break-all">
                                               {
                                                 state.apiResponse
                                                   ?.primary_contact_info?.phone
@@ -1522,10 +1522,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             <UserOutlined className="text-sm text-[#4A5565]" />
                                           </span>
                                           <div className="flex flex-col min-w-0 flex-1">
-                                            <span className="text-xs text-[#3E3E3E]">
+                                            <span className="text-sm text-[#3E3E3E]">
                                               Role
                                             </span>
-                                            <span className="text-xs text-[#101828] break-all">
+                                            <span className="text-sm text-[#101828] break-all">
                                               {
                                                 state.apiResponse
                                                   ?.primary_contact_info?.role
@@ -1625,7 +1625,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           <div className="flex flex-wrap gap-2">
                             <ChipItems
                               items={formattedConditions}
-                              size="small"
+                              size="medium"
                             />
                           </div>
                         </Card>
@@ -1639,7 +1639,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           icon="/images/Sites/sponsors.svg"
                         >
                           <div className="flex flex-wrap gap-2">
-                            <ChipItems items={formattedSponsors} size="small" />
+                            <ChipItems
+                              items={formattedSponsors}
+                              size="medium"
+                            />
                           </div>
                         </Card>
                       )}
@@ -1692,12 +1695,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                 {sectionLoading.trials ? (
                   <TrialsSkeleton />
                 ) : state.apiResponse?.clinical_trials?.length > 0 ? (
-                  <div className="p-5 mb-8">
-                    <div className="flex justify-between items-center mb-2 px-2.5">
+                  <div className="px-5 pb-5 mb-8">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 px-2.5">
                       <h3 className="text-[#133882] font-semibold text-base">
                         Clinical Trials
                       </h3>
-                      <div className="flex flex-row gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <DebouncedInput
                           value={searchValue || ""}
                           onChange={(value) => handleSearch(value)}

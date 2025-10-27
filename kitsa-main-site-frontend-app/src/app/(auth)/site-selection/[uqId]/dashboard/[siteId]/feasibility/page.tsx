@@ -122,12 +122,6 @@ export default function SiteFeasibilityPage() {
     }
   }, [siteId, router]);
 
-  // Helper function to get activity type label from options
-  const getActivityTypeLabel = (activityType: string): string => {
-    const option = activityTypeOptions.find(opt => opt.value === activityType);
-    return option?.label || activityType;
-  };
-
   const handleDocumentClick = (doc: any) => {
     console.log('📄 [SiteFeasibility] Document clicked:', doc);
     setSelectedDocument(doc);
@@ -164,8 +158,8 @@ export default function SiteFeasibilityPage() {
       sortable: true,
       width: "20%",
       renderCell: (row: any, value: any) => {
-        const label = getActivityTypeLabel(value);
-        return <Chip label={label} status={value} />;
+        // Use the value as-is without formatting
+        return <Chip label={value} status={value} />;
       },
     },
     {
@@ -357,12 +351,10 @@ export default function SiteFeasibilityPage() {
           module: "site_feasibility_dashboard",
         });
 
-      // Convert activity_type array to options format
+      // Use activity_type values as-is without any formatting
       const activityTypeOptions = activity_type.map((type: string) => ({
         value: type,
-        label: type.split('_').map((word: string) => 
-          word.charAt(0).toUpperCase() + word.slice(1)
-        ).join(' ')
+        label: type
       }));
 
       setActivityTypeOptions(activityTypeOptions);
