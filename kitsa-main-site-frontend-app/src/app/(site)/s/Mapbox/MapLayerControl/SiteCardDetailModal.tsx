@@ -71,13 +71,35 @@ const INITIAL_MODAL_STATE: ModalState = {
   trialPageSize: DEFAULT_PAGE_SIZE,
 };
 
+// Section loading states
+interface SectionLoadingState {
+  siteInfo: boolean;
+  qa: boolean;
+  trials: boolean;
+  photos: boolean;
+}
+
+const INITIAL_SECTION_LOADING: SectionLoadingState = {
+  siteInfo: false,
+  qa: false,
+  trials: false,
+  photos: false,
+};
+
 // Utility functions
 const createModalStateManager = () => {
   const [state, setState] = useState<ModalState>(INITIAL_MODAL_STATE);
 
-  const updateState = useCallback((updates: Partial<ModalState>) => {
-    setState((prev) => ({ ...prev, ...updates }));
-  }, []);
+  const updateState = useCallback(
+    (updates: Partial<ModalState> | ((prev: ModalState) => ModalState)) => {
+      if (typeof updates === "function") {
+        setState(updates);
+      } else {
+        setState((prev) => ({ ...prev, ...updates }));
+      }
+    },
+    []
+  );
 
   const resetState = useCallback(() => {
     setState(INITIAL_MODAL_STATE);
@@ -161,6 +183,73 @@ const LoadingSpinner: React.FC = () => (
     <div className="flex flex-col items-center">
       <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
       <p className="mt-4 text-gray-600 font-medium">Loading site details...</p>
+    </div>
+  </div>
+);
+
+// Skeleton loaders for different sections
+const SiteInfoSkeleton: React.FC = () => (
+  <div className="flex flex-col sm:flex-row gap-6 px-2 mb-6">
+    <div className="w-full sm:w-[45%] min-h-[250px]">
+      <div className="w-full h-[250px] bg-gray-200 rounded-lg animate-pulse"></div>
+    </div>
+    <div className="w-full sm:w-[55%] flex flex-col">
+      <div className="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+      <div className="h-4 bg-gray-200 rounded animate-pulse mb-4 w-3/4"></div>
+      <div className="space-y-2">
+        <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+        <div className="h-4 bg-gray-200 rounded animate-pulse w-2/3"></div>
+        <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2"></div>
+      </div>
+    </div>
+  </div>
+);
+
+const StatisticsSkeleton: React.FC = () => (
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-2 mb-4">
+    {[...Array(6)].map((_, i) => (
+      <div key={i} className="bg-gray-50 p-3 rounded-md border border-gray-200">
+        <div className="h-3 bg-gray-200 rounded animate-pulse mb-2"></div>
+        <div className="h-6 bg-gray-200 rounded animate-pulse"></div>
+      </div>
+    ))}
+  </div>
+);
+
+const CardsSkeleton: React.FC = () => (
+  <div className="grid grid-cols-1 px-2 space-y-4">
+    {[...Array(4)].map((_, i) => (
+      <div key={i} className="bg-white border border-gray-200 rounded-lg p-4">
+        <div className="flex items-center mb-3">
+          <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-3"></div>
+          <div className="h-5 bg-gray-200 rounded animate-pulse w-32"></div>
+        </div>
+        <div className="space-y-2">
+          <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+          <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
+          <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2"></div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const TrialsSkeleton: React.FC = () => (
+  <div className="px-5 pb-5 mb-8">
+    <div className="px-2.5">
+      <div className="h-6 bg-gray-200 rounded animate-pulse mb-4 w-32"></div>
+    </div>
+    <div className="space-y-4 px-2.5">
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="h-5 bg-gray-200 rounded animate-pulse mb-2 w-2/3"></div>
+          <div className="h-4 bg-gray-200 rounded animate-pulse mb-2 w-1/2"></div>
+          <div className="space-y-1">
+            <div className="h-3 bg-gray-200 rounded animate-pulse"></div>
+            <div className="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 );
@@ -539,7 +628,7 @@ const PaginationControls: React.FC<{
   }
 
   return (
-    <div className="flex items-center justify-between mt-2 px-2 py-4">
+    <div className="flex items-center justify-between mt-2 px-2.5 py-4">
       {/* Left: Row per page and Go to */}
       <div className="flex items-center gap-4">
         <span className="text-sm text-black flex items-center h-[36px]">
@@ -689,6 +778,9 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   const [isVerified, setIsVerified] = useState(false);
   const [isAIEnabled, setIsAIEnabled] = useState(false);
   const [showMap, setShowMap] = useState(false); // Toggle between map and image slider
+  const [sectionLoading, setSectionLoading] = useState<SectionLoadingState>(
+    INITIAL_SECTION_LOADING
+  );
 
   const { state, updateState, resetState } = createModalStateManager();
 
@@ -710,86 +802,161 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     onClose();
   }, [onClose]);
 
-  // Data fetching
-  const fetchSiteDetails = useCallback(
-    async (profileId: string | number, page: number, pageSize: number) => {
+  // Individual section data fetching functions
+  const fetchSiteInfo = useCallback(
+    async (profileId: string | number) => {
       if (!profileId) {
-        updateState({
-          error: "Missing Profile ID required to fetch site details",
-        });
         return;
       }
-
-      updateState({ isLoading: true, error: null });
+      setSectionLoading((prev) => ({ ...prev, siteInfo: true }));
 
       try {
-        const [siteInfoResponse, qaResponse, trialsResponse, photosResponse] =
-          await Promise.all([
-            getSiteDetailInfo({
-              profile_id: String(profileId),
-            }),
-            getSiteDetailQA({
-              profile_id: String(profileId),
-            }),
-            getSiteDetailTrials({
-              profile_id: String(profileId),
-              show_visible: true,
-              page: page,
-              limit: pageSize,
-            }),
-            listSitePhotos({
-              profile_id: String(profileId),
-            }),
-          ]);
-
-        if (siteInfoResponse.status !== "success") {
-          throw new Error(
-            siteInfoResponse?.message || "Failed to get site details"
-          );
-        }
-
-        if (qaResponse.status !== "success") {
-          throw new Error(qaResponse?.message || "Failed to get site Q&A");
-        }
-
-        if (trialsResponse.status !== "success") {
-          throw new Error(
-            trialsResponse?.message || "Failed to get site trials"
-          );
-        }
-
-        if (photosResponse.status !== "success") {
-          throw new Error(
-            photosResponse?.message || "Failed to get site photos"
-          );
-        }
-
-        // Combine the responses to match the expected structure
-        const combinedResponse = {
-          ...siteInfoResponse.data,
-          clinical_trials: trialsResponse.data.trials || [],
-          clinical_trials_page: trialsResponse.data.pagination?.page || page,
-          clinical_trials_total:
-            trialsResponse.data.pagination?.total_items || 0,
-          qa: qaResponse.data?.groups || [],
-          photos: photosResponse.data?.photos,
-        };
-
-        updateState({
-          apiResponse: combinedResponse,
-          siteId: combinedResponse.site_id,
-          currentTrialPage: combinedResponse.clinical_trials_page ?? page,
+        const response = await getSiteDetailInfo({
+          profile_id: String(profileId),
         });
 
-        setIsVerified(combinedResponse?.is_verified);
-        setIsAIEnabled(combinedResponse?.is_ehr_connected);
+        if (response.status !== "success") {
+          throw new Error(response?.message || "Failed to get site details");
+        }
+
+        updateState((prev) => ({
+          ...prev,
+          apiResponse: {
+            ...prev.apiResponse,
+            ...response.data,
+          },
+          siteId: response.data.site_id,
+        }));
+
+        setIsVerified(response.data?.is_verified);
+        setIsAIEnabled(response.data?.is_ehr_connected);
       } catch (error) {
+        console.error("fetchSiteInfo: Error:", error);
         showErrorToast(error instanceof Error ? error.message : String(error));
       } finally {
-        updateState({ isLoading: false });
+        setSectionLoading((prev) => ({ ...prev, siteInfo: false }));
       }
     },
     [updateState]
+  );
+
+  const fetchSiteQA = useCallback(
+    async (profileId: string | number) => {
+      if (!profileId) return;
+
+      setSectionLoading((prev) => ({ ...prev, qa: true }));
+
+      try {
+        const response = await getSiteDetailQA({
+          profile_id: String(profileId),
+        });
+
+        if (response.status !== "success") {
+          throw new Error(response?.message || "Failed to get site Q&A");
+        }
+
+        updateState((prev) => ({
+          ...prev,
+          apiResponse: {
+            ...prev.apiResponse,
+            qa: response.data?.groups || [],
+          },
+        }));
+      } catch (error) {
+        showErrorToast(error instanceof Error ? error.message : String(error));
+      } finally {
+        setSectionLoading((prev) => ({ ...prev, qa: false }));
+      }
+    },
+    [updateState]
+  );
+
+  const fetchSiteTrials = useCallback(
+    async (profileId: string | number, page: number, pageSize: number) => {
+      if (!profileId) return;
+
+      setSectionLoading((prev) => ({ ...prev, trials: true }));
+
+      try {
+        const response = await getSiteDetailTrials({
+          profile_id: String(profileId),
+          show_visible: true,
+          page: page,
+          limit: pageSize,
+        });
+
+        if (response.status !== "success") {
+          throw new Error(response?.message || "Failed to get site trials");
+        }
+
+        updateState((prev) => ({
+          ...prev,
+          apiResponse: {
+            ...prev.apiResponse,
+            clinical_trials: response.data.trials || [],
+            clinical_trials_page: response.data.pagination?.page || page,
+            clinical_trials_total: response.data.pagination?.total_items || 0,
+            clinical_trials_pages: Math.ceil(
+              (response.data.pagination?.total_items || 0) / pageSize
+            ),
+          },
+          currentTrialPage: response.data.pagination?.page || page,
+        }));
+      } catch (error) {
+        showErrorToast(error instanceof Error ? error.message : String(error));
+      } finally {
+        setSectionLoading((prev) => ({ ...prev, trials: false }));
+      }
+    },
+    [updateState]
+  );
+
+  const fetchSitePhotos = useCallback(
+    async (profileId: string | number) => {
+      if (!profileId) return;
+
+      setSectionLoading((prev) => ({ ...prev, photos: true }));
+
+      try {
+        const response = await listSitePhotos({
+          profile_id: String(profileId),
+        });
+
+        if (response.status !== "success") {
+          throw new Error(response?.message || "Failed to get site photos");
+        }
+
+        updateState((prev) => ({
+          ...prev,
+          apiResponse: {
+            ...prev.apiResponse,
+            photos: response.data?.photos || [],
+          },
+        }));
+      } catch (error) {
+        showErrorToast(error instanceof Error ? error.message : String(error));
+      } finally {
+        setSectionLoading((prev) => ({ ...prev, photos: false }));
+      }
+    },
+    [updateState]
+  );
+
+  // Initialize all sections
+  const initializeSiteData = useCallback(
+    async (profileId: string | number) => {
+      if (!profileId) {
+        console.log("No profileId provided to initializeSiteData");
+        return;
+      }
+
+      // Start all requests immediately for parallel loading
+      fetchSiteInfo(profileId);
+      fetchSiteQA(profileId);
+      fetchSiteTrials(profileId, 0, DEFAULT_PAGE_SIZE);
+      fetchSitePhotos(profileId);
+    },
+    [fetchSiteInfo, fetchSiteQA, fetchSiteTrials, fetchSitePhotos]
   );
 
   // Event handlers
@@ -799,7 +966,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
       if (newPage >= 0 && newPage < state.apiResponse.clinical_trials_pages) {
         updateState({ currentTrialPage: newPage });
-        fetchSiteDetails(facilityId, newPage, state.trialPageSize);
+        fetchSiteTrials(facilityId, newPage, state.trialPageSize);
 
         setTimeout(() => {
           document
@@ -811,7 +978,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     [
       state.apiResponse,
       facilityId,
-      fetchSiteDetails,
+      fetchSiteTrials,
       updateState,
       state.trialPageSize,
     ]
@@ -821,10 +988,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     (newSize: number) => {
       updateState({ trialPageSize: newSize, currentTrialPage: 0 });
       if (facilityId) {
-        fetchSiteDetails(facilityId, 0, newSize);
+        fetchSiteTrials(facilityId, 0, newSize);
       }
     },
-    [facilityId, fetchSiteDetails, updateState]
+    [facilityId, fetchSiteTrials, updateState]
   );
 
   const toggleFavorite = useCallback(async () => {
@@ -891,13 +1058,14 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     if (!isOpen) {
       resetState();
       setSearchValue(""); // Also clear search when modal closes
+      setSectionLoading(INITIAL_SECTION_LOADING);
       return;
     }
 
     if (facilityId) {
-      fetchSiteDetails(facilityId, 0, DEFAULT_PAGE_SIZE);
+      initializeSiteData(facilityId);
     }
-  }, [isOpen, facilityId, fetchSiteDetails, resetState]);
+  }, [isOpen, facilityId, initializeSiteData, resetState]);
 
   useEffect(() => {
     if (state.siteId) {
@@ -1001,9 +1169,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       }}
     >
       <div className="relative flex flex-col w-11/12 max-w-6xl h-full min-h-[90vh] overflow-hidden bg-white rounded-[16px] shadow-lg animate-slideIn">
-        {state.isLoading ? (
-          <LoadingSpinner />
-        ) : state.error ? (
+        {state.error ? (
           <ErrorDisplay onClose={handleClose} />
         ) : (
           <>
@@ -1086,381 +1252,448 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
               >
                 {/* Site Details Section */}
                 <div className="p-5" id="site-details">
-                  <div className="flex flex-col sm:flex-row gap-6 px-2 mb-6">
-                    <div className="w-full sm:w-[45%] min-h-[250px]">
-                      {/* Toggle Buttons */}
-                      <div className="flex gap-2 mb-3">
-                        {state.apiResponse?.photos.length > 0 && (
+                  {sectionLoading.siteInfo ? (
+                    <SiteInfoSkeleton />
+                  ) : state.apiResponse ? (
+                    <div className="flex flex-col sm:flex-row gap-6 px-2 mb-6">
+                      <div className="w-full sm:w-[45%] min-h-[250px]">
+                        {/* Toggle Buttons */}
+                        <div className="flex gap-2 mb-3">
+                          {state.apiResponse?.photos &&
+                            state.apiResponse.photos.length > 0 && (
+                              <button
+                                onClick={() => setShowMap(false)}
+                                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                                  !showMap
+                                    ? "bg-blue-100 text-blue-700 border border-blue-200"
+                                    : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                                }`}
+                              >
+                                <Icon
+                                  icon="tabler:photo"
+                                  className="w-3 h-3 mr-1 inline"
+                                />
+                                Gallery
+                              </button>
+                            )}
                           <button
-                            onClick={() => setShowMap(false)}
+                            onClick={() => setShowMap(true)}
                             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                              !showMap
+                              showMap
                                 ? "bg-blue-100 text-blue-700 border border-blue-200"
                                 : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
                             }`}
                           >
                             <Icon
-                              icon="tabler:photo"
+                              icon="tabler:map-pin"
                               className="w-3 h-3 mr-1 inline"
                             />
-                            Gallery
+                            Map
                           </button>
-                        )}
-                        <button
-                          onClick={() => setShowMap(true)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                            showMap
-                              ? "bg-blue-100 text-blue-700 border border-blue-200"
-                              : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
-                          }`}
-                        >
-                          <Icon
-                            icon="tabler:map-pin"
-                            className="w-3 h-3 mr-1 inline"
+                        </div>
+
+                        {/* Conditional Rendering */}
+                        {state.apiResponse?.photos &&
+                        state.apiResponse.photos.length > 0 ? (
+                          <>
+                            {showMap ? (
+                              <SiteLocationMap
+                                latitude={
+                                  state.apiResponse?.locations?.[0]?.latitude
+                                }
+                                longitude={
+                                  state.apiResponse?.locations?.[0]?.longitude
+                                }
+                                siteName={
+                                  state.apiResponse?.locations?.[0]?.name
+                                }
+                              />
+                            ) : (
+                              <SiteImageSlider
+                                siteName={
+                                  state.apiResponse?.locations?.[0]?.name
+                                }
+                                photos={state.apiResponse?.photos || []}
+                              />
+                            )}
+                          </>
+                        ) : (
+                          <SiteLocationMap
+                            latitude={
+                              state.apiResponse?.locations?.[0]?.latitude
+                            }
+                            longitude={
+                              state.apiResponse?.locations?.[0]?.longitude
+                            }
+                            siteName={state.apiResponse?.locations?.[0]?.name}
                           />
-                          Map
-                        </button>
+                        )}
                       </div>
-
-                      {/* Conditional Rendering */}
-                      {state.apiResponse?.photos.length > 0 ? (
-                        <>
-                          {showMap ? (
-                            <SiteLocationMap
-                              latitude={
-                                state.apiResponse?.locations?.[0]?.latitude
-                              }
-                              longitude={
-                                state.apiResponse?.locations?.[0]?.longitude
-                              }
-                              siteName={state.apiResponse?.locations?.[0]?.name}
-                            />
-                          ) : (
-                            <SiteImageSlider
-                              siteName={state.apiResponse?.locations?.[0]?.name}
-                              photos={state.apiResponse?.photos || []}
-                            />
-                          )}
-                        </>
-                      ) : (
-                        <SiteLocationMap
-                          latitude={state.apiResponse?.locations?.[0]?.latitude}
-                          longitude={
-                            state.apiResponse?.locations?.[0]?.longitude
-                          }
-                          siteName={state.apiResponse?.locations?.[0]?.name}
-                        />
-                      )}
-                    </div>
-                    <div
-                      className={`w-full sm:w-[55%] flex flex-col ${
-                        isVerified || isAIEnabled ? "" : "justify-between"
-                      }`}
-                    >
-                      <div className="flex flex-col items-start gap-1 mb-4">
-                        <p className="text-xl font-semibold text-[#133882] text-left">
-                          {state.apiResponse?.locations?.[0]?.name ||
-                            state.apiResponse?.profile_id ||
-                            "Unknown Site"}
-                        </p>
-                        <p className="text-[#3E3E3E] text-left text-sm md:text-center">
-                          {state.apiResponse?.locations?.[0]?.address || ""}{" "}
-                          {[
-                            state.apiResponse?.locations?.[0]?.city,
-                            state.apiResponse?.locations?.[0]?.state,
-                            state.apiResponse?.locations?.[0]?.zip,
-                          ]
-                            .filter(Boolean)
-                            .join(", ")}{" "}
-                          {state.apiResponse?.locations?.[0]?.country || ""}
-                        </p>
-                      </div>
-                      {isVerified || isAIEnabled ? (
-                        <div className="flex flex-col gap-2">
-                          <div className="flex gap-2">
-                            {isVerified && (
-                              <Image
-                                src="/images/Sites/verified_badge.svg"
-                                alt="Verified"
-                                width={73}
-                                height={73}
-                              />
-                            )}
-                            {isAIEnabled && (
-                              <Image
-                                src="/images/Sites/ai_enabled_badge.svg"
-                                alt="AI"
-                                width={73}
-                                height={73}
-                              />
-                            )}
-                          </div>
-                          <div className="flex flex-wrap mt-2 mb-2">
-                            {/* Email */}
-                            {state.apiResponse?.email && (
-                              <div className="flex w-1/2 mb-2">
-                                <div className="flex items-center gap-3 text-gray-700">
-                                  <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                    <MailOutlined className="text-sm text-[#4A5565]" />
-                                  </span>
-                                  <div className="flex flex-col min-w-0 flex-1">
-                                    <span className="text-xs text-[#3E3E3E]">
-                                      Email
-                                    </span>
-                                    <span className="text-xs text-[#101828] break-all">
-                                      {state.apiResponse?.email}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Website */}
-                            {state.apiResponse?.website_url && (
-                              <div className="flex w-1/2 mb-2">
-                                <div className="flex items-center gap-3 text-gray-700">
-                                  <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                    <GlobalOutlined className="text-sm text-[#4A5565]" />
-                                  </span>
-                                  <div className="flex flex-col min-w-0 flex-1">
-                                    <span className="text-xs text-[#3E3E3E]">
-                                      Website
-                                    </span>
-                                    <span className="text-xs text-[#101828] break-all">
-                                      <a
-                                        href={state.apiResponse.website_url}
-                                        target="_blank"
-                                      >
-                                        {state.apiResponse.website_url}
-                                      </a>
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                            {state.apiResponse?.phone && (
-                              <div className="flex w-1/2 mb-2">
-                                <div className="flex items-center gap-3 text-gray-700">
-                                  <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                    <PhoneOutlined className="text-sm text-[#4A5565]" />
-                                  </span>
-                                  <div className="flex flex-col min-w-0 flex-1">
-                                    <span className="text-xs text-[#3E3E3E]">
-                                      Phone
-                                    </span>
-                                    <span className="text-xs text-[#101828] break-all">
-                                      {state.apiResponse?.phone}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                          {(state.apiResponse?.primary_contact_info?.name ||
-                            state.apiResponse?.primary_contact_info?.email ||
-                            state.apiResponse?.primary_contact_info?.phone ||
-                            state.apiResponse?.primary_contact_info?.role) && (
-                            <div className="flex flex-col">
-                              <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
-                                Primary contact
-                              </h2>
-                              <div className="flex flex-col gap-2 mt-2">
-                                <div className="flex flex-wrap">
-                                  {/* Contact Person */}
-                                  {state.apiResponse?.primary_contact_info
-                                    ?.name && (
-                                    <div className="flex w-1/2 mb-2">
-                                      <div className="flex items-center gap-3 text-gray-700">
-                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                          <UserOutlined className="text-sm text-[#4A5565]" />
-                                        </span>
-                                        <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-xs text-[#3E3E3E]">
-                                            Contact Person
-                                          </span>
-                                          <span className="text-xs text-[#101828] break-all">
-                                            {
-                                              state.apiResponse
-                                                ?.primary_contact_info?.name
-                                            }
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {/* Email */}
-                                  {state.apiResponse?.primary_contact_info
-                                    ?.email && (
-                                    <div className="flex w-1/2 mb-2">
-                                      <div className="flex items-center gap-3 text-gray-700">
-                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                          <MailOutlined className="text-sm text-[#4A5565]" />
-                                        </span>
-                                        <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-xs text-[#3E3E3E]">
-                                            Email
-                                          </span>
-                                          <span className="text-xs text-[#101828] break-all">
-                                            {
-                                              state.apiResponse
-                                                ?.primary_contact_info?.email
-                                            }
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {/* Phone */}
-                                  {state.apiResponse?.primary_contact_info
-                                    ?.phone && (
-                                    <div className="flex w-1/2 mb-2">
-                                      <div className="flex items-center gap-3 text-gray-700">
-                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                          <PhoneOutlined className="text-sm text-[#4A5565]" />
-                                        </span>
-                                        <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-xs text-[#3E3E3E]">
-                                            Phone
-                                          </span>
-                                          <span className="text-xs text-[#101828] break-all">
-                                            {
-                                              state.apiResponse
-                                                ?.primary_contact_info?.phone
-                                            }
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {/* Role */}
-                                  {state.apiResponse?.primary_contact_info
-                                    ?.role && (
-                                    <div className="flex w-1/2 mb-2">
-                                      <div className="flex items-center gap-3 text-gray-700">
-                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                          <UserOutlined className="text-sm text-[#4A5565]" />
-                                        </span>
-                                        <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-xs text-[#3E3E3E]">
-                                            Role
-                                          </span>
-                                          <span className="text-xs text-[#101828] break-all">
-                                            {
-                                              state.apiResponse
-                                                ?.primary_contact_info?.role
-                                            }
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
+                      <div
+                        className={`w-full sm:w-[55%] flex flex-col ${
+                          isVerified || isAIEnabled ? "" : "justify-between"
+                        }`}
+                      >
+                        <div className="flex flex-col items-start gap-1 mb-4">
+                          <p className="text-xl font-semibold text-[#133882] text-left">
+                            {state.apiResponse?.locations?.[0]?.name ||
+                              state.apiResponse?.profile_id ||
+                              "Unknown Site"}
+                          </p>
+                          <p className="text-[#3E3E3E] text-left text-sm md:text-center">
+                            {state.apiResponse?.locations?.[0]?.address || ""}{" "}
+                            {[
+                              state.apiResponse?.locations?.[0]?.city,
+                              state.apiResponse?.locations?.[0]?.state,
+                              state.apiResponse?.locations?.[0]?.zip,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}{" "}
+                            {state.apiResponse?.locations?.[0]?.country || ""}
+                          </p>
+                        </div>
+                        {isVerified || isAIEnabled ? (
+                          <div className="flex flex-col gap-2">
+                            <div className="flex gap-2">
+                              {isVerified && (
+                                <Image
+                                  src="/images/Sites/verified_badge.svg"
+                                  alt="Verified"
+                                  width={73}
+                                  height={73}
+                                />
+                              )}
+                              {isAIEnabled && (
+                                <Image
+                                  src="/images/Sites/ai_enabled_badge.svg"
+                                  alt="AI"
+                                  width={73}
+                                  height={73}
+                                />
+                              )}
                             </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="flex flex-col md:flex-row gap-2 justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
-                          <div className="flex flex-col">
-                            <p className="text-sm text-[#133882] font-semibold">
-                              Claim This Site
-                            </p>
-                            <p className="text-xs text-[#3E3E3E]">
-                              Are you the site administrator? Claim this site to
-                              update information.
-                            </p>
-                          </div>
-                          <div className="flex flex-row gap-2 items-center">
-                            <Button
-                              title="Claim Ownership"
-                              variant="secondary"
-                              className="font-normal whitespace-nowrap"
-                              onClick={() => {
-                                router.push(`/claim/s/${facilityId}`);
-                              }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                            <div className="flex flex-wrap mt-2 mb-2">
+                              {/* Email */}
+                              {state.apiResponse?.email && (
+                                <div className="flex w-1/2 mb-2">
+                                  <div className="flex items-center gap-3 text-gray-700">
+                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                      <MailOutlined className="text-sm text-[#4A5565]" />
+                                    </span>
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span className="text-xs text-[#3E3E3E]">
+                                        Email
+                                      </span>
+                                      <span className="text-xs text-[#101828] break-all">
+                                        {state.apiResponse?.email}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
 
-                  <OverviewCard
-                    title="Site Overview"
-                    className="my-4"
-                    icon="/images/Sites/overview.svg"
-                    qaData={state.apiResponse?.qa}
-                  />
+                              {/* Website */}
+                              {state.apiResponse?.website_url && (
+                                <div className="flex w-1/2 mb-2">
+                                  <div className="flex items-center gap-3 text-gray-700">
+                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                      <GlobalOutlined className="text-sm text-[#4A5565]" />
+                                    </span>
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span className="text-xs text-[#3E3E3E]">
+                                        Website
+                                      </span>
+                                      <span className="text-xs text-[#101828] break-all">
+                                        <a
+                                          href={state.apiResponse.website_url}
+                                          target="_blank"
+                                        >
+                                          {state.apiResponse.website_url}
+                                        </a>
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                              {state.apiResponse?.phone && (
+                                <div className="flex w-1/2 mb-2">
+                                  <div className="flex items-center gap-3 text-gray-700">
+                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                      <PhoneOutlined className="text-sm text-[#4A5565]" />
+                                    </span>
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span className="text-xs text-[#3E3E3E]">
+                                        Phone
+                                      </span>
+                                      <span className="text-xs text-[#101828] break-all">
+                                        {state.apiResponse?.phone}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                            {(state.apiResponse?.primary_contact_info?.name ||
+                              state.apiResponse?.primary_contact_info?.email ||
+                              state.apiResponse?.primary_contact_info?.phone ||
+                              state.apiResponse?.primary_contact_info
+                                ?.role) && (
+                              <div className="flex flex-col">
+                                <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
+                                  Primary contact
+                                </h2>
+                                <div className="flex flex-col gap-2 mt-2">
+                                  <div className="flex flex-wrap">
+                                    {/* Contact Person */}
+                                    {state.apiResponse?.primary_contact_info
+                                      ?.name && (
+                                      <div className="flex w-1/2 mb-2">
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                            <UserOutlined className="text-sm text-[#4A5565]" />
+                                          </span>
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-xs text-[#3E3E3E]">
+                                              Contact Person
+                                            </span>
+                                            <span className="text-xs text-[#101828] break-all">
+                                              {
+                                                state.apiResponse
+                                                  ?.primary_contact_info?.name
+                                              }
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {/* Email */}
+                                    {state.apiResponse?.primary_contact_info
+                                      ?.email && (
+                                      <div className="flex w-1/2 mb-2">
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                            <MailOutlined className="text-sm text-[#4A5565]" />
+                                          </span>
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-xs text-[#3E3E3E]">
+                                              Email
+                                            </span>
+                                            <span className="text-xs text-[#101828] break-all">
+                                              {
+                                                state.apiResponse
+                                                  ?.primary_contact_info?.email
+                                              }
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {/* Phone */}
+                                    {state.apiResponse?.primary_contact_info
+                                      ?.phone && (
+                                      <div className="flex w-1/2 mb-2">
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                            <PhoneOutlined className="text-sm text-[#4A5565]" />
+                                          </span>
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-xs text-[#3E3E3E]">
+                                              Phone
+                                            </span>
+                                            <span className="text-xs text-[#101828] break-all">
+                                              {
+                                                state.apiResponse
+                                                  ?.primary_contact_info?.phone
+                                              }
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {/* Role */}
+                                    {state.apiResponse?.primary_contact_info
+                                      ?.role && (
+                                      <div className="flex w-1/2 mb-2">
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                            <UserOutlined className="text-sm text-[#4A5565]" />
+                                          </span>
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-xs text-[#3E3E3E]">
+                                              Role
+                                            </span>
+                                            <span className="text-xs text-[#101828] break-all">
+                                              {
+                                                state.apiResponse
+                                                  ?.primary_contact_info?.role
+                                              }
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex flex-col md:flex-row gap-2 justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
+                            <div className="flex flex-col">
+                              <p className="text-sm text-[#133882] font-semibold">
+                                Claim This Site
+                              </p>
+                              <p className="text-xs text-[#3E3E3E]">
+                                Are you the site administrator? Claim this site
+                                to update information.
+                              </p>
+                            </div>
+                            <div className="flex flex-row gap-2 items-center">
+                              <Button
+                                title="Claim Ownership"
+                                variant="secondary"
+                                className="font-normal whitespace-nowrap"
+                                onClick={() => {
+                                  router.push(`/claim/s/${facilityId}`);
+                                }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {sectionLoading.qa ? (
+                    <div className="px-2">
+                      <div className="bg-white border border-gray-200 rounded-lg p-4 my-4">
+                        <div className="flex items-center mb-3">
+                          <div className="w-6 h-6 bg-gray-200 rounded animate-pulse mr-3"></div>
+                          <div className="h-5 bg-gray-200 rounded animate-pulse w-32"></div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+                          <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                          <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2"></div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="px-2">
+                      <OverviewCard
+                        title="Site Overview"
+                        className="my-4"
+                        icon="/images/Sites/overview.svg"
+                        qaData={state.apiResponse?.qa}
+                      />
+                    </div>
+                  )}
                   <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 px-2.5">
                     Site Details
                   </h2>
 
                   {/* Statistics */}
-                  {state.apiResponse?.statistics &&
-                    Object.keys(state.apiResponse.statistics).length > 0 && (
-                      <StatisticsSection
-                        statistics={state.apiResponse.statistics}
+                  {sectionLoading.siteInfo ? (
+                    <StatisticsSkeleton />
+                  ) : state.apiResponse?.statistics &&
+                    Object.keys(state.apiResponse.statistics).length > 0 ? (
+                    <StatisticsSection
+                      statistics={state.apiResponse.statistics}
+                    />
+                  ) : state.apiResponse && !sectionLoading.siteInfo ? (
+                    <div className="p-4 bg-blue-50 border border-blue-200 rounded mb-4">
+                      <p className="text-sm text-blue-700">
+                        No statistics available for this site.
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {sectionLoading.qa ? (
+                    <CardsSkeleton />
+                  ) : (
+                    <div className="grid grid-cols-1 px-2">
+                      {/* Conditions */}
+                      {formattedConditions.length > 0 && (
+                        <Card
+                          className="mt-4"
+                          title="Conditions"
+                          icon="/images/Sites/conditions.svg"
+                        >
+                          <div className="flex flex-wrap gap-2">
+                            <ChipItems
+                              items={formattedConditions}
+                              size="small"
+                            />
+                          </div>
+                        </Card>
+                      )}
+
+                      {/* Sponsors */}
+                      {formattedSponsors.length > 0 && (
+                        <Card
+                          className="mt-4"
+                          title="Sponsors"
+                          icon="/images/Sites/sponsors.svg"
+                        >
+                          <div className="flex flex-wrap gap-2">
+                            <ChipItems items={formattedSponsors} size="small" />
+                          </div>
+                        </Card>
+                      )}
+
+                      <TeamCard
+                        title="Team & Expertise"
+                        className="mt-4"
+                        icon="/images/Sites/team.svg"
+                        qaData={state.apiResponse?.qa}
                       />
-                    )}
-
-                  <div className="grid grid-cols-1 px-2">
-                    {/* Conditions */}
-                    {formattedConditions.length > 0 && (
-                      <Card
+                      <CapabilitiesCard
+                        title="Capabilities & Experience"
                         className="mt-4"
-                        title="Conditions"
-                        icon="/images/Sites/conditions.svg"
-                      >
-                        <div className="flex flex-wrap gap-2">
-                          <ChipItems items={formattedConditions} size="small" />
-                        </div>
-                      </Card>
-                    )}
-
-                    {/* Sponsors */}
-                    {formattedSponsors.length > 0 && (
-                      <Card
+                        icon="/images/Sites/capabilities.svg"
+                        qaData={state.apiResponse?.qa}
+                      />
+                      <InfrastructureCard
+                        title="Infrastructure"
                         className="mt-4"
-                        title="Sponsors"
-                        icon="/images/Sites/sponsors.svg"
-                      >
-                        <div className="flex flex-wrap gap-2">
-                          <ChipItems items={formattedSponsors} size="small" />
-                        </div>
-                      </Card>
-                    )}
+                        icon="/images/Sites/infrastructure.svg"
+                        qaData={state.apiResponse?.qa}
+                      />
+                    </div>
+                  )}
 
-                    <TeamCard
-                      title="Team & Expertise"
-                      className="mt-4"
-                      icon="/images/Sites/team.svg"
-                      qaData={state.apiResponse?.qa}
-                    />
-                    <CapabilitiesCard
-                      title="Capabilities & Experience"
-                      className="mt-4"
-                      icon="/images/Sites/capabilities.svg"
-                      qaData={state.apiResponse?.qa}
-                    />
-                    <InfrastructureCard
-                      title="Infrastructure"
-                      className="mt-4"
-                      icon="/images/Sites/infrastructure.svg"
-                      qaData={state.apiResponse?.qa}
-                    />
-                  </div>
+                  {/* Fallback message if no data */}
+                  {!sectionLoading.qa &&
+                    !sectionLoading.siteInfo &&
+                    state.apiResponse &&
+                    (!state.apiResponse.qa ||
+                      state.apiResponse.qa.length === 0) &&
+                    (!state.apiResponse.all_conditions ||
+                      state.apiResponse.all_conditions.length === 0) &&
+                    (!state.apiResponse.all_sponsors ||
+                      state.apiResponse.all_sponsors.length === 0) && (
+                      <div className="p-4 bg-gray-50 border border-gray-200 rounded mb-4">
+                        <p className="text-sm text-gray-600">
+                          No additional site details available.
+                        </p>
+                      </div>
+                    )}
                 </div>
 
                 {/* Trials Section */}
-                {state.apiResponse?.clinical_trials?.length > 0 && (
-                  <div className="p-5 mb-8" id="trials">
-                    <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 border-gray-200 px-2">
-                      Trials
-                    </h2>
-                    <div className="flex justify-between items-center mb-2 px-2">
+                <div className="px-5" id="trials">
+                  <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 border-gray-200 px-2.5">
+                    Trials
+                  </h2>
+                </div>
+                {sectionLoading.trials ? (
+                  <TrialsSkeleton />
+                ) : state.apiResponse?.clinical_trials?.length > 0 ? (
+                  <div className="p-5 mb-8">
+                    <div className="flex justify-between items-center mb-2 px-2.5">
                       <h3 className="text-[#133882] font-semibold text-base">
                         Clinical Trials
                       </h3>
@@ -1543,7 +1776,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       />
                     )}
                   </div>
-                )}
+                ) : null}
               </div>
             </div>
           </>

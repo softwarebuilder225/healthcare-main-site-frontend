@@ -6,7 +6,20 @@ import Button from "@/components/ui/Button";
 import { showErrorToast } from "@/components/ui/Toast";
 import ClinicalNotes from "./ClinicalNotes";
 import OtherNotes from "./Other";
-import { VolunteerDetails } from "@/types/volunteers";
+import {
+  AllergyIntoleranceItem,
+  CarePlanItem,
+  ClinicalNoteItem,
+  ConditionResultItem,
+  DiagnosticReportItem,
+  DocumentResultItem,
+  LabResultItem,
+  MedicationResultItem,
+  ProcedureResultItem,
+  VitalSignItem,
+  VolunteerComment,
+  VolunteerDetails,
+} from "@/types/volunteers";
 
 // interface NotesData {
 //   [key: string]: any[] | string[] | undefined;
@@ -14,15 +27,18 @@ import { VolunteerDetails } from "@/types/volunteers";
 // }
 
 interface VolunteerDetailResultsProps {
-  selectedVid: number;
   notesData: VolunteerDetails | any;
+  history: VolunteerComment[];
+  onSaveObservation: (observation: string) => Promise<void>;
+  onArchiveObservation: (observationId: string) => Promise<void>;
 }
 
 const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
-  selectedVid,
   notesData,
+  history,
+  onSaveObservation,
+  onArchiveObservation,
 }) => {
-  const [histories, setHistories] = useState<any[]>([]);
   const [entity, setEntity] = useState<string | null>(null);
   const [entityData, setEntityData] = useState<any[]>([]);
   const [searchText, setSearchText] = useState("");
@@ -53,14 +69,14 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
     doc_results: { label: "Documents", component: OtherNotes },
   };
 
-  const formatDosageInstructions = (instructions: any) => {
-    if (!instructions) return "";
-    if (!Array.isArray(instructions)) return "";
-    return instructions
-      .map((item: any) => item?.text || "")
-      .filter((text: string) => text)
-      .join("\n");
-  };
+  // const formatDosageInstructions = (instructions: any) => {
+  //   if (!instructions) return "";
+  //   if (!Array.isArray(instructions)) return "";
+  //   return instructions
+  //     .map((item: any) => item?.text || "")
+  //     .filter((text: string) => text)
+  //     .join("\n");
+  // };
 
   const formatDosage = (record: any) => {
     if (record === undefined || record === null) {
@@ -70,10 +86,6 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
       record;
     return `${doses} ${meds} ${units}(${route})`;
   };
-
-  useEffect(() => {
-    setHistories(notesData?.observations || []);
-  });
 
   useEffect(() => {
     if (Object.keys(notesData).length > 0 && entity) {
@@ -133,7 +145,7 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
           ).style.backgroundColor = "#39e75f";
         } else {
           setCurrentOccurrenceIndex(0);
-          if (entity === "clinical_notes") {
+          if (entity === "care_plan_results") {
             moveToNextNote();
           } else {
             moveToNextTab();
@@ -169,7 +181,7 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
         const entityData = notesData[nextEntity];
         if (entityData) {
           for (let index = 0; index < entityData.length; index++) {
-            let item = entityData[index];
+            let item: ClinicalNoteItem = entityData[index];
             highlightedText = item.clinical_notes_text
               .toLowerCase()
               .includes(searchText.toLowerCase());
@@ -183,8 +195,8 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
         const entityData = notesData[nextEntity];
         if (entityData) {
           highlightedText = entityData
-            .map((item: any) => {
-              return `${item.created} ${item.text_div}`;
+            .map((item: CarePlanItem) => {
+              return `${item.created_date} ${item.care_plan_text}`;
             })
             .join("\n")
             .toLowerCase()
@@ -194,8 +206,8 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
         const entityData = notesData[nextEntity];
         if (entityData) {
           highlightedText = entityData
-            .map((item: any) => {
-              return `${item.code_text} ${item.effective_date_time} ${item.issued} ${item.status}`;
+            .map((item: DiagnosticReportItem) => {
+              return `${item.report_start_date} ${item.report_name} ${item.report_status} ${item.report_end_date}`;
             })
             .join("\n")
             .toLowerCase()
@@ -205,27 +217,38 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
         const entityData = notesData[nextEntity];
         if (entityData) {
           highlightedText = entityData
-            .map((item: any) => {
-              return `${item.med_start_date} ${item.med_end_date} ${
-                item.med_code
-              } ${item.med_name} ${formatDosageInstructions(item.med_dosage)} ${
-                item.med_status
+            .map((item: MedicationResultItem) => {
+              return `${item.med_start_date} ${item.med_end_date} ${item.med_code} ${item.med_name} ${item.med_dosage} ${item.med_status}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "vs_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: VitalSignItem) => {
+              return `${item.vs_start_date} ${item.vs_name ?? ""} ${
+                item.vs_result_value
+              } ${item.vs_result_unit} ${item.vs_category ?? ""} ${
+                item.vs_status ?? ""
               }`;
             })
             .join("\n")
             .toLowerCase()
             .includes(searchText.toLowerCase());
         }
-      } else if (nextEntity === "obs_results" || nextEntity === "lab_results") {
+      } else if (nextEntity === "lab_results") {
         const entityData = notesData[nextEntity];
         if (entityData) {
           highlightedText = entityData
-            .map((item: any) => {
-              return `${item.code_coding} ${item.effective_date_time ?? ""} ${
-                item.category
-              } ${item.status} ${item.value_quantity_unit ?? ""} ${
-                item.value_quantity_code ?? ""
-              } ${item.value_quantity_value ?? ""} ${item.doc_reference ?? ""}`;
+            .map((item: LabResultItem) => {
+              return `${item.lb_start_date} ${item.lb_name ?? ""} ${
+                item.lb_result_value
+              } ${item.lb_result_unit} ${item.lb_category ?? ""} ${
+                item.lb_status ?? ""
+              }`;
             })
             .join("\n")
             .toLowerCase()
@@ -235,8 +258,19 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
         const entityData = notesData[nextEntity];
         if (entityData) {
           highlightedText = entityData
-            .map((item: any) => {
-              return `${item.verification_status_coding} ${item.code_coding} ${item.clinical_status_coding} ${item.onset_date_time}`;
+            .map((item: ConditionResultItem) => {
+              return `${item.condition_start_date} ${item.condition_name} ${item.condition_category} ${item.condition_severity}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "doc_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: DocumentResultItem) => {
+              return `${item.doc_title} ${item.doc_date} ${item.doc_type} ${item.doc_status} ${item.doc_filetype}`;
             })
             .join("\n")
             .toLowerCase()
@@ -246,14 +280,8 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
         const entityData = notesData[nextEntity];
         if (entityData) {
           highlightedText = entityData
-            .map((item: any) => {
-              return `${
-                Array.isArray(item.clinical_status_coding)
-                  ? item.clinical_status_coding
-                      .map(({ code }: any) => code)
-                      .join(",")
-                  : ""
-              } ${item.criticality} ${item.code_text}`;
+            .map((item: AllergyIntoleranceItem) => {
+              return `${item.alrgint_name} ${item.alrgint_status} ${item.alrgint_severity}`;
             })
             .join("\n")
             .toLowerCase()
@@ -263,8 +291,8 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
         const entityData = notesData[nextEntity];
         if (entityData) {
           highlightedText = entityData
-            .map((item: any) => {
-              return `${item.status} ${item.code_text} ${item.subject_reference} ${item.subject_display} ${item.performed_date_time}`;
+            .map((item: ProcedureResultItem) => {
+              return `${item.proc_code} ${item.proc_status} ${item.proc_start_date}`;
             })
             .join("\n")
             .toLowerCase()
@@ -408,9 +436,9 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
               setCurrentOccurrenceIndex={setCurrentOccurrenceIndex}
               textRef={textRef as React.RefObject<HTMLDivElement>}
               relevantNotes={notesData["relevant_notes"] || []}
-              histories={histories}
-              setHistories={setHistories}
-              selectedVid={selectedVid}
+              histories={history}
+              onSaveObservation={onSaveObservation}
+              onArchiveObservation={onArchiveObservation}
               isVolunteerDetailPage={true}
             />
           ) : (
@@ -421,9 +449,9 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
               currentOccurrenceIndex={currentOccurrenceIndex}
               setCurrentOccurrenceIndex={setCurrentOccurrenceIndex}
               textRef={textRef as React.RefObject<HTMLDivElement>}
-              histories={histories}
-              setHistories={setHistories}
-              selectedVid={selectedVid}
+              histories={history}
+              onSaveObservation={onSaveObservation}
+              onArchiveObservation={onArchiveObservation}
               isVolunteerDetailPage={true}
             />
           )
