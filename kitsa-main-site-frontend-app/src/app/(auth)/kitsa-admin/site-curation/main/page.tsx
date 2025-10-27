@@ -2124,6 +2124,7 @@ export default function SiteCurationMainPage() {
       const responseData = await createSite(data);
       if (responseData) {
         setIsNewSiteModalOpen(false);
+        await fetchSiteCurations(false);
       }
     } catch (err: any) {
       console.error(err?.message || "Failed to create new site");
