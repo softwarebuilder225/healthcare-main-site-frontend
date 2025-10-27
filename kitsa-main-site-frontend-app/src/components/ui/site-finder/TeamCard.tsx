@@ -19,7 +19,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
   qaData,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -66,9 +66,9 @@ const TeamCard: React.FC<TeamCardProps> = ({
           )}
           {title}
         </h3>
-        <div className="flex flex-row gap-2 sm:w-[75%]">
+        <div className="flex flex-wrap gap-2 sm:w-[75%]">
           {totalTeam && (
-            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] w-1/3">
+            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[120px]">
               <div className="text-base font-semibold text-[#101828]">
                 {totalTeam}
               </div>
@@ -78,7 +78,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
             </div>
           )}
           {totalPi && (
-            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] w-1/3">
+            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[140px]">
               <div className="text-base font-semibold text-[#101828]">
                 {totalPi}
               </div>
@@ -88,7 +88,7 @@ const TeamCard: React.FC<TeamCardProps> = ({
             </div>
           )}
           {totalCrc && (
-            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] w-1/3">
+            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[180px]">
               <div className="text-base font-semibold text-[#101828]">
                 {totalCrc}
               </div>

@@ -19,7 +19,7 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
   qaData,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -49,9 +49,6 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
     researchSpaceSqft,
     totalBeds,
   ].filter(Boolean).length;
-
-  // Determine width class based on number of items
-  const widthClass = infraStatsCount < 4 ? "w-1/3" : "w-1/4";
 
   // Get imaging equipment data
   const imagingEquipment = imagingEquipmentData?.imaging_equipment_standard;
@@ -94,11 +91,9 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
           )}
           {title}
         </h3>
-        <div className="flex flex-row gap-2 sm:w-[75%]">
+        <div className="flex flex-wrap gap-2 sm:w-[75%]">
           {examRooms && (
-            <div
-              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
-            >
+            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[120px]">
               <div className="text-base font-semibold text-[#101828]">
                 {examRooms}
               </div>
@@ -108,9 +103,7 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
             </div>
           )}
           {infusionChairs && (
-            <div
-              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
-            >
+            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[120px]">
               <div className="text-base font-semibold text-[#101828]">
                 {infusionChairs}
               </div>
@@ -120,9 +113,7 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
             </div>
           )}
           {researchSpaceSqft && (
-            <div
-              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
-            >
+            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[140px]">
               <div className="text-base font-semibold text-[#101828]">
                 {researchSpaceSqft.toLocaleString()} sq ft
               </div>
@@ -132,9 +123,7 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
             </div>
           )}
           {totalBeds && (
-            <div
-              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
-            >
+            <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[120px]">
               <div className="text-base font-semibold text-[#101828]">
                 {totalBeds}
               </div>
