@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import { showErrorToast } from "@/components/ui/Toast";
 import ClinicalNotes from "./ClinicalNotes";
 import OtherNotes from "./Other";
-import { VolunteerDetails } from "@/types/volunteers";
+import { VolunteerComment, VolunteerDetails } from "@/types/volunteers";
 
 // interface NotesData {
 //   [key: string]: any[] | string[] | undefined;
@@ -14,15 +14,18 @@ import { VolunteerDetails } from "@/types/volunteers";
 // }
 
 interface VolunteerDetailResultsProps {
-  selectedVid: number;
   notesData: VolunteerDetails | any;
+  history: VolunteerComment[];
+  onSaveObservation: (observation: string) => Promise<void>;
+  onArchiveObservation: (observationId: string) => Promise<void>;
 }
 
 const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
-  selectedVid,
   notesData,
+  history,
+  onSaveObservation,
+  onArchiveObservation,
 }) => {
-  const [histories, setHistories] = useState<any[]>([]);
   const [entity, setEntity] = useState<string | null>(null);
   const [entityData, setEntityData] = useState<any[]>([]);
   const [searchText, setSearchText] = useState("");
@@ -70,10 +73,6 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
       record;
     return `${doses} ${meds} ${units}(${route})`;
   };
-
-  useEffect(() => {
-    setHistories(notesData?.observations || []);
-  });
 
   useEffect(() => {
     if (Object.keys(notesData).length > 0 && entity) {
@@ -408,9 +407,9 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
               setCurrentOccurrenceIndex={setCurrentOccurrenceIndex}
               textRef={textRef as React.RefObject<HTMLDivElement>}
               relevantNotes={notesData["relevant_notes"] || []}
-              histories={histories}
-              setHistories={setHistories}
-              selectedVid={selectedVid}
+              histories={history}
+              onSaveObservation={onSaveObservation}
+              onArchiveObservation={onArchiveObservation}
               isVolunteerDetailPage={true}
             />
           ) : (
@@ -421,9 +420,9 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
               currentOccurrenceIndex={currentOccurrenceIndex}
               setCurrentOccurrenceIndex={setCurrentOccurrenceIndex}
               textRef={textRef as React.RefObject<HTMLDivElement>}
-              histories={histories}
-              setHistories={setHistories}
-              selectedVid={selectedVid}
+              histories={history}
+              onSaveObservation={onSaveObservation}
+              onArchiveObservation={onArchiveObservation}
               isVolunteerDetailPage={true}
             />
           )

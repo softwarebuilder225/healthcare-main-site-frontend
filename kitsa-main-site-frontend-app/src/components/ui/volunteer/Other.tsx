@@ -1,12 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from "react";
-import { InboxOutlined } from "@ant-design/icons";
+import { InboxOutlined, LoadingOutlined } from "@ant-design/icons";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
-import {
-  updateVolunteerDetails,
-  myVolunteersDownloadReport,
-} from "@/app/api/volunteer";
+import { myVolunteersDownloadReport } from "@/app/api/volunteer";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MedResultsTable from "./tables/MedResultsTable";
 import ConditionsTable from "./tables/ConditionsTable";
@@ -18,15 +15,7 @@ import ProcedureResults from "./tables/ProcedureResults";
 import MedAdminResultTable from "./tables/MedAdminResultTable";
 import AllergyIntoleranceTable from "./tables/AllergyIntoleranceTable";
 import VitalSignsTable from "./tables/VitalSignsTable";
-import { DocumentResultItem } from "@/types/volunteers";
-
-interface HistoryItem {
-  id: string;
-  display: boolean;
-  display_date: string;
-  text: string;
-  user_name: string;
-}
+import { DocumentResultItem, VolunteerComment } from "@/types/volunteers";
 
 interface OtherNotesProps {
   entityData?: any[];
@@ -35,9 +24,9 @@ interface OtherNotesProps {
   currentOccurrenceIndex: number;
   setCurrentOccurrenceIndex: (index: number) => void;
   textRef: React.RefObject<HTMLDivElement>;
-  histories: HistoryItem[];
-  setHistories: (histories: HistoryItem[]) => void;
-  selectedVid: number;
+  histories: VolunteerComment[];
+  onSaveObservation: (observation: string) => Promise<void>;
+  onArchiveObservation: (observationId: string) => Promise<void>;
   isVolunteerDetailPage?: boolean;
 }
 
@@ -49,8 +38,8 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
   setCurrentOccurrenceIndex,
   textRef,
   histories,
-  setHistories,
-  selectedVid,
+  onSaveObservation,
+  onArchiveObservation,
   isVolunteerDetailPage = true,
 }) => {
   const [isSavingObservation, setIsSavingObservation] = useState(false);
@@ -88,35 +77,17 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
 
   const handleObservationSave = async () => {
     setIsSavingObservation(true);
-    try {
-      const payload = { volunteer_id: selectedVid, observation: observation };
-      const { data = {} } = await updateVolunteerDetails({
-        ...payload,
-      });
-      setObservation("");
-      setHistories(data?.observations || []);
-      showSuccessToast("Observation saved successfully");
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save observation");
-    } finally {
+    onSaveObservation(observation).finally(() => {
       setIsSavingObservation(false);
-    }
+      setObservation("");
+    });
   };
 
   const handleObservationArchive = async (id: string) => {
     setLoadingId(id);
-    try {
-      const payload = { volunteer_id: selectedVid, archive_observation: id };
-      const { data = {} } = await updateVolunteerDetails({
-        ...payload,
-      });
-      setHistories(data?.observations || []);
-      showSuccessToast("Observation archived successfully");
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to archive observation");
-    } finally {
+    onArchiveObservation(id).finally(() => {
       setLoadingId(null);
-    }
+    });
   };
 
   const onOpenDocument = async (record: DocumentResultItem) => {
@@ -290,6 +261,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
                   variant="primary"
                   title="Save"
                   onClick={handleObservationSave}
+                  startIcon={isSavingObservation ? <LoadingOutlined /> : null}
                   disabled={isSavingObservation || !observation}
                   className="flex items-center space-x-2"
                 >
