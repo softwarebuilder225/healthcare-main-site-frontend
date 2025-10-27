@@ -717,15 +717,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             activityTypeOptions.find((t) => t.value === activityType) ||
             (activityType ? {
               value: activityType,
-              label: activityType.split('_').map((word: string) =>
-                word.charAt(0).toUpperCase() + word.slice(1)
-              ).join(' ')
+              label: activityType
             } : null)
           }
           onChange={(selected: any) => {
             if (selected) {
-              // Store the value in lowercase with underscores
-              setActivityType(selected.value.toLowerCase().replace(/\s+/g, '_'));
+              // Use the value as-is without any formatting
+              setActivityType(selected.value);
             } else {
               setActivityType("");
             }
