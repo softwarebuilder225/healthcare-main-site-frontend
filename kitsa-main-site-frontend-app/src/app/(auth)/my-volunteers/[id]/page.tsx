@@ -12,7 +12,7 @@ import {
   updateVolunteerDetails,
 } from "@/app/api/volunteer";
 import VolunteerDetailResults from "@/components/ui/volunteer/Results";
-import { VolunteerDetails } from "@/types/volunteers";
+import { VolunteerComment, VolunteerDetails } from "@/types/volunteers";
 
 export default function VolunteerDetailPage({
   params,
@@ -29,6 +29,7 @@ export default function VolunteerDetailPage({
   const [volunteerData, setVolunteerData] = useState<VolunteerDetails | null>(
     null
   );
+  const [history, setHistory] = useState<VolunteerComment[]>([]);
 
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
 
@@ -48,6 +49,7 @@ export default function VolunteerDetailPage({
     // setStatus(volunteerData.display_enrollment_status);
     setKeyTrial(volunteerData.key_trial || "");
     setNotes(volunteerData.notes || "");
+    setHistory(volunteerData.observations || []);
   }, [volunteerData]);
 
   // API functions
@@ -83,6 +85,34 @@ export default function VolunteerDetailPage({
       .finally(() => {
         setIsNoteUpdating(false);
       });
+  };
+
+  const saveObservation = async (observation: string) => {
+    try {
+      const payload = { volunteer_id: id, observation };
+      const { data = {} } = await updateVolunteerDetails({
+        ...payload,
+      });
+      setHistory(data?.observations || []);
+      showSuccessToast("Observation saved successfully");
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to save observation");
+    } finally {
+    }
+  };
+
+  const archiveObservation = async (observationId: string) => {
+    try {
+      const payload = { volunteer_id: id, archive_observation: observationId };
+      const { data = {} } = await updateVolunteerDetails({
+        ...payload,
+      });
+      setHistory(data?.observations || []);
+      showSuccessToast("Observation archived successfully");
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to archive observation");
+    } finally {
+    }
   };
 
   const breadcrumbLinks = [
@@ -293,7 +323,12 @@ export default function VolunteerDetailPage({
         </div>
 
         {volunteerData && (
-          <VolunteerDetailResults selectedVid={id} notesData={volunteerData} />
+          <VolunteerDetailResults
+            notesData={volunteerData}
+            history={history}
+            onSaveObservation={saveObservation}
+            onArchiveObservation={archiveObservation}
+          />
         )}
       </MainCard>
     </div>
