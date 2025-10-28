@@ -94,7 +94,7 @@ export default function MyProtocolsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -128,7 +128,7 @@ export default function MyProtocolsPage() {
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
   const columns = [
     {
-      label: "ORG",
+      label: "Organization",
       accessor: "org_id",
       renderCell: (row: Protocol) => {
         const org = organizations.find((item) => item.org_id === row.org_id);
@@ -323,31 +323,31 @@ export default function MyProtocolsPage() {
     try {
       const payload = isReset
         ? {
-          org_id: null,
-          trial_id: "",
-          status: [],
-          tags: [],
-        }
+            org_id: null,
+            trial_id: "",
+            status: [],
+            tags: [],
+          }
         : {
-          org_id:
-            filters
-              .filter((f) => f.key === "org_id")
-              .map((f) => f.value)[0] || null,
-          trial_id:
-            filters
-              .filter((f) => f.key === "trial_id")
-              .map((f) => f.value)[0] || "",
-          status:
-            filters
-              .filter((f) => f.key === "status")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-        };
+            org_id:
+              filters
+                .filter((f) => f.key === "org_id")
+                .map((f) => f.value)[0] || null,
+            trial_id:
+              filters
+                .filter((f) => f.key === "trial_id")
+                .map((f) => f.value)[0] || "",
+            status:
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+          };
 
       const responseData = await adminFilterProtocols({
         page: pagination.page - 1,
@@ -388,13 +388,13 @@ export default function MyProtocolsPage() {
           f.key === "status"
             ? statusOptions
             : f.key === "tags"
-              ? availableTags
-              : f.key === "org_id"
-                ? organizations.map((org) => ({
-                  label: org.name,
-                  value: org.org_id,
-                }))
-                : [],
+            ? availableTags
+            : f.key === "org_id"
+            ? organizations.map((org) => ({
+                label: org.name,
+                value: org.org_id,
+              }))
+            : [],
       }))
     );
     if (typeof window !== "undefined") {
@@ -410,10 +410,10 @@ export default function MyProtocolsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-          }
+              ...f,
+              value:
+                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+            }
           : f
       )
     );

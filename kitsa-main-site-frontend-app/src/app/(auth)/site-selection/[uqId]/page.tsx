@@ -30,10 +30,7 @@ export default function SiteSelectionTrialPage() {
       trial_title: "",
       version_name: "",
       conditions: [],
-      background_scientific: "",
-      trial_rationale: "",
-      trial_constraints: "",
-      target_demographic: {},
+      trial_info: "",
       trial_documentation: [],
     });
   const [docFiles, setDocFiles] = useState<
@@ -53,10 +50,7 @@ export default function SiteSelectionTrialPage() {
             trial_title: responseData?.trial_title || "",
             version_name: responseData?.version_name || "",
             conditions: responseData?.conditions || [],
-            background_scientific: responseData?.background_scientific || "",
-            trial_rationale: responseData?.trial_rationale || "",
-            trial_constraints: responseData?.trial_constraints || "",
-            target_demographic: responseData?.target_demographic || {},
+            trial_info: responseData?.trial_info || "",
             trial_documentation: responseData?.trial_documentation || [],
           });
         })
@@ -84,10 +78,7 @@ export default function SiteSelectionTrialPage() {
         trial_title: siteSelectionTrial.trial_title,
         version_name: siteSelectionTrial.version_name,
         conditions: siteSelectionTrial.conditions,
-        background_scientific: siteSelectionTrial.background_scientific,
-        trial_rationale: siteSelectionTrial.trial_rationale,
-        trial_constraints: siteSelectionTrial.trial_constraints || undefined,
-        target_demographic: siteSelectionTrial.target_demographic || {},
+        trial_info: siteSelectionTrial.trial_info,
       };
 
       if (isAddMode) {
@@ -136,7 +127,10 @@ export default function SiteSelectionTrialPage() {
     siteSelectionId && siteSelectionId !== "add"
       ? [
           { title: "Site Selection", to: "/site-selection" },
-          { title: `${siteSelectionTrial.trial_id}`, to: `/site-selection/${siteSelectionId}/dashboard` },
+          {
+            title: `${siteSelectionTrial.trial_id}`,
+            to: `/site-selection/${siteSelectionId}/dashboard`,
+          },
           { title: "Edit Trial Information" },
         ]
       : [

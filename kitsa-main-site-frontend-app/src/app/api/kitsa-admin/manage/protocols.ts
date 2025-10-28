@@ -25,10 +25,7 @@ const createProtocolSchema = Yup.object().shape({
   // Trial information fields
   trial_title: Yup.string().optional(),
   conditions: Yup.array().of(Yup.string()).optional(),
-  background_scientific: Yup.string().optional(),
-  trial_rationale: Yup.string().optional(),
-  trial_constraints: Yup.string().optional(),
-  target_demographic: Yup.object().optional(),
+  trial_info: Yup.string().optional(),
   primary_indication: Yup.string().optional(),
   study_phase: Yup.string().optional(),
   study_type: Yup.string().optional(),
@@ -72,10 +69,7 @@ const protocolsEditSchema = Yup.object().shape({
   // Trial information fields
   trial_title: Yup.string().nullable(),
   conditions: Yup.array().of(Yup.string()).nullable(),
-  background_scientific: Yup.string().nullable(),
-  trial_rationale: Yup.string().nullable(),
-  trial_constraints: Yup.string().nullable(),
-  target_demographic: Yup.object().nullable(),
+  trial_info: Yup.string().nullable(),
   primary_indication: Yup.string().nullable(),
   study_phase: Yup.string().nullable(),
   study_type: Yup.string().nullable(),
