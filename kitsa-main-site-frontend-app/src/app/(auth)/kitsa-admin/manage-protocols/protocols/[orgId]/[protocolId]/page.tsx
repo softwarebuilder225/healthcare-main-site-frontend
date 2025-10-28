@@ -27,18 +27,12 @@ export default function ProtocolFeasibilityTrialPage() {
     trial_title: "",
     protocol_version_name: "",
     conditions: [],
-    background_scientific: "",
-    trial_rationale: "",
-    trial_constraints: "",
-    target_demographic: { value: [] },
+    trial_info: "",
     trial_documentation: [],
   });
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
   >([{ id: Date.now() }]);
-  const [targetDemographicItems, setTargetDemographicItems] = useState<
-    string[]
-  >([]);
 
   useEffect(() => {
     setLoading(true);
@@ -49,7 +43,6 @@ export default function ProtocolFeasibilityTrialPage() {
       .then((responseData: any) => {
         setSponsorTrial({
           ...responseData,
-          target_demographic: responseData?.target_demographic,
         });
       })
       .catch((err: any) => {
@@ -59,10 +52,6 @@ export default function ProtocolFeasibilityTrialPage() {
         setLoading(false);
       });
   }, [protocolId]);
-
-  useEffect(() => {
-    setTargetDemographicItems(sponsorTrial.target_demographic?.value || []);
-  }, [sponsorTrial.target_demographic]);
 
   const handleSave = async () => {
     try {
@@ -75,10 +64,7 @@ export default function ProtocolFeasibilityTrialPage() {
         trial_title: sponsorTrial.trial_title,
         protocol_version_name: sponsorTrial.protocol_version_name,
         conditions: sponsorTrial.conditions,
-        background_scientific: sponsorTrial.background_scientific,
-        trial_rationale: sponsorTrial.trial_rationale,
-        trial_constraints: sponsorTrial.trial_constraints,
-        target_demographic: { value: targetDemographicItems },
+        trial_info: sponsorTrial.trial_info,
       };
 
       await adminEditProtocol(payload);
@@ -109,27 +95,6 @@ export default function ProtocolFeasibilityTrialPage() {
       ...sponsorTrial,
       conditions: values,
     });
-    setChanged(true);
-  };
-
-  const handleChangeTargetDemographicRecord = (idx: number, value: string) => {
-    setTargetDemographicItems(
-      targetDemographicItems.map((item, index) =>
-        index === idx ? value : item
-      )
-    );
-    setChanged(true);
-  };
-
-  const handleAddTargetDemographicRecord = () => {
-    setTargetDemographicItems([...targetDemographicItems, ""]);
-    setChanged(true);
-  };
-
-  const handleRemoveTargetDemographicRecord = (idx: number) => {
-    setTargetDemographicItems((prevItems) =>
-      prevItems.filter((_, index) => index !== idx)
-    );
     setChanged(true);
   };
 
@@ -188,15 +153,7 @@ export default function ProtocolFeasibilityTrialPage() {
               isAddMode={false}
               isAdmin={true}
               docFiles={docFiles}
-              target_demographic={targetDemographicItems}
               onAddDocFile={handleAddFileUploader}
-              onAddTargetDemographicRecord={handleAddTargetDemographicRecord}
-              onChangeTargetDemographicRecord={
-                handleChangeTargetDemographicRecord
-              }
-              onRemoveTargetDemographicRecord={
-                handleRemoveTargetDemographicRecord
-              }
               onChange={handleSponsorTrialChange}
               onChangeConditions={handleConditionsChange}
               onChangeDocFile={handleChangeDocFile}
