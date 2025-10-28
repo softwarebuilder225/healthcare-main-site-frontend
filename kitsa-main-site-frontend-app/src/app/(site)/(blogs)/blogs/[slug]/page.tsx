@@ -539,6 +539,7 @@ const BlogDetailPage = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
           <h1 className="text-2xl font-bold mb-4">Loading...</h1>
         </div>
       </div>
@@ -570,6 +571,8 @@ const BlogDetailPage = () => {
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.summary} />
         <meta property="og:image" content={post.image} />
+        {/* Preload hero image */}
+        <link rel="preload" as="image" href={post.image} />
       </Head>
 
       {/* Hero Section */}
@@ -645,6 +648,8 @@ const BlogDetailPage = () => {
                 style={{ objectFit: "cover" }}
                 className="transition-opacity duration-300"
                 sizes="(max-width: 768px) 100vw, 800px"
+                priority // Load hero image immediately
+                quality={90} // Higher quality for hero
               />
               <div className="absolute inset-0 bg-brand opacity-10"></div>
             </div>
@@ -785,24 +790,23 @@ const BlogDetailPage = () => {
                 Related Articles
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedPosts.map((relatedPost) => (
+                {relatedPosts.map((relatedPost, index) => (
                   <Link
-                    href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)
-                      }`}
+                    href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)}`}
                     key={relatedPost.id}
                   >
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
                       <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden">
-                        <div className="relative">
+                        <div className="relative h-48">
                           <Image
                             src={relatedPost.image}
                             alt={relatedPost.title}
-                            width={600}
-                            height={400}
-                            layout="responsive"
+                            fill
                             className="transition-opacity duration-500"
                             style={{ objectFit: "cover" }}
                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            loading="lazy" // Lazy load related posts
+                            quality={75}
                             placeholder="blur"
                             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="
                           />

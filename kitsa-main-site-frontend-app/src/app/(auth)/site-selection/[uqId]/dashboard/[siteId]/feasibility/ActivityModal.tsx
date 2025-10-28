@@ -539,9 +539,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           isSearchable={true}
           hideCreateLabel={false}
         />
-        <p className="text-xs text-gray-500 mt-1">
-          Activity types are stored in lowercase with underscores (e.g., "site_visit")
-        </p>
       </div>
 
       {/* Activity Detail */}
@@ -762,9 +759,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           isSearchable={true}
           hideCreateLabel={false}
         />
-        <p className="text-xs text-gray-500 mt-1">
-          Activity types are stored in lowercase with underscores (e.g., "site_visit")
-        </p>
       </div>
 
       {/* Activity Detail */}
