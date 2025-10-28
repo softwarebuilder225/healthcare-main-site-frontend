@@ -89,13 +89,20 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     return new Date().toISOString().split('T')[0];
   };
 
+  // Helper function to get tomorrow's date in YYYY-MM-DD format (minimum selectable date)
+  const getTomorrowDate = (): string => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().split('T')[0];
+  };
+
   // Initialize form based on mode
   useEffect(() => {
     if (isOpen) {
       if (mode === "add") {
         resetForm();
-        // Set default date to today for add mode
-        setActivityDate(getTodayDate());
+        // Set default date to empty (null) for add mode
+        setActivityDate("");
       } else if ((mode === "edit" || mode === "detail") && activity) {
         // Set basic fields
         setActivityType(activity.activity_type || "");
@@ -103,11 +110,11 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         setPriority(activity.priority || "medium");
         setNotes(activity.notes || "");
 
-        // Set activity date from activity_info or use today
+        // Set activity date from activity_info or leave empty
         if (activity.activity_info?.date) {
           setActivityDate(formatDateForInput(activity.activity_info.date));
         } else {
-          setActivityDate(getTodayDate());
+          setActivityDate("");
         }
 
         // Convert activity_info object to fields array (excluding date if present)
@@ -294,6 +301,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     const editData = {
       site_selection_site_id: parseInt(siteId),
       activity_id: activity.id,
+      activity_type: activityType, // Now included in edit
       activity_detail: activityDetail.trim() || undefined,
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
       priority: priority as 'low' | 'medium' | 'high' | 'urgent',
@@ -324,13 +332,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   };
 
   const isFormValid = () => {
-    if (mode === "add") {
-      if (!activityType || !activityDetail.trim() || !activityDate) return false;
-
-      // Remove the document validation requirement
-      // Documents are now optional for all activity types including document_upload
-    } else if (mode === "edit") {
-      if (activityDetail.trim() === "" || !activityDate) return false;
+    if (mode === "add" || mode === "edit") {
+      // Activity Type is required in both add and edit modes
+      if (!activityType) return false;
     }
 
     return true;
@@ -507,38 +511,43 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const renderEditView = () => (
     <div className="px-6 py-6 space-y-6">
-      {/* Activity Type (Read-only in edit mode) */}
+      {/* Activity Type */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Activity Type
+          Activity Type <span className="text-red-500">*</span>
         </label>
-        <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-          <p className="text-sm text-gray-900">{getActivityTypeLabel()}</p>
-        </div>
+        <CreatableAutocomplete
+          options={activityTypeOptions}
+          value={
+            activityTypeOptions.find((t) => t.value === activityType) ||
+            (activityType ? {
+              value: activityType,
+              label: activityType
+            } : null)
+          }
+          onChange={(selected: any) => {
+            if (selected) {
+              setActivityType(selected.value);
+            } else {
+              setActivityType("");
+            }
+          }}
+          placeholder="Select or create activity type"
+          isMulti={false}
+          className="w-full"
+          isClearable={true}
+          isSearchable={true}
+          hideCreateLabel={false}
+        />
+        <p className="text-xs text-gray-500 mt-1">
+          Activity types are stored in lowercase with underscores (e.g., "site_visit")
+        </p>
       </div>
 
-      {/* Activity Date */}
+      {/* Activity Detail */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Activity Date <span className="text-red-500">*</span>
-        </label>
-        <div className="relative">
-          <input
-            type="date"
-            value={activityDate}
-            onChange={(e) => setActivityDate(e.target.value)}
-            disabled={isSaving}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-            max="9999-12-31"
-          />
-          <CalendarOutlined className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-        </div>
-      </div>
-
-      {/* Activity Detail (Editable) */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Activity Detail <span className="text-red-500">*</span>
+          Activity Detail
         </label>
         <TextField
           id="activity-detail-edit"
@@ -553,7 +562,25 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         />
       </div>
 
-      {/* Existing Documents (Now editable - can be removed) */}
+      {/* Activity Date */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Activity Date
+        </label>
+        <div className="relative">
+          <input
+            type="date"
+            value={activityDate}
+            onChange={(e) => setActivityDate(e.target.value)}
+            disabled={isSaving}
+            min={getTomorrowDate()}
+            max="9999-12-31"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+          />
+        </div>
+      </div>
+
+      {/* Existing Documents */}
       {existingDocuments.length > 0 && (
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -615,7 +642,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         </div>
       )}
 
-      {/* New Documents (Editable - for all activity types) */}
+      {/* New Documents */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="block text-sm font-medium text-gray-700">
@@ -677,9 +704,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           isClearable={false}
           onMenuOpen={() => {
             setTimeout(() => {
-              priorityRefEdit.current?.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'center' 
+              priorityRefEdit.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
               });
             }, 100);
           }}
@@ -740,10 +767,28 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         </p>
       </div>
 
+      {/* Activity Detail */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Activity Detail
+        </label>
+        <TextField
+          id="activity-detail"
+          multiple={true}
+          value={activityDetail}
+          onChange={(e) => setActivityDetail(e.target.value)}
+          placeholder="Enter activity details..."
+          rows={4}
+          maxLength={500}
+          showCounter={true}
+          disabled={isSaving}
+        />
+      </div>
+
       {/* Activity Date */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Activity Date <span className="text-red-500">*</span>
+          Activity Date
         </label>
         <div className="relative">
           <input
@@ -751,10 +796,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             value={activityDate}
             onChange={(e) => setActivityDate(e.target.value)}
             disabled={isSaving}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+            min={getTomorrowDate()}
             max="9999-12-31"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
           />
-          <CalendarOutlined className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         </div>
       </div>
 
@@ -808,24 +853,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         </p>
       </div>
 
-      {/* Activity Detail */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Activity Detail <span className="text-red-500">*</span>
-        </label>
-        <TextField
-          id="activity-detail"
-          multiple={true}
-          value={activityDetail}
-          onChange={(e) => setActivityDetail(e.target.value)}
-          placeholder="Enter activity details..."
-          rows={4}
-          maxLength={500}
-          showCounter={true}
-          disabled={isSaving}
-        />
-      </div>
-
       {/* Priority */}
       <div ref={priorityRefAdd}>
         <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
@@ -837,9 +864,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           isDisabled={isSaving}
           onMenuOpen={() => {
             setTimeout(() => {
-              priorityRefAdd.current?.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'center' 
+              priorityRefAdd.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
               });
             }, 100);
           }}

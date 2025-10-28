@@ -112,7 +112,7 @@ const deleteSiteSelectionSiteSchema = Yup.object().shape({
 const addSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_type: Yup.string().required(),
-  activity_detail: Yup.string().required(),
+  activity_detail: Yup.string().optional(),
   activity_info: Yup.object().optional(),
   priority: Yup.string()
     .oneOf(['low', 'medium', 'high', 'urgent'])
@@ -152,6 +152,7 @@ const updateSiteSelectionActivitySchema = Yup.object().shape({
 const editSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_id: Yup.number().required(),
+  activity_type: Yup.string().required(),
   activity_detail: Yup.string().optional(),
   activity_info: Yup.object().optional(),
   priority: Yup.string()
@@ -791,7 +792,6 @@ export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteD
 // Site Feasibility Management APIs
 export const addSiteSelectionActivity = async (data: AddSiteSelectionActivityData) => {
   try {
-    console.log('**************************:::', data)
     // Validate the data
     await addSiteSelectionActivitySchema.validate(data);
 
