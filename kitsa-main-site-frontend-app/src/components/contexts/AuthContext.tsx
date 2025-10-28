@@ -185,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         name: responseUser.name || "",
         email: responseUser.email || "",
         role: "user",
-        image: null,
+        image: responseUser.image || null,
       };
 
       // Store user data (token is in httpOnly cookie)
