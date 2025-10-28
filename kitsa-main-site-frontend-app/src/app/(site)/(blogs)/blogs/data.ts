@@ -2379,7 +2379,7 @@ export const blogPosts: BlogPost[] = [
     slug: "when-manual-screening-fails-how-clinical-trial-software-saved-oncology-study",
     date: 'Oct 25, 2025',
     summary: "Clinical trial software that turns screening setbacks into enrollment success.",
-    image: "/images/Blogs/alzheimers-trial-watch.jpeg",
+    image: "/images/Blogs/ClinicalTrialDashboard_simple_compose.jpeg",
     tags: ["Clinical Trial Software", "Patient Screening", "AI", "Clinical Trial Enrollment"],
     metaTitle: "How AI-Powered Clinical Trial Software Cut Screening Failures by 80%.",
     metaDescription: "See how AI-powered clinical trial software reduced screening failures by 80% and accelerated oncology patient enrolment, saving millions in trial costs.",
