@@ -7,6 +7,8 @@ export interface BlogPost {
   image: string;
   tags: string[];
   contents?: any[];
+  metaTitle?: string;
+  metaDescription?: string;
 }
 
 export const blogPosts: BlogPost[] = [
@@ -1418,7 +1420,7 @@ export const blogPosts: BlogPost[] = [
               value: "Start with smaller or pragmatic trials. Capture enrollment, retention, and protocol adherence data. Use it in future feasibility submissions.",
             },
             {
-              type: "item", 
+              type: "item",
               key: "**Join Research Networks or SMOs**",
               value: "Being part of a site network improves your visibility and reduces business development cost per trial.",
             },
@@ -1459,7 +1461,7 @@ export const blogPosts: BlogPost[] = [
         ],
       },
       {
-        type: "paragraph", 
+        type: "paragraph",
         title: "Final Thoughts",
         paragraphs: [
           "For emerging sites, breaking into the clinical trial ecosystem takes **credibility at scale**. The first trial is the steepest climb. But don't give up. Focus on:",
@@ -1499,7 +1501,7 @@ export const blogPosts: BlogPost[] = [
               value: "[Oncolens](https://www.oncolens.com/blog/the-trend-of-clinical-trials-in-the-community-setting/)",
             },
             {
-              type: "item", 
+              type: "item",
               key: "",
               value: "[WCG](https://www.wcgclinical.com/wp-content/uploads/2024/10/WCG_2024_Clinical_Research_Site_Challenges_Report.pdf)",
             },
@@ -2212,6 +2214,276 @@ export const blogPosts: BlogPost[] = [
               value: "Seeking Alpha: https://seekingalpha.com",
             }
           ]
+        ],
+      }
+    ]
+  },
+  {
+    id: 12,
+    title: "The Hidden Cost of Manual Screening in Clinical Trial Services and How to Solve It",
+    slug: "hidden-cost-manual-screening-clinical-trial-services-how-to-solve-it",
+    date: 'Oct 20, 2025',
+    summary: "Why slow, error-prone screening processes are putting clinical trial services at risk, and how clinical trial software can fix it",
+    image: "/images/Blogs/hidden-cost-manual-screening-clinical-trial-services.jfif",
+    tags: ["Clinical Trial Services", "Patient Recruitment", "Clinical Trial Software", "AI"],
+    metaTitle: "Manual Screening Risks in Clinical Trial Services | Kitsa",
+    metaDescription: "Slow manual screening raises costs and delays clinical trial services. Kitsa's clinical trial software improves patient recruitment and trial efficiency.",
+    contents: [
+      {
+        type: "paragraph",
+        title: "Key Learnings:",
+        paragraphs: [
+          [
+            {
+              type: "item",
+              key: "",
+              value: "Manual screening **causes 80% failures, lost revenue, and trial delays**.",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "CRCs spend **5–10** weeks recruiting just a few patients.",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "**AI-powered clinical trial software** screens across 50+ criteria, cutting failures by 80%.",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "**Explainable AI with traceability** ensures compliant, auditable patient selection.",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "**Referral sharing & Marketplace** expand opportunities, improve diversity, and revenue.",
+            }
+          ]
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "",
+        paragraphs: [
+          "Recruiting the right patients for clinical trials is never easy. It's slow, repetitive, and full of mistakes, leaving staff frustrated and timelines slipping. David, 34, a Clinical Research Coordinator at a mid-sized cardiology trial site, lived this struggle every day.",
+          "Finding just three to five eligible patients could take weeks, with dozens of records screened out along the way. These delays weren't just frustrating; they were costly, slowed trial progress, and made it harder to attract bigger sponsors.",
+          "For sites like David's, slow patient recruitment threatens both efficiency and survival. Read on to see how he finally enhanced the patient screening process through AI-powered clinical trial services."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Why Manual Screening Slows Clinical Trial Services",
+        paragraphs: [
+          "David began his day reviewing patient files for a Phase II cardiology trial. The protocol had changed just the previous week, introducing new inclusion criteria and updated lab thresholds. Hundreds of patient charts now required careful re-screening, demanding his full attention.",
+          {
+            type: "image",
+            path: "/images/Blogs/hidden-cost-manual-screening-1.jpeg",
+            alt: "hidden-cost-manual-screening-1"
+          },
+          "Each day, David needed to identify eligible participants while juggling administrative tasks. [Without seamless EHR integration](https://kitsa.com/for-sites?utm_source=chatgpt.com), he had to toggle between EMR tabs, spreadsheets, and paper lab reports. Even small oversights, a missed lab value or an outdated medication list, could eliminate a patient unfairly.",
+          "Every decision became crucial, and delays quickly accumulated, impacting trial efficiency and timelines."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "The Struggle to Improve Patient Recruitment Solutions without an Efficient Clinical Trial Software",
+        paragraphs: [
+          "One regular morning, David had flagged 10 potential patients, only to discover that 4 failed to meet the updated lab criteria after closer review. Calls to the remaining candidates went unanswered, and scheduling conflicts with clinic staff slowed enrollment further.",
+          "The sponsor had raised concerns with the site's principal investigator, questioning why enrollment was behind schedule. Pressure trickled down to David and his colleagues, who were left working late nights to keep up. Screening failures not only delayed milestones but also damaged staff morale and strained relationships with patients.",
+          {
+            type: "image",
+            path: "/images/Blogs/hidden-cost-manual-screening-2.jpeg",
+            alt: "hidden-cost-manual-screening-2"
+          },
+          "Determined to regain control, David experimented with legacy recruitment platforms, extracted structured data from unstructured records, and updated endless spreadsheets. But without true EHR integration or AI support, progress was slow, and the backlog kept growing. Some pre-screened patients grew impatient with delays and sought treatment elsewhere, leaving David under further scrutiny.",
+          "By day's end, David felt drained and hopeless. He felt trapped in an endless cycle, with no clear solution in sight, and wondered if [empowering clinical trial sites](https://kitsa.com/) like his was even possible."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "How AI-Powered Clinical Trial Software Transformed Clinical Trial Services",
+        paragraphs: [
+          "Late one evening, searching for alternatives, David noticed [clinical trial software named Kitsa](https://kitsa.com/) being discussed on an industry forum by other site managers facing the same frustrations. Curious, he dug deeper. Kitsa wasn't just another recruitment tool; it was an AI-powered platform designed to help clinical trial services run more efficiently by streamlining patient discovery, screening, and recruitment.",
+          "On his recommendation, the site decided to pilot the platform. At first, staff were skeptical about learning yet another system. But within days, the impact was clear. Instead of manually combing through records, Kitsa connected directly with their EHR, automatically flagging eligible patients and catching details buried in unstructured physician notes.",
+          "Screening that once took three to four days could now be completed in hours. False positives dropped by nearly half. Staff could finally focus on patient care instead of paperwork.",
+          "Even the broken referral chain improved. Kitsa's secure, streamlined referral system kept communication flowing, while its [sitefinder](https://kitsa.com/s), a digital hub connecting trial sites with pharma sponsors, opened new opportunities for studies the site had never accessed before. Patient diversity improved, sponsor confidence grew, and the constant pressure started to lift.",
+          "For David, the bottlenecks that once defined his days were replaced with speed, clarity, and a renewed sense of control.",
+          {
+            type: "image",
+            path: "/images/Blogs/hidden-cost-manual-screening-3.jpeg",
+            alt: "hidden-cost-manual-screening-3"
+          },
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Why Kitsa is the Definitive Solution for Efficient Clinical Trial Services",
+        paragraphs: [
+          "By automating the most complex aspects of patient recruitment, Kitsa provides not just efficiency but [clinical trial site support](https://kitsa.com/for-sites), allowing teams like David's to focus on patients instead of paperwork.",
+          [
+            {
+              type: "item",
+              key: "",
+              value: "Screening failures dropped significantly.",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "Referrals became seamless and traceable.",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "Trial diversity improved, meeting sponsor expectations.",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "Timelines accelerated, restoring site credibility and sponsor confidence.",
+            }
+          ],
+          "With AI-powered screening, explainable patient selection, seamless EHR integration, and a Marketplace connecting sites with pharma sponsors, Kitsa ensures compliance, scalability, and measurable growth.",
+          "For sites struggling with manual screening, Kitsa transforms clinical trial services into a faster, smarter, and more reliable operation while offering comprehensive patient recruitment solutions that save time and increase revenue.",
+          "Schedule [a demo with Kitsa today](https://kitsa.com/contact)."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "FAQs",
+        paragraphs: [
+          [
+            {
+              type: "text",
+              key: "Q1: How can technology improve patient recruitment solutions?",
+              value: "AI-powered platforms automate patient matching and screening, integrate with EHRs, and streamline workflows. This increases accuracy, reduces screening failures, and accelerates enrollment.",
+            },
+            {
+              type: "text",
+              key: "Q2: Can technology help sites refer patients to other trials?",
+              value: "Yes. Modern platforms enable secure, compliant digital referrals, expanding recruitment networks while maintaining patient privacy and regulatory compliance.",
+            },
+            {
+              type: "text",
+              key: "Q3: How does Kitsa enhance clinical trial services and patient recruitment?",
+              value: "Kitsa uses AI to automate patient screening, evaluate eligibility criteria, and integrate seamlessly with EHRs. Its Marketplace facilitates referrals and connects sites to pharma sponsors, reducing failures and speeding enrollment.",
+            }
+          ]
+        ],
+      }
+    ]
+  },
+  {
+    id: 13,
+    title: "When Manual Screening Fails: How a Clinical Trial Software Saved an Oncology Study from Collapse",
+    slug: "when-manual-screening-fails-how-clinical-trial-software-saved-oncology-study",
+    date: 'Oct 25, 2025',
+    summary: "Clinical trial software that turns screening setbacks into enrollment success.",
+    image: "/images/Blogs/alzheimers-trial-watch.jpeg",
+    tags: ["Clinical Trial Software", "Patient Screening", "AI", "Clinical Trial Enrollment"],
+    metaTitle: "How AI-Powered Clinical Trial Software Cut Screening Failures by 80%.",
+    metaDescription: "See how AI-powered clinical trial software reduced screening failures by 80% and accelerated oncology patient enrolment, saving millions in trial costs.",
+    contents: [
+      {
+        type: "paragraph",
+        title: "What You'll Learn from This Blog:",
+        paragraphs: [
+          [
+            {
+              type: "item",
+              key: "",
+              value: "Why outdated clinical trial screening methods are slowing down patient enrollment",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "The financial and operational impact of high screening failure rates",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "How AI-powered clinical trial software helped reduce failures by 80%",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "What sets Kitsa apart: explainable AI, seamless EHR integration, and zero setup complexity",
+            },
+            {
+              type: "item",
+              key: "",
+              value: "How pharma operations teams can transform site performance without increasing costs",
+            }
+          ]
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "",
+        paragraphs: [
+          "In clinical research, time is precious, and every failed patient screen costs more than just money. It delays drug development, drains trial budgets, and leaves eligible patients unreached. Yet, many trial sites still rely on manual screening [methods that overlook critical eligibility details](https://pmc.ncbi.nlm.nih.gov/articles/PMC11612666/).",
+          "This is the challenge facing Maria Evans, a Director of Clinical Trial Operations at a mid-sized pharmaceutical company in Boston with 15 years of experience. As she launched a time-sensitive oncology trial, Maria encountered a familiar obstacle: screening failures were spiraling out of control, costing the site thousands of dollars.",
+          "Keep reading to find out how a **clinical trial software** turned things around and provided Maria with a smarter approach to **clinical trial patient enrollment**."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "How Manual Screening Impacts Clinical Trial Patient Enrollment",
+        paragraphs: [
+          "Maria's company had recently received approval to begin recruitment for a phase III oncology trial. The protocol included over 50 eligibility criteria, and to improve reach and diversity, they partnered with a mix of rural clinics, community hospitals, and independent sites.",
+          "With strict deadlines in place, Maria pushed to ramp up [clinical trial patient enrollment quickly](https://kitsa.com/blogs/how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials). Sites were onboarded, and clinical research coordinators (CRCs) were trained. Everything appeared ready.",
+          "But as **clinical trial screening** began, enrollment numbers started to lag, with only 5% success rate. Reports showed patient outreach, yet very few made it past pre-screening. The gap between effort and results was growing, and Maria knew they couldn't afford to fall behind."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "When Broken Clinical Trial Screening Puts the Entire Trial at Risk",
+        paragraphs: [
+          "Slow starts are not uncommon in clinical software. Maria had managed enough trials to know that **clinical trial screening** was often imperfect, manual, tedious, and inconsistent across sites. But this time, the stakes were higher. The timeline was tighter. And the financial pressure was real.",
+          {
+            type: "image",
+            path: "/images/Blogs/12-clinical-trial-screening-1.jpeg",
+            alt: "Clinical trial screening challenges"
+          },
+          "She'd been watching the numbers dip for weeks. Emails trickled in from sites. While some said they were still reviewing the records, others said they only got a handful of matches. With each disappointing email, Maria's frustration increased.",
+          "Then came the [budget checkpoint](https://kitsa.com/blogs/optimizing-clinical-trial-budget-management-key-strategies). Finance flagged the growing cost of screening failures, with hundreds of patients reviewed and only a fraction enrolled. Each failed screen meant another $1,200 lost. At this rate, they'd burn through 30% of their pre-screening budget before hitting even modest enrollment goals.",
+          "The issue wasn't outreach or effort. It was how patients were being evaluated. Sites were filtering based on what they could quickly scan: diagnosis codes, keyword flags, a handful of major criteria, because they simply didn't have the tools or time to screen deeply.",
+          "She doubled down on oversight, sent protocol clarifications, and hosted emergency calls with site leads. But it didn't matter. It was clear that she needed a more streamlined approach."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "The Clinical Trial Software That Changed Everything",
+        paragraphs: [
+          "Maria's breakthrough came during a feasibility call with a new research site in Alameda County. The site director mentioned they were using a [clinical trial software called Kitsa](https://kitsa.com/), a platform that automated the [patient screening process using AI](https://kitsa.com/blogs/the-future-is-now-ai-innovations-in-the-pharmaceutical-industry). Intrigued, Maria set up a follow-up demo to learn more.",
+          {
+            type: "image",
+            path: "/images/Blogs/12-clinical-trial-screening-2.jpeg",
+            alt: "Kitsa clinical trial software solution"
+          },
+          "Kitsa integrates directly with the site's Electronic Health Record system (EHR) and [uses deep AI inferencing to evaluate over 50 eligibility criteria](https://kitsa.com/blogs/how-ai-is-transforming-clinical-trials-revolutionizing-healthcare-with-kitsa) per patient, pulling insights not just from structured fields, but also from clinical notes, medications, and lab results. It went far beyond basic diagnosis codes or keyword searches.",
+          "What stood out to Maria was how **clinical trial screening** decisions were explained and backed with traceable data. Every qualified patient came with clear reasoning and source evidence, making audit readiness seamless.",
+          "Unlike tools she'd seen before, Kitsa's **clinical trial software** didn't require complicated setup or new workflows—it fit into existing systems with minimal disruption.",
+          "Convinced by the results and ease of implementation, Maria decided to onboard Kitsa at [select trial sites](https://kitsa.com/s). Within weeks, she saw a measurable shift: screening failures dropped by 80%, enrollment timelines accelerated, and site teams reported more confidence in patient matching. The trial, once lagging behind, was now ahead of schedule, without increasing headcount or compromising quality.",
+          "For Maria and her team, the benefits went beyond faster patient enrollment. Kitsa's built-in Marketplace opened new opportunities for trial sites to be discovered by Pharma companies planning future studies."
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Why the Right Clinical Trial Software Makes All the Difference",
+        paragraphs: [
+          "By adopting Kitsa's **clinical trial software**, Maria didn't just rescue an underperforming trial; she created a repeatable model for smarter, faster enrollment. With **AI-powered screening, explainable results, and seamless integration into existing EHR systems**, her team reduced screening failures, improved site performance, and stayed ahead of deadlines without increasing overhead.",
+          "For sponsors and sites facing enrollment challenges, Kitsa delivers accuracy, transparency, and scale. With explainable AI, seamless EHR integration, and zero setup complexity, sites can reduce screening failures, improve performance, and stay ahead of deadlines.",
+          "And with Kitsa's Marketplace & Demand Generation capabilities, trial sites gain visibility with Pharma companies who are planning new studies by unlocking growth and creating a level playing field even for smaller or rural sites.",
+          "Ready to transform your trial sites into high-performing enrollment engines? Explore what Kitsa's **clinical trial software** can do for your next study.",
+          "[Schedule a demo now!](https://kitsa.com/contact)"
+        ],
+      },
+      {
+        type: "paragraph",
+        title: "Disclaimer",
+        paragraphs: [
+          "This story is a fictional account inspired by real-world situations and challenges within clinical trial operations."
         ],
       }
     ]
