@@ -60,7 +60,9 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
     <div className="relative font-roboto" ref={accountMenuRef}>
       <div
         className={`overflow-hidden rounded-full text-[#344545] flex items-center hover:cursor-pointer ${
-          activeOrganization?.id ? "px-3 py-2 gap-3" : "h-8 w-8 justify-center"
+          activeOrganization?.id
+            ? "px-3 py-2 gap-3"
+            : "h-10 w-10 justify-center"
         }`}
         onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
       >

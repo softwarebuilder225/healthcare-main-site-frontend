@@ -149,7 +149,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                 </div>
               ) : (
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-medium text-lg flex-shrink-0">
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-medium text-lg flex-shrink-0">
                     <UserAvatar isAuthenticated={isAuthenticated} user={user} />
                   </div>
                   <div className="min-w-0 flex-1">
