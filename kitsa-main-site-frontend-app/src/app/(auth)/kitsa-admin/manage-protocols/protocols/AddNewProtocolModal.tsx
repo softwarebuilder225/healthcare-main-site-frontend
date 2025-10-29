@@ -16,6 +16,7 @@ import Autocomplete from "@/components/ui/Autocomplete";
 const protocolSchema = Yup.object({
   org_id: Yup.number().required("org_id is required").min(1),
   trial_id: Yup.string().required(),
+  trial_title: Yup.string().required("Trial title is required"),
   protocol_version_name: Yup.string().required(),
   workflow_definition_id: Yup.number().required().min(1),
 });
@@ -66,6 +67,7 @@ export default function NewProtocolModal({
     defaultValues: {
       org_id: 0,
       trial_id: "",
+      trial_title: "",
       protocol_version_name: "",
       workflow_definition_id: 0,
     },
@@ -88,6 +90,7 @@ export default function NewProtocolModal({
       reset({
         org_id: 0,
         trial_id: "",
+        trial_title: "",
         protocol_version_name: "",
         workflow_definition_id: 0,
       });
@@ -127,6 +130,7 @@ export default function NewProtocolModal({
         org_id: data.org_id,
         workflow_definition_id: data.workflow_definition_id,
         trial_id: data.trial_id,
+        trial_title: data.trial_title,
         protocol_version_name: data.protocol_version_name,
       };
 
@@ -137,6 +141,7 @@ export default function NewProtocolModal({
       reset({
         org_id: 0,
         trial_id: "",
+        trial_title: "",
         protocol_version_name: "",
         workflow_definition_id: 0,
       });
@@ -178,6 +183,7 @@ export default function NewProtocolModal({
     reset({
       org_id: 0,
       trial_id: "",
+      trial_title: "",
       protocol_version_name: "",
       workflow_definition_id: 0,
     });
@@ -303,6 +309,37 @@ export default function NewProtocolModal({
                     )}
                     disabled={loading}
                   />
+                  {errors.trial_id && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.trial_id.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Trial Title <span className="text-red-500">*</span>
+                  </label>
+                  <Controller
+                    name="trial_title"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        id="trial_title"
+                        type="text"
+                        value={field.value}
+                        required
+                        error={!!errors.trial_title}
+                        {...register("trial_title")}
+                      />
+                    )}
+                    disabled={loading}
+                  />
+                  {errors.trial_title && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.trial_title.message}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -325,6 +362,11 @@ export default function NewProtocolModal({
                     )}
                     disabled={loading}
                   />
+                  {errors.protocol_version_name && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.protocol_version_name.message}
+                    </p>
+                  )}
                 </div>
               </div>
             </MainCard>

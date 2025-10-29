@@ -132,6 +132,7 @@ export default function ProtocolFeasibilityPage() {
                 `/my-protocols/${protocolId}/section/${row.id}/analysis`
               );
             }}
+            className="text-black text-[0.75rem] py-[0.25rem]"
           />
         );
       },

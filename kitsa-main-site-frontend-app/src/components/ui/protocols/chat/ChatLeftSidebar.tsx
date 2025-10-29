@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined, PlusOutlined, RobotOutlined } from "@ant-design/icons";
+import { CloseOutlined, PlusOutlined, RobotOutlined, DeleteOutlined } from "@ant-design/icons";
 
 import { ConversationHistoryItem } from "@/types/protocol-agent";
 import Button from "../../Button";
@@ -14,6 +14,7 @@ interface ConversationSidebarProps {
   setShowStartModal?: (value: boolean) => void;
   conversations: ConversationHistoryItem[];
   onSelectConversation: (item: ConversationHistoryItem) => void | Promise<void>;
+  onDeleteConversation: (item: ConversationHistoryItem) => void | Promise<void>;
   currentConversationId?: number;
   showApprovalContent: () => void;
   layoutMode: LayoutMode;
@@ -27,6 +28,7 @@ export default function ConversationSidebar({
   setShowStartModal,
   conversations,
   onSelectConversation,
+  onDeleteConversation,
   currentConversationId,
   showApprovalContent,
   layoutMode,
@@ -65,6 +67,11 @@ export default function ConversationSidebar({
       );
     }
   }, [currentConversationId, conversations]);
+
+  const handleDelete = (e: React.MouseEvent, conversation: ConversationHistoryItem) => {
+    e.stopPropagation();
+    onDeleteConversation(conversation);
+  };
 
   return (
     <div
@@ -171,15 +178,15 @@ export default function ConversationSidebar({
             {/* New Chat Button */}
             {setShowStartModal && (
               <div className="p-4 border-b border-gray-200 flex-shrink-0">
-                <Button
-                  startIcon={<PlusOutlined className="text-sm" />}
-                  variant="secondary"
-                  title="New Chat"
-                  size="small"
-                  className="w-full"
-                  onClick={() => setShowStartModal(true)}
-                />
-              </div>
+              <Button
+                startIcon={<PlusOutlined className="text-sm" />}
+                variant="secondary"
+                title="New Chat"
+                size="small"
+                className="w-48 mx-auto block shadow-none"
+                onClick={() => setShowStartModal(true)}
+              />
+            </div>
             )}
 
             {/* Conversations List */}
@@ -204,10 +211,10 @@ export default function ConversationSidebar({
                       const isActive =
                         currentConversationId === conv.conversation_id;
                       return (
-                        <button
+                        <div
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
-                          className={`w-full text-left p-3 rounded-lg transition-colors ${
+                          className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${
                             isActive
                               ? "bg-blue-50 border border-blue-200"
                               : "hover:bg-gray-50"
@@ -215,15 +222,24 @@ export default function ConversationSidebar({
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span
-                              className={`text-sm font-medium truncate ${
+                              className={`text-sm font-medium truncate pr-8 ${
                                 isActive ? "text-blue-900" : "text-gray-900"
                               }`}
                             >
                               {conv.title || `Chat #${index + 1}`}
                             </span>
-                            {isActive && (
-                              <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 ml-2" />
-                            )}
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <button
+                                onClick={(e) => handleDelete(e, conv)}
+                                className="p-1 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 transition-colors"
+                                title="Delete conversation"
+                              >
+                                <DeleteOutlined className="text-xs" />
+                              </button>
+                              {isActive && (
+                                <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />
+                              )}
+                            </div>
                           </div>
                           <div className="flex items-center justify-between">
                             <span
@@ -241,7 +257,7 @@ export default function ConversationSidebar({
                               {formatDate(conv.last_updated)}
                             </span>
                           </div>
-                        </button>
+                        </div>
                       );
                     })}
                   </div>
