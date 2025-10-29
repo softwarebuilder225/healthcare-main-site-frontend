@@ -55,7 +55,7 @@ export default function FargateResourceSelector({
         ))}
       </select>
       {helperText && (
-        <div className="text-red-500 text-xs mt-1">{helperText}</div>
+        <div className="text-green-500 text-xs mt-1">{helperText}</div>
       )}
     </div>
   );

@@ -218,7 +218,7 @@ export default function PipelineRunsPage() {
 
   useEffect(() => {
     fetchRuns(false);
-  }, []);
+  }, [pagination.page, pagination.pageSize]);
 
   const getStatusColor = (status: PipelineRunStatus) => {
     switch (status) {
