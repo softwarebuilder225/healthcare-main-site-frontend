@@ -5,6 +5,7 @@ export interface ParameterTemplate {
   param_type: string;
   default: string;
   choices?: string[];
+  readonly?: boolean;
 }
 
 export interface PipelineStageTemplate {

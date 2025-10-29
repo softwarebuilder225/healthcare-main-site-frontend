@@ -75,6 +75,7 @@ export type PipelineDefinition = {
   stages: PipelineStageDefinition[];
   parameters: Parameter[];
   recurring_run: RecurringRun | null;
+  latest_successful_run_resource_config?: ResourceOption | null;
 };
 
 export type PipelineStageDefinitionForm = {
