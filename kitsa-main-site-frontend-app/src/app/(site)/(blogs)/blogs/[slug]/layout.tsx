@@ -19,10 +19,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = params;
-  
+
   // Find the blog post by slug
   const post = blogPosts.find(post => createSlug(post.title) === slug);
-  
+
   if (!post) {
     return {
       title: "Blog Post Not Found - Kitsa",
@@ -33,14 +33,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  // Use custom meta title and description if available, otherwise use defaults
+  const metaTitle = post.metaTitle || `${post.title} - Kitsa Blog`;
+  const metaDescription = post.metaDescription || post.summary;
+
   return {
-    title: `${post.title} - Kitsa Blog`,
-    description: post.summary,
+    title: metaTitle,
+    description: metaDescription,
     openGraph: {
       url: `https://kitsa.com/blogs/${slug}`,
       type: "article",
-      title: post.title,
-      description: post.summary,
+      title: metaTitle,
+      description: metaDescription,
       images: post.image ? [
         {
           url: `https://kitsa.com${post.image}`,
@@ -60,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function BlogPostLayout({ children, params }: { children: ReactNode; params: { slug: string } }) {
   const { slug } = params;
   const post = blogPosts.find(post => createSlug(post.title) === slug);
-  
+
   if (!post) {
     return children;
   }

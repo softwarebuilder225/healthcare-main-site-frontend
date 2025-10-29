@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, FilePdfOutlined, FileTextOutlined, MobileOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, FilePdfOutlined, FileTextOutlined, MobileOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -10,13 +10,13 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Chip from "@/components/ui/Chip";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
-import NoteCell from "@/components/ui/table/cell/NoteCell";
 import DocumentViewer from "@/components/ui/DocumentViewer";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import ActivityModal from "./ActivityModal";
+import TeamMemberDetailModal from "./TeamMemberDetailModal";
 import { getSiteSelectionActivities, deleteSiteSelectionActivity, updateSiteSelectionActivity, updateSiteSelectionSite } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getSiteDetailTeamMembers } from "@/app/api/site/detail";
@@ -45,6 +45,14 @@ export default function SiteFeasibilityPage() {
       type: "select" as const,
       value: "",
       options: [],
+    },
+    {
+      key: "activity_detail",
+      label: "Activity Detail",
+      chipLabel: "Detail",
+      type: "text" as const,
+      value: "",
+      placeholder: "Search activity details...",
     },
   ];
 
@@ -110,18 +118,12 @@ export default function SiteFeasibilityPage() {
       router.push("/site-selection");
     } else {
       const siteData = localStorage.getItem(`site-feasibility-data-${siteId}`);
+      console.log('******************************', siteData)
       setSiteFeasibilityData(siteData ? JSON.parse(siteData) : null);
     }
   }, [siteId, router]);
 
-  // Helper function to get activity type label from options
-  const getActivityTypeLabel = (activityType: string): string => {
-    const option = activityTypeOptions.find(opt => opt.value === activityType);
-    return option?.label || activityType;
-  };
-
   const handleDocumentClick = (doc: any) => {
-    console.log('📄 [SiteFeasibility] Document clicked:', doc);
     setSelectedDocument(doc);
     setShowDocumentViewer(true);
   };
@@ -131,59 +133,9 @@ export default function SiteFeasibilityPage() {
     setSelectedDocument(null);
   };
 
-  const ExpandedRow = ({ row, priorityOptions, siteId, onEdit }: {
-    row: any;
-    priorityOptions: Array<{ label: string; value: string }>;
-    siteId: string;
-    onEdit: (val: any) => void;
-  }) => {
-    return (
-      <div className="flex flex-col px-16 py-5 gap-4">
-        <div className="flex flex-row gap-8 w-full">
-          {/* Priority */}
-          <div className="flex flex-col gap-2">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
-              Priority
-            </h3>
-            <StatusCell
-              availableStatus={priorityOptions}
-              row={row}
-              valueKey="priority"
-              api={updateSiteSelectionActivity}
-              buildPayload={(row, priority) => ({
-                site_selection_site_id: parseInt(siteId as string),
-                activity_id: row.id,
-                priority,
-              })}
-              className={"min-w-[120px]"}
-            />
-          </div>
-
-          {/* Notes */}
-          <div className="flex flex-col gap-2 w-[400px]">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
-              Notes
-            </h3>
-            <NoteCell
-              row={row}
-              value={row.notes || ""}
-              api={updateSiteSelectionActivity}
-              buildPayload={(row: any, notes) => ({
-                site_selection_site_id: parseInt(siteId as string),
-                activity_id: row.id,
-                notes,
-              })}
-              onSave={onEdit}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   const columns = useMemo(() => [
     {
-      label: "Date",
+      label: "Created Date",
       accessor: "created_at",
       sortable: true,
       width: "12%",
@@ -204,10 +156,10 @@ export default function SiteFeasibilityPage() {
       label: "Activity Type",
       accessor: "activity_type",
       sortable: true,
-      width: "15%",
+      width: "20%",
       renderCell: (row: any, value: any) => {
-        const label = getActivityTypeLabel(value);
-        return <Chip label={label} status={value} />;
+        // Use the value as-is without formatting
+        return <Chip label={value} status={value} />;
       },
     },
     {
@@ -218,9 +170,24 @@ export default function SiteFeasibilityPage() {
       renderCell: (row: any, value: any) => {
         const documents = row.documents || [];
         const truncated = value && value.length > 100 ? `${value.substring(0, 100)}...` : value;
+        const activityDate = row.activity_info?.date;
 
         return (
           <div className="flex flex-col gap-2">
+            {activityDate && (
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-xs font-medium text-gray-500">Activity Date:</span>
+                <Chip
+                  label={new Date(activityDate).toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                  status="primary"
+                  className="!text-[10px] !px-2 !py-0.5 !h-auto !min-h-0"
+                />
+              </div>
+            )}
             <span className="text-sm text-gray-900" title={value}>
               {truncated}
             </span>
@@ -240,6 +207,28 @@ export default function SiteFeasibilityPage() {
               </div>
             )}
           </div>
+        );
+      },
+    },
+    {
+      label: "Priority",
+      accessor: "priority",
+      sortable: true,
+      width: "15%",
+      renderCell: (row: any, value: any) => {
+        return (
+          <StatusCell
+            availableStatus={priorityOptions}
+            row={row}
+            valueKey="priority"
+            api={updateSiteSelectionActivity}
+            buildPayload={(row, priority) => ({
+              site_selection_site_id: parseInt(siteId as string),
+              activity_id: row.id,
+              priority,
+            })}
+            className={"min-w-[120px]"}
+          />
         );
       },
     },
@@ -266,7 +255,7 @@ export default function SiteFeasibilityPage() {
         );
       },
     },
-  ], [activityTypeOptions]);
+  ], [activities, activityTypeOptions]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -285,7 +274,6 @@ export default function SiteFeasibilityPage() {
     </div>
   );
 
-  // Add this new component for the breadcrumb actions
   const breadcrumbActionsComponent = siteFeasibilityData ? (
     <div className="flex items-center gap-3 mt-2">
       <div className="flex items-center gap-2">
@@ -378,7 +366,13 @@ export default function SiteFeasibilityPage() {
           module: "site_feasibility_dashboard",
         });
 
-      setActivityTypeOptions(activity_type);
+      // Use activity_type values as-is without any formatting
+      const activityTypeOptions = activity_type.map((type: string) => ({
+        value: type,
+        label: type
+      }));
+
+      setActivityTypeOptions(activityTypeOptions);
       setPriorityOptions(priority);
 
       setFilters((prev) =>
@@ -387,7 +381,7 @@ export default function SiteFeasibilityPage() {
             case "activity_type":
               return {
                 ...f,
-                options: activity_type,
+                options: activityTypeOptions,
               };
             case "priority":
               return {
@@ -428,19 +422,23 @@ export default function SiteFeasibilityPage() {
     try {
       const activityTypeValue = filters.find((f) => f.key === "activity_type")?.value || "";
       const priorityValue = filters.find((f) => f.key === "priority")?.value || "";
+      const activityDetailValue = filters.find((f) => f.key === "activity_detail")?.value || "";
 
       const cleanActivityType = typeof activityTypeValue === "string" ? activityTypeValue : "";
       const cleanPriority = typeof priorityValue === "string" ? priorityValue : "";
+      const cleanActivityDetail = typeof activityDetailValue === "string" ? activityDetailValue : "";
 
       const payload = isReset
         ? {
           activity_type: "",
           priority: "",
+          activity_detail: "",
           search: "",
         }
         : {
           activity_type: cleanActivityType,
           priority: cleanPriority,
+          activity_detail: cleanActivityDetail,
           search: search || "",
         };
 
@@ -570,10 +568,6 @@ export default function SiteFeasibilityPage() {
   const handleCloseActivityModal = () => {
     setShowActivityModal(false);
     setSelectedActivity(null);
-  };
-
-  const handleRowEdit = async (updatedRow: any) => {
-    await fetchActivities();
   };
 
   const handleViewTeamMember = (member: any) => {
@@ -758,15 +752,15 @@ export default function SiteFeasibilityPage() {
           onRemoveFilter={handleRemoveFilter}
           buttons={tableButtons}
           searchPlaceholder="Search activities..."
-          expandableRows={true}
-          renderExpandedRow={(row) => (
-            <ExpandedRow
-              row={row}
-              priorityOptions={priorityOptions}
-              siteId={Array.isArray(siteId) ? siteId[0] : siteId}
-              onEdit={handleRowEdit}
-            />
-          )}
+          expandableRows={false}
+        // renderExpandedRow={(row) => (
+        //   <ExpandedRow
+        //     row={row}
+        //     priorityOptions={priorityOptions}
+        //     siteId={Array.isArray(siteId) ? siteId[0] : siteId}
+        //     onEdit={handleRowEdit}
+        //   />
+        // )}
         />
       </MainCard>
 
@@ -808,289 +802,11 @@ export default function SiteFeasibilityPage() {
       />
 
       {/* Team Member Details Modal */}
-      <Modal
+      <TeamMemberDetailModal
         isOpen={showTeamMemberModal}
         onClose={handleCloseTeamMemberModal}
-        title="Team Member Details"
-        size="xl"
-        footer={
-          <div className="flex justify-end gap-3">
-            <Button
-              variant="primary"
-              title="Close"
-              onClick={handleCloseTeamMemberModal}
-              className="px-6 py-2"
-            />
-          </div>
-        }
-      >
-        {selectedTeamMember && (
-          <div className="px-6 py-4">
-            {/* Header Section */}
-            <div className="pb-6 border-b border-gray-200">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {selectedTeamMember.title && `${selectedTeamMember.title} `}
-                      {selectedTeamMember.display_name || selectedTeamMember.full_name}
-                    </h3>
-                    {!selectedTeamMember.is_active && (
-                      <Chip label="Inactive" status="error" />
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 items-center">
-                    {selectedTeamMember.role && (
-                      <Chip label={selectedTeamMember.role} status="primary" />
-                    )}
-                    {selectedTeamMember.job_title && (
-                      <span className="text-gray-600 font-medium">{selectedTeamMember.job_title}</span>
-                    )}
-                  </div>
-
-                  {selectedTeamMember.department && (
-                    <p className="text-gray-500 mt-2 text-sm">
-                      <span className="font-medium">Department:</span> {selectedTeamMember.department}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Contact Information Section */}
-            <div className="mt-6 space-y-4">
-              <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <MailOutlined className="text-blue-600" />
-                Contact Information
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {selectedTeamMember.email && (
-                  <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <MailOutlined className="text-blue-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Email</p>
-                        <a
-                          href={`mailto:${selectedTeamMember.email}`}
-                          className="text-blue-600 hover:text-blue-700 font-medium truncate block"
-                        >
-                          {selectedTeamMember.email}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {selectedTeamMember.phone && (
-                  <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <PhoneOutlined className="text-green-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Phone</p>
-                        <a
-                          href={`tel:${selectedTeamMember.phone}`}
-                          className="text-green-600 hover:text-green-700 font-medium"
-                        >
-                          {selectedTeamMember.phone}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {selectedTeamMember.mobile_phone && (
-                  <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <MobileOutlined className="text-purple-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Mobile</p>
-                        <a
-                          href={`tel:${selectedTeamMember.mobile_phone}`}
-                          className="text-purple-600 hover:text-purple-700 font-medium"
-                        >
-                          {selectedTeamMember.mobile_phone}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Credentials Section */}
-            {selectedTeamMember.credentials?.length > 0 && (
-              <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <FileTextOutlined className="text-blue-600" />
-                  Credentials
-                </h4>
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <div className="flex flex-wrap gap-2">
-                    {selectedTeamMember.credentials.map((cred: string, index: number) => (
-                      <Chip key={index} label={cred} status="success" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Qualifications Section */}
-            {Object.keys(selectedTeamMember.qualifications || {}).length > 0 && (
-              <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <FileTextOutlined className="text-blue-600" />
-                  Qualifications
-                </h4>
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <div className="space-y-3">
-                    {Object.entries(selectedTeamMember.qualifications).map(([key, value]: [string, any], index) => (
-                      <div key={index} className="bg-white rounded-lg p-3 border border-gray-200">
-                        <p className="text-sm font-semibold text-gray-900 mb-2 capitalize">{key}</p>
-                        {Array.isArray(value) ? (
-                          <ul className="space-y-1">
-                            {value.map((item: any, idx: number) => (
-                              <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
-                                <span className="text-blue-500 mt-1">•</span>
-                                <span>{String(item)}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-sm text-gray-700">{String(value)}</p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* CV / Resume Section */}
-            {selectedTeamMember.cv_url && (
-              <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <FilePdfOutlined className="text-blue-600" />
-                  CV / Resume
-                </h4>
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
-                  <a
-                    href={selectedTeamMember.cv_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between group"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                        <FilePdfOutlined className="text-2xl text-red-500" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900 group-hover:text-blue-600 transition-colors">
-                          {selectedTeamMember.cv_filename || "Curriculum Vitae"}
-                        </p>
-                        <p className="text-xs text-gray-500">Click to view or download</p>
-                      </div>
-                    </div>
-                    <EyeOutlined className="text-xl text-blue-600 group-hover:text-blue-700" />
-                  </a>
-                  {selectedTeamMember.cv_info?.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-blue-200">
-                      <p className="text-xs text-gray-600 mb-2 font-medium">CV Information:</p>
-                      <div className="space-y-1">
-                        {selectedTeamMember.cv_info.map((info: any, index: number) => (
-                          <p key={index} className="text-xs text-gray-700">• {String(info)}</p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Tags Section */}
-            {selectedTeamMember.tags?.length > 0 && (
-              <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <span className="text-blue-600">#</span>
-                  Tags
-                </h4>
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <div className="flex flex-wrap gap-2">
-                    {selectedTeamMember.tags.map((tag: string, index: number) => (
-                      <Chip key={index} label={`#${tag}`} status="tag" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Notes Section */}
-            {selectedTeamMember.notes && (
-              <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <FileTextOutlined className="text-yellow-600" />
-                  Notes
-                </h4>
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm">
-                    {selectedTeamMember.notes}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Social Profiles Section */}
-            {Object.keys(selectedTeamMember.social_profiles || {}).length > 0 && (
-              <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <UserOutlined className="text-blue-600" />
-                  Social Profiles
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {Object.entries(selectedTeamMember.social_profiles).map(([platform, url]: [string, any], index) => (
-                    <a
-                      key={index}
-                      href={String(url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-2 px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200 group"
-                    >
-                      <span className="capitalize font-medium text-gray-900">{platform}</span>
-                      <EyeOutlined className="text-blue-600 group-hover:text-blue-700" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* External References Section */}
-            {Object.keys(selectedTeamMember.external_references || {}).length > 0 && (
-              <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <FileOutlined className="text-blue-600" />
-                  External References
-                </h4>
-                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                  <div className="space-y-2">
-                    {Object.entries(selectedTeamMember.external_references).map(([key, value]: [string, any], index) => (
-                      <div key={index} className="flex items-start justify-between py-2 border-b border-gray-200 last:border-0">
-                        <span className="text-sm font-medium text-gray-700 capitalize">{key}:</span>
-                        <span className="text-sm text-gray-600 text-right max-w-[60%]">{String(value)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </Modal>
+        teamMember={selectedTeamMember}
+      />
 
       {/* Document Viewer Modal */}
       <Modal

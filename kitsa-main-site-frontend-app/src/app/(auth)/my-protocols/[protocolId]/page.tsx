@@ -31,10 +31,7 @@ export default function ProtocolEditPage() {
     trial_title: "",
     protocol_version_name: "",
     conditions: [],
-    background_scientific: "",
-    trial_rationale: "",
-    trial_constraints: "",
-    target_demographic: {},
+    trial_info: "",
     trial_documentation: [],
   });
   const [docFiles, setDocFiles] = useState<
@@ -51,7 +48,6 @@ export default function ProtocolEditPage() {
         .then((responseData: any) => {
           setSponsorTrial({
             ...responseData,
-            target_demographic: responseData?.target_demographic,
           });
         })
         .catch((err: any) => {
@@ -66,12 +62,6 @@ export default function ProtocolEditPage() {
     }
   }, [protocolId]);
 
-  useEffect(() => {
-    if (!sponsorTrial.target_demographic) return;
-
-    setTargetDemographicItems(sponsorTrial.target_demographic?.value || []);
-  }, [sponsorTrial.target_demographic]);
-
   const handleSave = async () => {
     try {
       setIsSaving(true);
@@ -82,10 +72,7 @@ export default function ProtocolEditPage() {
         trial_title: sponsorTrial.trial_title,
         protocol_version_name: sponsorTrial.protocol_version_name,
         conditions: sponsorTrial.conditions,
-        background_scientific: sponsorTrial.background_scientific,
-        trial_rationale: sponsorTrial.trial_rationale,
-        trial_constraints: sponsorTrial.trial_constraints,
-        target_demographic: { value: targetDemographicItems },
+        trial_info: sponsorTrial.trial_info,
       };
 
       if (isAddMode) {
@@ -121,27 +108,6 @@ export default function ProtocolEditPage() {
       ...sponsorTrial,
       conditions: values,
     });
-    setChanged(true);
-  };
-
-  const handleChangeTargetDemographicRecord = (idx: number, value: string) => {
-    setTargetDemographicItems(
-      targetDemographicItems.map((item, index) =>
-        index === idx ? value : item
-      )
-    );
-    setChanged(true);
-  };
-
-  const handleAddTargetDemographicRecord = () => {
-    setTargetDemographicItems([...targetDemographicItems, ""]);
-    setChanged(true);
-  };
-
-  const handleRemoveTargetDemographicRecord = (idx: number) => {
-    setTargetDemographicItems((prevItems) =>
-      prevItems.filter((_, index) => index !== idx)
-    );
     setChanged(true);
   };
 
@@ -226,15 +192,7 @@ export default function ProtocolEditPage() {
                 protocol={sponsorTrial}
                 isAddMode={isAddMode}
                 docFiles={docFiles}
-                target_demographic={targetDemographicItems}
                 onAddDocFile={handleAddFileUploader}
-                onAddTargetDemographicRecord={handleAddTargetDemographicRecord}
-                onChangeTargetDemographicRecord={
-                  handleChangeTargetDemographicRecord
-                }
-                onRemoveTargetDemographicRecord={
-                  handleRemoveTargetDemographicRecord
-                }
                 onChange={handleSponsorTrialChange}
                 onChangeConditions={handleConditionsChange}
                 onChangeDocFile={handleChangeDocFile}

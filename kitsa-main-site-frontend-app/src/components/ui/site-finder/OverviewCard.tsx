@@ -19,7 +19,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   qaData,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 rounded-[12px] bg-[#F9FAFC] p-4 relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -51,7 +51,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
         )}
         {title}
       </h3>
-      <div className="flex rounded-[12px] p-4 bg-white text-[#344545] text-sm">
+      <div className="flex rounded-[12px] p-4 bg-[#F9FAFC] text-[#344545] text-base">
         {siteOverview}
       </div>
     </div>

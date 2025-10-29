@@ -15,9 +15,6 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ClinicalNotes from "@/components/ui/volunteer/ClinicalNotes";
 import Other from "@/components/ui/volunteer/Other";
 
-// API
-import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
-
 interface PatientInformationModalProps {
   orgId?: string;
   selectedVid: number;
@@ -88,26 +85,6 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
     const { dose: { doses = "", meds = "", units = "" } = {}, route = "" } =
       record;
     return `${doses} ${meds} ${units}(${route})`;
-  };
-
-  useEffect(() => {
-    if (selectedVid) {
-      updateVolunteerDetailsApi();
-    }
-  }, [selectedVid]);
-
-  const updateVolunteerDetailsApi = () => {
-    if (!selectedVid) return;
-
-    let payload = { volunteer_id: selectedVid, list_observation: true };
-
-    myVolunteersUpdateDetails({ ...payload, ...extraPayload })
-      .then((responseData) => {
-        setHistories(responseData);
-      })
-      .catch((err) => {
-        showErrorToast(err.message || "Failed to fetch volunteer details");
-      });
   };
 
   useEffect(() => {
@@ -359,43 +336,6 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
     }
   };
 
-  const handleObservationSave = () => {
-    if (!selectedVid) return;
-
-    setIsSavingObservation(true);
-    let payload = { volunteer_id: selectedVid, observation: observation };
-    myVolunteersUpdateDetails({ ...payload, ...extraPayload })
-      .then((responseData) => {
-        setObservation("");
-        setHistories(responseData);
-        showSuccessToast("Observation saved successfully");
-      })
-      .catch((err) => {
-        showErrorToast(err.message || "Failed to save observation");
-      })
-      .finally(() => {
-        setIsSavingObservation(false);
-      });
-  };
-
-  const handleObservationArchive = (id: string) => {
-    if (!selectedVid) return;
-
-    setLoadingId(id);
-    let payload = { volunteer_id: selectedVid, archive_observation: id };
-    myVolunteersUpdateDetails({ ...payload, ...extraPayload })
-      .then((responseData) => {
-        setHistories(responseData);
-        showSuccessToast("Observation archived successfully");
-      })
-      .catch((err) => {
-        showErrorToast(err.message || "Failed to archive observation");
-      })
-      .finally(() => {
-        setLoadingId(null);
-      });
-  };
-
   return (
     <div className="overflow-hidden">
       <div className="grid grid-cols-12">
@@ -471,9 +411,9 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                   setCurrentOccurrenceIndex={setCurrentOccurrenceIndex}
                   textRef={textRef as React.RefObject<HTMLDivElement>}
                   relevantNotes={notesData["relevant_notes"] || []}
-                  histories={histories}
-                  setHistories={setHistories}
-                  selectedVid={selectedVid}
+                  histories={[]}
+                  onSaveObservation={async (observation: string) => {}}
+                  onArchiveObservation={async (observationId: string) => {}}
                   isVolunteerDetailPage={false}
                 />
               ) : (
@@ -484,9 +424,9 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                   currentOccurrenceIndex={currentOccurrenceIndex}
                   setCurrentOccurrenceIndex={setCurrentOccurrenceIndex}
                   textRef={textRef as React.RefObject<HTMLDivElement>}
-                  histories={histories}
-                  setHistories={setHistories}
-                  selectedVid={selectedVid}
+                  histories={[]}
+                  onSaveObservation={async (observation: string) => {}}
+                  onArchiveObservation={async (observationId: string) => {}}
                   isVolunteerDetailPage={false}
                 />
               )
@@ -520,7 +460,11 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                     >
                       <button
                         className="absolute top-4 right-4 w-4 h-4"
-                        onClick={() => handleObservationArchive(item.id)}
+                        onClick={() => {
+                          console.warn(
+                            `Should implement to archive the volunteer comment with ID=${item.id}`
+                          );
+                        }}
                         aria-label="Archive"
                         disabled={loadingId === item.id}
                       >
@@ -565,7 +509,11 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
             <button
               aria-label="save-observation"
               className="text-green-600 hover:text-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
-              onClick={handleObservationSave}
+              onClick={() => {
+                console.log(
+                  `Should implement the feature to save the volunteer comments`
+                );
+              }}
               disabled={isSavingObservation || !observation}
             >
               {isSavingObservation ? (

@@ -115,6 +115,15 @@ export type AllergyIntoleranceItem = {
   alrgint_status: string | null;
 };
 
+export type VolunteerComment = {
+  display: boolean;
+  display_date: string;
+  id: string;
+  text: string;
+  timestamp: number;
+  user_name: string;
+};
+
 export type VolunteerDetails = {
   id: number;
   source_id: string;
@@ -138,14 +147,7 @@ export type VolunteerDetails = {
   notes: string | null;
   tags: string[];
   volunteer_list_names: string[];
-  observations: {
-    display: boolean;
-    display_date: string;
-    id: string;
-    text: string;
-    timestamp: number;
-    user_name: string;
-  }[];
+  observations: VolunteerComment[];
 
   clinical_notes: ClinicalNoteItem[];
   med_results: MedicationResultItem[];

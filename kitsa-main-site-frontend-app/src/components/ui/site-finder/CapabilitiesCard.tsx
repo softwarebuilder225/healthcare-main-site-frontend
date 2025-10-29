@@ -19,7 +19,7 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
   qaData,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 rounded-[12px] p-4 bg-white relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -69,10 +69,10 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <h3 className="flex text-base font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[30%] flex items-center">
+      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[30%] flex items-center">
         {icon && (
           <div
-            className="mr-2"
+            className="mr-[8px]"
             style={{
               width: "14px",
               height: "14px",
@@ -85,31 +85,31 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
         {title}
       </h3>
       {phaseCapabilities && phaseCapabilities.length > 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-            Phase Capabilities
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
+            <div className="pl-0 sm:pl-[22px]">Phase Capabilities</div>
           </h3>
-          <div className="flex-1 text-left">
-            <ChipItems items={phaseCapabilities} size="small" />
+          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
+            <ChipItems items={phaseCapabilities} size="medium" />
           </div>
         </div>
       )}
       {additionalCapabilitiesArray.length > 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-            Additional Capabilities
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
+            <div className="pl-0 sm:pl-[22px]">Additional Capabilities</div>
           </h3>
-          <div className="flex-1 text-left">
-            <ChipItems items={additionalCapabilitiesArray} size="small" />
+          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
+            <ChipItems items={additionalCapabilitiesArray} size="medium" />
           </div>
         </div>
       )}
       {essentialCapabilitiesArray.length > 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-            Essential Capabilities
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex ">
+            <div className="pl-0 sm:pl-[22px]">Essential Capabilities</div>
           </h3>
-          <div className="flex-1 text-left">
+          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
             <div className="flex flex-wrap">
               {essentialCapabilitiesArray.map((item, index) => (
                 <div
@@ -117,7 +117,7 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
                   key={index}
                 >
                   <div
-                    className="mr-2"
+                    className="mr-[8px]"
                     style={{
                       width: "14px",
                       height: "14px",

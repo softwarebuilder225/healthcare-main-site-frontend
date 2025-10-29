@@ -7,27 +7,19 @@ const addMyTrialSchema = Yup.object().shape({
   trial_id: Yup.string().required(),
   my_trials_version_name: Yup.string().required(),
 
+  // Optional basic fields
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
 
+  // Optional MyTrialsInfo fields (only these 3 are supported)
   trial_title: Yup.string().optional(),
   conditions: Yup.array().of(Yup.string()).optional(),
-  background_scientific: Yup.string().optional(),
-  trial_rationale: Yup.string().optional(),
-  trial_constraints: Yup.string().optional(),
-  target_demographic: Yup.object().optional(),
-  primary_indication: Yup.string().optional(),
-  study_phase: Yup.string().optional(),
-  study_type: Yup.string().optional(),
-  intervention_model: Yup.string().optional(),
-  primary_purpose: Yup.string().optional(),
-  study_design: Yup.object().optional(),
+  trial_info: Yup.string().optional(),
 });
 
 const deleteMyTrialSchema = Yup.object().shape({
   org_id: Yup.number().required(),
   trial_id: Yup.number().required(),
-  user_id: Yup.number().required(),
 });
 
 const listMyTrialsSchema = Yup.object().shape({
@@ -42,8 +34,33 @@ const listMyTrialsSchema = Yup.object().shape({
   sort_dir: Yup.string().oneOf(["asc", "desc"]).default("desc"),
 });
 
+const trialDetailSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+});
+
+const editTrialSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  // Add other fields as needed for EditMyTrialsForm
+});
+
+const updateTrialSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+});
+
 // Add a new my-trial
-export const adminAddMyTrial = async (data: any) => {
+export const adminAddMyTrial = async (data: {
+  org_id: number;
+  trial_id: string;
+  my_trials_version_name: string;
+  tags?: string[];
+  notes?: string;
+  trial_title?: string;
+  conditions?: string[];
+  trial_info?: string;
+}) => {
   try {
     await addMyTrialSchema.validate(data);
     const response = await apbApiClient.post("/manage/my-trials/add", data);
@@ -66,10 +83,9 @@ export const adminAddMyTrial = async (data: any) => {
 // Delete a my-trial by ID
 export const adminDeleteMyTrial = async (
   orgId: number,
-    trialId: number,
+  trialId: number,
 ) => {
   try {
-    // Compose the schema data for validation
     await deleteMyTrialSchema.validate({ org_id: orgId, trial_id: trialId });
     const response = await apbApiClient.delete(
       `/manage/my-trials/delete/${orgId}/${trialId}`,
@@ -134,4 +150,58 @@ export const adminListMyTrials = async (params: {
       throw new Error("An unexpected error occurred while fetching my trials");
     }
   }
+};
+
+// Get trial detail
+export const adminGetTrialDetail = async (my_trials_id: number) => {
+  await trialDetailSchema.validate({ my_trials_id });
+  const response = await apbApiClient.get(`/manage/my-trials/detail/${my_trials_id}`);
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to fetch trial detail");
+  }
+  return response.data?.data;
+};
+
+// Edit trial
+export const adminEditTrial = async (
+  my_trials_id: number,
+  data: {
+    trial_id?: string;
+    my_trials_version_name?: string;
+    status?: string;
+    tags?: string[];
+    notes?: string;
+    // MyTrialsInfo fields (only these 3 are supported by backend)
+    trial_title?: string;
+    conditions?: string[];
+    trial_info?: string;
+  }
+) => {
+  await editTrialSchema.validate({ my_trials_id, ...data });
+  const response = await apbApiClient.put(`/manage/my-trials/edit/${my_trials_id}`, data);
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to edit trial");
+  }
+  return response.data?.data;
+};
+
+// Update trial (tags, status, notes)
+export const adminUpdateTrial = async (
+  my_trials_id: number,
+  data: {
+    org_id?: number;
+    user_id?: number;
+    tags?: string[];
+    status?: string;
+    notes?: string;
+  }
+) => {
+  // Ensure my_trials_id is included in the payload
+  const payload = { my_trials_id, ...data };
+  await updateTrialSchema.validate(payload);
+  const response = await apbApiClient.put(`/manage/my-trials/update/${my_trials_id}`, payload);
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update trial");
+  }
+  return response.data?.data;
 };

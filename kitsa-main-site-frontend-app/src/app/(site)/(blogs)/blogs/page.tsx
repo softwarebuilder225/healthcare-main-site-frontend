@@ -89,29 +89,13 @@ const BlogPage = () => {
                       src={filteredPosts[0].image}
                       alt={filteredPosts[0].title}
                       fill
-                      style={{ objectFit: "cover" }}
                       className="transition-opacity duration-300"
+                      style={{ objectFit: "cover" }}
                       sizes="(max-width: 768px) 100vw, 50vw"
+                      priority // Load featured image immediately
+                      quality={85} // Slightly reduce quality for faster loading
                     />
                     <div className="absolute inset-0 bg-brand opacity-10"></div>
-                    {/* <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-12 h-12 md:w-16 md:h-16 bg-brand rounded-full flex items-center justify-center">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-6 w-6 md:h-8 md:w-8 text-white"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 5l7 7-7 7"
-                          />
-                        </svg>
-                      </div>
-                    </div> */}
                   </div>
 
                   {/* Right side - Content */}
@@ -191,6 +175,8 @@ const BlogPage = () => {
                                 className="transition-opacity duration-500"
                                 style={{ objectFit: "cover" }}
                                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                loading={index < 4 ? "eager" : "lazy"} // Load first 4 immediately
+                                quality={75} // Reduce quality for thumbnails
                                 placeholder="blur"
                                 blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="
                               />
@@ -225,25 +211,6 @@ const BlogPage = () => {
                   );
                 })}
               </div>
-
-              {/* Pagination */}
-              {/* <div className="flex justify-center mt-12">
-                <nav className="flex items-center space-x-2">
-                  <button className="px-3 py-2 rounded-md text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-[#0057c2]">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                  <button className="px-3 py-2 rounded-md text-sm font-medium bg-brand text-white">1</button>
-                  <button className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-[#0057c2]">2</button>
-                  <button className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-[#0057c2]">3</button>
-                  <button className="px-3 py-2 rounded-md text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-[#0057c2]">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                </nav>
-              </div> */}
             </>
           ) : (
             <div className="text-center py-16">
@@ -280,31 +247,6 @@ const BlogPage = () => {
           )}
         </div>
       </section>
-
-      {/* Newsletter Section */}
-      {/* <section className="relative bg-gradient-to-r from-blue-600 to-indigo-700 py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-white mb-4">
-              Stay Updated with Kitsa
-            </h2>
-            <p className="text-lg text-blue-100 mb-8">
-              Subscribe to our newsletter to receive the latest updates on clinical trials,
-              AI in healthcare, and exclusive insights.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <input
-                type="email"
-                placeholder="Enter your email address"
-                className="px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-white flex-grow max-w-md"
-              />
-              <button className="px-6 py-3 bg-white text-[#0057c2] font-medium rounded-lg hover:bg-gray-100 transition-colors">
-                Subscribe
-              </button>
-            </div>
-          </div>
-        </div>
-      </section> */}
     </>
   );
 };

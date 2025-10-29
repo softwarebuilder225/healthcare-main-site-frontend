@@ -128,7 +128,7 @@ export default function MyProtocolsPage() {
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
   const columns = [
     {
-      label: "ORG",
+      label: "Organization",
       accessor: "org_id",
       renderCell: (row: Protocol) => {
         const org = organizations.find((item) => item.org_id === row.org_id);

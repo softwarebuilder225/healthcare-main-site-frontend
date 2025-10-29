@@ -1,5 +1,4 @@
 import React from "react";
-
 import { DeleteOutlined } from "@ant-design/icons";
 
 import Button from "../Button";
@@ -13,11 +12,7 @@ interface ProtocolFormProps {
   isAddMode: boolean;
   isAdmin?: boolean;
   docFiles: Array<{ id: number; name?: string }>;
-  target_demographic: string[];
   onAddDocFile: () => void;
-  onAddTargetDemographicRecord: () => void;
-  onChangeTargetDemographicRecord: (idx: number, value: string) => void;
-  onRemoveTargetDemographicRecord: (idx: number) => void;
   onChangeDocFile: (file: File, id: number) => void;
   onRemoveDocFile: (id: number) => void;
   onChangeConditions: (values: string[]) => void;
@@ -31,12 +26,8 @@ export default function ProtocolForm({
   isAddMode,
   isAdmin = false,
   docFiles,
-  target_demographic,
   onChange,
   onAddDocFile,
-  onAddTargetDemographicRecord,
-  onChangeTargetDemographicRecord,
-  onRemoveTargetDemographicRecord,
   onChangeDocFile,
   onRemoveDocFile,
   onChangeConditions,
@@ -119,99 +110,22 @@ export default function ProtocolForm({
           />
         </div>
 
-        {/* Background Scientific Information */}
+        {/* Trial Information */}
         <div className="col-span-3">
           <label className="block text-sm font-medium text-gray-900 mb-2">
-            Background Scientific Information
+            Trial Information
           </label>
         </div>
         <div className="col-span-9">
           <TextField
             multiple
-            rows={7}
-            placeholder="Please provide any scientific background information about the drug, molecule or medical device. This will help provide context while generating Protocol Sections"
-            value={protocol.background_scientific || ""}
-            onChange={onChange("background_scientific")}
+            rows={15}
+            placeholder="Provide detailed trial information (scientific background, rationale, constraints, demographics, etc.)"
+            value={protocol.trial_info || ""}
+            onChange={onChange("trial_info")}
             variant="primary"
             className="w-full"
           />
-        </div>
-
-        {/* Trial Rationale */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Trial Rationale
-          </label>
-        </div>
-        <div className="col-span-9">
-          <TextField
-            multiple
-            rows={3}
-            placeholder="Key Trial Rationale - Why are you conducting this trial?"
-            value={protocol.trial_rationale || ""}
-            onChange={onChange("trial_rationale")}
-            variant="primary"
-            className="w-full"
-          />
-        </div>
-
-        {/* Trial Constraints */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Trial Constraints
-          </label>
-        </div>
-        <div className="col-span-9">
-          <TextField
-            multiple
-            rows={3}
-            placeholder="Trial Constraints"
-            value={protocol.trial_constraints || ""}
-            onChange={onChange("trial_constraints")}
-            variant="primary"
-            className="w-full"
-          />
-        </div>
-
-        {/* Target Demographic */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Target Demographic
-          </label>
-          <p className="text-sm text-[#8c8c8c] italic">
-            Specify the target population based on medical relevance(e.g.,
-            diagnostics, conditions), not eligibility (age, race, gender).
-          </p>
-        </div>
-        <div className="col-span-9">
-          <div className="space-y-2">
-            {target_demographic.map((item, idx) => (
-              <div key={idx} className="flex gap-2 items-center">
-                <div className="flex-1">
-                  <TextField
-                    value={item}
-                    onChange={(e) =>
-                      onChangeTargetDemographicRecord(idx, e.target.value)
-                    }
-                    placeholder="Target Demographic"
-                    variant="primary"
-                    className="w-full"
-                  />
-                </div>
-                <button
-                  onClick={() => onRemoveTargetDemographicRecord(idx)}
-                  className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
-                >
-                  <DeleteOutlined />
-                </button>
-              </div>
-            ))}
-            <Button
-              title="Add New Row"
-              size="small"
-              onClick={onAddTargetDemographicRecord}
-            />
-          </div>
         </div>
 
         {/* Upload Trial Documents */}

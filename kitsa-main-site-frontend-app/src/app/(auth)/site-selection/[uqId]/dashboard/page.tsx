@@ -318,6 +318,45 @@ export default function SiteSelectionDashboardPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
+  // Store feasibility data for all sites when sites data changes
+  useEffect(() => {
+    if (sites.length > 0 && siteSelectionDetails) {
+      sites.forEach((row) => {
+        const siteName = row.site?.name || "";
+        const trialId = siteSelectionDetails?.trial_id || "N/A";
+        const kitsaId = row.site?.kitsa_id || "N/A";
+        const profileId = row.site?.profile_id || row.site?.id;
+        const status = row.status || "shortlisted";
+        const availableStatus =
+          filters.filter((f) => f.key === "status").map((f) => f.options)[0] ||
+          [];
+
+        const siteAddr = [
+          row.site?.location?.city,
+          row.site?.location?.state,
+          row.site?.location?.zip,
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+        const siteData = {
+          name: siteName,
+          trialId: trialId,
+          kitsaId: kitsaId,
+          profileId: profileId,
+          address: siteAddr,
+          status: status,
+          availableStatus: availableStatus,
+        };
+
+        localStorage.setItem(
+          `site-feasibility-data-${row.id}`,
+          JSON.stringify(siteData)
+        );
+      });
+    }
+  }, [sites, siteSelectionDetails, filters]);
+
   const buildFilterParams = (
     filtersToUse: FilterField[],
     isReset: boolean = false
@@ -326,7 +365,7 @@ export default function SiteSelectionDashboardPage() {
       site_selection_id: parseInt(siteSelectionId),
       page: pagination.page - 1, // Backend expects 0-based pagination
       limit: pagination.pageSize,
-      sort_by: "updated_at", // Add sorting by updated_at
+      sort_by: "updated_at",
       sort_order: "desc", // Sort in descending order (newest first)
     };
 

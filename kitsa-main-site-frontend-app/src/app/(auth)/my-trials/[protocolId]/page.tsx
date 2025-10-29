@@ -22,19 +22,12 @@ export default function ProtocolEditPage() {
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [changed, setChanged] = useState(false);
-  const [targetDemographicItems, setTargetDemographicItems] = useState<
-    string[]
-  >([]);
-
   const [sponsorTrial, setSponsorTrial] = useState<SponsorTrial>({
     trial_id: "",
     trial_title: "",
     protocol_version_name: "",
     conditions: [],
-    background_scientific: "",
-    trial_rationale: "",
-    trial_constraints: "",
-    target_demographic: {},
+    trial_info: "",
     trial_documentation: [],
   });
   const [docFiles, setDocFiles] = useState<
@@ -51,7 +44,6 @@ export default function ProtocolEditPage() {
         .then((responseData: any) => {
           setSponsorTrial({
             ...responseData,
-            target_demographic: responseData?.target_demographic,
           });
         })
         .catch((err: any) => {
@@ -66,12 +58,6 @@ export default function ProtocolEditPage() {
     }
   }, [protocolId]);
 
-  useEffect(() => {
-    if (!sponsorTrial.target_demographic) return;
-
-    setTargetDemographicItems(sponsorTrial.target_demographic?.value || []);
-  }, [sponsorTrial.target_demographic]);
-
   const handleSave = async () => {
     try {
       setIsSaving(true);
@@ -82,10 +68,7 @@ export default function ProtocolEditPage() {
         trial_title: sponsorTrial.trial_title,
         protocol_version_name: sponsorTrial.protocol_version_name,
         conditions: sponsorTrial.conditions,
-        background_scientific: sponsorTrial.background_scientific,
-        trial_rationale: sponsorTrial.trial_rationale,
-        trial_constraints: sponsorTrial.trial_constraints,
-        target_demographic: { value: targetDemographicItems },
+        trial_info: sponsorTrial.trial_info,
       };
 
       if (isAddMode) {
@@ -108,40 +91,19 @@ export default function ProtocolEditPage() {
 
   const handleSponsorTrialChange =
     (field: string) =>
-      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setSponsorTrial((prevTrial) => ({
-          ...prevTrial,
-          [field]: e.target?.value ?? e,
-        }));
-        setChanged(true);
-      };
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setSponsorTrial((prevTrial) => ({
+        ...prevTrial,
+        [field]: e.target?.value ?? e,
+      }));
+      setChanged(true);
+    };
 
   const handleConditionsChange = (values: string[]) => {
     setSponsorTrial({
       ...sponsorTrial,
       conditions: values,
     });
-    setChanged(true);
-  };
-
-  const handleChangeTargetDemographicRecord = (idx: number, value: string) => {
-    setTargetDemographicItems(
-      targetDemographicItems.map((item, index) =>
-        index === idx ? value : item
-      )
-    );
-    setChanged(true);
-  };
-
-  const handleAddTargetDemographicRecord = () => {
-    setTargetDemographicItems([...targetDemographicItems, ""]);
-    setChanged(true);
-  };
-
-  const handleRemoveTargetDemographicRecord = (idx: number) => {
-    setTargetDemographicItems((prevItems) =>
-      prevItems.filter((_, index) => index !== idx)
-    );
     setChanged(true);
   };
 
@@ -162,14 +124,11 @@ export default function ProtocolEditPage() {
 
   const breadcrumbLinks =
     protocolId && protocolId !== "add"
-      ? [
-        { title: "My Trials", to: "/my-trials" },
-        { title: "Edit Protocol" },
-      ]
+      ? [{ title: "My Trials", to: "/my-trials" }, { title: "Edit Protocol" }]
       : [
-        { title: "My Trials", to: "/my-trials" },
-        { title: "Add New Protocol" },
-      ];
+          { title: "My Trials", to: "/my-trials" },
+          { title: "Add New Protocol" },
+        ];
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8 md:py-8 font-roboto">
@@ -226,15 +185,7 @@ export default function ProtocolEditPage() {
                 protocol={sponsorTrial}
                 isAddMode={isAddMode}
                 docFiles={docFiles}
-                target_demographic={targetDemographicItems}
                 onAddDocFile={handleAddFileUploader}
-                onAddTargetDemographicRecord={handleAddTargetDemographicRecord}
-                onChangeTargetDemographicRecord={
-                  handleChangeTargetDemographicRecord
-                }
-                onRemoveTargetDemographicRecord={
-                  handleRemoveTargetDemographicRecord
-                }
                 onChange={handleSponsorTrialChange}
                 onChangeConditions={handleConditionsChange}
                 onChangeDocFile={handleChangeDocFile}

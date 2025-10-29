@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { CloseOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, UserOutlined, HomeOutlined } from "@ant-design/icons";
+import {
+  CloseOutlined,
+  EnvironmentOutlined,
+  MailOutlined,
+  PhoneOutlined,
+  UserOutlined,
+  HomeOutlined,
+} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -22,7 +29,7 @@ export interface SiteRegistrationDetailsModalProps {
   organizations: OrganizationInfo[];
 
   /** Handler called when user creates a site on the request */
-  onCreateSite: (requestId: number) => Promise<void>;
+  onCreateSite: (data: any) => Promise<void>;
 
   /** Handler called when user approves the request */
   onApprove: (
@@ -102,7 +109,7 @@ export default function RegisterSiteDetailsModal({
 
     clearMessage();
     try {
-      await onCreateSite(request.id);
+      await onCreateSite({});
       setMessage("Site created successfully!");
       setMessageType("success");
     } catch (error: any) {
@@ -189,13 +196,13 @@ export default function RegisterSiteDetailsModal({
   // Build full address
   const fullAddress = [
     request.site_address,
-    [
-      request.site_city,
-      request.site_state,
-      request.site_zip_code,
-    ].filter(Boolean).join(", "),
+    [request.site_city, request.site_state, request.site_zip_code]
+      .filter(Boolean)
+      .join(", "),
     request.site_country,
-  ].filter(Boolean).join(", ");
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -250,25 +257,22 @@ export default function RegisterSiteDetailsModal({
               </div>
               <div className="p-6">
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <InfoField 
-                    label="Contact Name" 
+                  <InfoField
+                    label="Contact Name"
                     value={request.contact_name}
                     icon={<UserOutlined />}
                   />
-                  <InfoField 
-                    label="Contact Email" 
+                  <InfoField
+                    label="Contact Email"
                     value={request.contact_email}
                     icon={<MailOutlined />}
                   />
-                  <InfoField 
-                    label="Contact Phone" 
+                  <InfoField
+                    label="Contact Phone"
                     value={request.contact_phone}
                     icon={<PhoneOutlined />}
                   />
-                  <InfoField 
-                    label="Role" 
-                    value={request.role} 
-                  />
+                  <InfoField label="Role" value={request.role} />
                 </dl>
               </div>
             </MainCard>
@@ -282,13 +286,13 @@ export default function RegisterSiteDetailsModal({
               </div>
               <div className="p-6">
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <InfoField 
-                    label="Site Name" 
+                  <InfoField
+                    label="Site Name"
                     value={request.site_name}
                     icon={<HomeOutlined />}
                   />
-                  <InfoField 
-                    label="Address" 
+                  <InfoField
+                    label="Address"
                     value={fullAddress}
                     className="md:col-span-2"
                     icon={<EnvironmentOutlined />}

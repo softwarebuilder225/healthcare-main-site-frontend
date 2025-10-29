@@ -5,6 +5,7 @@ import TextField from "@/components/ui/TextField";
 import TagInput from "@/components/ui/TagInput";
 import { DeleteOutlined } from "@ant-design/icons";
 import { ActionMeta } from "react-select";
+import { QueryCondition } from "@/types/volunteer-query";
 
 // Define comparators by data type
 const comparatorsByType = {
@@ -96,14 +97,6 @@ interface TableDefinition {
   };
 }
 
-interface RowData {
-  table: string;
-  column: string;
-  columnType: string;
-  comparator: string;
-  value: string | string[];
-}
-
 interface SelectOption {
   label: string;
   value: string;
@@ -113,8 +106,8 @@ interface ConditionRowProps {
   tableDefinitions: {
     [key: string]: TableDefinition;
   };
-  rowData: RowData;
-  onUpdate: (data: RowData) => void;
+  rowData: QueryCondition;
+  onUpdate: (data: QueryCondition) => void;
   onDelete: (index: number) => void;
   canDelete?: boolean;
   index: number;
@@ -203,7 +196,7 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
         ...rowData,
         table: option.value,
         column: "",
-        comparator: "",
+        comparator: "=",
         columnType: "",
       });
     }

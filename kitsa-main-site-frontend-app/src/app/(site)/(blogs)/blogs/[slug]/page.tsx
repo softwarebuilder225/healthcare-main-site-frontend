@@ -16,6 +16,81 @@ const createSlug = (title: string): string => {
     .replace(/-+/g, "-"); // Remove consecutive hyphens
 };
 
+// Helper function to parse text with both bold and links
+const parseTextWithBoldAndLinks = (text: string): JSX.Element => {
+  // First, handle markdown links [text](url)
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  const parts: (string | { type: 'link', text: string, url: string })[] = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = linkRegex.exec(text)) !== null) {
+    // Add text before the link
+    if (match.index > lastIndex) {
+      parts.push(text.substring(lastIndex, match.index));
+    }
+
+    // Add the link
+    parts.push({
+      type: 'link',
+      text: match[1],
+      url: match[2]
+    });
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  // Add remaining text
+  if (lastIndex < text.length) {
+    parts.push(text.substring(lastIndex));
+  }
+
+  // If no links found, just parse bold
+  if (parts.length === 0) {
+    return parseTextWithBold(text);
+  }
+
+  // Now process each part for bold text and render
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (typeof part === 'string') {
+          // Parse bold in this text segment
+          return <span key={index}>{parseTextWithBold(part)}</span>;
+        } else if (part.type === 'link') {
+          // Check if it's an internal or external link
+          const isExternal = part.url.startsWith('http');
+
+          if (isExternal) {
+            return (
+              <a
+                key={index}
+                href={part.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#0057c2] hover:underline font-medium"
+              >
+                {parseTextWithBold(part.text)}
+              </a>
+            );
+          } else {
+            return (
+              <Link
+                key={index}
+                href={part.url}
+                className="text-[#0057c2] hover:underline font-medium"
+              >
+                {parseTextWithBold(part.text)}
+              </Link>
+            );
+          }
+        }
+        return null;
+      })}
+    </>
+  );
+};
+
 // Helper function to parse text and convert **text** to bold
 const parseTextWithBold = (text: string): JSX.Element => {
   const parts = text.split(/(\*\*.*?\*\*)/);
@@ -43,9 +118,47 @@ const ParagraphContent = ({ content }: { content: any }) => {
   if (typeof content === "string") {
     return (
       <p className="mb-4 text-gray-700">
-        {parseTextWithBold(content)}
+        {parseTextWithBoldAndLinks(content)}
       </p>
     );
+  }
+
+  // IMPORTANT: Handle single image object BEFORE checking for array
+  if (content && typeof content === "object" && !Array.isArray(content)) {
+    // Handle single image object
+    if (content.type === "image") {
+      return (
+        <div className="my-6 relative h-64 md:h-96 rounded-lg overflow-hidden">
+          <Image
+            src={content.path || content.src}
+            alt={content.alt || "Blog image"}
+            fill
+            style={{ objectFit: "cover" }}
+            className="transition-opacity duration-300"
+            sizes="(max-width: 768px) 100vw, 800px"
+          />
+        </div>
+      );
+    }
+
+    // Handle single text object
+    if (content.type === "text") {
+      return (
+        <p className="mb-6 text-gray-700">
+          {content.key && (
+            <strong className="font-bold text-gray-700">
+              {parseTextWithBoldAndLinks(content.key)}:{" "}
+            </strong>
+          )}
+          {parseTextWithBoldAndLinks(content.value)}
+        </p>
+      );
+    }
+
+    // Handle subParagraph
+    if (content.type === "subParagraph") {
+      return <SubParagraphContent subParagraph={content} />;
+    }
   }
 
   if (Array.isArray(content)) {
@@ -59,10 +172,10 @@ const ParagraphContent = ({ content }: { content: any }) => {
             <p key={index} className="mb-4 text-gray-700">
               {item.key && (
                 <strong className="font-bold text-gray-700">
-                  {parseTextWithBold(item.key)}:{" "}
+                  {parseTextWithBoldAndLinks(item.key)}:{" "}
                 </strong>
               )}
-              {parseTextWithBold(item.value)}
+              {parseTextWithBoldAndLinks(item.value)}
             </p>
           ))}
         </div>
@@ -80,12 +193,12 @@ const ParagraphContent = ({ content }: { content: any }) => {
                   {item.key ? (
                     <span>
                       <span className="font-semibold text-gray-700">
-                        {parseTextWithBold(item.key)}:{" "}
+                        {parseTextWithBoldAndLinks(item.key)}:{" "}
                       </span>
-                      {parseTextWithBold(item.value)}
+                      {parseTextWithBoldAndLinks(item.value)}
                     </span>
                   ) : (
-                    <span>{parseTextWithBold(item.value)}</span>
+                    <span>{parseTextWithBoldAndLinks(item.value)}</span>
                   )}
                 </li>
               );
@@ -96,14 +209,14 @@ const ParagraphContent = ({ content }: { content: any }) => {
       );
     }
 
-    // Handle other array content
+    // Handle other array content including images
     return (
       <>
         {content.map((item, index) => {
           if (typeof item === "string") {
             return (
-              <p key={index} className="mb-4">
-                {parseTextWithBold(item)}
+              <p key={index} className="mb-4 text-gray-700">
+                {parseTextWithBoldAndLinks(item)}
               </p>
             );
           }
@@ -113,22 +226,23 @@ const ParagraphContent = ({ content }: { content: any }) => {
               <p key={index} className="mb-6 text-gray-700">
                 {item.key && (
                   <strong className="font-bold text-gray-700">
-                    {parseTextWithBold(item.key)}:{" "}
+                    {parseTextWithBoldAndLinks(item.key)}:{" "}
                   </strong>
                 )}
-                {parseTextWithBold(item.value)}
+                {parseTextWithBoldAndLinks(item.value)}
               </p>
             );
           }
 
+          // IMAGE HANDLING in arrays
           if (item.type === "image") {
             return (
               <div
                 key={index}
-                className="my-6 relative h-64 rounded-lg overflow-hidden"
+                className="my-6 relative h-64 md:h-96 rounded-lg overflow-hidden"
               >
                 <Image
-                  src={item.src}
+                  src={item.path || item.src}
                   alt={item.alt || "Blog image"}
                   fill
                   style={{ objectFit: "cover" }}
@@ -425,6 +539,7 @@ const BlogDetailPage = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
           <h1 className="text-2xl font-bold mb-4">Loading...</h1>
         </div>
       </div>
@@ -456,6 +571,8 @@ const BlogDetailPage = () => {
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.summary} />
         <meta property="og:image" content={post.image} />
+        {/* Preload hero image */}
+        <link rel="preload" as="image" href={post.image} />
       </Head>
 
       {/* Hero Section */}
@@ -531,6 +648,8 @@ const BlogDetailPage = () => {
                 style={{ objectFit: "cover" }}
                 className="transition-opacity duration-300"
                 sizes="(max-width: 768px) 100vw, 800px"
+                priority // Load hero image immediately
+                quality={90} // Higher quality for hero
               />
               <div className="absolute inset-0 bg-brand opacity-10"></div>
             </div>
@@ -563,7 +682,7 @@ const BlogDetailPage = () => {
                                   key={pIndex}
                                   className="mb-4 text-gray-700 dark:text-gray-300"
                                 >
-                                  {parseTextWithBold(paragraph)}
+                                  {parseTextWithBoldAndLinks(paragraph)}
                                 </p>
                               );
                             }
@@ -671,24 +790,23 @@ const BlogDetailPage = () => {
                 Related Articles
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedPosts.map((relatedPost) => (
+                {relatedPosts.map((relatedPost, index) => (
                   <Link
-                    href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)
-                      }`}
+                    href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)}`}
                     key={relatedPost.id}
                   >
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
                       <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden">
-                        <div className="relative">
+                        <div className="relative h-48">
                           <Image
                             src={relatedPost.image}
                             alt={relatedPost.title}
-                            width={600}
-                            height={400}
-                            layout="responsive"
+                            fill
                             className="transition-opacity duration-500"
                             style={{ objectFit: "cover" }}
                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            loading="lazy" // Lazy load related posts
+                            quality={75}
                             placeholder="blur"
                             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="
                           />

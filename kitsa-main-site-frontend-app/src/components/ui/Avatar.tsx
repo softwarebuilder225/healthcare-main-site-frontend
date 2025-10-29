@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProfileImage from "@/components/ui/ProfileImage";
 
 interface UserAvatarProps {
   isAuthenticated: boolean;
@@ -13,14 +13,11 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     if (user.image) {
       return (
         <div className="h-full w-full overflow-hidden">
-          <Image
-            src={user.image}
-            alt="User avatar"
-            width={32}
-            height={32}
-            className="h-full w-full object-cover rounded-xl"
-            priority
-            unoptimized
+          <ProfileImage
+            src={user.image || "/images/profile.png"}
+            fallbackSrc="/images/profile.png"
+            alt="Profile"
+            className={`rounded-full object-cover transition-all duration-200`}
           />
         </div>
       );

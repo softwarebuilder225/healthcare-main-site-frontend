@@ -13,7 +13,6 @@ import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
@@ -22,12 +21,12 @@ import {
   adminListMyTrials,
   adminAddMyTrial,
   adminDeleteMyTrial,
+  adminUpdateTrial,
 } from "@/app/api/kitsa-admin/manage/my-trials";
-import { updateTrial } from "@/app/api/my-trials/apb";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { AdminOrganization } from "@/types/user";
-import NewProtocolModal from "./NewMyTrialsModal";
+import NewProtocolModal from "./AddMyTrialsModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
 export default function ManageMyTrialsPage() {
@@ -104,7 +103,7 @@ export default function ManageMyTrialsPage() {
 
   const columns = useMemo(() => [
     {
-      label: "ORG",
+      label: "Organization",
       accessor: "org_id",
       renderCell: (row: any) => {
         const org = organizations.find((item) => item.org_id === row.org_id);
@@ -133,7 +132,7 @@ export default function ManageMyTrialsPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={(payload: any) => updateTrial(payload.my_trials_id, payload)}
+          api={(payload: any) => adminUpdateTrial(payload.my_trials_id, payload)}
           buildPayload={(row, status) => ({
             my_trials_id: row.id,
             org_id: row.org_id,
@@ -157,7 +156,7 @@ export default function ManageMyTrialsPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={(payload: any) => updateTrial(payload.my_trials_id, payload)}
+          api={(payload: any) => adminUpdateTrial(payload.my_trials_id, payload)}
           buildPayload={(row: any, tags: any) => ({
             my_trials_id: row.id,
             org_id: row.org_id,

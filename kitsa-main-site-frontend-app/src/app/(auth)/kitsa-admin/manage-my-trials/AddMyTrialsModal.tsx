@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import { CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
@@ -9,14 +9,22 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Autocomplete from "@/components/ui/Autocomplete";
+import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { AdminOrganization } from "@/types/user";
 import { AutocompleteOption } from "@/types/pipelines";
 
-// Validation schema for my-trials
+// Validation schema matching backend CreateMyTrialsForm
 const myTrialSchema = Yup.object({
   org_id: Yup.number().required("Organization is required").min(1),
   trial_id: Yup.string().required("Trial ID is required"),
   my_trials_version_name: Yup.string().required("Version name is required"),
+
+  // Optional fields - use notRequired() instead of optional()
+  tags: Yup.array().of(Yup.string().required()).notRequired().default([]),
+  notes: Yup.string().notRequired().default(""),
+  trial_title: Yup.string().notRequired().default(""),
+  conditions: Yup.array().of(Yup.string().required()).notRequired().default([]),
+  trial_info: Yup.string().notRequired().default(""),
 });
 
 type MyTrialFormValues = Yup.InferType<typeof myTrialSchema>;
@@ -35,7 +43,6 @@ export default function NewMyTrialsModal({
   onSave: (data: MyTrialFormValues) => Promise<void>;
 }) {
   const [selectedOrg, setSelectedOrg] = useState<AutocompleteOption | null>(null);
-
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
@@ -46,6 +53,7 @@ export default function NewMyTrialsModal({
     control,
     formState: { errors },
     setValue,
+    watch,
     clearErrors,
   } = useForm<MyTrialFormValues>({
     resolver: yupResolver(myTrialSchema),
@@ -53,6 +61,11 @@ export default function NewMyTrialsModal({
       org_id: 0,
       trial_id: "",
       my_trials_version_name: "",
+      tags: [],
+      notes: "",
+      trial_title: "",
+      conditions: [],
+      trial_info: "",
     },
   });
 
@@ -66,7 +79,16 @@ export default function NewMyTrialsModal({
   useEffect(() => {
     if (isOpen) {
       setSelectedOrg(null);
-      reset({ org_id: 0, trial_id: "", my_trials_version_name: "" });
+      reset({
+        org_id: 0,
+        trial_id: "",
+        my_trials_version_name: "",
+        tags: [],
+        notes: "",
+        trial_title: "",
+        conditions: [],
+        trial_info: "",
+      });
       clearMessage();
       clearErrors();
     }
@@ -85,8 +107,21 @@ export default function NewMyTrialsModal({
     if (!selectedOrg) return;
     clearMessage();
     try {
-      await onSave(data);
-      reset({ org_id: 0, trial_id: "", my_trials_version_name: "" });
+      // Only send fields that have values
+      const payload: any = {
+        org_id: data.org_id,
+        trial_id: data.trial_id,
+        my_trials_version_name: data.my_trials_version_name,
+      };
+
+      if (data.tags && data.tags.length > 0) payload.tags = data.tags;
+      if (data.notes && data.notes.trim()) payload.notes = data.notes;
+      if (data.trial_title && data.trial_title.trim()) payload.trial_title = data.trial_title;
+      if (data.conditions && data.conditions.length > 0) payload.conditions = data.conditions;
+      if (data.trial_info && data.trial_info.trim()) payload.trial_info = data.trial_info;
+
+      await onSave(payload);
+      reset();
       clearErrors();
       onClose();
     } catch (error) {
@@ -104,7 +139,7 @@ export default function NewMyTrialsModal({
   };
 
   const handleClose = () => {
-    reset({ org_id: 0, trial_id: "", my_trials_version_name: "" });
+    reset();
     clearErrors();
     clearMessage();
     onClose();
@@ -140,8 +175,8 @@ export default function NewMyTrialsModal({
     );
   };
 
-  const submitButtonText = "Add";
-  const loadingText = "Adding...";
+  const tags = watch("tags") || [];
+  const conditions = watch("conditions") || [];
 
   return (
     <Modal
@@ -173,7 +208,7 @@ export default function NewMyTrialsModal({
             disabled={loading}
           />
           <Button
-            title={loading ? loadingText : submitButtonText}
+            title={loading ? "Adding..." : "Add"}
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit, onFormError)}
@@ -186,7 +221,8 @@ export default function NewMyTrialsModal({
         {renderMessage()}
         <MainCard className="p-6 overflow-visible" border={true}>
           <div className="space-y-6">
-            <div className="mt-8 relative z-50">
+            {/* Organization - Required */}
+            <div className="relative z-50">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Select Organization <span className="text-red-500">*</span>
               </label>
@@ -201,6 +237,8 @@ export default function NewMyTrialsModal({
                 </p>
               )}
             </div>
+
+            {/* Trial ID - Required */}
             <div className="relative">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Trial ID <span className="text-red-500">*</span>
@@ -225,7 +263,9 @@ export default function NewMyTrialsModal({
                 </p>
               )}
             </div>
-            <div className="pb-10 relative">
+
+            {/* Version Name - Required */}
+            <div className="relative">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Version Name <span className="text-red-500">*</span>
               </label>
@@ -248,6 +288,117 @@ export default function NewMyTrialsModal({
                   {errors.my_trials_version_name.message}
                 </p>
               )}
+            </div>
+
+            {/* Trial Title - Optional */}
+            <div className="relative">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Trial Title
+              </label>
+              <Controller
+                name="trial_title"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    id="trial_title"
+                    type="text"
+                    value={field.value || ""}
+                    {...register("trial_title")}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Conditions - Optional */}
+            <div className="relative z-40">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Conditions
+              </label>
+              <Controller
+                name="conditions"
+                control={control}
+                render={({ field }) => (
+                  <CreatableAutocomplete
+                    isMulti
+                    options={[]}
+                    value={conditions.map((condition: string) => ({
+                      label: condition,
+                      value: condition,
+                    }))}
+                    onChange={(newValues) =>
+                      field.onChange((newValues || []).map((v: any) => v.value))
+                    }
+                    placeholder="Enter conditions"
+                  />
+                )}
+              />
+            </div>
+
+            {/* Trial Info - Optional */}
+            <div className="relative">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Trial Information
+              </label>
+              <Controller
+                name="trial_info"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    id="trial_info"
+                    multiple
+                    rows={4}
+                    value={field.value || ""}
+                    {...register("trial_info")}
+                    placeholder="Provide trial information"
+                  />
+                )}
+              />
+            </div>
+
+            {/* Tags - Optional */}
+            <div className="relative z-30">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Tags
+              </label>
+              <Controller
+                name="tags"
+                control={control}
+                render={({ field }) => (
+                  <CreatableAutocomplete
+                    isMulti
+                    options={[]}
+                    value={tags.map((tag: string) => ({
+                      label: tag,
+                      value: tag,
+                    }))}
+                    onChange={(newValues) =>
+                      field.onChange((newValues || []).map((v: any) => v.value))
+                    }
+                    placeholder="Add tags"
+                  />
+                )}
+              />
+            </div>
+
+            {/* Notes - Optional */}
+            <div className="relative pb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Notes
+              </label>
+              <Controller
+                name="notes"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    id="notes"
+                    multiple
+                    rows={3}
+                    value={field.value || ""}
+                    {...register("notes")}
+                    placeholder="Add any additional notes"
+                  />
+                )}
+              />
             </div>
           </div>
         </MainCard>

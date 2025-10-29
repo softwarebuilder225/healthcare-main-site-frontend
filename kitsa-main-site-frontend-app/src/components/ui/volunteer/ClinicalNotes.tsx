@@ -1,25 +1,16 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState, useRef } from "react";
-import { InboxOutlined } from "@ant-design/icons";
+import { InboxOutlined, LoadingOutlined } from "@ant-design/icons";
 import HighlightWithinTextarea from "react-highlight-within-textarea";
 import MainCard from "@/components/ui/MainCard";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
-import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { VolunteerComment } from "@/types/volunteers";
 
 interface ClinicalNotesData {
   clinical_notes_date?: string;
   clinical_notes_text?: string;
   clinical_notes_display_id?: string;
-}
-
-interface HistoryItem {
-  id: string;
-  display: boolean;
-  display_date: string;
-  text: string;
-  user_name: string;
 }
 
 interface ClinicalNotesProps {
@@ -31,9 +22,9 @@ interface ClinicalNotesProps {
   setCurrentOccurrenceIndex: (index: number) => void;
   textRef: React.RefObject<HTMLDivElement>;
   relevantNotes?: string[];
-  histories: HistoryItem[];
-  setHistories: (histories: HistoryItem[]) => void;
-  selectedVid: number;
+  histories: VolunteerComment[];
+  onSaveObservation: (observation: string) => Promise<void>;
+  onArchiveObservation: (observationId: string) => Promise<void>;
   isVolunteerDetailPage?: boolean;
 }
 
@@ -47,8 +38,8 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
   textRef,
   relevantNotes,
   histories,
-  setHistories,
-  selectedVid,
+  onSaveObservation,
+  onArchiveObservation,
   isVolunteerDetailPage = true,
 }) => {
   const [isSavingObservation, setIsSavingObservation] = useState(false);
@@ -97,35 +88,17 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
 
   const handleObservationSave = async () => {
     setIsSavingObservation(true);
-    try {
-      const payload = { volunteer_id: selectedVid, observation: observation };
-      const responseData = await myVolunteersUpdateDetails({
-        ...payload,
-      });
-      setObservation("");
-      setHistories(responseData);
-      showSuccessToast("Observation saved successfully");
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save observation");
-    } finally {
+    onSaveObservation(observation).finally(() => {
       setIsSavingObservation(false);
-    }
+      setObservation("");
+    });
   };
 
   const handleObservationArchive = async (id: string) => {
     setLoadingId(id);
-    try {
-      const payload = { volunteer_id: selectedVid, archive_observation: id };
-      const responseData = await myVolunteersUpdateDetails({
-        ...payload,
-      });
-      setHistories(responseData);
-      showSuccessToast("Observation archived successfully");
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to archive observation");
-    } finally {
+    onArchiveObservation(id).finally(() => {
       setLoadingId(null);
-    }
+    });
   };
 
   return (
@@ -305,6 +278,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                 <Button
                   variant="primary"
                   title="Save"
+                  startIcon={isSavingObservation ? <LoadingOutlined /> : null}
                   onClick={handleObservationSave}
                   disabled={isSavingObservation || !observation}
                   className="flex items-center space-x-2"

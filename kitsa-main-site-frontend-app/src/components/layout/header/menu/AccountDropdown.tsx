@@ -14,7 +14,7 @@ import {
 const DROPDOWN_DIMENSIONS = {
   authenticated: { width: 250, height: 150 },
   unauthenticated: { width: 250, height: 48 },
-  hasActiveOrg: { width: 250, height: 184 },
+  hasActiveOrg: { width: 250, height: "auto" },
   orgSwitcher: { width: 250, height: "auto" }, // Dynamic height for org list
 };
 
@@ -59,10 +59,56 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   return (
     <div className="relative font-roboto" ref={accountMenuRef}>
       <div
-        className="h-8 w-8 overflow-hidden rounded-full bg-primary text-white flex items-center justify-center hover:cursor-pointer"
+        className={`overflow-hidden rounded-full text-[#344545] flex items-center hover:cursor-pointer ${
+          activeOrganization?.id
+            ? "px-3 py-2 gap-3"
+            : "h-10 w-10 justify-center"
+        }`}
         onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
       >
-        <UserAvatar isAuthenticated={isAuthenticated} user={user} />
+        {activeOrganization?.id ? (
+          <>
+            <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center text-[#344545] font-semibold text-sm flex-shrink-0">
+              {activeOrganization.logo_url ? (
+                <Image
+                  src={activeOrganization.logo_url}
+                  alt={activeOrganization?.name?.charAt(0)?.toUpperCase()}
+                  width={32}
+                  height={32}
+                  className="h-full w-full object-cover rounded-full"
+                  priority
+                  unoptimized
+                  onError={(e) => {
+                    // Hide the image and show the fallback text
+                    e.currentTarget.style.display = "none";
+                    e.currentTarget.nextElementSibling?.classList.remove(
+                      "hidden"
+                    );
+                  }}
+                />
+              ) : null}
+              <span
+                className={`text-white font-semibold text-base ${
+                  activeOrganization.logo_url ? "hidden" : ""
+                }`}
+              >
+                {activeOrganization?.name?.charAt(0)?.toUpperCase()}
+              </span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold text-[#344545] text-sm truncate">
+                {activeOrganization?.name}
+              </h3>
+              <p className="text-xs text-[#344545] truncate">
+                {activeOrganization?.role}
+              </p>
+            </div>
+          </>
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <UserAvatar isAuthenticated={isAuthenticated} user={user} />
+          </div>
+        )}
       </div>
 
       {accountNavbarOpen && (
@@ -103,7 +149,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       return (
                         <button
                           key={org.id}
-                          className={`flex items-center w-full px-4 py-3 text-left transition-colors group ${
+                          className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
                             isDisabled
                               ? "cursor-not-allowed"
                               : "hover:bg-gray-50 cursor-pointer"
@@ -145,75 +191,11 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             ) : (
               // Main Dropdown View
               <div>
-                {/* User Section */}
-                {activeOrganization?.id ? (
-                  <div className="px-4 pt-2">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
-                        {activeOrganization.logo_url ? (
-                          <Image
-                            src={activeOrganization.logo_url}
-                            alt={activeOrganization?.name
-                              ?.charAt(0)
-                              ?.toUpperCase()}
-                            width={32}
-                            height={32}
-                            className="h-full w-full object-cover rounded-xl"
-                            priority
-                            unoptimized
-                            onError={(e) => {
-                              // Hide the image and show the fallback text
-                              e.currentTarget.style.display = "none";
-                              e.currentTarget.nextElementSibling?.classList.remove(
-                                "hidden"
-                              );
-                            }}
-                          />
-                        ) : null}
-                        <span
-                          className={`text-white font-semibold text-lg ${
-                            activeOrganization.logo_url ? "hidden" : ""
-                          }`}
-                        >
-                          {activeOrganization?.name?.charAt(0)?.toUpperCase()}
-                        </span>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-gray-900 text-base truncate">
-                          {activeOrganization?.name}
-                        </h3>
-                        <p className="text-sm text-gray-500 truncate">
-                          {activeOrganization?.role}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="px-4 pt-4">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
-                        <UserAvatar
-                          isAuthenticated={isAuthenticated}
-                          user={user}
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-gray-900 text-base truncate">
-                          {user?.name}
-                        </h3>
-                        <p className="text-sm text-gray-500 truncate">
-                          {user?.email}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 {/* User Menu Items */}
-                <div className="pb-3 px-1">
+                <div className="py-3 px-1">
                   {availableOrganizations?.length > 1 && (
                     <button
-                      className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                      className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                       onClick={handleOrgSwitchClick}
                     >
                       <span>Switch Organization</span>

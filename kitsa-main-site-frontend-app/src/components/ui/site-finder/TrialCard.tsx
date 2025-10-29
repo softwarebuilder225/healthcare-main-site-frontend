@@ -5,29 +5,31 @@ const TrialCard: React.FC<{
   formatDate: (date: string) => string;
 }> = ({ trial, formatDate }) => (
   <div className="bg-white relative rounded-[16px] border border-[#DDDDDD]">
-    <div className="p-4">
-      <div
-        className={`absolute top-[10px] right-0 rounded-br-none rounded-tr-none p-[4px] md:p-[10px] rounded-[8px] text-xs font-medium bg-[#F1F1F1] text-[#005C4B]`}
-      >
-        {trial.recruitment_status}
+    <div className="p-0">
+      <div className="p-4">
+        <div
+          className={`absolute top-[10px] right-0 rounded-br-none rounded-tr-none p-[4px] md:p-[10px] rounded-[8px] text-xs font-medium bg-[#F1F1F1] text-[#005C4B]`}
+        >
+          {trial.recruitment_status}
+        </div>
+
+        <h3 className="mb-2 pr-24">
+          <a
+            href={`https://clinicaltrials.gov/study/${trial.nct_id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#133882] font-semibold text-base hover:underline"
+          >
+            {trial.nct_id}
+          </a>
+        </h3>
+
+        <p className="text-[#3E3E3E] text-sm">{trial.brief_title}</p>
       </div>
 
-      <h3 className="mb-2 pr-24">
-        <a
-          href={`https://clinicaltrials.gov/study/${trial.nct_id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#133882] font-semibold text-base hover:underline"
-        >
-          {trial.nct_id}
-        </a>
-      </h3>
-
-      <p className="text-[#3E3E3E] text-sm mb-4">{trial.brief_title}</p>
-
-      <div className="flex flex-col w-full">
+      <div className="flex flex-col w-full gap-2 pb-4">
         <div className="flex flex-row">
-          <p className="text-[#3E3E3E] text-sm font-medium mb-1 min-w-[30%]">
+          <p className="text-[#3E3E3E] text-sm font-medium mb-1 px-4 w-[25%]">
             Conditions
           </p>
           {trial.conditions?.length > 0 && (
@@ -37,7 +39,7 @@ const TrialCard: React.FC<{
           )}
         </div>
         <div className="flex flex-row">
-          <p className="text-[#3E3E3E] text-sm font-medium mb-1 min-w-[30%]">
+          <p className="text-[#3E3E3E] text-sm font-medium mb-1 px-4 w-[25%]">
             Sponsors
           </p>
           {trial.sponsors?.length > 0 && (
@@ -51,18 +53,18 @@ const TrialCard: React.FC<{
 
     <hr className="border-gray-200" />
 
-    <div className="flex flex-col sm:flex-row sm:flex-wrap w-full p-4 bg-[#F9FAFC] text-sm rounded-[16px] rounded-tr-none rounded-tl-none">
-      <div className="w-full sm:w-[30%] mb-2 sm:mb-0">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap py-4 w-full bg-[#F9FAFC] text-sm rounded-[16px] rounded-tr-none rounded-tl-none">
+      <div className="w-full sm:w-[25%] mb-2 sm:mb-0 px-4">
         <span className="text-[#3E3E3E]">Phase: </span>
         <span className="text-[#133882] font-medium">{trial.phase || ""}</span>
       </div>
-      <div className="w-full sm:w-[30%] mb-2 sm:mb-0 sm:pl-1">
-        <span className="text-[#3E3E3E]">Start Date: </span>
+      <div className="w-full sm:w-[25%] mb-2 sm:mb-0">
+        <span className="text-[#3E3E3E] pl-4 sm:pl-1">Start Date: </span>
         <span className="text-[#133882] font-medium">
           {formatDate(trial.start_date) || ""}
         </span>
       </div>
-      <div className="w-full sm:w-[40%] mb-2 sm:mb-0 sm:pl-1">
+      <div className="w-full sm:w-[50%] mb-2 sm:mb-0 flex flex-row px-4 sm:px-0">
         <span className="text-[#3E3E3E]">Central Contacts: </span>
         <span className="text-[#133882] font-medium">
           {trial.central_contacts?.length > 1 ? (
@@ -87,17 +89,17 @@ const TrialCard: React.FC<{
         </span>
       </div>
 
-      <div className="w-full sm:w-[30%] mb-2 sm:mb-0">
+      <div className="w-full sm:w-[25%] mb-2 sm:mb-0 px-4 pt-0 sm:pt-4">
         <span className="text-[#3E3E3E]">Study Type: </span>
         <span className="text-[#133882] font-medium">{trial.study_type}</span>
       </div>
-      <div className="w-full sm:w-[30%] mb-2 sm:mb-0 sm:pl-1">
-        <span className="text-[#3E3E3E]">End Date: </span>
+      <div className="w-full sm:w-[25%] sm:mb-0 mb-2 pt-0 sm:pt-4">
+        <span className="text-[#3E3E3E] pl-4 sm:pl-1">End Date: </span>
         <span className="text-[#133882] font-medium">
           {formatDate(trial.completion_date) || ""}
         </span>
       </div>
-      <div className="w-full sm:w-[40%] sm:pl-1">
+      <div className="w-full sm:w-[50%] sm:mb-0 mb-2 pt-0 sm:pt-4 flex flex-row px-4 sm:px-0">
         <span className="text-[#3E3E3E]">Investigators: </span>
         <span className="text-[#133882] font-medium">
           {trial.investigators?.length > 0 ? (

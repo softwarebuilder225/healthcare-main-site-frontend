@@ -12,10 +12,7 @@ const myProtocolsEditSchema = Yup.object().shape({
   // Trial information fields
   trial_title: Yup.string().nullable(),
   conditions: Yup.array().of(Yup.string()).nullable(),
-  background_scientific: Yup.string().nullable(),
-  trial_rationale: Yup.string().nullable(),
-  trial_constraints: Yup.string().nullable(),
-  target_demographic: Yup.object().nullable(),
+  trial_info: Yup.string().nullable(),
   primary_indication: Yup.string().nullable(),
   study_phase: Yup.string().nullable(),
   study_type: Yup.string().nullable(),
@@ -300,10 +297,7 @@ interface MyProtocolsEditData {
   notes?: string;
   trial_title?: string;
   conditions?: string[];
-  background_scientific?: string;
-  trial_rationale?: string;
-  trial_constraints?: string | null | undefined;
-  target_demographic?: Record<string, any>;
+  trial_info?: string;
   primary_indication?: string;
   study_phase?: string;
   study_type?: string;

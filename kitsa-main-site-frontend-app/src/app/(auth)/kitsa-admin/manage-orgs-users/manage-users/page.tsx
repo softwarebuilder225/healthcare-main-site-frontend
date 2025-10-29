@@ -33,6 +33,8 @@ import {
   deleteUser,
   checkUserEmail,
 } from "@/app/api/kitsa-admin/users";
+import { websiteGeneralFilterValues } from "@/app/api/common";
+import { SelectOption } from "@/types/sites/site-finder";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 import { showSuccessToast } from "@/components/ui/Toast";
 
@@ -63,6 +65,14 @@ export default function UserManagementPage() {
         { label: "Viewer", value: "viewer" },
         { label: "Superadmin", value: "superadmin" },
       ],
+    },
+    {
+      key: "org_id",
+      label: "Organization",
+      chipLabel: "Organization",
+      type: "select" as const,
+      value: "",
+      options: [],
     },
     {
       key: "email",
@@ -127,6 +137,7 @@ export default function UserManagementPage() {
 
   const [data, setData] = useState<OrgUserData[]>([]);
   const [filteredData, setFilteredData] = useState<OrgUserData[]>([]);
+  const [allOrgs, setAllOrgs] = useState<SelectOption[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -612,6 +623,11 @@ export default function UserManagementPage() {
   const isInitialLoadRef = useRef(true);
 
   // Single useEffect to handle both initial load and pagination changes
+
+  useEffect(() => {
+    fetchOrganizations();
+  }, []);
+
   useEffect(() => {
     const currentPage = pagination.page;
     const currentPageSize = pagination.pageSize;
@@ -635,6 +651,38 @@ export default function UserManagementPage() {
       }
     }
   }, [pagination.page, pagination.pageSize, filters]);
+
+  const fetchOrganizations = async () => {
+    try {
+      const response = await websiteGeneralFilterValues({
+        module: "all_org_list",
+      });
+
+      const orgsData = response?.organizations || [];
+      const orgOptions: SelectOption[] = orgsData.map((org: any) => ({
+        value: org.org_id,
+        label: org.name,
+      }));
+
+      setAllOrgs(orgOptions);
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "org_id":
+              return {
+                ...f,
+                options: orgOptions,
+              };
+            default:
+              return f;
+          }
+        })
+      );
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch organizations.");
+    }
+  };
 
   // Function to flatten organization data into user array
   const flattenUserData = (organizations: any[]) => {
@@ -679,11 +727,13 @@ export default function UserManagementPage() {
             role: undefined,
             email: undefined,
             name: undefined,
+            org_id: undefined,
           }
         : {
             role: getFilterValue("role"),
             email: getFilterValue("email"),
             name: getFilterValue("name"),
+            org_id: getFilterValue("org_id"),
           };
 
       const cleanPayload = Object.fromEntries(
@@ -732,7 +782,12 @@ export default function UserManagementPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) => ({
+        ...f,
+        options: f.key === "org_id" ? allOrgs : f.options,
+      }))
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }

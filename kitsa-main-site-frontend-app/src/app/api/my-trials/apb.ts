@@ -92,32 +92,19 @@ export const getTrialDetail = async (my_trials_id: number) => {
 export const editTrial = async (
   my_trials_id: number,
   data: {
-    org_id?: number;
-    user_id?: number;
     trial_id?: string;
     my_trials_version_name?: string;
     status?: string;
     tags?: string[];
     notes?: string;
+    // MyTrialsInfo fields (only these 3 are supported by backend)
     trial_title?: string;
     conditions?: string[];
-    background_scientific?: string;
-    trial_rationale?: string;
-    trial_constraints?: string;
-    target_demographic?: Record<string, any>;
-    primary_indication?: string;
-    study_phase?: string;
-    study_type?: string;
-    intervention_model?: string;
-    primary_purpose?: string;
-    study_design?: Record<string, any>;
-    // Add other EditMyTrialsForm fields as needed
+    trial_info?: string;
   }
 ) => {
-  // Ensure my_trials_id is included in the payload
-  const payload = { my_trials_id, ...data };
-  await editTrialSchema.validate(payload);
-  const response = await apbApiClient.put(`/my-trials/edit/${my_trials_id}`, payload);
+  await editTrialSchema.validate({ my_trials_id, ...data });
+  const response = await apbApiClient.put(`/my-trials/edit/${my_trials_id}`, data);
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to edit trial");
   }

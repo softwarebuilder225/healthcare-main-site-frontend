@@ -1,6 +1,6 @@
 /***
  * Signup Types
-***/
+ ***/
 export interface RegisterData {
   name?: string;
   email: string;
@@ -35,7 +35,6 @@ export interface UserOrg {
   };
 }
 
-
 export interface User {
   id: string;
   name: string;
@@ -66,7 +65,6 @@ export interface RegisterResponse {
   error?: string;
 }
 
-
 export interface SignUpFormData {
   name: string;
   email: string;
@@ -83,7 +81,7 @@ export interface SignUpFormErrors {
 
 /***
  * Verify Email Types
-***/
+ ***/
 
 export interface VerifyEmailData {
   email: string;
@@ -99,10 +97,9 @@ export interface VerifyEmailResponse {
   error?: string;
 }
 
-
 /***
  * Login Types
-***/
+ ***/
 
 export interface LoginData {
   email: string;
@@ -125,7 +122,7 @@ export interface LoginResponse {
 
 /***
  * Forgot Password Types
-***/
+ ***/
 export interface ForgotPasswordData {
   email: string;
 }
@@ -139,7 +136,7 @@ export interface ForgotPasswordResponse {
 
 /***
  * Reset Password Types
-**/
+ **/
 
 export interface ResetPasswordProps {
   token?: string;
@@ -161,7 +158,7 @@ export interface ResetPasswordResponse {
 
 /***
  * OAuth Types
-***/
+ ***/
 
 export interface GoogleOAuthCallbackData {
   code: string;

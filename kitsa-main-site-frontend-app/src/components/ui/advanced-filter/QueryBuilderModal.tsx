@@ -11,31 +11,7 @@ import LogicOperator from "./LogicOperator";
 import SavedFilterTable from "./SavedFilterTable";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-
-interface SavedQuery {
-  id: string;
-  query_title: string;
-  query_display: string;
-}
-
-interface QueryCondition {
-  table: string;
-  column: string;
-  columnType: string;
-  comparator: string;
-  value: string | string[];
-}
-
-interface QueryData {
-  query_title: string;
-  query_display: string;
-  query: {
-    conditions: QueryCondition[];
-    operators: string[];
-    leftBrackets: number[];
-    rightBrackets: number[];
-  };
-}
+import { VolunteerQueryRecord, QueryCondition } from "@/types/volunteer-query";
 
 interface QueryBuilderModalProps {
   open: boolean;
@@ -54,15 +30,18 @@ interface QueryBuilderModalProps {
       };
     };
   };
-  newQueryData: QueryData;
-  setNewQueryData: (data: QueryData) => void;
-  savedQueries: SavedQuery[];
+  newQueryData: VolunteerQueryRecord;
+  setNewQueryData: (data: VolunteerQueryRecord) => void;
+  savedQueries: VolunteerQueryRecord[];
   isSaving: boolean;
   isDeleting: boolean;
   isRunning: boolean;
   isEditMode: boolean;
   onClose: () => void;
-  onApply: (query: QueryData | SavedQuery, isNew: boolean) => void;
+  onApply: (
+    query: VolunteerQueryRecord | VolunteerQueryRecord,
+    isNew: boolean
+  ) => void;
   generateQueryString: (
     conditions: QueryCondition[],
     leftBrackets: number[],
@@ -74,8 +53,8 @@ interface QueryBuilderModalProps {
     page: number,
     pageSize: number
   ) => Promise<void>;
-  handleVolunteersQueriesDelete: (id: string) => void;
-  handleVolunteersQueriesEdit: (query: SavedQuery) => void;
+  handleVolunteersQueriesDelete: (id: number) => void;
+  handleVolunteersQueriesEdit: (query: VolunteerQueryRecord) => void;
 }
 
 const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
@@ -108,7 +87,7 @@ const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
       table: "",
       column: "",
       columnType: "",
-      comparator: "",
+      comparator: "=",
       value: "",
     };
   };
@@ -264,7 +243,7 @@ const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
     onApply(newQueryData, true);
   };
 
-  const handleRunSavedFilter = (savedQuery: SavedQuery) => {
+  const handleRunSavedFilter = (savedQuery: VolunteerQueryRecord) => {
     onApply(savedQuery, false);
   };
 

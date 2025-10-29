@@ -13,7 +13,6 @@ import {
   approveSiteRegisterRequest,
   rejectSiteRegisterRequest,
   createSite,
-  createSiteRegisterRequest,
   deleteSiteRegisterRequest,
   filterSiteRegisterRequests,
   updatedSiteRegisterRequest,
@@ -22,9 +21,9 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 
 import {
   RegisterSiteRequest,
-  RegisterSiteRequestForm,
+  CreateSiteForm,
 } from "@/types/managed_sites/site_register";
-import NewSiteRegistrationModal from "./NewRegisterSiteModal";
+import CreateSiteModal from "./NewRegisterSiteModal";
 import { OrganizationInfo } from "@/types/org";
 import RegisterSiteDetailsModal from "./RegisterSiteDetailsModal";
 
@@ -48,6 +47,8 @@ export default function KitsaAdminRegisterSitePage() {
     onPageSizeChange: (pageSize: number) =>
       setPagination((p) => ({ ...p, pageSize })),
   });
+
+  const [isCreatingSite, setIsCreatingSite] = useState(false);
 
   const defaultFilters: FilterField[] = [
     {
@@ -113,7 +114,7 @@ export default function KitsaAdminRegisterSitePage() {
       icon: <PlusOutlined />,
       onClick: () => setShowNewModal(true),
       ariaLabel: "add-pipeline",
-      title: "Add New",
+      title: "Add New Site",
       variant: "primary" as const,
     },
   ];
@@ -339,12 +340,10 @@ export default function KitsaAdminRegisterSitePage() {
     setLoading(false);
   };
 
-  const handleCreateSiteRegisterRequest = async (
-    data: RegisterSiteRequestForm
-  ) => {
-    setLoading(true);
+  const handleCreateSite = async (data: CreateSiteForm) => {
+    setIsCreatingSite(true);
     try {
-      const responseData = await createSiteRegisterRequest(data);
+      const responseData = await createSite(data);
       if (responseData) {
         setShowNewModal(false);
         await fetchSiteRegisterRequests(false);
@@ -352,7 +351,7 @@ export default function KitsaAdminRegisterSitePage() {
     } catch (err: any) {
       console.error(err?.message || "Failed to create site register request");
     } finally {
-      setLoading(false);
+      setIsCreatingSite(false);
     }
   };
 
@@ -387,19 +386,6 @@ export default function KitsaAdminRegisterSitePage() {
           : f
       )
     );
-  };
-
-  const handleCreateSite = async (requestId: number) => {
-    setLoading(true);
-    try {
-      await createSite(requestId);
-      await fetchSiteRegisterRequests(false);
-    } catch (err: any) {
-      console.error(err?.message || "Failed to create site from request");
-      throw err;
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleApproveSiteRegisterRequest = async (
@@ -463,13 +449,13 @@ export default function KitsaAdminRegisterSitePage() {
         onResetFilters={handleResetFilters}
         onRemoveFilter={handleRemoveFilter}
       />
-      <NewSiteRegistrationModal
+      <CreateSiteModal
         isOpen={showNewModal}
         onClose={() => {
           setShowNewModal(false);
         }}
-        loading={loading}
-        onSave={handleCreateSiteRegisterRequest}
+        loading={isCreatingSite}
+        onSave={handleCreateSite}
       />
       {selectedRequest && (
         <>

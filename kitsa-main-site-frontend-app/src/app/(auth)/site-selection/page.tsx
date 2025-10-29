@@ -53,7 +53,7 @@ export default function SiteSelectionPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -77,7 +77,7 @@ export default function SiteSelectionPage() {
     },
     {
       label: "Trial Title",
-      accessor: "trial_info",
+      accessor: "trial_title",
       sortable: true,
       renderCell: (row: SiteSelection) => row.trial_info?.trial_title || "",
     },
@@ -195,7 +195,10 @@ export default function SiteSelectionPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchFilterValues(), fetchSiteSelectionDashboard(false)]);
+        await Promise.all([
+          fetchFilterValues(),
+          fetchSiteSelectionDashboard(false),
+        ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -255,21 +258,21 @@ export default function SiteSelectionPage() {
     try {
       const payload = isReset
         ? {
-          status: [],
-          tags: [],
-        }
+            status: [],
+            tags: [],
+          }
         : {
-          status:
-            filters
-              .filter((f) => f.key === "status")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-        };
+            status:
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+          };
 
       const responseData = await getSiteSelections({
         page: pagination.page - 1,
@@ -322,14 +325,14 @@ export default function SiteSelectionPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );

@@ -1,0 +1,215 @@
+import React from "react";
+import { DeleteOutlined } from "@ant-design/icons";
+
+import Button from "../Button";
+import TextField from "../TextField";
+import CreatableAutocomplete from "../CreatableAutocomplete";
+import FileUploader from "../FileUploader";
+import { MyTrialFormProps } from "@/types/my-trials";
+
+export default function MyTrialsForm({
+  trial,
+  isAddMode,
+  isAdmin = false,
+  docFiles,
+  onChange,
+  onAddDocFile,
+  onChangeDocFile,
+  onRemoveDocFile,
+  onChangeConditions,
+}: MyTrialFormProps) {
+  return (
+    <div className="max-w-[83%] mx-auto">
+      <div className="grid grid-cols-12 gap-6">
+        {/* Trial ID */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Trial ID <span className="text-red-500">*</span>
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter your Trial ID here"
+            value={trial.trial_id}
+            onChange={onChange("trial_id")}
+            disabled={!isAddMode}
+            variant="primary"
+          />
+        </div>
+
+        {/* Trial Title */}
+        {(isAddMode || !isAdmin) && (
+          <>
+            <div className="col-span-3">
+              <label className="block text-sm font-medium text-gray-900 mb-2">
+                Trial Title
+              </label>
+            </div>
+            <div className="col-span-9">
+              <TextField
+                placeholder="Enter your Trial Title here"
+                value={trial.trial_title || ""}
+                onChange={onChange("trial_title")}
+                variant="primary"
+                className="w-full"
+              />
+            </div>
+          </>
+        )}
+
+        {/* My Trials Version Name */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Version Name
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter your Version Name here"
+            value={trial.my_trials_version_name || ""}
+            onChange={onChange("my_trials_version_name")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Conditions */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Conditions
+          </label>
+        </div>
+        <div className="col-span-9">
+          <CreatableAutocomplete
+            isMulti
+            options={[]}
+            value={(trial.conditions || []).map((condition: string) => ({
+              label: condition,
+              value: condition,
+            }))}
+            onChange={(newValues) =>
+              onChangeConditions((newValues || []).map((v: any) => v.value))
+            }
+            placeholder="Enter conditions"
+            className="w-full"
+          />
+        </div>
+
+        {/* Trial Information */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Trial Information
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            multiple
+            rows={8}
+            placeholder="Provide trial information"
+            value={trial.trial_info || ""}
+            onChange={onChange("trial_info")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Upload Trial Documents */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Upload Trial Documents
+          </label>
+        </div>
+        <div className="col-span-9">
+          <div className="space-y-2">
+            {docFiles.map((file) => (
+              <div key={file.id} className="flex gap-2 items-center">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <FileUploader
+                      handleChange={(newFile) =>
+                        onChangeDocFile(newFile, file.id)
+                      }
+                      name={`file-${file.id}`}
+                      types={["PDF", "DOC", "DOCX"]}
+                      className="flex-1"
+                    />
+                    <span className="text-sm text-gray-600 whitespace-nowrap">
+                      {file.name
+                        ? `File name: ${file.name}`
+                        : "no files uploaded yet"}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => onRemoveDocFile(file.id)}
+                  className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
+                >
+                  <DeleteOutlined />
+                </button>
+              </div>
+            ))}
+            <Button title="Add New Document" size="small" onClick={onAddDocFile} />
+          </div>
+        </div>
+
+        {/* Status */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Status
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter trial status"
+            value={trial.status || ""}
+            onChange={onChange("status")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Tags */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Tags
+          </label>
+        </div>
+        <div className="col-span-9">
+          <CreatableAutocomplete
+            isMulti
+            options={[]}
+            value={(trial.tags || []).map((tag: string) => ({
+              label: tag,
+              value: tag,
+            }))}
+            onChange={(newValues) =>
+              onChange("tags")({
+                target: { value: (newValues || []).map((v: any) => v.value) },
+              } as any)
+            }
+            placeholder="Add tags"
+            className="w-full"
+          />
+        </div>
+
+        {/* Notes */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Notes
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            multiple
+            rows={6}
+            placeholder="Add any additional notes"
+            value={trial.notes || ""}
+            onChange={onChange("notes")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

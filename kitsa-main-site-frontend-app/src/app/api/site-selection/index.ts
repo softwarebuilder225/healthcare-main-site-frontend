@@ -27,10 +27,7 @@ const siteSelectionEditSchema = Yup.object().shape({
   notes: Yup.string().nullable(),
   trial_title: Yup.string().nullable(),
   conditions: Yup.array().of(Yup.string()).nullable(),
-  background_scientific: Yup.string().nullable(),
-  trial_rationale: Yup.string().nullable(),
-  trial_constraints: Yup.string().nullable(),
-  target_demographic: Yup.object().nullable(),
+  trial_info: Yup.string().nullable(),
   primary_indication: Yup.string().nullable(),
   study_phase: Yup.string().nullable(),
   study_type: Yup.string().nullable(),
@@ -112,12 +109,12 @@ const deleteSiteSelectionSiteSchema = Yup.object().shape({
 const addSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_type: Yup.string().required(),
-  activity_detail: Yup.string().required(),
+  activity_detail: Yup.string().optional(),
   activity_info: Yup.object().optional(),
   priority: Yup.string()
-    .oneOf(['low', 'medium', 'high', 'urgent'])
+    .oneOf(["low", "medium", "high", "urgent"])
     .optional()
-    .default('medium'),
+    .default("medium"),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   files: Yup.array().optional(),
@@ -142,9 +139,7 @@ const getSiteSelectionActivitiesSchema = Yup.object().shape({
 const updateSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_id: Yup.number().required(),
-  priority: Yup.string()
-    .oneOf(['low', 'medium', 'high', 'urgent'])
-    .optional(),
+  priority: Yup.string().oneOf(["low", "medium", "high", "urgent"]).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
 });
@@ -152,11 +147,10 @@ const updateSiteSelectionActivitySchema = Yup.object().shape({
 const editSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_id: Yup.number().required(),
+  activity_type: Yup.string().required(),
   activity_detail: Yup.string().optional(),
   activity_info: Yup.object().optional(),
-  priority: Yup.string()
-    .oneOf(['low', 'medium', 'high', 'urgent'])
-    .optional(),
+  priority: Yup.string().oneOf(["low", "medium", "high", "urgent"]).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   files: Yup.array().optional(),
@@ -190,10 +184,7 @@ interface SiteSelectionEditData {
   notes?: string;
   trial_title?: string;
   conditions?: string[];
-  background_scientific?: string;
-  trial_rationale?: string;
-  trial_constraints?: string;
-  target_demographic?: Record<string, any>;
+  trial_info?: string;
   primary_indication?: string;
   study_phase?: string;
   study_type?: string;
@@ -271,7 +262,7 @@ interface AddSiteSelectionActivityData {
   activity_type: string;
   activity_detail: string;
   activity_info?: Record<string, any>;
-  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  priority?: "low" | "medium" | "high" | "urgent";
   tags?: string[];
   notes?: string;
   files?: File[];
@@ -291,12 +282,14 @@ interface GetSiteSelectionActivitiesData {
   priority?: string;
   tags?: string[];
   search?: string;
+  sort_by?: string;
+  sort_dir?: string;
 }
 
 interface UpdateSiteSelectionActivityData {
   site_selection_site_id: number;
   activity_id: number;
-  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  priority?: "low" | "medium" | "high" | "urgent";
   tags?: string[];
   notes?: string;
 }
@@ -306,7 +299,7 @@ interface EditSiteSelectionActivityData {
   activity_id: number;
   activity_detail?: string;
   activity_info?: Record<string, any>;
-  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  priority?: "low" | "medium" | "high" | "urgent";
   tags?: string[];
   notes?: string;
   files?: File[];
@@ -315,94 +308,130 @@ interface EditSiteSelectionActivityData {
 }
 
 // Helper function to build FormData
-const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => {
+const buildActivityFormData = (
+  data: AddSiteSelectionActivityData
+): FormData => {
   const formData = new FormData();
-  
+
   // Required fields
-  formData.append('site_selection_site_id', data.site_selection_site_id.toString());
-  formData.append('activity_type', data.activity_type);
-  
+  formData.append(
+    "site_selection_site_id",
+    data.site_selection_site_id.toString()
+  );
+  formData.append("activity_type", data.activity_type);
+
   // Activity detail - required field, send even if empty string
-  formData.append('activity_detail', data.activity_detail || '');
-  
+  formData.append("activity_detail", data.activity_detail || "");
+
   // Optional fields
   if (data.activity_info && Object.keys(data.activity_info).length > 0) {
-    formData.append('activity_info', JSON.stringify(data.activity_info));
+    formData.append("activity_info", JSON.stringify(data.activity_info));
   }
-  
+
   if (data.priority) {
-    formData.append('priority', data.priority);
+    formData.append("priority", data.priority);
   }
-  
+
   if (data.tags && data.tags.length > 0) {
-    formData.append('tags', JSON.stringify(data.tags));
+    formData.append("tags", JSON.stringify(data.tags));
   }
-  
+
   if (data.notes) {
-    formData.append('notes', data.notes);
+    formData.append("notes", data.notes);
   }
-  
-  // Files - append BEFORE file_descriptions
+
+  // Files and descriptions
   if (data.files && data.files.length > 0) {
-    data.files.forEach(file => {
-      formData.append('files', file);
+    // Append all files
+    data.files.forEach((file) => {
+      formData.append("files", file);
     });
-    
-    // File descriptions - MUST be a JSON array string
+
+    // Create descriptions array - one per file
+    // If file_descriptions is provided, use it; otherwise, create empty descriptions
+    const descriptions: string[] = [];
     if (data.file_descriptions && data.file_descriptions.length > 0) {
-      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+      // Use provided descriptions, pad with empty strings if needed
+      for (let i = 0; i < data.files.length; i++) {
+        descriptions.push(data.file_descriptions[i] || "");
+      }
+    } else {
+      // Create empty descriptions for all files
+      descriptions.push(...new Array(data.files.length).fill(""));
     }
+
+    // Send as JSON array string
+    formData.append("file_descriptions", JSON.stringify(descriptions));
   }
-  
+
   return formData;
 };
 
 // Helper function to build FormData for editing activity
-const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormData => {
+const buildEditActivityFormData = (
+  data: EditSiteSelectionActivityData
+): FormData => {
   const formData = new FormData();
-  
+
   // Required fields
-  formData.append('site_selection_site_id', data.site_selection_site_id.toString());
-  formData.append('activity_id', data.activity_id.toString());
-  
+  formData.append(
+    "site_selection_site_id",
+    data.site_selection_site_id.toString()
+  );
+  formData.append("activity_id", data.activity_id.toString());
+
   // Optional fields
   if (data.activity_detail !== undefined) {
-    formData.append('activity_detail', data.activity_detail);
+    formData.append("activity_detail", data.activity_detail);
   }
-  
+
   if (data.activity_info && Object.keys(data.activity_info).length > 0) {
-    formData.append('activity_info', JSON.stringify(data.activity_info));
+    formData.append("activity_info", JSON.stringify(data.activity_info));
   }
-  
+
   if (data.priority) {
-    formData.append('priority', data.priority);
+    formData.append("priority", data.priority);
   }
-  
+
   if (data.tags && data.tags.length > 0) {
-    formData.append('tags', JSON.stringify(data.tags));
+    formData.append("tags", JSON.stringify(data.tags));
   }
-  
+
   if (data.notes !== undefined) {
-    formData.append('notes', data.notes);
+    formData.append("notes", data.notes);
   }
-  
-  // Files - append BEFORE file_descriptions
+
+  // Files and descriptions
   if (data.files && data.files.length > 0) {
-    data.files.forEach(file => {
-      formData.append('files', file);
+    // Append all files
+    data.files.forEach((file) => {
+      formData.append("files", file);
     });
-    
-    // File descriptions - MUST be a JSON array string
+
+    // Create descriptions array - one per file
+    const descriptions: string[] = [];
     if (data.file_descriptions && data.file_descriptions.length > 0) {
-      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+      // Use provided descriptions, pad with empty strings if needed
+      for (let i = 0; i < data.files.length; i++) {
+        descriptions.push(data.file_descriptions[i] || "");
+      }
+    } else {
+      // Create empty descriptions for all files
+      descriptions.push(...new Array(data.files.length).fill(""));
     }
+
+    // Send as JSON array string
+    formData.append("file_descriptions", JSON.stringify(descriptions));
   }
-  
-  // Document deletion IDs - MUST be a JSON array string - THIS WAS MISSING!
+
+  // Document deletion IDs
   if (data.delete_document_ids && data.delete_document_ids.length > 0) {
-    formData.append('delete_document_ids', JSON.stringify(data.delete_document_ids));
+    formData.append(
+      "delete_document_ids",
+      JSON.stringify(data.delete_document_ids)
+    );
   }
-  
+
   return formData;
 };
 
@@ -411,7 +440,7 @@ export const getSiteSelections = async (data: SiteSelectionListData) => {
   try {
     await siteSelectionListSchema.validate(data);
     const { ...queryParams } = data;
-    const response = await apbApiClient.get('/site-selection/list', {
+    const response = await apbApiClient.get("/site-selection/list", {
       params: {
         ...queryParams,
         sort_by: queryParams.sort_by || "created_at",
@@ -430,7 +459,9 @@ export const getSiteSelections = async (data: SiteSelectionListData) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while fetching site selections");
+      throw new Error(
+        "An unexpected error occurred while fetching site selections"
+      );
     }
   }
 };
@@ -439,7 +470,9 @@ export const getSiteSelectionDetail = async (data: SiteSelectionDetailData) => {
   try {
     await siteSelectionDetailSchema.validate(data);
     const { site_selection_id } = data;
-    const response = await apbApiClient.get(`/site-selection/detail/${site_selection_id}`);
+    const response = await apbApiClient.get(
+      `/site-selection/detail/${site_selection_id}`
+    );
 
     const responseData = response.data;
 
@@ -452,7 +485,9 @@ export const getSiteSelectionDetail = async (data: SiteSelectionDetailData) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while fetching site selection details");
+      throw new Error(
+        "An unexpected error occurred while fetching site selection details"
+      );
     }
   }
 };
@@ -477,7 +512,9 @@ export const editSiteSelection = async (data: SiteSelectionEditData) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while editing site selection");
+      throw new Error(
+        "An unexpected error occurred while editing site selection"
+      );
     }
   }
 };
@@ -502,7 +539,9 @@ export const updateSiteSelection = async (data: SiteSelectionUpdateData) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while updating site selection");
+      throw new Error(
+        "An unexpected error occurred while updating site selection"
+      );
     }
   }
 };
@@ -510,7 +549,9 @@ export const updateSiteSelection = async (data: SiteSelectionUpdateData) => {
 // Team Management APIs
 export const getSiteSelectionTeamMembers = async (siteSelectionId: number) => {
   try {
-    const response = await apbApiClient.get(`/site-selection/team/${siteSelectionId}`);
+    const response = await apbApiClient.get(
+      `/site-selection/team/${siteSelectionId}`
+    );
 
     const responseData = response.data;
 
@@ -523,12 +564,16 @@ export const getSiteSelectionTeamMembers = async (siteSelectionId: number) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while fetching site selection team members");
+      throw new Error(
+        "An unexpected error occurred while fetching site selection team members"
+      );
     }
   }
 };
 
-export const addSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberData) => {
+export const addSiteSelectionTeamMembers = async (
+  data: SiteSelectionTeamMemberData
+) => {
   try {
     await siteSelectionTeamMemberSchema.validate(data);
     const { site_selection_id, team_members } = data;
@@ -554,12 +599,16 @@ export const addSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberD
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while adding team members to site selection");
+      throw new Error(
+        "An unexpected error occurred while adding team members to site selection"
+      );
     }
   }
 };
 
-export const updateSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberData) => {
+export const updateSiteSelectionTeamMembers = async (
+  data: SiteSelectionTeamMemberData
+) => {
   try {
     await siteSelectionTeamMemberSchema.validate(data);
     const { site_selection_id, team_members } = data;
@@ -585,12 +634,16 @@ export const updateSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemb
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while updating team members for site selection");
+      throw new Error(
+        "An unexpected error occurred while updating team members for site selection"
+      );
     }
   }
 };
 
-export const deleteSiteSelectionTeamMembers = async (data: DeleteSiteSelectionTeamMemberData) => {
+export const deleteSiteSelectionTeamMembers = async (
+  data: DeleteSiteSelectionTeamMemberData
+) => {
   try {
     await deleteSiteSelectionTeamMemberSchema.validate(data);
     const { site_selection_id, user_ids } = data;
@@ -613,7 +666,9 @@ export const deleteSiteSelectionTeamMembers = async (data: DeleteSiteSelectionTe
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while deleting team members from site selection");
+      throw new Error(
+        "An unexpected error occurred while deleting team members from site selection"
+      );
     }
   }
 };
@@ -638,13 +693,17 @@ export const deleteSingleSiteSelectionTeamMember = async (
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while deleting team member from site selection");
+      throw new Error(
+        "An unexpected error occurred while deleting team member from site selection"
+      );
     }
   }
 };
 
 // Site Management APIs
-export const addSiteToSiteSelection = async (data: AddSiteToSiteSelectionData) => {
+export const addSiteToSiteSelection = async (
+  data: AddSiteToSiteSelectionData
+) => {
   try {
     await addSiteToSiteSelectionSchema.validate(data);
     const { site_selection_id, ...addData } = data;
@@ -670,22 +729,29 @@ export const addSiteToSiteSelection = async (data: AddSiteToSiteSelectionData) =
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while adding site to site selection");
+      throw new Error(
+        "An unexpected error occurred while adding site to site selection"
+      );
     }
   }
 };
 
-export const getSiteSelectionSites = async (data: SiteSelectionSitesListData) => {
+export const getSiteSelectionSites = async (
+  data: SiteSelectionSitesListData
+) => {
   try {
     await siteSelectionSitesListSchema.validate(data);
     const { site_selection_id, ...queryParams } = data;
-    const response = await apbApiClient.get(`/site-selection/sites/list/${site_selection_id}`, {
-      params: {
-        ...queryParams,
-        sort_by: queryParams.sort_by || "created_at",
-        sort_dir: queryParams.sort_dir || "desc",
-      },
-    });
+    const response = await apbApiClient.get(
+      `/site-selection/sites/list/${site_selection_id}`,
+      {
+        params: {
+          ...queryParams,
+          sort_by: queryParams.sort_by || "created_at",
+          sort_dir: queryParams.sort_dir || "desc",
+        },
+      }
+    );
 
     const responseData = response.data;
 
@@ -698,12 +764,16 @@ export const getSiteSelectionSites = async (data: SiteSelectionSitesListData) =>
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while fetching site selection sites");
+      throw new Error(
+        "An unexpected error occurred while fetching site selection sites"
+      );
     }
   }
 };
 
-export const updateSiteSelectionSite = async (data: UpdateSiteSelectionSiteData) => {
+export const updateSiteSelectionSite = async (
+  data: UpdateSiteSelectionSiteData
+) => {
   try {
     await updateSiteSelectionSiteSchema.validate(data);
     const { site_selection_id, site_selection_site_id, ...updateData } = data;
@@ -712,7 +782,7 @@ export const updateSiteSelectionSite = async (data: UpdateSiteSelectionSiteData)
       {
         site_selection_id,
         site_selection_site_id,
-        ...updateData
+        ...updateData,
       }
     );
 
@@ -727,30 +797,37 @@ export const updateSiteSelectionSite = async (data: UpdateSiteSelectionSiteData)
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while updating site selection site");
+      throw new Error(
+        "An unexpected error occurred while updating site selection site"
+      );
     }
   }
 };
 
-export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteData) => {
+export const deleteSiteFromSiteSelection = async (
+  data: DeleteSiteSelectionSiteData
+) => {
   try {
     await deleteSiteSelectionSiteSchema.validate(data);
     const { site_selection_id, site_selection_site_ids } = data;
-    
-    const response = await apbApiClient.post(  // Changed from .request to .post
+
+    const response = await apbApiClient.post(
+      // Changed from .request to .post
       `/site-selection/delete/${site_selection_id}`,
       {
         site_selection_site_ids,
         user_id: 0,
         org_id: 0,
-        site_selection_id: site_selection_id
+        site_selection_id: site_selection_id,
       }
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to delete site(s) from site selection");
+      throw new Error(
+        responseData?.message || "Failed to delete site(s) from site selection"
+      );
     }
 
     return responseData?.data;
@@ -758,30 +835,36 @@ export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteD
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while deleting site(s) from site selection");
+      throw new Error(
+        "An unexpected error occurred while deleting site(s) from site selection"
+      );
     }
   }
 };
 
 // Site Feasibility Management APIs
-export const addSiteSelectionActivity = async (data: AddSiteSelectionActivityData) => {
+export const addSiteSelectionActivity = async (
+  data: AddSiteSelectionActivityData
+) => {
   try {
     // Validate the data
     await addSiteSelectionActivitySchema.validate(data);
-    
+
     // Build FormData
     const formData = buildActivityFormData(data);
-    
+
     // Send request without manually setting Content-Type
     const response = await apbApiClient.post(
-      '/site-selection/activity/add',
+      "/site-selection/activity/add",
       formData
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to add site selection activity");
+      throw new Error(
+        responseData?.message || "Failed to add site selection activity"
+      );
     }
 
     return responseData?.data;
@@ -789,12 +872,16 @@ export const addSiteSelectionActivity = async (data: AddSiteSelectionActivityDat
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while adding site selection activity");
+      throw new Error(
+        "An unexpected error occurred while adding site selection activity"
+      );
     }
   }
 };
 
-export const deleteSiteSelectionActivity = async (data: DeleteSiteSelectionActivityData) => {
+export const deleteSiteSelectionActivity = async (
+  data: DeleteSiteSelectionActivityData
+) => {
   try {
     await deleteSiteSelectionActivitySchema.validate(data);
     const { site_selection_site_id, activity_id } = data;
@@ -813,39 +900,58 @@ export const deleteSiteSelectionActivity = async (data: DeleteSiteSelectionActiv
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while deleting site selection activity");
+      throw new Error(
+        "An unexpected error occurred while deleting site selection activity"
+      );
     }
   }
 };
 
-export const getSiteSelectionActivities = async (data: GetSiteSelectionActivitiesData) => {
+export const getSiteSelectionActivities = async (
+  data: GetSiteSelectionActivitiesData
+) => {
   try {
     await getSiteSelectionActivitiesSchema.validate(data);
-    const { site_selection_site_id, ...queryParams } = data;
-    
-    // Clean up the query params - convert empty strings to undefined
-    const cleanedParams = Object.entries(queryParams).reduce((acc, [key, value]) => {
-      if (value === "" || value === null || value === undefined) {
-        return acc;
-      }
-      // For arrays, only include if not empty
-      if (Array.isArray(value) && value.length === 0) {
-        return acc;
-      }
-      return { ...acc, [key]: value };
-    }, {});
-    
+    const {
+      site_selection_site_id,
+      page = 0,
+      page_size = 25,
+      sort_by = "created_at",
+      sort_dir = "desc",
+      activity_type,
+      priority,
+      tags,
+    } = data;
+
+    // Build params object, using array params for activity_type, priority, tags[]
+    const params: Record<string, any> = {
+      page,
+      page_size,
+      sort_by,
+      sort_dir,
+    };
+
+    if (activity_type && activity_type.length > 0) {
+      params.activity_type = activity_type; // Axios will serialize as repeated params
+    }
+    if (priority && priority.length > 0) {
+      params.priority = priority;
+    }
+    if (tags && tags.length > 0) {
+      params["tags[]"] = tags; // Use brackets for tags[]
+    }
+
     const response = await apbApiClient.get(
       `/site-selection/activity/list/${site_selection_site_id}`,
-      {
-        params: cleanedParams,
-      }
+      { params }
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch site selection activities");
+      throw new Error(
+        responseData?.message || "Failed to fetch site selection activities"
+      );
     }
 
     return responseData?.data;
@@ -853,12 +959,16 @@ export const getSiteSelectionActivities = async (data: GetSiteSelectionActivitie
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while fetching site selection activities");
+      throw new Error(
+        "An unexpected error occurred while fetching site selection activities"
+      );
     }
   }
 };
 
-export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActivityData) => {
+export const updateSiteSelectionActivity = async (
+  data: UpdateSiteSelectionActivityData
+) => {
   try {
     await updateSiteSelectionActivitySchema.validate(data);
     const { site_selection_site_id, activity_id, ...updateData } = data;
@@ -867,14 +977,16 @@ export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActiv
       {
         site_selection_site_id,
         activity_id,
-        ...updateData
+        ...updateData,
       }
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to update site selection activity");
+      throw new Error(
+        responseData?.message || "Failed to update site selection activity"
+      );
     }
 
     return responseData?.data;
@@ -882,29 +994,33 @@ export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActiv
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while updating site selection activity");
+      throw new Error(
+        "An unexpected error occurred while updating site selection activity"
+      );
     }
   }
 };
 
 // Update the editSiteSelectionActivity function with debugging
-export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityData) => {
+export const editSiteSelectionActivity = async (
+  data: EditSiteSelectionActivityData
+) => {
   try {
     // Validate the data
     await editSiteSelectionActivitySchema.validate(data);
-    
+
     const { site_selection_site_id, activity_id } = data;
-    
+
     // Build FormData
     const formData = buildEditActivityFormData(data);
-    
+
     // Debug: Log FormData contents
-    console.log('FormData contents:');
+    console.log("FormData contents:");
     const entries = Array.from(formData.entries());
     entries.forEach(([key, value]) => {
       console.log(`${key}:`, value);
     });
-    
+
     // Send request without manually setting Content-Type
     const response = await apbApiClient.put(
       `/site-selection/activity/edit/${site_selection_site_id}/${activity_id}`,
@@ -914,7 +1030,9 @@ export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityD
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to edit site selection activity");
+      throw new Error(
+        responseData?.message || "Failed to edit site selection activity"
+      );
     }
 
     return responseData?.data;
@@ -922,7 +1040,9 @@ export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityD
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while editing site selection activity");
+      throw new Error(
+        "An unexpected error occurred while editing site selection activity"
+      );
     }
   }
 };
