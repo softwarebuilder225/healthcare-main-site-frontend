@@ -48,21 +48,44 @@ export default function ChatBox({
   onShowBoth,
   layoutMode,
 }: ChatBoxProps) {
-  const messagesEndRef = useRef(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     if (messagesEndRef.current) {
-      (messagesEndRef.current as HTMLElement).scrollIntoView({
+      messagesEndRef.current.scrollIntoView({
         behavior: "smooth",
-        block: "nearest",
-        inline: "nearest",
+        block: "end",
       });
     }
   };
 
+  // Scroll to bottom when messages change or when sending status changes
   useEffect(() => {
-    scrollToBottom();
+    // Use setTimeout to ensure DOM has updated
+    const timeoutId = setTimeout(() => {
+      scrollToBottom();
+    }, 100);
+
+    return () => clearTimeout(timeoutId);
   }, [messages, sending]);
+
+  // Initial scroll to bottom when component mounts with messages
+  useEffect(() => {
+    if (messages.length > 0) {
+      // Use a longer delay for initial load to ensure everything is rendered
+      const timeoutId = setTimeout(() => {
+        if (messagesEndRef.current) {
+          messagesEndRef.current.scrollIntoView({
+            behavior: "auto", // Use 'auto' for instant scroll on initial load
+            block: "end",
+          });
+        }
+      }, 200);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, []); // Only run on mount
 
   return (
     <>
@@ -134,7 +157,10 @@ export default function ChatBox({
         </div>
 
         {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-gray-50">
+        <div
+          ref={messagesContainerRef}
+          className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-gray-50"
+        >
           {messages.length === 0 ? (
             <div className="text-center py-8">
               <RobotOutlined className="text-3xl text-gray-300 mb-3" />

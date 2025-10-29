@@ -26,7 +26,7 @@ import {
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { AdminOrganization } from "@/types/user";
-import NewProtocolModal from "./NewProtocolModal";
+import NewProtocolModal from "./AddNewProtocolModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
 export default function MyProtocolsPage() {

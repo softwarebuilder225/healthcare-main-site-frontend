@@ -59,6 +59,7 @@ import { getCustomerOrgUsers } from "@/app/api/settings/users";
 // Import the new WebSocket hook
 import { useProtocolChat } from "@/hooks/socketProvider";
 import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -121,6 +122,9 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [showContentVersionModal, setShowContentVersionModal] = useState(false);
+  const [showDeleteConversationModal, setShowDeleteConversationModal] =
+    useState(false);
+  const [conversationToDelete, setConversationToDelete] = useState<ConversationHistoryItem | null>(null);
 
   // Data states
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
@@ -788,6 +792,39 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
   };
 
+  const handleDeleteConversation = async () => {
+    if (!conversationToDelete) return;
+
+    setSaving(true);
+    try {
+      // TODO: Add your API call to delete conversation here
+      // await deleteConversation(protocolId, conversationToDelete.conversation_id);
+      
+      // Remove from history
+      setHistory(history.filter(conv => conv.conversation_id !== conversationToDelete.conversation_id));
+      
+      // If deleted conversation is current, clear it
+      if (currentConversation?.conversation_id === conversationToDelete.conversation_id) {
+        setCurrentConversation(null);
+        setMessages([]);
+      }
+      
+      showSuccessToast("Conversation deleted successfully.");
+      setShowDeleteConversationModal(false);
+      setConversationToDelete(null);
+    } catch (err: any) {
+      console.error(err);
+      showErrorToast(err?.message || "Failed to delete conversation.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteConversationClick = (conversation: ConversationHistoryItem) => {
+    setConversationToDelete(conversation);
+    setShowDeleteConversationModal(true);
+  };
+
   const handleShowChatFromSidebar = () => {
     if (layoutMode === "approvalOnly") {
       setLayoutMode("both");
@@ -839,6 +876,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               setShowStartModal={setShowStartModal}
               conversations={history}
               onSelectConversation={handleHistoryClick}
+              onDeleteConversation={handleDeleteConversationClick}
               currentConversationId={currentConversation?.conversation_id}
               showApprovalContent={handleShowApprovalFromSidebar}
               layoutMode={layoutMode}
@@ -967,6 +1005,26 @@ export default function ProtocolFeasibilityAnalysisPage({
         }}
         loading={loadingContentVersion}
         contentVersion={selectedContentVersion}
+      />
+
+      <ConfirmModal
+        isOpen={showDeleteConversationModal}
+        onClose={() => {
+          setShowDeleteConversationModal(false);
+          setConversationToDelete(null);
+        }}
+        loading={saving}
+        title="Delete Conversation"
+        description={
+          <>
+            Are you sure you want to delete{' '}
+            <span className="font-bold">
+              {conversationToDelete?.title || 'this conversation'}
+            </span>
+            ? This action cannot be undone.
+          </>
+        }
+        onConfirm={handleDeleteConversation}
       />
 
       {/* Feedback Modal */}

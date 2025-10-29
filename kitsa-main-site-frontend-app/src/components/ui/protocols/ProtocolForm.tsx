@@ -51,26 +51,21 @@ export default function ProtocolForm({
           />
         </div>
 
-        {isAddMode ||
-          (!isAdmin && (
-            <>
-              {/* Protocol Title */}
-              <div className="col-span-3">
-                <label className="block text-sm font-medium text-gray-900 mb-2">
-                  Protocol Title
-                </label>
-              </div>
-              <div className="col-span-9">
-                <TextField
-                  placeholder="Enter your Protocol Title here"
-                  value={protocol.trial_title || ""}
-                  onChange={onChange("trial_title")}
-                  variant="primary"
-                  className="w-full"
-                />
-              </div>
-            </>
-          ))}
+        {/* Protocol Title */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Trial Title <span className="text-red-500">*</span>
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter your Trial Title here"
+            value={protocol.trial_title || ""}
+            onChange={onChange("trial_title")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
 
         {/* Protocol Version Name */}
         <div className="col-span-3">
