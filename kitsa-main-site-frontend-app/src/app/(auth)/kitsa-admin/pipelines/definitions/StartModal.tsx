@@ -65,7 +65,10 @@ export default function StartModal({
           } as AutocompleteOption)
       )
     );
-    setSelectedResource(definition.resource_config);
+    setSelectedResource(
+      definition.latest_successful_run_resource_config ||
+        definition.resource_config
+    );
   }, [definition]);
 
   const handleInputChange = (index: number, value: string) => {
@@ -142,6 +145,11 @@ export default function StartModal({
               <FargateResourceSelector
                 value={selectedResource}
                 onChange={setSelectedResource}
+                helperText={
+                  definition.latest_successful_run_resource_config
+                    ? `Latest successful resource configuration: ${definition.latest_successful_run_resource_config.cpu} cpu & ${definition.latest_successful_run_resource_config.memory} memory`
+                    : undefined
+                }
               />
             </div>
           </div>

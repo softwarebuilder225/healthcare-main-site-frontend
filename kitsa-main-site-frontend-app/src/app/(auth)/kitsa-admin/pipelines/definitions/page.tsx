@@ -180,7 +180,6 @@ export default function PipelineDefinitionsPage() {
   };
 
   useEffect(() => {
-    fetchPipelines(false);
     websiteGeneralFilterValues({ module: "kitsa_admin_manage_pipelines" })
       .then(({ pipelines }) => {
         setTemplates(pipelines);
@@ -189,6 +188,10 @@ export default function PipelineDefinitionsPage() {
         console.error(error?.message || "Failed to fetch pipeline templates");
       });
   }, []);
+
+  useEffect(() => {
+    fetchPipelines(false);
+  }, [pagination.page, pagination.pageSize]);
 
   const tableButtons = [
     {
