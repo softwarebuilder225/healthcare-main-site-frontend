@@ -585,11 +585,6 @@ export default function PipelineDefinitionModal({
                         onChange={field.onChange}
                         disabled={loading}
                         error={!!fieldState.error}
-                        helperText={
-                          fieldState.error
-                            ? "Please select a valid CPU/Memory pair."
-                            : undefined
-                        }
                       />
                     )}
                   />
@@ -614,7 +609,7 @@ export default function PipelineDefinitionModal({
                     <PipelineParameter
                       parameter={param}
                       value={param.default}
-                      readonly={mode === "edit"}
+                      readonly={param.readonly || mode === "edit"}
                       onChange={(newValue) => {
                         const updatedParameters = parameters.map((param, idx) =>
                           idx === index
