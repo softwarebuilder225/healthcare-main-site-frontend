@@ -80,19 +80,23 @@ const TextField = forwardRef<
       [ref]
     );
 
+    // Add the normalization helper at the top
+    const normalizeNewlines = (text: string): string => {
+      return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    };
+
     // Track current text length
     const [currentLength, setCurrentLength] = useState(() => {
       const initialValue = value || defaultValue || "";
-      return String(initialValue).length;
+      return normalizeNewlines(String(initialValue)).length;
     });
 
     // Update length when controlled value changes OR when the actual input value changes
     useEffect(() => {
       if (value !== undefined) {
-        setCurrentLength(String(value).length);
+        setCurrentLength(normalizeNewlines(String(value)).length);
       } else if (internalRef.current) {
-        // For uncontrolled components or react-hook-form, get the actual input value
-        setCurrentLength(internalRef.current.value.length);
+        setCurrentLength(normalizeNewlines(internalRef.current.value).length);
       }
     }, [value]);
 
@@ -118,7 +122,7 @@ const TextField = forwardRef<
     const handleChange = (
       e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
-      const newLength = e.target.value.length;
+      const newLength = normalizeNewlines(e.target.value).length;
       setCurrentLength(newLength);
 
       if (onChange) {

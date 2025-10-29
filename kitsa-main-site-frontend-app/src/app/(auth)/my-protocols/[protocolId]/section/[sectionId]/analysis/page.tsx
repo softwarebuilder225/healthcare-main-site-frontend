@@ -429,6 +429,8 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setMessages((prev) => [...prev, userMessage]);
 
+    console.log('*******************************', currentConversation)
+
     // Send via WebSocket
     const success = webSocket.sendChatMessage(
       currentConversation.conversation_id,

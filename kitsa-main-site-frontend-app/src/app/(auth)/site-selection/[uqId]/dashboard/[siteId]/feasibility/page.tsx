@@ -169,7 +169,6 @@ export default function SiteFeasibilityPage() {
       width: "53%",
       renderCell: (row: any, value: any) => {
         const documents = row.documents || [];
-        const truncated = value && value.length > 100 ? `${value.substring(0, 100)}...` : value;
         const activityDate = row.activity_info?.date;
 
         return (
@@ -188,9 +187,9 @@ export default function SiteFeasibilityPage() {
                 />
               </div>
             )}
-            <span className="text-sm text-gray-900" title={value}>
-              {truncated}
-            </span>
+            <div className="text-sm text-gray-900 whitespace-pre-wrap break-words">
+              {value}
+            </div>
             {documents.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 {documents.map((doc: any, index: number) => (

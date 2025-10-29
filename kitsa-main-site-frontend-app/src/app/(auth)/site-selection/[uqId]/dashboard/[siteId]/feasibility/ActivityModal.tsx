@@ -73,6 +73,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const priorityRefEdit = useRef<HTMLDivElement>(null);
   const priorityRefAdd = useRef<HTMLDivElement>(null);
 
+  // Add state for tracking validation errors
+  const [activityDetailError, setActivityDetailError] = useState<string>("");
+
   // Helper function to format date for input (YYYY-MM-DD)
   const formatDateForInput = (dateString: string): string => {
     if (!dateString) return "";
@@ -103,12 +106,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         resetForm();
         // Set default date to empty (null) for add mode
         setActivityDate("");
+        setActivityDetailError(""); // Reset error
       } else if ((mode === "edit" || mode === "detail") && activity) {
         // Set basic fields
         setActivityType(activity.activity_type || "");
         setActivityDetail(activity.activity_detail || "");
         setPriority(activity.priority || "medium");
         setNotes(activity.notes || "");
+        setActivityDetailError(""); // Reset error
 
         // Set activity date from activity_info or leave empty
         if (activity.activity_info?.date) {
@@ -322,6 +327,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     setActivityInfoFields([]);
     setDocuments([]);
     setExistingDocuments([]);
+    setActivityDetailError(""); // Reset error
   };
 
   const handleClose = () => {
@@ -331,10 +337,34 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
   };
 
+  // Add this helper function at the top of the component
+  const normalizeNewlines = (text: string): string => {
+    return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  };
+
+  // Update the handleActivityDetailChange function
+  const handleActivityDetailChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newValue = e.target.value;
+    setActivityDetail(newValue);
+    
+    // Normalize newlines before counting
+    const normalizedLength = normalizeNewlines(newValue).length;
+    
+    if (normalizedLength > 10000) {
+      setActivityDetailError(`Activity detail exceeds maximum length of 10,000 characters (current: ${normalizedLength})`);
+    } else {
+      setActivityDetailError("");
+    }
+  };
+
+  // Update the isFormValid function
   const isFormValid = () => {
     if (mode === "add" || mode === "edit") {
       // Activity Type is required in both add and edit modes
       if (!activityType) return false;
+      
+      // Check if activity detail exceeds max length (normalized)
+      if (normalizeNewlines(activityDetail).length > 10000) return false;
     }
 
     return true;
@@ -550,12 +580,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           id="activity-detail-edit"
           multiple={true}
           value={activityDetail}
-          onChange={(e) => setActivityDetail(e.target.value)}
+          onChange={handleActivityDetailChange}
           placeholder="Enter activity details..."
           rows={4}
-          maxLength={500}
+          maxLength={10000}
           showCounter={true}
           disabled={isSaving}
+          error={!!activityDetailError}
+          helperText={activityDetailError}
         />
       </div>
 
@@ -770,12 +802,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           id="activity-detail"
           multiple={true}
           value={activityDetail}
-          onChange={(e) => setActivityDetail(e.target.value)}
+          onChange={handleActivityDetailChange}
           placeholder="Enter activity details..."
           rows={4}
-          maxLength={500}
+          maxLength={10000}
           showCounter={true}
           disabled={isSaving}
+          error={!!activityDetailError}
+          helperText={activityDetailError}
         />
       </div>
 
