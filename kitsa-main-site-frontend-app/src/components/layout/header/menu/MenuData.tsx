@@ -48,6 +48,10 @@ export const mobileNonAuthMenu: HeaderItem[] = [
         label: "KScribe",
         href: "/for-sponsors/kscribe",
       },
+      {
+        label: "Site Selection",
+        href: "/for-sponsors/site-selection",
+      },
     ],
   },
   {
@@ -242,6 +246,10 @@ export const desktopNonAuthMenu: HeaderItem[] = [
       {
         label: "KScribe",
         href: "/for-sponsors/kscribe",
+      },
+      {
+        label: "Site Selection",
+        href: "/for-sponsors/site-selection",
       },
     ]
   },

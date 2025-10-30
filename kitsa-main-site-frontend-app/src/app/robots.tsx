@@ -56,12 +56,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors/*"],
         crawlDelay: 1,
       },
-      // Optimize for Bing
-      {
-        userAgent: "Bingbot",
-        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors/*"],
-        crawlDelay: 1,
-      },
     ],
     sitemap: [`${SITE_URL}/sitemap.xml`],
     host: SITE_URL,
