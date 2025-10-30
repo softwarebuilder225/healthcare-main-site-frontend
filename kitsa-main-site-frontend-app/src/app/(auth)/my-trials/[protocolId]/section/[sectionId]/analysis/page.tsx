@@ -839,6 +839,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               setShowStartModal={setShowStartModal}
               conversations={history}
               onSelectConversation={handleHistoryClick}
+              onDeleteConversation={(item: ConversationHistoryItem) => {}}
               currentConversationId={currentConversation?.conversation_id}
               showApprovalContent={handleShowApprovalFromSidebar}
               layoutMode={layoutMode}
@@ -849,10 +850,11 @@ export default function ProtocolFeasibilityAnalysisPage({
               {/* Chat Section */}
               {(layoutMode === "both" || layoutMode === "chatOnly") && (
                 <div
-                  className={`${layoutMode === "both"
+                  className={`${
+                    layoutMode === "both"
                       ? "w-1/2 border-r border-gray-200"
                       : "w-full"
-                    }`}
+                  }`}
                 >
                   {protocol &&
                     section &&

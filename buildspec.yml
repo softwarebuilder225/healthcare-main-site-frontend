@@ -8,36 +8,32 @@ phases:
       - echo Installing dependencies...
       - npm install -g aws-cdk
       - pip install -r requirements.txt
-      - cd kitsa-main-site-frontend-app
-      - npm install
-      - NODE_OPTIONS="--max-old-space-size=8192"
-      - cd ..
+  pre_build:
+    commands:
+      - echo Preparing environment file...
+      - cp build-settings/.env.$STAGE kitsa-main-site-frontend-app/.env
   build:
     commands:
-      - echo Building the Next.js application...
-      - cd kitsa-main-site-frontend-app
-      - cp ../build-settings/.env.$STAGE .env
-      - npm run build
-      - cd ..
+      - echo Building Docker image...
+      # Docker will handle the Next.js build
   post_build:
     commands:
       - echo Deploying with CDK...
       - chmod +x build-settings/aws-profile-setup.sh
       - . build-settings/aws-profile-setup.sh
-      
+
       # Deploy the CDK stack that includes the ECS Fargate service
       - cdk deploy -c stage=$STAGE --require-approval never --all
-      
-      # Optional: If you need to store artifacts in S3 as well
+
+      # Optional: sync static assets if needed
       - aws s3 sync kitsa-main-site-frontend-app/public/ s3://$WEB_HOSTING_BUCKET/public
       - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*"
-      
-      # Output important information
+
       - echo Deployment complete!
 artifacts:
   discard-paths: no
   base-directory: $CODEBUILD_SRC_DIR
 cache:
   paths:
-    - 'node_modules/**/*'
-    - 'kitsa-main-site-frontend-app/node_modules/**/*'
+    - "node_modules/**/*"
+    - "kitsa-main-site-frontend-app/node_modules/**/*"

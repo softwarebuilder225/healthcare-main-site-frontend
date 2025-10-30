@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 // JWT decode function (server-side version)
 const decodeJWT = (token: string) => {
   try {

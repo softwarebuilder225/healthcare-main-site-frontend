@@ -3,7 +3,6 @@ const { withSentryConfig } = require("@sentry/nextjs");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    // Enable image optimization for better Core Web Vitals
     formats: ["image/webp", "image/avif"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
@@ -13,7 +12,6 @@ const nextConfig = {
 
   async rewrites() {
     return [
-      // WebSocket path (FastAPI)
       {
         source: "/ws/abp/:path*",
         destination: `${process.env.NEXT_PUBLIC_BACKEND_APB_API_URL}/:path*`,
@@ -25,7 +23,9 @@ const nextConfig = {
 module.exports = withSentryConfig(nextConfig, {
   org: "kitsa",
   project: "main-website-nextjs-frontend",
-  silent: !process.env.CI,
+  silent: process.env.CI === "true",
+  telemetry: false,
+  dryRun: process.env.CI === "true",
   widenClientFileUpload: true,
   tunnelRoute: "/monitoring",
   disableLogger: true,
