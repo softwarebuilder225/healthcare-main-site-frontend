@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 
+import Spin from "@/components/ui/Spin";
+
 interface ProfileImageProps {
   src: string;
   alt: string;
@@ -123,7 +125,7 @@ export default function ProfileImage({
     return (
       <div className={`bg-gray-200 animate-pulse ${className}`}>
         <div className="w-full h-full flex items-center justify-center">
-          <span className="text-gray-400 text-xs">Loading...</span>
+          <Spin size="small" />
         </div>
       </div>
     );

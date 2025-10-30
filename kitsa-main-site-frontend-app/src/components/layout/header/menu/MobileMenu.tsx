@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   X,
   ChevronRight,
@@ -50,6 +50,24 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   };
 
   const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const isKitsaAdmin = useMemo(() => {
+    return (
+      activeOrganization?.org_type === "kitsa" &&
+      ["admin", "superadmin"].includes(activeOrganization?.role)
+    );
+  }, [activeOrganization?.org_type, activeOrganization?.role]);
+
+  const filteredOrgs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return (availableOrganizations || []).filter((org: any) => {
+      const name = (org.name || "").toLowerCase();
+      const uq = (org.org_uq_id || "").toLowerCase();
+      return name.includes(q) || uq.includes(q);
+    });
+  }, [searchQuery, availableOrganizations]);
 
   const handleOrganizationClick = (orgUqId: string) => {
     setSelectedOrg(orgUqId);
@@ -187,34 +205,41 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                 </span>
               </div>
 
-              <div className="space-y-2">
-                {availableOrganizations?.map((org: any) => {
-                  const isActiveOrg = activeOrganization?.id === org.id;
-                  const isDisabled = isActiveOrg || updatingActiveOrg;
-
-                  return (
-                    <button
-                      key={org.id}
-                      className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
-                        isDisabled
-                          ? "cursor-not-allowed"
-                          : "hover:bg-gray-50 cursor-pointer"
-                      }`}
-                      onClick={() =>
-                        !isDisabled && handleOrganizationClick(org.org_uq_id)
-                      }
-                      disabled={isDisabled}
-                    >
-                      <div className="flex items-center gap-3 w-full">
-                        <div className="relative flex-shrink-0">
-                          {activeOrganization?.id === org.id ? (
-                            <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
-                              <Check className="w-4 h-4 text-white" />
-                            </div>
-                          ) : (
-                            <>
-                              {updatingActiveOrg &&
-                              selectedOrg === org.org_uq_id ? (
+              {isKitsaAdmin ? (
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search organizations..."
+                    className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <div className="max-h-72 overflow-y-auto">
+                    {filteredOrgs.map((org: any) => {
+                      const isActiveOrg = activeOrganization?.id === org.id;
+                      const isDisabled = isActiveOrg || updatingActiveOrg;
+                      return (
+                        <button
+                          key={org.id}
+                          className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                            isDisabled
+                              ? "cursor-not-allowed"
+                              : "hover:bg-gray-50 cursor-pointer"
+                          }`}
+                          onClick={() =>
+                            !isDisabled &&
+                            handleOrganizationClick(org.org_uq_id)
+                          }
+                          disabled={isDisabled}
+                        >
+                          <div className="flex items-center gap-3 w-full">
+                            <div className="relative flex-shrink-0">
+                              {activeOrganization?.id === org.id ? (
+                                <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                                  <Check className="w-4 h-4 text-white" />
+                                </div>
+                              ) : updatingActiveOrg &&
+                                selectedOrg === org.org_uq_id ? (
                                 <LoaderCircle
                                   size={20}
                                   className="border-blue-500 animate-spin"
@@ -222,19 +247,78 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                               ) : (
                                 <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
                               )}
-                            </>
-                          )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <span className="text-gray-900 block truncate">
+                                {org.name}
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                    {!searchQuery.trim() && (
+                      <p className="px-1 py-2 text-xs text-gray-500">
+                        Type to search organizations
+                      </p>
+                    )}
+                    {searchQuery.trim() && filteredOrgs.length === 0 && (
+                      <p className="px-1 py-2 text-xs text-gray-500">
+                        No results
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {availableOrganizations?.map((org: any) => {
+                    const isActiveOrg = activeOrganization?.id === org.id;
+                    const isDisabled = isActiveOrg || updatingActiveOrg;
+
+                    return (
+                      <button
+                        key={org.id}
+                        className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                          isDisabled
+                            ? "cursor-not-allowed"
+                            : "hover:bg-gray-50 cursor-pointer"
+                        }`}
+                        onClick={() =>
+                          !isDisabled && handleOrganizationClick(org.org_uq_id)
+                        }
+                        disabled={isDisabled}
+                      >
+                        <div className="flex items-center gap-3 w-full">
+                          <div className="relative flex-shrink-0">
+                            {activeOrganization?.id === org.id ? (
+                              <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                                <Check className="w-4 h-4 text-white" />
+                              </div>
+                            ) : (
+                              <>
+                                {updatingActiveOrg &&
+                                selectedOrg === org.org_uq_id ? (
+                                  <LoaderCircle
+                                    size={20}
+                                    className="border-blue-500 animate-spin"
+                                  />
+                                ) : (
+                                  <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                                )}
+                              </>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="text-gray-900 block truncate">
+                              {org.name}
+                            </span>
+                          </div>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="text-gray-900 block truncate">
-                            {org.name}
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ) : (
             // Main Menu View

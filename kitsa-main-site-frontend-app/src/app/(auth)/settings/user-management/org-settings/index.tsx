@@ -39,6 +39,10 @@ export default function OrganizationManagementSection({
 
   const handleSaveOrganization = async (formData: OrganizationFormData) => {
     try {
+      if (!selectedOrganization?.id) {
+        throw new Error("Organization ID is required");
+      }
+
       const response = await updateOrg({
         ...formData,
         org_id: selectedOrganization?.id,
@@ -51,9 +55,10 @@ export default function OrganizationManagementSection({
         text: "Organization updated successfully!",
       });
 
+      setIsEditModalOpen(false);
+
       // Refresh the data
       await fetchOrganizationData(activeOrganization?.user_id);
-      setIsEditModalOpen(false);
     } catch (error: any) {
       setPageNotification({
         type: "error",

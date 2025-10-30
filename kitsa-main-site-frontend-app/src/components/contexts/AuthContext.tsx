@@ -16,6 +16,7 @@ import {
 } from "@/app/api/auth/login";
 import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
 import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -44,20 +45,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoadingUserData(true);
 
     try {
-      const [activeOrgResponse, userOrgsResponse] = await Promise.all([
-        getUserActiveOrg({ user_id: userId }),
-        getUserOrgs({ user_id: userId }),
-      ]);
+      const [activeOrgResponse, userOrgsResponse, allOrgsResponse] =
+        await Promise.all([
+          getUserActiveOrg({ user_id: userId }),
+          getUserOrgs({ user_id: userId }),
+          websiteGeneralFilterValues({
+            module: "all_org_list",
+          }),
+        ]);
 
       const activeOrg = activeOrgResponse?.active_org || null;
       const orgs = userOrgsResponse?.orgs || [];
-
+      const allOrgs = allOrgsResponse?.organizations || [];
       localStorage.setItem("active-org", JSON.stringify(activeOrg));
       localStorage.setItem("available-orgs", JSON.stringify(orgs));
+      localStorage.setItem(
+        "all-orgs",
+        JSON.stringify(
+          allOrgs.map((org: any) => ({
+            ...org,
+            id: org.org_id,
+          }))
+        )
+      );
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
       localStorage.removeItem("active-org");
       localStorage.removeItem("available-orgs");
+      localStorage.removeItem("all-orgs");
     } finally {
       setIsLoadingUserData(false);
     }
@@ -78,6 +93,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Don't clear on network errors
       console.log("Backend returned no user data");
       localStorage.removeItem("user-data");
+      localStorage.removeItem("active-org");
+      localStorage.removeItem("available-orgs");
+      localStorage.removeItem("all-orgs");
       setIsAuthenticated(false);
       setUser(null);
       return false;
@@ -86,6 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Only clear if it's a clear authentication failure (401, 403)
       if (error.status === 401 || error.status === 403) {
         localStorage.removeItem("user-data");
+        localStorage.removeItem("active-org");
+        localStorage.removeItem("available-orgs");
+        localStorage.removeItem("all-orgs");
         setIsAuthenticated(false);
         setUser(null);
       }
@@ -268,6 +289,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("login-redirect");
       localStorage.removeItem("active-org");
       localStorage.removeItem("available-orgs");
+      localStorage.removeItem("all-orgs");
       localStorage.removeItem("map-bounds");
       localStorage.removeItem("protocol-feasibility-section-name"); // temporary as per Rohit's need
       localStorage.removeItem("client-favorites-cache");

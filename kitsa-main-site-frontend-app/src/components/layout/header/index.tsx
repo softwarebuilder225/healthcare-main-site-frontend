@@ -47,9 +47,9 @@ const Header: React.FC = () => {
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
-  const availableOrganizations = localStorage.getItem("available-orgs")
-    ? JSON.parse(localStorage.getItem("available-orgs") || "[]")
-    : ([] as UserOrg[]);
+  const [availableOrganizations, setAvailableOrganizations] = useState<
+    UserOrg[]
+  >([]);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -62,6 +62,24 @@ const Header: React.FC = () => {
     HeaderItem[]
   >([]);
   const [isLoadingMenus, setIsLoadingMenus] = useState(true);
+
+  useEffect(() => {
+    const orgType = activeOrganization?.org_type;
+    const role = activeOrganization?.role;
+    const canSeeAll =
+      orgType === "kitsa" && ["admin", "superadmin"].includes(role);
+
+    const storageKey = canSeeAll ? "all-orgs" : "available-orgs";
+    const next = localStorage.getItem(storageKey)
+      ? (JSON.parse(localStorage.getItem(storageKey) || "[]") as UserOrg[])
+      : ([] as UserOrg[]);
+
+    setAvailableOrganizations((prev) => {
+      const prevStr = JSON.stringify(prev);
+      const nextStr = JSON.stringify(next);
+      return prevStr === nextStr ? prev : next;
+    });
+  }, [activeOrganization?.org_type, activeOrganization?.role]);
 
   // Get filtered menus based on app permissions
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { UserAvatar } from "@/components/ui/Avatar";
 import { AccountDropdownProps } from "@/types/header-menu";
@@ -44,6 +44,24 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   };
 
   const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const isKitsaAdmin = useMemo(() => {
+    return (
+      activeOrganization?.org_type === "kitsa" &&
+      ["admin", "superadmin"].includes(activeOrganization?.role)
+    );
+  }, [activeOrganization?.org_type, activeOrganization?.role]);
+
+  const filteredOrgs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return (availableOrganizations || []).filter((org) => {
+      const name = org.name?.toLowerCase() || "";
+      const uq = org.org_uq_id?.toLowerCase() || "";
+      return name.includes(q) || uq.includes(q);
+    });
+  }, [searchQuery, availableOrganizations]);
 
   const handleOrganizationClick = (orgUqId: string) => {
     setSelectedOrg(orgUqId);
@@ -127,54 +145,115 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                   </span>
                 </div>
 
-                {/* Organizations List */}
-                <div className="pt-2 max-h-64 overflow-y-auto">
-                  <div className="space-y-1">
-                    {availableOrganizations?.map((org) => {
-                      const isActiveOrg = activeOrganization?.id === org.id;
-                      const isDisabled = isActiveOrg || updatingActiveOrg;
-
-                      return (
-                        <button
-                          key={org.id}
-                          className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
-                            isDisabled
-                              ? "cursor-not-allowed"
-                              : "hover:bg-gray-50 cursor-pointer"
-                          }`}
-                          onClick={() =>
-                            !isDisabled &&
-                            handleOrganizationClick(org.org_uq_id)
-                          }
-                          disabled={isDisabled}
-                        >
-                          <div className="flex items-center gap-3 w-full">
-                            <div className="relative flex-shrink-0">
-                              {isActiveOrg ? (
-                                <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
-                                  <Check className="w-3 h-3 text-white" />
+                {/* Kitsa admin/superadmin: show search box only, no full list */}
+                {isKitsaAdmin ? (
+                  <div className="p-3">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search organizations..."
+                      className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <div className="max-h-64 overflow-y-auto">
+                      {filteredOrgs.length > 0 && (
+                        <div className="space-y-1">
+                          {filteredOrgs.map((org) => {
+                            const isActiveOrg =
+                              activeOrganization?.id === org.id;
+                            const isDisabled = isActiveOrg || updatingActiveOrg;
+                            return (
+                              <button
+                                key={org.id}
+                                className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
+                                  isDisabled
+                                    ? "cursor-not-allowed"
+                                    : "hover:bg-gray-50 cursor-pointer"
+                                }`}
+                                onClick={() =>
+                                  !isDisabled &&
+                                  handleOrganizationClick(org.org_uq_id)
+                                }
+                                disabled={isDisabled}
+                              >
+                                <div className="flex items-center gap-3 w-full">
+                                  <div className="relative flex-shrink-0">
+                                    {isActiveOrg ? (
+                                      <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                                        <Check className="w-3 h-3 text-white" />
+                                      </div>
+                                    ) : updatingActiveOrg &&
+                                      selectedOrg === org.org_uq_id ? (
+                                      <LoaderCircle
+                                        size={20}
+                                        className="text-blue-500 animate-spin"
+                                      />
+                                    ) : (
+                                      <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                                    )}
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <span className="text-gray-900 text-sm block truncate">
+                                      {org.name}
+                                    </span>
+                                  </div>
                                 </div>
-                              ) : updatingActiveOrg &&
-                                selectedOrg === org.org_uq_id ? (
-                                <LoaderCircle
-                                  size={20}
-                                  className="text-blue-500 animate-spin"
-                                />
-                              ) : (
-                                <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span className="text-gray-900 text-sm block truncate">
-                                {org.name}
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  // Default view: show full list (non-kitsa or non-admin)
+                  <div className="pt-2 max-h-64 overflow-y-auto">
+                    <div className="space-y-1">
+                      {availableOrganizations?.map((org) => {
+                        const isActiveOrg = activeOrganization?.id === org.id;
+                        const isDisabled = isActiveOrg || updatingActiveOrg;
+                        return (
+                          <button
+                            key={org.id}
+                            className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
+                              isDisabled
+                                ? "cursor-not-allowed"
+                                : "hover:bg-gray-50 cursor-pointer"
+                            }`}
+                            onClick={() =>
+                              !isDisabled &&
+                              handleOrganizationClick(org.org_uq_id)
+                            }
+                            disabled={isDisabled}
+                          >
+                            <div className="flex items-center gap-3 w-full">
+                              <div className="relative flex-shrink-0">
+                                {isActiveOrg ? (
+                                  <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                                    <Check className="w-3 h-3 text-white" />
+                                  </div>
+                                ) : updatingActiveOrg &&
+                                  selectedOrg === org.org_uq_id ? (
+                                  <LoaderCircle
+                                    size={20}
+                                    className="text-blue-500 animate-spin"
+                                  />
+                                ) : (
+                                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <span className="text-gray-900 text-sm block truncate">
+                                  {org.name}
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               // Main Dropdown View
