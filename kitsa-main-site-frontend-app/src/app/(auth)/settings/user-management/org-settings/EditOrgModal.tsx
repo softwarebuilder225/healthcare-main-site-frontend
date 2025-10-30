@@ -17,11 +17,14 @@ import { ORGANIZATION_TYPES } from "@/constants/orgs";
 countries.registerLocale(en);
 
 type FormValidationErrors = {
-  [K in keyof OrganizationFormData]: { error: boolean; message: string };
+  [K in Exclude<keyof OrganizationFormData, "profile_photo">]: {
+    error: boolean;
+    message: string;
+  };
 };
 
 type FormTouchedFields = {
-  [K in keyof OrganizationFormData]: boolean;
+  [K in Exclude<keyof OrganizationFormData, "profile_photo">]: boolean;
 };
 
 const initialFormData: OrganizationFormData = {
@@ -88,7 +91,8 @@ export default function EditOrganizationModal({
   >("");
 
   // Form data and validation states
-  const [formData, setFormData] = useState<OrganizationFormData>(initialFormData);
+  const [formData, setFormData] =
+    useState<OrganizationFormData>(initialFormData);
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
@@ -169,7 +173,8 @@ export default function EditOrganizationModal({
             ...prev,
             phone: {
               error: true,
-              message: "Phone must start with optional + and contain 1-17 digits",
+              message:
+                "Phone must start with optional + and contain 1-17 digits",
             },
           }));
         } else {
@@ -200,7 +205,8 @@ export default function EditOrganizationModal({
             ...prev,
             country: {
               error: true,
-              message: "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+              message:
+                "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
             },
           }));
         } else {
@@ -223,13 +229,13 @@ export default function EditOrganizationModal({
 
   // Simplified validateFields function
   const validateFields = (): boolean => {
-    // Validate each field
-    const fieldsToValidate = Object.keys(
-      formData
-    ) as (keyof FormValidationErrors)[];
+    // Validate each field (skip profile_photo)
+    const fieldsToValidate = (
+      Object.keys(formData) as Array<keyof OrganizationFormData>
+    ).filter((k) => k !== "profile_photo") as (keyof FormValidationErrors)[];
 
-    fieldsToValidate.forEach((field) => {
-      validateField(field, formData[field]);
+    fieldsToValidate.forEach((field: keyof FormValidationErrors) => {
+      validateField(field, formData[field] as string);
     });
 
     // Check if form is valid based on current values
@@ -238,32 +244,31 @@ export default function EditOrganizationModal({
 
     const orgTypeValid = Boolean(formData.org_type.trim());
 
-    const emailValid =
-      !formData.email || validateEmail(formData.email);
+    const emailValid = !formData.email || validateEmail(formData.email);
 
-    const phoneValid =
-      !formData.phone || validatePhone(formData.phone);
+    const phoneValid = !formData.phone || validatePhone(formData.phone);
 
-    const countryValid =
-      !formData.country || validateCountry(formData.country);
+    const countryValid = !formData.country || validateCountry(formData.country);
 
     return (
-      nameValid &&
-      orgTypeValid &&
-      emailValid &&
-      phoneValid &&
-      countryValid
+      nameValid && orgTypeValid && emailValid && phoneValid && countryValid
     );
   };
 
   // Handle input blur
   const handleBlur = (field: keyof FormTouchedFields): void => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    validateField(field as keyof FormValidationErrors, formData[field]);
+    validateField(
+      field as keyof FormValidationErrors,
+      formData[field] as string
+    );
   };
 
   // Handle input change
-  const handleChange = (field: keyof OrganizationFormData, value: string): void => {
+  const handleChange = (
+    field: keyof OrganizationFormData,
+    value: string
+  ): void => {
     // Transform country to uppercase if it's the country field
     const transformedValue =
       field === "country" && value ? value.toUpperCase() : value;
@@ -275,7 +280,11 @@ export default function EditOrganizationModal({
 
     // For required fields, validate immediately to provide instant feedback
     const requiredFields = ["name", "org_type"];
-    if (requiredFields.includes(field) || touched[field]) {
+    const isTouched = (touched as Record<string, boolean>)[field as string];
+    if (
+      requiredFields.includes(field as keyof FormTouchedFields) ||
+      isTouched
+    ) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
   };
@@ -496,14 +505,17 @@ export default function EditOrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error ? "border-red-500" : "border-[#d1d5db]"
-                      }`}
+                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                      touched.org_type && errors.org_type.error
+                        ? "border-red-500"
+                        : "border-[#d1d5db]"
+                    }`}
                     required={true}
                     disabled={true}
                     value={formData.org_type}
                     onChange={(e) => handleChange("org_type", e.target.value)}
                     onBlur={() => handleBlur("org_type")}
-                    style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
+                    style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
                   >
                     <option value="">Select Type</option>
                     {ORGANIZATION_TYPES.map((type) => (
@@ -557,10 +569,14 @@ export default function EditOrganizationModal({
                     disabled={loading}
                     placeholder="Brief description of the organization"
                     value={formData.description}
-                    onChange={(e) => handleChange("description", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("description", e.target.value)
+                    }
                     onBlur={() => handleBlur("description")}
                     error={touched.description && errors.description.error}
-                    helperText={touched.description ? errors.description.message : ""}
+                    helperText={
+                      touched.description ? errors.description.message : ""
+                    }
                   />
                 </div>
               </div>
@@ -644,7 +660,9 @@ export default function EditOrganizationModal({
                   onChange={(e) => handleChange("postal_code", e.target.value)}
                   onBlur={() => handleBlur("postal_code")}
                   error={touched.postal_code && errors.postal_code.error}
-                  helperText={touched.postal_code ? errors.postal_code.message : ""}
+                  helperText={
+                    touched.postal_code ? errors.postal_code.message : ""
+                  }
                 />
 
                 <div style={{ position: "relative", zIndex: 2 }}>
