@@ -89,7 +89,7 @@ const ResearchAgentTab = ({
   const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>(
     []
   );
-  
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedKnowledgeBase, setSelectedKnowledgeBase] =
     useState<KnowledgeBase | null>(null);
@@ -261,8 +261,6 @@ const ResearchAgentTab = ({
     setQuery("");
   };
 
-  
-
   const handleSubmit = (
     e: React.FormEvent<HTMLFormElement | HTMLInputElement>
   ) => {
@@ -324,6 +322,7 @@ const ResearchAgentTab = ({
           leftSidebarCollapsed={leftSidebarCollapsed}
           mobileMenuOpen={mobileMenuOpen}
           onSelectConversation={onSelectConversation}
+          onDeleteConversation={(item: ConversationHistoryItem) => {}}
           setLeftSidebarCollapsed={setLeftSidebarCollapsed}
           setMobileMenuOpen={setMobileMenuOpen}
           setShowStartModal={setShowStartModal}
