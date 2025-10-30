@@ -78,6 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Don't clear on network errors
       console.log("Backend returned no user data");
       localStorage.removeItem("user-data");
+      localStorage.removeItem("active-org");
+      localStorage.removeItem("available-orgs");
       setIsAuthenticated(false);
       setUser(null);
       return false;

@@ -2,7 +2,7 @@ import * as Yup from "yup";
 import apiClient from "../../client";
 import { AxiosError } from "axios";
 import { validateEmail } from "@/utils/validateEmail";
-import { GetOrgsData, OrganizationAPIData } from "@/types/org";
+import { GetOrgsData, OrganizationFormData } from "@/types/org";
 
 const GetOrgsDataSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -126,11 +126,37 @@ export const getOrgs = async (data: GetOrgsData) => {
   }
 };
 
-export const updateOrg = async (data: OrganizationAPIData) => {
+export const updateOrg = async (
+  data: OrganizationFormData & {
+    org_id: number | string;
+    user_id: number | string;
+  }
+) => {
   try {
-    await OrganizationUpdateFormDataSchema.validate(data);
+    const hasFile = !!(data as any).profile_photo;
 
-    const response = await apiClient.put(`/organization/update_org`, data);
+    // Validate only when not uploading a file (multipart validation differs)
+    if (!hasFile) {
+      await OrganizationUpdateFormDataSchema.validate(data as any);
+    }
+
+    let response;
+
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (key === "profile_photo") {
+        if (value instanceof File) {
+          formData.append("profile_photo", value);
+        }
+        return;
+      }
+      if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
+      }
+    });
+    response = await apiClient.put(`/organization/update_org`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
 
     if (response.status === 200) {
       return response.data;

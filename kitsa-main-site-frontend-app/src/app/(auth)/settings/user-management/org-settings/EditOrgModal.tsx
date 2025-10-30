@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import React, { useEffect, useRef, useState } from "react";
+import { CloseOutlined, CameraOutlined } from "@ant-design/icons";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
@@ -12,6 +12,8 @@ import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
+import ProfileImage from "@/components/ui/ProfileImage";
+import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -85,24 +87,16 @@ export default function EditOrganizationModal({
   onSave: (data: OrganizationFormData) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | "info" | ""
-  >("");
 
   // Form data and validation states
   const [formData, setFormData] =
     useState<OrganizationFormData>(initialFormData);
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
-
-  // Clear messages when user interacts with forms
-  const clearMessage = () => {
-    if (message) {
-      setMessage("");
-      setMessageType("");
-    }
-  };
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showCropModal, setShowCropModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
 
   // Validate email format
   const validateEmail = (email: string): boolean => {
@@ -275,9 +269,6 @@ export default function EditOrganizationModal({
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
-    // Clear any existing messages when user starts typing
-    clearMessage();
-
     // For required fields, validate immediately to provide instant feedback
     const requiredFields = ["name", "org_type"];
     const isTouched = (touched as Record<string, boolean>)[field as string];
@@ -287,6 +278,48 @@ export default function EditOrganizationModal({
     ) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
+  };
+
+  // Image selection and cropping handlers
+  const handlePhotoClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      setSelectedImage(file);
+      setShowCropModal(true);
+    } else if (file) {
+      alert("Please select a valid image file");
+    }
+    // Reset input value to allow re-selecting the same file
+    event.target.value = "";
+  };
+
+  const handleCropComplete = async (croppedImageBlob: Blob) => {
+    const croppedFile = new File([croppedImageBlob], "org_profile.webp", {
+      type: croppedImageBlob.type || "image/webp",
+    });
+
+    setFormData((prev) => ({ ...prev, profile_photo: croppedFile }));
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl(URL.createObjectURL(croppedFile));
+    setShowCropModal(false);
+    setSelectedImage(null);
+  };
+
+  const handleCropCancel = () => {
+    setShowCropModal(false);
+    setSelectedImage(null);
+  };
+
+  const handleRemovePhoto = () => {
+    setFormData((prev) => ({ ...prev, profile_photo: null }));
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl("/images/profile.png");
+    setSelectedImage(null);
+    setShowCropModal(false);
   };
 
   // Check if form has changes (comparing with initial state from organization)
@@ -335,7 +368,8 @@ export default function EditOrganizationModal({
       setFormData(orgData);
       setErrors(initialErrors);
       setTouched(initialTouched);
-      clearMessage(); // Clear any previous messages
+      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      setPhotoPreviewUrl(null);
     }
   }, [organization]);
 
@@ -343,10 +377,6 @@ export default function EditOrganizationModal({
     e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>
   ) => {
     e.preventDefault();
-
-    // Clear any existing messages
-    setMessage("");
-    setMessageType("");
 
     // Mark all fields as touched
     const allTouched: FormTouchedFields = Object.keys(formData).reduce(
@@ -360,12 +390,6 @@ export default function EditOrganizationModal({
 
     // Validate all fields
     const isValid = validateFields();
-
-    if (!isValid) {
-      setMessage("Please correct the errors below and try again.");
-      setMessageType("error");
-      return;
-    }
 
     setLoading(true);
 
@@ -384,45 +408,22 @@ export default function EditOrganizationModal({
         postal_code: formData.postal_code || "",
         country: formData.country || "",
         org_type: formData.org_type,
+        profile_photo: formData.profile_photo || null,
       };
 
       await onSave(OrganizationFormData);
-
-      setMessage("Organization updated successfully!");
-      setMessageType("success");
-
-      // Clear success message after 3 seconds and close modal
-      setTimeout(() => {
-        clearMessage();
-        onClose();
-      }, 3000);
     } catch (error: any) {
       console.error("Error saving organization:", error);
-
-      let errorMessage = "Failed to update organization. Please try again.";
-
-      if (error?.message) {
-        if (error.message.toLowerCase().includes("network")) {
-          errorMessage =
-            "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes("validation")) {
-          errorMessage = "Please check your information and try again.";
-        } else {
-          errorMessage = error.message;
-        }
-      }
-
-      setMessage(errorMessage);
-      setMessageType("error");
     } finally {
       setLoading(false);
     }
   };
 
   const handleClose = () => {
-    clearMessage();
     setErrors(initialErrors);
     setTouched(initialTouched);
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl(null);
     onClose();
   };
 
@@ -452,15 +453,6 @@ export default function EditOrganizationModal({
             zIndex: 1,
           }}
         >
-          {/* Message display */}
-          {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-              onClose={clearMessage}
-            />
-          )}
-
           <form onSubmit={onSubmit} className="space-y-6">
             {/* Organization Information */}
             <MainCard className="p-6" border={true}>
@@ -468,116 +460,146 @@ export default function EditOrganizationModal({
                 Organization Information
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-2">
-                  <TextField
-                    label="Organization Name"
-                    fullWidth
-                    showCounter={true}
-                    maxLength={150}
-                    required
+              <div className="flex flex-col md:flex-row gap-4">
+                {/* Profile Photo */}
+                <div className="flex flex-col items-center justify-center gap-2 w-1/3">
+                  <div className="relative w-16 h-16 sm:w-20 sm:h-20">
+                    <ProfileImage
+                      src={
+                        photoPreviewUrl ||
+                        organization?.logo_url ||
+                        "/images/profile.png"
+                      }
+                      fallbackSrc="/images/profile.png"
+                      alt="Organization"
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 cursor-pointer`}
+                      onClick={() => fileInputRef.current?.click()}
+                    />
+                    <div
+                      className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <CameraOutlined className="text-white text-lg" />
+                    </div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                      disabled={loading}
+                    />
+                  </div>
+                  <Button
+                    title="Delete Logo"
+                    variant="tertiary"
+                    size="small"
+                    type="button"
+                    onClick={handleRemovePhoto}
                     disabled={loading}
-                    placeholder="Enter organization name"
-                    value={formData.name}
-                    onChange={(e) => handleChange("name", e.target.value)}
-                    onBlur={() => handleBlur("name")}
-                    error={touched.name && errors.name.error}
-                    helperText={touched.name ? errors.name.message : ""}
                   />
                 </div>
+                {showCropModal && selectedImage && (
+                  <PhotoCropModal
+                    image={selectedImage}
+                    onCropComplete={handleCropComplete}
+                    onCancel={handleCropCancel}
+                    isUploading={false}
+                  />
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                  <div className="col-span-2">
+                    <TextField
+                      label="Organization Name"
+                      fullWidth
+                      showCounter={true}
+                      maxLength={150}
+                      required
+                      disabled={loading}
+                      placeholder="Enter organization name"
+                      value={formData.name}
+                      onChange={(e) => handleChange("name", e.target.value)}
+                      onBlur={() => handleBlur("name")}
+                      error={touched.name && errors.name.error}
+                      helperText={touched.name ? errors.name.message : ""}
+                    />
+                  </div>
 
-                <TextField
-                  label="Website"
-                  fullWidth
-                  showCounter={true}
-                  maxLength={250}
-                  disabled={loading}
-                  placeholder="https://example.com"
-                  value={formData.website}
-                  onChange={(e) => handleChange("website", e.target.value)}
-                  onBlur={() => handleBlur("website")}
-                  error={touched.website && errors.website.error}
-                  helperText={touched.website ? errors.website.message : ""}
-                />
-
-                <div>
-                  <label className="block text-sm font-normal text-[#595959] mb-[6px]">
-                    Organization Type <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                      touched.org_type && errors.org_type.error
-                        ? "border-red-500"
-                        : "border-[#d1d5db]"
-                    }`}
-                    required={true}
-                    disabled={true}
-                    value={formData.org_type}
-                    onChange={(e) => handleChange("org_type", e.target.value)}
-                    onBlur={() => handleBlur("org_type")}
-                    style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
-                  >
-                    <option value="">Select Type</option>
-                    {ORGANIZATION_TYPES.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
-                      </option>
-                    ))}
-                  </select>
-                  {touched.org_type && errors.org_type.error && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {errors.org_type.message}
-                    </p>
-                  )}
-                </div>
-
-                <TextField
-                  label="Phone"
-                  fullWidth
-                  showCounter={true}
-                  maxLength={17}
-                  disabled={loading}
-                  placeholder="Enter phone number"
-                  value={formData.phone}
-                  onChange={(e) => handleChange("phone", e.target.value)}
-                  onBlur={() => handleBlur("phone")}
-                  error={touched.phone && errors.phone.error}
-                  helperText={touched.phone ? errors.phone.message : ""}
-                />
-
-                <TextField
-                  label="Email"
-                  fullWidth
-                  type="email"
-                  showCounter={true}
-                  maxLength={250}
-                  disabled={loading}
-                  placeholder="contact@organization.com"
-                  value={formData.email}
-                  onChange={(e) => handleChange("email", e.target.value)}
-                  onBlur={() => handleBlur("email")}
-                  error={touched.email && errors.email.error}
-                  helperText={touched.email ? errors.email.message : ""}
-                />
-
-                <div className="col-span-2">
                   <TextField
-                    label="Description"
+                    label="Website"
                     fullWidth
                     showCounter={true}
-                    maxLength={300}
+                    maxLength={250}
                     disabled={loading}
-                    placeholder="Brief description of the organization"
-                    value={formData.description}
-                    onChange={(e) =>
-                      handleChange("description", e.target.value)
-                    }
-                    onBlur={() => handleBlur("description")}
-                    error={touched.description && errors.description.error}
-                    helperText={
-                      touched.description ? errors.description.message : ""
-                    }
+                    placeholder="https://example.com"
+                    value={formData.website}
+                    onChange={(e) => handleChange("website", e.target.value)}
+                    onBlur={() => handleBlur("website")}
+                    error={touched.website && errors.website.error}
+                    helperText={touched.website ? errors.website.message : ""}
                   />
+
+                  <div>
+                    <label className="block text-sm font-normal text-[#595959] mb-[6px]">
+                      Organization Type <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                        touched.org_type && errors.org_type.error
+                          ? "border-red-500"
+                          : "border-[#d1d5db]"
+                      }`}
+                      required={true}
+                      disabled={true}
+                      value={formData.org_type}
+                      onChange={(e) => handleChange("org_type", e.target.value)}
+                      onBlur={() => handleBlur("org_type")}
+                      style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
+                    >
+                      <option value="">Select Type</option>
+                      {ORGANIZATION_TYPES.map((type) => (
+                        <option key={type.value} value={type.value}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                    {touched.org_type && errors.org_type.error && (
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.org_type.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <TextField
+                    label="Phone"
+                    fullWidth
+                    showCounter={true}
+                    maxLength={17}
+                    disabled={loading}
+                    placeholder="Enter phone number"
+                    value={formData.phone}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    onBlur={() => handleBlur("phone")}
+                    error={touched.phone && errors.phone.error}
+                    helperText={touched.phone ? errors.phone.message : ""}
+                  />
+
+                  <TextField
+                    label="Email"
+                    fullWidth
+                    type="email"
+                    showCounter={true}
+                    maxLength={250}
+                    disabled={loading}
+                    placeholder="contact@organization.com"
+                    value={formData.email}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                    onBlur={() => handleBlur("email")}
+                    error={touched.email && errors.email.error}
+                    helperText={touched.email ? errors.email.message : ""}
+                  />
+
+                  {/* Description removed to match AddEditOrgModal */}
                 </div>
               </div>
             </MainCard>

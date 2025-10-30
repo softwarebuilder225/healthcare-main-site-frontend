@@ -15,6 +15,7 @@ import { OrganizationData, AdminOrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import ProfileImage from "@/components/ui/ProfileImage";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
+import Select from "@/components/ui/Select";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -404,7 +405,6 @@ export default function OrganizationModal({
       formData.website !== (organization.website || "") ||
       formData.phone !== (organization.contact?.phone || "") ||
       formData.email !== (organization.contact?.email || "") ||
-      formData.description !== (organization.description || "") ||
       formData.address1 !== (organization.address?.address1 || "") ||
       formData.address2 !== (organization.address?.address2 || "") ||
       formData.city !== (organization.address?.city || "") ||
@@ -434,8 +434,6 @@ export default function OrganizationModal({
     const countryValid = !formData.country || validateCountry(formData.country);
 
     // Additional validations for optional fields with length limits
-    const descriptionValid =
-      !formData.description || formData.description.trim().length <= 500;
     const address1Valid =
       !formData.address1 || formData.address1.trim().length <= 150;
     const address2Valid =
@@ -452,7 +450,6 @@ export default function OrganizationModal({
       emailValid &&
       phoneValid &&
       countryValid &&
-      descriptionValid &&
       address1Valid &&
       address2Valid &&
       cityValid &&
@@ -604,49 +601,44 @@ export default function OrganizationModal({
                 Organization Information
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex flex-col md:flex-row gap-4">
                 {/* Profile Photo (ContactInfo style) */}
-                <div className="col-span-2">
-                  <label className="block text-sm font-normal text-[#595959] mb-[6px]">
-                    Organization Photo
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20">
-                      <ProfileImage
-                        src={
-                          photoPreviewUrl ||
-                          organization?.logo_url ||
-                          "/images/profile.png"
-                        }
-                        fallbackSrc="/images/profile.png"
-                        alt="Organization"
-                        className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 cursor-pointer`}
-                        onClick={handlePhotoClick}
-                      />
-                      <div
-                        className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200 cursor-pointer"
-                        onClick={handlePhotoClick}
-                      >
-                        <CameraOutlined className="text-white text-lg" />
-                      </div>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileSelect}
-                        className="hidden"
-                        disabled={loading}
-                      />
+                <div className="flex flex-col items-center justify-center gap-2 w-1/3">
+                  <div className="relative w-16 h-16 sm:w-20 sm:h-20">
+                    <ProfileImage
+                      src={
+                        photoPreviewUrl ||
+                        organization?.logo_url ||
+                        "/images/profile.png"
+                      }
+                      fallbackSrc="/images/profile.png"
+                      alt="Organization"
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 cursor-pointer`}
+                      onClick={handlePhotoClick}
+                    />
+                    <div
+                      className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                      onClick={handlePhotoClick}
+                    >
+                      <CameraOutlined className="text-white text-lg" />
                     </div>
-                    <Button
-                      title="Remove"
-                      variant="tertiary"
-                      size="large"
-                      type="button"
-                      onClick={handleRemovePhoto}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileSelect}
+                      className="hidden"
                       disabled={loading}
                     />
                   </div>
+                  <Button
+                    title="Delete Logo"
+                    variant="tertiary"
+                    size="small"
+                    type="button"
+                    onClick={handleRemovePhoto}
+                    disabled={loading}
+                  />
                 </div>
                 {showCropModal && selectedImage && (
                   <PhotoCropModal
@@ -656,120 +648,100 @@ export default function OrganizationModal({
                     isUploading={false}
                   />
                 )}
-                <div className="col-span-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                  <div className="md:col-span-2">
+                    <TextField
+                      label="Organization Name"
+                      fullWidth
+                      required
+                      showCounter={true}
+                      maxLength={150}
+                      placeholder="Enter organization name"
+                      disabled={loading}
+                      value={formData.name}
+                      onChange={(e) => handleChange("name", e.target.value)}
+                      onBlur={() => handleBlur("name")}
+                      error={touched.name && errors.name.error}
+                      helperText={touched.name ? errors.name.message : ""}
+                    />
+                  </div>
+
                   <TextField
-                    label="Organization Name"
+                    label="Website"
                     fullWidth
-                    required
                     showCounter={true}
-                    maxLength={150}
-                    placeholder="Enter organization name"
+                    maxLength={250}
+                    placeholder="https://example.com"
                     disabled={loading}
-                    value={formData.name}
-                    onChange={(e) => handleChange("name", e.target.value)}
-                    onBlur={() => handleBlur("name")}
-                    error={touched.name && errors.name.error}
-                    helperText={touched.name ? errors.name.message : ""}
+                    value={formData.website}
+                    onChange={(e) => handleChange("website", e.target.value)}
+                    onBlur={() => handleBlur("website")}
+                    error={touched.website && errors.website.error}
+                    helperText={touched.website ? errors.website.message : ""}
                   />
-                </div>
 
-                <TextField
-                  label="Website"
-                  fullWidth
-                  showCounter={true}
-                  maxLength={250}
-                  placeholder="https://example.com"
-                  disabled={loading}
-                  value={formData.website}
-                  onChange={(e) => handleChange("website", e.target.value)}
-                  onBlur={() => handleBlur("website")}
-                  error={touched.website && errors.website.error}
-                  helperText={touched.website ? errors.website.message : ""}
-                />
+                  <div>
+                    <label className="block text-sm font-normal text-[#595959] mb-[6px]">
+                      Organization Type <span className="text-red-500">*</span>
+                    </label>
+                    {(() => {
+                      const options = ORGANIZATION_TYPES.filter(
+                        (type) => type.value !== "kitsa"
+                      ).map((t) => ({ value: t.value, label: t.label }));
+                      const selected =
+                        options.find((o) => o.value === formData.org_type) ||
+                        null;
+                      const isDisabled = isAddMode ? loading : true;
+                      const hasError =
+                        touched.org_type && errors.org_type.error;
+                      return (
+                        <Select
+                          options={options}
+                          value={selected as any}
+                          onChange={(opt: any) =>
+                            handleChange("org_type", opt?.value || "")
+                          }
+                          onBlur={() => handleBlur("org_type")}
+                          isDisabled={isDisabled}
+                          placeholder="Select Org Type"
+                        />
+                      );
+                    })()}
+                    {touched.org_type && errors.org_type.error && (
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.org_type.message}
+                      </p>
+                    )}
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-normal text-[#595959] mb-[6px]">
-                    Organization Type <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                      touched.org_type && errors.org_type.error
-                        ? "border-red-500"
-                        : "border-[#d1d5db]"
-                    }`}
-                    required
-                    disabled={isAddMode ? loading : true}
-                    value={formData.org_type}
-                    onChange={(e) => handleChange("org_type", e.target.value)}
-                    onBlur={() => handleBlur("org_type")}
-                    style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
-                  >
-                    <option value="" disabled>
-                      Select Org Type
-                    </option>
-                    {ORGANIZATION_TYPES.filter(
-                      (type) => type.value !== "kitsa"
-                    ).map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
-                      </option>
-                    ))}
-                  </select>
-
-                  {touched.org_type && errors.org_type.error && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {errors.org_type.message}
-                    </p>
-                  )}
-                </div>
-
-                <TextField
-                  label="Phone"
-                  fullWidth
-                  type="tel"
-                  showCounter={true}
-                  maxLength={17}
-                  placeholder="Enter phone number"
-                  disabled={loading}
-                  value={formData.phone}
-                  onChange={(e) => handleChange("phone", e.target.value)}
-                  onBlur={() => handleBlur("phone")}
-                  error={touched.phone && errors.phone.error}
-                  helperText={touched.phone ? errors.phone.message : ""}
-                />
-
-                <TextField
-                  label="Email"
-                  fullWidth
-                  type="email"
-                  showCounter={true}
-                  maxLength={250}
-                  placeholder="contact@organization.com"
-                  disabled={loading}
-                  value={formData.email}
-                  onChange={(e) => handleChange("email", e.target.value)}
-                  onBlur={() => handleBlur("email")}
-                  error={touched.email && errors.email.error}
-                  helperText={touched.email ? errors.email.message : ""}
-                />
-
-                <div className="col-span-2">
                   <TextField
-                    label="Description"
+                    label="Phone"
                     fullWidth
+                    type="tel"
                     showCounter={true}
-                    maxLength={300}
-                    placeholder="Brief description of the organization"
+                    maxLength={17}
+                    placeholder="Enter phone number"
                     disabled={loading}
-                    value={formData.description}
-                    onChange={(e) =>
-                      handleChange("description", e.target.value)
-                    }
-                    onBlur={() => handleBlur("description")}
-                    error={touched.description && errors.description.error}
-                    helperText={
-                      touched.description ? errors.description.message : ""
-                    }
+                    value={formData.phone}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    onBlur={() => handleBlur("phone")}
+                    error={touched.phone && errors.phone.error}
+                    helperText={touched.phone ? errors.phone.message : ""}
+                  />
+
+                  <TextField
+                    label="Email"
+                    fullWidth
+                    type="email"
+                    showCounter={true}
+                    maxLength={250}
+                    placeholder="contact@organization.com"
+                    disabled={loading}
+                    value={formData.email}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                    onBlur={() => handleBlur("email")}
+                    error={touched.email && errors.email.error}
+                    helperText={touched.email ? errors.email.message : ""}
                   />
                 </div>
               </div>
