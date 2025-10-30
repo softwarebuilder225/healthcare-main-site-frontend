@@ -1,15 +1,9 @@
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { UserAvatar } from "@/components/ui/Avatar";
 import { AccountDropdownProps } from "@/types/header-menu";
-import {
-  AlignJustify,
-  ChevronRight,
-  Check,
-  ChevronLeft,
-  LoaderCircle,
-} from "lucide-react";
+import { ChevronRight, Check, ChevronLeft, LoaderCircle } from "lucide-react";
+import ProfileImage from "@/components/ui/ProfileImage";
 
 const DROPDOWN_DIMENSIONS = {
   authenticated: { width: 250, height: 150 },
@@ -68,23 +62,17 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
       >
         {activeOrganization?.id ? (
           <>
-            <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center text-[#344545] font-semibold text-sm flex-shrink-0">
+            <div
+              className={`w-10 h-10 rounded-full flex items-center justify-center text-[#344545] font-semibold text-sm flex-shrink-0 ${
+                activeOrganization.logo_url ? "" : "bg-blue-500"
+              }`}
+            >
               {activeOrganization.logo_url ? (
-                <Image
-                  src={activeOrganization.logo_url}
+                <ProfileImage
+                  src={activeOrganization?.logo_url || "/images/profile.png"}
+                  fallbackSrc="/images/profile.png"
                   alt={activeOrganization?.name?.charAt(0)?.toUpperCase()}
-                  width={32}
-                  height={32}
                   className="h-full w-full object-cover rounded-full"
-                  priority
-                  unoptimized
-                  onError={(e) => {
-                    // Hide the image and show the fallback text
-                    e.currentTarget.style.display = "none";
-                    e.currentTarget.nextElementSibling?.classList.remove(
-                      "hidden"
-                    );
-                  }}
                 />
               ) : null}
               <span

@@ -55,6 +55,8 @@ export type AdminOrganizationFormData = {
   country: string;
   org_type: string;
   user_id: string;
+  // Optional organization profile photo to upload
+  profile_photo?: File | null;
 };
 
 export type OrganizationAPIData = {
@@ -87,6 +89,8 @@ export type OrganizationFormData = {
   postal_code: string;
   country: string;
   org_type: string;
+  // Optional organization profile photo to upload
+  profile_photo?: File | null;
 };
 
 export type OrgUserData = {

@@ -10,6 +10,8 @@ import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { updateOrg } from "@/app/api/settings/orgs";
 import { getUserActiveOrg } from "@/app/api/user/orgs";
 
+import ProfileImage from "@/components/ui/ProfileImage";
+
 export default function OrganizationManagementSection({
   activeOrganization,
   setPageNotification,
@@ -81,6 +83,30 @@ export default function OrganizationManagementSection({
 
   // Updated columns to match the organization data structure
   const columns = [
+    {
+      label: "",
+      accessor: "logo_url",
+      sortable: false,
+      renderCell: (row: OrganizationData) => {
+        const initial = (row?.name || "").trim().charAt(0).toUpperCase() || "";
+        const hasThumb = Boolean((row as any)?.logo_url);
+        if (hasThumb) {
+          return (
+            <ProfileImage
+              src={(row as any)?.logo_url}
+              fallbackSrc="/images/profile.png"
+              alt={initial}
+              className="w-10 h-10 rounded-full object-cover border"
+            />
+          );
+        }
+        return (
+          <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm border">
+            {initial}
+          </div>
+        );
+      },
+    },
     {
       label: "Organization Name",
       accessor: "name",

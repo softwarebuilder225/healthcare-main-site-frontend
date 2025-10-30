@@ -114,11 +114,30 @@ const OrganizationAddFormDataSchema = Yup.object().shape({
 
 export const addOrg = async (data: OrganizationFormData) => {
   try {
-    // Validate the organization data (excluding org_uq_id since it's in the URL)
-    await OrganizationAddFormDataSchema.validate(data);
+    const hasFile = !!(data as any).profile_photo;
 
-    // Make PUT request with org_uq_id in the path and data in the body
-    const response = await apiClient.post(`/manage/make_org`, data);
+    // Validate only when not uploading a file (multipart validation differs)
+    if (!hasFile) {
+      await OrganizationAddFormDataSchema.validate(data);
+    }
+
+    let response;
+
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (key === "profile_photo") {
+        if (value instanceof File) {
+          formData.append("profile_photo", value);
+        }
+        return;
+      }
+      if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
+      }
+    });
+    response = await apiClient.post(`/manage/make_org`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
 
     if (response.status === 200) {
       return response.data;
@@ -174,13 +193,31 @@ export const updateOrg = async (
   data: OrganizationFormData
 ) => {
   try {
-    // Validate the organization data (excluding org_uq_id since it's in the URL)
-    await OrganizationUpdateFormDataSchema.validate(data);
+    const hasFile = !!(data as any).profile_photo;
 
-    // Make PUT request with org_uq_id in the path and data in the body
-    const response = await apiClient.put(
+    // Validate only when not uploading a file (multipart validation differs)
+    if (!hasFile) {
+      await OrganizationUpdateFormDataSchema.validate(data as any);
+    }
+
+    let response;
+
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (key === "profile_photo") {
+        if (value instanceof File) {
+          formData.append("profile_photo", value);
+        }
+        return;
+      }
+      if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
+      }
+    });
+    response = await apiClient.put(
       `/manage/update_org/${org_uq_id}`,
-      data
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
 
     if (response.status === 200) {

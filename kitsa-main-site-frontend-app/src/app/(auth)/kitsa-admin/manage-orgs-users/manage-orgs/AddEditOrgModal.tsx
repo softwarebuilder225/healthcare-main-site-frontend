@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import React, { useEffect, useRef, useState } from "react";
+import { CloseOutlined, CameraOutlined } from "@ant-design/icons";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
@@ -13,16 +13,21 @@ import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { OrganizationData, AdminOrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
+import ProfileImage from "@/components/ui/ProfileImage";
+import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 
 // Initialize the countries library
 countries.registerLocale(en);
 
 type FormValidationErrors = {
-  [K in keyof AdminOrganizationFormData]: { error: boolean; message: string };
+  [K in Exclude<keyof AdminOrganizationFormData, "profile_photo">]: {
+    error: boolean;
+    message: string;
+  };
 };
 
 type FormTouchedFields = {
-  [K in keyof AdminOrganizationFormData]: boolean;
+  [K in Exclude<keyof AdminOrganizationFormData, "profile_photo">]: boolean;
 };
 
 const initialFormData: AdminOrganizationFormData = {
@@ -39,6 +44,7 @@ const initialFormData: AdminOrganizationFormData = {
   country: "",
   org_type: "",
   user_id: "",
+  profile_photo: null,
 };
 
 const initialErrors: FormValidationErrors = {
@@ -90,13 +96,14 @@ export default function OrganizationModal({
   const { user } = useAuth();
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | "info" | ""
-  >("");
 
   // Form data and validation states
-  const [formData, setFormData] = useState<AdminOrganizationFormData>(initialFormData);
+  const [formData, setFormData] =
+    useState<AdminOrganizationFormData>(initialFormData);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showCropModal, setShowCropModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
   const [isFormValid, setIsFormValid] = useState<boolean>(false);
@@ -104,14 +111,6 @@ export default function OrganizationModal({
   // Determine if we're in add or edit mode
   const isEditMode = mode === "edit" && organization;
   const isAddMode = mode === "add" || !organization;
-
-  // Clear messages when user interacts with form
-  const clearMessage = () => {
-    if (message) {
-      setMessage("");
-      setMessageType("");
-    }
-  };
 
   // Validate email format
   const validateEmail = (email: string): boolean => {
@@ -263,12 +262,12 @@ export default function OrganizationModal({
 
   // Simplified validateFields function
   const validateFields = (): boolean => {
-    // Validate each field
-    const fieldsToValidate = Object.keys(
-      formData
-    ) as (keyof FormValidationErrors)[];
+    // Validate each field (skip profile_photo)
+    const fieldsToValidate = (
+      Object.keys(formData) as Array<keyof AdminOrganizationFormData>
+    ).filter((k) => k !== "profile_photo") as (keyof FormValidationErrors)[];
 
-    fieldsToValidate.forEach((field) => {
+    fieldsToValidate.forEach((field: keyof FormValidationErrors) => {
       validateField(field, formData[field]);
     });
 
@@ -324,21 +323,69 @@ export default function OrganizationModal({
   };
 
   // Handle input change
-  const handleChange = (field: keyof AdminOrganizationFormData, value: string): void => {
+  const handleChange = (
+    field: keyof AdminOrganizationFormData,
+    value: string
+  ): void => {
     // Transform country to uppercase if it's the country field
     const transformedValue =
       field === "country" && value ? value.toUpperCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
-    // Clear any existing messages when user starts typing
-    clearMessage();
-
     // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ["name", "org_type"];
-    if (requiredFields.includes(field) || touched[field]) {
+    const requiredFields = ["name", "org_type"] as Array<
+      keyof FormTouchedFields
+    >;
+    const isTouched = (touched as Record<string, boolean>)[field as string];
+    const shouldValidateNow =
+      requiredFields.includes(field as keyof FormTouchedFields) || !!isTouched;
+    if (shouldValidateNow) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
+  };
+
+  // Match ContactInfo flow: input select -> crop -> set result
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      setSelectedImage(file);
+      setShowCropModal(true);
+    } else if (file) {
+      alert("Please select a valid image file");
+    }
+    // Reset to allow same file again
+    event.target.value = "";
+  };
+
+  const handleCropComplete = async (croppedImageBlob: Blob) => {
+    const croppedFile = new File([croppedImageBlob], "org_profile.webp", {
+      type: croppedImageBlob.type || "image/webp",
+    });
+
+    setFormData((prev) => ({ ...prev, profile_photo: croppedFile }));
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl(URL.createObjectURL(croppedFile));
+    setShowCropModal(false);
+    setSelectedImage(null);
+  };
+
+  const handleCropCancel = () => {
+    setShowCropModal(false);
+    setSelectedImage(null);
+  };
+
+  const handlePhotoClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleRemovePhoto = () => {
+    // Clear selected/cropped photo and force default preview
+    setFormData((prev) => ({ ...prev, profile_photo: null }));
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl("/images/profile.png");
+    setSelectedImage(null);
+    setShowCropModal(false);
   };
 
   // Check if form has changes (for edit mode)
@@ -346,6 +393,11 @@ export default function OrganizationModal({
     if (isAddMode) return true; // Always allow save in add mode if form is valid
 
     if (!organization) return false;
+
+    const removedPhoto =
+      !formData.profile_photo &&
+      photoPreviewUrl === "/images/profile.png" &&
+      Boolean(organization?.logo_url);
 
     return (
       formData.name !== (organization.name || "") ||
@@ -359,7 +411,10 @@ export default function OrganizationModal({
       formData.state !== (organization.address?.state || "") ||
       formData.postal_code !== (organization.address?.postal_code || "") ||
       formData.country !== (organization.address?.country || "") ||
-      formData.org_type !== (organization.org_type || "")
+      formData.org_type !== (organization.org_type || "") ||
+      // consider photo selection/removal as a change
+      Boolean(formData.profile_photo) ||
+      removedPhoto
     );
   };
 
@@ -424,18 +479,20 @@ export default function OrganizationModal({
         country: organization.address?.country || "",
         org_type: organization.org_type || "",
         user_id: user?.id || "",
+        profile_photo: null,
       };
       setFormData(orgData);
+      setPhotoPreviewUrl(null);
     } else if (isAddMode) {
       // Reset form for add mode
       setFormData({
         ...initialFormData,
         user_id: user?.id || "",
       });
+      setPhotoPreviewUrl(null);
     }
 
     // Clear messages and validation when modal opens/closes or mode changes
-    clearMessage();
     setErrors(initialErrors);
     setTouched(initialTouched);
     setIsFormValid(false);
@@ -445,10 +502,6 @@ export default function OrganizationModal({
     e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>
   ) => {
     e.preventDefault();
-
-    // Clear any existing messages
-    setMessage("");
-    setMessageType("");
 
     // Mark all fields as touched
     const allTouched: FormTouchedFields = Object.keys(formData).reduce(
@@ -462,12 +515,6 @@ export default function OrganizationModal({
 
     // Validate all fields
     const isValid = validateFields();
-
-    if (!isValid) {
-      setMessage("Please correct the errors below and try again.");
-      setMessageType("error");
-      return;
-    }
 
     setLoading(true);
 
@@ -487,33 +534,15 @@ export default function OrganizationModal({
         country: formData.country || "",
         org_type: formData.org_type,
         user_id: formData.user_id,
+        profile_photo: formData.profile_photo || null,
       };
 
       await onSave(AdminOrganizationFormData);
-
-      setMessage(
-        `Organization ${isAddMode ? "created" : "updated"} successfully!`
-      );
-      setMessageType("success");
-
-      // Clear success message after 3 seconds and close modal
-      setTimeout(() => {
-        clearMessage();
-        handleClose();
-      }, 3000);
     } catch (error: any) {
       console.error(
         `Error ${isAddMode ? "creating" : "saving"} organization:`,
         error
       );
-
-      let errorMessage =
-        error.message ||
-        `Failed to ${isAddMode ? "create" : "update"
-        } organization. Please try again.`;
-
-      setMessage(errorMessage);
-      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -530,7 +559,8 @@ export default function OrganizationModal({
     setErrors(initialErrors);
     setTouched(initialTouched);
     setIsFormValid(false);
-    clearMessage();
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl(null);
     onClose();
   };
 
@@ -567,15 +597,6 @@ export default function OrganizationModal({
             zIndex: 1,
           }}
         >
-          {/* Display message */}
-          {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-              onClose={clearMessage}
-            />
-          )}
-
           <form onSubmit={onSubmit} className="space-y-6">
             {/* Organization Information */}
             <MainCard className="p-6" border={true}>
@@ -584,6 +605,57 @@ export default function OrganizationModal({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Profile Photo (ContactInfo style) */}
+                <div className="col-span-2">
+                  <label className="block text-sm font-normal text-[#595959] mb-[6px]">
+                    Organization Photo
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-16 h-16 sm:w-20 sm:h-20">
+                      <ProfileImage
+                        src={
+                          photoPreviewUrl ||
+                          organization?.logo_url ||
+                          "/images/profile.png"
+                        }
+                        fallbackSrc="/images/profile.png"
+                        alt="Organization"
+                        className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 cursor-pointer`}
+                        onClick={handlePhotoClick}
+                      />
+                      <div
+                        className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                        onClick={handlePhotoClick}
+                      >
+                        <CameraOutlined className="text-white text-lg" />
+                      </div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileSelect}
+                        className="hidden"
+                        disabled={loading}
+                      />
+                    </div>
+                    <Button
+                      title="Remove"
+                      variant="tertiary"
+                      size="large"
+                      type="button"
+                      onClick={handleRemovePhoto}
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
+                {showCropModal && selectedImage && (
+                  <PhotoCropModal
+                    image={selectedImage}
+                    onCropComplete={handleCropComplete}
+                    onCancel={handleCropCancel}
+                    isUploading={false}
+                  />
+                )}
                 <div className="col-span-2">
                   <TextField
                     label="Organization Name"
@@ -620,18 +692,21 @@ export default function OrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error
-                      ? "border-red-500"
-                      : "border-[#d1d5db]"
-                      }`}
+                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                      touched.org_type && errors.org_type.error
+                        ? "border-red-500"
+                        : "border-[#d1d5db]"
+                    }`}
                     required
                     disabled={isAddMode ? loading : true}
                     value={formData.org_type}
                     onChange={(e) => handleChange("org_type", e.target.value)}
                     onBlur={() => handleBlur("org_type")}
-                    style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
+                    style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
                   >
-                    <option value="" disabled>Select Org Type</option>
+                    <option value="" disabled>
+                      Select Org Type
+                    </option>
                     {ORGANIZATION_TYPES.filter(
                       (type) => type.value !== "kitsa"
                     ).map((type) => (
