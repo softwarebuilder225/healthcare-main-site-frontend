@@ -1,0 +1,57 @@
+name: Build Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "kitsa-main-site-frontend-app/**"
+      - ".github/workflows/build-check.yml"
+
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+          cache-dependency-path: kitsa-main-site-frontend-app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./kitsa-main-site-frontend-app
+        run: npm ci
+
+      - name: Copy environment file
+        working-directory: ./kitsa-main-site-frontend-app
+        run: cp ../build-settings/.env.dev .env
+        continue-on-error: true
+
+      # - name: Run linting (optional)
+      #   working-directory: ./kitsa-main-site-frontend-app
+      #   run: npm run lint --if-present
+      #   continue-on-error: true
+
+      - name: Build Next.js application
+        working-directory: ./kitsa-main-site-frontend-app
+        run: npm run build
+        env:
+          NODE_OPTIONS: "--max-old-space-size=8192"
+
+      - name: Build Success
+        if: success()
+        run: echo "✅ Build completed successfully!"
+
+      - name: Build Failed
+        if: failure()
+        run: |
+          echo "❌ Build failed! Please fix the errors before merging."
+          exit 1
