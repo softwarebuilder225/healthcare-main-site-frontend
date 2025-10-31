@@ -88,7 +88,7 @@ export default function PipelineRunsPage() {
       // If run not found in current data, clear selection
       setSelectedRun(null);
     }
-  }, [viewRunId]);
+  }, [viewRunId, data]);
 
   const fetchRuns = async (isReset: boolean) => {
     const { page, pageSize } = pagination;
