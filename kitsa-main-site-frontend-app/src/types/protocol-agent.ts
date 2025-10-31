@@ -232,14 +232,12 @@ export interface WebsocketMessage {
 
 export interface Conversation {
   conversation_id: number;
-  section_id: number;
+  is_new: boolean;
+  has_more: boolean;
   status: string;
   title?: string;
   messages: Message[];
-  gathered_information: any;
-  missing_elements: any;
-  completeness_score: number;
-  ready_for_finalization: boolean;
+  message_count: number;
 }
 
 export interface ConversationDetailWrapper {

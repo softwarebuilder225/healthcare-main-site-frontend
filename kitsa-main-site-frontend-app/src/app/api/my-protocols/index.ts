@@ -1084,6 +1084,37 @@ export const startNewChat = async (data: any) => {
   }
 };
 
+export const deleteConversation = async (
+  protocolId: number,
+  conversationId: number
+) => {
+  try {
+    const response = await apbApiClient.delete(
+      `/protocol/chat/delete/${protocolId}/${conversationId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to delete conversation.");
+      }
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting a conversation."
+      );
+    }
+  }
+};
+
 export const sendMessage = async (data: any) => {
   try {
     await messageSchema.validate(data);
