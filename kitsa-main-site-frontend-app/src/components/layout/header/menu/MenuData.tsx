@@ -92,6 +92,34 @@ export const mobileNonAuthMenu: HeaderItem[] = [
           },
         ],
       },
+      {
+        label: "Clinical Trial Recruitment Solutions",
+        href: "#",
+        id: "clinical-trial-recruitement-solutions",
+        path: "#",
+        submenu: [
+          {
+            label: "Clinical Trial Recruitment",
+            href: "/resources/clinical-trial-recruitment-solutions",
+          },
+          {
+            label: "Clinical Trial Recruitment Challenges",
+            href: "/resources/clinical-trial-recruitment-challenges",
+          },
+          {
+            label: "Clinical Trial Recruitment Strategies",
+            href: "/resources/clinical-trial-recruitment-strategies",
+          },
+          {
+            label: "Clinical Trial Patient Recruitment ",
+            href: "/resources/clinical-trial-patient-recruitment",
+          },
+          {
+            label: "Patient Recruitment Solutions",
+            href: "/resources/patient-recruitment-solutions",
+          },
+        ],
+      },
     ],
   },
 ];
@@ -288,6 +316,34 @@ export const desktopNonAuthMenu: HeaderItem[] = [
           {
             label: "Clinical Trial Site Selection",
             href: "/resources/faster-clinical-trial-site-selection",
+          },
+        ],
+      },
+      {
+        label: "Clinical Trial Recruitment Solutions",
+        href: "#",
+        id: "clinical-trial-recruitement-solutions",
+        path: "#",
+        submenu: [
+          {
+            label: "Clinical Trial Recruitment",
+            href: "/resources/clinical-trial-recruitment-solutions",
+          },
+          {
+            label: "Clinical Trial Recruitment Challenges",
+            href: "/resources/clinical-trial-recruitment-challenges",
+          },
+          {
+            label: "Clinical Trial Recruitment Strategies",
+            href: "/resources/clinical-trial-recruitment-strategies",
+          },
+          {
+            label: "Clinical Trial Patient Recruitment ",
+            href: "/resources/clinical-trial-patient-recruitment",
+          },
+          {
+            label: "Patient Recruitment Solutions",
+            href: "/resources/patient-recruitment-solutions",
           },
         ],
       },
