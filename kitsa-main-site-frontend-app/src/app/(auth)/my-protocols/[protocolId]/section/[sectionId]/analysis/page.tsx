@@ -15,6 +15,7 @@ import {
   updateWorkflowStatus,
   retrieveWorkflowActivities,
   startNewChat,
+  deleteConversation,
 } from "@/app/api/my-protocols";
 import {
   getComments,
@@ -124,7 +125,8 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [showContentVersionModal, setShowContentVersionModal] = useState(false);
   const [showDeleteConversationModal, setShowDeleteConversationModal] =
     useState(false);
-  const [conversationToDelete, setConversationToDelete] = useState<ConversationHistoryItem | null>(null);
+  const [conversationToDelete, setConversationToDelete] =
+    useState<ConversationHistoryItem | null>(null);
 
   // Data states
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
@@ -358,7 +360,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
       try {
         const [
-          { conversation },
+          conversation,
           historyData,
           protocolData,
           sectionData,
@@ -381,8 +383,12 @@ export default function ProtocolFeasibilityAnalysisPage({
           getFeedbacks(protocolId, sectionId),
         ]);
 
+        if (historyData.length > 0) {
+          setHistory(historyData);
+        } else {
+          setHistory([conversation]);
+        }
         setCurrentConversation(conversation);
-        setHistory(historyData);
         setProtocol(protocolData);
         setSection(sectionData);
         setSectionContent(sectionContentData);
@@ -429,7 +435,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setMessages((prev) => [...prev, userMessage]);
 
-    console.log('*******************************', currentConversation)
+    console.log("*******************************", currentConversation);
 
     // Send via WebSocket
     const success = webSocket.sendChatMessage(
@@ -467,7 +473,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const handleNewChat = async () => {
     setSaving(true);
     try {
-      const { conversation } = await startNewChat({
+      const conversation = await startNewChat({
         protocol_id: protocolId,
         section_id: sectionId,
         force_new: true,
@@ -479,8 +485,8 @@ export default function ProtocolFeasibilityAnalysisPage({
         {
           conversation_id: conversation.conversation_id,
           title: conversation.title,
-          message_count: conversation.total_message_count,
-          last_updated: conversation.oldest_timestamp,
+          message_count: conversation.message_count,
+          last_updated: new Date().toISOString(),
         },
         ...history,
       ]);
@@ -799,18 +805,28 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setSaving(true);
     try {
-      // TODO: Add your API call to delete conversation here
-      // await deleteConversation(protocolId, conversationToDelete.conversation_id);
-      
+      await deleteConversation(
+        protocolId,
+        conversationToDelete.conversation_id
+      );
+
       // Remove from history
-      setHistory(history.filter(conv => conv.conversation_id !== conversationToDelete.conversation_id));
-      
+      setHistory(
+        history.filter(
+          (conv) =>
+            conv.conversation_id !== conversationToDelete.conversation_id
+        )
+      );
+
       // If deleted conversation is current, clear it
-      if (currentConversation?.conversation_id === conversationToDelete.conversation_id) {
+      if (
+        currentConversation?.conversation_id ===
+        conversationToDelete.conversation_id
+      ) {
         setCurrentConversation(null);
         setMessages([]);
       }
-      
+
       showSuccessToast("Conversation deleted successfully.");
       setShowDeleteConversationModal(false);
       setConversationToDelete(null);
@@ -822,7 +838,9 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
   };
 
-  const handleDeleteConversationClick = (conversation: ConversationHistoryItem) => {
+  const handleDeleteConversationClick = (
+    conversation: ConversationHistoryItem
+  ) => {
     setConversationToDelete(conversation);
     setShowDeleteConversationModal(true);
   };
@@ -1019,9 +1037,9 @@ export default function ProtocolFeasibilityAnalysisPage({
         title="Delete Conversation"
         description={
           <>
-            Are you sure you want to delete{' '}
+            Are you sure you want to delete{" "}
             <span className="font-bold">
-              {conversationToDelete?.title || 'this conversation'}
+              {conversationToDelete?.title || "this conversation"}
             </span>
             ? This action cannot be undone.
           </>
