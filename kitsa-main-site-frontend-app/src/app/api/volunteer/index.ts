@@ -23,10 +23,6 @@ const MyVolunteersDashboardSchema = Yup.object().shape({
   volunteer_name: Yup.string().optional().nullable(),
 });
 
-const MyVolunteersDetailsSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-});
-
 const MyVolunteersInfoSchema = Yup.object().shape({
   volunteer_id: Yup.number().required(),
   info: Yup.array().required(),

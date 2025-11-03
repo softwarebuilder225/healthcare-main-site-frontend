@@ -19,10 +19,11 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
-  myTrialsDetails,
-  myTrialsUpdateDetails,
-  myTrialsRequestSmartmatch,
-} from "@/app/api/my-protocols";
+  getPrescreeningDetails,
+  updatePrescreeningDetails,
+  requestPrescreeningSmartMatch,
+  filterPrescreeningTrials,
+} from "@/app/api/pre-screening";
 import {
   smartmatchTrialDashboard,
   smartmatchVolunteerDetailsUpdate,
@@ -34,10 +35,12 @@ import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 
-export default function PrescreeningDetailsPage() {
-  const params = useParams();
-  const nctId = params?.nctId as string;
-
+export default function PrescreeningDetailsPage({
+  params,
+}: {
+  params: { trialId: string };
+}) {
+  const { trialId } = params;
   // Static admin check as requested
   const isAdmin = true;
 
@@ -62,7 +65,7 @@ export default function PrescreeningDetailsPage() {
   const [search, setSearch] = useState("");
 
   // Filter states - matching the DashboardTable pattern
-  const FILTERS_STORAGE_KEY = `${nctId}_prescreening_filter_status`;
+  const FILTERS_STORAGE_KEY = `${trialId}_prescreening_filter_status`;
   const defaultFilters: FilterField[] = [
     {
       key: "tags",
@@ -210,7 +213,7 @@ export default function PrescreeningDetailsPage() {
           row={row}
           api={smartmatchStageStatusUpdate}
           buildPayload={(row: any, status: string) => ({
-            nct_id: nctId,
+            nct_id: trialId,
             job_id: row.job_id || 1,
             volunteer_id: row.volunteer_id,
             stage_id: row.stage_id || "default",
@@ -232,7 +235,7 @@ export default function PrescreeningDetailsPage() {
           api={smartmatchVolunteerDetailsUpdate}
           buildPayload={(row: any, notes: string) => ({
             volunteer_id: row.volunteer_id,
-            nct_id: nctId,
+            nct_id: trialId,
             version_id: row.version_id || "1",
             notes: notes,
           })}
@@ -260,7 +263,7 @@ export default function PrescreeningDetailsPage() {
           api={smartmatchVolunteerDetailsUpdate}
           buildPayload={(row: any, tags: string[]) => ({
             volunteer_id: row.volunteer_id,
-            nct_id: nctId,
+            nct_id: trialId,
             version_id: row.version_id || "1",
             tags: tags,
           })}
@@ -287,26 +290,26 @@ export default function PrescreeningDetailsPage() {
     },
   ];
 
-  const handleGoTrialDetail = (nctId: string) => {
-    window.open(`/trial-finder/details/${nctId}`, "_blank");
+  const handleGoTrialDetail = (trialId: string) => {
+    window.open(`/trial-finder/details/${trialId}`, "_blank");
   };
 
   // Fetch trial details
   useEffect(() => {
     const fetchTrialDetails = async () => {
       try {
-        const responseData = await myTrialsDetails({ nct_id: nctId });
-        setData(responseData);
-        setNotes(responseData?.notes || "");
+        const { data } = await getPrescreeningDetails(trialId);
+        setData(data);
+        setNotes(data?.notes || "");
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch trial details");
       }
     };
 
-    if (nctId) {
+    if (trialId) {
       fetchTrialDetails();
     }
-  }, [nctId]);
+  }, [trialId]);
 
   // Initialize data
   useEffect(() => {
@@ -325,10 +328,10 @@ export default function PrescreeningDetailsPage() {
       }
     };
 
-    if (nctId) {
+    if (trialId) {
       initializeData();
     }
-  }, [nctId]);
+  }, [trialId]);
 
   // Handle pagination changes
   useEffect(() => {
@@ -389,7 +392,7 @@ export default function PrescreeningDetailsPage() {
   const fetchSmartMatchDashboard = async (isReset: boolean) => {
     try {
       const payload = {
-        nct_id: nctId,
+        trial_id: trialId,
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...(isReset
@@ -475,7 +478,7 @@ export default function PrescreeningDetailsPage() {
             }),
       };
 
-      const responseData = await smartmatchTrialDashboard(payload);
+      const responseData = await filterPrescreeningTrials(payload);
       setTableData(responseData.data || []);
       setPagination((p) => ({ ...p, total: responseData.total || 0 }));
     } catch (err: any) {
@@ -485,7 +488,7 @@ export default function PrescreeningDetailsPage() {
 
   const updateNote = async () => {
     try {
-      await myTrialsUpdateDetails({ nct_id: nctId, note: notes });
+      await updatePrescreeningDetails({ trial_id: trialId, note: notes });
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to update notes");
     }
@@ -498,14 +501,14 @@ export default function PrescreeningDetailsPage() {
   const handleClickRequestSmartMatch = useCallback(async () => {
     setLoadingSmartmatchRequest(true);
     try {
-      const resp = await myTrialsRequestSmartmatch({ nct_id: nctId });
+      const resp = await requestPrescreeningSmartMatch(trialId);
       showSuccessToast(resp?.message || "SmartMatch request sent successfully");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to request SmartMatch");
     } finally {
       setLoadingSmartmatchRequest(false);
     }
-  }, [nctId]);
+  }, [trialId]);
 
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
@@ -562,7 +565,7 @@ export default function PrescreeningDetailsPage() {
               label: "SmartMatch Jobs",
               buttonType: "primary" as const,
               onClick: () => {
-                window.location.href = `/my-trials/details/${nctId}/smart-match-jobs`;
+                window.location.href = `/my-trials/details/${trialId}/smart-match-jobs`;
               },
             },
             {
@@ -570,7 +573,7 @@ export default function PrescreeningDetailsPage() {
               label: "Trial Eligibility",
               buttonType: "secondary" as const,
               onClick: () => {
-                window.location.href = `/my-trials/details/${nctId}/trial-eligibility`;
+                window.location.href = `/my-trials/details/${trialId}/trial-eligibility`;
               },
             },
             {
@@ -587,7 +590,7 @@ export default function PrescreeningDetailsPage() {
               label: "Trial Eligibility",
               buttonType: "secondary" as const,
               onClick: () => {
-                window.location.href = `/my-trials/details/${nctId}/trial-eligibility`;
+                window.location.href = `/my-trials/details/${trialId}/trial-eligibility`;
               },
             },
             {
@@ -598,12 +601,12 @@ export default function PrescreeningDetailsPage() {
               disabled: loadingSmartmatchRequest,
             },
           ],
-    [nctId, isAdmin, handleClickRequestSmartMatch, loadingSmartmatchRequest]
+    [trialId, isAdmin, handleClickRequestSmartMatch, loadingSmartmatchRequest]
   );
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
-    { title: nctId },
+    { title: trialId },
   ];
 
   return (
@@ -622,8 +625,8 @@ export default function PrescreeningDetailsPage() {
                 <div className="space-y-4">
                   <h1 className="text-2xl font-bold">
                     {data?.trial_display_name
-                      ? `${data.trial_display_name} (${nctId})`
-                      : nctId}
+                      ? `${data.trial_display_name} (${trialId})`
+                      : trialId}
                     : {data?.brief_title}
                   </h1>
 
