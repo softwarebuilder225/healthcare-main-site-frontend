@@ -17,6 +17,7 @@ import {
 import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
 import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
 import { websiteGeneralFilterValues } from "@/app/api/common";
+import { clearAccessibleAppsCache } from "@/utils/appPermissions";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -207,10 +208,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: responseUser.email || "",
         role: "user",
         image: responseUser.image || null,
+        kitsa_admin: responseUser.kitsa_admin || false,
       };
 
       // Store user data (token is in httpOnly cookie)
       localStorage.setItem("user-data", JSON.stringify(userData));
+
+      // Clear accessible apps cache before fetching new org data
+      clearAccessibleAppsCache();
 
       await fetchUserOrgData(userData.id);
 
@@ -249,10 +254,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         is_email_verified: Boolean(oauthUser.is_email_verified),
         has_password: Boolean(oauthUser.has_password),
         provider: provider,
+        kitsa_admin: oauthUser.kitsa_admin || false,
       };
 
       // Store user data (token is in httpOnly cookie)
       localStorage.setItem("user-data", JSON.stringify(userData));
+
+      // Clear accessible apps cache before fetching new org data
+      clearAccessibleAppsCache();
 
       // Update state
       setIsAuthenticated(true);
@@ -307,6 +316,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
       }
+
+      // Clear accessible apps cache
+      clearAccessibleAppsCache();
 
       // Reset state
       setIsAuthenticated(false);

@@ -3,25 +3,68 @@ import { HeaderItem } from "@/types/header-menu";
 // Apps that are always accessible regardless of organization type
 const ALWAYS_ACCESSIBLE_APPS = ["site-finder", "saved-sites", "settings"];
 
+// Cache for accessible apps
+interface AccessibleAppsCache {
+  apps: string[];
+  timestamp: number;
+}
+
+const CACHE_TTL = 30000; // 30 seconds
+let accessibleAppsCache: AccessibleAppsCache | null = null;
+let activeFetchPromise: Promise<string[]> | null = null;
+
 /**
- * Get accessible apps from JWT token via API
+ * Clear the accessible apps cache (useful on logout or org switch)
+ */
+export const clearAccessibleAppsCache = () => {
+  accessibleAppsCache = null;
+  activeFetchPromise = null;
+};
+
+/**
+ * Get accessible apps from JWT token via API with caching
  */
 export const getAccessibleApps = async (): Promise<string[]> => {
   if (typeof window === "undefined") return [];
 
-  try {
-    const response = await fetch("/api/auth/user-data");
-    const data = await response.json();
-
-    if (data.success) {
-      return data.accessibleApps || [];
-    }
-
-    return [];
-  } catch (error) {
-    console.error("Error getting apps from API:", error);
-    return [];
+  // Check cache validity
+  const now = Date.now();
+  if (accessibleAppsCache && now - accessibleAppsCache.timestamp < CACHE_TTL) {
+    return accessibleAppsCache.apps;
   }
+
+  // If there's already a fetch in progress, return that promise
+  if (activeFetchPromise) {
+    return activeFetchPromise;
+  }
+
+  // Create new fetch promise
+  activeFetchPromise = (async () => {
+    try {
+      const response = await fetch("/api/auth/user-data");
+      const data = await response.json();
+
+      if (data.success) {
+        const apps = data.accessibleApps || [];
+        // Update cache
+        accessibleAppsCache = {
+          apps,
+          timestamp: now,
+        };
+        return apps;
+      }
+
+      return [];
+    } catch (error) {
+      console.error("Error getting apps from API:", error);
+      return [];
+    } finally {
+      // Clear the active fetch promise after completion
+      activeFetchPromise = null;
+    }
+  })();
+
+  return activeFetchPromise;
 };
 
 /**

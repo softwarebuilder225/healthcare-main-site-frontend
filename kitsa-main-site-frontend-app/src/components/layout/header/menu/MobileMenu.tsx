@@ -49,25 +49,40 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
     setShowOrgSwitcher(true);
   };
 
+  const handleBackToMain = () => {
+    setShowOrgSwitcher(false);
+    setSearchQuery(""); // Reset search when going back
+  };
+
   const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  const userData = localStorage.getItem("user-data");
+
   const isKitsaAdmin = useMemo(() => {
-    return (
-      activeOrganization?.org_type === "kitsa" &&
-      ["admin", "superadmin"].includes(activeOrganization?.role)
-    );
-  }, [activeOrganization?.org_type, activeOrganization?.role]);
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
 
   const filteredOrgs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
     return (availableOrganizations || []).filter((org: any) => {
+      // Exclude "no-org" from search results
+      if (org.org_uq_id === "no-org") return false;
       const name = (org.name || "").toLowerCase();
       const uq = (org.org_uq_id || "").toLowerCase();
       return name.includes(q) || uq.includes(q);
     });
   }, [searchQuery, availableOrganizations]);
+
+  // Check if "No Organization" is the active org
+  const isNoOrgActive = activeOrganization?.org_uq_id === "no-org";
 
   const handleOrganizationClick = (orgUqId: string) => {
     setSelectedOrg(orgUqId);
@@ -194,7 +209,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
               {/* Header with back button */}
               <div className="flex items-center gap-2 pb-3 mb-3 border-b border-gray-200">
                 <button
-                  onClick={() => setShowOrgSwitcher(false)}
+                  onClick={handleBackToMain}
                   className="p-1 hover:bg-gray-100 rounded transition-colors"
                   aria-label="Back to main menu"
                 >
@@ -205,8 +220,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                 </span>
               </div>
 
+              {/* Kitsa admin/superadmin: show search box only, no full list */}
               {isKitsaAdmin ? (
-                <div className="space-y-2">
+                <div className="space-y-2 px-4">
                   <input
                     type="text"
                     value={searchQuery}
@@ -214,49 +230,92 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     placeholder="Search organizations..."
                     className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
+                  {/* No Organization option - always visible */}
+                  <div className="pt-2">
+                    <button
+                      className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                        isNoOrgActive || updatingActiveOrg
+                          ? "cursor-not-allowed"
+                          : "hover:bg-gray-50 cursor-pointer"
+                      }`}
+                      onClick={() =>
+                        !isNoOrgActive &&
+                        !updatingActiveOrg &&
+                        handleOrganizationClick("no-org")
+                      }
+                      disabled={isNoOrgActive || updatingActiveOrg}
+                    >
+                      <div className="flex items-center gap-3 w-full">
+                        <div className="relative flex-shrink-0">
+                          {isNoOrgActive ? (
+                            <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                              <Check className="w-4 h-4 text-white" />
+                            </div>
+                          ) : updatingActiveOrg && selectedOrg === "no-org" ? (
+                            <LoaderCircle
+                              size={20}
+                              className="border-blue-500 animate-spin"
+                            />
+                          ) : (
+                            <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-gray-900 block truncate">
+                            No Organization
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                  {/* Search results */}
                   <div className="max-h-72 overflow-y-auto">
-                    {filteredOrgs.map((org: any) => {
-                      const isActiveOrg = activeOrganization?.id === org.id;
-                      const isDisabled = isActiveOrg || updatingActiveOrg;
-                      return (
-                        <button
-                          key={org.id}
-                          className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
-                            isDisabled
-                              ? "cursor-not-allowed"
-                              : "hover:bg-gray-50 cursor-pointer"
-                          }`}
-                          onClick={() =>
-                            !isDisabled &&
-                            handleOrganizationClick(org.org_uq_id)
-                          }
-                          disabled={isDisabled}
-                        >
-                          <div className="flex items-center gap-3 w-full">
-                            <div className="relative flex-shrink-0">
-                              {activeOrganization?.id === org.id ? (
-                                <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
-                                  <Check className="w-4 h-4 text-white" />
+                    {filteredOrgs.length > 0 && (
+                      <div className="space-y-2 pt-2">
+                        {filteredOrgs.map((org: any) => {
+                          const isActiveOrg = activeOrganization?.id === org.id;
+                          const isDisabled = isActiveOrg || updatingActiveOrg;
+                          return (
+                            <button
+                              key={org.id}
+                              className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                                isDisabled
+                                  ? "cursor-not-allowed"
+                                  : "hover:bg-gray-50 cursor-pointer"
+                              }`}
+                              onClick={() =>
+                                !isDisabled &&
+                                handleOrganizationClick(org.org_uq_id)
+                              }
+                              disabled={isDisabled}
+                            >
+                              <div className="flex items-center gap-3 w-full">
+                                <div className="relative flex-shrink-0">
+                                  {isActiveOrg ? (
+                                    <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                                      <Check className="w-4 h-4 text-white" />
+                                    </div>
+                                  ) : updatingActiveOrg &&
+                                    selectedOrg === org.org_uq_id ? (
+                                    <LoaderCircle
+                                      size={20}
+                                      className="border-blue-500 animate-spin"
+                                    />
+                                  ) : (
+                                    <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                                  )}
                                 </div>
-                              ) : updatingActiveOrg &&
-                                selectedOrg === org.org_uq_id ? (
-                                <LoaderCircle
-                                  size={20}
-                                  className="border-blue-500 animate-spin"
-                                />
-                              ) : (
-                                <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span className="text-gray-900 block truncate">
-                                {org.name}
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                                <div className="min-w-0 flex-1">
+                                  <span className="text-gray-900 block truncate">
+                                    {org.name}
+                                  </span>
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     {!searchQuery.trim() && (
                       <p className="px-1 py-2 text-xs text-gray-500">
                         Type to search organizations

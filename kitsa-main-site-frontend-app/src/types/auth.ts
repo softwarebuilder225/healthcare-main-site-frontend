@@ -45,6 +45,7 @@ export interface User {
   image?: string | null;
   is_email_verified?: boolean;
   has_password?: boolean | true;
+  kitsa_admin?: boolean | false;
   user?: {
     id: string;
     name?: string;
@@ -171,6 +172,7 @@ export interface OAuthUser {
   name: string;
   image?: string;
   is_email_verified: boolean;
+  kitsa_admin?: boolean;
 }
 
 export interface GoogleOAuthCallbackResponse {
@@ -198,6 +200,7 @@ export type OAuthData = {
     image?: string | null;
     is_email_verified: boolean;
     has_password?: boolean;
+    kitsa_admin?: boolean;
   };
   session_token?: string;
   provider: string;
