@@ -3,14 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import Button from "@/components/ui/Button";
 import { Icon } from "@iconify/react";
 
 const blogs = [
   {
     id: 1,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
-    slug: "how-AI-is-revolutionizing-patient-recruitment-in-clinical-trials",
+    slug: "how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials",
     image: "/images/Resources/0/blog-1.png",
   },
   {
@@ -252,7 +251,7 @@ const Overview = () => {
           </div>
 
           {/* Traditional Limitation Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 px-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 px-6 mb-8">
             {trialLimitations.map((item, index) => {
               const isHighlighted = hoveredLimitationIndex === index;
 

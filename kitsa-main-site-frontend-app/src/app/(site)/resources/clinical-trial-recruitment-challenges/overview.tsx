@@ -10,7 +10,7 @@ const blogs = [
   {
     id: 1,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
-    slug: "how-AI-is-revolutionizing-patient-recruitment-in-clinical-trials",
+    slug: "how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials",
     image: "/images/Resources/0/blog-1.png",
   },
   {
@@ -24,33 +24,6 @@ const blogs = [
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
     image: "/images/Resources/0/blog-3.png",
-  },
-];
-
-const siteSelectionBottlenecks = [
-  {
-    index: "1",
-    title: "No centralized platform for discovering trial-ready sites",
-  },
-  {
-    index: "2",
-    title: "Lack of real-time performance data or pre-screening insights",
-  },
-  {
-    index: "3",
-    title: "Manual feasibility outreach and vetting",
-  },
-  {
-    index: "4",
-    title: "Trial sites are hard to compare across capabilities",
-  },
-  {
-    index: "5",
-    title: "Underrepresented, rural, or smaller sites remain invisible",
-  },
-  {
-    index: "6",
-    title: "Fragmented tools that don't support two-way collaboration",
   },
 ];
 
