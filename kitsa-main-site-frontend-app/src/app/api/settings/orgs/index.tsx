@@ -180,3 +180,25 @@ export const updateOrg = async (
     }
   }
 };
+
+export const getOrgInfo = async (orgId: number) => {
+  try {
+    const response = await apiClient.get(`/organization/get_org_info/${orgId}`);
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.message || "Failed to fetch organization detail info"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching organization detail info"
+      );
+    }
+  }
+};
