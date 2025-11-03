@@ -2,7 +2,6 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
-import Chip from "@/components/ui/Chip";
 
 const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
   const router = useRouter();
@@ -126,7 +125,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
             <Button
               title="Start Site Selection Journey"
               variant="secondary"
-              onClick={() => router.push("https://meet.kitsa.com/kscribe")}
+              onClick={() => router.push("https://meet.kitsa.com/site-selection-demo")}
             />
           </div>
         </div>
