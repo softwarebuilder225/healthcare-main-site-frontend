@@ -324,6 +324,10 @@ export default function InformationPage() {
           `photos[${photoId}][description]`,
           `Uploaded site photo ${photoId}`
         );
+        formData.append(
+          `photos[${photoId}][is_primary]`,
+          index === 0 ? "true" : "false"
+        );
       });
 
       // Use the uploadSitePhotos function with FormData
@@ -359,9 +363,11 @@ export default function InformationPage() {
         showSuccessToast("Photo deleted successfully!");
 
         // Update local state instead of API call
-        setSitePhotos((prev) =>
-          prev.filter((photo) => photo.photo_id !== photoId)
-        );
+        // setSitePhotos((prev) =>
+        //   prev.filter((photo) => photo.photo_id !== photoId)
+        // );
+
+        await fetchSitePhotos();
       } else {
         showErrorToast(response.message || "Failed to delete photo");
       }

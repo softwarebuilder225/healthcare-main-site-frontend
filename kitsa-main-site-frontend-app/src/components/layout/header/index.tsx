@@ -25,6 +25,7 @@ import {
   filterMenuByApps,
   getActiveOrgType,
   getAccessibleApps,
+  clearAccessibleAppsCache,
 } from "@/utils/appPermissions";
 
 interface ModalMessage {
@@ -64,12 +65,18 @@ const Header: React.FC = () => {
   const [isLoadingMenus, setIsLoadingMenus] = useState(true);
 
   useEffect(() => {
-    const orgType = activeOrganization?.org_type;
-    const role = activeOrganization?.role;
-    const canSeeAll =
-      orgType === "kitsa" && ["admin", "superadmin"].includes(role);
+    const userData = localStorage.getItem("user-data");
 
-    const storageKey = canSeeAll ? "all-orgs" : "available-orgs";
+    let kitsa_admin = false;
+    if (userData) {
+      try {
+        kitsa_admin = JSON.parse(userData).kitsa_admin;
+      } catch (error) {
+        kitsa_admin = false;
+      }
+    }
+
+    const storageKey = kitsa_admin ? "all-orgs" : "available-orgs";
     const next = localStorage.getItem(storageKey)
       ? (JSON.parse(localStorage.getItem(storageKey) || "[]") as UserOrg[])
       : ([] as UserOrg[]);
@@ -161,6 +168,9 @@ const Header: React.FC = () => {
 
         // Update local state with the result
         localStorage.setItem("active-org", JSON.stringify(response));
+
+        // Clear accessible apps cache since permissions may have changed
+        clearAccessibleAppsCache();
 
         setShowOrgSwitcher(false); // Go back to main view after selection
 

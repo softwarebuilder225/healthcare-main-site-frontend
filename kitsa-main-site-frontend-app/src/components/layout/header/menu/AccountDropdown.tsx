@@ -41,27 +41,38 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
   const handleBackToMain = () => {
     setShowOrgSwitcher(false);
+    setSearchQuery(""); // Reset search when going back
   };
 
   const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  const userData = localStorage.getItem("user-data");
+
   const isKitsaAdmin = useMemo(() => {
-    return (
-      activeOrganization?.org_type === "kitsa" &&
-      ["admin", "superadmin"].includes(activeOrganization?.role)
-    );
-  }, [activeOrganization?.org_type, activeOrganization?.role]);
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
 
   const filteredOrgs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
     return (availableOrganizations || []).filter((org) => {
+      // Exclude "no-org" from search results
+      if (org.org_uq_id === "no-org") return false;
       const name = org.name?.toLowerCase() || "";
       const uq = org.org_uq_id?.toLowerCase() || "";
       return name.includes(q) || uq.includes(q);
     });
   }, [searchQuery, availableOrganizations]);
+
+  // Check if "No Organization" is the active org
+  const isNoOrgActive = activeOrganization?.org_uq_id === "no-org";
 
   const handleOrganizationClick = (orgUqId: string) => {
     setSelectedOrg(orgUqId);
@@ -155,9 +166,49 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       placeholder="Search organizations..."
                       className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
+                    {/* No Organization option - always visible */}
+                    <div className="pt-2">
+                      <button
+                        className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
+                          isNoOrgActive || updatingActiveOrg
+                            ? "cursor-not-allowed"
+                            : "hover:bg-gray-50 cursor-pointer"
+                        }`}
+                        onClick={() =>
+                          !isNoOrgActive &&
+                          !updatingActiveOrg &&
+                          handleOrganizationClick("no-org")
+                        }
+                        disabled={isNoOrgActive || updatingActiveOrg}
+                      >
+                        <div className="flex items-center gap-3 w-full">
+                          <div className="relative flex-shrink-0">
+                            {isNoOrgActive ? (
+                              <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                                <Check className="w-3 h-3 text-white" />
+                              </div>
+                            ) : updatingActiveOrg &&
+                              selectedOrg === "no-org" ? (
+                              <LoaderCircle
+                                size={20}
+                                className="text-blue-500 animate-spin"
+                              />
+                            ) : (
+                              <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="text-gray-900 text-sm block truncate">
+                              No Organization
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                    {/* Search results */}
                     <div className="max-h-64 overflow-y-auto">
                       {filteredOrgs.length > 0 && (
-                        <div className="space-y-1">
+                        <div className="space-y-1 pt-1">
                           {filteredOrgs.map((org) => {
                             const isActiveOrg =
                               activeOrganization?.id === org.id;
