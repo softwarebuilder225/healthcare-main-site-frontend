@@ -5,7 +5,51 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Head from "next/head";
+import { Metadata } from "next";
 import { BlogPost, sortedBlogPosts } from "../data";
+
+export async function generateMetadata({
+  params
+}: {
+  params: { slug: string }
+}): Promise<Metadata> {
+  const post = sortedBlogPosts.find(p => p.slug === params.slug);
+
+  if (!post) {
+    return {
+      title: 'Post Not Found | Kitsa',
+    };
+  }
+
+  return {
+    title: `${post.title} | Kitsa`,
+    description: post.summary,
+    openGraph: {
+      title: post.title,
+      description: post.summary,
+      type: 'article',
+      publishedTime: post.date,
+      images: [{ url: post.image }],
+      url: `https://kitsa.com/blogs/${post.slug}`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.summary,
+      images: [post.image],
+    },
+    alternates: {
+      canonical: `https://kitsa.com/blogs/${post.slug}`,
+    },
+  };
+}
+
+// Add static params generation for better performance
+export async function generateStaticParams() {
+  return sortedBlogPosts.map((post) => ({
+    slug: post.slug,
+  }));
+}
 
 // Create a slug generator function
 const createSlug = (title: string): string => {
