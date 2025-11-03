@@ -95,7 +95,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
 
       {/* Site Selection Process Section */}
       <section className="bg-white py-12 sm:py-16 lg:py-20">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
           {/* Header */}
           <div className="text-center mb-12 sm:mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#1e3a8a] mb-4">
@@ -108,15 +108,17 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
 
           {/* Process Steps */}
           <div className="w-full flex justify-center">
-            <div className="w-[85%] sm:w-[80%] lg:w-[85%] z-10">
-              <Image
-                src="/images/Sponsors/site-selection-process.png"
-                alt="Site-Selection-Process"
-                width={600}
-                height={350}
-                className="rounded-xl sm:rounded-2xl w-full h-auto"
-                priority
-              />
+            <div className="w-full overflow-x-auto">
+              <div className="min-w-[600px] sm:min-w-[700px] md:min-w-0 md:w-full">
+                <Image
+                  src="/images/Sponsors/site-selection-process.png"
+                  alt="Site-Selection-Process"
+                  width={1400}
+                  height={800}
+                  className="rounded-xl sm:rounded-2xl w-full h-auto"
+                  priority
+                />
+              </div>
             </div>
           </div>
 
