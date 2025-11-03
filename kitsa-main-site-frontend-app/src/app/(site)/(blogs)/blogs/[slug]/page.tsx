@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import Head from "next/head";
 import { BlogPost, sortedBlogPosts } from "../data";
 
 // Create a slug generator function
@@ -565,15 +564,15 @@ const BlogDetailPage = () => {
 
   return (
     <>
-      <Head>
+      {/* <Head>
         <title>{post.title} | Kitsa</title>
         <meta name="description" content={post.summary} />
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.summary} />
         <meta property="og:image" content={post.image} />
         {/* Preload hero image */}
-        <link rel="preload" as="image" href={post.image} />
-      </Head>
+      {/* <link rel="preload" as="image" href={post.image} />
+      </Head> */}
 
       {/* Hero Section */}
       <section className="relative bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 py-16">

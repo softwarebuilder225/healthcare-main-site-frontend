@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { ReactNode } from "react";
-import { blogPosts } from "../data";
+import { sortedBlogPosts } from "../data";
 import { generateArticleJsonLd } from "@/utils/seo";
 
 // Create a slug generator function
@@ -17,11 +17,18 @@ interface Props {
   children: ReactNode;
 }
 
+// Add generateStaticParams here
+export async function generateStaticParams() {
+  return sortedBlogPosts.map((post) => ({
+    slug: post.slug || createSlug(post.title),
+  }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = params;
 
   // Find the blog post by slug
-  const post = blogPosts.find(post => createSlug(post.title) === slug);
+  const post = sortedBlogPosts.find(post => post.slug === slug || createSlug(post.title) === slug);
 
   if (!post) {
     return {
@@ -63,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function BlogPostLayout({ children, params }: { children: ReactNode; params: { slug: string } }) {
   const { slug } = params;
-  const post = blogPosts.find(post => createSlug(post.title) === slug);
+  const post = sortedBlogPosts.find(post => post.slug === slug || createSlug(post.title) === slug);
 
   if (!post) {
     return children;
