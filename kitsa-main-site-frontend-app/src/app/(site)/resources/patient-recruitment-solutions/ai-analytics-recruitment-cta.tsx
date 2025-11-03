@@ -73,7 +73,7 @@ const AIAnalyticsRecruitmentCTA = () => {
               title="Schedule Your Demo!"
               variant="secondary"
               onClick={() => {
-                router.push("/contact");
+                router.push("/for-sites/prescreener");
               }}
             />
           </div>
@@ -165,7 +165,7 @@ const AIAnalyticsRecruitmentCTA = () => {
               title="Get Started Now!"
               variant="secondary"
               onClick={() => {
-                router.push("/contact");
+                router.push("/for-sponsors/kscribe");
               }}
             />
           </div>

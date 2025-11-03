@@ -164,7 +164,7 @@ const ClinicalTrialLanding = () => {
               title="Get Started Now!"
               variant="secondary"
               onClick={() => {
-                router.push("/contact");
+                router.push("/for-sponsors/kscribe");
               }}
             />
           </div>

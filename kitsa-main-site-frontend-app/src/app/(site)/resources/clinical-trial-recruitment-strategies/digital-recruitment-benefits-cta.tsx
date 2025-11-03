@@ -154,7 +154,7 @@ const DigitalRecruitmentBenefitsCTA = () => {
             title="Claim your site NOW!"
             variant="secondary"
             onClick={() => {
-              router.push("/contact");
+              router.push("/s");
             }}
           />
         </div>
@@ -167,9 +167,7 @@ const DigitalRecruitmentBenefitsCTA = () => {
               Client Highlight: Clinical Research Philadelphia
             </h3>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              "Kitsa transformed our patient recruitment model. We saw an
-              immediate $2.25M revenue increase and dramatically cut screening
-              failures."
+              "Kitsa transformed our patient recruitment model. We saw an immediate revenue increase and dramatically cut screening failures."
             </p>
           </div>
         </div>
@@ -188,7 +186,7 @@ const DigitalRecruitmentBenefitsCTA = () => {
               title="Get Started Now!"
               variant="secondary"
               onClick={() => {
-                router.push("/contact");
+                router.push("/for-sponsors/kscribe");
               }}
             />
           </div>
