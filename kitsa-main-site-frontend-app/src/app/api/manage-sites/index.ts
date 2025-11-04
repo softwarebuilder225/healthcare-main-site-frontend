@@ -163,6 +163,24 @@ const UpdateSiteMemberSchema = Yup.object().shape({
   external_references: Yup.object().optional(),
 });
 
+// Google Maps schemas
+const GetLocationDataGoogleMapsSchema = Yup.object().shape({
+  profile_id: Yup.string().optional(),
+  place_url: Yup.string().optional(),
+  limit: Yup.number().min(1).optional(),
+  lat: Yup.number().optional(),
+  lng: Yup.number().optional(),
+  zoom: Yup.number().min(1).max(20).optional(),
+  language: Yup.string().optional(),
+  region: Yup.string().optional(),
+  extract_emails_and_contacts: Yup.boolean().optional(),
+});
+
+const SyncGoogleMapsDataSchema = Yup.object().shape({
+  profile_id: Yup.string().required("profile_id is required"),
+  sync_options: Yup.object().optional(),
+});
+
 // Sites List
 export const filterManagedSites = async (data: ManageSiteFilter = {}) => {
   try {
@@ -477,6 +495,77 @@ export const deleteSiteTeamMember = async (memberId: number) => {
     } else {
       throw new Error(
         "An unexpected error occurred while deleting site team member"
+      );
+    }
+  }
+};
+
+// Get Location Data from Google Maps
+export const getLocationDataGoogleMaps = async (data: {
+  profile_id?: string;
+  place_url?: string;
+  limit?: number;
+  lat?: number;
+  lng?: number;
+  zoom?: number;
+  language?: string;
+  region?: string;
+  extract_emails_and_contacts?: boolean;
+}) => {
+  try {
+    await GetLocationDataGoogleMapsSchema.validate(data);
+    const response = await apiClient.post(
+      "/manage-sites/google-maps/get-location-data",
+      data
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to get location data from Google Maps"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while getting location data from Google Maps"
+      );
+    }
+  }
+};
+
+// Sync Site Data with Google Maps
+export const syncSiteDataGoogleMaps = async (data: {
+  profile_id: string;
+  sync_options?: Record<string, any>;
+}) => {
+  try {
+    await SyncGoogleMapsDataSchema.validate(data);
+    const response = await apiClient.post(
+      "/manage-sites/google-maps/sync-site-data",
+      data
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to sync site data with Google Maps"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while syncing site data with Google Maps"
       );
     }
   }
