@@ -125,7 +125,7 @@ export default function Modal({
     >
       <div
         className={`
-          bg-white rounded-lg w-full shadow-xl
+          bg-white rounded-lg overflow-hidden w-full shadow-xl
           transform transition-all duration-200 ease-out
           flex flex-col
           ${getSizeClasses()}

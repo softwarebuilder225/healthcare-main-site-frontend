@@ -72,9 +72,9 @@ const AIAnalyticsRecruitmentCTA = () => {
             <Button
               title="Schedule Your Demo!"
               variant="secondary"
-              onClick={() => {
-                router.push("/for-sites/prescreener");
-              }}
+              onClick={() =>
+                window.open("https://meet.kitsa.com/prescreen-demo", "_blank")
+              }
             />
           </div>
         </div>
