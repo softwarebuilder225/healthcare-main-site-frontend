@@ -81,6 +81,7 @@ export default function OAuthGoogleCallbackPage() {
             image: oauthData.user.image || null,
             is_email_verified: Boolean(oauthData.user.is_email_verified),
             has_password: oauthData.has_password,
+            kitsa_admin: oauthData.user.kitsa_admin || false,
           },
           session_token: oauthData.session_token,
           is_new_user: Boolean(oauthData.is_new_user),
@@ -92,6 +93,8 @@ export default function OAuthGoogleCallbackPage() {
           "🔄 Calling handleOAuthSuccess with user ID:",
           oauthPayload.user.id
         );
+
+        console.log("OAuth payload:", oauthPayload);
 
         // This now handles fetchUserOrgData internally
         const success = await handleOAuthSuccess(oauthPayload);
