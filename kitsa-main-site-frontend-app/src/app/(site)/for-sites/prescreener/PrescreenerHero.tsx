@@ -9,7 +9,7 @@ const PrescreenerHero: React.FC = () => {
       <div className="container mx-auto px-6 py-20 md:py-28">
         <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-12">
           {/* Left side content - visible on medium and large screens */}
-          <div className="flex flex-col justify-center hidden sm:flex">
+          <div className="flex flex-col justify-center sm:flex">
             <h2
               className="text-4xl font-bold leading-tight mb-2"
               style={{
