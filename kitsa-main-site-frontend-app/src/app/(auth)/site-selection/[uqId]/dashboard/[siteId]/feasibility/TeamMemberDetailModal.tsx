@@ -49,7 +49,6 @@ export default function TeamMemberDetailModal({
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-2xl font-bold text-gray-900">
-                    {teamMember.title && `${teamMember.title} `}
                     {teamMember.display_name || teamMember.full_name}
                   </h3>
                   {!teamMember.is_active && (
@@ -57,23 +56,26 @@ export default function TeamMemberDetailModal({
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 items-center">
+                <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-gray-600">
                   {teamMember.role && (
-                    <Chip label={teamMember.role} status="primary" />
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-medium">Role:</span>
+                      <Chip label={teamMember.role} status="primary" />
+                    </div>
                   )}
                   {teamMember.job_title && (
-                    <span className="text-gray-600 font-medium">
-                      {teamMember.job_title}
-                    </span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-medium">Job Title:</span>
+                      <span className="truncate">{teamMember.job_title}</span>
+                    </div>
+                  )}
+                  {teamMember.department && (
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-medium">Department:</span>
+                      <span className="truncate">{teamMember.department}</span>
+                    </div>
                   )}
                 </div>
-
-                {teamMember.department && (
-                  <p className="text-gray-500 mt-2 text-sm">
-                    <span className="font-medium">Department:</span>{" "}
-                    {teamMember.department}
-                  </p>
-                )}
               </div>
             </div>
           </div>
@@ -84,7 +86,7 @@ export default function TeamMemberDetailModal({
               <MailOutlined className="text-blue-600" />
               Contact Information
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {teamMember.email && (
                 <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
                   <div className="flex items-center gap-3">
@@ -98,6 +100,7 @@ export default function TeamMemberDetailModal({
                       <a
                         href={`mailto:${teamMember.email}`}
                         className="text-blue-600 hover:text-blue-700 font-medium truncate block"
+                        title={teamMember.email}
                       >
                         {teamMember.email}
                       </a>
@@ -118,7 +121,8 @@ export default function TeamMemberDetailModal({
                       </p>
                       <a
                         href={`tel:${teamMember.phone}`}
-                        className="text-green-600 hover:text-green-700 font-medium"
+                        className="text-green-600 hover:text-green-700 font-medium truncate block"
+                        title={teamMember.phone}
                       >
                         {teamMember.phone}
                       </a>
@@ -139,7 +143,8 @@ export default function TeamMemberDetailModal({
                       </p>
                       <a
                         href={`tel:${teamMember.mobile_phone}`}
-                        className="text-purple-600 hover:text-purple-700 font-medium"
+                        className="text-purple-600 hover:text-purple-700 font-medium truncate block"
+                        title={teamMember.mobile_phone}
                       >
                         {teamMember.mobile_phone}
                       </a>
@@ -276,10 +281,10 @@ export default function TeamMemberDetailModal({
           {teamMember.notes && (
             <div className="mt-6 space-y-4">
               <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FileTextOutlined className="text-yellow-600" />
+                <FileTextOutlined className="text-indigo-600" />
                 Notes
               </h4>
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
                 <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm">
                   {teamMember.notes}
                 </p>

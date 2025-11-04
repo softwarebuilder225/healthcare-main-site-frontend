@@ -118,7 +118,6 @@ export default function SiteFeasibilityPage() {
       router.push("/site-selection");
     } else {
       const siteData = localStorage.getItem(`site-feasibility-data-${siteId}`);
-      console.log('******************************', siteData)
       setSiteFeasibilityData(siteData ? JSON.parse(siteData) : null);
     }
   }, [siteId, router]);
@@ -474,6 +473,10 @@ export default function SiteFeasibilityPage() {
     setShowActivityModal(true);
   };
 
+  const handleAddMySiteTeamMember = () => {
+    
+  };
+
   const handleDeleteIconClick = (activity: any) => {
     setActivityToDelete(activity);
     setShowDeleteModal(true);
@@ -586,6 +589,12 @@ export default function SiteFeasibilityPage() {
       title: "Add Activity",
       variant: "secondary" as const,
     },
+    {
+      onClick: handleAddMySiteTeamMember,
+      ariaLabel: "add-my-site-team-member",
+      title: "Add My Site Team Member",
+      variant: "primary" as const,
+    },
     // {
     //   onClick: () => { },
     //   ariaLabel: "evaluate-site",
@@ -625,7 +634,7 @@ export default function SiteFeasibilityPage() {
                 <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                 {teamMembers.map((member) => (
                   <div
                     key={member.id}
@@ -637,17 +646,21 @@ export default function SiteFeasibilityPage() {
                         <h3 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">
                           {member.display_name || member.full_name || 'N/A'}
                         </h3>
-                        {member.role && (
-                          <div className="mt-1">
-                            <Chip
-                              label={member.role}
-                              status="note"
-                              className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0"
-                            />
+                        {(member.role || member.job_title) && (
+                          <div className="mt-1 flex items-center gap-2 min-w-0">
+                            {member.role && (
+                              <Chip
+                                label={member.role}
+                                status="note"
+                                className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0"
+                              />
+                            )}
+                            {member.job_title && (
+                              <span className="text-[10px] text-gray-500 font-semibold truncate">
+                                {member.job_title}
+                              </span>
+                            )}
                           </div>
-                        )}
-                        {member.job_title && (
-                          <p className="text-[10px] text-gray-500 mt-1 truncate">{member.job_title}</p>
                         )}
                       </div>
                       <button
@@ -677,31 +690,34 @@ export default function SiteFeasibilityPage() {
                         </div>
                       )}
 
-                      {member.phone && (
-                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-green-600 transition-colors">
-                          <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
-                          <a
-                            href={`tel:${member.phone}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[10px]"
-                            title="Phone"
-                          >
-                            {member.phone}
-                          </a>
-                        </div>
-                      )}
-
-                      {member.mobile_phone && (
-                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-purple-600 transition-colors">
-                          <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
-                          <a
-                            href={`tel:${member.mobile_phone}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[10px]"
-                            title="Mobile"
-                          >
-                            {member.mobile_phone}
-                          </a>
+                      {(member.phone || member.mobile_phone) && (
+                        <div className="flex items-center gap-4 text-gray-600">
+                          {member.phone && (
+                            <div className="flex items-center gap-2 group/item hover:text-green-600 transition-colors">
+                              <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
+                              <a
+                                href={`tel:${member.phone}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-[10px] whitespace-nowrap"
+                                title="Phone"
+                              >
+                                {member.phone}
+                              </a>
+                            </div>
+                          )}
+                          {member.mobile_phone && (
+                            <div className="flex items-center gap-2 group/item hover:text-purple-600 transition-colors">
+                              <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
+                              <a
+                                href={`tel:${member.mobile_phone}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-[10px] whitespace-nowrap"
+                                title="Mobile"
+                              >
+                                {member.mobile_phone}
+                              </a>
+                            </div>
+                          )}
                         </div>
                       )}
 
