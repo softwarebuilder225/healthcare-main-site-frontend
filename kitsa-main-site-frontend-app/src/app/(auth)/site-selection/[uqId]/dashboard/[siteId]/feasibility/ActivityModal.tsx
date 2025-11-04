@@ -12,7 +12,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import Chip from "@/components/ui/Chip";
-import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import CreateEditableAutocomplete from "@/components/ui/CreateEditableAutocomplete";
 import { addSiteSelectionActivity, editSiteSelectionActivity } from "@/app/api/site-selection";
 import { showErrorToast } from "@/components/ui/Toast";
 
@@ -346,10 +346,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const handleActivityDetailChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value;
     setActivityDetail(newValue);
-    
+
     // Normalize newlines before counting
     const normalizedLength = normalizeNewlines(newValue).length;
-    
+
     if (normalizedLength > 10000) {
       setActivityDetailError(`Activity detail exceeds maximum length of 10,000 characters (current: ${normalizedLength})`);
     } else {
@@ -362,7 +362,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (mode === "add" || mode === "edit") {
       // Activity Type is required in both add and edit modes
       if (!activityType) return false;
-      
+
       // Check if activity detail exceeds max length (normalized)
       if (normalizeNewlines(activityDetail).length > 10000) return false;
     }
@@ -546,7 +546,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Activity Type <span className="text-red-500">*</span>
         </label>
-        <CreatableAutocomplete
+        <CreateEditableAutocomplete
           options={activityTypeOptions}
           value={
             activityTypeOptions.find((t) => t.value === activityType) ||
@@ -767,7 +767,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Activity Type <span className="text-red-500">*</span>
         </label>
-        <CreatableAutocomplete
+        <CreateEditableAutocomplete
           options={activityTypeOptions}
           value={
             activityTypeOptions.find((t) => t.value === activityType) ||
