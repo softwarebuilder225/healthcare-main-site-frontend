@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, FilePdfOutlined, FileTextOutlined, MobileOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, MobileOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -136,6 +136,9 @@ export default function SiteFeasibilityPage() {
     ],
     [teamMembers, mySiteTeamMembers]
   );
+
+  // Single loading flag for entire section
+  const isTeamMembersLoading = loadingTeamMembers || loadingMySiteTeamMembers;
 
   useEffect(() => {
     if (!siteId) {
@@ -290,7 +293,7 @@ export default function SiteFeasibilityPage() {
   const subheadingComponent = (
     <div className="flex items-center text-sm text-secondary">
       <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-      <span className="truncate">
+      <span className="truncate" title={siteFeasibilityData?.address || "No Address"}>
         {siteFeasibilityData?.address || "No Address"}
       </span>
     </div>
@@ -705,24 +708,24 @@ export default function SiteFeasibilityPage() {
         />
 
         {/* Team Members (Public + Private in one grid) */}
-        {(loadingTeamMembers || loadingMySiteTeamMembers || combinedTeamMembers.length > 0) && (
+        {(isTeamMembersLoading || combinedTeamMembers.length > 0) && (
           <div className="mb-6 mt-6">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
-              {combinedTeamMembers.length > 0 && (
+              {!isTeamMembersLoading && combinedTeamMembers.length > 0 && (
                 <span className="text-xs text-gray-500">
                   {combinedTeamMembers.length} member{combinedTeamMembers.length !== 1 ? "s" : ""}
                 </span>
               )}
             </div>
 
-            {(loadingTeamMembers || loadingMySiteTeamMembers) ? (
+            {isTeamMembersLoading ? (
               <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
                 <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
                 <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 xl-grid-cols-6 gap-3">
+            ) : combinedTeamMembers.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                 {combinedTeamMembers.map((member: any) => (
                   <div
                     key={member.id}
@@ -736,7 +739,10 @@ export default function SiteFeasibilityPage() {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">
+                          <h3
+                            className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors"
+                            title={member.display_name || member.full_name}
+                          >
                             {member.display_name || member.full_name}
                           </h3>
                           {member.__private && (
@@ -750,14 +756,19 @@ export default function SiteFeasibilityPage() {
                             className={`flex items-center gap-2 min-w-0 ${member.__private ? "mt-0" : "mt-1"}`}
                           >
                             {member.role && (
-                              <Chip
-                                label={member.role}
-                                status="note"
-                                className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0"
-                              />
+                              <span title={member.role}>
+                                <Chip
+                                  label={member.role}
+                                  status="note"
+                                  className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0"
+                                />
+                              </span>
                             )}
                             {member.job_title && (
-                              <span className="text-[10px] text-gray-500 font-semibold truncate">
+                              <span
+                                className="text-[10px] text-gray-500 font-semibold truncate"
+                                title={member.job_title}
+                              >
                                 {member.job_title}
                               </span>
                             )}
@@ -837,7 +848,7 @@ export default function SiteFeasibilityPage() {
                                 href={`tel:${member.phone}`}
                                 onClick={(e) => e.stopPropagation()}
                                 className="text-[10px] whitespace-nowrap"
-                                title="Phone"
+                                title={member.phone}
                               >
                                 {member.phone}
                               </a>
@@ -850,28 +861,12 @@ export default function SiteFeasibilityPage() {
                                 href={`tel:${member.mobile_phone}`}
                                 onClick={(e) => e.stopPropagation()}
                                 className="text-[10px] whitespace-nowrap"
-                                title="Mobile"
+                                title={member.mobile_phone}
                               >
                                 {member.mobile_phone}
                               </a>
                             </div>
                           )}
-                        </div>
-                      )}
-
-                      {member.cv_url && (
-                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-red-600 transition-colors">
-                          <FilePdfOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-red-500" />
-                          <a
-                            href={member.cv_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="truncate text-[10px]"
-                            title={member.cv_url}
-                          >
-                            View CV
-                          </a>
                         </div>
                       )}
 
@@ -886,6 +881,10 @@ export default function SiteFeasibilityPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            ) : (
+              <div className="py-8 rounded-lg border border-dashed border-gray-200 text-center text-sm text-gray-500">
+                No team members found.
               </div>
             )}
           </div>

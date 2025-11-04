@@ -3,12 +3,12 @@ import {
   MailOutlined,
   PhoneOutlined,
   MobileOutlined,
-  FilePdfOutlined,
   FileTextOutlined,
   EyeOutlined,
   UserOutlined,
   FileOutlined,
-  LoadingOutlined,
+  PlusOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -47,8 +47,6 @@ type FormState = {
   credentials: string; // comma-separated
   tags: string; // comma-separated
   notes: string;
-  cv_file: File | null;
-  delete_cv: boolean;
 };
 
 const initialFormState: FormState = {
@@ -64,8 +62,6 @@ const initialFormState: FormState = {
   credentials: "",
   tags: "",
   notes: "",
-  cv_file: null,
-  delete_cv: false,
 };
 
 // Email validation function (reused from attached modals)
@@ -132,7 +128,6 @@ export default function TeamMemberModal({
   const isEdit = mode === "edit";
   const isAdd = mode === "add";
 
-  // Replace local controlled inputs with react-hook-form like in the attached modals
   const {
     register,
     handleSubmit,
@@ -162,11 +157,13 @@ export default function TeamMemberModal({
     mode: "onChange",
   });
 
-  // Extra local state for fields handled like in attached modals
+  // Extra local state
   const [qualifications, setQualifications] = useState<string[]>([]);
-  const [socialProfile, setSocialProfile] = useState<string>(""); // linkedin
-  const [cvFile, setCvFile] = useState<File | null>(null);
-  const [deleteCv, setDeleteCv] = useState<boolean>(false);
+  // Replace single LinkedIn string with dynamic list of key/value pairs
+  type SocialEntry = { key: string; value: string };
+  const [socialProfiles, setSocialProfiles] = useState<SocialEntry[]>([]);
+  // REMOVE the old single string state:
+  // const [socialProfile, setSocialProfile] = useState<string>("");
 
   const formValues = watch();
 
@@ -182,8 +179,16 @@ export default function TeamMemberModal({
           qualificationsArray.push(...teamMember.qualifications.education);
         }
       }
-      // Social profiles.linkedin
-      const linkedin = teamMember.social_profiles?.linkedin || "";
+
+      // Prepare social profiles into array of { key, value }
+      const socialEntries: SocialEntry[] = [];
+      if (teamMember.social_profiles && typeof teamMember.social_profiles === "object") {
+        for (const [k, v] of Object.entries(teamMember.social_profiles)) {
+          if (k && typeof v === "string" && v.trim().length > 0) {
+            socialEntries.push({ key: k, value: v });
+          }
+        }
+      }
 
       reset({
         first_name: teamMember.first_name || "",
@@ -202,9 +207,7 @@ export default function TeamMemberModal({
         notes: teamMember.notes || "",
       });
       setQualifications(qualificationsArray);
-      setSocialProfile(linkedin);
-      setCvFile(null);
-      setDeleteCv(false);
+      setSocialProfiles(socialEntries);
       clearErrors();
     } else if (isAdd) {
       reset({
@@ -224,9 +227,7 @@ export default function TeamMemberModal({
         notes: "",
       });
       setQualifications([]);
-      setSocialProfile("");
-      setCvFile(null);
-      setDeleteCv(false);
+      setSocialProfiles([]); // start empty
       clearErrors();
     }
   }, [isOpen, isAdd, isEdit, isDetail, teamMember, reset, clearErrors]);
@@ -247,9 +248,14 @@ export default function TeamMemberModal({
         qualificationsObj.education = qualifications.filter((q) => q.trim() !== "");
       }
 
+      // Build social_profiles object from key/value pairs
       const socialProfilesObj: Record<string, string> = {};
-      if (socialProfile.trim()) {
-        socialProfilesObj.linkedin = socialProfile.trim();
+      for (const entry of socialProfiles) {
+        const k = (entry.key || "").trim();
+        const v = (entry.value || "").trim();
+        if (k && v) {
+          socialProfilesObj[k] = v;
+        }
       }
 
       if (isAdd) {
@@ -271,7 +277,6 @@ export default function TeamMemberModal({
           social_profiles: Object.keys(socialProfilesObj).length ? socialProfilesObj : undefined,
           tags: tags.length ? tags : undefined,
           notes: data.notes?.trim() || undefined,
-          cv_file: cvFile || undefined,
         } as any);
         showSuccessToast("Team member added successfully");
       } else if (isEdit && teamMember) {
@@ -292,8 +297,6 @@ export default function TeamMemberModal({
           social_profiles: Object.keys(socialProfilesObj).length ? socialProfilesObj : undefined,
           tags: tags.length ? tags : undefined,
           notes: data.notes?.trim() || undefined,
-          cv_file: cvFile || undefined,
-          delete_cv: deleteCv || undefined,
         } as any);
         showSuccessToast("Team member updated successfully");
       }
@@ -305,7 +308,14 @@ export default function TeamMemberModal({
     }
   };
 
-  // Detail view rendering (unchanged content)
+  // Helpers to manage social_profiles rows
+  const addSocialRow = () => setSocialProfiles((rows) => [...rows, { key: "", value: "" }]);
+  const updateSocialRow = (index: number, field: "key" | "value", val: string) =>
+    setSocialProfiles((rows) => rows.map((r, i) => (i === index ? { ...r, [field]: val } : r)));
+  const removeSocialRow = (index: number) =>
+    setSocialProfiles((rows) => rows.filter((_, i) => i !== index));
+
+  // Detail view rendering (unchanged; already handles social_profiles dynamically)
   const renderDetail = () =>
     teamMember && (
       <div className="px-6 py-4">
@@ -441,37 +451,6 @@ export default function TeamMemberModal({
           </div>
         )}
 
-        {/* CV / Resume Section */}
-        {teamMember.cv_url && (
-          <div className="mt-6 space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <FilePdfOutlined className="text-blue-600" />
-              CV / Resume
-            </h4>
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
-              <a
-                href={teamMember.cv_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                    <FilePdfOutlined className="text-2xl text-red-500" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900 group-hover:text-blue-600 transition-colors">
-                      {teamMember.cv_filename || "Curriculum Vitae"}
-                    </p>
-                    <p className="text-xs text-gray-500">Click to view or download</p>
-                  </div>
-                </div>
-                <EyeOutlined className="text-xl text-blue-600 group-hover:text-blue-700" />
-              </a>
-            </div>
-          </div>
-        )}
-
         {/* Tags Section */}
         {teamMember.tags?.length > 0 && (
           <div className="mt-6 space-y-4">
@@ -551,7 +530,7 @@ export default function TeamMemberModal({
       </div>
     );
 
-  // Form view for add/edit (updated to match attached modals with TextField, Checkbox, CreatableAutocomplete)
+  // Form view for add/edit (LinkedIn field removed; dynamic social profiles added)
   const renderForm = () => (
     <form
       className="px-6 py-4"
@@ -564,7 +543,7 @@ export default function TeamMemberModal({
         <TextField
           label="First Name"
           fullWidth
-          placeholder="Enter First Name"
+          placeholder="e.g., John"
           required={isAdd}
           disabled={isSubmitting}
           error={!!errors.first_name}
@@ -576,7 +555,7 @@ export default function TeamMemberModal({
         <TextField
           label="Last Name"
           fullWidth
-          placeholder="Enter Last Name"
+          placeholder="e.g., Doe"
           required={isAdd}
           disabled={isSubmitting}
           error={!!errors.last_name}
@@ -588,7 +567,7 @@ export default function TeamMemberModal({
         <TextField
           label="Middle Name"
           fullWidth
-          placeholder="Enter Middle Name"
+          placeholder="e.g., A"
           disabled={isSubmitting}
           error={!!errors.middle_name}
           helperText={(errors as any).middle_name?.message}
@@ -599,7 +578,7 @@ export default function TeamMemberModal({
         <TextField
           label="Title"
           fullWidth
-          placeholder="Enter Title"
+          placeholder="e.g., Dr., Prof."
           disabled={isSubmitting}
           error={!!errors.title}
           helperText={(errors as any).title?.message}
@@ -611,7 +590,7 @@ export default function TeamMemberModal({
           label="Email"
           type="email"
           fullWidth
-          placeholder="Enter Email Address"
+          placeholder="e.g., jane.doe@example.com"
           disabled={isSubmitting}
           error={!!errors.email}
           helperText={(errors as any).email?.message}
@@ -622,7 +601,7 @@ export default function TeamMemberModal({
         <TextField
           label="Phone"
           fullWidth
-          placeholder="Enter Phone Number"
+          placeholder="e.g., +1-555-0100"
           disabled={isSubmitting}
           error={!!errors.phone}
           helperText={(errors as any).phone?.message}
@@ -633,7 +612,7 @@ export default function TeamMemberModal({
         <TextField
           label="Mobile Phone"
           fullWidth
-          placeholder="Enter Mobile Phone Number"
+          placeholder="e.g., +1-555-0101"
           disabled={isSubmitting}
           error={!!errors.mobile_phone}
           helperText={(errors as any).mobile_phone?.message}
@@ -644,7 +623,7 @@ export default function TeamMemberModal({
         <TextField
           label="Department"
           fullWidth
-          placeholder="Enter Department"
+          placeholder="e.g., Oncology"
           disabled={isSubmitting}
           error={!!errors.department}
           helperText={(errors as any).department?.message}
@@ -655,7 +634,7 @@ export default function TeamMemberModal({
         <TextField
           label="Role"
           fullWidth
-          placeholder="Enter Role"
+          placeholder="e.g., Principal Investigator"
           required={isAdd}
           disabled={isSubmitting}
           error={!!errors.role}
@@ -667,7 +646,7 @@ export default function TeamMemberModal({
         <TextField
           label="Job Title"
           fullWidth
-          placeholder="Enter Job Title"
+          placeholder="e.g., Chief Oncologist"
           disabled={isSubmitting}
           error={!!errors.job_title}
           helperText={(errors as any).job_title?.message}
@@ -695,7 +674,7 @@ export default function TeamMemberModal({
             const values = selected ? selected.map((i: any) => i.value).filter((v: any) => v !== undefined) : [];
             setValue("credentials", values, { shouldValidate: true, shouldDirty: true });
           }}
-          placeholder="Add Credentials"
+          placeholder="Add credentials (e.g., MD, PhD, RN)"
           fullWidth
         />
 
@@ -708,7 +687,7 @@ export default function TeamMemberModal({
             const values = selected ? selected.map((i: any) => i.value).filter((v: any) => v !== undefined) : [];
             setValue("tags", values, { shouldValidate: true, shouldDirty: true });
           }}
-          placeholder="Add Tags"
+          placeholder="Add tags (e.g., oncology, clinical-trials)"
           fullWidth
         />
 
@@ -721,24 +700,76 @@ export default function TeamMemberModal({
             const values = selected ? selected.map((i: any) => i.value).filter((v: any) => v !== undefined) : [];
             setQualifications(values);
           }}
-          placeholder="Enter Educational Qualifications"
+          placeholder="Add educational qualifications (e.g., MBBS, MD)"
           fullWidth
         />
 
-        <TextField
-          label="LinkedIn Profile"
-          fullWidth
-          placeholder="Enter LinkedIn Profile URL"
-          value={socialProfile}
-          onChange={(e) => setSocialProfile(e.target.value)}
-          disabled={isSubmitting}
-        />
+        {/* Social Profiles (dynamic key/value pairs) */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="text-sm font-semibold text-gray-700">Social Profiles</label>
+            <Button
+              variant="primary"
+              size="small"
+              title="Add Profile"
+              onClick={addSocialRow}
+              type="button"
+            >
+              <span className="inline-flex items-center gap-1">
+                <PlusOutlined /> Add
+              </span>
+            </Button>
+          </div>
 
+          {socialProfiles.length === 0 && (
+            <div className="text-xs text-gray-500 mb-2">No profiles added.</div>
+          )}
+
+          <div className="space-y-2">
+            {socialProfiles.map((entry, idx) => (
+              <div key={idx} className="grid grid-cols-6 gap-2">
+                <div className="flex items-end col-span-2 w-full">
+                  <TextField
+                    label="Platform (e.g., linkedin, telegram, ...)"
+                    placeholder="Platform key (e.g., linkedin)"
+                    value={entry.key}
+                    onChange={(e) => updateSocialRow(idx, "key", e.target.value)}
+                    disabled={isSubmitting}
+                    fullWidth
+                  />
+                </div>
+                <div className="flex items-end col-span-3 w-full">
+                  <TextField
+                    label="URL"
+                    placeholder="Profile URL (e.g., https://linkedin.com/in/username)"
+                    value={entry.value}
+                    onChange={(e) => updateSocialRow(idx, "value", e.target.value)}
+                    disabled={isSubmitting}
+                    fullWidth
+                  />
+                </div>
+                <div className="flex items-end justify-end col-span-1">
+                  <Button
+                    variant="tertiary"
+                    title="Remove"
+                    size="small"
+                    onClick={() => removeSocialRow(idx)}
+                    disabled={isSubmitting}
+                    className="text-red-600 hover:text-red-700"
+                    type="button"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Notes */}
         <TextField
           label="Notes"
           multiple
           rows={4}
-          placeholder="Enter any additional notes"
+          placeholder="Add any internal notes (up to 1000 characters)"
           disabled={isSubmitting}
           error={!!errors.notes}
           helperText={(errors as any).notes?.message}
@@ -748,31 +779,6 @@ export default function TeamMemberModal({
           showCounter
           maxLength={1000}
         />
-
-        {/* CV File (kept from original modal) */}
-        <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">CV File</label>
-          <input
-            type="file"
-            accept=".pdf,.doc,.docx"
-            onChange={(e) => {
-              const file = (e.target.files?.[0] as File) || null;
-              setCvFile(file);
-            }}
-            className="block w-full text-sm text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-            disabled={isSubmitting}
-          />
-          {isEdit && teamMember?.cv_url && (
-            <div className="mt-2 flex items-center gap-2">
-              <Checkbox
-                label="Delete existing CV"
-                checked={deleteCv}
-                onChange={(e: any) => setDeleteCv(Boolean(e?.target?.checked))}
-                disabled={isSubmitting}
-              />
-            </div>
-          )}
-        </div>
       </div>
     </form>
   );
@@ -791,21 +797,20 @@ export default function TeamMemberModal({
         ) : (
           <div className="flex justify-end gap-3 w-full">
             <Button
-              variant="secondary"
+              variant="tertiary"
               title="Cancel"
               onClick={onClose}
               className="px-5 py-2"
               disabled={isSubmitting}
             />
             <Button
-              variant="primary"
+              variant="secondary"
               title={
                 isSubmitting
                   ? (isAdd ? "Adding ..." : "Updating ...")
                   : (isAdd ? "Add" : "Update")
               }
               onClick={handleSubmit(onSubmit)}
-              className="px-6 py-2"
               disabled={isSubmitting}
             />
           </div>
