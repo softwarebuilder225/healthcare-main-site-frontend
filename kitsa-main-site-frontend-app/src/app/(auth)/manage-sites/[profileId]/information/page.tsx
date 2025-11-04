@@ -284,6 +284,9 @@ const GoogleMapsDataModal: React.FC<{
   onClose: () => void;
   data: any;
 }> = ({ isOpen, onClose, data }) => {
+  const [selectedPhotos, setSelectedPhotos] = useState<Set<string>>(new Set());
+  const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
+
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && isOpen) {
@@ -300,6 +303,14 @@ const GoogleMapsDataModal: React.FC<{
     };
   }, [isOpen, onClose]);
 
+  // Reset selections when modal opens with new data
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedPhotos(new Set());
+      setThumbnailStartIndex(0);
+    }
+  }, [isOpen, data]);
+
   if (!isOpen || !data || Object.keys(data).length === 0) return null;
 
   const photos = data.photos_sample || [];
@@ -310,6 +321,48 @@ const GoogleMapsDataModal: React.FC<{
   // Format rating
   const rating = data.rating;
   const reviewCount = data.review_count || 0;
+
+  // Handle photo selection
+  const togglePhotoSelection = (photoId: string) => {
+    setSelectedPhotos((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(photoId)) {
+        newSet.delete(photoId);
+      } else {
+        newSet.add(photoId);
+      }
+      return newSet;
+    });
+  };
+
+  // Handle thumbnail navigation
+  const handleThumbnailPrev = () => {
+    setThumbnailStartIndex((prev) => Math.max(0, prev - 1));
+  };
+
+  const handleThumbnailNext = () => {
+    const maxStart = Math.max(0, photos.length - 5);
+    setThumbnailStartIndex((prev) => Math.min(maxStart, prev + 1));
+  };
+
+  // Get visible thumbnails (5 at a time)
+  const visibleThumbnails = photos.slice(
+    thumbnailStartIndex,
+    thumbnailStartIndex + 5
+  );
+  const canGoPrev = thumbnailStartIndex > 0;
+  const canGoNext = thumbnailStartIndex + 5 < photos.length;
+
+  // Handle import
+  const handleImport = () => {
+    if (selectedPhotos.size === 0) {
+      showErrorToast("Please select at least one photo to import");
+      return;
+    }
+    // TODO: Implement import functionality
+    showSuccessToast(`Importing ${selectedPhotos.size} photo(s)...`);
+    console.log("Selected photos:", Array.from(selectedPhotos));
+  };
 
   return (
     <div
@@ -337,9 +390,115 @@ const GoogleMapsDataModal: React.FC<{
         <div className="p-6 space-y-6">
           {/* Main Photo Slider */}
           {photos.length > 0 && (
-            <div className="w-full" style={{ height: "300px" }}>
-              <SiteImageSlider siteName={data.name} photos={photos} />
-            </div>
+            <>
+              <div className="w-full" style={{ height: "300px" }}>
+                <SiteImageSlider siteName={data.name} photos={photos} />
+              </div>
+
+              {/* Thumbnail Slider */}
+              <div className="w-full">
+                <div className="relative">
+                  {/* Navigation Buttons */}
+                  {photos.length > 5 && (
+                    <>
+                      <button
+                        onClick={handleThumbnailPrev}
+                        disabled={!canGoPrev}
+                        className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
+                          canGoPrev
+                            ? "hover:bg-gray-50 cursor-pointer"
+                            : "opacity-50 cursor-not-allowed"
+                        }`}
+                        aria-label="Previous thumbnails"
+                      >
+                        <Icon
+                          icon="tabler:chevron-left"
+                          className="w-5 h-5 text-gray-700"
+                        />
+                      </button>
+                      <button
+                        onClick={handleThumbnailNext}
+                        disabled={!canGoNext}
+                        className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
+                          canGoNext
+                            ? "hover:bg-gray-50 cursor-pointer"
+                            : "opacity-50 cursor-not-allowed"
+                        }`}
+                        aria-label="Next thumbnails"
+                      >
+                        <Icon
+                          icon="tabler:chevron-right"
+                          className="w-5 h-5 text-gray-700"
+                        />
+                      </button>
+                    </>
+                  )}
+
+                  {/* Thumbnail Grid */}
+                  <div className="grid grid-cols-5 gap-2 px-8">
+                    {visibleThumbnails.map((photo: any, index: number) => {
+                      const photoId =
+                        photo.photo_id ||
+                        `photo-${thumbnailStartIndex + index}`;
+                      const isSelected = selectedPhotos.has(photoId);
+                      const imageUrl =
+                        photo.photo_url_large || photo.photo_url || "";
+
+                      return (
+                        <div
+                          key={photoId}
+                          className="relative group cursor-pointer"
+                          onClick={() => togglePhotoSelection(photoId)}
+                        >
+                          <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent group-hover:border-blue-500 transition-all">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt={`Thumbnail ${index + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gray-200" />
+                            )}
+                          </div>
+                          {/* Checkmark Circle */}
+                          <div
+                            className={`absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                              isSelected
+                                ? "bg-blue-600 opacity-100"
+                                : "bg-white/90 border-2 border-gray-400 opacity-0 group-hover:opacity-100"
+                            }`}
+                          >
+                            {isSelected && (
+                              <Icon
+                                icon="tabler:check"
+                                className="w-4 h-4 text-white"
+                              />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Import Button */}
+                <div className="flex justify-center mt-4">
+                  <Button
+                    title={
+                      selectedPhotos.size > 0
+                        ? `Import ${selectedPhotos.size} Photo${
+                            selectedPhotos.size > 1 ? "s" : ""
+                          }`
+                        : "Import"
+                    }
+                    variant="primary"
+                    onClick={handleImport}
+                    disabled={selectedPhotos.size === 0}
+                  />
+                </div>
+              </div>
+            </>
           )}
 
           {/* Map and Contact Info Layout */}
