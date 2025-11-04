@@ -75,7 +75,7 @@ export default function PreScreeningPage() {
       accessor: "trial_id",
       renderCell: (row: PreScreening) => (
         <Link
-          href={`/prescreening/${row.trial_id}`}
+          href={`/prescreening/${row.id}`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_id}

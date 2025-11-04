@@ -11,14 +11,14 @@ const filterPrescreeningSchema = Yup.object().shape({
 });
 
 const updatePrescreeningSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
+  trial_id: Yup.number().required(),
   status: Yup.string().optional(),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
 });
 
 const filterPrescreeningTrialsSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
+  trial_id: Yup.number().required(),
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
   job_id: Yup.string().optional(),
@@ -49,9 +49,11 @@ export const filterPrescreenings = async (data: any) => {
   }
 };
 
-export const getPrescreeningDetails = async (trialId: string) => {
+export const getPrescreeningDetails = async (prescreeningId: number) => {
   try {
-    const response = await apiClient.get(`/prescreening/details/${trialId}`);
+    const response = await apiClient.get(
+      `/prescreening/${prescreeningId}/details`
+    );
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {
@@ -77,7 +79,7 @@ export const updatePrescreeningDetails = async (data: any) => {
     await updatePrescreeningSchema.validate(data);
     const { trial_id } = data;
     const response = await apiClient.patch(
-      `/prescreening/update/${trial_id}`,
+      `/prescreening/${trial_id}/update`,
       data
     );
     const responseData = response.data;
@@ -100,10 +102,10 @@ export const updatePrescreeningDetails = async (data: any) => {
   }
 };
 
-export const requestPrescreeningSmartMatch = async (trialId: string) => {
+export const requestPrescreeningSmartMatch = async (trialId: number) => {
   try {
     const response = await apiClient.post(
-      `/prescreening/smartmatch/${trialId}`,
+      `/prescreening/${trialId}/smartmatch`,
       {}
     );
     return response.data;
@@ -121,9 +123,9 @@ export const requestPrescreeningSmartMatch = async (trialId: string) => {
 export const filterPrescreeningTrials = async (data: any) => {
   try {
     await filterPrescreeningTrialsSchema.validate(data);
-    const { trial_id } = data;
+    const { trial_id, page, limit } = data;
     const response = await apiClient.get(
-      `/prescreening/smartmatch/${trial_id}/list`
+      `/prescreening/${trial_id}/smartmatch/list?page=${page}&limit=${limit}`
     );
     return response.data;
   } catch (error) {

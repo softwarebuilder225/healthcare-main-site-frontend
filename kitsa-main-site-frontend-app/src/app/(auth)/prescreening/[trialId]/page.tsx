@@ -1,12 +1,5 @@
 "use client";
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  useCallback,
-  useRef,
-} from "react";
-import { useParams } from "next/navigation";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -25,7 +18,6 @@ import {
   filterPrescreeningTrials,
 } from "@/app/api/pre-screening";
 import {
-  smartmatchTrialDashboard,
   smartmatchVolunteerDetailsUpdate,
   smartmatchStageStatusUpdate,
 } from "@/app/api/smartmatch";
@@ -38,11 +30,9 @@ import StatusCell from "@/components/ui/table/cell/StatusCell";
 export default function PrescreeningDetailsPage({
   params,
 }: {
-  params: { trialId: string };
+  params: { trialId: number };
 }) {
   const { trialId } = params;
-  // Static admin check as requested
-  const isAdmin = true;
 
   const [loaded, setLoaded] = useState(true);
   const [data, setData] = useState<any>({});
@@ -213,7 +203,7 @@ export default function PrescreeningDetailsPage({
           row={row}
           api={smartmatchStageStatusUpdate}
           buildPayload={(row: any, status: string) => ({
-            nct_id: trialId,
+            trial_id: trialId,
             job_id: row.job_id || 1,
             volunteer_id: row.volunteer_id,
             stage_id: row.stage_id || "default",
@@ -235,7 +225,7 @@ export default function PrescreeningDetailsPage({
           api={smartmatchVolunteerDetailsUpdate}
           buildPayload={(row: any, notes: string) => ({
             volunteer_id: row.volunteer_id,
-            nct_id: trialId,
+            trial_id: trialId,
             version_id: row.version_id || "1",
             notes: notes,
           })}
@@ -263,7 +253,7 @@ export default function PrescreeningDetailsPage({
           api={smartmatchVolunteerDetailsUpdate}
           buildPayload={(row: any, tags: string[]) => ({
             volunteer_id: row.volunteer_id,
-            nct_id: trialId,
+            trial_id: trialId,
             version_id: row.version_id || "1",
             tags: tags,
           })}
@@ -478,9 +468,11 @@ export default function PrescreeningDetailsPage({
             }),
       };
 
-      const responseData = await filterPrescreeningTrials(payload);
-      setTableData(responseData.data || []);
-      setPagination((p) => ({ ...p, total: responseData.total || 0 }));
+      const {
+        data: { volunteers = [], total_count = 0 },
+      } = await filterPrescreeningTrials(payload);
+      setTableData(volunteers);
+      setPagination((p) => ({ ...p, total: total_count }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch smart match data");
     }
@@ -488,7 +480,10 @@ export default function PrescreeningDetailsPage({
 
   const updateNote = async () => {
     try {
-      await updatePrescreeningDetails({ trial_id: trialId, note: notes });
+      await updatePrescreeningDetails({
+        trial_id: trialId,
+        note: notes,
+      });
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to update notes");
     }
@@ -557,56 +552,37 @@ export default function PrescreeningDetailsPage({
   };
 
   const menuItems = useMemo(
-    () =>
-      isAdmin
-        ? [
-            {
-              id: "smartmatchjobs",
-              label: "SmartMatch Jobs",
-              buttonType: "primary" as const,
-              onClick: () => {
-                window.location.href = `/my-trials/details/${trialId}/smart-match-jobs`;
-              },
-            },
-            {
-              id: "trial-eligibility-button",
-              label: "Trial Eligibility",
-              buttonType: "secondary" as const,
-              onClick: () => {
-                window.location.href = `/my-trials/details/${trialId}/trial-eligibility`;
-              },
-            },
-            {
-              id: "request_smartmatch",
-              label: "Request SmartMatch",
-              buttonType: "primary" as const,
-              onClick: handleClickRequestSmartMatch,
-              disabled: loadingSmartmatchRequest,
-            },
-          ]
-        : [
-            {
-              id: "trial-eligibility-button",
-              label: "Trial Eligibility",
-              buttonType: "secondary" as const,
-              onClick: () => {
-                window.location.href = `/my-trials/details/${trialId}/trial-eligibility`;
-              },
-            },
-            {
-              id: "request_smartmatch",
-              label: "Request SmartMatch",
-              buttonType: "primary" as const,
-              onClick: handleClickRequestSmartMatch,
-              disabled: loadingSmartmatchRequest,
-            },
-          ],
-    [trialId, isAdmin, handleClickRequestSmartMatch, loadingSmartmatchRequest]
+    () => [
+      {
+        id: "smartmatchjobs",
+        label: "SmartMatch Jobs",
+        buttonType: "primary" as const,
+        onClick: () => {
+          window.location.href = `/my-trials/details/${trialId}/smart-match-jobs`;
+        },
+      },
+      {
+        id: "trial-eligibility-button",
+        label: "Trial Eligibility",
+        buttonType: "secondary" as const,
+        onClick: () => {
+          window.location.href = `/my-trials/details/${trialId}/trial-eligibility`;
+        },
+      },
+      {
+        id: "request_smartmatch",
+        label: "Request SmartMatch",
+        buttonType: "primary" as const,
+        onClick: handleClickRequestSmartMatch,
+        disabled: loadingSmartmatchRequest,
+      },
+    ],
+    [trialId, handleClickRequestSmartMatch, loadingSmartmatchRequest]
   );
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
-    { title: trialId },
+    { title: trialId.toString() },
   ];
 
   return (
