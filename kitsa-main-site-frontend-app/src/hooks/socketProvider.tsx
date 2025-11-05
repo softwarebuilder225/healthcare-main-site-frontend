@@ -44,9 +44,8 @@ export function useProtocolChatWebSocket(
   endpoint: string,
   options?: Partial<WebSocketOptions>
 ) {
-  const url = `${window.location.protocol === "https:" ? "wss" : "ws"}://${
-    window.location.host
-  }${endpoint}`;
+  const url = `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host
+    }${endpoint}`;
 
   return useWebSocket({
     url,
@@ -60,7 +59,14 @@ export function useProtocolChatWebSocket(
 
 // Message type definitions for type safety
 export interface ProtocolChatMessage extends WebSocketMessage {
-  type: "error" | "status" | "data" | "output";
+  type:
+  | "error"
+  | "status"
+  | "data"
+  | "output"
+  | "tool_call_start"
+  | "tool_call"
+  | "done";
   message: string;
 }
 
@@ -74,6 +80,8 @@ export function useProtocolChat(
     onProcessingComplete?: () => void;
     onDataReceived?: (message: string) => void;
     onStreamingReceived?: (message: string) => void;
+    // NEW: progress/unknown messages
+    onProgress?: (payload: ProtocolChatMessage) => void;
   },
   endpoint?: string
 ) {
@@ -90,6 +98,8 @@ export function useProtocolChat(
               handlers.onExpiredToken?.();
             } else {
               handlers.onError?.(chatData.message);
+              // also surface the error content under "Analyzing..."
+              handlers.onProgress?.(chatData);
             }
             break;
 
@@ -98,30 +108,31 @@ export function useProtocolChat(
               handlers.onProcessingStart?.();
             } else if (chatData.message === "complete") {
               handlers.onProcessingComplete?.();
+            } else {
+              handlers.onProgress?.(chatData);
             }
             break;
 
           case "data":
-            try {
-              const { message = "" } = JSON.parse(chatData.message);
-              if (message) {
-                handlers.onDataReceived?.(message);
-              }
-            } catch (error) {
-              console.error("Failed to process data message:", error);
-            }
+            // Let the page parse JSON and extract content/metadata
+            handlers.onDataReceived?.(chatData.message);
             break;
 
           case "output":
-            if (!handlers?.onStreamingReceived) {
-              console.log(chatData.message);
-            } else {
-              handlers.onStreamingReceived(chatData.message);
-            }
+            handlers.onStreamingReceived
+              ? handlers.onStreamingReceived(chatData.message)
+              : console.log(chatData.message);
+            break;
+
+          // Forward tool events and completion ticks as progress
+          case "tool_call_start":
+          case "tool_call":
+          case "done":
+            handlers.onProgress?.(chatData);
             break;
 
           default:
-            console.error("Unknown message type:", chatData);
+            handlers.onProgress?.(chatData);
         }
       },
       onError: () => {
@@ -129,7 +140,6 @@ export function useProtocolChat(
       },
       onClose: (event) => {
         if (event.code !== 1000) {
-          // Not a normal closure
           handlers.onError?.("Connection lost");
         }
       },

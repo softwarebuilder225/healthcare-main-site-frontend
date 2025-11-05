@@ -169,7 +169,7 @@ export default function ConversationSidebar({
               {loading ? (
                 <div className="flex flex-col items-center">
                   <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
-                  <div className="text-[10px] text-gray-500">Loading</div>
+                  <div className="text-[10px] text-gray-500">Initializing...</div>
                 </div>
               ) : conversations.length > 0 ? (
                 <>
@@ -193,6 +193,7 @@ export default function ConversationSidebar({
                   size="small"
                   className="w-48 mx-auto block shadow-none"
                   onClick={() => setShowStartModal(true)}
+                  disabled={loading}
                 />
               </div>
             )}
@@ -203,7 +204,7 @@ export default function ConversationSidebar({
                 <div className="text-center py-8 px-4">
                   <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
                   <p className="text-sm text-gray-500 mb-1">
-                    Loading conversations...
+                    Initializing Agent...
                   </p>
                   <p className="text-xs text-gray-400">Please wait</p>
                 </div>
@@ -231,8 +232,8 @@ export default function ConversationSidebar({
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
                           className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${isActive
-                              ? "bg-blue-50 border border-blue-200"
-                              : "hover:bg-gray-50"
+                            ? "bg-blue-50 border border-blue-200"
+                            : "hover:bg-gray-50"
                             }`}
                         >
                           <div className="flex items-center justify-between mb-1">
