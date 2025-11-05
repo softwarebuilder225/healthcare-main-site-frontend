@@ -221,7 +221,7 @@ const ResearchAgentTab = ({
             id: Date.now(),
             role: "agent",
             content: message,
-            timestamp: new Date().toISOString(),
+            created_at: new Date().toISOString(),
           },
         ]);
         refreshAgentResults();
@@ -240,7 +240,7 @@ const ResearchAgentTab = ({
       id: Date.now(),
       role: "user" as const,
       content: query,
-      timestamp: new Date().toISOString(),
+      created_at: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -322,14 +322,14 @@ const ResearchAgentTab = ({
           leftSidebarCollapsed={leftSidebarCollapsed}
           mobileMenuOpen={mobileMenuOpen}
           onSelectConversation={onSelectConversation}
-          onDeleteConversation={(item: ConversationHistoryItem) => {}}
+          onDeleteConversation={(item: ConversationHistoryItem) => { }}
           setLeftSidebarCollapsed={setLeftSidebarCollapsed}
           setMobileMenuOpen={setMobileMenuOpen}
           setShowStartModal={setShowStartModal}
           currentConversationId={currentConversation.conversation_id}
           /* Just added temporarily for fixing ts lint errors, Ming will take care of it */
           layoutMode="chatOnly"
-          showApprovalContent={() => {}}
+          showApprovalContent={() => { }}
         />
       )}
 
@@ -348,14 +348,12 @@ const ResearchAgentTab = ({
 
         {/* Chat Container - Left Side */}
         <div
-          className={`flex-1 ${
-            !leftSidebarCollapsed && "border-l"
-          } border-r border-gray-200`}
+          className={`flex-1 ${!leftSidebarCollapsed && "border-l"
+            } border-r border-gray-200`}
         >
           <div
-            className={`${
-              leftSidebarCollapsed ? "p-2" : "p-3 pt-4"
-            } border-b bg-white`}
+            className={`${leftSidebarCollapsed ? "p-2" : "p-3 pt-4"
+              } border-b bg-white`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4 text-sm text-gray-500">
@@ -452,8 +450,8 @@ const ResearchAgentTab = ({
                             loading
                               ? "Loading..."
                               : sending
-                              ? "Waiting for reply..."
-                              : "Ask anything..."
+                                ? "Waiting for reply..."
+                                : "Ask anything..."
                           }
                           className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
                           onKeyDown={(e) => {
@@ -491,22 +489,20 @@ const ResearchAgentTab = ({
               <div className="flex items-center gap-6 text-sm text-gray-500">
                 <button
                   onClick={() => setActiveTab("agent-results")}
-                  className={`flex items-center gap-2 pb-2 border-b-2 ${
-                    activeTab === "agent-results"
+                  className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "agent-results"
                       ? "border-blue-600 text-blue-600"
                       : "border-transparent hover:text-gray-700"
-                  }`}
+                    }`}
                 >
                   <span>Relevant Research Results</span>
                 </button>
 
                 <button
                   onClick={() => setActiveTab("kd-items")}
-                  className={`flex items-center gap-2 pb-2 border-b-2 ${
-                    activeTab === "kd-items"
+                  className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "kd-items"
                       ? "border-blue-600 text-blue-600"
                       : "border-transparent hover:text-gray-700"
-                  }`}
+                    }`}
                 >
                   <span>Existing Knowledge Base</span>
                 </button>
@@ -532,7 +528,7 @@ const ResearchAgentTab = ({
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
                           Document Name
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
+                        <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
                           In Knowledge Base
                         </th>
                       </tr>
@@ -586,11 +582,10 @@ const ResearchAgentTab = ({
                                         ]);
                                       }
                                     }}
-                                    className={`p-1 rounded-full ${
-                                      selectedAgentResults.includes(row.id)
+                                    className={`p-1 rounded-full ${selectedAgentResults.includes(row.id)
                                         ? "text-red-500 hover:text-red-700 hover:bg-red-100"
                                         : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
-                                    }`}
+                                      }`}
                                   >
                                     {selectedAgentResults.includes(row.id) ? (
                                       <CheckOutlined
