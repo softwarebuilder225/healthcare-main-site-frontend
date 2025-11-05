@@ -2,6 +2,7 @@ import React from "react";
 import { Message } from "@/types/protocol-agent";
 import { UserAvatar } from "../../Avatar";
 import ReactMarkdown from "react-markdown";
+import { DotEllipsis } from "./DotEllipsis";
 
 interface MessageItemProps {
   message: Message;
@@ -41,10 +42,13 @@ export default function MessageItem({
 
   const timestampText = formatTimestamp(new Date(message.created_at as any));
 
-  const isAnalyzing =
+  // Waiting states (Analyzing..., Initializing..., case/ellipsis tolerant)
+  const rawContent = typeof message.content === "string" ? message.content.trim() : "";
+  const lc = rawContent.toLowerCase();
+  const isWaiting =
     message.role === "agent" &&
-    typeof message.content === "string" &&
-    message.content.trim().toLowerCase() === "analyzing...";
+    (lc === "analyzing" || lc === "analyzing..." || lc === "initializing" || lc === "initializing...");
+  const waitingLabel = lc.startsWith("initializ") ? "Initializing" : "Analyzing";
 
   if (compact) {
     return (
@@ -57,14 +61,16 @@ export default function MessageItem({
         <div className="flex-1 max-w-[85%]">
           <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
-              className={`px-3 py-2 rounded-lg text-sm max-w-full ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"
-                }`}
+              className={`px-3 py-2 rounded-lg text-sm max-w-full ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"}`}
             >
               <div className="whitespace-pre-line leading-relaxed">
                 {message.role === "user" ? (
                   message.content
-                ) : isAnalyzing ? (
-                  <span className="italic text-gray-500">Analyzing...</span>
+                ) : isWaiting ? (
+                  <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
+                    <span className="align-middle">{waitingLabel}</span>
+                    <DotEllipsis className="relative top-[1px]" />
+                  </span>
                 ) : (
                   <ReactMarkdown
                     components={{
@@ -82,9 +88,9 @@ export default function MessageItem({
             </div>
           </div>
 
-          {message.role !== "user" && isAnalyzing && hasProgress && (
+          {message.role !== "user" && isWaiting && hasProgress && (
             <div
-              className={`px-3 py-2 mt-1 rounded-lg text-sm max-w-full bg-gray-100 text-gray-800 rounded-bl-sm}`}
+              className={`px-3 py-2 mt-1 rounded-lg text-sm max-w-full bg-gray-100 text-gray-800 rounded-bl-sm`}
             >
               <div className="mt-2 text-[11px] text-gray-500 space-y-1">
                 {metadata!.progress_updates!.map((p, i) => (
@@ -167,15 +173,17 @@ export default function MessageItem({
       <div className="flex-1 max-w-[80%]">
         <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
           <div
-            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"
-              }`}
+            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"}`}
           >
             <div className="whitespace-pre-line leading-relaxed text-sm">
               <div className={message.role === "user" ? "" : "mb-2"}>
                 {message.role === "user" ? (
                   message.content
-                ) : isAnalyzing ? (
-                  <span className="italic text-gray-500">Analyzing...</span>
+                ) : isWaiting ? (
+                  <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
+                    <span className="align-middle">{waitingLabel}</span>
+                    <DotEllipsis className="relative top-[1px]" />
+                  </span>
                 ) : (
                   <ReactMarkdown
                     components={{
@@ -191,7 +199,7 @@ export default function MessageItem({
                 )}
               </div>
 
-              {isAnalyzing && hasProgress && (
+              {isWaiting && hasProgress && (
                 <div className="mt-2 text-xs text-gray-500 space-y-1">
                   {metadata!.progress_updates!.map((p, i) => (
                     <div key={i} className="flex items-start gap-2">
