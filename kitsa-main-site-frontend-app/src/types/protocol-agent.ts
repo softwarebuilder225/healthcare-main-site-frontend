@@ -222,7 +222,7 @@ export interface Message {
   id: number;
   role: string;
   content: string;
-  timestamp: string;
+  created_at: string;
 }
 
 export interface WebsocketMessage {

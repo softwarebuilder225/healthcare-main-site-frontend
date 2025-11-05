@@ -82,7 +82,7 @@ export default function ProtocolFeasibilityPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -111,6 +111,18 @@ export default function ProtocolFeasibilityPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
   const [search, setSearch] = useState("");
+
+  const userData = localStorage.getItem("user-data");
+
+  const isKitsaAdmin = useMemo(() => {
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
 
   const columns = [
     {
@@ -323,31 +335,31 @@ export default function ProtocolFeasibilityPage() {
     try {
       const payload = isReset
         ? {
-            tags: [],
-            status: [],
-            section_type: [],
-            notes: "",
-          }
+          tags: [],
+          status: [],
+          section_type: [],
+          notes: "",
+        }
         : {
-            section_type:
-              filters
-                .filter((f) => f.key === "section_type")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            status:
-              filters
-                .filter((f) => f.key === "status")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            notes:
-              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-              "",
-          };
+          section_type:
+            filters
+              .filter((f) => f.key === "section_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          status:
+            filters
+              .filter((f) => f.key === "status")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          notes:
+            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+            "",
+        };
 
       const responseData = await filterProtocolSections({
         page: pagination.page - 1,
@@ -394,14 +406,14 @@ export default function ProtocolFeasibilityPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -517,8 +529,8 @@ export default function ProtocolFeasibilityPage() {
             !protocolDetails
               ? undefined
               : protocolDetails.trial_title
-              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-              : protocolDetails.trial_id
+                ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+                : protocolDetails.trial_id
           }
         />
 
@@ -528,7 +540,7 @@ export default function ProtocolFeasibilityPage() {
           <div className="col-span-12 md:col-span-8 lg:col-span-8">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                {protocolDetails?.trial_id && (
+                {isKitsaAdmin && protocolDetails?.trial_id && (
                   <Button
                     variant="primary"
                     title="Generate Protocol"
@@ -550,19 +562,21 @@ export default function ProtocolFeasibilityPage() {
           </div>
 
           {/* Right Section - Actions */}
-          <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
-            <Button
-              variant="secondary"
-              title="Knowledge Base"
-              onClick={() => {
-                router.push(`/my-protocols/${protocolId}/knowledge_base`);
-              }}
-            />
-            <ActionButtons
-              menuItems={menuItems}
-              defaultSelected="add-new-section-button"
-            />
-          </div>
+          {isKitsaAdmin && (
+            <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
+              <Button
+                variant="secondary"
+                title="Knowledge Base"
+                onClick={() => {
+                  router.push(`/my-protocols/${protocolId}/knowledge_base`);
+                }}
+              />
+              <ActionButtons
+                menuItems={menuItems}
+                defaultSelected="add-new-section-button"
+              />
+            </div>
+          )}
 
           {/* Divider */}
           <div className="col-span-12">
