@@ -154,14 +154,14 @@ const Header: React.FC = () => {
           (org: UserOrg) => org.org_uq_id === orgUqId
         );
 
-        if (!organization) {
+        if (!organization && orgUqId !== "no-org") {
           throw new Error("Organization not found");
         }
 
         setUpdatingActiveOrg(true);
         // Call the API with the numeric org_id
         const response = await updateUserActiveOrg({
-          org_id: organization.id ? Number(organization.id) : null,
+          org_id: organization?.id ? Number(organization.id) : null,
           user_id: Number(user?.id || 0),
         });
         setUpdatingActiveOrg(false);
