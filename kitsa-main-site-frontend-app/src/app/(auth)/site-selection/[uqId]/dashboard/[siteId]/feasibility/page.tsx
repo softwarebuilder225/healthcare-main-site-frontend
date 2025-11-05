@@ -1000,7 +1000,7 @@ export default function SiteFeasibilityPage() {
           setShowDeletePrivateMemberModal(false);
           setPrivateMemberToDelete(null);
         }}
-        title="Confirm Team Member Deletion"
+        title="Confirm Deletion"
         description={
           privateMemberToDelete ? (
             <>
@@ -1013,7 +1013,7 @@ export default function SiteFeasibilityPage() {
         confirmLoadingStartIcon={<LoadingOutlined className="animate-spin" />}
         loading={isDeletingPrivateMember}
         onConfirm={confirmDeletePrivateTeamMember}
-        confirmText="Delete Team Member"
+        confirmText="Delete"
         cancelText="Cancel"
       />
     </div>
