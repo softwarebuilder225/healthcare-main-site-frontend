@@ -92,13 +92,22 @@ export function useProtocolChat(
       onMessage: (data: WebSocketMessage) => {
         const chatData = data as ProtocolChatMessage;
 
+        const safeParseJSON = (input: unknown): any | null => {
+          if (typeof input !== "string") return null;
+          try {
+            return JSON.parse(input);
+          } catch {
+            return null;
+          }
+        };
+
         switch (chatData.type) {
           case "error":
             if (chatData.message === "expired") {
               handlers.onExpiredToken?.();
             } else {
               handlers.onError?.(chatData.message);
-              // also surface the error content under "Analyzing..."
+              // surface the error also as progress under "Analyzing..."
               handlers.onProgress?.(chatData);
             }
             break;
@@ -114,17 +123,25 @@ export function useProtocolChat(
             break;
 
           case "data":
-            // Let the page parse JSON and extract content/metadata
             handlers.onDataReceived?.(chatData.message);
             break;
 
-          case "output":
-            handlers.onStreamingReceived
-              ? handlers.onStreamingReceived(chatData.message)
-              : console.log(chatData.message);
-            break;
+          case "output": {
+            const parsed = safeParseJSON(chatData.message);
+            const content =
+              parsed && typeof parsed.content === "string" ? parsed.content : null;
 
-          // Forward tool events and completion ticks as progress
+            // If streaming content is empty, show a corresponding progress line instead
+            if (!content || content.trim() === "") {
+              handlers.onProgress?.(chatData);
+            } else {
+              handlers.onStreamingReceived
+                ? handlers.onStreamingReceived(chatData.message)
+                : console.log(chatData.message);
+            }
+            break;
+          }
+
           case "tool_call_start":
           case "tool_call":
           case "done":

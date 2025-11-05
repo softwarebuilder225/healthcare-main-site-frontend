@@ -336,7 +336,6 @@ export default function ProtocolFeasibilityAnalysisPage({
             ? meta.progress_updates
             : [];
 
-          // avoid adjacent duplicates
           if (existing[existing.length - 1] === progressLine) return next;
 
           next[lastIdx] = {
@@ -355,25 +354,45 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   // Helper: format various payloads into a single line for UI
   function buildProgressLine(payload: any): string | null {
+    const type = payload?.type;
     const raw = payload?.message;
     if (typeof raw !== "string") return null;
 
-    const parsed = safeParseJSON(raw);
-    if (parsed && typeof parsed === "object") {
-      // prefer `content`, then `message`, else common alternatives
-      const content =
-        (typeof parsed.content === "string" && parsed.content.trim()) ||
-        (typeof parsed.message === "string" && parsed.message.trim()) ||
-        (typeof parsed.status === "string" && parsed.status.trim()) ||
-        (typeof parsed.step === "string" && parsed.step.trim()) ||
-        (typeof parsed.stage === "string" && parsed.stage.trim()) ||
-        (typeof parsed.info === "string" && parsed.info.trim()) ||
-        "";
-      return content || null;
+    const parsed = safeParseJSON(raw) || {};
+    const meta = parsed.metadata ?? {};
+
+    const primary =
+      (typeof parsed.content === "string" && parsed.content.trim()) ||
+      (typeof parsed.message === "string" && parsed.message.trim()) ||
+      (typeof parsed.status === "string" && parsed.status.trim()) ||
+      (typeof parsed.step === "string" && parsed.step.trim()) ||
+      (typeof parsed.stage === "string" && parsed.stage.trim()) ||
+      (typeof parsed.info === "string" && parsed.info.trim()) ||
+      "";
+
+    if (primary) return primary;
+
+    // If we have an error in metadata, surface it
+    const errText = extractErrorMessage(meta?.error ?? parsed?.error);
+    if (type === "error" || errText) {
+      return `Error: ${errText || "An unexpected error occurred."}`;
     }
 
-    // raw string fallback
-    return raw.trim() ? raw : null;
+    // Friendly fallbacks by type when content is empty
+    switch (type) {
+      case "tool_call_start":
+        return "Starting tool…";
+      case "tool_call":
+        return "Running tool…";
+      case "output":
+        return "Generating answer…";
+      case "done":
+        return "Finalizing…";
+      case "status":
+        return "Processing…";
+      default:
+        return "Processing…";
+    }
   }
 
   // Update messages when conversation changes
@@ -1270,19 +1289,37 @@ export default function ProtocolFeasibilityAnalysisPage({
   );
 }
 
-// Helper to safely parse JSON payloads coming from the stream
+// Put these helpers in the same file (below the component or in a utils section)
 function safeParseJSON(input: unknown): any | null {
   if (typeof input !== "string") return null;
   try {
-    const obj = JSON.parse(input);
-    if (obj && typeof obj === "object") return obj;
-    return null;
+    return JSON.parse(input);
   } catch {
     return null;
   }
 }
 
-// Normalize metadata to an object with expected keys and shapes
+function extractErrorMessage(err: unknown): string {
+  if (!err) return "";
+  const raw = typeof err === "string" ? err : JSON.stringify(err);
+
+  // Try JSON first
+  const json = safeParseJSON(raw);
+  if (json && typeof json === "object") {
+    const msg =
+      (typeof json.message === "string" && json.message) ||
+      (typeof json.error === "string" && json.error) ||
+      (json.error && typeof json.error.message === "string" && json.error.message);
+    if (msg) return msg;
+  }
+
+  // Fallback: regex for "message: '...'" or "message": "..."
+  const m = raw.match(/message['"]?\s*[:=]\s*['"]([^'"]+)['"]/i);
+  if (m && m[1]) return m[1];
+
+  return raw;
+}
+
 function normalizeMetadata(meta: unknown): any | undefined {
   if (!meta) return undefined;
 
@@ -1294,6 +1331,7 @@ function normalizeMetadata(meta: unknown): any | undefined {
   }
   if (typeof obj !== "object") return undefined;
 
+  // Accept common aliases from different backends
   const refs =
     obj.references_list ??
     obj.references ??
@@ -1307,14 +1345,24 @@ function normalizeMetadata(meta: unknown): any | undefined {
     obj.suggested_questions ??
     obj.suggestedQuestions;
 
+  const progress =
+    obj.progress_updates ??
+    obj.progress ??
+    obj.steps ??
+    obj.logs;
+
   const toStringArray = (x: any) =>
     Array.isArray(x) ? x.map((v) => String(v)) : undefined;
 
   const normalized: any = { ...obj };
+
   const refsList = toStringArray(refs);
   const fuList = toStringArray(fus);
+  const progList = toStringArray(progress);
+
   if (refsList) normalized.references_list = refsList;
   if (fuList) normalized.follow_up_questions = fuList;
+  if (progList) normalized.progress_updates = progList;
 
   return normalized;
 }
@@ -1325,24 +1373,28 @@ function mergeMetadata(a?: any, b?: any): any | undefined {
 
   const dedupe = (arr: string[]) => Array.from(new Set(arr));
 
-  return {
-    ...a,
-    ...b,
-    ...(a.references_list || b.references_list
-      ? {
-        references_list: dedupe([
-          ...(Array.isArray(a.references_list) ? a.references_list : []),
-          ...(Array.isArray(b.references_list) ? b.references_list : []),
-        ]),
-      }
-      : {}),
-    ...(a.follow_up_questions || b.follow_up_questions
-      ? {
-        follow_up_questions: dedupe([
-          ...(Array.isArray(a.follow_up_questions) ? a.follow_up_questions : []),
-          ...(Array.isArray(b.follow_up_questions) ? b.follow_up_questions : []),
-        ]),
-      }
-      : {}),
-  };
+  const merged: any = { ...a, ...b };
+
+  if (a.references_list || b.references_list) {
+    merged.references_list = dedupe([
+      ...(Array.isArray(a.references_list) ? a.references_list : []),
+      ...(Array.isArray(b.references_list) ? b.references_list : []),
+    ]);
+  }
+
+  if (a.follow_up_questions || b.follow_up_questions) {
+    merged.follow_up_questions = dedupe([
+      ...(Array.isArray(a.follow_up_questions) ? a.follow_up_questions : []),
+      ...(Array.isArray(b.follow_up_questions) ? b.follow_up_questions : []),
+    ]);
+  }
+
+  if (a.progress_updates || b.progress_updates) {
+    merged.progress_updates = [
+      ...(Array.isArray(a.progress_updates) ? a.progress_updates : []),
+      ...(Array.isArray(b.progress_updates) ? b.progress_updates : []),
+    ];
+  }
+
+  return merged;
 }
