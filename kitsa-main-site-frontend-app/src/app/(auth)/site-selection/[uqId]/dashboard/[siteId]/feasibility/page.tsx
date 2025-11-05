@@ -114,14 +114,14 @@ export default function SiteFeasibilityPage() {
   const [activityTypeOptions, setActivityTypeOptions] = useState<Array<{ label: string; value: string }>>([]);
   const [priorityOptions, setPriorityOptions] = useState<Array<{ label: string; value: string }>>([]);
 
-  // Team members state
+  // contacts state
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [loadingTeamMembers, setLoadingTeamMembers] = useState(false);
   const [showTeamMemberModal, setShowTeamMemberModal] = useState(false);
   const [selectedTeamMember, setSelectedTeamMember] = useState<any>(null);
   const [teamMemberModalMode, setTeamMemberModalMode] = useState<"add" | "edit" | "detail">("detail");
 
-  // Private (My Site) team members state
+  // Private contacts state
   const [mySiteTeamMembers, setMySiteTeamMembers] = useState<any[]>([]);
   const [loadingMySiteTeamMembers, setLoadingMySiteTeamMembers] = useState(false);
   const [showDeletePrivateMemberModal, setShowDeletePrivateMemberModal] = useState(false);
@@ -364,7 +364,7 @@ export default function SiteFeasibilityPage() {
     initializeData();
   }, []);
 
-  // Fetch team members when siteFeasibilityData is available
+  // Fetch contacts when siteFeasibilityData is available
   useEffect(() => {
     if (siteFeasibilityData?.profileId) {
       fetchTeamMembers();
@@ -428,7 +428,7 @@ export default function SiteFeasibilityPage() {
 
   const fetchTeamMembers = async () => {
     if (!siteFeasibilityData?.profileId) {
-      console.log("No profileId available for fetching team members");
+      console.log("No profileId available for fetching contacts");
       return;
     }
 
@@ -448,7 +448,7 @@ export default function SiteFeasibilityPage() {
 
   const fetchMySiteTeamMembers = async () => {
     if (!siteFeasibilityData?.siteId) {
-      console.log("No kitsaId available for fetching private team members");
+      console.log("No kitsaId available for fetching private contacts");
       return;
     }
     setLoadingMySiteTeamMembers(true);
@@ -571,9 +571,9 @@ export default function SiteFeasibilityPage() {
         Number(privateMemberToDelete.id)
       );
       await fetchMySiteTeamMembers();
-      showSuccessToast("Private team member deleted.");
+      showSuccessToast("Private Contact deleted.");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to delete private team member.");
+      showErrorToast(err?.message || "Failed to delete private contact.");
     } finally {
       setIsDeletingPrivateMember(false);
       setShowDeletePrivateMemberModal(false);
@@ -683,7 +683,7 @@ export default function SiteFeasibilityPage() {
     {
       onClick: handleAddMySiteTeamMember,
       ariaLabel: "add-my-site-team-member",
-      title: "Add Team Member",
+      title: "Add Contact",
       variant: "primary" as const,
     },
     // {
@@ -707,14 +707,14 @@ export default function SiteFeasibilityPage() {
           actions={breadcrumbActionsComponent}
         />
 
-        {/* Team Members (Public + Private in one grid) */}
+        {/* Contacts (Public + Private in one grid) */}
         {(isTeamMembersLoading || combinedTeamMembers.length > 0) && (
           <div className="mb-6 mt-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
+              <h2 className="text-base font-semibold text-gray-900">Contacts</h2>
               {!isTeamMembersLoading && combinedTeamMembers.length > 0 && (
                 <span className="text-xs text-gray-500">
-                  {combinedTeamMembers.length} member{combinedTeamMembers.length !== 1 ? "s" : ""}
+                  {combinedTeamMembers.length} contact{combinedTeamMembers.length !== 1 ? "s" : ""}
                 </span>
               )}
             </div>
@@ -722,7 +722,7 @@ export default function SiteFeasibilityPage() {
             {isTeamMembersLoading ? (
               <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
                 <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
-                <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
+                <span className="ml-2 text-sm text-gray-600">Loading contacts...</span>
               </div>
             ) : combinedTeamMembers.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
@@ -884,7 +884,7 @@ export default function SiteFeasibilityPage() {
               </div>
             ) : (
               <div className="py-8 rounded-lg border border-dashed border-gray-200 text-center text-sm text-gray-500">
-                No team members found.
+                No contacts found.
               </div>
             )}
           </div>
@@ -946,7 +946,7 @@ export default function SiteFeasibilityPage() {
         cancelText="Cancel"
       />
 
-      {/* Team Member Modal (Add / Edit / Detail) */}
+      {/* Contact Modal (Add / Edit / Detail) */}
       <TeamMemberlModal
         isOpen={showTeamMemberModal}
         onClose={handleCloseTeamMemberModal}
@@ -955,7 +955,7 @@ export default function SiteFeasibilityPage() {
         siteId={siteFeasibilityData?.siteId}
         onSaved={async () => {
           await fetchMySiteTeamMembers();
-          // Optionally refresh public team members if needed:
+          // Optionally refresh public contacts if needed:
           // await fetchTeamMembers();
         }}
       />
@@ -993,7 +993,7 @@ export default function SiteFeasibilityPage() {
         </div>
       </Modal>
 
-      {/* Delete Private Team Member Modal */}
+      {/* Delete Private Contact Modal */}
       <ConfirmModal
         isOpen={showDeletePrivateMemberModal}
         onClose={() => {
@@ -1007,7 +1007,7 @@ export default function SiteFeasibilityPage() {
               Are you sure you want to delete <strong>{privateMemberToDelete.display_name || privateMemberToDelete.full_name || 'this member'}</strong>? This action cannot be undone.
             </>
           ) : (
-            "Are you sure you want to delete this team member? This action cannot be undone."
+            "Are you sure you want to delete this contact? This action cannot be undone."
           )
         }
         confirmLoadingStartIcon={<LoadingOutlined className="animate-spin" />}
