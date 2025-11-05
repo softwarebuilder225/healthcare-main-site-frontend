@@ -26,6 +26,7 @@ import SmartMatchDetailLinkCell from "@/components/ui/table/cell/SmartMatchDetai
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
+import { PreScreeningDetails } from "@/types/prescreenings";
 
 export default function PrescreeningDetailsPage({
   params,
@@ -34,8 +35,9 @@ export default function PrescreeningDetailsPage({
 }) {
   const { trialId } = params;
 
-  const [loaded, setLoaded] = useState(true);
-  const [data, setData] = useState<any>({});
+  const [preScreening, setPreScreening] = useState<PreScreeningDetails | null>(
+    null
+  );
   const [notes, setNotes] = useState("");
   const [loadingSmartmatchRequest, setLoadingSmartmatchRequest] =
     useState(false);
@@ -230,7 +232,6 @@ export default function PrescreeningDetailsPage({
             notes: notes,
           })}
           onSave={(notes: string) => {
-            // Update local data if needed
             setTableData((prev) =>
               prev.map((item) =>
                 item.volunteer_id === row.volunteer_id
@@ -260,7 +261,6 @@ export default function PrescreeningDetailsPage({
           tagOptions={[]} // This should be populated from filter values
           value={row.tags || []}
           onSave={(tags: string[]) => {
-            // Update local data if needed
             setTableData((prev) =>
               prev.map((item) =>
                 item.volunteer_id === row.volunteer_id
@@ -289,7 +289,7 @@ export default function PrescreeningDetailsPage({
     const fetchTrialDetails = async () => {
       try {
         const { data } = await getPrescreeningDetails(trialId);
-        setData(data);
+        setPreScreening(data);
         setNotes(data?.notes || "");
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch trial details");
@@ -580,10 +580,16 @@ export default function PrescreeningDetailsPage({
     [trialId, handleClickRequestSmartMatch, loadingSmartmatchRequest]
   );
 
-  const breadcrumbLinks = [
-    { title: "My Trials", to: "/my-trials" },
-    { title: trialId.toString() },
-  ];
+  const breadcrumbLinks =
+    preScreening && !loading
+      ? [
+          { title: "My PreScreenings", to: "/prescreening" },
+          { title: preScreening.trial_id },
+        ]
+      : [
+          { title: "My PreScreenings", to: "/prescreening" },
+          { title: "Loading..." },
+        ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -593,30 +599,29 @@ export default function PrescreeningDetailsPage({
       >
         <Breadcrumbs links={breadcrumbLinks} />
 
-        {data && Object.keys(data).length > 0 && (
+        {preScreening && (
           <div className="space-y-4">
             {/* Header Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2">
                 <div className="space-y-4">
                   <h1 className="text-2xl font-bold">
-                    {data?.trial_display_name
-                      ? `${data.trial_display_name} (${trialId})`
-                      : trialId}
-                    : {data?.brief_title}
+                    {preScreening?.trial_title
+                      ? `${preScreening.trial_title}: ${preScreening.trial_id}`
+                      : preScreening.trial_id}
                   </h1>
 
                   <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-                    {data?.trial_source === "ctgov_data" && (
+                    {/* {preScreening?.trial_source === "ctgov_data" && (
                       <Button
                         variant="primary"
                         title="Go to Trial Detail"
                         onClick={() => handleGoTrialDetail(data?.nct_id)}
                       />
-                    )}
+                    )} */}
 
                     <div className="flex gap-2">
-                      {data?.tags?.map((tag: string, index: number) => (
+                      {preScreening?.tags?.map((tag: string, index: number) => (
                         <Chip
                           key={index}
                           label={tag}
@@ -647,53 +652,59 @@ export default function PrescreeningDetailsPage({
               <div className="lg:col-span-3">
                 <div className="space-y-4">
                   {/* Sponsors */}
-                  {data?.sponsors && Array.isArray(data?.sponsors) && (
-                    <div className="flex gap-2">
-                      <div className="flex-shrink-0 w-24">
-                        <h6 className="text-sm">Sponsor:</h6>
+                  {preScreening?.sponsors &&
+                    Array.isArray(preScreening.sponsors) && (
+                      <div className="flex gap-2">
+                        <div className="flex-shrink-0 w-24">
+                          <h6 className="text-sm">Sponsor:</h6>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">
+                            {preScreening.sponsors?.map(
+                              (item: string, i: number) => (
+                                <React.Fragment key={i}>
+                                  {i > 0 && ", "}
+                                  {item}
+                                </React.Fragment>
+                              )
+                            )}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">
-                          {data?.sponsors?.map((item: any, i: number) => (
-                            <React.Fragment key={i}>
-                              {i > 0 && ", "}
-                              {item.name}
-                            </React.Fragment>
-                          ))}
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                    )}
 
                   {/* Conditions */}
-                  {data?.conditions && Array.isArray(data?.conditions) && (
-                    <div className="flex gap-2">
-                      <div className="flex-shrink-0 w-24">
-                        <h6 className="text-sm">Conditions:</h6>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap gap-2">
-                          {data?.conditions
-                            ?.slice(0, 15)
-                            .map((condition: string, index: number) => (
+                  {preScreening?.conditions &&
+                    Array.isArray(preScreening?.conditions) && (
+                      <div className="flex gap-2">
+                        <div className="flex-shrink-0 w-24">
+                          <h6 className="text-sm">Conditions:</h6>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap gap-2">
+                            {preScreening?.conditions
+                              ?.slice(0, 15)
+                              .map((condition: string, index: number) => (
+                                <Chip
+                                  key={index}
+                                  label={condition}
+                                  status="tag"
+                                  className="text-xs"
+                                />
+                              ))}
+                            {preScreening?.conditions?.length > 15 && (
                               <Chip
-                                key={index}
-                                label={condition}
+                                label={`+${
+                                  preScreening.conditions.length - 15
+                                } more`}
                                 status="tag"
                                 className="text-xs"
                               />
-                            ))}
-                          {data?.conditions?.length > 15 && (
-                            <Chip
-                              label={`+${data.conditions.length - 15} more`}
-                              status="tag"
-                              className="text-xs"
-                            />
-                          )}
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
                 </div>
               </div>
 
