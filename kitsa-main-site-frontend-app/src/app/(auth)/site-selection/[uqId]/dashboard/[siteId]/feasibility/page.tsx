@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, FilePdfOutlined, FileTextOutlined, MobileOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, MobileOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -16,8 +16,15 @@ import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import ActivityModal from "./ActivityModal";
-import TeamMemberDetailModal from "./TeamMemberDetailModal";
-import { getSiteSelectionActivities, deleteSiteSelectionActivity, updateSiteSelectionActivity, updateSiteSelectionSite } from "@/app/api/site-selection";
+import TeamMemberlModal from "./TeamMemberModal";
+import {
+  getSiteSelectionActivities,
+  deleteSiteSelectionActivity,
+  updateSiteSelectionActivity,
+  updateSiteSelectionSite,
+  listMySiteTeamMembers,
+  deleteSingleSiteTeamMember
+} from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getSiteDetailTeamMembers } from "@/app/api/site/detail";
 
@@ -112,13 +119,32 @@ export default function SiteFeasibilityPage() {
   const [loadingTeamMembers, setLoadingTeamMembers] = useState(false);
   const [showTeamMemberModal, setShowTeamMemberModal] = useState(false);
   const [selectedTeamMember, setSelectedTeamMember] = useState<any>(null);
+  const [teamMemberModalMode, setTeamMemberModalMode] = useState<"add" | "edit" | "detail">("detail");
+
+  // Private (My Site) team members state
+  const [mySiteTeamMembers, setMySiteTeamMembers] = useState<any[]>([]);
+  const [loadingMySiteTeamMembers, setLoadingMySiteTeamMembers] = useState(false);
+  const [showDeletePrivateMemberModal, setShowDeletePrivateMemberModal] = useState(false);
+  const [privateMemberToDelete, setPrivateMemberToDelete] = useState<any>(null);
+  const [isDeletingPrivateMember, setIsDeletingPrivateMember] = useState(false);
+
+  // Unified list for display (adds a flag to differentiate private/public)
+  const combinedTeamMembers = useMemo(
+    () => [
+      ...(teamMembers || []).map((m: any) => ({ ...m, __private: false })),
+      ...(mySiteTeamMembers || []).map((m: any) => ({ ...m, __private: true })),
+    ],
+    [teamMembers, mySiteTeamMembers]
+  );
+
+  // Single loading flag for entire section
+  const isTeamMembersLoading = loadingTeamMembers || loadingMySiteTeamMembers;
 
   useEffect(() => {
     if (!siteId) {
       router.push("/site-selection");
     } else {
       const siteData = localStorage.getItem(`site-feasibility-data-${siteId}`);
-      console.log('******************************', siteData)
       setSiteFeasibilityData(siteData ? JSON.parse(siteData) : null);
     }
   }, [siteId, router]);
@@ -267,7 +293,7 @@ export default function SiteFeasibilityPage() {
   const subheadingComponent = (
     <div className="flex items-center text-sm text-secondary">
       <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-      <span className="truncate">
+      <span className="truncate" title={siteFeasibilityData?.address || "No Address"}>
         {siteFeasibilityData?.address || "No Address"}
       </span>
     </div>
@@ -343,6 +369,9 @@ export default function SiteFeasibilityPage() {
     if (siteFeasibilityData?.profileId) {
       fetchTeamMembers();
     }
+    if (siteFeasibilityData?.siteId) {
+      fetchMySiteTeamMembers();
+    }
   }, [siteFeasibilityData]);
 
   // Handle filter, search, and pagination changes
@@ -417,6 +446,28 @@ export default function SiteFeasibilityPage() {
     }
   };
 
+  const fetchMySiteTeamMembers = async () => {
+    if (!siteFeasibilityData?.siteId) {
+      console.log("No kitsaId available for fetching private team members");
+      return;
+    }
+    setLoadingMySiteTeamMembers(true);
+    try {
+      const resp = await listMySiteTeamMembers({
+        site_id: Number(siteFeasibilityData.siteId),
+        page: 0,
+        page_size: 100,
+        sort_by: "created_at",
+        sort_dir: "desc",
+      });
+      setMySiteTeamMembers(resp?.data?.team_members || []);
+    } catch (e: any) {
+      setMySiteTeamMembers([]);
+    } finally {
+      setLoadingMySiteTeamMembers(false);
+    }
+  };
+
   const fetchActivities = async (isReset: boolean = false) => {
     try {
       const activityTypeValue = filters.find((f) => f.key === "activity_type")?.value || "";
@@ -474,6 +525,12 @@ export default function SiteFeasibilityPage() {
     setShowActivityModal(true);
   };
 
+  const handleAddMySiteTeamMember = () => {
+    setSelectedTeamMember(null);
+    setTeamMemberModalMode("add");
+    setShowTeamMemberModal(true);
+  };
+
   const handleDeleteIconClick = (activity: any) => {
     setActivityToDelete(activity);
     setShowDeleteModal(true);
@@ -497,6 +554,30 @@ export default function SiteFeasibilityPage() {
       setIsDeleting(false);
       setShowDeleteModal(false);
       setActivityToDelete(null);
+    }
+  };
+
+  const handleDeletePrivateTeamMemberClick = (member: any) => {
+    setPrivateMemberToDelete(member);
+    setShowDeletePrivateMemberModal(true);
+  };
+
+  const confirmDeletePrivateTeamMember = async () => {
+    if (!privateMemberToDelete || !siteFeasibilityData?.siteId) return;
+    setIsDeletingPrivateMember(true);
+    try {
+      await deleteSingleSiteTeamMember(
+        Number(siteFeasibilityData.siteId),
+        Number(privateMemberToDelete.id)
+      );
+      await fetchMySiteTeamMembers();
+      showSuccessToast("Private team member deleted.");
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to delete private team member.");
+    } finally {
+      setIsDeletingPrivateMember(false);
+      setShowDeletePrivateMemberModal(false);
+      setPrivateMemberToDelete(null);
     }
   };
 
@@ -571,6 +652,7 @@ export default function SiteFeasibilityPage() {
 
   const handleViewTeamMember = (member: any) => {
     setSelectedTeamMember(member);
+    setTeamMemberModalMode("detail");
     setShowTeamMemberModal(true);
   };
 
@@ -579,12 +661,30 @@ export default function SiteFeasibilityPage() {
     setSelectedTeamMember(null);
   };
 
+  const handleViewPrivateTeamMember = (member: any) => {
+    setSelectedTeamMember(member);
+    setTeamMemberModalMode("detail");
+    setShowTeamMemberModal(true);
+  };
+
+  const handleEditPrivateTeamMember = (member: any) => {
+    setSelectedTeamMember(member);
+    setTeamMemberModalMode("edit");
+    setShowTeamMemberModal(true);
+  };
+
   const tableButtons = [
     {
       onClick: handleAddActivity,
       ariaLabel: "add-activity",
       title: "Add Activity",
       variant: "secondary" as const,
+    },
+    {
+      onClick: handleAddMySiteTeamMember,
+      ariaLabel: "add-my-site-team-member",
+      title: "Add Team Member",
+      variant: "primary" as const,
     },
     // {
     //   onClick: () => { },
@@ -607,59 +707,121 @@ export default function SiteFeasibilityPage() {
           actions={breadcrumbActionsComponent}
         />
 
-        {/* Team Members Section */}
-        {(loadingTeamMembers || teamMembers.length > 0) && (
+        {/* Team Members (Public + Private in one grid) */}
+        {(isTeamMembersLoading || combinedTeamMembers.length > 0) && (
           <div className="mb-6 mt-6">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
-              {teamMembers.length > 0 && (
+              {!isTeamMembersLoading && combinedTeamMembers.length > 0 && (
                 <span className="text-xs text-gray-500">
-                  {teamMembers.length} member{teamMembers.length !== 1 ? 's' : ''}
+                  {combinedTeamMembers.length} member{combinedTeamMembers.length !== 1 ? "s" : ""}
                 </span>
               )}
             </div>
 
-            {loadingTeamMembers ? (
+            {isTeamMembersLoading ? (
               <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
                 <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
                 <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                {teamMembers.map((member) => (
+            ) : combinedTeamMembers.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                {combinedTeamMembers.map((member: any) => (
                   <div
                     key={member.id}
                     className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
-                    onClick={() => handleViewTeamMember(member)}
+                    onClick={() =>
+                      member.__private ? handleViewPrivateTeamMember(member) : handleViewTeamMember(member)
+                    }
                   >
-                    <div className="flex items-start justify-between mb-3">
+                    <div
+                      className={`flex items-start justify-between ${member.__private ? "mb-1" : "mb-3"}`}
+                    >
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">
-                          {member.display_name || member.full_name || 'N/A'}
-                        </h3>
-                        {member.role && (
-                          <div className="mt-1">
-                            <Chip
-                              label={member.role}
-                              status="note"
-                              className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0"
-                            />
+                        <div className="flex items-center gap-2">
+                          <h3
+                            className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors"
+                            title={member.display_name || member.full_name}
+                          >
+                            {member.display_name || member.full_name}
+                          </h3>
+                          {member.__private && (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 font-semibold uppercase">
+                              Private
+                            </span>
+                          )}
+                        </div>
+                        {(member.role || member.job_title) && (
+                          <div
+                            className={`flex items-center gap-2 min-w-0 ${member.__private ? "mt-0" : "mt-1"}`}
+                          >
+                            {member.role && (
+                              <span title={member.role}>
+                                <Chip
+                                  label={member.role}
+                                  status="note"
+                                  className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0"
+                                />
+                              </span>
+                            )}
+                            {member.job_title && (
+                              <span
+                                className="text-[10px] text-gray-500 font-semibold truncate"
+                                title={member.job_title}
+                              >
+                                {member.job_title}
+                              </span>
+                            )}
                           </div>
                         )}
-                        {member.job_title && (
-                          <p className="text-[10px] text-gray-500 mt-1 truncate">{member.job_title}</p>
-                        )}
                       </div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleViewTeamMember(member);
-                        }}
-                        className="text-green-500 p-1 rounded transition-colors"
-                        title="View details"
-                      >
-                        <EyeOutlined className="text-sm" />
-                      </button>
+
+                      {/* Actions */}
+                      {member.__private ? (
+                        <div className="flex flex-col gap-0.5 ml-0.5">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleViewPrivateTeamMember(member);
+                            }}
+                            className="text-green-500 p-0.5 rounded hover:bg-green-50 leading-none"
+                            title="View details"
+                          >
+                            <EyeOutlined className="text-[11px]" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditPrivateTeamMember(member);
+                            }}
+                            className="text-blue-500 p-0.5 rounded hover:bg-blue-50 leading-none"
+                            title="Edit"
+                          >
+                            <EditOutlined className="text-[11px]" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeletePrivateTeamMemberClick(member);
+                            }}
+                            className="text-red-500 p-0.5 rounded hover:bg-red-50 leading-none"
+                            title="Delete"
+                          >
+                            <DeleteOutlined className="text-[11px]" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleViewTeamMember(member);
+                          }}
+                          className="text-green-500 p-0.5 rounded transition-colors leading-none"
+                          title="View details"
+                        >
+                          <EyeOutlined className="text-[11px]" />
+                        </button>
+                      )}
                     </div>
 
                     <div className="space-y-2 text-xs">
@@ -677,60 +839,52 @@ export default function SiteFeasibilityPage() {
                         </div>
                       )}
 
-                      {member.phone && (
-                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-green-600 transition-colors">
-                          <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
-                          <a
-                            href={`tel:${member.phone}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[10px]"
-                            title="Phone"
-                          >
-                            {member.phone}
-                          </a>
-                        </div>
-                      )}
-
-                      {member.mobile_phone && (
-                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-purple-600 transition-colors">
-                          <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
-                          <a
-                            href={`tel:${member.mobile_phone}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[10px]"
-                            title="Mobile"
-                          >
-                            {member.mobile_phone}
-                          </a>
-                        </div>
-                      )}
-
-                      {member.cv_url && (
-                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-red-600 transition-colors">
-                          <FilePdfOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-red-500" />
-                          <a
-                            href={member.cv_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="truncate text-[10px]"
-                            title={member.cv_url}
-                          >
-                            View CV
-                          </a>
+                      {(member.phone || member.mobile_phone) && (
+                        <div className="flex items-center gap-4 text-gray-600">
+                          {member.phone && (
+                            <div className="flex items-center gap-2 group/item hover:text-green-600 transition-colors">
+                              <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
+                              <a
+                                href={`tel:${member.phone}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-[10px] whitespace-nowrap"
+                                title={member.phone}
+                              >
+                                {member.phone}
+                              </a>
+                            </div>
+                          )}
+                          {member.mobile_phone && (
+                            <div className="flex items-center gap-2 group/item hover:text-purple-600 transition-colors">
+                              <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
+                              <a
+                                href={`tel:${member.mobile_phone}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-[10px] whitespace-nowrap"
+                                title={member.mobile_phone}
+                              >
+                                {member.mobile_phone}
+                              </a>
+                            </div>
+                          )}
                         </div>
                       )}
 
                       {member.notes && (
                         <div className="mt-2 pt-2 border-t border-gray-100">
                           <p className="text-[10px] text-gray-500 line-clamp-2 italic" title={member.notes}>
-                            <span className="font-bold">Notes: </span>{member.notes}
+                            <span className="font-bold">Notes: </span>
+                            {member.notes}
                           </p>
                         </div>
                       )}
                     </div>
                   </div>
                 ))}
+              </div>
+            ) : (
+              <div className="py-8 rounded-lg border border-dashed border-gray-200 text-center text-sm text-gray-500">
+                No team members found.
               </div>
             )}
           </div>
@@ -752,14 +906,6 @@ export default function SiteFeasibilityPage() {
           buttons={tableButtons}
           searchPlaceholder="Search activities..."
           expandableRows={false}
-        // renderExpandedRow={(row) => (
-        //   <ExpandedRow
-        //     row={row}
-        //     priorityOptions={priorityOptions}
-        //     siteId={Array.isArray(siteId) ? siteId[0] : siteId}
-        //     onEdit={handleRowEdit}
-        //   />
-        // )}
         />
       </MainCard>
 
@@ -800,11 +946,18 @@ export default function SiteFeasibilityPage() {
         cancelText="Cancel"
       />
 
-      {/* Team Member Details Modal */}
-      <TeamMemberDetailModal
+      {/* Team Member Modal (Add / Edit / Detail) */}
+      <TeamMemberlModal
         isOpen={showTeamMemberModal}
         onClose={handleCloseTeamMemberModal}
         teamMember={selectedTeamMember}
+        mode={teamMemberModalMode}
+        siteId={siteFeasibilityData?.siteId}
+        onSaved={async () => {
+          await fetchMySiteTeamMembers();
+          // Optionally refresh public team members if needed:
+          // await fetchTeamMembers();
+        }}
       />
 
       {/* Document Viewer Modal */}
@@ -839,6 +992,30 @@ export default function SiteFeasibilityPage() {
           )}
         </div>
       </Modal>
+
+      {/* Delete Private Team Member Modal */}
+      <ConfirmModal
+        isOpen={showDeletePrivateMemberModal}
+        onClose={() => {
+          setShowDeletePrivateMemberModal(false);
+          setPrivateMemberToDelete(null);
+        }}
+        title="Confirm Team Member Deletion"
+        description={
+          privateMemberToDelete ? (
+            <>
+              Are you sure you want to delete <strong>{privateMemberToDelete.display_name || privateMemberToDelete.full_name || 'this member'}</strong>? This action cannot be undone.
+            </>
+          ) : (
+            "Are you sure you want to delete this team member? This action cannot be undone."
+          )
+        }
+        confirmLoadingStartIcon={<LoadingOutlined className="animate-spin" />}
+        loading={isDeletingPrivateMember}
+        onConfirm={confirmDeletePrivateTeamMember}
+        confirmText="Delete Team Member"
+        cancelText="Cancel"
+      />
     </div>
   );
 }

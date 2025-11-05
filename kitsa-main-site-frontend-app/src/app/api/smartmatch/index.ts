@@ -151,7 +151,7 @@ const smartmatchStageUpdateSchema = Yup.object().shape({
 });
 
 const smartmatchStageStatusUpdateSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
+  trial_id: Yup.number().required(),
   job_id: Yup.number().required(),
   volunteer_id: Yup.number().required(),
   stage_id: Yup.string().required(),
@@ -161,7 +161,7 @@ const smartmatchStageStatusUpdateSchema = Yup.object().shape({
 
 const smartmatchVolunteerDetailsUpdateSchema = Yup.object().shape({
   volunteer_id: Yup.number().required(),
-  nct_id: Yup.string().required(),
+  trial_id: Yup.number().required(),
   version_id: Yup.string().required(),
   notes: Yup.string(),
   tags: Yup.array(),
@@ -300,7 +300,7 @@ interface SmartmatchStageUpdateData {
 }
 
 interface SmartmatchStageStatusUpdateData {
-  nct_id: string;
+  trial_id: number;
   job_id: number;
   volunteer_id: number;
   stage_id: string;
@@ -310,7 +310,7 @@ interface SmartmatchStageStatusUpdateData {
 
 interface SmartmatchVolunteerDetailsUpdateData {
   volunteer_id: number;
-  nct_id: string;
+  trial_id: number;
   version_id: string;
   notes?: string;
   tags?: any[];

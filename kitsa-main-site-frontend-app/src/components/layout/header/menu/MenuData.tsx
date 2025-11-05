@@ -157,6 +157,12 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/my-trials",
   },
   {
+    label: "My PreScreenings",
+    href: "/prescreening",
+    id: "myps",
+    path: "/prescreening",
+  },
+  {
     label: "My Volunteers",
     href: "/my-volunteers",
     id: "myvo",
@@ -279,7 +285,7 @@ export const desktopNonAuthMenu: HeaderItem[] = [
         label: "Site Selection",
         href: "/for-sponsors/site-selection",
       },
-    ]
+    ],
   },
   {
     label: "Resources",
@@ -387,6 +393,12 @@ export const desktopAuthMenu: HeaderItem[] = [
     href: "/my-trials",
     id: "mytr",
     path: "/my-trials",
+  },
+  {
+    label: "My PreScreenings",
+    href: "/prescreening",
+    id: "myps",
+    path: "/prescreening",
   },
   {
     label: "My Volunteers",

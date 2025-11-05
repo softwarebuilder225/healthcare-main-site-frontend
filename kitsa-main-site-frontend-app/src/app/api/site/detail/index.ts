@@ -2,6 +2,7 @@ import * as Yup from "yup";
 import apiClient from "../../client";
 import { GetSiteSimplifiedDetailsData } from "@/types/sites/details";
 
+
 // GET Site Detail Info - Retrieve site details without trials
 const GetSiteDetailInfoSchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),

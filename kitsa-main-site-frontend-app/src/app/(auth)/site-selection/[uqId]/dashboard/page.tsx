@@ -230,6 +230,7 @@ export default function SiteSelectionDashboardPage() {
         const trialId = siteSelectionDetails?.trial_id || "N/A";
         const kitsaId = row.site?.kitsa_id || "N/A";
         const profileId = row.site?.profile_id || row.site?.id;
+        const siteId = row.site_id;
         const status = row.status || "shorlisted";
         const availableStatus =
           filters.filter((f) => f.key === "status").map((f) => f.options)[0] ||
@@ -247,6 +248,7 @@ export default function SiteSelectionDashboardPage() {
           trialId: trialId,
           kitsaId: kitsaId,
           profileId: profileId,
+          siteId: siteId,
           address: siteAddr,
           status: status,
           availableStatus: availableStatus,
@@ -326,6 +328,7 @@ export default function SiteSelectionDashboardPage() {
         const trialId = siteSelectionDetails?.trial_id || "N/A";
         const kitsaId = row.site?.kitsa_id || "N/A";
         const profileId = row.site?.profile_id || row.site?.id;
+        const siteId = row.site_id;
         const status = row.status || "shortlisted";
         const availableStatus =
           filters.filter((f) => f.key === "status").map((f) => f.options)[0] ||
@@ -344,6 +347,7 @@ export default function SiteSelectionDashboardPage() {
           trialId: trialId,
           kitsaId: kitsaId,
           profileId: profileId,
+          siteId: siteId,
           address: siteAddr,
           status: status,
           availableStatus: availableStatus,
