@@ -11,7 +11,7 @@ const filterPrescreeningSchema = Yup.object().shape({
 });
 
 const updatePrescreeningSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
+  prescreening_id: Yup.number().required(),
   status: Yup.string().optional(),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
@@ -77,9 +77,9 @@ export const getPrescreeningDetails = async (prescreeningId: number) => {
 export const updatePrescreeningDetails = async (data: any) => {
   try {
     await updatePrescreeningSchema.validate(data);
-    const { trial_id } = data;
+    const { prescreening_id } = data;
     const response = await apiClient.patch(
-      `/prescreening/${trial_id}/update`,
+      `/prescreening/${prescreening_id}/update`,
       data
     );
     const responseData = response.data;

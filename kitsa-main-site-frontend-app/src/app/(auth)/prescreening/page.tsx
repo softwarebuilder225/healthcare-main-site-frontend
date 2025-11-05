@@ -27,9 +27,9 @@ export default function PreScreeningPage() {
 
   const defaultFilters: FilterField[] = [
     {
-      key: "trial_id",
-      label: "Trial ID",
-      chipLabel: "Trial ID",
+      key: "trial_name",
+      label: "Trial",
+      chipLabel: "Trial",
       type: "text" as const,
       value: "",
     },
@@ -88,14 +88,14 @@ export default function PreScreeningPage() {
       label: "Trial Title",
       accessor: "trial_info",
       sortable: true,
-      renderCell: (row: PreScreening) => row.trial_info?.trial_title || "N/A",
+      renderCell: (row: PreScreening) => row?.trial_title || "N/A",
     },
     {
       label: "Sponsor",
       accessor: "sponsor",
       sortable: true,
       renderCell: (row: PreScreening) => {
-        const sponsors = row.trial_info?.sponsors || [];
+        const sponsors = row?.sponsors || [];
         if (sponsors.length === 0) return "N/A";
         if (sponsors.length === 1) return sponsors[0];
         return (
@@ -123,7 +123,7 @@ export default function PreScreeningPage() {
           row={row}
           api={updatePrescreeningDetails}
           buildPayload={(row: PreScreening, status) => ({
-            trial_id: row.trial_id,
+            prescreening_id: row.id,
             status,
           })}
           availableStatus={statusOptions}
@@ -141,7 +141,7 @@ export default function PreScreeningPage() {
           value={value}
           api={updatePrescreeningDetails}
           buildPayload={(row: PreScreening, notes) => ({
-            trial_id: row.trial_id,
+            prescreening_id: row.id,
             notes,
           })}
         />
@@ -162,10 +162,9 @@ export default function PreScreeningPage() {
           row={row}
           api={updatePrescreeningDetails}
           buildPayload={(row: PreScreening, tags) => ({
-            trial_id: row.trial_id,
+            prescreening_id: row.id,
             tags: tags,
           })}
-          tagOptions={availableTags}
           onSave={onEdit}
           value={row.tags || []}
         />
@@ -295,14 +294,14 @@ export default function PreScreeningPage() {
     try {
       const payload = isReset
         ? {
-            trial_id: "",
+            trial_name: "",
             status: [],
             tags: [],
           }
         : {
-            trial_id:
+            trial_name:
               filters
-                .filter((f) => f.key === "trial_id")
+                .filter((f) => f.key === "trial_name")
                 .map((f) => f.value)[0] || "",
             status:
               filters
