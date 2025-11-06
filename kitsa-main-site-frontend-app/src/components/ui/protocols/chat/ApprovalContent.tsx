@@ -122,7 +122,7 @@ export default function ApprovalContent({
         </div>
 
         {/* Document Header */}
-        <div className={`p-[11px] border-b bg-white flex-shrink-0`}>
+        <div className={`p-[13px] border-b bg-white flex-shrink-0`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <div className="flex items-center gap-3 pr-3">
