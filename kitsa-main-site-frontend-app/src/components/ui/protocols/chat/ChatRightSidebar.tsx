@@ -27,6 +27,7 @@ interface ChatRightSidebarProps {
   selectedText: string;
   saving: boolean;
   currentUser: any;
+  loading?: boolean;
 }
 
 export default function ChatRightSideBar({
@@ -47,6 +48,7 @@ export default function ChatRightSideBar({
   selectedText,
   saving,
   currentUser,
+  loading = false,
 }: ChatRightSidebarProps) {
   const [activeTab, setActiveTab] = useState<"comments" | "activity">(
     "comments"
@@ -71,9 +73,8 @@ export default function ChatRightSideBar({
 
   return (
     <div
-      className={`hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out ${
-        rightSidebarCollapsed ? "w-16" : "w-96"
-      }`}
+      className={`hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out ${rightSidebarCollapsed ? "w-16" : "w-96"
+        }`}
     >
       <div className="flex flex-col h-full">
         {/* Sidebar Header */}
@@ -91,29 +92,26 @@ export default function ChatRightSideBar({
           </div>
         ) : (
           <div
-            className={`flex items-center justify-between px-6 py-3 ${
-              !rightSidebarCollapsed && "pt-[13px]"
-            } border-b border-gray-200`}
+            className={`flex items-center justify-between px-6 py-3 ${!rightSidebarCollapsed && "pt-[13px]"
+              } border-b border-gray-200`}
           >
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setActiveTab("comments")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                  activeTab === "comments"
-                    ? "bg-blue-50 text-blue-600 border border-blue-200"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "comments"
+                  ? "bg-blue-50 text-blue-600 border border-blue-200"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  }`}
               >
                 <MessageOutlined className="text-sm" />
                 Comments
               </button>
               <button
                 onClick={() => setActiveTab("activity")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                  activeTab === "activity"
-                    ? "bg-blue-50 text-blue-600 border border-blue-200"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "activity"
+                  ? "bg-blue-50 text-blue-600 border border-blue-200"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  }`}
               >
                 <ClockCircleOutlined className="text-sm" />
                 Activity
@@ -145,7 +143,7 @@ export default function ChatRightSideBar({
               <div className="p-3 bg-blue-50 text-blue-600 rounded-full">
                 <MessageOutlined className="text-lg" />
               </div>
-              {comments.length > 0 && (
+              {comments.length > 0 && !loading && (
                 <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-blue-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
                   {comments.length}
                 </div>
@@ -158,7 +156,13 @@ export default function ChatRightSideBar({
               <>
                 {/* Comments Section */}
                 <div className="p-3">
-                  {comments.length === 0 ? (
+                  {loading ? (
+                    <div className="text-center py-16">
+                      <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
+                      <p className="text-gray-500 text-sm">Loading comments...</p>
+                      <p className="text-gray-400 text-xs">Please wait</p>
+                    </div>
+                  ) : comments.length === 0 ? (
                     <div className="text-center py-16">
                       <MessageOutlined className="text-4xl text-gray-300 mb-4" />
                       <p className="text-gray-500 text-base mb-2">
@@ -196,7 +200,7 @@ export default function ChatRightSideBar({
                 </div>
 
                 {/* Add Comment Section */}
-                {selectedText && (
+                {!loading && selectedText && (
                   <div className="border-t border-gray-200 p-6 bg-gray-50">
                     <div className="space-y-4">
                       <div>
@@ -243,15 +247,23 @@ export default function ChatRightSideBar({
             ) : (
               /* Activity Section */
               <div className="p-6">
-                <div className="space-y-6">
-                  {events.map((event) => (
-                    <ActivityItem
-                      key={event.id}
-                      event={event}
-                      onShowEventDetails={onShowEventDetails}
-                    />
-                  ))}
-                </div>
+                {loading ? (
+                  <div className="text-center py-12">
+                    <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
+                    <p className="text-gray-500 text-sm">Loading activity...</p>
+                    <p className="text-gray-400 text-xs">Please wait</p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {events.map((event) => (
+                      <ActivityItem
+                        key={event.id}
+                        event={event}
+                        onShowEventDetails={onShowEventDetails}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

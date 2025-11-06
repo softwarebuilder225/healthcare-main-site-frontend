@@ -103,9 +103,8 @@ export default function ChatBox({
 
         {/* Chat Header */}
         <div
-          className={`p-3 ${
-            layoutMode === "chatOnly" && "pt-[13px]"
-          } border-b bg-white flex-shrink-0`}
+          className={`p-3 ${layoutMode === "chatOnly" && "pt-[13px]"
+            } border-b bg-white flex-shrink-0`}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 text-sm text-gray-600">
@@ -178,6 +177,8 @@ export default function ChatBox({
                   isAuthenticated={isAuthenticated}
                   user={user}
                   compact={true}
+                  // When a follow-up question is clicked, prefill the input
+                  onFollowUpClick={(q) => setQuery(q)}
                 />
               ))}
               <div ref={messagesEndRef} />
@@ -198,8 +199,8 @@ export default function ChatBox({
                   loading
                     ? "Loading..."
                     : sending
-                    ? "Waiting for reply..."
-                    : "Ask anything..."
+                      ? "Waiting for reply..."
+                      : "Ask anything..."
                 }
                 className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
                 onKeyDown={(e) => {

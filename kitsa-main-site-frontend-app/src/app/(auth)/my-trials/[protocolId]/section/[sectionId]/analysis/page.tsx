@@ -211,7 +211,7 @@ export default function ProtocolFeasibilityAnalysisPage({
             id: Date.now(),
             role: "agent",
             content: "Analyzing...",
-            timestamp: new Date().toISOString(),
+            created_at: new Date().toISOString(),
           },
         ]);
         setSending(true);
@@ -420,7 +420,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       id: Date.now(),
       role: "user" as const,
       content: query,
-      timestamp: new Date().toISOString(),
+      created_at: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -839,7 +839,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               setShowStartModal={setShowStartModal}
               conversations={history}
               onSelectConversation={handleHistoryClick}
-              onDeleteConversation={(item: ConversationHistoryItem) => {}}
+              onDeleteConversation={(item: ConversationHistoryItem) => { }}
               currentConversationId={currentConversation?.conversation_id}
               showApprovalContent={handleShowApprovalFromSidebar}
               layoutMode={layoutMode}
@@ -850,11 +850,10 @@ export default function ProtocolFeasibilityAnalysisPage({
               {/* Chat Section */}
               {(layoutMode === "both" || layoutMode === "chatOnly") && (
                 <div
-                  className={`${
-                    layoutMode === "both"
+                  className={`${layoutMode === "both"
                       ? "w-1/2 border-r border-gray-200"
                       : "w-full"
-                  }`}
+                    }`}
                 >
                   {protocol &&
                     section &&
