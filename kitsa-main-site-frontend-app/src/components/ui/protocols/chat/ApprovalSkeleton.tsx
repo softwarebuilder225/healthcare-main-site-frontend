@@ -30,7 +30,7 @@ export default function ApprovalSkeleton({
       </div>
 
       {/* Document Header */}
-      <div className="p-[20px] border-b bg-white flex-shrink-0">
+      <div className="p-[18px] border-b bg-white flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <div className="flex items-center gap-3 pr-3">

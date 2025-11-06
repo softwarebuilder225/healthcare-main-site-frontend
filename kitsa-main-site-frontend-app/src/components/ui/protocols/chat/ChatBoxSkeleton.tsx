@@ -35,7 +35,7 @@ export default function ChatBoxSkeleton({
           <div className="flex items-center gap-3 text-sm text-gray-600">
             <div className="flex items-center gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-gray-900">AI Assistant</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Research Assistant</h3>
                 <div className="h-3 w-40 bg-gray-200 rounded mt-1 animate-pulse" />
               </div>
             </div>

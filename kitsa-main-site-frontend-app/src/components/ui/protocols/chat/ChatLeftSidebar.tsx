@@ -36,7 +36,7 @@ export default function ConversationSidebar({
   loading = false,
 }: ConversationSidebarProps) {
   const [currentConversationTitle, setCurrentConversationTitle] =
-    useState("AI Assistant");
+    useState("Conversations");
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -65,7 +65,7 @@ export default function ConversationSidebar({
         (conv) => conv.conversation_id === currentConversationId
       );
       setCurrentConversationTitle(
-        currentConv?.title || `Chat #${currentConversationId}` || "AI Assistant"
+        currentConv?.title || `Chat #${currentConversationId}` || "Conversations"
       );
     }
   }, [currentConversationId, conversations]);
@@ -91,7 +91,7 @@ export default function ConversationSidebar({
               <button
                 onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
                 className="p-3 rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                title="Expand AI Assistant"
+                title="Expand Conversations"
               >
                 <svg
                   width="32"
@@ -114,11 +114,8 @@ export default function ConversationSidebar({
             {!leftSidebarCollapsed && (
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-gray-900 truncate">
-                  AI Assistant
+                  Conversations
                 </h3>
-                <p className="text-xs text-gray-500 truncate">
-                  Protocol writing support
-                </p>
               </div>
             )}
           </div>
@@ -169,7 +166,7 @@ export default function ConversationSidebar({
               {loading ? (
                 <div className="flex flex-col items-center">
                   <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
-                  <div className="text-[10px] text-gray-500">Loading</div>
+                  <div className="text-[10px] text-gray-500">Initializing...</div>
                 </div>
               ) : conversations.length > 0 ? (
                 <>
@@ -191,8 +188,9 @@ export default function ConversationSidebar({
                   variant="secondary"
                   title="New Chat"
                   size="small"
-                  className="w-48 mx-auto block shadow-none"
+                  className="mx-auto block shadow-none"
                   onClick={() => setShowStartModal(true)}
+                  disabled={loading}
                 />
               </div>
             )}
@@ -203,7 +201,7 @@ export default function ConversationSidebar({
                 <div className="text-center py-8 px-4">
                   <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
                   <p className="text-sm text-gray-500 mb-1">
-                    Loading conversations...
+                    Initializing Agent...
                   </p>
                   <p className="text-xs text-gray-400">Please wait</p>
                 </div>
@@ -231,8 +229,8 @@ export default function ConversationSidebar({
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
                           className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${isActive
-                              ? "bg-blue-50 border border-blue-200"
-                              : "hover:bg-gray-50"
+                            ? "bg-blue-50 border border-blue-200"
+                            : "hover:bg-gray-50"
                             }`}
                         >
                           <div className="flex items-center justify-between mb-1">

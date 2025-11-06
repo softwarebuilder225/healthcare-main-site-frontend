@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   MessageOutlined,
+  UnorderedListOutlined,
   ClockCircleOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
@@ -137,13 +138,13 @@ export default function ChatRightSideBar({
         )}
 
         {/* Collapsed State */}
-        {rightSidebarCollapsed ? (
+        {rightSidebarCollapsed && comments.length > 0 ? (
           <div className="flex flex-col items-center py-6 space-y-4">
             <div className="relative">
               <div className="p-3 bg-blue-50 text-blue-600 rounded-full">
-                <MessageOutlined className="text-lg" />
+                <UnorderedListOutlined className="text-lg" />
               </div>
-              {comments.length > 0 && !loading && (
+              {!loading && (
                 <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-blue-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
                   {comments.length}
                 </div>
@@ -158,19 +159,21 @@ export default function ChatRightSideBar({
                 <div className="p-3">
                   {loading ? (
                     <div className="text-center py-16">
-                      <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
-                      <p className="text-gray-500 text-sm">Loading comments...</p>
-                      <p className="text-gray-400 text-xs">Please wait</p>
+                      {rightSidebarCollapsed ? (
+                        <>
+                          <LoadingOutlined className="text-xl text-gray-400 mb-3 animate-spin" />
+                          <p className="text-gray-500 text-[10px]">Loading...</p>
+                        </>
+                      ) : (
+                        <>
+                          <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
+                          <p className="text-gray-500 text-sm">Loading comments...</p>
+                          <p className="text-gray-400 text-xs">Please wait</p>
+                        </>
+                      )}
                     </div>
                   ) : comments.length === 0 ? (
                     <div className="text-center py-16">
-                      <MessageOutlined className="text-4xl text-gray-300 mb-4" />
-                      <p className="text-gray-500 text-base mb-2">
-                        No comments yet
-                      </p>
-                      <p className="text-gray-400 text-sm">
-                        Select text to add your first comment
-                      </p>
                     </div>
                   ) : (
                     <div className="space-y-6">

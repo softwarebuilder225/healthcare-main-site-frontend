@@ -111,7 +111,7 @@ export default function ChatBox({
               <div className="flex items-center gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">
-                    AI Assistant
+                    Research Assistant
                   </h3>
                   {title && (
                     <p className="text-xs text-gray-500 truncate">{title}</p>

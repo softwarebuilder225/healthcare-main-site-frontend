@@ -221,8 +221,8 @@ export default function ProtocolFeasibilityAnalysisPage({
             role: "agent",
             content: "Analyzing...",
             created_at: new Date().toISOString(),
-            // metadata: {} // optional
-          },
+            metadata: { progress_updates: [] }, // prepare container
+          } as any,
         ]);
         setSending(true);
       },
@@ -234,8 +234,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         const parsed = safeParseJSON(msg);
         const content =
           parsed && typeof parsed.content === "string" ? parsed.content : msg;
-        const metadata =
-          parsed && typeof parsed.metadata === "object" ? parsed.metadata : undefined;
+        const metadata = normalizeMetadata(parsed?.metadata);
 
         setMessages((prev) => [
           ...prev,
@@ -244,13 +243,16 @@ export default function ProtocolFeasibilityAnalysisPage({
             role: "agent",
             content,
             created_at: new Date().toISOString(),
-            ...(metadata ? { metadata } as any : {}),
+            ...(metadata ? ({ metadata } as any) : {}),
           },
         ]);
       },
       onStreamingReceived: (msg: string) => {
         // Streamed chunks; msg can be plain text or JSON string with content/metadata
         const parsed = safeParseJSON(msg);
+        const incomingText =
+          parsed && typeof parsed.content === "string" ? parsed.content : msg;
+        const incomingMeta = normalizeMetadata(parsed?.metadata);
 
         setMessages((prev) => {
           if (prev.length === 0) {
@@ -259,12 +261,9 @@ export default function ProtocolFeasibilityAnalysisPage({
               {
                 id: Date.now(),
                 role: "agent",
-                content:
-                  (parsed && typeof parsed.content === "string")
-                    ? parsed.content
-                    : msg,
+                content: incomingText,
                 created_at: new Date().toISOString(),
-                ...(parsed?.metadata ? { metadata: parsed.metadata } as any : {}),
+                ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
               } as any,
             ];
           }
@@ -278,34 +277,21 @@ export default function ProtocolFeasibilityAnalysisPage({
             next.push({
               id: Date.now(),
               role: "agent",
-              content:
-                (parsed && typeof parsed.content === "string")
-                  ? parsed.content
-                  : msg,
+              content: incomingText,
               created_at: new Date().toISOString(),
-              ...(parsed?.metadata ? { metadata: parsed.metadata } as any : {}),
+              ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
             } as any);
             return next;
           }
 
-          const incomingText =
-            (parsed && typeof parsed.content === "string")
-              ? parsed.content
-              : msg;
-
           // Detect delta/append semantics if server indicates chunking
-          const isDelta =
-            !!(parsed && (parsed.delta || parsed.append || parsed.type === "delta"));
+          const isDelta = !!(parsed && (parsed.delta || parsed.append || parsed.type === "delta"));
 
-          const mergedContent =
-            isDelta
-              ? ((last.content === "Analyzing..." ? "" : String(last.content || "")) + incomingText)
-              : incomingText;
+          const mergedContent = isDelta
+            ? (last.content === "Analyzing..." ? "" : String(last.content || "")) + incomingText
+            : incomingText;
 
-          const mergedMetadata =
-            parsed && parsed.metadata
-              ? { ...(last as any).metadata, ...parsed.metadata }
-              : (last as any).metadata;
+          const mergedMetadata = mergeMetadata((last as any).metadata, incomingMeta);
 
           next[lastIdx] = {
             ...last,
@@ -318,16 +304,96 @@ export default function ProtocolFeasibilityAnalysisPage({
             next[lastIdx] = {
               ...next[lastIdx],
               content: parsed.error,
-              ...(parsed.metadata ? { metadata: parsed.metadata } : {}),
+              ...(incomingMeta ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) } : {}),
             };
           }
 
           return next;
         });
       },
+      // NEW: collect progress/unknown messages and surface under the analyzing bubble
+      onProgress: (payload) => {
+        const progressLine = buildProgressLine(payload);
+        if (!progressLine) return;
+
+        setMessages((prev) => {
+          const next = [...prev];
+          if (next.length === 0 || next[next.length - 1].role !== "agent") {
+            next.push({
+              id: Date.now(),
+              role: "agent",
+              content: "Analyzing...",
+              created_at: new Date().toISOString(),
+              metadata: { progress_updates: [progressLine] },
+            } as any);
+            return next;
+          }
+
+          const lastIdx = next.length - 1;
+          const last = next[lastIdx] as any;
+          const meta = last.metadata ?? {};
+          const existing: string[] = Array.isArray(meta.progress_updates)
+            ? meta.progress_updates
+            : [];
+
+          if (existing[existing.length - 1] === progressLine) return next;
+
+          next[lastIdx] = {
+            ...last,
+            metadata: {
+              ...meta,
+              progress_updates: [...existing, progressLine],
+            },
+          };
+          return next;
+        });
+      },
     },
     `/ws/abp/protocol/${protocolId}/ws/tool`
   );
+
+  // Helper: format various payloads into a single line for UI
+  function buildProgressLine(payload: any): string | null {
+    const type = payload?.type;
+    const raw = payload?.message;
+    if (typeof raw !== "string") return null;
+
+    const parsed = safeParseJSON(raw) || {};
+    const meta = parsed.metadata ?? {};
+
+    const primary =
+      (typeof parsed.content === "string" && parsed.content.trim()) ||
+      (typeof parsed.message === "string" && parsed.message.trim()) ||
+      (typeof parsed.status === "string" && parsed.status.trim()) ||
+      (typeof parsed.step === "string" && parsed.step.trim()) ||
+      (typeof parsed.stage === "string" && parsed.stage.trim()) ||
+      (typeof parsed.info === "string" && parsed.info.trim()) ||
+      "";
+
+    if (primary) return primary;
+
+    // If we have an error in metadata, surface it
+    const errText = extractErrorMessage(meta?.error ?? parsed?.error);
+    if (type === "error" || errText) {
+      return `Error: ${errText || "An unexpected error occurred."}`;
+    }
+
+    // Friendly fallbacks by type when content is empty
+    switch (type) {
+      case "tool_call_start":
+        return "Starting tool…";
+      case "tool_call":
+        return "Running tool…";
+      case "output":
+        return "Generating answer…";
+      case "done":
+        return "Finalizing…";
+      case "status":
+        return "Processing…";
+      default:
+        return "Processing…";
+    }
+  }
 
   // Update messages when conversation changes
   useEffect(() => {
@@ -1000,7 +1066,7 @@ export default function ProtocolFeasibilityAnalysisPage({
             />
           )}
 
-          {/* Left Sidebar - AI Assistant */}
+          {/* Left Sidebar - Conversations */}
           <ChatLeftSideBar
             leftSidebarCollapsed={leftSidebarCollapsed}
             mobileMenuOpen={mobileMenuOpen}
@@ -1223,15 +1289,112 @@ export default function ProtocolFeasibilityAnalysisPage({
   );
 }
 
-// Helper to safely parse JSON payloads coming from the stream
+// Put these helpers in the same file (below the component or in a utils section)
 function safeParseJSON(input: unknown): any | null {
   if (typeof input !== "string") return null;
   try {
-    const obj = JSON.parse(input);
-    // Ensure it’s an object-like
-    if (obj && typeof obj === "object") return obj;
-    return null;
+    return JSON.parse(input);
   } catch {
     return null;
   }
+}
+
+function extractErrorMessage(err: unknown): string {
+  if (!err) return "";
+  const raw = typeof err === "string" ? err : JSON.stringify(err);
+
+  // Try JSON first
+  const json = safeParseJSON(raw);
+  if (json && typeof json === "object") {
+    const msg =
+      (typeof json.message === "string" && json.message) ||
+      (typeof json.error === "string" && json.error) ||
+      (json.error && typeof json.error.message === "string" && json.error.message);
+    if (msg) return msg;
+  }
+
+  // Fallback: regex for "message: '...'" or "message": "..."
+  const m = raw.match(/message['"]?\s*[:=]\s*['"]([^'"]+)['"]/i);
+  if (m && m[1]) return m[1];
+
+  return raw;
+}
+
+function normalizeMetadata(meta: unknown): any | undefined {
+  if (!meta) return undefined;
+
+  let obj: any = meta;
+  if (typeof meta === "string") {
+    const parsed = safeParseJSON(meta);
+    if (!parsed) return undefined;
+    obj = parsed;
+  }
+  if (typeof obj !== "object") return undefined;
+
+  // Accept common aliases from different backends
+  const refs =
+    obj.references_list ??
+    obj.references ??
+    obj.citations ??
+    obj.sources;
+
+  const fus =
+    obj.follow_up_questions ??
+    obj.followups ??
+    obj.followUps ??
+    obj.suggested_questions ??
+    obj.suggestedQuestions;
+
+  const progress =
+    obj.progress_updates ??
+    obj.progress ??
+    obj.steps ??
+    obj.logs;
+
+  const toStringArray = (x: any) =>
+    Array.isArray(x) ? x.map((v) => String(v)) : undefined;
+
+  const normalized: any = { ...obj };
+
+  const refsList = toStringArray(refs);
+  const fuList = toStringArray(fus);
+  const progList = toStringArray(progress);
+
+  if (refsList) normalized.references_list = refsList;
+  if (fuList) normalized.follow_up_questions = fuList;
+  if (progList) normalized.progress_updates = progList;
+
+  return normalized;
+}
+
+function mergeMetadata(a?: any, b?: any): any | undefined {
+  if (!a) return b;
+  if (!b) return a;
+
+  const dedupe = (arr: string[]) => Array.from(new Set(arr));
+
+  const merged: any = { ...a, ...b };
+
+  if (a.references_list || b.references_list) {
+    merged.references_list = dedupe([
+      ...(Array.isArray(a.references_list) ? a.references_list : []),
+      ...(Array.isArray(b.references_list) ? b.references_list : []),
+    ]);
+  }
+
+  if (a.follow_up_questions || b.follow_up_questions) {
+    merged.follow_up_questions = dedupe([
+      ...(Array.isArray(a.follow_up_questions) ? a.follow_up_questions : []),
+      ...(Array.isArray(b.follow_up_questions) ? b.follow_up_questions : []),
+    ]);
+  }
+
+  if (a.progress_updates || b.progress_updates) {
+    merged.progress_updates = [
+      ...(Array.isArray(a.progress_updates) ? a.progress_updates : []),
+      ...(Array.isArray(b.progress_updates) ? b.progress_updates : []),
+    ];
+  }
+
+  return merged;
 }
