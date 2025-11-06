@@ -26,6 +26,7 @@ import { updateSavedSite } from "@/app/api/user/saved-sites";
 import Card from "@/components/ui/site-finder/Card";
 import CapabilitiesCard from "@/components/ui/site-finder/CapabilitiesCard";
 import InfrastructureCard from "@/components/ui/site-finder/InfrastructureCard";
+import AboutCard from "@/components/ui/site-finder/AboutCard";
 import TeamCard from "@/components/ui/site-finder/TeamCard";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
 import OverviewCard from "@/components/ui/site-finder/OverviewCard";
@@ -1433,6 +1434,338 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                 </div>
                               )}
                             </div>
+                            {/* Social Profiles */}
+                            {state.apiResponse?.qa?.social_profiles &&
+                              (state.apiResponse.qa.social_profiles
+                                .facebook_page_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .instagram_profile_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .tiktok_profile_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .yelp_business_page_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .snapchat_profile_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .twitter_profile_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .linkedIn_page_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .gitHub_profile_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .youtube_channel_url ||
+                                state.apiResponse.qa.social_profiles
+                                  .pinterest_profile_url) && (
+                                <div className="flex flex-col mt-4">
+                                  <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
+                                    Social Profiles
+                                  </h2>
+                                  <div className="flex flex-col gap-2 mt-2">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                      {state.apiResponse.qa.social_profiles
+                                        .facebook_page_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:facebook"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              Facebook
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .facebook_page_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .facebook_page_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .instagram_profile_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:instagram"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              Instagram
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .instagram_profile_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .instagram_profile_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .yelp_business_page_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:yelp"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              Yelp
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .yelp_business_page_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .yelp_business_page_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .tiktok_profile_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:tiktok"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              TikTok
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .tiktok_profile_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .tiktok_profile_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .snapchat_profile_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:snapchat"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              Snapchat
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .snapchat_profile_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .snapchat_profile_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .twitter_profile_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:twitter"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              Twitter
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .twitter_profile_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .twitter_profile_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .linkedIn_page_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:linkedin"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              LinkedIn
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .linkedIn_page_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .linkedIn_page_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .gitHub_profile_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:github"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              GitHub
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .gitHub_profile_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .gitHub_profile_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .youtube_channel_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:youtube"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              YouTube
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .youtube_channel_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .youtube_channel_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {state.apiResponse.qa.social_profiles
+                                        .pinterest_profile_url && (
+                                        <div className="flex items-center gap-3 text-gray-700">
+                                          <Icon
+                                            icon="simple-icons:pinterest"
+                                            className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                                          />
+                                          <div className="flex flex-col min-w-0 flex-1">
+                                            <span className="text-sm text-[#3E3E3E]">
+                                              Pinterest
+                                            </span>
+                                            <a
+                                              href={
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .pinterest_profile_url
+                                              }
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-sm text-blue-600 hover:underline break-all"
+                                            >
+                                              {
+                                                state.apiResponse.qa
+                                                  .social_profiles
+                                                  .pinterest_profile_url
+                                              }
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             {(state.apiResponse?.primary_contact_info?.name ||
                               state.apiResponse?.primary_contact_info?.email ||
                               state.apiResponse?.primary_contact_info?.phone ||
@@ -1663,6 +1996,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                         title="Infrastructure"
                         className="mt-4"
                         icon="/images/Sites/infrastructure.svg"
+                        qaData={state.apiResponse?.qa}
+                      />
+                      <AboutCard
+                        title="About"
+                        className="mt-4"
+                        icon="/images/Sites/overview.svg"
                         qaData={state.apiResponse?.qa}
                       />
                     </div>
