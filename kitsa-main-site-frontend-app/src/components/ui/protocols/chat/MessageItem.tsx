@@ -72,17 +72,42 @@ export default function MessageItem({
                     <DotEllipsis className="relative top-[1px]" />
                   </span>
                 ) : (
-                  <ReactMarkdown
-                    components={{
-                      a: ({ node, ...props }) => (
-                        <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
-                          {props.children}
-                        </a>
-                      ),
-                    }}
-                  >
-                    {message.content}
-                  </ReactMarkdown>
+                  <>
+                    <ReactMarkdown
+                      components={{
+                        a: ({ node, ...props }) => (
+                          <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
+                            {props.children}
+                          </a>
+                        ),
+                      }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                    {hasRefs && (
+                      <div className="lg:flex-1 text-xs mt-4">
+                        <div className="text-xs font-medium text-gray-700 mb-1">References</div>
+                        <ul className="list-disc list-inside space-y-2 text-xs text-gray-700">
+                          {metadata!.references_list!.map((ref, idx) => (
+                            <li key={idx} className="leading-snug">
+                              <ReactMarkdown
+                                components={{
+                                  p: ({ children }) => <span className="m-0 inline">{children}</span>,
+                                  a: ({ node, ...props }) => (
+                                    <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
+                                      {props.children}
+                                    </a>
+                                  ),
+                                }}
+                              >
+                                {ref}
+                              </ReactMarkdown>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -102,53 +127,25 @@ export default function MessageItem({
               </div>
             </div>
           )}
-          {(hasRefs || hasFUs) && (
-            <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:gap-6">
-              {hasRefs && (
-                <div className="order-1 lg:order-2 lg:flex-1">
-                  <div className="text-xs font-medium text-gray-700 mb-1">References</div>
-                  <ul className="list-disc list-inside space-y-2 text-xs text-gray-700">
-                    {metadata!.references_list!.map((ref, idx) => (
-                      <li key={idx} className="leading-snug">
-                        <ReactMarkdown
-                          components={{
-                            p: ({ children }) => <span className="m-0 inline">{children}</span>,
-                            a: ({ node, ...props }) => (
-                              <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
-                                {props.children}
-                              </a>
-                            ),
-                          }}
-                        >
-                          {ref}
-                        </ReactMarkdown>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {hasFUs && (
-                <div className="order-2 lg:order-1 lg:flex-1">
-                  <div className="text-xs font-medium text-gray-700 mb-1">Follow-up questions</div>
-                  <div className="flex flex-wrap gap-2">
-                    {metadata!.follow_up_questions!.map((q, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => onFollowUpClick?.(q)}
-                        className={`text-xs text-start px-2 py-1 rounded border ${message.role === "user"
-                          ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
-                          : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
-                          } transition-colors`}
-                        title={q}
-                      >
-                        {q}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+          {hasFUs && (
+            <div className="lg:flex-1 text-xs mt-4">
+              <div className="text-xs font-medium text-gray-700 mb-1">Follow-up questions</div>
+              <div className="flex flex-wrap gap-2">
+                {metadata!.follow_up_questions!.map((q, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => onFollowUpClick?.(q)}
+                    className={`text-xs text-start px-2 py-1 rounded border ${message.role === "user"
+                      ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
+                      : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
+                      } transition-colors`}
+                    title={q}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {timestampText && (
@@ -185,17 +182,41 @@ export default function MessageItem({
                     <DotEllipsis className="relative top-[1px]" />
                   </span>
                 ) : (
-                  <ReactMarkdown
-                    components={{
-                      a: ({ node, ...props }) => (
-                        <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
-                          {props.children}
-                        </a>
-                      ),
-                    }}
-                  >
-                    {message.content}
-                  </ReactMarkdown>
+                  <>
+                    <ReactMarkdown
+                      components={{
+                        a: ({ node, ...props }) => (
+                          <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
+                            {props.children}
+                          </a>
+                        ),
+                      }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                    {hasRefs && (
+                      <div className="lg:flex-1 text-xs mt-4">
+                        <div className="font-medium text-gray-700 mb-1">References</div>
+                        <ul className="list-disc list-inside space-y-1 text-gray-700">
+                          {metadata!.references_list!.map((ref, idx) => (
+                            <li key={idx} className="leading-snug">
+                              <ReactMarkdown
+                                components={{
+                                  a: ({ node, ...props }) => (
+                                    <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
+                                      {props.children}
+                                    </a>
+                                  ),
+                                }}
+                              >
+                                {ref}
+                              </ReactMarkdown>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -210,49 +231,22 @@ export default function MessageItem({
                 </div>
               )}
 
-              {(hasRefs || hasFUs) && (
-                <div className="mt-2 flex flex-col gap-3 lg:flex-row lg:gap-6 text-xs">
-                  {hasRefs && (
-                    <div className="order-1 lg:order-2 lg:flex-1">
-                      <div className="font-medium text-gray-700 mb-1">References</div>
-                      <ul className="list-disc list-inside space-y-1 text-gray-700">
-                        {metadata!.references_list!.map((ref, idx) => (
-                          <li key={idx} className="leading-snug">
-                            <ReactMarkdown
-                              components={{
-                                a: ({ node, ...props }) => (
-                                  <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
-                                    {props.children}
-                                  </a>
-                                ),
-                              }}
-                            >
-                              {ref}
-                            </ReactMarkdown>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {hasFUs && (
-                    <div className="order-2 lg:order-1 lg:flex-1">
-                      <div className="font-medium text-gray-700 mb-1">Follow-up questions</div>
-                      <div className="flex flex-wrap gap-2">
-                        {metadata!.follow_up_questions!.map((q, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => onFollowUpClick?.(q)}
-                            className="text-xs px-2 py-1 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 transition-colors"
-                            title={q}
-                          >
-                            {q}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+              {hasFUs && (
+                <div className="lg:flex-1 text-xs mt-4">
+                  <div className="font-medium text-gray-700 mb-1">Follow-up questions</div>
+                  <div className="flex flex-wrap gap-2">
+                    {metadata!.follow_up_questions!.map((q, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => onFollowUpClick?.(q)}
+                        className="text-xs px-2 py-1 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 transition-colors"
+                        title={q}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

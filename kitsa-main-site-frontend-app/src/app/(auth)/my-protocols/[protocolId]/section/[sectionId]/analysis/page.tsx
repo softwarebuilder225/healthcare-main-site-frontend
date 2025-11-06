@@ -1066,7 +1066,7 @@ export default function ProtocolFeasibilityAnalysisPage({
             />
           )}
 
-          {/* Left Sidebar - AI Assistant */}
+          {/* Left Sidebar - Conversations */}
           <ChatLeftSideBar
             leftSidebarCollapsed={leftSidebarCollapsed}
             mobileMenuOpen={mobileMenuOpen}

@@ -36,7 +36,7 @@ export default function ConversationSidebar({
   loading = false,
 }: ConversationSidebarProps) {
   const [currentConversationTitle, setCurrentConversationTitle] =
-    useState("AI Assistant");
+    useState("Conversations");
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -65,7 +65,7 @@ export default function ConversationSidebar({
         (conv) => conv.conversation_id === currentConversationId
       );
       setCurrentConversationTitle(
-        currentConv?.title || `Chat #${currentConversationId}` || "AI Assistant"
+        currentConv?.title || `Chat #${currentConversationId}` || "Conversations"
       );
     }
   }, [currentConversationId, conversations]);
@@ -91,7 +91,7 @@ export default function ConversationSidebar({
               <button
                 onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
                 className="p-3 rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                title="Expand AI Assistant"
+                title="Expand Conversations"
               >
                 <svg
                   width="32"
@@ -114,11 +114,8 @@ export default function ConversationSidebar({
             {!leftSidebarCollapsed && (
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-gray-900 truncate">
-                  AI Assistant
+                  Conversations
                 </h3>
-                <p className="text-xs text-gray-500 truncate">
-                  Protocol writing support
-                </p>
               </div>
             )}
           </div>
@@ -191,7 +188,7 @@ export default function ConversationSidebar({
                   variant="secondary"
                   title="New Chat"
                   size="small"
-                  className="w-48 mx-auto block shadow-none"
+                  className="mx-auto block shadow-none"
                   onClick={() => setShowStartModal(true)}
                   disabled={loading}
                 />
