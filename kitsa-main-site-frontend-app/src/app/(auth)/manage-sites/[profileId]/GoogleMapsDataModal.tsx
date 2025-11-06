@@ -294,7 +294,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
               </div>
 
               {/* Website */}
-              {data.website && (
+              {data.place_link && (
                 <div className="flex items-start gap-3">
                   <Icon
                     icon="material-symbols:language"
@@ -303,15 +303,15 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                   <div className="flex-1">
                     <a
                       href={
-                        data.website.startsWith("http")
-                          ? data.website
-                          : `https://${data.website}`
+                        data.place_link.startsWith("http")
+                          ? data.place_link
+                          : `https://${data.place_link}`
                       }
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm text-blue-600 hover:underline break-all"
                     >
-                      {data.website}
+                      {data.place_link}
                     </a>
                   </div>
                 </div>
