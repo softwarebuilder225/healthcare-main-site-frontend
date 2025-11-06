@@ -31,29 +31,32 @@ import VerifiedDropdown from "@/components/ui/prescreening/details/modal/Verifie
 import Ehr from "@/components/ui/prescreening/details/Ehr";
 
 // API
-import { myVolunteersInfo } from "@/app/api/volunteer";
 import {
-  smartmatchDetail,
-  smartmatchStageStatusUpdate,
-  smartmatchTrialDashboard,
-} from "@/app/api/smartmatch";
+  updateSmartMatchStageStatus,
+  updateSmartMatchDetails,
+} from "@/app/api/pre-screening/smartmatch";
+import { filterPrescreeningTrials } from "@/app/api/pre-screening";
 import { weightOptions } from "@/constants/prescreening";
 import Spin from "@/components/ui/Spin";
 
-const SmartMatchDetailPage = () => {
+const SmartMatchDetailPage = ({
+  params,
+}: {
+  params: {
+    trialId: number;
+    jobId: number;
+    versionId: number;
+    volunteerId: number;
+  };
+}) => {
   const router = useRouter();
-  const params = useParams();
 
   const {
-    nctId,
-    orgId,
-    jobId: jobIdStr,
-    versionId: versionIdStr,
-    volunteerId: volunteerIdStr,
+    trialId,
+    jobId,
+    versionId: eligibilityVersionId,
+    volunteerId,
   } = params;
-  const jobId = parseInt(jobIdStr as string, 10);
-  const eligibilityVersionId = parseInt(versionIdStr as string, 10);
-  const volunteerId = parseInt(volunteerIdStr as string, 10);
 
   const [loaded, setLoaded] = useState(true);
   const [smartmatchDetailData, setSmartmatchDetailData] = useState<any>({});
@@ -101,20 +104,20 @@ const SmartMatchDetailPage = () => {
     { label: "Undetermined", value: "undetermined" },
   ];
 
+  interface Criteria {
+    criteria_id: number;
+    verified: string;
+    notes: string;
+    rating: number;
+    feedback: string;
+  }
+
   // API functions
   const smartmatchDetailApi = async () => {
-    if (!nctId || !orgId || !volunteerId) {
+    if (!volunteerId) {
       showErrorToast("Missing required parameters");
       return;
     }
-
-    const payload = {
-      nct_id: nctId as string,
-      org_id: orgId as string,
-      job_id: jobId,
-      volunteer_id: volunteerId,
-      version_id: eligibilityVersionId,
-    };
 
     try {
       // const responseData = await smartmatchDetail(payload);
@@ -540,7 +543,7 @@ const SmartMatchDetailPage = () => {
   };
 
   const volunteerInfoApi = async (info: string, relevantInfo: any = {}) => {
-    if (!volunteerId || !orgId) {
+    if (!volunteerId) {
       showErrorToast("Missing required parameters");
       return;
     }
@@ -549,7 +552,6 @@ const SmartMatchDetailPage = () => {
       volunteer_id: volunteerId,
       info: [info],
       relevant_info: relevantInfo,
-      org_id: orgId as string,
     };
 
     try {
@@ -3446,15 +3448,14 @@ const SmartMatchDetailPage = () => {
     stageId: string,
     stageStatusId: string
   ) => {
-    if (!orgId || !nctId || !volunteerId) {
+    if (!volunteerId) {
       showErrorToast("Missing required parameters");
       return;
     }
 
     setLoaded(false);
     let payload: any = {
-      org_id: orgId as string,
-      nct_id: nctId as string,
+      nct_id: trialId,
       job_id: jobId,
       volunteer_id: volunteerId,
       stage_id: stageId,
@@ -3467,7 +3468,7 @@ const SmartMatchDetailPage = () => {
     }
 
     try {
-      const responseData = await smartmatchStageStatusUpdate(payload);
+      const responseData = await updateSmartMatchStageStatus(payload);
       showSuccessToast(responseData?.message || "Status updated successfully");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to update status");
@@ -3523,7 +3524,7 @@ const SmartMatchDetailPage = () => {
   };
 
   const handleChangeSave = async () => {
-    if (!orgId || !nctId || !volunteerId) {
+    if (!volunteerId) {
       showErrorToast("Missing required parameters");
       return;
     }
@@ -3543,8 +3544,8 @@ const SmartMatchDetailPage = () => {
       notes: notes["minimum_age"] || "",
     };
 
-    const inclusionCriteria: any[] = [];
-    const exclusionCriteria: any[] = [];
+    const inclusionCriteria: Criteria[] = [];
+    const exclusionCriteria: Criteria[] = [];
 
     Object.entries(notes).forEach(([key, value]) => {
       if (key.includes("inclusion")) {
@@ -3569,8 +3570,7 @@ const SmartMatchDetailPage = () => {
     });
 
     const updatedData = {
-      org_id: orgId as string,
-      nct_id: nctId as string,
+      trial_id: trialId,
       job_id: jobId,
       volunteer_id: volunteerId,
       version_id: eligibilityVersionId,
@@ -3584,7 +3584,7 @@ const SmartMatchDetailPage = () => {
     };
 
     try {
-      const responseData = await smartmatchDetail(updatedData);
+      const responseData = await updateSmartMatchDetails(updatedData);
       setSmartmatchDetailData(responseData);
       if ("smart_match_score" in responseData) {
         setSmartMatchScore(responseData?.smart_match_score);
@@ -3598,7 +3598,7 @@ const SmartMatchDetailPage = () => {
   };
 
   const handleChangeSaveAndNext = async () => {
-    if (!orgId || !nctId || !volunteerId) {
+    if (!volunteerId) {
       showErrorToast("Missing required parameters");
       return;
     }
@@ -3608,13 +3608,12 @@ const SmartMatchDetailPage = () => {
       await handleChangeSave();
 
       const payload = {
-        org_id: orgId as string,
         job_id: jobId,
-        nct_id: nctId as string,
+        trial_id: trialId,
         get_next_volunteer_id: volunteerId,
       };
 
-      const response = await smartmatchTrialDashboard(payload);
+      const response = await filterPrescreeningTrials(payload);
       router.push(
         `/my-trials/details/${response?.nct_id}/${response?.org_id}/${response?.job_id}/${response?.version_id}/${response?.volunteer_id}`
       );
@@ -3637,11 +3636,11 @@ const SmartMatchDetailPage = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (nctId && orgId && jobId && eligibilityVersionId && volunteerId) {
+      if (jobId && eligibilityVersionId && volunteerId) {
         setLoaded(false);
         await smartmatchDetailApi();
         await volunteerInfoApi("data", {
-          nct_id: nctId,
+          nct_id: trialId,
           version_id: eligibilityVersionId,
         });
         setLoaded(true);
@@ -3650,7 +3649,7 @@ const SmartMatchDetailPage = () => {
       }
     };
     fetchData();
-  }, [nctId, orgId, jobId, eligibilityVersionId, volunteerId]);
+  }, [trialId, jobId, eligibilityVersionId, volunteerId]);
 
   useEffect(() => {
     if (smartmatchDetailData) {
@@ -3748,8 +3747,8 @@ const SmartMatchDetailPage = () => {
   }
 
   const breadcrumbLinks = [
-    { title: "Pre Screening", to: "/my-protocols" },
-    { title: nctId as string },
+    { title: "Pre Screening", to: "/prescreening" },
+    { title: trialId.toString() },
   ];
 
   return (
@@ -4544,11 +4543,7 @@ const SmartMatchDetailPage = () => {
                 border={true}
               >
                 <div className="p-4">
-                  <Ehr
-                    orgId={orgId as string}
-                    selectedVid={volunteerId}
-                    notesData={notesData}
-                  />
+                  <Ehr selectedVid={volunteerId} notesData={notesData} />
                 </div>
               </MainCard>
             </div>
