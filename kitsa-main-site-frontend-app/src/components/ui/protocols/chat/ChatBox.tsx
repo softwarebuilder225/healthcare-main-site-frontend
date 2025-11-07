@@ -111,11 +111,9 @@ export default function ChatBox({
               <div className="flex items-center gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">
-                    AI Assistant
+                    KScribe
                   </h3>
-                  {title && (
-                    <p className="text-xs text-gray-500 truncate">{title}</p>
-                  )}
+                  <p className="text-xs text-gray-500 truncate">{title && title}</p>
                 </div>
               </div>
             </div>
