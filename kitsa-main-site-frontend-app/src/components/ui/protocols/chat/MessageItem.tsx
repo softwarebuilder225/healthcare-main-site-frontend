@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Message } from "@/types/protocol-agent";
 import { UserAvatar } from "../../Avatar";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from 'remark-gfm'
+import remarkGfm from "remark-gfm";
 import { DotEllipsis } from "./DotEllipsis";
 
 interface MessageItemProps {
@@ -56,11 +56,13 @@ export default function MessageItem({
     return `${hour12}:${minutes} ${ampm} | ${monthShort} ${day}`;
   };
 
-  const metadata: {
-    references_list?: string[];
-    follow_up_questions?: string[];
-    progress_updates?: string[];
-  } | undefined = (message as any)?.metadata;
+  const metadata:
+    | {
+        references_list?: string[];
+        follow_up_questions?: string[];
+        progress_updates?: string[];
+      }
+    | undefined = (message as any)?.metadata;
 
   const hasRefs = Boolean(metadata?.references_list?.length);
   const hasFUs = Boolean(metadata?.follow_up_questions?.length);
@@ -69,25 +71,47 @@ export default function MessageItem({
   const timestampText = formatTimestamp(new Date(message.created_at as any));
 
   // Waiting states (Analyzing..., Initializing..., case/ellipsis tolerant)
-  const rawContent = typeof message.content === "string" ? message.content.trim() : "";
+  const rawContent =
+    typeof message.content === "string" ? message.content.trim() : "";
   const lc = rawContent.toLowerCase();
   const isWaiting =
     message.role === "agent" &&
-    (lc === "analyzing" || lc === "analyzing..." || lc === "initializing" || lc === "initializing...");
-  const waitingLabel = lc.startsWith("initializ") ? "Initializing" : "Analyzing";
+    (lc === "analyzing" ||
+      lc === "analyzing..." ||
+      lc === "initializing" ||
+      lc === "initializing...");
+  const waitingLabel = lc.startsWith("initializ")
+    ? "Initializing"
+    : "Analyzing";
 
   if (compact) {
     return (
-      <div className={`flex items-start gap-2 mb-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+      <div
+        className={`flex items-start gap-2 mb-3 ${
+          message.role === "user" ? "justify-end" : "justify-start"
+        }`}
+      >
         {message.role !== "user" && (
           <div className="w-6 h-6 mt-1 rounded flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
-            <img src="/images/Logo/logo-small.png" alt="Agent" className="w-full h-full object-cover" />
+            <img
+              src="/images/Logo/logo-small.png"
+              alt="Agent"
+              className="w-full h-full object-cover"
+            />
           </div>
         )}
         <div className="flex-1 max-w-[85%]">
-          <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+          <div
+            className={`flex ${
+              message.role === "user" ? "justify-end" : "justify-start"
+            }`}
+          >
             <div
-              className={`px-3 py-2 rounded-lg text-sm max-w-full ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"} ${message.role !== "user" ? "relative group" : ""}`}
+              className={`px-3 py-2 rounded-lg text-sm max-w-full ${
+                message.role === "user"
+                  ? "bg-blue-500 text-white rounded-br-sm"
+                  : "bg-gray-100 text-gray-800 rounded-bl-sm"
+              } ${message.role !== "user" ? "relative group" : ""}`}
             >
               {/* Copy button for agent messages (top-right) */}
               {message.role !== "user" && !isWaiting && (
@@ -99,18 +123,32 @@ export default function MessageItem({
                   title={copied ? "Copied!" : "Copy"}
                 >
                   {copied ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
                       <path d="M20 6L9 17l-5-5" />
                     </svg>
                   ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
                       <rect x="9" y="9" width="13" height="13" rx="2" />
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                     </svg>
                   )}
                 </button>
               )}
-              <div className="whitespace-pre-line leading-relaxed">
+              <div className="leading-relaxed">
                 {message.role === "user" ? (
                   message.content
                 ) : isWaiting ? (
@@ -120,30 +158,223 @@ export default function MessageItem({
                   </span>
                 ) : (
                   <>
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      components={{
-                        a: ({ node, ...props }) => (
-                          <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
-                            {props.children}
-                          </a>
-                        ),
-                      }}
-                    >
-                      {message.content}
-                    </ReactMarkdown>
+                    <div className="markdown-content">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        components={{
+                          // Headings
+                          h1: ({ node, ...props }) => (
+                            <h1
+                              {...props}
+                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h2: ({ node, ...props }) => (
+                            <h2
+                              {...props}
+                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h3: ({ node, ...props }) => {
+                            const text =
+                              typeof props.children === "string"
+                                ? props.children
+                                : Array.isArray(props.children)
+                                ? props.children.join("")
+                                : "";
+                            // Some h3 headings have background highlight (like "Transparency Requirements")
+                            const hasHighlight =
+                              text.includes("Requirements") ||
+                              text.includes("Expectations") ||
+                              text.includes("Principles");
+                            return (
+                              <h3
+                                {...props}
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
+                                  hasHighlight
+                                    ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                    : ""
+                                }`}
+                              />
+                            );
+                          },
+                          h4: ({ node, ...props }) => (
+                            <h4
+                              {...props}
+                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h5: ({ node, ...props }) => (
+                            <h5
+                              {...props}
+                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h6: ({ node, ...props }) => (
+                            <h6
+                              {...props}
+                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          // Paragraphs
+                          p: ({ node, ...props }) => (
+                            <p
+                              {...props}
+                              className="mb-3 leading-relaxed text-gray-800 last:mb-0"
+                            />
+                          ),
+                          // Lists
+                          ul: ({ node, ...props }) => (
+                            <ul
+                              {...props}
+                              className="my-3 ml-6 list-disc space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          ol: ({ node, ...props }) => (
+                            <ol
+                              {...props}
+                              className="my-3 ml-6 list-decimal space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          li: ({ node, ...props }) => (
+                            <li {...props} className="leading-relaxed pl-1" />
+                          ),
+                          // Task lists (checkboxes)
+                          input: ({ node, ...props }) => {
+                            if (props.type === "checkbox") {
+                              return (
+                                <input
+                                  {...props}
+                                  className="mr-2 accent-blue-600"
+                                  disabled
+                                  readOnly
+                                />
+                              );
+                            }
+                            return <input {...props} />;
+                          },
+                          // Links
+                          a: ({ node, ...props }) => (
+                            <a
+                              {...props}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 underline hover:text-blue-800"
+                            >
+                              {props.children}
+                            </a>
+                          ),
+                          // Tables
+                          table: ({ node, ...props }) => (
+                            <div className="my-4 overflow-x-auto">
+                              <table
+                                {...props}
+                                className="min-w-full border-collapse border border-gray-300"
+                              />
+                            </div>
+                          ),
+                          thead: ({ node, ...props }) => (
+                            <thead {...props} className="bg-gray-50" />
+                          ),
+                          tbody: ({ node, ...props }) => <tbody {...props} />,
+                          tr: ({ node, ...props }) => (
+                            <tr
+                              {...props}
+                              className="border-b border-gray-300"
+                            />
+                          ),
+                          th: ({ node, ...props }) => (
+                            <th
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-900 bg-gray-50"
+                            />
+                          ),
+                          td: ({ node, ...props }) => (
+                            <td
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-gray-800"
+                            />
+                          ),
+                          // Blockquotes
+                          blockquote: ({ node, ...props }) => (
+                            <blockquote
+                              {...props}
+                              className="border-l-4 border-gray-300 pl-4 my-4 italic text-gray-700"
+                            />
+                          ),
+                          // Code
+                          code: ({ node, className, ...props }: any) => {
+                            const isInline =
+                              !className || !className.includes("language-");
+                            if (isInline) {
+                              return (
+                                <code
+                                  {...props}
+                                  className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800"
+                                />
+                              );
+                            }
+                            return (
+                              <code
+                                {...props}
+                                className={`block bg-gray-100 p-3 rounded text-sm font-mono text-gray-800 overflow-x-auto ${
+                                  className || ""
+                                }`}
+                              />
+                            );
+                          },
+                          pre: ({ node, ...props }) => (
+                            <pre
+                              {...props}
+                              className="bg-gray-100 p-3 rounded my-3 overflow-x-auto"
+                            />
+                          ),
+                          // Horizontal rule
+                          hr: ({ node, ...props }) => (
+                            <hr
+                              {...props}
+                              className="my-6 border-t border-gray-300"
+                            />
+                          ),
+                          // Strong/Bold
+                          strong: ({ node, ...props }) => (
+                            <strong
+                              {...props}
+                              className="font-semibold text-gray-900"
+                            />
+                          ),
+                          // Emphasis/Italic
+                          em: ({ node, ...props }) => (
+                            <em {...props} className="italic" />
+                          ),
+                        }}
+                      >
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
                     {hasRefs && (
                       <div className="lg:flex-1 text-xs mt-4">
-                        <div className="text-xs font-medium text-gray-700 mb-1">References</div>
+                        <div className="text-xs font-medium text-gray-700 mb-1">
+                          References
+                        </div>
                         <ul className="list-disc list-inside space-y-2 text-xs text-gray-700">
                           {metadata!.references_list!.map((ref, idx) => (
                             <li key={idx} className="leading-snug">
                               <ReactMarkdown
                                 remarkPlugins={[remarkGfm]}
                                 components={{
-                                  p: ({ children }) => <span className="m-0 inline">{children}</span>,
+                                  p: ({ children }) => (
+                                    <span className="m-0 inline">
+                                      {children}
+                                    </span>
+                                  ),
                                   a: ({ node, ...props }) => (
-                                    <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
+                                    <a
+                                      {...props}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 underline hover:text-blue-800"
+                                    >
                                       {props.children}
                                     </a>
                                   ),
@@ -167,11 +398,25 @@ export default function MessageItem({
                           title={copied ? "Copied!" : "Copy"}
                         >
                           {copied ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
                               <path d="M20 6L9 17l-5-5" />
                             </svg>
                           ) : (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
                               <rect x="9" y="9" width="13" height="13" rx="2" />
                               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                             </svg>
@@ -202,17 +447,20 @@ export default function MessageItem({
           )}
           {hasFUs && (
             <div className="lg:flex-1 text-xs mt-4">
-              <div className="text-xs font-medium text-gray-700 mb-1">Follow-up questions</div>
+              <div className="text-xs font-medium text-gray-700 mb-1">
+                Follow-up questions
+              </div>
               <div className="flex flex-wrap gap-2">
                 {metadata!.follow_up_questions!.map((q, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => onFollowUpClick?.(q)}
-                    className={`text-xs text-start px-2 py-1 rounded border ${message.role === "user"
-                      ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
-                      : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
-                      } transition-colors`}
+                    className={`text-xs text-start px-2 py-1 rounded border ${
+                      message.role === "user"
+                        ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
+                        : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
+                    } transition-colors`}
                     title={q}
                   >
                     {q}
@@ -222,7 +470,13 @@ export default function MessageItem({
             </div>
           )}
           {timestampText && (
-            <div className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"}`}>{timestampText}</div>
+            <div
+              className={`text-xs text-gray-500 mt-1 ${
+                message.role === "user" ? "text-right" : "text-left"
+              }`}
+            >
+              {timestampText}
+            </div>
           )}
         </div>
         {message.role === "user" && (
@@ -236,14 +490,28 @@ export default function MessageItem({
 
   // Full version
   return (
-    <div className={`flex items-start gap-3 mb-6 ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+    <div
+      className={`flex items-start gap-3 mb-6 ${
+        message.role === "user" ? "justify-end" : "justify-start"
+      }`}
+    >
       {message.role !== "user" && (
-        <div className="w-8 h-8 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-sm font-medium">A</div>
+        <div className="w-8 h-8 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-sm font-medium">
+          A
+        </div>
       )}
       <div className="flex-1 max-w-[80%]">
-        <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+        <div
+          className={`flex ${
+            message.role === "user" ? "justify-end" : "justify-start"
+          }`}
+        >
           <div
-            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"} ${message.role !== "user" ? "relative group" : ""}`}
+            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${
+              message.role === "user"
+                ? "bg-blue-500 text-white rounded-br-sm"
+                : "bg-gray-100 text-gray-800 rounded-bl-sm"
+            } ${message.role !== "user" ? "relative group" : ""}`}
           >
             {/* Copy button for agent messages (top-right) */}
             {message.role !== "user" && !isWaiting && (
@@ -255,18 +523,32 @@ export default function MessageItem({
                 title={copied ? "Copied!" : "Copy"}
               >
                 {copied ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
                     <path d="M20 6L9 17l-5-5" />
                   </svg>
                 ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
                     <rect x="9" y="9" width="13" height="13" rx="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
                 )}
               </button>
             )}
-            <div className="whitespace-pre-line leading-relaxed text-sm">
+            <div className="leading-relaxed text-sm">
               <div className={message.role === "user" ? "" : "mb-2"}>
                 {message.role === "user" ? (
                   message.content
@@ -277,21 +559,205 @@ export default function MessageItem({
                   </span>
                 ) : (
                   <>
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      components={{
-                        a: ({ node, ...props }) => (
-                          <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
-                            {props.children}
-                          </a>
-                        ),
-                      }}
-                    >
-                      {message.content}
-                    </ReactMarkdown>
+                    <div className="markdown-content">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        components={{
+                          // Headings
+                          h1: ({ node, ...props }) => (
+                            <h1
+                              {...props}
+                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h2: ({ node, ...props }) => (
+                            <h2
+                              {...props}
+                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h3: ({ node, ...props }) => {
+                            const text =
+                              typeof props.children === "string"
+                                ? props.children
+                                : Array.isArray(props.children)
+                                ? props.children.join("")
+                                : "";
+                            // Some h3 headings have background highlight (like "Transparency Requirements")
+                            const hasHighlight =
+                              text.includes("Requirements") ||
+                              text.includes("Expectations") ||
+                              text.includes("Principles");
+                            return (
+                              <h3
+                                {...props}
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
+                                  hasHighlight
+                                    ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                    : ""
+                                }`}
+                              />
+                            );
+                          },
+                          h4: ({ node, ...props }) => (
+                            <h4
+                              {...props}
+                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h5: ({ node, ...props }) => (
+                            <h5
+                              {...props}
+                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h6: ({ node, ...props }) => (
+                            <h6
+                              {...props}
+                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          // Paragraphs
+                          p: ({ node, ...props }) => (
+                            <p
+                              {...props}
+                              className="mb-3 leading-relaxed text-gray-800 last:mb-0"
+                            />
+                          ),
+                          // Lists
+                          ul: ({ node, ...props }) => (
+                            <ul
+                              {...props}
+                              className="my-3 ml-6 list-disc space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          ol: ({ node, ...props }) => (
+                            <ol
+                              {...props}
+                              className="my-3 ml-6 list-decimal space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          li: ({ node, ...props }) => (
+                            <li {...props} className="leading-relaxed pl-1" />
+                          ),
+                          // Task lists (checkboxes)
+                          input: ({ node, ...props }) => {
+                            if (props.type === "checkbox") {
+                              return (
+                                <input
+                                  {...props}
+                                  className="mr-2 accent-blue-600"
+                                  disabled
+                                  readOnly
+                                />
+                              );
+                            }
+                            return <input {...props} />;
+                          },
+                          // Links
+                          a: ({ node, ...props }) => (
+                            <a
+                              {...props}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 underline hover:text-blue-800"
+                            >
+                              {props.children}
+                            </a>
+                          ),
+                          // Tables
+                          table: ({ node, ...props }) => (
+                            <div className="my-4 overflow-x-auto">
+                              <table
+                                {...props}
+                                className="min-w-full border-collapse border border-gray-300"
+                              />
+                            </div>
+                          ),
+                          thead: ({ node, ...props }) => (
+                            <thead {...props} className="bg-gray-50" />
+                          ),
+                          tbody: ({ node, ...props }) => <tbody {...props} />,
+                          tr: ({ node, ...props }) => (
+                            <tr
+                              {...props}
+                              className="border-b border-gray-300"
+                            />
+                          ),
+                          th: ({ node, ...props }) => (
+                            <th
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-900 bg-gray-50"
+                            />
+                          ),
+                          td: ({ node, ...props }) => (
+                            <td
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-gray-800"
+                            />
+                          ),
+                          // Blockquotes
+                          blockquote: ({ node, ...props }) => (
+                            <blockquote
+                              {...props}
+                              className="border-l-4 border-gray-300 pl-4 my-4 italic text-gray-700"
+                            />
+                          ),
+                          // Code
+                          code: ({ node, className, ...props }: any) => {
+                            const isInline =
+                              !className || !className.includes("language-");
+                            if (isInline) {
+                              return (
+                                <code
+                                  {...props}
+                                  className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800"
+                                />
+                              );
+                            }
+                            return (
+                              <code
+                                {...props}
+                                className={`block bg-gray-100 p-3 rounded text-sm font-mono text-gray-800 overflow-x-auto ${
+                                  className || ""
+                                }`}
+                              />
+                            );
+                          },
+                          pre: ({ node, ...props }) => (
+                            <pre
+                              {...props}
+                              className="bg-gray-100 p-3 rounded my-3 overflow-x-auto"
+                            />
+                          ),
+                          // Horizontal rule
+                          hr: ({ node, ...props }) => (
+                            <hr
+                              {...props}
+                              className="my-6 border-t border-gray-300"
+                            />
+                          ),
+                          // Strong/Bold
+                          strong: ({ node, ...props }) => (
+                            <strong
+                              {...props}
+                              className="font-semibold text-gray-900"
+                            />
+                          ),
+                          // Emphasis/Italic
+                          em: ({ node, ...props }) => (
+                            <em {...props} className="italic" />
+                          ),
+                        }}
+                      >
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
                     {hasRefs && (
                       <div className="lg:flex-1 text-xs mt-4">
-                        <div className="font-medium text-gray-700 mb-1">References</div>
+                        <div className="font-medium text-gray-700 mb-1">
+                          References
+                        </div>
                         <ul className="list-disc list-inside space-y-1 text-gray-700">
                           {metadata!.references_list!.map((ref, idx) => (
                             <li key={idx} className="leading-snug">
@@ -299,7 +765,12 @@ export default function MessageItem({
                                 remarkPlugins={[remarkGfm]}
                                 components={{
                                   a: ({ node, ...props }) => (
-                                    <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
+                                    <a
+                                      {...props}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 underline hover:text-blue-800"
+                                    >
                                       {props.children}
                                     </a>
                                   ),
@@ -323,11 +794,25 @@ export default function MessageItem({
                           title={copied ? "Copied!" : "Copy"}
                         >
                           {copied ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
                               <path d="M20 6L9 17l-5-5" />
                             </svg>
                           ) : (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
                               <rect x="9" y="9" width="13" height="13" rx="2" />
                               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                             </svg>
@@ -353,7 +838,9 @@ export default function MessageItem({
 
               {hasFUs && (
                 <div className="lg:flex-1 text-xs mt-4">
-                  <div className="font-medium text-gray-700 mb-1">Follow-up questions</div>
+                  <div className="font-medium text-gray-700 mb-1">
+                    Follow-up questions
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {metadata!.follow_up_questions!.map((q, idx) => (
                       <button
@@ -374,7 +861,13 @@ export default function MessageItem({
         </div>
 
         {timestampText && (
-          <div className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"}`}>{timestampText}</div>
+          <div
+            className={`text-xs text-gray-500 mt-1 ${
+              message.role === "user" ? "text-right" : "text-left"
+            }`}
+          >
+            {timestampText}
+          </div>
         )}
       </div>
 
