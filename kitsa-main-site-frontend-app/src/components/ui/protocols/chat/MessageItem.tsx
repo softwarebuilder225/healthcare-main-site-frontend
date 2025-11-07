@@ -3,6 +3,7 @@ import { Message } from "@/types/protocol-agent";
 import { UserAvatar } from "../../Avatar";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
 import { DotEllipsis } from "./DotEllipsis";
 
 interface MessageItemProps {
@@ -110,7 +111,7 @@ export default function MessageItem({
               className={`px-3 py-2 rounded-lg text-sm max-w-full ${
                 message.role === "user"
                   ? "bg-blue-500 text-white rounded-br-sm"
-                  : "bg-gray-100 text-gray-800 rounded-bl-sm"
+                  : "bg-white text-gray-800 rounded-bl-sm"
               } ${message.role !== "user" ? "relative group" : ""}`}
             >
               {/* Copy button for agent messages (top-right) */}
@@ -161,6 +162,7 @@ export default function MessageItem({
                     <div className="markdown-content">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeHighlight]}
                         components={{
                           // Headings
                           h1: ({ node, ...props }) => (
@@ -192,7 +194,7 @@ export default function MessageItem({
                                 {...props}
                                 className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
                                   hasHighlight
-                                    ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                    ? "bg-black text-white px-2 py-1 rounded inline-block"
                                     : ""
                                 }`}
                               />
@@ -303,32 +305,69 @@ export default function MessageItem({
                             />
                           ),
                           // Code
-                          code: ({ node, className, ...props }: any) => {
-                            const isInline =
-                              !className || !className.includes("language-");
+                          code: ({
+                            node,
+                            className,
+                            children,
+                            ...props
+                          }: any) => {
+                            const match = /language-(\w+)/.exec(
+                              className || ""
+                            );
+                            const isInline = !match;
+
                             if (isInline) {
                               return (
                                 <code
                                   {...props}
-                                  className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800"
-                                />
+                                  className="bg-[#1F2937] text-[#F9FAFB] px-1.5 py-0.5 rounded text-sm font-mono text-gray-800"
+                                >
+                                  {children}
+                                </code>
                               );
                             }
+
+                            // rehype-highlight adds 'hljs' class and language class
                             return (
                               <code
                                 {...props}
-                                className={`block bg-gray-100 p-3 rounded text-sm font-mono text-gray-800 overflow-x-auto ${
+                                className={`${
                                   className || ""
-                                }`}
-                              />
+                                } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono`}
+                              >
+                                {children}
+                              </code>
                             );
                           },
-                          pre: ({ node, ...props }) => (
-                            <pre
-                              {...props}
-                              className="bg-gray-100 p-3 rounded my-3 overflow-x-auto"
-                            />
-                          ),
+                          pre: ({ node, children, ...props }: any) => {
+                            // rehype-highlight wraps code in pre, so we need to handle it properly
+                            const hasHighlightedCode =
+                              node?.children?.[0]?.properties?.className?.some(
+                                (cls: string) =>
+                                  typeof cls === "string" &&
+                                  (cls.includes("hljs") ||
+                                    cls.includes("language-"))
+                              );
+
+                            if (hasHighlightedCode) {
+                              return (
+                                <pre
+                                  {...props}
+                                  className="bg-[#1F2937] text-[#F9FAFB] rounded my-3 overflow-x-auto p-0"
+                                >
+                                  {children}
+                                </pre>
+                              );
+                            }
+                            return (
+                              <pre
+                                {...props}
+                                className="bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto"
+                              >
+                                {children}
+                              </pre>
+                            );
+                          },
                           // Horizontal rule
                           hr: ({ node, ...props }) => (
                             <hr
@@ -562,6 +601,7 @@ export default function MessageItem({
                     <div className="markdown-content">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeHighlight]}
                         components={{
                           // Headings
                           h1: ({ node, ...props }) => (
@@ -704,32 +744,69 @@ export default function MessageItem({
                             />
                           ),
                           // Code
-                          code: ({ node, className, ...props }: any) => {
-                            const isInline =
-                              !className || !className.includes("language-");
+                          code: ({
+                            node,
+                            className,
+                            children,
+                            ...props
+                          }: any) => {
+                            const match = /language-(\w+)/.exec(
+                              className || ""
+                            );
+                            const isInline = !match;
+
                             if (isInline) {
                               return (
                                 <code
                                   {...props}
                                   className="bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800"
-                                />
+                                >
+                                  {children}
+                                </code>
                               );
                             }
+
+                            // rehype-highlight adds 'hljs' class and language class
                             return (
                               <code
                                 {...props}
-                                className={`block bg-gray-100 p-3 rounded text-sm font-mono text-gray-800 overflow-x-auto ${
+                                className={`${
                                   className || ""
-                                }`}
-                              />
+                                } block bg-white text-gray-800 p-3 rounded my-3 overflow-x-auto text-sm font-mono border border-gray-200`}
+                              >
+                                {children}
+                              </code>
                             );
                           },
-                          pre: ({ node, ...props }) => (
-                            <pre
-                              {...props}
-                              className="bg-gray-100 p-3 rounded my-3 overflow-x-auto"
-                            />
-                          ),
+                          pre: ({ node, children, ...props }: any) => {
+                            // rehype-highlight wraps code in pre, so we need to handle it properly
+                            const hasHighlightedCode =
+                              node?.children?.[0]?.properties?.className?.some(
+                                (cls: string) =>
+                                  typeof cls === "string" &&
+                                  (cls.includes("hljs") ||
+                                    cls.includes("language-"))
+                              );
+
+                            if (hasHighlightedCode) {
+                              return (
+                                <pre
+                                  {...props}
+                                  className="bg-[#1F2937] text-[#F9FAFB] rounded my-3 overflow-x-auto border border-gray-200"
+                                >
+                                  {children}
+                                </pre>
+                              );
+                            }
+                            return (
+                              <pre
+                                {...props}
+                                className="bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto"
+                              >
+                                {children}
+                              </pre>
+                            );
+                          },
                           // Horizontal rule
                           hr: ({ node, ...props }) => (
                             <hr

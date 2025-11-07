@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Highlight.js styles for code syntax highlighting */
+@import "highlight.js/styles/github.css";
+
+/* Override highlight.js styles for black background code blocks */
+.hljs {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Ensure code blocks with syntax highlighting have proper styling */
+pre code.hljs {
+  background: #000000 !important;
+  color: #ffffff !important;
+  padding: 0.75rem !important;
+  display: block !important;
+  overflow-x: auto !important;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
