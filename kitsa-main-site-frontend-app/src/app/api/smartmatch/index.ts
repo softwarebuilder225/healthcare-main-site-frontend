@@ -57,12 +57,6 @@ const splitCriteriaWeightSchema = Yup.object().shape({
   version_id: Yup.number(),
 });
 
-const smartmatchJobsDashboardSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  page: Yup.number().required(),
-  limit: Yup.number().required(),
-});
-
 const smartmatchJobsDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   job_id: Yup.string().required(),
@@ -150,12 +144,6 @@ interface SplitCriteriaWeightData {
     }>;
   };
   version_id?: number;
-}
-
-interface SmartmatchJobsDashboardData {
-  nct_id: string;
-  page: number;
-  limit: number;
 }
 
 interface SmartmatchJobsDetailData {
@@ -290,30 +278,6 @@ export const smartmatchCriteria = async (
       throw error;
     } else {
       throw new Error("An unexpected error occurred while processing criteria");
-    }
-  }
-};
-
-export const smartmatchJobsDashboard = async (
-  data: SmartmatchJobsDashboardData
-) => {
-  try {
-    await smartmatchJobsDashboardSchema.validate(data);
-    const response = await apiClient.post("/smart_match/jobs/dashboard", data);
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch jobs dashboard");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching jobs dashboard"
-      );
     }
   }
 };

@@ -71,6 +71,20 @@ const smartmatchDetailUpdateSchema = Yup.object().shape({
   }),
 });
 
+interface SmartmatchJobsDashboardData {
+  trial_id: number;
+  status?: string;
+  page: number;
+  limit: number;
+}
+
+const smartmatchJobsDashboardSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  status: Yup.string().optional().nullable(),
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+});
+
 export const updateSmartMatchVolunteerDetails = async (
   data: SmartmatchVolunteerDetailsUpdateData
 ) => {
@@ -164,6 +178,35 @@ export const updateSmartMatchDetails = async (data: any) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while updating detail");
+    }
+  }
+};
+
+export const filterSmartMatchJobs = async (
+  data: SmartmatchJobsDashboardData
+) => {
+  try {
+    await smartmatchJobsDashboardSchema.validate(data);
+    const { trial_id, page = 0, limit = 25, status } = data;
+    const response = await apiClient.get(
+      `/prescreening/${trial_id}/smartmatch/jobs?page=${page}&limit=${limit}&status=${
+        status || ""
+      }`
+    );
+    const responseData = response.data;
+
+    if (responseData.status === "FAILED") {
+      throw new Error(responseData.message || "Failed to fetch jobs dashboard");
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching jobs dashboard"
+      );
     }
   }
 };

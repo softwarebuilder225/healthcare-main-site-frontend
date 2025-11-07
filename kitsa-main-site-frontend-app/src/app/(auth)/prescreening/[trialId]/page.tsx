@@ -571,7 +571,7 @@ export default function PrescreeningDetailsPage({
         label: "SmartMatch Jobs",
         buttonType: "primary" as const,
         onClick: () => {
-          window.location.href = `/my-trials/details/${trialId}/smart-match-jobs`;
+          window.location.href = `/prescreening/${trialId}/smart-match-jobs`;
         },
       },
       {
