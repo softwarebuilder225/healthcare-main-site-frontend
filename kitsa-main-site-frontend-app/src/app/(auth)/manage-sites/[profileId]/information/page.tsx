@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   EditOutlined,
@@ -26,6 +26,7 @@ import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Checkbox from "@/components/ui/Checkbox";
+import ChipItems from "@/components/ui/ChipItems";
 
 import { EditSiteNameModal } from "../EditSiteNameModal";
 import { EditSiteLocationModal } from "../EditSiteLocationModal";
@@ -34,6 +35,7 @@ import SiteInformationModal from "../SiteInformationModal";
 import PrimaryContactModal from "../PrimaryContactModal";
 import SocialProfilesModal from "../SocialProfilesModal";
 import GoogleMapsDataModal from "../GoogleMapsDataModal";
+import QASectionModal from "../QASectionModal";
 
 import {
   getSiteDetailInfo,
@@ -65,6 +67,18 @@ export default function InformationPage() {
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
 
+  const userData = localStorage.getItem("user-data");
+
+  const isKitsaAdmin = useMemo(() => {
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
+
   const [loading, setLoading] = useState(false);
   const [siteDetails, setSiteDetails] = useState<any>(null);
   const [modalLoading, setModalLoading] = useState(false);
@@ -76,6 +90,14 @@ export default function InformationPage() {
     useState(false);
   const [isSocialProfilesModalOpen, setIsSocialProfilesModalOpen] =
     useState(false);
+  const [isSiteInfoQAModalOpen, setIsSiteInfoQAModalOpen] = useState(false);
+  const [isTeamExpertiseModalOpen, setIsTeamExpertiseModalOpen] =
+    useState(false);
+  const [isCapabilitiesModalOpen, setIsCapabilitiesModalOpen] = useState(false);
+  const [isInfrastructureModalOpen, setIsInfrastructureModalOpen] =
+    useState(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<string | null>(null);
 
   // QA form state
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
@@ -387,22 +409,100 @@ export default function InformationPage() {
     return payload;
   };
 
-  const handleSubmit = async () => {
-    setIsSubmitting(true);
+  const handleUpdateQA = async (
+    groupName: string,
+    updatedData: Record<string, any>
+  ) => {
+    setModalLoading(true);
     try {
-      const answersPayload = buildPayloadFromFormData();
-      const response = await updateSiteQA(Number(siteDetails?.site_id), {
-        answers: answersPayload,
+      // Build payload ONLY for the section being updated (updatedData)
+      const defMap = buildDefinitionMap(qaDefinitions);
+      const payload: Record<string, any> = {};
+
+      // Only process the questions in the updated section
+      Object.entries(updatedData).forEach(([questionId, value]) => {
+        const def = defMap[questionId];
+        if (!def) return;
+
+        if (def.form_field_type === "multiselect_with_other") {
+          if (
+            value &&
+            typeof value === "object" &&
+            value.standard !== undefined
+          ) {
+            const options = def?.allowed_values?.options || [];
+            const standardValues = (value.standard || []).map(
+              (label: string) => {
+                const option = options.find((opt: any) => opt.label === label);
+                return option?.value || label;
+              }
+            );
+            payload[questionId] = {
+              standard: standardValues,
+              custom: value.custom || [],
+            };
+          } else if (Array.isArray(value)) {
+            const options = def?.allowed_values?.options || [];
+            const standardSet = new Set(
+              options.map((opt: any) =>
+                opt?.value !== undefined ? opt.value : opt
+              )
+            );
+            const selectedValues: string[] = value as string[];
+            const standard: string[] = [];
+            const custom: string[] = [];
+            selectedValues.forEach((v) => {
+              if (standardSet.has(v)) standard.push(v);
+              else if (typeof v === "string" && v.trim().length > 0)
+                custom.push(v);
+            });
+            payload[questionId] = { standard, custom };
+          } else {
+            payload[questionId] = { standard: [], custom: [] };
+          }
+        } else if (def.form_field_type === "multiselect") {
+          const options = def?.allowed_values?.options || [];
+          const convertedValues = (value || []).map((label: string) => {
+            const option = options.find((opt: any) => opt.label === label);
+            return option?.value || label;
+          });
+          payload[questionId] = convertedValues;
+        } else {
+          payload[questionId] = value;
+        }
       });
+
+      const response = await updateSiteQA(Number(siteDetails?.site_id), {
+        answers: payload,
+      });
+
       if (response.status === "success") {
-        showSuccessToast("Site Q&A information updated successfully");
+        // Only update formData after successful API response
+        const updatedFormData = { ...formData, ...updatedData };
+        setFormData(updatedFormData);
+
+        showSuccessToast(response?.message || "Section updated successfully!");
+        // Close the appropriate modal
+        if (groupName === "site_info" || groupName === "basic_information") {
+          setIsSiteInfoQAModalOpen(false);
+        } else if (groupName === "team_expertise") {
+          setIsTeamExpertiseModalOpen(false);
+        } else if (groupName === "capabilities_experience") {
+          setIsCapabilitiesModalOpen(false);
+        } else if (groupName === "infrastructure") {
+          setIsInfrastructureModalOpen(false);
+        } else if (groupName === "about") {
+          setIsAboutModalOpen(false);
+        }
       } else {
-        showErrorToast(response.message || "Failed to update site Q&A");
+        showErrorToast(response.message || "Failed to update section");
+        // Don't update formData if API call failed
       }
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to update site Q&A");
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update section.");
+      // Don't update formData if API call failed
     } finally {
-      setIsSubmitting(false);
+      setModalLoading(false);
     }
   };
 
@@ -780,7 +880,6 @@ export default function InformationPage() {
       const response = await getLocationDataGoogleMaps(requestData);
 
       if (response.status === "success") {
-        console.log("response.......", response);
         const data = Array.isArray(response?.google_maps_data?.data)
           ? response.google_maps_data.data[0]
           : response?.google_maps_data?.data ||
@@ -799,6 +898,173 @@ export default function InformationPage() {
     }
   };
 
+  // Read-only field renderer for display
+  const renderReadOnlyField = (question: any) => {
+    const { question_id, label, form_field_type, allowed_values } = question;
+    const value = formData[question_id];
+
+    switch (form_field_type) {
+      case "number":
+        return (
+          <div
+            key={question_id}
+            className="mb-4 w-full md:w-full lg:w-1/3 pr-2"
+          >
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              <span className="text-sm text-[#101828]">
+                {value !== null && value !== undefined ? value : "N/A"}
+              </span>
+            </div>
+          </div>
+        );
+
+      case "textarea":
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              <span className="text-sm text-[#101828] whitespace-pre-wrap">
+                {value || "N/A"}
+              </span>
+            </div>
+          </div>
+        );
+
+      case "boolean":
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <span className="text-sm text-[#101828]">
+              {label}: {value ? "Yes" : "No"}
+            </span>
+          </div>
+        );
+
+      case "multiselect":
+        const multiselectOptions =
+          allowed_values?.options?.map((option: any) => ({
+            label: option.label || option,
+            value: option.value || option,
+          })) || [];
+
+        // Convert values to labels for display
+        // Handle both cases: if value is already a label, use it; if it's a value, convert to label
+        const multiselectLabels: string[] = [];
+        if (Array.isArray(value) && value.length > 0) {
+          value.forEach((v: string) => {
+            // Check if v is already a label
+            const labelOption = multiselectOptions.find(
+              (opt: any) => opt.label === v
+            );
+            if (labelOption) {
+              multiselectLabels.push(v);
+            } else {
+              // Try to find by value
+              const valueOption = multiselectOptions.find(
+                (opt: any) => opt.value === v
+              );
+              multiselectLabels.push(valueOption?.label || v);
+            }
+          });
+        }
+
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              {multiselectLabels.length > 0 ? (
+                <ChipItems items={multiselectLabels} size="medium" />
+              ) : (
+                <span className="text-sm text-gray-500">No items selected</span>
+              )}
+            </div>
+          </div>
+        );
+
+      case "multiselect_with_other":
+        const standardOptions =
+          allowed_values?.options?.map((option: any) => ({
+            label: option.label || option,
+            value: option.value || option,
+          })) || [];
+
+        // Build display array combining standard and custom
+        const displayItems: string[] = [];
+        if (
+          value &&
+          typeof value === "object" &&
+          value.standard !== undefined
+        ) {
+          // Convert standard values to labels
+          (value.standard || []).forEach((v: string) => {
+            // Check if v is already a label
+            const labelOption = standardOptions.find(
+              (opt: any) => opt.label === v
+            );
+            if (labelOption) {
+              displayItems.push(v);
+            } else {
+              // Try to find by value
+              const valueOption = standardOptions.find(
+                (opt: any) => opt.value === v
+              );
+              displayItems.push(valueOption?.label || v);
+            }
+          });
+          // Add custom values
+          if (value.custom && Array.isArray(value.custom)) {
+            displayItems.push(...value.custom);
+          }
+        } else if (Array.isArray(value)) {
+          const standardSet = new Set(
+            standardOptions.map((opt: any) => opt.value)
+          );
+          const standardLabelSet = new Set(
+            standardOptions.map((opt: any) => opt.label)
+          );
+          value.forEach((v: string) => {
+            if (standardSet.has(v)) {
+              // It's a value, convert to label
+              const option = standardOptions.find(
+                (opt: any) => opt.value === v
+              );
+              displayItems.push(option?.label || v);
+            } else if (standardLabelSet.has(v)) {
+              // It's already a label
+              displayItems.push(v);
+            } else {
+              // It's a custom value
+              displayItems.push(v);
+            }
+          });
+        }
+
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              {displayItems.length > 0 ? (
+                <ChipItems items={displayItems} size="medium" />
+              ) : (
+                <span className="text-sm text-gray-500">No items selected</span>
+              )}
+            </div>
+          </div>
+        );
+
+      default:
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              <span className="text-sm text-[#101828]">{value || "N/A"}</span>
+            </div>
+          </div>
+        );
+    }
+  };
+
+  // Editable field renderer for modals
   const renderFormField = (question: any) => {
     const { question_id, label, form_field_type, allowed_values } = question;
     const value = formData[question_id];
@@ -1032,9 +1298,79 @@ export default function InformationPage() {
     }
   };
 
+  const getGroupTitle = (groupName: string) => {
+    const titleMap: Record<string, string> = {
+      site_info: "Site Info",
+      basic_information: "Site Info",
+      site_overview: "Site Info",
+      site_information: "Site Info",
+      team_expertise: "Team & Expertise",
+      capabilities_experience: "Capabilities & Experience",
+      infrastructure: "Infrastructure",
+      about: "About",
+    };
+    return titleMap[groupName] || groupName;
+  };
+
+  const handleEditClick = (groupName: string) => {
+    // Handle site_info variations
+    if (
+      groupName === "site_info" ||
+      groupName === "site_overview" ||
+      groupName === "site_information" ||
+      groupName === "basic_information"
+    ) {
+      setIsSiteInfoQAModalOpen(true);
+    } else if (
+      groupName === "team_expertise" ||
+      groupName === "team_and_expertise"
+    ) {
+      setIsTeamExpertiseModalOpen(true);
+    } else if (groupName === "capabilities_experience") {
+      setIsCapabilitiesModalOpen(true);
+    } else if (groupName === "infrastructure") {
+      setIsInfrastructureModalOpen(true);
+    } else if (groupName === "about") {
+      setIsAboutModalOpen(true);
+    } else {
+      console.log("Unknown group name:", groupName);
+      // Try to find the group and open appropriate modal
+      const processedGroups = processGroups(qaDefinitions);
+      const group = processedGroups.find(
+        (g: any) => g.group_name === groupName
+      );
+      if (group) {
+        const groupLabel = group.group_label?.toLowerCase() || "";
+        if (
+          groupLabel.includes("site info") ||
+          groupLabel.includes("site information") ||
+          groupLabel.includes("basic information")
+        ) {
+          setIsSiteInfoQAModalOpen(true);
+        } else if (
+          groupLabel.includes("team") ||
+          groupLabel.includes("expertise")
+        ) {
+          setIsTeamExpertiseModalOpen(true);
+        } else if (
+          groupLabel.includes("capabilities") ||
+          groupLabel.includes("experience")
+        ) {
+          setIsCapabilitiesModalOpen(true);
+        } else if (groupLabel.includes("infrastructure")) {
+          setIsInfrastructureModalOpen(true);
+        } else if (groupLabel.includes("about")) {
+          setIsAboutModalOpen(true);
+        }
+      }
+    }
+  };
+
   const renderGroup = (group: any) => {
-    const { group_name, questions } = group;
+    const { group_name, questions, group_label } = group;
     if (group_name === "therapeautic_experience") return null;
+
+    const groupTitle = group_label || getGroupTitle(group_name);
 
     // For "About" group, display all questions together without category grouping
     if (group_name === "about") {
@@ -1043,9 +1379,20 @@ export default function InformationPage() {
           key={group_name}
           className="rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]"
         >
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">About</h3>
+          <div className="flex items-center gap-2 mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">
+              {groupTitle}
+            </h3>
+            <button
+              onClick={() => handleEditClick(group_name)}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+              title={`Edit ${groupTitle}`}
+            >
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            </button>
+          </div>
           <div className="lg:flex lg:flex-wrap">
-            {questions.map((question: any) => renderFormField(question))}
+            {questions.map((question: any) => renderReadOnlyField(question))}
           </div>
         </div>
       );
@@ -1059,18 +1406,71 @@ export default function InformationPage() {
       return acc;
     }, {});
 
-    return Object.entries(groupedQuestions).map(
+    const categoryEntries = Object.entries(groupedQuestions);
+    const hasMultipleCategories = categoryEntries.length > 1;
+
+    // If multiple categories, show group title with Edit icon at the top
+    if (hasMultipleCategories) {
+      return (
+        <div
+          key={group_name}
+          className="rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]"
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">
+              {groupTitle}
+            </h3>
+            <button
+              onClick={() => handleEditClick(group_name)}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+              title={`Edit ${groupTitle}`}
+            >
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            </button>
+          </div>
+          {categoryEntries.map(
+            ([categoryName, categoryQuestions]: [string, any]) => (
+              <div
+                key={`${group_name}-${categoryName}`}
+                className="mb-4 last:mb-0"
+              >
+                <h4 className="text-base font-medium text-gray-700 mb-2">
+                  {categoryName}
+                </h4>
+                <div className="lg:flex lg:flex-wrap">
+                  {categoryQuestions.map((question: any) =>
+                    renderReadOnlyField(question)
+                  )}
+                </div>
+              </div>
+            )
+          )}
+        </div>
+      );
+    }
+
+    // Single category - show category name with Edit icon
+    return categoryEntries.map(
       ([categoryName, categoryQuestions]: [string, any]) => (
         <div
           key={`${group_name}-${categoryName}`}
           className="rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]"
         >
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            {categoryName}
-          </h3>
+          <div className="flex items-center gap-2 mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">
+              {categoryName}
+            </h3>
+            <button
+              onClick={() => handleEditClick(group_name)}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+              title={`Edit ${groupTitle}`}
+            >
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            </button>
+          </div>
           <div className="lg:flex lg:flex-wrap">
             {categoryQuestions.map((question: any) =>
-              renderFormField(question)
+              renderReadOnlyField(question)
             )}
           </div>
         </div>
@@ -1182,33 +1582,35 @@ export default function InformationPage() {
                 siteName={siteDetails?.locations?.[0]?.name}
                 onEdit={() => setIsCoordinatesModalOpen(true)}
               />
-              <div className="flex flex-row justify-start gap-4 w-full">
-                <div className="text-website-400 flex-1">
-                  <TextField
-                    label=""
-                    id="google_maps_link"
-                    placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
-                    value={googleMapsLink}
-                    onChange={handleGoogleMapsLinkChange}
-                    error={!!googleMapsLinkError}
-                    helperText={googleMapsLinkError}
+              {isKitsaAdmin && (
+                <div className="flex flex-row justify-start gap-4 w-full">
+                  <div className="text-website-400 flex-1">
+                    <TextField
+                      label=""
+                      id="google_maps_link"
+                      placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
+                      value={googleMapsLink}
+                      onChange={handleGoogleMapsLinkChange}
+                      error={!!googleMapsLinkError}
+                      helperText={googleMapsLinkError}
+                    />
+                  </div>
+                  <Button
+                    title={
+                      isFetchingGoogleMaps ? "Fetching..." : "Fetch Google Info"
+                    }
+                    variant="primary"
+                    type="button"
+                    onClick={handleFetchGoogleInfo}
+                    disabled={isFetchingGoogleMaps}
+                    endIcon={
+                      isFetchingGoogleMaps ? (
+                        <Spin size="small" color="white" />
+                      ) : undefined
+                    }
                   />
                 </div>
-                <Button
-                  title={
-                    isFetchingGoogleMaps ? "Fetching..." : "Fetch Google Info"
-                  }
-                  variant="primary"
-                  type="button"
-                  onClick={handleFetchGoogleInfo}
-                  disabled={isFetchingGoogleMaps}
-                  endIcon={
-                    isFetchingGoogleMaps ? (
-                      <Spin size="small" color="white" />
-                    ) : undefined
-                  }
-                />
-              </div>
+              )}
             </div>
             <div className="w-full lg:w-[65%] flex flex-col">
               <MainCard className="flex flex-col p-6" border={true}>
@@ -1342,9 +1744,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
+                          <a
+                            href={formData.facebook_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
                             Facebook
-                          </span>
+                          </a>
                           <a
                             href={formData.facebook_page_url}
                             target="_blank"
@@ -1363,9 +1770,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
+                          <a
+                            href={formData.instagram_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
                             Instagram
-                          </span>
+                          </a>
                           <a
                             href={formData.instagram_profile_url}
                             target="_blank"
@@ -1384,7 +1796,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Yelp</span>
+                          <a
+                            href={formData.yelp_business_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            Yelp
+                          </a>
                           <a
                             href={formData.yelp_business_page_url}
                             target="_blank"
@@ -1403,7 +1822,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">TikTok</span>
+                          <a
+                            href={formData.tiktok_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            TikTok
+                          </a>
                           <a
                             href={formData.tiktok_profile_url}
                             target="_blank"
@@ -1422,9 +1848,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
+                          <a
+                            href={formData.snapchat_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
                             Snapchat
-                          </span>
+                          </a>
                           <a
                             href={formData.snapchat_profile_url}
                             target="_blank"
@@ -1443,9 +1874,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
+                          <a
+                            href={formData.twitter_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
                             Twitter
-                          </span>
+                          </a>
                           <a
                             href={formData.twitter_profile_url}
                             target="_blank"
@@ -1464,9 +1900,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
+                          <a
+                            href={formData.linkedIn_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
                             LinkedIn
-                          </span>
+                          </a>
                           <a
                             href={formData.linkedIn_page_url}
                             target="_blank"
@@ -1485,7 +1926,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">GitHub</span>
+                          <a
+                            href={formData.gitHub_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            GitHub
+                          </a>
                           <a
                             href={formData.gitHub_profile_url}
                             target="_blank"
@@ -1504,9 +1952,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
+                          <a
+                            href={formData.youtube_channel_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
                             YouTube
-                          </span>
+                          </a>
                           <a
                             href={formData.youtube_channel_url}
                             target="_blank"
@@ -1525,9 +1978,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
+                          <a
+                            href={formData.pinterest_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
                             Pinterest
-                          </span>
+                          </a>
                           <a
                             href={formData.pinterest_profile_url}
                             target="_blank"
@@ -1792,18 +2250,6 @@ export default function InformationPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {processGroups(qaDefinitions).map((group) => renderGroup(group))}
         </div>
-        <div className="flex justify-end items-center mt-6">
-          <Button
-            title="Save Changes"
-            variant="secondary"
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="px-6"
-            endIcon={
-              isSubmitting ? <Spin size="small" color="white" /> : undefined
-            }
-          />
-        </div>
       </div>
 
       <EditSiteNameModal
@@ -1895,6 +2341,103 @@ export default function InformationPage() {
         data={googleMapsData}
         profileId={String(profileId)}
       />
+
+      {/* QA Section Modals */}
+      {(() => {
+        const processedGroups = processGroups(qaDefinitions);
+
+        // Try to find site_info group - check for exact match first, then try variations
+        const siteInfoGroup = processedGroups.find(
+          (g) =>
+            g.group_name === "site_info" ||
+            g.group_name === "site_overview" ||
+            g.group_name === "site_information" ||
+            g.group_name === "basic_information" ||
+            (g.group_label && g.group_label.toLowerCase().includes("site info"))
+        );
+
+        const teamExpertiseGroup = processedGroups.find(
+          (g) => g.group_name === "team_expertise"
+        );
+        const capabilitiesGroup = processedGroups.find(
+          (g) => g.group_name === "capabilities_experience"
+        );
+        const infrastructureGroup = processedGroups.find(
+          (g) => g.group_name === "infrastructure"
+        );
+        const aboutGroup = processedGroups.find(
+          (g) => g.group_name === "about"
+        );
+
+        return (
+          <>
+            {siteInfoGroup && (
+              <QASectionModal
+                isOpen={isSiteInfoQAModalOpen}
+                onClose={() => setIsSiteInfoQAModalOpen(false)}
+                onConfirm={(data) =>
+                  handleUpdateQA(siteInfoGroup.group_name, data)
+                }
+                title="Edit Site Info"
+                questions={siteInfoGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {teamExpertiseGroup && (
+              <QASectionModal
+                isOpen={isTeamExpertiseModalOpen}
+                onClose={() => setIsTeamExpertiseModalOpen(false)}
+                onConfirm={(data) => handleUpdateQA("team_expertise", data)}
+                title="Edit Team & Expertise"
+                questions={teamExpertiseGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {capabilitiesGroup && (
+              <QASectionModal
+                isOpen={isCapabilitiesModalOpen}
+                onClose={() => setIsCapabilitiesModalOpen(false)}
+                onConfirm={(data) =>
+                  handleUpdateQA("capabilities_experience", data)
+                }
+                title="Edit Capabilities & Experience"
+                questions={capabilitiesGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {infrastructureGroup && (
+              <QASectionModal
+                isOpen={isInfrastructureModalOpen}
+                onClose={() => setIsInfrastructureModalOpen(false)}
+                onConfirm={(data) => handleUpdateQA("infrastructure", data)}
+                title="Edit Infrastructure"
+                questions={infrastructureGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {aboutGroup && (
+              <QASectionModal
+                isOpen={isAboutModalOpen}
+                onClose={() => setIsAboutModalOpen(false)}
+                onConfirm={(data) => handleUpdateQA("about", data)}
+                title="Edit About"
+                questions={aboutGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }

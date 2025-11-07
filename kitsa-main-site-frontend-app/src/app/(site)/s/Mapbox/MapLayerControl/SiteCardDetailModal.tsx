@@ -1478,9 +1478,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .facebook_page_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             Facebook
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1508,9 +1517,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .instagram_profile_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             Instagram
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1538,9 +1556,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .yelp_business_page_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             Yelp
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1568,9 +1595,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .tiktok_profile_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             TikTok
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1598,9 +1634,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .snapchat_profile_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             Snapchat
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1628,9 +1673,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .twitter_profile_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             Twitter
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1658,9 +1712,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .linkedIn_page_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             LinkedIn
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1688,9 +1751,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .gitHub_profile_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             GitHub
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1718,9 +1790,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .youtube_channel_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             YouTube
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
@@ -1748,9 +1829,18 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
-                                          <span className="text-sm text-[#3E3E3E]">
+                                          <a
+                                            href={
+                                              state.apiResponse.qa
+                                                .social_profiles
+                                                .pinterest_profile_url
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                                          >
                                             Pinterest
-                                          </span>
+                                          </a>
                                           <a
                                             href={
                                               state.apiResponse.qa
