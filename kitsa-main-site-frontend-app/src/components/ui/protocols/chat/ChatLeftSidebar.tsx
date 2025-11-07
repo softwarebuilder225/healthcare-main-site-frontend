@@ -83,7 +83,7 @@ export default function ConversationSidebar({
       <div className="flex flex-col h-full overflow-hidden">
         {/* Sidebar Header */}
         <div
-          className={`flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${leftSidebarCollapsed ? "py-4" : "py-3 pt-[13px]"
+          className={`flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${leftSidebarCollapsed ? "p-[16px]" : "p-[16px]"
             }`}
         >
           <div className="flex items-center gap-3">
@@ -150,21 +150,19 @@ export default function ConversationSidebar({
 
         {/* Collapsed State */}
         {leftSidebarCollapsed ? (
-          <div className="hidden lg:flex flex-col items-center py-4 space-y-3 flex-1 overflow-y-auto">
-            {setShowStartModal && (
-              <button
-                onClick={() => setShowStartModal(true)}
-                className="p-2 rounded-full transition-colors duration-200 text-gray-500 hover:text-blue-700 hover:bg-blue-100"
-                title="New Chat"
-              >
-                <PlusOutlined className="text-sm" />
-              </button>
-            )}
-
+          <div
+            className="hidden lg:flex flex-col items-center py-6 space-y-4 flex-1 overflow-y-auto cursor-pointer"
+            onClick={() => setLeftSidebarCollapsed(false)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") setLeftSidebarCollapsed(false);
+            }}
+          >
             {/* Loading/Count indicator */}
             <div className="text-center">
               {loading ? (
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col text-center py-16">
                   <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
                   <div className="text-[10px] text-gray-500">Initializing...</div>
                 </div>
@@ -188,7 +186,7 @@ export default function ConversationSidebar({
                   variant="secondary"
                   title="New Chat"
                   size="small"
-                  className="mx-auto block shadow-none"
+                  className="px-3 mx-auto block shadow-none"
                   onClick={() => setShowStartModal(true)}
                   disabled={loading}
                 />
