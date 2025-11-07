@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { Message } from "@/types/protocol-agent";
 import { UserAvatar } from "../../Avatar";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from 'remark-gfm'
 import { DotEllipsis } from "./DotEllipsis";
 
 interface MessageItemProps {
@@ -19,6 +20,31 @@ export default function MessageItem({
   compact = false,
   onFollowUpClick,
 }: MessageItemProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async (text: string) => {
+    try {
+      const toCopy = String(text ?? "");
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(toCopy);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = toCopy;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {
+      console.error("Copy failed", e);
+    }
+  };
+
   const formatTimestamp = (date: Date) => {
     if (!(date instanceof Date) || isNaN(date.getTime())) return "";
     const hours = date.getHours();
@@ -61,8 +87,29 @@ export default function MessageItem({
         <div className="flex-1 max-w-[85%]">
           <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
-              className={`px-3 py-2 rounded-lg text-sm max-w-full ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"}`}
+              className={`px-3 py-2 rounded-lg text-sm max-w-full ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"} ${message.role !== "user" ? "relative group" : ""}`}
             >
+              {/* Copy button for agent messages (top-right) */}
+              {message.role !== "user" && !isWaiting && (
+                <button
+                  type="button"
+                  onClick={() => handleCopy(message.content as string)}
+                  className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 text-gray-500 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                  aria-label={copied ? "Copied" : "Copy message"}
+                  title={copied ? "Copied!" : "Copy"}
+                >
+                  {copied ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                      <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  )}
+                </button>
+              )}
               <div className="whitespace-pre-line leading-relaxed">
                 {message.role === "user" ? (
                   message.content
@@ -74,6 +121,7 @@ export default function MessageItem({
                 ) : (
                   <>
                     <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
                       components={{
                         a: ({ node, ...props }) => (
                           <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
@@ -91,6 +139,7 @@ export default function MessageItem({
                           {metadata!.references_list!.map((ref, idx) => (
                             <li key={idx} className="leading-snug">
                               <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
                                 components={{
                                   p: ({ children }) => <span className="m-0 inline">{children}</span>,
                                   a: ({ node, ...props }) => (
@@ -105,6 +154,30 @@ export default function MessageItem({
                             </li>
                           ))}
                         </ul>
+                      </div>
+                    )}
+                    {/* Bottom copy button (end of response) */}
+                    {!isWaiting && message.role !== "user" && (
+                      <div className="mt-3 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(message.content as string)}
+                          className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-gray-800"
+                          aria-label={copied ? "Copied" : "Copy message"}
+                          title={copied ? "Copied!" : "Copy"}
+                        >
+                          {copied ? (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          ) : (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                              <rect x="9" y="9" width="13" height="13" rx="2" />
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                          )}
+                          <span>{copied ? "Copied" : "Copy"}</span>
+                        </button>
                       </div>
                     )}
                   </>
@@ -170,8 +243,29 @@ export default function MessageItem({
       <div className="flex-1 max-w-[80%]">
         <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
           <div
-            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"}`}
+            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${message.role === "user" ? "bg-blue-500 text-white rounded-br-sm" : "bg-gray-100 text-gray-800 rounded-bl-sm"} ${message.role !== "user" ? "relative group" : ""}`}
           >
+            {/* Copy button for agent messages (top-right) */}
+            {message.role !== "user" && !isWaiting && (
+              <button
+                type="button"
+                onClick={() => handleCopy(message.content as string)}
+                className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 text-gray-500 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                aria-label={copied ? "Copied" : "Copy message"}
+                title={copied ? "Copied!" : "Copy"}
+              >
+                {copied ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                ) : (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                )}
+              </button>
+            )}
             <div className="whitespace-pre-line leading-relaxed text-sm">
               <div className={message.role === "user" ? "" : "mb-2"}>
                 {message.role === "user" ? (
@@ -184,6 +278,7 @@ export default function MessageItem({
                 ) : (
                   <>
                     <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
                       components={{
                         a: ({ node, ...props }) => (
                           <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
@@ -201,6 +296,7 @@ export default function MessageItem({
                           {metadata!.references_list!.map((ref, idx) => (
                             <li key={idx} className="leading-snug">
                               <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
                                 components={{
                                   a: ({ node, ...props }) => (
                                     <a {...props} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-800">
@@ -214,6 +310,30 @@ export default function MessageItem({
                             </li>
                           ))}
                         </ul>
+                      </div>
+                    )}
+                    {/* Bottom copy button (end of response) */}
+                    {!isWaiting && message.role !== "user" && (
+                      <div className="mt-3 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(message.content as string)}
+                          className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-gray-800"
+                          aria-label={copied ? "Copied" : "Copy message"}
+                          title={copied ? "Copied!" : "Copy"}
+                        >
+                          {copied ? (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          ) : (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                              <rect x="9" y="9" width="13" height="13" rx="2" />
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                          )}
+                          <span>{copied ? "Copied" : "Copy"}</span>
+                        </button>
                       </div>
                     )}
                   </>
