@@ -2,6 +2,7 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import ImageResize from "tiptap-extension-resize-image";
 import Highlight from "@tiptap/extension-highlight";
+import { TableKit } from "@tiptap/extension-table";
 import { useEffect, useState, useRef } from "react";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
@@ -301,13 +302,15 @@ const ToolbarButton = ({
     disabled={disabled}
     title={title}
     className={`px-2 py-1.5 rounded text-sm font-medium transition-all duration-150
-      ${isActive
-        ? "bg-blue-100 text-blue-700 border border-blue-200"
-        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+      ${
+        isActive
+          ? "bg-blue-100 text-blue-700 border border-blue-200"
+          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
       }
-      ${disabled
-        ? "opacity-50 cursor-not-allowed"
-        : "cursor-pointer active:scale-95"
+      ${
+        disabled
+          ? "opacity-50 cursor-not-allowed"
+          : "cursor-pointer active:scale-95"
       }
       flex items-center justify-center min-w-[32px] h-8`}
   >
@@ -377,6 +380,7 @@ export default function TiptapEditor({
       StarterKit,
       TextStyle,
       FontSize,
+      TableKit,
       ImageResize.configure({
         inline: true,
         allowBase64: true,
@@ -468,7 +472,8 @@ export default function TiptapEditor({
             if (!containerStyle || !wrapperStyle) {
               newAttrs.containerStyle =
                 containerStyle ||
-                `width: ${width || "100%"
+                `width: ${
+                  width || "100%"
                 }px; height: auto; cursor: pointer; display: inline-block;`;
               newAttrs.wrapperStyle =
                 wrapperStyle ||
@@ -560,11 +565,7 @@ export default function TiptapEditor({
         .removeEmptyTextStyle()
         .run();
     } else {
-      editor
-        .chain()
-        .focus()
-        .setMark("textStyle", { fontSize: value })
-        .run();
+      editor.chain().focus().setMark("textStyle", { fontSize: value }).run();
     }
   };
 

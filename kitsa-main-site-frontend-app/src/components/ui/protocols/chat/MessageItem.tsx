@@ -5,6 +5,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { DotEllipsis } from "./DotEllipsis";
+import { remark } from "remark";
+import remarkHtml from "remark-html";
 
 interface MessageItemProps {
   message: Message;
@@ -23,26 +25,93 @@ export default function MessageItem({
 }: MessageItemProps) {
   const [copied, setCopied] = useState(false);
 
+  const convertMarkdownToHtml = async (markdown: string): Promise<string> => {
+    try {
+      const result = await remark()
+        .use(remarkGfm)
+        .use(remarkHtml, { sanitize: false })
+        .process(markdown);
+      return String(result);
+    } catch (e) {
+      console.error("Markdown to HTML conversion failed", e);
+      // If conversion fails, return the markdown wrapped in a pre tag
+      // so TiptapEditor can still paste it as plain text
+      return `<pre>${markdown}</pre>`;
+    }
+  };
+
   const handleCopy = async (text: string) => {
     try {
-      const toCopy = String(text ?? "");
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(toCopy);
+      const markdownText = String(text ?? "");
+
+      // Convert markdown to HTML
+      const htmlContent = await convertMarkdownToHtml(markdownText);
+
+      if (
+        navigator.clipboard &&
+        window.isSecureContext &&
+        navigator.clipboard.write
+      ) {
+        try {
+          // Use Clipboard API to write both HTML and plain text
+          // Create HTML content with proper formatting for clipboard
+          const htmlBlob = new Blob([htmlContent], { type: "text/html" });
+          const textBlob = new Blob([markdownText], { type: "text/plain" });
+
+          const clipboardItem = new ClipboardItem({
+            "text/html": htmlBlob,
+            "text/plain": textBlob,
+          });
+          await navigator.clipboard.write([clipboardItem]);
+        } catch (clipboardError) {
+          // If ClipboardItem fails, try the fallback method
+          throw clipboardError;
+        }
       } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = toCopy;
-        textarea.style.position = "fixed";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
+        // Fallback: create a temporary element with HTML content and copy it
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = htmlContent;
+        tempDiv.style.position = "fixed";
+        tempDiv.style.left = "-9999px";
+        document.body.appendChild(tempDiv);
+
+        const range = document.createRange();
+        range.selectNodeContents(tempDiv);
+        const selection = window.getSelection();
+        if (selection) {
+          selection.removeAllRanges();
+          selection.addRange(range);
+          document.execCommand("copy");
+          selection.removeAllRanges();
+        }
+
+        document.body.removeChild(tempDiv);
       }
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch (e) {
       console.error("Copy failed", e);
+      // Fallback to plain text copy
+      try {
+        const toCopy = String(text ?? "");
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(toCopy);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = toCopy;
+          textarea.style.position = "fixed";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      } catch (fallbackError) {
+        console.error("Fallback copy failed", fallbackError);
+      }
     }
   };
 
