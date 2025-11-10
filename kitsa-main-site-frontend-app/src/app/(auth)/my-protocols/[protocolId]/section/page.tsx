@@ -49,6 +49,7 @@ export default function ProtocolFeasibilityPage() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
+  const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -236,6 +237,14 @@ export default function ProtocolFeasibilityPage() {
       });
 
       setSections(responseData?.content || []);
+
+      // Extract knowledgeBaseId from virtual array
+      const knowledgeBaseSection = responseData?.virtual?.find(
+        (section: ProtocolSection) => section.section_type === "knowledge_base"
+      );
+      if (knowledgeBaseSection) {
+        setKnowledgeBaseId(knowledgeBaseSection.id);
+      }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch sections");
     }
@@ -390,8 +399,15 @@ export default function ProtocolFeasibilityPage() {
                 variant="secondary"
                 title="Knowledge Base"
                 onClick={() => {
-                  router.push(`/my-protocols/${protocolId}/knowledge_base`);
+                  if (knowledgeBaseId) {
+                    router.push(
+                      `/my-protocols/${protocolId}/knowledge_base/${knowledgeBaseId}`
+                    );
+                  } else {
+                    showErrorToast("Knowledge Base section not found");
+                  }
                 }}
+                disabled={!knowledgeBaseId}
               />
               <ActionButtons
                 menuItems={menuItems}
