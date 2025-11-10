@@ -140,11 +140,13 @@ export const updateSmartMatchStageStatus = async (
 
 export const getSmartMatchDetail = async (
   trialId: number,
-  volunteerId: number
+  volunteerId: number,
+  versionId: number,
+  jobId: number
 ) => {
   try {
     const response = await apiClient.get(
-      `/prescreening/${trialId}/volunteers/${volunteerId}/details`
+      `/prescreening/${trialId}/volunteers/${volunteerId}/details?version_id=${versionId}&job_id=${jobId}`
     );
     return response.data;
   } catch (error) {

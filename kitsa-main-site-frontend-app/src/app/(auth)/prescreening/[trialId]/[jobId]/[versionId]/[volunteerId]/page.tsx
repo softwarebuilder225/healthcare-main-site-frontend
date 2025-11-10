@@ -32,6 +32,7 @@ import Ehr from "@/components/ui/prescreening/details/Ehr";
 
 // API
 import {
+  getSmartMatchDetail,
   updateSmartMatchStageStatus,
   updateSmartMatchDetails,
 } from "@/app/api/pre-screening/smartmatch";
@@ -120,7 +121,13 @@ const SmartMatchDetailPage = ({
     }
 
     try {
-      // const responseData = await smartmatchDetail(payload);
+      const responseData = await getSmartMatchDetail(
+        trialId,
+        volunteerId,
+        eligibilityVersionId,
+        jobId
+      );
+      console.log(responseData);
       const mockupData = {
         org_name: "Any Provider",
         volunteer_id:
