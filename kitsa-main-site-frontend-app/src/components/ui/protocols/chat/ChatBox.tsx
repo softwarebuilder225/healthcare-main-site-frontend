@@ -103,19 +103,20 @@ export default function ChatBox({
 
         {/* Chat Header */}
         <div
-          className={`p-3 ${layoutMode === "chatOnly" && "pt-[13px]"
-            } border-b bg-white flex-shrink-0`}
+          className={`p-3 ${
+            layoutMode === "chatOnly" && "pt-[13px]"
+          } border-b bg-white flex-shrink-0`}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 text-sm text-gray-600">
               <div className="flex items-center gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">
-                    Research Assistant
+                    KScribe
                   </h3>
-                  {title && (
-                    <p className="text-xs text-gray-500 truncate">{title}</p>
-                  )}
+                  <p className="text-xs text-gray-500 truncate">
+                    {title && title}
+                  </p>
                 </div>
               </div>
             </div>
@@ -158,7 +159,7 @@ export default function ChatBox({
         {/* Chat Messages */}
         <div
           ref={messagesContainerRef}
-          className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-gray-50"
+          className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-white"
         >
           {messages.length === 0 ? (
             <div className="text-center py-8">
@@ -199,8 +200,8 @@ export default function ChatBox({
                   loading
                     ? "Loading..."
                     : sending
-                      ? "Waiting for reply..."
-                      : "Ask anything..."
+                    ? "Waiting for reply..."
+                    : "Ask anything..."
                 }
                 className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
                 onKeyDown={(e) => {

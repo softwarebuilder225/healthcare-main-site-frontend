@@ -39,33 +39,12 @@ export default function ProfileImage({
         credentials: "include", // Include cookies for authentication
       })
         .then((response) => {
-          const contentType = response.headers.get("content-type");
-          const contentLength = response.headers.get("content-length");
-          const contentEncoding = response.headers.get("content-encoding");
-
-          console.log(`[ProfileImage] Proxy response:`, {
-            status: response.status,
-            contentType,
-            contentLength,
-            contentEncoding,
-            isCompressed: !!contentEncoding,
-            url: proxyUrl,
-            headers: Object.fromEntries(response.headers.entries()),
-          });
-
           if (response.ok) {
             return response.blob();
           }
           throw new Error(`Failed to load image: ${response.status}`);
         })
         .then((blob) => {
-          console.log(`[ProfileImage] Blob created:`, {
-            size: blob.size,
-            type: blob.type,
-            isValidSize: blob.size > 0,
-            originalSrc: src,
-          });
-
           // Validate blob before processing
           if (blob.size === 0) {
             console.error("[ProfileImage] Blob is empty - invalid image data");
@@ -78,16 +57,6 @@ export default function ProfileImage({
           reader.onload = () => {
             const dataUrl = reader.result as string;
             const isValidDataUrl = dataUrl && dataUrl.startsWith("data:");
-
-            console.log(`[ProfileImage] Data URL created:`, {
-              length: dataUrl.length,
-              type: blob.type,
-              isValidDataUrl,
-              preview: dataUrl.substring(0, 50) + "...",
-              base64Preview: dataUrl.includes(",")
-                ? dataUrl.split(",")[1].substring(0, 20) + "..."
-                : "no-base64",
-            });
 
             if (isValidDataUrl) {
               setImageSrc(dataUrl);

@@ -110,12 +110,7 @@ const myProtocolsDashboardSchema = Yup.object().shape({
 });
 
 const filterProtocolSectionsSchema = Yup.object().shape({
-  page: Yup.number().required(),
-  limit: Yup.number().required(),
   protocol_id: Yup.number().required(),
-  status: Yup.array().of(Yup.string()).optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
 });
 
 const updateContentLockSchema = Yup.object().shape({

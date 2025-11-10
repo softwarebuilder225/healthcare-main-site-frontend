@@ -30,12 +30,12 @@ export default function ChatBoxSkeleton({
       </div>
 
       {/* Header */}
-      <div className={`p-3 ${layoutMode === "chatOnly" && "pt-[13px]"} border-b bg-white flex-shrink-0`}>
+      <div className={`p-3 ${layoutMode === "chatOnly" && "p-[13.5px]"} border-b bg-white flex-shrink-0`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 text-sm text-gray-600">
             <div className="flex items-center gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-gray-900">Research Assistant</h3>
+                <h3 className="text-sm font-semibold text-gray-900">KScribe</h3>
                 <div className="h-3 w-40 bg-gray-200 rounded mt-1 animate-pulse" />
               </div>
             </div>

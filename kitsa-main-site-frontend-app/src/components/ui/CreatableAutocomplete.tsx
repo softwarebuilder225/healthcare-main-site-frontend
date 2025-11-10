@@ -19,6 +19,8 @@ interface CreatableAutocompleteProps {
   isClearable?: boolean;
   isSearchable?: boolean;
   hideCreateLabel?: boolean;
+  menuPortalTarget?: HTMLElement | null;
+  styles?: any;
   // Any other react-select props can be added as needed
 }
 
@@ -142,6 +144,8 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
       isClearable = true,
       isSearchable = true,
       hideCreateLabel = true,
+      menuPortalTarget,
+      styles,
       ...otherProps
     },
     ref
@@ -157,7 +161,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
             "block w-full text-sm shadow-sm focus:outline-none",
             className
           )}
-          styles={baseStyles}
+          styles={{ ...baseStyles, ...styles }}
           isMulti={isMulti}
           options={options}
           value={value}
@@ -168,6 +172,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
           inputValue={inputValue}
           isClearable={isClearable}
           isSearchable={isSearchable}
+          menuPortalTarget={menuPortalTarget}
           components={{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,

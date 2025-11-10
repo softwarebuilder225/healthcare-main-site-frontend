@@ -22,6 +22,8 @@ interface AutocompleteProps {
   onSelect?: (option: any) => void;
   minLength?: number;
   renderOption?: (option: any) => React.ReactNode;
+  menuPortalTarget?: HTMLElement | null;
+  styles?: any;
 }
 
 // Simple spinner
@@ -47,6 +49,8 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       onSelect,
       minLength,
       renderOption,
+      menuPortalTarget,
+      styles,
       ...otherProps
     },
     ref
@@ -219,7 +223,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
             "block w-full text-sm shadow-sm focus:outline-none",
             className
           )}
-          styles={baseStyles}
+          styles={{ ...baseStyles, ...styles }}
           isMulti={isMulti}
           options={mappedOptions}
           value={filteredValue}
@@ -233,6 +237,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
           }}
           isLoading={loading}
           isDisabled={isDisabled}
+          menuPortalTarget={menuPortalTarget}
           {...otherProps}
         />
         {helperText && (

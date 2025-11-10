@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   MessageOutlined,
-  UnorderedListOutlined,
   ClockCircleOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
@@ -81,21 +80,39 @@ export default function ChatRightSideBar({
         {/* Sidebar Header */}
         {rightSidebarCollapsed ? (
           <div
-            className={`flex flex-col items-center px-4 py-3 border-b border-gray-200 gap-3`}
+            className={`flex flex-col items-center p-4 border-b border-gray-200`}
           >
-            <button
-              onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
-              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200"
-              title="Expand comments"
-            >
-              <MessageOutlined className="text-lg" />
-            </button>
+            <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
+              <button
+                onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
+                className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
+                title="Expand comments"
+              >
+                <MessageOutlined className="text-sm" />
+              </button>
+            </div>
           </div>
         ) : (
           <div
-            className={`flex items-center justify-between px-6 py-3 ${!rightSidebarCollapsed && "pt-[13px]"
-              } border-b border-gray-200`}
+            className={`flex items-center justify-between p-[13px] border-b border-gray-200`}
           >
+            <button
+              onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
+              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors duration-200"
+              title="Collapse comments"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                {/* chevron-right */}
+                <path d="M7 4l6 6-6 6" />
+              </svg>
+            </button>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setActiveTab("comments")}
@@ -118,38 +135,28 @@ export default function ChatRightSideBar({
                 Activity
               </button>
             </div>
-            <button
-              onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
-              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors duration-200"
-              title="Collapse comments"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path d="M13 4l-6 6 6 6" />
-              </svg>
-            </button>
           </div>
         )}
 
         {/* Collapsed State */}
-        {rightSidebarCollapsed && comments.length > 0 ? (
-          <div className="flex flex-col items-center py-6 space-y-4">
-            <div className="relative">
-              <div className="p-3 bg-blue-50 text-blue-600 rounded-full">
-                <UnorderedListOutlined className="text-lg" />
-              </div>
-              {!loading && (
-                <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-blue-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
+        {rightSidebarCollapsed ? (
+          <div
+            className="hidden lg:flex flex-col items-center py-6 space-y-4 flex-1 overflow-y-auto cursor-pointer"
+            onClick={() => setRightSidebarCollapsed(false)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") setRightSidebarCollapsed(false);
+            }}
+          >
+            {comments.length > 0 && (
+              <div className="relative">
+                <div className="w-2 h-2 bg-blue-500 rounded-full mb-1"></div>
+                <div className="text-xs text-gray-500 font-medium">
                   {comments.length}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto">
