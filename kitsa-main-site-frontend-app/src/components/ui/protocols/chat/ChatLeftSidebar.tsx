@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined, PlusOutlined, RobotOutlined, DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
+import {
+  CloseOutlined,
+  PlusOutlined,
+  RobotOutlined,
+  DeleteOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 
 import { ConversationHistoryItem } from "@/types/protocol-agent";
 import Button from "../../Button";
@@ -65,26 +71,33 @@ export default function ConversationSidebar({
         (conv) => conv.conversation_id === currentConversationId
       );
       setCurrentConversationTitle(
-        currentConv?.title || `Chat #${currentConversationId}` || "Conversations"
+        currentConv?.title ||
+          `Chat #${currentConversationId}` ||
+          "Conversations"
       );
     }
   }, [currentConversationId, conversations]);
 
-  const handleDelete = (e: React.MouseEvent, conversation: ConversationHistoryItem) => {
+  const handleDelete = (
+    e: React.MouseEvent,
+    conversation: ConversationHistoryItem
+  ) => {
     e.stopPropagation();
     onDeleteConversation(conversation);
   };
 
   return (
     <div
-      className={`fixed lg:relative inset-y-0 left-0 z-50 bg-white border-r border-gray-200 transform transition-all duration-300 ease-in-out lg:transform-none ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        } ${leftSidebarCollapsed ? "lg:w-16" : "lg:w-80"} w-80 h-full`}
+      className={`fixed lg:relative inset-y-0 left-0 z-50 bg-white border-r border-gray-200 transform transition-all duration-300 ease-in-out lg:transform-none ${
+        mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+      } ${leftSidebarCollapsed ? "lg:w-16" : "lg:w-80"} w-80 h-full`}
     >
       <div className="flex flex-col h-full overflow-hidden">
         {/* Sidebar Header */}
         <div
-          className={`flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${leftSidebarCollapsed ? "p-[16px]" : "p-[16px]"
-            }`}
+          className={`h-[65px] flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${
+            leftSidebarCollapsed ? "p-[16px]" : "p-[16px]"
+          }`}
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
@@ -156,7 +169,8 @@ export default function ConversationSidebar({
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") setLeftSidebarCollapsed(false);
+              if (e.key === "Enter" || e.key === " ")
+                setLeftSidebarCollapsed(false);
             }}
           >
             {/* Loading/Count indicator */}
@@ -164,7 +178,9 @@ export default function ConversationSidebar({
               {loading ? (
                 <div className="flex flex-col text-center py-16">
                   <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
-                  <div className="text-[10px] text-gray-500">Initializing...</div>
+                  <div className="text-[10px] text-gray-500">
+                    Initializing...
+                  </div>
                 </div>
               ) : conversations.length > 0 ? (
                 <>
@@ -226,15 +242,17 @@ export default function ConversationSidebar({
                         <div
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
-                          className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${isActive
-                            ? "bg-blue-50 border border-blue-200"
-                            : "hover:bg-gray-50"
-                            }`}
+                          className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${
+                            isActive
+                              ? "bg-blue-50 border border-blue-200"
+                              : "hover:bg-gray-50"
+                          }`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span
-                              className={`text-sm font-medium truncate pr-8 ${isActive ? "text-blue-900" : "text-gray-900"
-                                }`}
+                              className={`text-sm font-medium truncate pr-8 ${
+                                isActive ? "text-blue-900" : "text-gray-900"
+                              }`}
                             >
                               {conv.title || `Chat #${index + 1}`}
                             </span>
@@ -253,14 +271,16 @@ export default function ConversationSidebar({
                           </div>
                           <div className="flex items-center justify-between">
                             <span
-                              className={`text-xs ${isActive ? "text-blue-600" : "text-gray-600"
-                                }`}
+                              className={`text-xs ${
+                                isActive ? "text-blue-600" : "text-gray-600"
+                              }`}
                             >
                               {conv.message_count} messages
                             </span>
                             <span
-                              className={`text-xs ${isActive ? "text-blue-500" : "text-gray-400"
-                                }`}
+                              className={`text-xs ${
+                                isActive ? "text-blue-500" : "text-gray-400"
+                              }`}
                             >
                               {formatDate(conv.last_updated)}
                             </span>
