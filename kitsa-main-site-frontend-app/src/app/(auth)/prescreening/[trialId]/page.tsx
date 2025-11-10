@@ -597,7 +597,7 @@ export default function PrescreeningDetailsPage({
     preScreening && !loading
       ? [
           { title: "My PreScreenings", to: "/prescreening" },
-          { title: preScreening.trial_id },
+          { title: preScreening.trial_identifier },
         ]
       : [
           { title: "My PreScreenings", to: "/prescreening" },
@@ -620,8 +620,8 @@ export default function PrescreeningDetailsPage({
                 <div className="space-y-4">
                   <h1 className="text-2xl font-bold">
                     {preScreening?.trial_title
-                      ? `${preScreening.trial_title}: ${preScreening.trial_id}`
-                      : preScreening.trial_id}
+                      ? `${preScreening.trial_title}: ${preScreening.trial_identifier}`
+                      : preScreening.trial_identifier}
                   </h1>
 
                   <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">

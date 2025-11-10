@@ -1,7 +1,7 @@
 export interface PreScreening {
   id: number;
   pre_screening_uq_id: string;
-  trial_id: string;
+  trial_identifier: string;
   protocol_version_name: string;
   status: string;
   notes?: string;
@@ -15,7 +15,7 @@ export interface PreScreeningDetails {
   id: number;
   pre_screening_uq_id: string;
   org_id: number;
-  trial_id: string;
+  trial_identifier: string;
   protocol_version_name: string;
   status: string;
   trial_title?: string;
