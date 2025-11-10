@@ -536,7 +536,7 @@ export default function SiteAgentPage() {
               <button
                 key={i}
                 onClick={() => handleSuggestionClick(suggestion)}
-                className="block w-full text-left bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm transition-colors border border-blue-200"
+                className="block w-full text-left bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm transition-colors border border-gray-200"
               >
                 {suggestion}
               </button>

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 // Import your existing API functions
 import {
@@ -79,6 +79,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const LAYOUT_MODE_KAY = "analysis-layout-mode";
   const LEFT_SIDEBAR_COLLAPSED_KEY = "analysis-left-sidebar-collapsed";
   const RIGHT_SIDEBAR_COLLAPSED_KEY = "analysis-right-sidebar-collapsed";
+  const SPLIT_PERCENT_KEY = "analysis-split-percent"; // persist chat/approval split
 
   // Layout state - replaces showChat
   const [layoutMode, setLayoutMode] = useState<LayoutMode>(() => {
@@ -115,6 +116,18 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Chat/Approval resizable split
+  const [splitPercent, setSplitPercent] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const raw = localStorage.getItem(SPLIT_PERCENT_KEY);
+      const parsed = raw ? parseFloat(raw) : 50;
+      return Number.isFinite(parsed) ? Math.min(75, Math.max(25, parsed)) : 50;
+    }
+    return 50;
+  });
+  const [isResizing, setIsResizing] = useState(false);
+  const centerContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Modal states
   const [showStartModal, setShowStartModal] = useState(false);
@@ -178,6 +191,57 @@ export default function ProtocolFeasibilityAnalysisPage({
   }, [rightSidebarCollapsed]);
 
   useEffect(() => {
+    localStorage.setItem(SPLIT_PERCENT_KEY, String(splitPercent));
+  }, [splitPercent]);
+
+  // Handle drag events for splitter (mouse + touch)
+  useEffect(() => {
+    if (!isResizing) return;
+
+    const handleMove = (e: MouseEvent | TouchEvent) => {
+      const container = centerContainerRef.current;
+      if (!container) return;
+
+      const rect = container.getBoundingClientRect();
+      let clientX: number;
+
+      if (e instanceof TouchEvent) {
+        if (e.touches.length === 0) return;
+        clientX = e.touches[0].clientX;
+      } else {
+        clientX = e.clientX;
+      }
+
+      const x = clientX - rect.left;
+      const percent = (x / rect.width) * 100;
+      const clamped = Math.min(75, Math.max(25, percent));
+      setSplitPercent(clamped);
+    };
+
+    const stop = () => setIsResizing(false);
+
+    // Visual feedback and prevent text selection while dragging
+    const prevUserSelect = document.body.style.userSelect;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", stop);
+    window.addEventListener("touchmove", handleMove, { passive: false });
+    window.addEventListener("touchend", stop);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMove);
+      window.removeEventListener("mouseup", stop);
+      window.removeEventListener("touchmove", handleMove);
+      window.removeEventListener("touchend", stop);
+      document.body.style.userSelect = prevUserSelect;
+      document.body.style.cursor = prevCursor;
+    };
+  }, [isResizing]);
+
+  useEffect(() => {
     getCustomerOrgUsers({
       page: 0,
       limit: 100,
@@ -211,7 +275,7 @@ export default function ProtocolFeasibilityAnalysisPage({
             id: Date.now(),
             role: "agent",
             content: "Analyzing...",
-            timestamp: new Date().toISOString(),
+            created_at: new Date().toISOString(),
           },
         ]);
         setSending(true);
@@ -420,7 +484,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       id: Date.now(),
       role: "user" as const,
       content: query,
-      timestamp: new Date().toISOString(),
+      created_at: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -830,7 +894,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               />
             )}
 
-            {/* Left Sidebar - AI Assistant */}
+            {/* Left Sidebar - Conversations */}
             <ChatLeftSideBar
               leftSidebarCollapsed={leftSidebarCollapsed}
               mobileMenuOpen={mobileMenuOpen}
@@ -839,22 +903,23 @@ export default function ProtocolFeasibilityAnalysisPage({
               setShowStartModal={setShowStartModal}
               conversations={history}
               onSelectConversation={handleHistoryClick}
-              onDeleteConversation={(item: ConversationHistoryItem) => {}}
+              onDeleteConversation={(item: ConversationHistoryItem) => { }}
               currentConversationId={currentConversation?.conversation_id}
               showApprovalContent={handleShowApprovalFromSidebar}
               layoutMode={layoutMode}
             />
 
             {/* Main Content Area */}
-            <div className="flex-1 flex">
+            <div className="flex-1 flex" ref={centerContainerRef}>
               {/* Chat Section */}
               {(layoutMode === "both" || layoutMode === "chatOnly") && (
                 <div
-                  className={`${
+                  className={`${layoutMode === "both" ? "border-r border-gray-200" : "w-full"}`}
+                  style={
                     layoutMode === "both"
-                      ? "w-1/2 border-r border-gray-200"
-                      : "w-full"
-                  }`}
+                      ? { flexBasis: `${splitPercent}%`, minWidth: 0 }
+                      : undefined
+                  }
                 >
                   {protocol &&
                     section &&
@@ -881,10 +946,37 @@ export default function ProtocolFeasibilityAnalysisPage({
                 </div>
               )}
 
+              {/* Vertical Splitter (draggable) */}
+              {layoutMode === "both" && (
+                <div
+                  className="hidden md:block w-1.5 bg-gray-200 hover:bg-gray-300 cursor-col-resize relative z-10"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setIsResizing(true);
+                  }}
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    setIsResizing(true);
+                  }}
+                  onDoubleClick={() => setSplitPercent(50)}
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-valuenow={Math.round(splitPercent)}
+                  aria-valuemin={25}
+                  aria-valuemax={75}
+                  title="Drag to resize. Double-click to reset."
+                />
+              )}
+
               {/* Approval Content Section */}
               {(layoutMode === "both" || layoutMode === "approvalOnly") && (
                 <div
-                  className={`${layoutMode === "both" ? "w-1/2" : "w-full"}`}
+                  className={`${layoutMode === "both" ? "" : "w-full"}`}
+                  style={
+                    layoutMode === "both"
+                      ? { flexBasis: `${100 - splitPercent}%`, minWidth: 0 }
+                      : undefined
+                  }
                 >
                   {protocol &&
                     section &&

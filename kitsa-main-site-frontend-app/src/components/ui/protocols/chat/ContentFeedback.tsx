@@ -70,7 +70,7 @@ export default function ContentFeedback({
     <>
       <div className="border-t border-gray-200 bg-white flex-shrink-0">
         {/* Feedback Header */}
-        <div className="px-6 py-4">
+        <div className="px-6 py-4" style={{ paddingTop: "26.4px", paddingBottom: "26.4px" }}>
           <button
             onClick={() => setFeedbackCollapsed(!feedbackCollapsed)}
             className="flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors"

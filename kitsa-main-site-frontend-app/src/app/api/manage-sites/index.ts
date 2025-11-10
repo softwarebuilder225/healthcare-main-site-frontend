@@ -177,8 +177,9 @@ const GetLocationDataGoogleMapsSchema = Yup.object().shape({
 });
 
 const SyncGoogleMapsDataSchema = Yup.object().shape({
+  place_id: Yup.string().required("place_id is required"),
   profile_id: Yup.string().required("profile_id is required"),
-  sync_options: Yup.object().optional(),
+  photo_ids: Yup.array().of(Yup.string()).optional(),
 });
 
 // Sites List
@@ -541,8 +542,9 @@ export const getLocationDataGoogleMaps = async (data: {
 
 // Sync Site Data with Google Maps
 export const syncSiteDataGoogleMaps = async (data: {
+  place_id: string;
   profile_id: string;
-  sync_options?: Record<string, any>;
+  photo_ids?: string[];
 }) => {
   try {
     await SyncGoogleMapsDataSchema.validate(data);

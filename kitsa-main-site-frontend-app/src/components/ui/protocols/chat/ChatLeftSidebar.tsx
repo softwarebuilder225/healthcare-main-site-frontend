@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined, PlusOutlined, RobotOutlined, DeleteOutlined } from "@ant-design/icons";
+import { CloseOutlined, PlusOutlined, RobotOutlined, DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import { ConversationHistoryItem } from "@/types/protocol-agent";
 import Button from "../../Button";
@@ -18,6 +18,7 @@ interface ConversationSidebarProps {
   currentConversationId?: number;
   showApprovalContent: () => void;
   layoutMode: LayoutMode;
+  loading?: boolean;
 }
 
 export default function ConversationSidebar({
@@ -32,9 +33,10 @@ export default function ConversationSidebar({
   currentConversationId,
   showApprovalContent,
   layoutMode,
+  loading = false,
 }: ConversationSidebarProps) {
   const [currentConversationTitle, setCurrentConversationTitle] =
-    useState("AI Assistant");
+    useState("Conversations");
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -63,7 +65,7 @@ export default function ConversationSidebar({
         (conv) => conv.conversation_id === currentConversationId
       );
       setCurrentConversationTitle(
-        currentConv?.title || `Chat #${currentConversationId}` || "AI Assistant"
+        currentConv?.title || `Chat #${currentConversationId}` || "Conversations"
       );
     }
   }, [currentConversationId, conversations]);
@@ -75,23 +77,21 @@ export default function ConversationSidebar({
 
   return (
     <div
-      className={`fixed lg:relative inset-y-0 left-0 z-50 bg-white border-r border-gray-200 transform transition-all duration-300 ease-in-out lg:transform-none ${
-        mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-      } ${leftSidebarCollapsed ? "lg:w-16" : "lg:w-80"} w-80 h-full`}
+      className={`fixed lg:relative inset-y-0 left-0 z-50 bg-white border-r border-gray-200 transform transition-all duration-300 ease-in-out lg:transform-none ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        } ${leftSidebarCollapsed ? "lg:w-16" : "lg:w-80"} w-80 h-full`}
     >
       <div className="flex flex-col h-full overflow-hidden">
         {/* Sidebar Header */}
         <div
-          className={`flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${
-            leftSidebarCollapsed ? "py-4" : "py-3 pt-[13px]"
-          }`}
+          className={`flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${leftSidebarCollapsed ? "p-[16px]" : "p-[16px]"
+            }`}
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
               <button
                 onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
                 className="p-3 rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                title="Expand AI Assistant"
+                title="Expand Conversations"
               >
                 <svg
                   width="32"
@@ -114,11 +114,8 @@ export default function ConversationSidebar({
             {!leftSidebarCollapsed && (
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-semibold text-gray-900 truncate">
-                  AI Assistant
+                  Conversations
                 </h3>
-                <p className="text-xs text-gray-500 truncate">
-                  Protocol writing support
-                </p>
               </div>
             )}
           </div>
@@ -153,45 +150,60 @@ export default function ConversationSidebar({
 
         {/* Collapsed State */}
         {leftSidebarCollapsed ? (
-          <div className="hidden lg:flex flex-col items-center py-4 space-y-3 flex-1 overflow-y-auto">
-            {setShowStartModal && (
-              <button
-                onClick={() => setShowStartModal(true)}
-                className="p-2 rounded-full transition-colors duration-200 text-gray-500 hover:text-blue-700 hover:bg-blue-100"
-                title="New Chat"
-              >
-                <PlusOutlined className="text-sm" />
-              </button>
-            )}
-
-            {conversations.length > 0 && (
-              <div className="text-center">
-                <div className="w-2 h-2 bg-blue-500 rounded-full mb-1"></div>
-                <div className="text-xs text-gray-500 font-medium">
-                  {conversations.length}
+          <div
+            className="hidden lg:flex flex-col items-center py-6 space-y-4 flex-1 overflow-y-auto cursor-pointer"
+            onClick={() => setLeftSidebarCollapsed(false)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") setLeftSidebarCollapsed(false);
+            }}
+          >
+            {/* Loading/Count indicator */}
+            <div className="text-center">
+              {loading ? (
+                <div className="flex flex-col text-center py-16">
+                  <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
+                  <div className="text-[10px] text-gray-500">Initializing...</div>
                 </div>
-              </div>
-            )}
+              ) : conversations.length > 0 ? (
+                <>
+                  <div className="w-2 h-2 bg-blue-500 rounded-full mb-1"></div>
+                  <div className="text-xs text-gray-500 font-medium">
+                    {conversations.length}
+                  </div>
+                </>
+              ) : null}
+            </div>
           </div>
         ) : (
           <>
             {/* New Chat Button */}
             {setShowStartModal && (
               <div className="p-4 border-b border-gray-200 flex-shrink-0">
-              <Button
-                startIcon={<PlusOutlined className="text-sm" />}
-                variant="secondary"
-                title="New Chat"
-                size="small"
-                className="w-48 mx-auto block shadow-none"
-                onClick={() => setShowStartModal(true)}
-              />
-            </div>
+                <Button
+                  startIcon={<PlusOutlined className="text-sm" />}
+                  variant="secondary"
+                  title="New Chat"
+                  size="small"
+                  className="px-3 mx-auto block shadow-none"
+                  onClick={() => setShowStartModal(true)}
+                  disabled={loading}
+                />
+              </div>
             )}
 
             {/* Conversations List */}
             <div className="flex-1 overflow-y-auto min-h-0">
-              {conversations.length === 0 ? (
+              {loading ? (
+                <div className="text-center py-8 px-4">
+                  <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
+                  <p className="text-sm text-gray-500 mb-1">
+                    Initializing Agent...
+                  </p>
+                  <p className="text-xs text-gray-400">Please wait</p>
+                </div>
+              ) : conversations.length === 0 ? (
                 <div className="text-center py-8 px-4">
                   <RobotOutlined className="text-3xl text-gray-300 mb-3" />
                   <p className="text-sm text-gray-500 mb-1">
@@ -214,17 +226,15 @@ export default function ConversationSidebar({
                         <div
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
-                          className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${
-                            isActive
-                              ? "bg-blue-50 border border-blue-200"
-                              : "hover:bg-gray-50"
-                          }`}
+                          className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${isActive
+                            ? "bg-blue-50 border border-blue-200"
+                            : "hover:bg-gray-50"
+                            }`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span
-                              className={`text-sm font-medium truncate pr-8 ${
-                                isActive ? "text-blue-900" : "text-gray-900"
-                              }`}
+                              className={`text-sm font-medium truncate pr-8 ${isActive ? "text-blue-900" : "text-gray-900"
+                                }`}
                             >
                               {conv.title || `Chat #${index + 1}`}
                             </span>
@@ -243,16 +253,14 @@ export default function ConversationSidebar({
                           </div>
                           <div className="flex items-center justify-between">
                             <span
-                              className={`text-xs ${
-                                isActive ? "text-blue-600" : "text-gray-600"
-                              }`}
+                              className={`text-xs ${isActive ? "text-blue-600" : "text-gray-600"
+                                }`}
                             >
                               {conv.message_count} messages
                             </span>
                             <span
-                              className={`text-xs ${
-                                isActive ? "text-blue-500" : "text-gray-400"
-                              }`}
+                              className={`text-xs ${isActive ? "text-blue-500" : "text-gray-400"
+                                }`}
                             >
                               {formatDate(conv.last_updated)}
                             </span>

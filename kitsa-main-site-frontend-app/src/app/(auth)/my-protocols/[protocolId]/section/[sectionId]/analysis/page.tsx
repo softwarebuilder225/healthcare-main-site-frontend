@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 
-// Import your existing API functions
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
@@ -28,7 +27,6 @@ import {
   deleteFeedback,
 } from "@/app/api/my-protocols/comments";
 
-// Import your existing components
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import {
@@ -48,7 +46,6 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
-import Loading from "@/components/ui/protocols/chat/Loading";
 import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
@@ -61,6 +58,8 @@ import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import { useProtocolChat } from "@/hooks/socketProvider";
 import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import ChatBoxSkeleton from "@/components/ui/protocols/chat/ChatBoxSkeleton";
+import ApprovalSkeleton from "@/components/ui/protocols/chat/ApprovalSkeleton";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -72,7 +71,11 @@ export default function ProtocolFeasibilityAnalysisPage({
   const { isAuthenticated, user, logout } = useAuth();
   const { protocolId, sectionId } = params;
 
-  const [loading, setLoading] = useState(false);
+  // Replace the single loading flag with staged loading flags
+  const [coreLoading, setCoreLoading] = useState(true);
+  const [conversationsLoading, setConversationsLoading] = useState(true);
+  const [chatLoading, setChatLoading] = useState(false);
+
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
@@ -204,7 +207,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     protocolId,
     {
       onError: (message: string) => {
-        showErrorToast(message);
+        console.error(message);
         setSending(false);
       },
       onExpiredToken: () => {
@@ -217,36 +220,180 @@ export default function ProtocolFeasibilityAnalysisPage({
             id: Date.now(),
             role: "agent",
             content: "Analyzing...",
-            timestamp: new Date().toISOString(),
-          },
+            created_at: new Date().toISOString(),
+            metadata: { progress_updates: [] }, // prepare container
+          } as any,
         ]);
         setSending(true);
       },
       onProcessingComplete: () => {
         setSending(false);
       },
-      onDataReceived: (message: string) => {
-        // setMessages((prev) => [
-        //   ...prev,
-        //   {
-        //     id: Date.now(),
-        //     role: "agent",
-        //     content: message,
-        //     timestamp: new Date().toISOString(),
-        //   },
-        // ]);
-        console.log(message);
+      onDataReceived: (msg: string) => {
+        // Final message received at once (non-stream)
+        const parsed = safeParseJSON(msg);
+        const content =
+          parsed && typeof parsed.content === "string" ? parsed.content : msg;
+        const metadata = normalizeMetadata(parsed?.metadata);
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now(),
+            role: "agent",
+            content,
+            created_at: new Date().toISOString(),
+            ...(metadata ? ({ metadata } as any) : {}),
+          },
+        ]);
       },
-      onStreamingReceived: (message: string) => {
-        setMessages((prev) =>
-          prev.map((item, idx) =>
-            idx === prev.length - 1 ? { ...item, content: message } : item
-          )
-        );
+      onStreamingReceived: (msg: string) => {
+        // Streamed chunks; msg can be plain text or JSON string with content/metadata
+        const parsed = safeParseJSON(msg);
+        const incomingText =
+          parsed && typeof parsed.content === "string" ? parsed.content : msg;
+        const incomingMeta = normalizeMetadata(parsed?.metadata);
+
+        setMessages((prev) => {
+          if (prev.length === 0) {
+            // No placeholder yet; create one
+            return [
+              {
+                id: Date.now(),
+                role: "agent",
+                content: incomingText,
+                created_at: new Date().toISOString(),
+                ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
+              } as any,
+            ];
+          }
+
+          const next = [...prev];
+          const lastIdx = next.length - 1;
+          const last = next[lastIdx];
+
+          // Ensure we're updating the latest agent message (the placeholder)
+          if (!last || last.role !== "agent") {
+            next.push({
+              id: Date.now(),
+              role: "agent",
+              content: incomingText,
+              created_at: new Date().toISOString(),
+              ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
+            } as any);
+            return next;
+          }
+
+          // Detect delta/append semantics if server indicates chunking
+          const isDelta = !!(parsed && (parsed.delta || parsed.append || parsed.type === "delta"));
+
+          const mergedContent = isDelta
+            ? (last.content === "Analyzing..." ? "" : String(last.content || "")) + incomingText
+            : incomingText;
+
+          const mergedMetadata = mergeMetadata((last as any).metadata, incomingMeta);
+
+          next[lastIdx] = {
+            ...last,
+            content: mergedContent,
+            ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
+          };
+
+          // If server signals an error shape
+          if (parsed && parsed.error && typeof parsed.error === "string") {
+            next[lastIdx] = {
+              ...next[lastIdx],
+              content: parsed.error,
+              ...(incomingMeta ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) } : {}),
+            };
+          }
+
+          return next;
+        });
+      },
+      // NEW: collect progress/unknown messages and surface under the analyzing bubble
+      onProgress: (payload) => {
+        const progressLine = buildProgressLine(payload);
+        if (!progressLine) return;
+
+        setMessages((prev) => {
+          const next = [...prev];
+          if (next.length === 0 || next[next.length - 1].role !== "agent") {
+            next.push({
+              id: Date.now(),
+              role: "agent",
+              content: "Analyzing...",
+              created_at: new Date().toISOString(),
+              metadata: { progress_updates: [progressLine] },
+            } as any);
+            return next;
+          }
+
+          const lastIdx = next.length - 1;
+          const last = next[lastIdx] as any;
+          const meta = last.metadata ?? {};
+          const existing: string[] = Array.isArray(meta.progress_updates)
+            ? meta.progress_updates
+            : [];
+
+          if (existing[existing.length - 1] === progressLine) return next;
+
+          next[lastIdx] = {
+            ...last,
+            metadata: {
+              ...meta,
+              progress_updates: [...existing, progressLine],
+            },
+          };
+          return next;
+        });
       },
     },
     `/ws/abp/protocol/${protocolId}/ws/tool`
   );
+
+  // Helper: format various payloads into a single line for UI
+  function buildProgressLine(payload: any): string | null {
+    const type = payload?.type;
+    const raw = payload?.message;
+    if (typeof raw !== "string") return null;
+
+    const parsed = safeParseJSON(raw) || {};
+    const meta = parsed.metadata ?? {};
+
+    const primary =
+      (typeof parsed.content === "string" && parsed.content.trim()) ||
+      (typeof parsed.message === "string" && parsed.message.trim()) ||
+      (typeof parsed.status === "string" && parsed.status.trim()) ||
+      (typeof parsed.step === "string" && parsed.step.trim()) ||
+      (typeof parsed.stage === "string" && parsed.stage.trim()) ||
+      (typeof parsed.info === "string" && parsed.info.trim()) ||
+      "";
+
+    if (primary) return primary;
+
+    // If we have an error in metadata, surface it
+    const errText = extractErrorMessage(meta?.error ?? parsed?.error);
+    if (type === "error" || errText) {
+      return `Error: ${errText || "An unexpected error occurred."}`;
+    }
+
+    // Friendly fallbacks by type when content is empty
+    switch (type) {
+      case "tool_call_start":
+        return "Starting tool…";
+      case "tool_call":
+        return "Running tool…";
+      case "output":
+        return "Generating answer…";
+      case "done":
+        return "Finalizing…";
+      case "status":
+        return "Processing…";
+      default:
+        return "Processing…";
+    }
+  }
 
   // Update messages when conversation changes
   useEffect(() => {
@@ -341,7 +488,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   // Load conversation
   const fetchConversation = async (conversationId: number) => {
-    setLoading(true);
+    setChatLoading(true);
     try {
       const conversation = await getProtocolConverstion(
         protocolId,
@@ -349,25 +496,19 @@ export default function ProtocolFeasibilityAnalysisPage({
       );
       setCurrentConversation(conversation);
     } finally {
-      setLoading(false);
+      setChatLoading(false);
     }
   };
 
-  // Initialize data
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
+  // Initialize data - split into two stages so conversations render first
 
+  // 1) Conversations first (fast path)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setConversationsLoading(true);
       try {
-        const [
-          conversation,
-          historyData,
-          protocolData,
-          sectionData,
-          sectionContentData,
-          { workflow_stages = [] },
-          { content_versions_feedbacks = [] },
-        ] = await Promise.all([
+        const [conversation, historyData] = await Promise.all([
           enterProtocolSectionChat({
             protocol_id: protocolId,
             section_id: sectionId,
@@ -376,12 +517,9 @@ export default function ProtocolFeasibilityAnalysisPage({
             protocol_id: protocolId,
             section_id: sectionId,
           }),
-          myProtocolsDetail({ protocol_id: protocolId }),
-          retrieveProtocolSection(protocolId, sectionId),
-          retrieveProtocolSectionContent(protocolId, sectionId),
-          retrieveWorkflowDetails(protocolId, sectionId),
-          getFeedbacks(protocolId, sectionId),
         ]);
+
+        if (cancelled) return;
 
         if (historyData.length > 0) {
           setHistory(historyData);
@@ -389,6 +527,42 @@ export default function ProtocolFeasibilityAnalysisPage({
           setHistory([conversation]);
         }
         setCurrentConversation(conversation);
+      } catch (error: any) {
+        if (!cancelled) {
+          console.error("Conversations init error:", error);
+          showErrorToast(error?.message || "Failed to load conversations.");
+        }
+      } finally {
+        if (!cancelled) setConversationsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [protocolId, sectionId]);
+
+  // 2) Core section data (can be slower, ChatBox waits on this)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setCoreLoading(true);
+      try {
+        const [
+          protocolData,
+          sectionData,
+          sectionContentData,
+          { workflow_stages = [] },
+          { content_versions_feedbacks = [] },
+        ] = await Promise.all([
+          myProtocolsDetail({ protocol_id: protocolId }),
+          retrieveProtocolSection(protocolId, sectionId),
+          retrieveProtocolSectionContent(protocolId, sectionId),
+          retrieveWorkflowDetails(protocolId, sectionId),
+          getFeedbacks(protocolId, sectionId),
+        ]);
+
+        if (cancelled) return;
+
         setProtocol(protocolData);
         setSection(sectionData);
         setSectionContent(sectionContentData);
@@ -402,14 +576,19 @@ export default function ProtocolFeasibilityAnalysisPage({
           protocolId,
           sectionId
         );
-        setEvents(events);
+        if (!cancelled) setEvents(events);
       } catch (error: any) {
-        console.error("Initialization error:", error);
-        showErrorToast(error?.message || "Failed to load protocol data.");
+        if (!cancelled) {
+          console.error("Core init error:", error);
+          showErrorToast(error?.message || "Failed to load protocol data.");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setCoreLoading(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [protocolId, sectionId]);
 
   // Set current workflow stage
@@ -430,12 +609,10 @@ export default function ProtocolFeasibilityAnalysisPage({
       id: Date.now(),
       role: "user" as const,
       content: query,
-      timestamp: new Date().toISOString(),
+      created_at: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
-
-    console.log("*******************************", currentConversation);
 
     // Send via WebSocket
     const success = webSocket.sendChatMessage(
@@ -864,6 +1041,10 @@ export default function ProtocolFeasibilityAnalysisPage({
     { title: section?.title || "loading..." },
   ];
 
+  const hasCoreData = Boolean(
+    protocol && section && sectionContent && currentWorkflowStage
+  );
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
@@ -875,132 +1056,135 @@ export default function ProtocolFeasibilityAnalysisPage({
           title={section ? section.title : undefined}
         />
 
-        {loading ? (
-          <Loading />
-        ) : (
-          <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
-            {/* Mobile Overlay */}
-            {mobileMenuOpen && (
+        {/* Always render the full layout; show skeletons while loading */}
+        <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
+          {/* Mobile Overlay */}
+          {mobileMenuOpen && (
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+          )}
+
+          {/* Left Sidebar - Conversations */}
+          <ChatLeftSideBar
+            leftSidebarCollapsed={leftSidebarCollapsed}
+            mobileMenuOpen={mobileMenuOpen}
+            setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+            setMobileMenuOpen={setMobileMenuOpen}
+            setShowStartModal={setShowStartModal}
+            conversations={history}
+            onSelectConversation={handleHistoryClick}
+            onDeleteConversation={handleDeleteConversationClick}
+            currentConversationId={currentConversation?.conversation_id}
+            showApprovalContent={handleShowApprovalFromSidebar}
+            layoutMode={layoutMode}
+            loading={conversationsLoading}
+          />
+
+          {/* Main Content Area */}
+          <div className="flex-1 flex">
+            {/* Chat Section */}
+            {(layoutMode === "both" || layoutMode === "chatOnly") && (
               <div
-                className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-                onClick={() => setMobileMenuOpen(false)}
-              />
+                className={`${layoutMode === "both"
+                  ? "w-1/2 border-r border-gray-200"
+                  : "w-full"
+                  }`}
+              >
+                {hasCoreData ? (
+                  <ChatBox
+                    setMobileMenuOpen={setMobileMenuOpen}
+                    loading={coreLoading || chatLoading}
+                    sending={sending}
+                    messages={messages}
+                    onSendMessage={handlerSendMessage}
+                    onSubmit={handleSubmit}
+                    isAuthenticated={isAuthenticated}
+                    user={user}
+                    title={currentConversation?.title || ""}
+                    query={query}
+                    setQuery={setQuery}
+                    showApprovalContent={handleShowApprovalFromSidebar}
+                    onExpand={handleExpandChat}
+                    onShowBoth={handleShowBoth}
+                    layoutMode={layoutMode}
+                  />
+                ) : (
+                  <ChatBoxSkeleton
+                    setMobileMenuOpen={setMobileMenuOpen}
+                    layoutMode={layoutMode}
+                    onExpand={handleExpandChat}
+                    onShowBoth={handleShowBoth}
+                  />
+                )}
+              </div>
             )}
 
-            {/* Left Sidebar - AI Assistant */}
-            <ChatLeftSideBar
-              leftSidebarCollapsed={leftSidebarCollapsed}
-              mobileMenuOpen={mobileMenuOpen}
-              setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-              setMobileMenuOpen={setMobileMenuOpen}
-              setShowStartModal={setShowStartModal}
-              conversations={history}
-              onSelectConversation={handleHistoryClick}
-              onDeleteConversation={handleDeleteConversationClick}
-              currentConversationId={currentConversation?.conversation_id}
-              showApprovalContent={handleShowApprovalFromSidebar}
-              layoutMode={layoutMode}
-            />
+            {/* Approval Content Section */}
+            {(layoutMode === "both" || layoutMode === "approvalOnly") && (
+              <div className={`${layoutMode === "both" ? "w-1/2" : "w-full"}`}>
+                {hasCoreData && user ? (
+                  <ApprovalContent
+                    section={section!}
+                    sectionContent={sectionContent!}
+                    feedbackItems={feedbackItems}
+                    saving={saving}
+                    setMobileMenuOpen={setMobileMenuOpen}
+                    user={user as OAuthUser}
+                    orgUsers={orgMembers}
+                    stages={workflowStages}
+                    currentStage={currentWorkflowStage!}
+                    updateLockStatus={handleContentLockStatusUpdate}
+                    updateContent={handleContentUpdate}
+                    updateWorkflowStatus={handleUpdateWorkflowStatus}
+                    addFeedback={handleAddComment("feedback")}
+                    editFeedback={handleEditComment("feedback")}
+                    resolveFeedback={handleResolveComment("feedback")}
+                    unresolveFeedback={handleUnresolveComment("feedback")}
+                    deleteFeedback={handleDeleteComment("feedback")}
+                    setSelectedRange={setSelectedRange}
+                    setSelectedText={setSelectedText}
+                    onExpand={handleExpandApproval}
+                    onShowBoth={handleShowBoth}
+                    layoutMode={layoutMode}
+                    selectedComment={selectedComment}
+                    comments={comments}
+                  />
+                ) : (
+                  <ApprovalSkeleton
+                    setMobileMenuOpen={setMobileMenuOpen}
+                    layoutMode={layoutMode}
+                    onExpand={handleExpandApproval}
+                    onShowBoth={handleShowBoth}
+                  />
+                )}
+              </div>
+            )}
+          </div>
 
-            {/* Main Content Area */}
-            <div className="flex-1 flex">
-              {/* Chat Section */}
-              {(layoutMode === "both" || layoutMode === "chatOnly") && (
-                <div
-                  className={`${
-                    layoutMode === "both"
-                      ? "w-1/2 border-r border-gray-200"
-                      : "w-full"
-                  }`}
-                >
-                  {protocol &&
-                    section &&
-                    sectionContent &&
-                    currentWorkflowStage && (
-                      <ChatBox
-                        setMobileMenuOpen={setMobileMenuOpen}
-                        loading={loading}
-                        sending={sending}
-                        messages={messages}
-                        onSendMessage={handlerSendMessage}
-                        onSubmit={handleSubmit}
-                        isAuthenticated={isAuthenticated}
-                        user={user}
-                        title={currentConversation?.title || ""}
-                        query={query}
-                        setQuery={setQuery}
-                        showApprovalContent={handleShowApprovalFromSidebar}
-                        onExpand={handleExpandChat}
-                        onShowBoth={handleShowBoth}
-                        layoutMode={layoutMode}
-                      />
-                    )}
-                </div>
-              )}
-
-              {/* Approval Content Section */}
-              {(layoutMode === "both" || layoutMode === "approvalOnly") && (
-                <div
-                  className={`${layoutMode === "both" ? "w-1/2" : "w-full"}`}
-                >
-                  {protocol &&
-                    section &&
-                    sectionContent &&
-                    currentWorkflowStage &&
-                    user && (
-                      <ApprovalContent
-                        section={section}
-                        sectionContent={sectionContent}
-                        feedbackItems={feedbackItems}
-                        saving={saving}
-                        setMobileMenuOpen={setMobileMenuOpen}
-                        user={user as OAuthUser}
-                        orgUsers={orgMembers}
-                        stages={workflowStages}
-                        currentStage={currentWorkflowStage}
-                        updateLockStatus={handleContentLockStatusUpdate}
-                        updateContent={handleContentUpdate}
-                        updateWorkflowStatus={handleUpdateWorkflowStatus}
-                        addFeedback={handleAddComment("feedback")}
-                        editFeedback={handleEditComment("feedback")}
-                        resolveFeedback={handleResolveComment("feedback")}
-                        unresolveFeedback={handleUnresolveComment("feedback")}
-                        deleteFeedback={handleDeleteComment("feedback")}
-                        setSelectedRange={setSelectedRange}
-                        setSelectedText={setSelectedText}
-                        onExpand={handleExpandApproval}
-                        onShowBoth={handleShowBoth}
-                        layoutMode={layoutMode}
-                        selectedComment={selectedComment}
-                        comments={comments}
-                      />
-                    )}
-                </div>
-              )}
-            </div>
-
-            {/* Right Sidebar - Comments */}
-            <ChatRightSideBar
-              rightSidebarCollapsed={rightSidebarCollapsed}
-              setRightSidebarCollapsed={setRightSidebarCollapsed}
-              comments={comments}
-              currentUser={user}
-              events={events}
-              onShowEventDetails={onShowEventDetails}
-              onAddComment={handleAddComment("comment")}
-              onDeleteComment={handleDeleteComment("comment")}
-              onResolveComment={handleResolveComment("comment")}
-              onUnresolveComment={handleUnresolveComment("comment")}
-              replyToComment={replyToComment}
-              onReplyComment={handleReplyComment}
-              setReplyToComment={setReplyToComment}
-              selectedText={selectedText}
-              saving={saving}
-              selectedComment={selectedComment}
-              setSelectedComment={setSelectedComment}
-            />
-          </MainCard>
-        )}
+          {/* Right Sidebar - Comments */}
+          <ChatRightSideBar
+            rightSidebarCollapsed={rightSidebarCollapsed}
+            setRightSidebarCollapsed={setRightSidebarCollapsed}
+            comments={comments}
+            currentUser={user}
+            events={events}
+            onShowEventDetails={onShowEventDetails}
+            onAddComment={handleAddComment("comment")}
+            onDeleteComment={handleDeleteComment("comment")}
+            onResolveComment={handleResolveComment("comment")}
+            onUnresolveComment={handleUnresolveComment("comment")}
+            replyToComment={replyToComment}
+            onReplyComment={handleReplyComment}
+            setReplyToComment={setReplyToComment}
+            selectedText={selectedText}
+            saving={saving}
+            selectedComment={selectedComment}
+            setSelectedComment={setSelectedComment}
+            loading={coreLoading || saving}
+          />
+        </MainCard>
       </MainCard>
 
       {/* Modals */}
@@ -1103,4 +1287,114 @@ export default function ProtocolFeasibilityAnalysisPage({
       )}
     </div>
   );
+}
+
+// Put these helpers in the same file (below the component or in a utils section)
+function safeParseJSON(input: unknown): any | null {
+  if (typeof input !== "string") return null;
+  try {
+    return JSON.parse(input);
+  } catch {
+    return null;
+  }
+}
+
+function extractErrorMessage(err: unknown): string {
+  if (!err) return "";
+  const raw = typeof err === "string" ? err : JSON.stringify(err);
+
+  // Try JSON first
+  const json = safeParseJSON(raw);
+  if (json && typeof json === "object") {
+    const msg =
+      (typeof json.message === "string" && json.message) ||
+      (typeof json.error === "string" && json.error) ||
+      (json.error && typeof json.error.message === "string" && json.error.message);
+    if (msg) return msg;
+  }
+
+  // Fallback: regex for "message: '...'" or "message": "..."
+  const m = raw.match(/message['"]?\s*[:=]\s*['"]([^'"]+)['"]/i);
+  if (m && m[1]) return m[1];
+
+  return raw;
+}
+
+function normalizeMetadata(meta: unknown): any | undefined {
+  if (!meta) return undefined;
+
+  let obj: any = meta;
+  if (typeof meta === "string") {
+    const parsed = safeParseJSON(meta);
+    if (!parsed) return undefined;
+    obj = parsed;
+  }
+  if (typeof obj !== "object") return undefined;
+
+  // Accept common aliases from different backends
+  const refs =
+    obj.references_list ??
+    obj.references ??
+    obj.citations ??
+    obj.sources;
+
+  const fus =
+    obj.follow_up_questions ??
+    obj.followups ??
+    obj.followUps ??
+    obj.suggested_questions ??
+    obj.suggestedQuestions;
+
+  const progress =
+    obj.progress_updates ??
+    obj.progress ??
+    obj.steps ??
+    obj.logs;
+
+  const toStringArray = (x: any) =>
+    Array.isArray(x) ? x.map((v) => String(v)) : undefined;
+
+  const normalized: any = { ...obj };
+
+  const refsList = toStringArray(refs);
+  const fuList = toStringArray(fus);
+  const progList = toStringArray(progress);
+
+  if (refsList) normalized.references_list = refsList;
+  if (fuList) normalized.follow_up_questions = fuList;
+  if (progList) normalized.progress_updates = progList;
+
+  return normalized;
+}
+
+function mergeMetadata(a?: any, b?: any): any | undefined {
+  if (!a) return b;
+  if (!b) return a;
+
+  const dedupe = (arr: string[]) => Array.from(new Set(arr));
+
+  const merged: any = { ...a, ...b };
+
+  if (a.references_list || b.references_list) {
+    merged.references_list = dedupe([
+      ...(Array.isArray(a.references_list) ? a.references_list : []),
+      ...(Array.isArray(b.references_list) ? b.references_list : []),
+    ]);
+  }
+
+  if (a.follow_up_questions || b.follow_up_questions) {
+    merged.follow_up_questions = dedupe([
+      ...(Array.isArray(a.follow_up_questions) ? a.follow_up_questions : []),
+      ...(Array.isArray(b.follow_up_questions) ? b.follow_up_questions : []),
+    ]);
+  }
+
+  if (a.progress_updates || b.progress_updates) {
+    merged.progress_updates = [
+      ...(Array.isArray(a.progress_updates) ? a.progress_updates : []),
+      ...(Array.isArray(b.progress_updates) ? b.progress_updates : []),
+    ];
+  }
+
+  return merged;
 }

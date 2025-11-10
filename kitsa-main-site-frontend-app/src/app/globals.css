@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Highlight.js styles for code syntax highlighting */
+@import "highlight.js/styles/github.css";
+
+/* Override highlight.js styles for black background code blocks */
+.hljs {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Ensure code blocks with syntax highlighting have proper styling */
+pre code.hljs {
+  background: #000000 !important;
+  color: #ffffff !important;
+  padding: 0.75rem !important;
+  display: block !important;
+  overflow-x: auto !important;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -386,6 +404,65 @@ body {
 
 .tiptap-editor a:hover {
   color: #1d4ed8;
+}
+
+/* TiptapEditor Table Styles */
+.tiptap-editor table {
+  border-collapse: collapse;
+  table-layout: auto;
+  width: 100%;
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 1px solid #d1d5db;
+}
+
+.tiptap-editor table td,
+.tiptap-editor table th {
+  min-width: 1em;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  vertical-align: top;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.tiptap-editor table th {
+  font-weight: 600;
+  text-align: left;
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+.tiptap-editor table td {
+  background-color: #ffffff;
+  color: #374151;
+}
+
+.tiptap-editor table .selectedCell:after {
+  z-index: 2;
+  position: absolute;
+  content: "";
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(200, 200, 255, 0.4);
+  pointer-events: none;
+}
+
+.tiptap-editor table .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: #3b82f6;
+  pointer-events: none;
+}
+
+.tiptap-editor .tiptap-table {
+  margin: 1rem 0;
+  overflow-x: auto;
 }
 
 /* Responsive adjustments */

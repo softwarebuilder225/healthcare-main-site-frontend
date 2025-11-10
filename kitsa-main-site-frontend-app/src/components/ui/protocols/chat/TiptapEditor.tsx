@@ -2,11 +2,13 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import ImageResize from "tiptap-extension-resize-image";
 import Highlight from "@tiptap/extension-highlight";
+import { TableKit } from "@tiptap/extension-table";
 import { useEffect, useState, useRef } from "react";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { SectionComment } from "@/types/protocol-agent";
+import { TextStyle } from "@tiptap/extension-text-style";
 
 // --- Types ---
 interface SelectionRange {
@@ -318,6 +320,31 @@ const ToolbarButton = ({
 
 const Separator = () => <div className="w-px h-6 bg-gray-300 mx-1" />;
 
+// Add a tiny extension to support font-size via textStyle
+const FontSize = Extension.create({
+  name: "fontSize",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["textStyle"],
+        attributes: {
+          fontSize: {
+            default: null,
+            parseHTML: (element) => {
+              const value = (element as HTMLElement).style?.fontSize || "";
+              return value || null;
+            },
+            renderHTML: (attributes) => {
+              if (!attributes.fontSize) return {};
+              return { style: `font-size: ${attributes.fontSize}` };
+            },
+          },
+        },
+      },
+    ];
+  },
+});
+
 // --- Main Component ---
 export default function TiptapEditor({
   value,
@@ -351,6 +378,9 @@ export default function TiptapEditor({
   const editor = useEditor({
     extensions: [
       StarterKit,
+      TextStyle,
+      FontSize,
+      TableKit,
       ImageResize.configure({
         inline: true,
         allowBase64: true,
@@ -521,6 +551,24 @@ export default function TiptapEditor({
     return <div className="animate-pulse bg-gray-200 h-96 rounded-lg" />;
   }
 
+  const currentFontSize =
+    (editor.getAttributes("textStyle")?.fontSize as string | undefined) || "";
+
+  const setFontSize = (value: string) => {
+    if (!editor) return;
+    if (!value) {
+      // Unset only the fontSize while keeping other textStyle attrs if any
+      (editor as any)
+        .chain()
+        .focus()
+        .setMark("textStyle", { fontSize: null })
+        .removeEmptyTextStyle()
+        .run();
+    } else {
+      editor.chain().focus().setMark("textStyle", { fontSize: value }).run();
+    }
+  };
+
   return (
     <div className="w-full relative">
       <input
@@ -582,6 +630,26 @@ export default function TiptapEditor({
             <span className="line-through">S</span>
           </ToolbarButton>
           <Separator />
+
+          {/* Font size selector */}
+          <div className="mx-1">
+            <select
+              title="Font size"
+              value={currentFontSize}
+              onChange={(e) => setFontSize(e.target.value)}
+              disabled={readOnly}
+              className="h-8 px-2 rounded border border-gray-300 text-sm bg-white hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            >
+              <option value="">Default</option>
+              <option value="12px">12px</option>
+              <option value="14px">14px</option>
+              <option value="16px">16px</option>
+              <option value="18px">18px</option>
+              <option value="24px">24px</option>
+              <option value="32px">32px</option>
+            </select>
+          </div>
+
           <ToolbarButton
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 1 }).run()

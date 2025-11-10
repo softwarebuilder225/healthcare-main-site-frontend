@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   EditOutlined,
@@ -13,8 +13,6 @@ import {
   PlusOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
 import { Icon } from "@iconify/react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
@@ -28,12 +26,16 @@ import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Checkbox from "@/components/ui/Checkbox";
+import ChipItems from "@/components/ui/ChipItems";
 
 import { EditSiteNameModal } from "../EditSiteNameModal";
 import { EditSiteLocationModal } from "../EditSiteLocationModal";
 import { EditSiteCoordsModal } from "../EditSiteCoordsModal";
 import SiteInformationModal from "../SiteInformationModal";
 import PrimaryContactModal from "../PrimaryContactModal";
+import SocialProfilesModal from "../SocialProfilesModal";
+import GoogleMapsDataModal from "../GoogleMapsDataModal";
+import QASectionModal from "../QASectionModal";
 
 import {
   getSiteDetailInfo,
@@ -55,721 +57,7 @@ import {
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
 
-const isValidCoordinate = (value: any): boolean => {
-  if (typeof value !== "number") return false;
-  return !isNaN(value) && isFinite(value);
-};
-const isValidLatitude = (lat: number): boolean => {
-  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
-};
-const isValidLongitude = (lng: number): boolean => {
-  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
-};
-
-const SiteLocationMap: React.FC<{
-  latitude?: number;
-  longitude?: number;
-  siteName?: string;
-  onEdit?: () => void;
-}> = ({ latitude, longitude, siteName, onEdit }) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
-
-  const validLatitude = latitude && isValidLatitude(latitude) ? latitude : null;
-  const validLongitude =
-    longitude && isValidLongitude(longitude) ? longitude : null;
-
-  useEffect(() => {
-    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
-    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!accessToken) {
-      console.warn("Mapbox access token not found");
-      return;
-    }
-    mapboxgl.accessToken = accessToken;
-
-    try {
-      mapRef.current = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        style: "mapbox://styles/mapbox/streets-v12",
-        center: [validLongitude, validLatitude],
-        zoom: 12,
-        attributionControl: false,
-      });
-      mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
-      markerRef.current = new mapboxgl.Marker({ color: "#0E82FF", scale: 1.2 })
-        .setLngLat([validLongitude, validLatitude])
-        .addTo(mapRef.current);
-      if (siteName) {
-        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-          `<h3 class="font-semibold text-sm">${siteName}</h3>`
-        );
-        markerRef.current.setPopup(popup);
-      }
-    } catch (error) {
-      console.error("Error initializing map:", error);
-      return;
-    }
-
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-        markerRef.current = null;
-      }
-    };
-  }, [validLatitude, validLongitude, siteName]);
-
-  if (!validLatitude || !validLongitude) {
-    return (
-      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center relative group">
-        <p className="text-gray-500 text-sm">
-          {latitude !== undefined && longitude !== undefined
-            ? "Invalid coordinates - please check latitude and longitude values"
-            : "Location not available"}
-        </p>
-        {onEdit && (
-          <button
-            onClick={onEdit}
-            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
-            title="Edit coordinates"
-          >
-            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-          </button>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200 relative group">
-      <div ref={mapContainerRef} className="w-full h-full" />
-      {onEdit && (
-        <button
-          onClick={onEdit}
-          className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors z-10"
-          title="Edit coordinates"
-        >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-        </button>
-      )}
-    </div>
-  );
-};
-
-// Simple image slider for Google Maps photos
-const SiteImageSlider: React.FC<{
-  siteName?: string;
-  photos: Array<{ photo_url?: string; photo_url_large?: string }>;
-}> = ({ siteName, photos }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  const nextSlide = useCallback(() => {
-    setCurrentIndex((prevIndex) =>
-      photos && photos.length > 0
-        ? prevIndex === photos.length - 1
-          ? 0
-          : prevIndex + 1
-        : 0
-    );
-  }, [photos]);
-
-  const prevSlide = useCallback(() => {
-    setCurrentIndex((prevIndex) =>
-      photos && photos.length > 0
-        ? prevIndex === 0
-          ? photos.length - 1
-          : prevIndex - 1
-        : 0
-    );
-  }, [photos]);
-
-  useEffect(() => {
-    if (isAutoPlaying && photos && photos.length > 1) {
-      intervalRef.current = setInterval(nextSlide, 4000);
-    } else if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [isAutoPlaying, nextSlide, photos]);
-
-  if (!photos || photos.length === 0) {
-    return (
-      <div className="relative w-full h-full">
-        <div className="w-full h-full bg-gray-100 rounded-[8px]" />
-      </div>
-    );
-  }
-
-  const active = photos[Math.min(currentIndex, photos.length - 1)];
-  const imageUrl = active?.photo_url_large || active?.photo_url || "";
-
-  return (
-    <div className="relative w-full h-full group">
-      {imageUrl ? (
-        <img
-          src={imageUrl}
-          alt={siteName || "Site image"}
-          className="w-full h-full object-cover rounded-[8px]"
-        />
-      ) : (
-        <div className="w-full h-full bg-gray-100 rounded-[8px]" />
-      )}
-
-      {/* Navigation Arrows */}
-      {photos.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={prevSlide}
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Previous image"
-          >
-            <Icon icon="tabler:chevron-left" className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={nextSlide}
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Next image"
-          >
-            <Icon icon="tabler:chevron-right" className="w-4 h-4" />
-          </button>
-        </>
-      )}
-
-      {/* Play/Pause Button */}
-      {photos.length > 1 && (
-        <button
-          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-          aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
-        >
-          <Icon
-            icon={isAutoPlaying ? "tabler:player-pause" : "tabler:player-play"}
-            className="w-4 h-4"
-          />
-        </button>
-      )}
-
-      {/* Dots indicator */}
-      {photos.length > 1 && (
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-          {photos.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                index === currentIndex ? "bg-white" : "bg-white/50"
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-// Google Maps Data Modal Component
-const GoogleMapsDataModal: React.FC<{
-  isOpen: boolean;
-  onClose: () => void;
-  data: any;
-}> = ({ isOpen, onClose, data }) => {
-  const [selectedPhotos, setSelectedPhotos] = useState<Set<string>>(new Set());
-  const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
-
-  useEffect(() => {
-    const handleEscKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleEscKey);
-    document.body.style.overflow = isOpen ? "hidden" : "";
-
-    return () => {
-      window.removeEventListener("keydown", handleEscKey);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose]);
-
-  // Reset selections when modal opens with new data
-  useEffect(() => {
-    if (isOpen) {
-      setSelectedPhotos(new Set());
-      setThumbnailStartIndex(0);
-    }
-  }, [isOpen, data]);
-
-  if (!isOpen || !data || Object.keys(data).length === 0) return null;
-
-  const photos = data.photos_sample || [];
-  const workingHours = data.working_hours || {};
-  const about = data.about || {};
-  const aboutDetails = about.details || {};
-
-  // Format rating
-  const rating = data.rating;
-  const reviewCount = data.review_count || 0;
-
-  // Handle photo selection
-  const togglePhotoSelection = (photoId: string) => {
-    setSelectedPhotos((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(photoId)) {
-        newSet.delete(photoId);
-      } else {
-        newSet.add(photoId);
-      }
-      return newSet;
-    });
-  };
-
-  // Handle thumbnail navigation
-  const handleThumbnailPrev = () => {
-    setThumbnailStartIndex((prev) => Math.max(0, prev - 1));
-  };
-
-  const handleThumbnailNext = () => {
-    const maxStart = Math.max(0, photos.length - 5);
-    setThumbnailStartIndex((prev) => Math.min(maxStart, prev + 1));
-  };
-
-  // Get visible thumbnails (5 at a time)
-  const visibleThumbnails = photos.slice(
-    thumbnailStartIndex,
-    thumbnailStartIndex + 5
-  );
-  const canGoPrev = thumbnailStartIndex > 0;
-  const canGoNext = thumbnailStartIndex + 5 < photos.length;
-
-  // Handle import
-  const handleImport = () => {
-    if (selectedPhotos.size === 0) {
-      showErrorToast("Please select at least one photo to import");
-      return;
-    }
-    // TODO: Implement import functionality
-    showSuccessToast(`Importing ${selectedPhotos.size} photo(s)...`);
-    console.log("Selected photos:", Array.from(selectedPhotos));
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center w-full h-full overflow-y-auto bg-black bg-opacity-40"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative flex flex-col w-full max-w-2xl bg-white rounded-lg shadow-lg my-8 mx-4 max-h-[90vh] overflow-y-auto">
-        {/* Modal Header */}
-        <div className="sticky top-0 bg-white z-10 flex items-center justify-between p-4 border-b border-gray-200">
-          <h3 className="text-xl font-semibold text-gray-800">
-            Google Maps Information
-          </h3>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            aria-label="Close"
-          >
-            <Icon icon="tabler:x" className="w-6 h-6" />
-          </button>
-        </div>
-
-        {/* Modal Body */}
-        <div className="p-6 space-y-6">
-          {/* Main Photo Slider */}
-          {photos.length > 0 && (
-            <>
-              <div className="w-full" style={{ height: "300px" }}>
-                <SiteImageSlider siteName={data.name} photos={photos} />
-              </div>
-
-              {/* Thumbnail Slider */}
-              <div className="w-full">
-                <div className="relative">
-                  {/* Navigation Buttons */}
-                  {photos.length > 5 && (
-                    <>
-                      <button
-                        onClick={handleThumbnailPrev}
-                        disabled={!canGoPrev}
-                        className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
-                          canGoPrev
-                            ? "hover:bg-gray-50 cursor-pointer"
-                            : "opacity-50 cursor-not-allowed"
-                        }`}
-                        aria-label="Previous thumbnails"
-                      >
-                        <Icon
-                          icon="tabler:chevron-left"
-                          className="w-5 h-5 text-gray-700"
-                        />
-                      </button>
-                      <button
-                        onClick={handleThumbnailNext}
-                        disabled={!canGoNext}
-                        className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
-                          canGoNext
-                            ? "hover:bg-gray-50 cursor-pointer"
-                            : "opacity-50 cursor-not-allowed"
-                        }`}
-                        aria-label="Next thumbnails"
-                      >
-                        <Icon
-                          icon="tabler:chevron-right"
-                          className="w-5 h-5 text-gray-700"
-                        />
-                      </button>
-                    </>
-                  )}
-
-                  {/* Thumbnail Grid */}
-                  <div className="grid grid-cols-5 gap-2 px-8">
-                    {visibleThumbnails.map((photo: any, index: number) => {
-                      const photoId =
-                        photo.photo_id ||
-                        `photo-${thumbnailStartIndex + index}`;
-                      const isSelected = selectedPhotos.has(photoId);
-                      const imageUrl =
-                        photo.photo_url_large || photo.photo_url || "";
-
-                      return (
-                        <div
-                          key={photoId}
-                          className="relative group cursor-pointer"
-                          onClick={() => togglePhotoSelection(photoId)}
-                        >
-                          <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent group-hover:border-blue-500 transition-all">
-                            {imageUrl ? (
-                              <img
-                                src={imageUrl}
-                                alt={`Thumbnail ${index + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full bg-gray-200" />
-                            )}
-                          </div>
-                          {/* Checkmark Circle */}
-                          <div
-                            className={`absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                              isSelected
-                                ? "bg-blue-600 opacity-100"
-                                : "bg-white/90 border-2 border-gray-400 opacity-0 group-hover:opacity-100"
-                            }`}
-                          >
-                            {isSelected && (
-                              <Icon
-                                icon="tabler:check"
-                                className="w-4 h-4 text-white"
-                              />
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Import Button */}
-                <div className="flex justify-center mt-4">
-                  <Button
-                    title={
-                      selectedPhotos.size > 0
-                        ? `Import ${selectedPhotos.size} Photo${
-                            selectedPhotos.size > 1 ? "s" : ""
-                          }`
-                        : "Import"
-                    }
-                    variant="primary"
-                    onClick={handleImport}
-                    disabled={selectedPhotos.size === 0}
-                  />
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Map and Contact Info Layout */}
-          <div className="flex flex-col sm:flex-row gap-6">
-            {/* Left Side - Map */}
-            <div className="w-full sm:w-[45%] min-h-[250px]">
-              <SiteLocationMap
-                latitude={data.latitude}
-                longitude={data.longitude}
-                siteName={data.name}
-              />
-            </div>
-
-            {/* Right Side - Address, Website, Phone */}
-            <div className="w-full sm:w-[55%] flex flex-col gap-4">
-              {/* Business Name */}
-              <div>
-                <h2 className="text-xl font-semibold text-gray-800 mb-2">
-                  {data.name || "N/A"}
-                </h2>
-              </div>
-
-              {/* Address */}
-              <div className="flex items-start gap-3">
-                <Icon
-                  icon="material-symbols:location-on"
-                  className="w-5 h-5 text-gray-600 mt-0.5 flex-shrink-0"
-                />
-                <div className="flex-1">
-                  <p className="text-sm text-gray-800">
-                    {data.full_address || data.address || "N/A"}
-                  </p>
-                </div>
-              </div>
-
-              {/* Website */}
-              {data.website && (
-                <div className="flex items-start gap-3">
-                  <Icon
-                    icon="material-symbols:language"
-                    className="w-5 h-5 text-gray-600 mt-0.5 flex-shrink-0"
-                  />
-                  <div className="flex-1">
-                    <a
-                      href={
-                        data.website.startsWith("http")
-                          ? data.website
-                          : `https://${data.website}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-blue-600 hover:underline break-all"
-                    >
-                      {data.website}
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              {/* Phone Number */}
-              {data.phone_number && (
-                <div className="flex items-start gap-3">
-                  <PhoneOutlined className="text-gray-600 flex-shrink-0" />
-                  <div className="flex-1">
-                    <a
-                      href={`tel:${data.phone_number}`}
-                      className="text-sm text-blue-600 hover:underline"
-                    >
-                      {data.phone_number}
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              {/* Contact Information */}
-              {data.emails_and_contacts && (
-                <>
-                  {data.emails_and_contacts.emails &&
-                    data.emails_and_contacts.emails.length > 0 && (
-                      <div className="flex items-start gap-3">
-                        <MailOutlined className="text-gray-600" />
-                        <div className="flex flex-wrap gap-2">
-                          {data.emails_and_contacts.emails.map(
-                            (email: string, index: number) => (
-                              <a
-                                key={index}
-                                href={`mailto:${email}`}
-                                className="text-sm text-blue-600 hover:underline"
-                              >
-                                {email}
-                              </a>
-                            )
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  {data.emails_and_contacts.phone_numbers &&
-                    data.emails_and_contacts.phone_numbers.length > 0 && (
-                      <div className="flex items-start gap-3">
-                        <PhoneOutlined className="text-gray-600" />
-                        <div className="flex flex-wrap gap-2">
-                          {data.emails_and_contacts.phone_numbers.map(
-                            (phone: string, index: number) => (
-                              <a
-                                key={index}
-                                href={`tel:${phone}`}
-                                className="text-sm text-blue-600 hover:underline"
-                              >
-                                {phone}
-                              </a>
-                            )
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                  {/* Social Media Links */}
-                  {(() => {
-                    const socialLinks = [
-                      {
-                        key: "facebook",
-                        icon: "mdi:facebook",
-                        label: "Facebook",
-                      },
-                      {
-                        key: "instagram",
-                        icon: "mdi:instagram",
-                        label: "Instagram",
-                      },
-                      {
-                        key: "twitter",
-                        icon: "mdi:twitter",
-                        label: "Twitter",
-                      },
-                      {
-                        key: "linkedin",
-                        icon: "mdi:linkedin",
-                        label: "LinkedIn",
-                      },
-                      {
-                        key: "youtube",
-                        icon: "mdi:youtube",
-                        label: "YouTube",
-                      },
-                      { key: "tiktok", icon: "mdi:tiktok", label: "TikTok" },
-                      { key: "yelp", icon: "mdi:yelp", label: "Yelp" },
-                      {
-                        key: "snapchat",
-                        icon: "mdi:snapchat",
-                        label: "Snapchat",
-                      },
-                      { key: "github", icon: "mdi:github", label: "GitHub" },
-                      {
-                        key: "pinterest",
-                        icon: "mdi:pinterest",
-                        label: "Pinterest",
-                      },
-                    ];
-
-                    const availableSocialLinks = socialLinks.filter(
-                      (social) =>
-                        data.emails_and_contacts[social.key] &&
-                        data.emails_and_contacts[social.key] !== null
-                    );
-
-                    if (availableSocialLinks.length > 0) {
-                      return (
-                        <div className="flex items-start gap-3">
-                          <div className="flex flex-wrap gap-3">
-                            {availableSocialLinks.map((social) => (
-                              <a
-                                key={social.key}
-                                href={data.emails_and_contacts[social.key]}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 text-sm text-[#007BFF] hover:text-[#16C0A5] hover:underline transition-colors"
-                                title={social.label}
-                              >
-                                <Icon icon={social.icon} className="w-5 h-5" />
-                                <span>{social.label}</span>
-                              </a>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    }
-                    return null;
-                  })()}
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* About Section */}
-          {(about.summary || Object.keys(aboutDetails).length > 0) && (
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                About
-              </h3>
-              {about.summary && (
-                <p className="text-sm text-gray-700 mb-4">{about.summary}</p>
-              )}
-              {Object.keys(aboutDetails).length > 0 && (
-                <div className="space-y-4">
-                  {Object.entries(aboutDetails).map(
-                    ([category, items]: [string, any]) => (
-                      <div key={category}>
-                        <h4 className="text-sm font-semibold text-gray-800 mb-2">
-                          {category}
-                        </h4>
-                        {typeof items === "object" && items !== null ? (
-                          <div className="space-y-1 ml-4">
-                            {Object.entries(items).map(
-                              ([key, value]: [string, any]) => (
-                                <div
-                                  key={key}
-                                  className="flex items-center gap-2 text-sm text-gray-700"
-                                >
-                                  {value === true && (
-                                    <>
-                                      <Icon
-                                        icon="material-symbols:check-circle"
-                                        className="w-4 h-4 text-green-600"
-                                      />
-                                      <span>{key}</span>
-                                    </>
-                                  )}
-                                </div>
-                              )
-                            )}
-                          </div>
-                        ) : (
-                          <p className="text-sm text-gray-700 ml-4">
-                            {String(items)}
-                          </p>
-                        )}
-                      </div>
-                    )
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Subtypes */}
-          {data.subtypes && data.subtypes.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-gray-800 mb-2">Type</h3>
-              <div className="flex flex-wrap gap-2">
-                {data.subtypes.map((subtype: string, index: number) => (
-                  <span
-                    key={index}
-                    className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
-                  >
-                    {subtype}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="sticky bottom-0 bg-white flex justify-end p-4 border-t border-gray-200 gap-2">
-          <Button title="Confirm" variant="secondary" onClick={onClose} />
-          <Button title="Close" variant="primary" onClick={onClose} />
-        </div>
-      </div>
-    </div>
-  );
-};
+import { SiteLocationMap, SiteImageSlider } from "./components";
 
 export default function InformationPage() {
   const { profileId } = useParams();
@@ -778,6 +66,18 @@ export default function InformationPage() {
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
+
+  const userData = localStorage.getItem("user-data");
+
+  const isKitsaAdmin = useMemo(() => {
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
 
   const [loading, setLoading] = useState(false);
   const [siteDetails, setSiteDetails] = useState<any>(null);
@@ -788,6 +88,16 @@ export default function InformationPage() {
   const [isSiteInfoModalOpen, setIsSiteInfoModalOpen] = useState(false);
   const [isPrimaryContactModalOpen, setIsPrimaryContactModalOpen] =
     useState(false);
+  const [isSocialProfilesModalOpen, setIsSocialProfilesModalOpen] =
+    useState(false);
+  const [isSiteInfoQAModalOpen, setIsSiteInfoQAModalOpen] = useState(false);
+  const [isTeamExpertiseModalOpen, setIsTeamExpertiseModalOpen] =
+    useState(false);
+  const [isCapabilitiesModalOpen, setIsCapabilitiesModalOpen] = useState(false);
+  const [isInfrastructureModalOpen, setIsInfrastructureModalOpen] =
+    useState(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<string | null>(null);
 
   // QA form state
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
@@ -1099,22 +409,100 @@ export default function InformationPage() {
     return payload;
   };
 
-  const handleSubmit = async () => {
-    setIsSubmitting(true);
+  const handleUpdateQA = async (
+    groupName: string,
+    updatedData: Record<string, any>
+  ) => {
+    setModalLoading(true);
     try {
-      const answersPayload = buildPayloadFromFormData();
-      const response = await updateSiteQA(Number(siteDetails?.site_id), {
-        answers: answersPayload,
+      // Build payload ONLY for the section being updated (updatedData)
+      const defMap = buildDefinitionMap(qaDefinitions);
+      const payload: Record<string, any> = {};
+
+      // Only process the questions in the updated section
+      Object.entries(updatedData).forEach(([questionId, value]) => {
+        const def = defMap[questionId];
+        if (!def) return;
+
+        if (def.form_field_type === "multiselect_with_other") {
+          if (
+            value &&
+            typeof value === "object" &&
+            value.standard !== undefined
+          ) {
+            const options = def?.allowed_values?.options || [];
+            const standardValues = (value.standard || []).map(
+              (label: string) => {
+                const option = options.find((opt: any) => opt.label === label);
+                return option?.value || label;
+              }
+            );
+            payload[questionId] = {
+              standard: standardValues,
+              custom: value.custom || [],
+            };
+          } else if (Array.isArray(value)) {
+            const options = def?.allowed_values?.options || [];
+            const standardSet = new Set(
+              options.map((opt: any) =>
+                opt?.value !== undefined ? opt.value : opt
+              )
+            );
+            const selectedValues: string[] = value as string[];
+            const standard: string[] = [];
+            const custom: string[] = [];
+            selectedValues.forEach((v) => {
+              if (standardSet.has(v)) standard.push(v);
+              else if (typeof v === "string" && v.trim().length > 0)
+                custom.push(v);
+            });
+            payload[questionId] = { standard, custom };
+          } else {
+            payload[questionId] = { standard: [], custom: [] };
+          }
+        } else if (def.form_field_type === "multiselect") {
+          const options = def?.allowed_values?.options || [];
+          const convertedValues = (value || []).map((label: string) => {
+            const option = options.find((opt: any) => opt.label === label);
+            return option?.value || label;
+          });
+          payload[questionId] = convertedValues;
+        } else {
+          payload[questionId] = value;
+        }
       });
+
+      const response = await updateSiteQA(Number(siteDetails?.site_id), {
+        answers: payload,
+      });
+
       if (response.status === "success") {
-        showSuccessToast("Site Q&A information updated successfully");
+        // Only update formData after successful API response
+        const updatedFormData = { ...formData, ...updatedData };
+        setFormData(updatedFormData);
+
+        showSuccessToast(response?.message || "Section updated successfully!");
+        // Close the appropriate modal
+        if (groupName === "site_info" || groupName === "basic_information") {
+          setIsSiteInfoQAModalOpen(false);
+        } else if (groupName === "team_expertise") {
+          setIsTeamExpertiseModalOpen(false);
+        } else if (groupName === "capabilities_experience") {
+          setIsCapabilitiesModalOpen(false);
+        } else if (groupName === "infrastructure") {
+          setIsInfrastructureModalOpen(false);
+        } else if (groupName === "about") {
+          setIsAboutModalOpen(false);
+        }
       } else {
-        showErrorToast(response.message || "Failed to update site Q&A");
+        showErrorToast(response.message || "Failed to update section");
+        // Don't update formData if API call failed
       }
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to update site Q&A");
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update section.");
+      // Don't update formData if API call failed
     } finally {
-      setIsSubmitting(false);
+      setModalLoading(false);
     }
   };
 
@@ -1348,6 +736,100 @@ export default function InformationPage() {
     }
   };
 
+  const handleUpdateSocialProfiles = async (data: any) => {
+    setModalLoading(true);
+    try {
+      // Update formData with social profile values
+      const updatedFormData = {
+        ...formData,
+        facebook_page_url: data.facebook_page_url?.trim() || "",
+        instagram_profile_url: data.instagram_profile_url?.trim() || "",
+        yelp_business_page_url: data.yelp_business_page_url?.trim() || "",
+        tiktok_profile_url: data.tiktok_profile_url?.trim() || "",
+        snapchat_profile_url: data.snapchat_profile_url?.trim() || "",
+        twitter_profile_url: data.twitter_profile_url?.trim() || "",
+        linkedIn_page_url: data.linkedIn_page_url?.trim() || "",
+        gitHub_profile_url: data.gitHub_profile_url?.trim() || "",
+        youtube_channel_url: data.youtube_channel_url?.trim() || "",
+        pinterest_profile_url: data.pinterest_profile_url?.trim() || "",
+      };
+      setFormData(updatedFormData);
+
+      // Build payload with updated formData
+      const defMap = buildDefinitionMap(qaDefinitions);
+      const payload: Record<string, any> = {};
+
+      Object.entries(updatedFormData).forEach(([questionId, value]) => {
+        const def = defMap[questionId];
+        if (!def) return;
+
+        if (def.form_field_type === "multiselect_with_other") {
+          if (
+            value &&
+            typeof value === "object" &&
+            value.standard !== undefined
+          ) {
+            const options = def?.allowed_values?.options || [];
+            const standardValues = (value.standard || []).map(
+              (label: string) => {
+                const option = options.find((opt: any) => opt.label === label);
+                return option?.value || label;
+              }
+            );
+            payload[questionId] = {
+              standard: standardValues,
+              custom: value.custom || [],
+            };
+          } else if (Array.isArray(value)) {
+            const options = def?.allowed_values?.options || [];
+            const standardSet = new Set(
+              options.map((opt: any) =>
+                opt?.value !== undefined ? opt.value : opt
+              )
+            );
+            const selectedValues: string[] = value as string[];
+            const standard: string[] = [];
+            const custom: string[] = [];
+            selectedValues.forEach((v) => {
+              if (standardSet.has(v)) standard.push(v);
+              else if (typeof v === "string" && v.trim().length > 0)
+                custom.push(v);
+            });
+            payload[questionId] = { standard, custom };
+          } else {
+            payload[questionId] = { standard: [], custom: [] };
+          }
+        } else if (def.form_field_type === "multiselect") {
+          const options = def?.allowed_values?.options || [];
+          const convertedValues = (value || []).map((label: string) => {
+            const option = options.find((opt: any) => opt.label === label);
+            return option?.value || label;
+          });
+          payload[questionId] = convertedValues;
+        } else {
+          payload[questionId] = value;
+        }
+      });
+
+      const response = await updateSiteQA(Number(siteDetails?.site_id), {
+        answers: payload,
+      });
+
+      if (response.status === "success") {
+        showSuccessToast(
+          response?.message || "Social profiles updated successfully!"
+        );
+        setIsSocialProfilesModalOpen(false);
+      } else {
+        showErrorToast(response.message || "Failed to update social profiles");
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update social profiles.");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
   const validateGoogleMapsLink = (link: string): boolean => {
     if (!link.trim()) {
       return true; // Empty is valid (will use profile_id)
@@ -1398,9 +880,11 @@ export default function InformationPage() {
       const response = await getLocationDataGoogleMaps(requestData);
 
       if (response.status === "success") {
-        const data = Array.isArray(response?.data?.data)
-          ? response.data.data[0]
-          : response?.data?.data || response?.data || {};
+        const data = Array.isArray(response?.google_maps_data?.data)
+          ? response.google_maps_data.data[0]
+          : response?.google_maps_data?.data ||
+            response?.google_maps_data ||
+            {};
         setGoogleMapsData(data);
         setIsGoogleMapsModalOpen(true);
         showSuccessToast("Google Maps data fetched successfully!");
@@ -1414,6 +898,173 @@ export default function InformationPage() {
     }
   };
 
+  // Read-only field renderer for display
+  const renderReadOnlyField = (question: any) => {
+    const { question_id, label, form_field_type, allowed_values } = question;
+    const value = formData[question_id];
+
+    switch (form_field_type) {
+      case "number":
+        return (
+          <div
+            key={question_id}
+            className="mb-4 w-full md:w-full lg:w-1/3 pr-2"
+          >
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              <span className="text-sm text-[#101828]">
+                {value !== null && value !== undefined ? value : "N/A"}
+              </span>
+            </div>
+          </div>
+        );
+
+      case "textarea":
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              <span className="text-sm text-[#101828] whitespace-pre-wrap">
+                {value || "N/A"}
+              </span>
+            </div>
+          </div>
+        );
+
+      case "boolean":
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <span className="text-sm text-[#101828]">
+              {label}: {value ? "Yes" : "No"}
+            </span>
+          </div>
+        );
+
+      case "multiselect":
+        const multiselectOptions =
+          allowed_values?.options?.map((option: any) => ({
+            label: option.label || option,
+            value: option.value || option,
+          })) || [];
+
+        // Convert values to labels for display
+        // Handle both cases: if value is already a label, use it; if it's a value, convert to label
+        const multiselectLabels: string[] = [];
+        if (Array.isArray(value) && value.length > 0) {
+          value.forEach((v: string) => {
+            // Check if v is already a label
+            const labelOption = multiselectOptions.find(
+              (opt: any) => opt.label === v
+            );
+            if (labelOption) {
+              multiselectLabels.push(v);
+            } else {
+              // Try to find by value
+              const valueOption = multiselectOptions.find(
+                (opt: any) => opt.value === v
+              );
+              multiselectLabels.push(valueOption?.label || v);
+            }
+          });
+        }
+
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              {multiselectLabels.length > 0 ? (
+                <ChipItems items={multiselectLabels} size="medium" />
+              ) : (
+                <span className="text-sm text-gray-500">No items selected</span>
+              )}
+            </div>
+          </div>
+        );
+
+      case "multiselect_with_other":
+        const standardOptions =
+          allowed_values?.options?.map((option: any) => ({
+            label: option.label || option,
+            value: option.value || option,
+          })) || [];
+
+        // Build display array combining standard and custom
+        const displayItems: string[] = [];
+        if (
+          value &&
+          typeof value === "object" &&
+          value.standard !== undefined
+        ) {
+          // Convert standard values to labels
+          (value.standard || []).forEach((v: string) => {
+            // Check if v is already a label
+            const labelOption = standardOptions.find(
+              (opt: any) => opt.label === v
+            );
+            if (labelOption) {
+              displayItems.push(v);
+            } else {
+              // Try to find by value
+              const valueOption = standardOptions.find(
+                (opt: any) => opt.value === v
+              );
+              displayItems.push(valueOption?.label || v);
+            }
+          });
+          // Add custom values
+          if (value.custom && Array.isArray(value.custom)) {
+            displayItems.push(...value.custom);
+          }
+        } else if (Array.isArray(value)) {
+          const standardSet = new Set(
+            standardOptions.map((opt: any) => opt.value)
+          );
+          const standardLabelSet = new Set(
+            standardOptions.map((opt: any) => opt.label)
+          );
+          value.forEach((v: string) => {
+            if (standardSet.has(v)) {
+              // It's a value, convert to label
+              const option = standardOptions.find(
+                (opt: any) => opt.value === v
+              );
+              displayItems.push(option?.label || v);
+            } else if (standardLabelSet.has(v)) {
+              // It's already a label
+              displayItems.push(v);
+            } else {
+              // It's a custom value
+              displayItems.push(v);
+            }
+          });
+        }
+
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              {displayItems.length > 0 ? (
+                <ChipItems items={displayItems} size="medium" />
+              ) : (
+                <span className="text-sm text-gray-500">No items selected</span>
+              )}
+            </div>
+          </div>
+        );
+
+      default:
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <div className="flex flex-col">
+              <span className="text-sm text-[#3E3E3E] mb-1">{label}</span>
+              <span className="text-sm text-[#101828]">{value || "N/A"}</span>
+            </div>
+          </div>
+        );
+    }
+  };
+
+  // Editable field renderer for modals
   const renderFormField = (question: any) => {
     const { question_id, label, form_field_type, allowed_values } = question;
     const value = formData[question_id];
@@ -1597,6 +1248,12 @@ export default function InformationPage() {
           });
         };
 
+        // Filter out already selected options from the dropdown
+        const selectedStandardValues = standardValue.map((item) => item.value);
+        const availableOptions = standardOptions.filter(
+          (option: any) => !selectedStandardValues.includes(option.value)
+        );
+
         return (
           <div key={question_id} className="mb-4 w-full">
             <label className="block text-sm text-link-100 mb-1">{label}</label>
@@ -1604,7 +1261,7 @@ export default function InformationPage() {
               <div className="flex-1">
                 <Autocomplete
                   isMulti={true}
-                  options={standardOptions}
+                  options={availableOptions}
                   value={standardValue}
                   onChange={handleStandardChange}
                   placeholder={`Select ${label.toLowerCase()}`}
@@ -1641,10 +1298,107 @@ export default function InformationPage() {
     }
   };
 
+  const getGroupTitle = (groupName: string) => {
+    const titleMap: Record<string, string> = {
+      site_info: "Site Info",
+      basic_information: "Site Info",
+      site_overview: "Site Info",
+      site_information: "Site Info",
+      team_expertise: "Team & Expertise",
+      capabilities_experience: "Capabilities & Experience",
+      infrastructure: "Infrastructure",
+      about: "About",
+    };
+    return titleMap[groupName] || groupName;
+  };
+
+  const handleEditClick = (groupName: string) => {
+    // Handle site_info variations
+    if (
+      groupName === "site_info" ||
+      groupName === "site_overview" ||
+      groupName === "site_information" ||
+      groupName === "basic_information"
+    ) {
+      setIsSiteInfoQAModalOpen(true);
+    } else if (
+      groupName === "team_expertise" ||
+      groupName === "team_and_expertise"
+    ) {
+      setIsTeamExpertiseModalOpen(true);
+    } else if (groupName === "capabilities_experience") {
+      setIsCapabilitiesModalOpen(true);
+    } else if (groupName === "infrastructure") {
+      setIsInfrastructureModalOpen(true);
+    } else if (groupName === "about") {
+      setIsAboutModalOpen(true);
+    } else {
+      console.log("Unknown group name:", groupName);
+      // Try to find the group and open appropriate modal
+      const processedGroups = processGroups(qaDefinitions);
+      const group = processedGroups.find(
+        (g: any) => g.group_name === groupName
+      );
+      if (group) {
+        const groupLabel = group.group_label?.toLowerCase() || "";
+        if (
+          groupLabel.includes("site info") ||
+          groupLabel.includes("site information") ||
+          groupLabel.includes("basic information")
+        ) {
+          setIsSiteInfoQAModalOpen(true);
+        } else if (
+          groupLabel.includes("team") ||
+          groupLabel.includes("expertise")
+        ) {
+          setIsTeamExpertiseModalOpen(true);
+        } else if (
+          groupLabel.includes("capabilities") ||
+          groupLabel.includes("experience")
+        ) {
+          setIsCapabilitiesModalOpen(true);
+        } else if (groupLabel.includes("infrastructure")) {
+          setIsInfrastructureModalOpen(true);
+        } else if (groupLabel.includes("about")) {
+          setIsAboutModalOpen(true);
+        }
+      }
+    }
+  };
+
   const renderGroup = (group: any) => {
-    const { group_name, questions } = group;
+    const { group_name, questions, group_label } = group;
     if (group_name === "therapeautic_experience") return null;
 
+    const groupTitle = group_label || getGroupTitle(group_name);
+
+    // For "About" group, display all questions together without category grouping
+    if (group_name === "about") {
+      return (
+        <div
+          key={group_name}
+          className="rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]"
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">
+              {groupTitle}
+            </h3>
+            <button
+              onClick={() => handleEditClick(group_name)}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+              title={`Edit ${groupTitle}`}
+            >
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            </button>
+          </div>
+          <div className="lg:flex lg:flex-wrap">
+            {questions.map((question: any) => renderReadOnlyField(question))}
+          </div>
+        </div>
+      );
+    }
+
+    // For other groups, group by category
     const groupedQuestions = questions.reduce((acc: any, question: any) => {
       const cat = question.category;
       if (!acc[cat]) acc[cat] = [];
@@ -1652,18 +1406,71 @@ export default function InformationPage() {
       return acc;
     }, {});
 
-    return Object.entries(groupedQuestions).map(
+    const categoryEntries = Object.entries(groupedQuestions);
+    const hasMultipleCategories = categoryEntries.length > 1;
+
+    // If multiple categories, show group title with Edit icon at the top
+    if (hasMultipleCategories) {
+      return (
+        <div
+          key={group_name}
+          className="rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]"
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">
+              {groupTitle}
+            </h3>
+            <button
+              onClick={() => handleEditClick(group_name)}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+              title={`Edit ${groupTitle}`}
+            >
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            </button>
+          </div>
+          {categoryEntries.map(
+            ([categoryName, categoryQuestions]: [string, any]) => (
+              <div
+                key={`${group_name}-${categoryName}`}
+                className="mb-4 last:mb-0"
+              >
+                <h4 className="text-base font-medium text-gray-700 mb-2">
+                  {categoryName}
+                </h4>
+                <div className="lg:flex lg:flex-wrap">
+                  {categoryQuestions.map((question: any) =>
+                    renderReadOnlyField(question)
+                  )}
+                </div>
+              </div>
+            )
+          )}
+        </div>
+      );
+    }
+
+    // Single category - show category name with Edit icon
+    return categoryEntries.map(
       ([categoryName, categoryQuestions]: [string, any]) => (
         <div
           key={`${group_name}-${categoryName}`}
           className="rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD]"
         >
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            {categoryName}
-          </h3>
+          <div className="flex items-center gap-2 mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">
+              {categoryName}
+            </h3>
+            <button
+              onClick={() => handleEditClick(group_name)}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+              title={`Edit ${groupTitle}`}
+            >
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            </button>
+          </div>
           <div className="lg:flex lg:flex-wrap">
             {categoryQuestions.map((question: any) =>
-              renderFormField(question)
+              renderReadOnlyField(question)
             )}
           </div>
         </div>
@@ -1682,7 +1489,13 @@ export default function InformationPage() {
       "imaging_equipment",
       "laboratory_capabilities",
     ];
-    const excludedGroups = [...capabilityGroups, ...infrastructureGroups];
+    const aboutGroups = ["amenities", "accessibility"];
+    const excludedGroups = [
+      ...capabilityGroups,
+      ...infrastructureGroups,
+      ...aboutGroups,
+      "social_profiles",
+    ];
     const otherGroups = groups.filter(
       (group) => !excludedGroups.includes(group.group_name)
     );
@@ -1727,10 +1540,25 @@ export default function InformationPage() {
       ],
     };
 
+    const amenitiesGroup = groups.find((g) => g.group_name === "amenities");
+    const accessibilityGroup = groups.find(
+      (g) => g.group_name === "accessibility"
+    );
+
+    const combinedAboutGroup = {
+      group_name: "about",
+      group_label: "About",
+      questions: [
+        ...(amenitiesGroup?.questions || []),
+        ...(accessibilityGroup?.questions || []),
+      ],
+    };
+
     return [
       ...otherGroups,
       combinedCapabilityGroup,
       combinedInfrastructureGroup,
+      combinedAboutGroup,
     ];
   };
 
@@ -1754,33 +1582,35 @@ export default function InformationPage() {
                 siteName={siteDetails?.locations?.[0]?.name}
                 onEdit={() => setIsCoordinatesModalOpen(true)}
               />
-              <div className="flex flex-row justify-start gap-4 w-full">
-                <div className="text-website-400 flex-1">
-                  <TextField
-                    label=""
-                    id="google_maps_link"
-                    placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
-                    value={googleMapsLink}
-                    onChange={handleGoogleMapsLinkChange}
-                    error={!!googleMapsLinkError}
-                    helperText={googleMapsLinkError}
+              {isKitsaAdmin && (
+                <div className="flex flex-row justify-start gap-4 w-full">
+                  <div className="text-website-400 flex-1">
+                    <TextField
+                      label=""
+                      id="google_maps_link"
+                      placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
+                      value={googleMapsLink}
+                      onChange={handleGoogleMapsLinkChange}
+                      error={!!googleMapsLinkError}
+                      helperText={googleMapsLinkError}
+                    />
+                  </div>
+                  <Button
+                    title={
+                      isFetchingGoogleMaps ? "Fetching..." : "Fetch Google Info"
+                    }
+                    variant="primary"
+                    type="button"
+                    onClick={handleFetchGoogleInfo}
+                    disabled={isFetchingGoogleMaps}
+                    endIcon={
+                      isFetchingGoogleMaps ? (
+                        <Spin size="small" color="white" />
+                      ) : undefined
+                    }
                   />
                 </div>
-                <Button
-                  title={
-                    isFetchingGoogleMaps ? "Fetching..." : "Fetch Google Info"
-                  }
-                  variant="primary"
-                  type="button"
-                  onClick={handleFetchGoogleInfo}
-                  disabled={isFetchingGoogleMaps}
-                  endIcon={
-                    isFetchingGoogleMaps ? (
-                      <Spin size="small" color="white" />
-                    ) : undefined
-                  }
-                />
-              </div>
+              )}
             </div>
             <div className="w-full lg:w-[65%] flex flex-col">
               <MainCard className="flex flex-col p-6" border={true}>
@@ -1887,6 +1717,301 @@ export default function InformationPage() {
                       </div>
                     </div>
                   </div>
+                </div>
+              </MainCard>
+
+              <MainCard className="flex flex-col p-6 mt-4" border={true}>
+                <div className="flex items-center gap-2 pb-2">
+                  <h2 className="text-base font-medium text-gray-800">
+                    Social Profiles
+                  </h2>
+                  <button
+                    onClick={() => setIsSocialProfilesModalOpen(true)}
+                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                    title="Edit social profiles"
+                  >
+                    <EditOutlined
+                      style={{ fontSize: "16px", color: "#4A5565" }}
+                    />
+                  </button>
+                </div>
+                <div className="flex flex-col gap-2 mt-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {formData.facebook_page_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:facebook"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.facebook_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            Facebook
+                          </a>
+                          <a
+                            href={formData.facebook_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.facebook_page_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.instagram_profile_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:instagram"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.instagram_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            Instagram
+                          </a>
+                          <a
+                            href={formData.instagram_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.instagram_profile_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.yelp_business_page_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:yelp"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.yelp_business_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            Yelp
+                          </a>
+                          <a
+                            href={formData.yelp_business_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.yelp_business_page_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.tiktok_profile_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:tiktok"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.tiktok_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            TikTok
+                          </a>
+                          <a
+                            href={formData.tiktok_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.tiktok_profile_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.snapchat_profile_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:snapchat"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.snapchat_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            Snapchat
+                          </a>
+                          <a
+                            href={formData.snapchat_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.snapchat_profile_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.twitter_profile_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:twitter"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.twitter_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            Twitter
+                          </a>
+                          <a
+                            href={formData.twitter_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.twitter_profile_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.linkedIn_page_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:linkedin"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.linkedIn_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            LinkedIn
+                          </a>
+                          <a
+                            href={formData.linkedIn_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.linkedIn_page_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.gitHub_profile_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:github"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.gitHub_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            GitHub
+                          </a>
+                          <a
+                            href={formData.gitHub_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.gitHub_profile_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.youtube_channel_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:youtube"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.youtube_channel_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            YouTube
+                          </a>
+                          <a
+                            href={formData.youtube_channel_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.youtube_channel_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                    {formData.pinterest_profile_url && (
+                      <div className="flex items-center gap-3 text-gray-700">
+                        <Icon
+                          icon="simple-icons:pinterest"
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <a
+                            href={formData.pinterest_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-[#3E3E3E] hover:underline break-all"
+                          >
+                            Pinterest
+                          </a>
+                          <a
+                            href={formData.pinterest_profile_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
+                            {formData.pinterest_profile_url}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  {!formData.facebook_page_url &&
+                    !formData.instagram_profile_url &&
+                    !formData.yelp_business_page_url &&
+                    !formData.tiktok_profile_url &&
+                    !formData.snapchat_profile_url &&
+                    !formData.twitter_profile_url &&
+                    !formData.linkedIn_page_url &&
+                    !formData.gitHub_profile_url &&
+                    !formData.youtube_channel_url &&
+                    !formData.pinterest_profile_url && (
+                      <p className="text-sm text-gray-500">
+                        No social profiles added
+                      </p>
+                    )}
                 </div>
               </MainCard>
 
@@ -2125,18 +2250,6 @@ export default function InformationPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {processGroups(qaDefinitions).map((group) => renderGroup(group))}
         </div>
-        <div className="flex justify-end items-center mt-6">
-          <Button
-            title="Save Changes"
-            variant="secondary"
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="px-6"
-            endIcon={
-              isSubmitting ? <Spin size="small" color="white" /> : undefined
-            }
-          />
-        </div>
       </div>
 
       <EditSiteNameModal
@@ -2192,6 +2305,24 @@ export default function InformationPage() {
         }}
         loading={modalLoading}
       />
+      <SocialProfilesModal
+        isOpen={isSocialProfilesModalOpen}
+        onClose={() => setIsSocialProfilesModalOpen(false)}
+        onConfirm={handleUpdateSocialProfiles}
+        currentData={{
+          facebook_page_url: formData.facebook_page_url || "",
+          instagram_profile_url: formData.instagram_profile_url || "",
+          yelp_business_page_url: formData.yelp_business_page_url || "",
+          tiktok_profile_url: formData.tiktok_profile_url || "",
+          snapchat_profile_url: formData.snapchat_profile_url || "",
+          twitter_profile_url: formData.twitter_profile_url || "",
+          linkedIn_page_url: formData.linkedIn_page_url || "",
+          gitHub_profile_url: formData.gitHub_profile_url || "",
+          youtube_channel_url: formData.youtube_channel_url || "",
+          pinterest_profile_url: formData.pinterest_profile_url || "",
+        }}
+        loading={modalLoading}
+      />
 
       <ConfirmModal
         isOpen={isDeleteAllPhotosModalOpen}
@@ -2208,7 +2339,105 @@ export default function InformationPage() {
         isOpen={isGoogleMapsModalOpen}
         onClose={() => setIsGoogleMapsModalOpen(false)}
         data={googleMapsData}
+        profileId={String(profileId)}
       />
+
+      {/* QA Section Modals */}
+      {(() => {
+        const processedGroups = processGroups(qaDefinitions);
+
+        // Try to find site_info group - check for exact match first, then try variations
+        const siteInfoGroup = processedGroups.find(
+          (g) =>
+            g.group_name === "site_info" ||
+            g.group_name === "site_overview" ||
+            g.group_name === "site_information" ||
+            g.group_name === "basic_information" ||
+            (g.group_label && g.group_label.toLowerCase().includes("site info"))
+        );
+
+        const teamExpertiseGroup = processedGroups.find(
+          (g) => g.group_name === "team_expertise"
+        );
+        const capabilitiesGroup = processedGroups.find(
+          (g) => g.group_name === "capabilities_experience"
+        );
+        const infrastructureGroup = processedGroups.find(
+          (g) => g.group_name === "infrastructure"
+        );
+        const aboutGroup = processedGroups.find(
+          (g) => g.group_name === "about"
+        );
+
+        return (
+          <>
+            {siteInfoGroup && (
+              <QASectionModal
+                isOpen={isSiteInfoQAModalOpen}
+                onClose={() => setIsSiteInfoQAModalOpen(false)}
+                onConfirm={(data) =>
+                  handleUpdateQA(siteInfoGroup.group_name, data)
+                }
+                title="Edit Site Info"
+                questions={siteInfoGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {teamExpertiseGroup && (
+              <QASectionModal
+                isOpen={isTeamExpertiseModalOpen}
+                onClose={() => setIsTeamExpertiseModalOpen(false)}
+                onConfirm={(data) => handleUpdateQA("team_expertise", data)}
+                title="Edit Team & Expertise"
+                questions={teamExpertiseGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {capabilitiesGroup && (
+              <QASectionModal
+                isOpen={isCapabilitiesModalOpen}
+                onClose={() => setIsCapabilitiesModalOpen(false)}
+                onConfirm={(data) =>
+                  handleUpdateQA("capabilities_experience", data)
+                }
+                title="Edit Capabilities & Experience"
+                questions={capabilitiesGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {infrastructureGroup && (
+              <QASectionModal
+                isOpen={isInfrastructureModalOpen}
+                onClose={() => setIsInfrastructureModalOpen(false)}
+                onConfirm={(data) => handleUpdateQA("infrastructure", data)}
+                title="Edit Infrastructure"
+                questions={infrastructureGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+            {aboutGroup && (
+              <QASectionModal
+                isOpen={isAboutModalOpen}
+                onClose={() => setIsAboutModalOpen(false)}
+                onConfirm={(data) => handleUpdateQA("about", data)}
+                title="Edit About"
+                questions={aboutGroup.questions || []}
+                formData={formData}
+                onInputChange={handleInputChange}
+                loading={modalLoading}
+              />
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }

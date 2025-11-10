@@ -112,11 +112,11 @@ export default function ChatBox({
               <div className="flex items-center gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">
-                    AI Assistant
+                    KScribe
                   </h3>
-                  {title && (
-                    <p className="text-xs text-gray-500 truncate">{title}</p>
-                  )}
+                  <p className="text-xs text-gray-500 truncate">
+                    {title && title}
+                  </p>
                 </div>
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function ChatBox({
         {/* Chat Messages */}
         <div
           ref={messagesContainerRef}
-          className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-gray-50"
+          className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-white"
         >
           {messages.length === 0 ? (
             <div className="text-center py-8">
@@ -178,6 +178,8 @@ export default function ChatBox({
                   isAuthenticated={isAuthenticated}
                   user={user}
                   compact={true}
+                  // When a follow-up question is clicked, prefill the input
+                  onFollowUpClick={(q) => setQuery(q)}
                 />
               ))}
               <div ref={messagesEndRef} />

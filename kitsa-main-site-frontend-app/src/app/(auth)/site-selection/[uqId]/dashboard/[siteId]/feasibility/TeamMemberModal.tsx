@@ -95,9 +95,9 @@ const addSchema = Yup.object({
 });
 
 const editSchema = Yup.object({
-  first_name: Yup.string().trim().max(100, "First name must not exceed 100 characters").optional(),
-  last_name: Yup.string().trim().max(100, "Last name must not exceed 100 characters").optional(),
-  role: Yup.string().trim().max(100, "Role must not exceed 100 characters").optional(),
+  first_name: Yup.string().trim().min(1, "First name is required").max(100, "First name must not exceed 100 characters").required("First name is required"),
+  last_name: Yup.string().trim().min(1, "Last name is required").max(100, "Last name must not exceed 100 characters").required("Last name is required"),
+  role: Yup.string().trim().min(1, "Role is required").max(100, "Role must not exceed 100 characters").required("Role is required"),
   middle_name: Yup.string().trim().max(100, "Middle name must not exceed 100 characters").optional(),
   title: Yup.string().trim().max(255, "Title must not exceed 255 characters").optional(),
   email: Yup.string()
@@ -278,7 +278,7 @@ export default function TeamMemberModal({
           tags: tags.length ? tags : undefined,
           notes: data.notes?.trim() || undefined,
         } as any);
-        showSuccessToast("Team member added successfully");
+        showSuccessToast("A New Contact added successfully");
       } else if (isEdit && teamMember) {
         await editMySiteTeamMember(site_id, Number(teamMember.id), {
           first_name: data.first_name?.trim() || undefined,
@@ -298,13 +298,13 @@ export default function TeamMemberModal({
           tags: tags.length ? tags : undefined,
           notes: data.notes?.trim() || undefined,
         } as any);
-        showSuccessToast("Team member updated successfully");
+        showSuccessToast("Contact updated successfully");
       }
 
       if (onSaved) await onSaved();
       onClose();
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save team member");
+      showErrorToast(err?.message || "Failed to save contact");
     }
   };
 
@@ -544,7 +544,7 @@ export default function TeamMemberModal({
           label="First Name"
           fullWidth
           placeholder="e.g., John"
-          required={isAdd}
+          required={isAdd || isEdit}
           disabled={isSubmitting}
           error={!!errors.first_name}
           helperText={(errors as any).first_name?.message}
@@ -556,7 +556,7 @@ export default function TeamMemberModal({
           label="Last Name"
           fullWidth
           placeholder="e.g., Doe"
-          required={isAdd}
+          required={isAdd || isEdit}
           disabled={isSubmitting}
           error={!!errors.last_name}
           helperText={(errors as any).last_name?.message}
@@ -584,6 +584,18 @@ export default function TeamMemberModal({
           helperText={(errors as any).title?.message}
           {...register("title")}
           onChange={(e) => register("title").onChange(e)}
+        />
+
+        <TextField
+          label="Role"
+          fullWidth
+          placeholder="e.g., Principal Investigator"
+          required={isAdd || isEdit}
+          disabled={isSubmitting}
+          error={!!errors.role}
+          helperText={(errors as any).role?.message}
+          {...register("role")}
+          onChange={(e) => register("role").onChange(e)}
         />
 
         <TextField
@@ -629,18 +641,6 @@ export default function TeamMemberModal({
           helperText={(errors as any).department?.message}
           {...register("department")}
           onChange={(e) => register("department").onChange(e)}
-        />
-
-        <TextField
-          label="Role"
-          fullWidth
-          placeholder="e.g., Principal Investigator"
-          required={isAdd}
-          disabled={isSubmitting}
-          error={!!errors.role}
-          helperText={(errors as any).role?.message}
-          {...register("role")}
-          onChange={(e) => register("role").onChange(e)}
         />
 
         <TextField
@@ -787,7 +787,7 @@ export default function TeamMemberModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isAdd ? "Add Team Member" : isEdit ? "Edit Team Member" : "Team Member Details"}
+      title={isAdd ? "Add Private Contact" : isEdit ? "Edit Private Contact" : "Contact Details"}
       size="xl"
       footer={
         isDetail ? (

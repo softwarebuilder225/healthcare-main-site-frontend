@@ -1,13 +1,19 @@
-import React, { ReactNode } from "react";
+import React, { useState } from "react";
 import { Message } from "@/types/protocol-agent";
 import { UserAvatar } from "../../Avatar";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
+import { DotEllipsis } from "./DotEllipsis";
+import { remark } from "remark";
+import remarkHtml from "remark-html";
 
 interface MessageItemProps {
   message: Message;
   isAuthenticated?: boolean;
   user?: { name?: string; image?: string | null } | null;
   compact?: boolean;
+  onFollowUpClick?: (question: string) => void;
 }
 
 export default function MessageItem({
@@ -15,17 +21,140 @@ export default function MessageItem({
   isAuthenticated = false,
   user,
   compact = false,
+  onFollowUpClick,
 }: MessageItemProps) {
+  const [copied, setCopied] = useState(false);
+
+  const convertMarkdownToHtml = async (markdown: string): Promise<string> => {
+    try {
+      const result = await remark()
+        .use(remarkGfm)
+        .use(remarkHtml, { sanitize: false })
+        .process(markdown);
+      return String(result);
+    } catch (e) {
+      console.error("Markdown to HTML conversion failed", e);
+      // If conversion fails, return the markdown wrapped in a pre tag
+      // so TiptapEditor can still paste it as plain text
+      return `<pre>${markdown}</pre>`;
+    }
+  };
+
+  const handleCopy = async (text: string) => {
+    try {
+      const markdownText = String(text ?? "");
+
+      // Convert markdown to HTML
+      const htmlContent = await convertMarkdownToHtml(markdownText);
+
+      if (
+        navigator.clipboard &&
+        window.isSecureContext &&
+        navigator.clipboard.write
+      ) {
+        try {
+          // Use Clipboard API to write both HTML and plain text
+          // Create HTML content with proper formatting for clipboard
+          const htmlBlob = new Blob([htmlContent], { type: "text/html" });
+          const textBlob = new Blob([markdownText], { type: "text/plain" });
+
+          const clipboardItem = new ClipboardItem({
+            "text/html": htmlBlob,
+            "text/plain": textBlob,
+          });
+          await navigator.clipboard.write([clipboardItem]);
+        } catch (clipboardError) {
+          // If ClipboardItem fails, try the fallback method
+          throw clipboardError;
+        }
+      } else {
+        // Fallback: create a temporary element with HTML content and copy it
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = htmlContent;
+        tempDiv.style.position = "fixed";
+        tempDiv.style.left = "-9999px";
+        document.body.appendChild(tempDiv);
+
+        const range = document.createRange();
+        range.selectNodeContents(tempDiv);
+        const selection = window.getSelection();
+        if (selection) {
+          selection.removeAllRanges();
+          selection.addRange(range);
+          document.execCommand("copy");
+          selection.removeAllRanges();
+        }
+
+        document.body.removeChild(tempDiv);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {
+      console.error("Copy failed", e);
+      // Fallback to plain text copy
+      try {
+        const toCopy = String(text ?? "");
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(toCopy);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = toCopy;
+          textarea.style.position = "fixed";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      } catch (fallbackError) {
+        console.error("Fallback copy failed", fallbackError);
+      }
+    }
+  };
+
   const formatTimestamp = (date: Date) => {
+    if (!(date instanceof Date) || isNaN(date.getTime())) return "";
     const hours = date.getHours();
     const minutes = date.getMinutes().toString().padStart(2, "0");
     const ampm = hours >= 12 ? "PM" : "AM";
     const hour12 = hours % 12 || 12;
-    return `${hour12}:${minutes} ${ampm}`;
+    const monthShort = date.toLocaleString("en-US", { month: "short" });
+    const day = date.getDate();
+    return `${hour12}:${minutes} ${ampm} | ${monthShort} ${day}`;
   };
 
+  const metadata:
+    | {
+        references_list?: string[];
+        follow_up_questions?: string[];
+        progress_updates?: string[];
+      }
+    | undefined = (message as any)?.metadata;
+
+  const hasRefs = Boolean(metadata?.references_list?.length);
+  const hasFUs = Boolean(metadata?.follow_up_questions?.length);
+  const hasProgress = Boolean(metadata?.progress_updates?.length);
+
+  const timestampText = formatTimestamp(new Date(message.created_at as any));
+
+  // Waiting states (Analyzing..., Initializing..., case/ellipsis tolerant)
+  const rawContent =
+    typeof message.content === "string" ? message.content.trim() : "";
+  const lc = rawContent.toLowerCase();
+  const isWaiting =
+    message.role === "agent" &&
+    (lc === "analyzing" ||
+      lc === "analyzing..." ||
+      lc === "initializing" ||
+      lc === "initializing...");
+  const waitingLabel = lc.startsWith("initializ")
+    ? "Initializing"
+    : "Analyzing";
+
   if (compact) {
-    // Compact version for left sidebar
     return (
       <div
         className={`flex items-start gap-2 mb-3 ${
@@ -52,39 +181,411 @@ export default function MessageItem({
                 message.role === "user"
                   ? "bg-blue-500 text-white rounded-br-sm"
                   : "bg-gray-100 text-gray-800 rounded-bl-sm"
-              }`}
+              } ${message.role !== "user" ? "relative group" : ""}`}
             >
-              <div className="whitespace-pre-line leading-relaxed">
+              {/* Copy button for agent messages (top-right) */}
+              {message.role !== "user" && !isWaiting && (
+                <button
+                  type="button"
+                  onClick={() => handleCopy(message.content as string)}
+                  className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 text-gray-500 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                  aria-label={copied ? "Copied" : "Copy message"}
+                  title={copied ? "Copied!" : "Copy"}
+                >
+                  {copied ? (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  )}
+                </button>
+              )}
+              <div className="leading-relaxed">
                 {message.role === "user" ? (
                   message.content
+                ) : isWaiting ? (
+                  <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
+                    <span className="align-middle">{waitingLabel}</span>
+                    <DotEllipsis className="relative top-[1px]" />
+                  </span>
                 ) : (
-                  <ReactMarkdown
-                    components={{
-                      a: ({ node, ...props }) => (
-                        <a
-                          {...props}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 underline hover:text-blue-800"
+                  <>
+                    <div className="markdown-content">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeHighlight]}
+                        components={{
+                          // Headings
+                          h1: ({ node, ...props }) => (
+                            <h1
+                              {...props}
+                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h2: ({ node, ...props }) => (
+                            <h2
+                              {...props}
+                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h3: ({ node, ...props }) => {
+                            const text =
+                              typeof props.children === "string"
+                                ? props.children
+                                : Array.isArray(props.children)
+                                ? props.children.join("")
+                                : "";
+                            // Some h3 headings have background highlight (like "Transparency Requirements")
+                            const hasHighlight =
+                              text.includes("Requirements") ||
+                              text.includes("Expectations") ||
+                              text.includes("Principles");
+                            return (
+                              <h3
+                                {...props}
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
+                                  hasHighlight
+                                    ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                    : ""
+                                }`}
+                              />
+                            );
+                          },
+                          h4: ({ node, ...props }) => (
+                            <h4
+                              {...props}
+                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h5: ({ node, ...props }) => (
+                            <h5
+                              {...props}
+                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h6: ({ node, ...props }) => (
+                            <h6
+                              {...props}
+                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          // Paragraphs
+                          p: ({ node, ...props }) => (
+                            <p
+                              {...props}
+                              className="mb-3 leading-relaxed text-gray-800 last:mb-0"
+                            />
+                          ),
+                          // Lists
+                          ul: ({ node, ...props }) => (
+                            <ul
+                              {...props}
+                              className="my-3 ml-6 list-disc space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          ol: ({ node, ...props }) => (
+                            <ol
+                              {...props}
+                              className="my-3 ml-6 list-decimal space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          li: ({ node, ...props }) => (
+                            <li {...props} className="leading-relaxed pl-1" />
+                          ),
+                          // Task lists (checkboxes)
+                          input: ({ node, ...props }) => {
+                            if (props.type === "checkbox") {
+                              return (
+                                <input
+                                  {...props}
+                                  className="mr-2 accent-blue-600"
+                                  disabled
+                                  readOnly
+                                />
+                              );
+                            }
+                            return <input {...props} />;
+                          },
+                          // Links
+                          a: ({ node, ...props }) => (
+                            <a
+                              {...props}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 underline hover:text-blue-800"
+                            >
+                              {props.children}
+                            </a>
+                          ),
+                          // Tables
+                          table: ({ node, ...props }) => (
+                            <div className="my-4 overflow-x-auto">
+                              <table
+                                {...props}
+                                className="min-w-full border-collapse border border-gray-300"
+                              />
+                            </div>
+                          ),
+                          thead: ({ node, ...props }) => (
+                            <thead {...props} className="bg-gray-50" />
+                          ),
+                          tbody: ({ node, ...props }) => <tbody {...props} />,
+                          tr: ({ node, ...props }) => (
+                            <tr
+                              {...props}
+                              className="border-b border-gray-300"
+                            />
+                          ),
+                          th: ({ node, ...props }) => (
+                            <th
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-900 bg-gray-50"
+                            />
+                          ),
+                          td: ({ node, ...props }) => (
+                            <td
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-gray-800"
+                            />
+                          ),
+                          // Blockquotes
+                          blockquote: ({ node, ...props }) => (
+                            <blockquote
+                              {...props}
+                              className="border-l-4 border-gray-300 pl-4 my-4 italic text-gray-700"
+                            />
+                          ),
+                          // Code
+                          code: ({
+                            node,
+                            className,
+                            children,
+                            ...props
+                          }: any) => {
+                            const match = /language-(\w+)/.exec(
+                              className || ""
+                            );
+                            const isInline = !match;
+
+                            if (isInline) {
+                              return (
+                                <code
+                                  {...props}
+                                  className="bg-[#1F2937] text-[#F9FAFB] px-1.5 py-0.5 rounded text-sm font-mono"
+                                >
+                                  {children}
+                                </code>
+                              );
+                            }
+
+                            // rehype-highlight adds 'hljs' class and language class
+                            return (
+                              <code
+                                {...props}
+                                className={`${
+                                  className || ""
+                                } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono`}
+                              >
+                                {children}
+                              </code>
+                            );
+                          },
+                          pre: ({ node, children, ...props }: any) => {
+                            // rehype-highlight wraps code in pre, so we need to handle it properly
+                            const hasHighlightedCode =
+                              node?.children?.[0]?.properties?.className?.some(
+                                (cls: string) =>
+                                  typeof cls === "string" &&
+                                  (cls.includes("hljs") ||
+                                    cls.includes("language-"))
+                              );
+
+                            if (hasHighlightedCode) {
+                              return (
+                                <pre
+                                  {...props}
+                                  className="bg-[#1F2937] text-[#F9FAFB] rounded my-3 overflow-x-auto p-0"
+                                >
+                                  {children}
+                                </pre>
+                              );
+                            }
+                            return (
+                              <pre
+                                {...props}
+                                className="bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto"
+                              >
+                                {children}
+                              </pre>
+                            );
+                          },
+                          // Horizontal rule
+                          hr: ({ node, ...props }) => (
+                            <hr
+                              {...props}
+                              className="my-6 border-t border-gray-300"
+                            />
+                          ),
+                          // Strong/Bold
+                          strong: ({ node, ...props }) => (
+                            <strong
+                              {...props}
+                              className="font-semibold text-gray-900"
+                            />
+                          ),
+                          // Emphasis/Italic
+                          em: ({ node, ...props }) => (
+                            <em {...props} className="italic" />
+                          ),
+                        }}
+                      >
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
+                    {hasRefs && (
+                      <div className="lg:flex-1 text-xs mt-4">
+                        <div className="text-xs font-medium text-gray-700 mb-1">
+                          References
+                        </div>
+                        <ul className="list-disc list-inside space-y-2 text-xs text-gray-700">
+                          {metadata!.references_list!.map((ref, idx) => (
+                            <li key={idx} className="leading-snug">
+                              <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
+                                components={{
+                                  p: ({ children }) => (
+                                    <span className="m-0 inline">
+                                      {children}
+                                    </span>
+                                  ),
+                                  a: ({ node, ...props }) => (
+                                    <a
+                                      {...props}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 underline hover:text-blue-800"
+                                    >
+                                      {props.children}
+                                    </a>
+                                  ),
+                                }}
+                              >
+                                {ref}
+                              </ReactMarkdown>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {/* Bottom copy button (end of response) */}
+                    {!isWaiting && message.role !== "user" && (
+                      <div className="mt-3 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(message.content as string)}
+                          className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-gray-800"
+                          aria-label={copied ? "Copied" : "Copy message"}
+                          title={copied ? "Copied!" : "Copy"}
                         >
-                          {props.children}
-                        </a>
-                      ),
-                    }}
-                  >
-                    {message.content}
-                  </ReactMarkdown>
+                          {copied ? (
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          ) : (
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <rect x="9" y="9" width="13" height="13" rx="2" />
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                          )}
+                          <span>{copied ? "Copied" : "Copy"}</span>
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
           </div>
-          <div
-            className={`text-xs text-gray-500 mt-1 ${
-              message.role === "user" ? "text-right" : "text-left"
-            }`}
-          >
-            {formatTimestamp(new Date(message.timestamp))}
-          </div>
+
+          {message.role !== "user" && isWaiting && hasProgress && (
+            <div
+              className={`px-3 py-2 mt-1 rounded-lg text-sm max-w-full bg-gray-100 text-gray-800 rounded-bl-sm`}
+            >
+              <div className="mt-2 text-[11px] text-gray-500 space-y-1">
+                {metadata!.progress_updates!.map((p, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <span className="mt-1 inline-block w-1.5 h-1.5 rounded-full bg-gray-400" />
+                    <span className="whitespace-pre-wrap">{p}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {hasFUs && (
+            <div className="lg:flex-1 text-xs mt-4">
+              <div className="text-xs font-medium text-gray-700 mb-1">
+                Follow-up questions
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {metadata!.follow_up_questions!.map((q, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => onFollowUpClick?.(q)}
+                    className={`text-xs text-start px-2 py-1 rounded border ${
+                      message.role === "user"
+                        ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
+                        : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
+                    } transition-colors`}
+                    title={q}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {timestampText && (
+            <div
+              className={`text-xs text-gray-500 mt-1 ${
+                message.role === "user" ? "text-right" : "text-left"
+              }`}
+            >
+              {timestampText}
+            </div>
+          )}
         </div>
         {message.role === "user" && (
           <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
@@ -95,7 +596,7 @@ export default function MessageItem({
     );
   }
 
-  // Full version for main chat area
+  // Full version
   return (
     <div
       className={`flex items-start gap-3 mb-6 ${
@@ -118,25 +619,406 @@ export default function MessageItem({
               message.role === "user"
                 ? "bg-blue-500 text-white rounded-br-sm"
                 : "bg-gray-100 text-gray-800 rounded-bl-sm"
-            }`}
+            } ${message.role !== "user" ? "relative group" : ""}`}
           >
-            <div className="whitespace-pre-line leading-relaxed text-sm">
+            {/* Copy button for agent messages (top-right) */}
+            {message.role !== "user" && !isWaiting && (
+              <button
+                type="button"
+                onClick={() => handleCopy(message.content as string)}
+                className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 text-gray-500 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                aria-label={copied ? "Copied" : "Copy message"}
+                title={copied ? "Copied!" : "Copy"}
+              >
+                {copied ? (
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                ) : (
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                )}
+              </button>
+            )}
+            <div className="leading-relaxed text-sm">
               <div className={message.role === "user" ? "" : "mb-2"}>
-                {message.content}
+                {message.role === "user" ? (
+                  message.content
+                ) : isWaiting ? (
+                  <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
+                    <span className="align-middle">{waitingLabel}</span>
+                    <DotEllipsis className="relative top-[1px]" />
+                  </span>
+                ) : (
+                  <>
+                    <div className="markdown-content">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeHighlight]}
+                        components={{
+                          // Headings
+                          h1: ({ node, ...props }) => (
+                            <h1
+                              {...props}
+                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h2: ({ node, ...props }) => (
+                            <h2
+                              {...props}
+                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h3: ({ node, ...props }) => {
+                            const text =
+                              typeof props.children === "string"
+                                ? props.children
+                                : Array.isArray(props.children)
+                                ? props.children.join("")
+                                : "";
+                            // Some h3 headings have background highlight (like "Transparency Requirements")
+                            const hasHighlight =
+                              text.includes("Requirements") ||
+                              text.includes("Expectations") ||
+                              text.includes("Principles");
+                            return (
+                              <h3
+                                {...props}
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
+                                  hasHighlight
+                                    ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                    : ""
+                                }`}
+                              />
+                            );
+                          },
+                          h4: ({ node, ...props }) => (
+                            <h4
+                              {...props}
+                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h5: ({ node, ...props }) => (
+                            <h5
+                              {...props}
+                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          h6: ({ node, ...props }) => (
+                            <h6
+                              {...props}
+                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                            />
+                          ),
+                          // Paragraphs
+                          p: ({ node, ...props }) => (
+                            <p
+                              {...props}
+                              className="mb-3 leading-relaxed text-gray-800 last:mb-0"
+                            />
+                          ),
+                          // Lists
+                          ul: ({ node, ...props }) => (
+                            <ul
+                              {...props}
+                              className="my-3 ml-6 list-disc space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          ol: ({ node, ...props }) => (
+                            <ol
+                              {...props}
+                              className="my-3 ml-6 list-decimal space-y-1.5 text-gray-800"
+                            />
+                          ),
+                          li: ({ node, ...props }) => (
+                            <li {...props} className="leading-relaxed pl-1" />
+                          ),
+                          // Task lists (checkboxes)
+                          input: ({ node, ...props }) => {
+                            if (props.type === "checkbox") {
+                              return (
+                                <input
+                                  {...props}
+                                  className="mr-2 accent-blue-600"
+                                  disabled
+                                  readOnly
+                                />
+                              );
+                            }
+                            return <input {...props} />;
+                          },
+                          // Links
+                          a: ({ node, ...props }) => (
+                            <a
+                              {...props}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 underline hover:text-blue-800"
+                            >
+                              {props.children}
+                            </a>
+                          ),
+                          // Tables
+                          table: ({ node, ...props }) => (
+                            <div className="my-4 overflow-x-auto">
+                              <table
+                                {...props}
+                                className="min-w-full border-collapse border border-gray-300"
+                              />
+                            </div>
+                          ),
+                          thead: ({ node, ...props }) => (
+                            <thead {...props} className="bg-gray-50" />
+                          ),
+                          tbody: ({ node, ...props }) => <tbody {...props} />,
+                          tr: ({ node, ...props }) => (
+                            <tr
+                              {...props}
+                              className="border-b border-gray-300"
+                            />
+                          ),
+                          th: ({ node, ...props }) => (
+                            <th
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-900 bg-gray-50"
+                            />
+                          ),
+                          td: ({ node, ...props }) => (
+                            <td
+                              {...props}
+                              className="border border-gray-300 px-4 py-2 text-gray-800"
+                            />
+                          ),
+                          // Blockquotes
+                          blockquote: ({ node, ...props }) => (
+                            <blockquote
+                              {...props}
+                              className="border-l-4 border-gray-300 pl-4 my-4 italic text-gray-700"
+                            />
+                          ),
+                          // Code
+                          code: ({
+                            node,
+                            className,
+                            children,
+                            ...props
+                          }: any) => {
+                            const match = /language-(\w+)/.exec(
+                              className || ""
+                            );
+                            const isInline = !match;
+
+                            if (isInline) {
+                              return (
+                                <code
+                                  {...props}
+                                  className="bg-[#1F2937] text-[#F9FAFB] px-1.5 py-0.5 rounded text-sm font-mono text-gray-800"
+                                >
+                                  {children}
+                                </code>
+                              );
+                            }
+
+                            // rehype-highlight adds 'hljs' class and language class
+                            return (
+                              <code
+                                {...props}
+                                className={`${
+                                  className || ""
+                                } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono border border-gray-200`}
+                              >
+                                {children}
+                              </code>
+                            );
+                          },
+                          pre: ({ node, children, ...props }: any) => {
+                            // rehype-highlight wraps code in pre, so we need to handle it properly
+                            const hasHighlightedCode =
+                              node?.children?.[0]?.properties?.className?.some(
+                                (cls: string) =>
+                                  typeof cls === "string" &&
+                                  (cls.includes("hljs") ||
+                                    cls.includes("language-"))
+                              );
+
+                            if (hasHighlightedCode) {
+                              return (
+                                <pre
+                                  {...props}
+                                  className="bg-[#1F2937] text-[#F9FAFB] rounded my-3 overflow-x-auto border border-gray-200"
+                                >
+                                  {children}
+                                </pre>
+                              );
+                            }
+                            return (
+                              <pre
+                                {...props}
+                                className="bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto"
+                              >
+                                {children}
+                              </pre>
+                            );
+                          },
+                          // Horizontal rule
+                          hr: ({ node, ...props }) => (
+                            <hr
+                              {...props}
+                              className="my-6 border-t border-gray-300"
+                            />
+                          ),
+                          // Strong/Bold
+                          strong: ({ node, ...props }) => (
+                            <strong
+                              {...props}
+                              className="font-semibold text-gray-900"
+                            />
+                          ),
+                          // Emphasis/Italic
+                          em: ({ node, ...props }) => (
+                            <em {...props} className="italic" />
+                          ),
+                        }}
+                      >
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
+                    {hasRefs && (
+                      <div className="lg:flex-1 text-xs mt-4">
+                        <div className="font-medium text-gray-700 mb-1">
+                          References
+                        </div>
+                        <ul className="list-disc list-inside space-y-1 text-gray-700">
+                          {metadata!.references_list!.map((ref, idx) => (
+                            <li key={idx} className="leading-snug">
+                              <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
+                                components={{
+                                  a: ({ node, ...props }) => (
+                                    <a
+                                      {...props}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 underline hover:text-blue-800"
+                                    >
+                                      {props.children}
+                                    </a>
+                                  ),
+                                }}
+                              >
+                                {ref}
+                              </ReactMarkdown>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {/* Bottom copy button (end of response) */}
+                    {!isWaiting && message.role !== "user" && (
+                      <div className="mt-3 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(message.content as string)}
+                          className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-gray-800"
+                          aria-label={copied ? "Copied" : "Copy message"}
+                          title={copied ? "Copied!" : "Copy"}
+                        >
+                          {copied ? (
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          ) : (
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                            >
+                              <rect x="9" y="9" width="13" height="13" rx="2" />
+                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                          )}
+                          <span>{copied ? "Copied" : "Copy"}</span>
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
+
+              {isWaiting && hasProgress && (
+                <div className="mt-2 text-xs text-gray-500 space-y-1">
+                  {metadata!.progress_updates!.map((p, i) => (
+                    <div key={i} className="flex items-start gap-2">
+                      <span className="mt-1 inline-block w-1.5 h-1.5 rounded-full bg-gray-400" />
+                      <span className="whitespace-pre-wrap">{p}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {hasFUs && (
+                <div className="lg:flex-1 text-xs mt-4">
+                  <div className="font-medium text-gray-700 mb-1">
+                    Follow-up questions
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {metadata!.follow_up_questions!.map((q, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => onFollowUpClick?.(q)}
+                        className="text-xs px-2 py-1 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 transition-colors"
+                        title={q}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
-        <div
-          className={`text-xs text-gray-500 mt-1 ${
-            message.role === "user" ? "text-right" : "text-left"
-          }`}
-        >
-          {formatTimestamp(new Date(message.timestamp))}
-        </div>
+
+        {timestampText && (
+          <div
+            className={`text-xs text-gray-500 mt-1 ${
+              message.role === "user" ? "text-right" : "text-left"
+            }`}
+          >
+            {timestampText}
+          </div>
+        )}
       </div>
+
       {message.role === "user" && (
-        <div className="w-8 h-8 rounded rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
+        <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
           <UserAvatar isAuthenticated={isAuthenticated} user={user} />
         </div>
       )}
