@@ -2887,7 +2887,7 @@ export const blogPosts: BlogPost[] = [
     id: 15,
     title: "7 Questions to Ask Before Choosing an AI Patient Screening Solution for Clinical Trial Recruitment",
     slug: "7-questions-to-ask-before-choosing-ai-patient-screening-solution-for-clinical-trial-recruitment",
-    date: "Nov 7, 2025",
+    date: "Nov 11, 2025",
     summary: "Explore 7 key questions every trial site should ask before choosing an AI-powered clinical trial recruitment software for faster, accurate enrollment.",
     // image: "/images/Blogs/ai-patient-screening-questions.jpeg",
     image: "/images/Blogs/ai-patient-screening-questions.jfif",
