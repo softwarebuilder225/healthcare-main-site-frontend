@@ -77,6 +77,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [chatLoading, setChatLoading] = useState(false);
 
   const [query, setQuery] = useState("");
+  const [newChatCreating, setNewChatCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
   const [loadingContentVersion, setLoadingContentVersion] = useState(false);
@@ -658,7 +659,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   };
 
   const handleNewChat = async () => {
-    setSaving(true);
+    setNewChatCreating(true);
     try {
       const conversation = await startNewChat({
         protocol_id: protocolId,
@@ -683,7 +684,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       console.error(err);
       showErrorToast(err?.message || "Failed to start new chat.");
     } finally {
-      setSaving(false);
+      setNewChatCreating(false);
     }
   };
 
@@ -1203,7 +1204,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       {/* Modals */}
       <NewChatModal
         isOpen={showStartModal}
-        loading={saving}
+        loading={newChatCreating}
         onClose={() => setShowStartModal(false)}
         onCreate={handleNewChat}
       />
