@@ -140,15 +140,27 @@ export const updateSmartMatchStageStatus = async (
 
 export const getSmartMatchDetail = async (
   trialId: number,
-  volunteerId: number,
-  versionId: number,
-  jobId: number
+  volunteerId: number
 ) => {
   try {
     const response = await apiClient.get(
-      `/prescreening/${trialId}/volunteers/${volunteerId}/details?version_id=${versionId}&job_id=${jobId}`
+      `/prescreening/${trialId}/volunteers/${volunteerId}/details`
     );
-    return response.data;
+    if (response.status === 200) {
+      if (response.data.status === "success") {
+        return response.data.data;
+      } else {
+        throw new Error(
+          response.data.exception ||
+            "Failed to fetch volunteer smart match details"
+        );
+      }
+    } else {
+      throw new Error(
+        response.data.exception ||
+          "Failed to fetch volunteer smart match details"
+      );
+    }
   } catch (error) {
     if (error instanceof Error) {
       throw error;

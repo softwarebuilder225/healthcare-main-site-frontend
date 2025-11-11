@@ -37,8 +37,10 @@ import {
   updateSmartMatchDetails,
 } from "@/app/api/pre-screening/smartmatch";
 import { filterPrescreeningTrials } from "@/app/api/pre-screening";
+import { SmartMatchDetails } from "@/types/smartmatch";
 import { weightOptions } from "@/constants/prescreening";
 import Spin from "@/components/ui/Spin";
+import SmartMatchSimpleCriteriaCard from "@/components/ui/prescreening/smartmatch/SmartMatchSimpleCriteriaCard";
 
 const SmartMatchDetailPage = ({
   params,
@@ -52,15 +54,11 @@ const SmartMatchDetailPage = ({
 }) => {
   const router = useRouter();
 
-  const {
-    trialId,
-    jobId,
-    versionId: eligibilityVersionId,
-    volunteerId,
-  } = params;
+  const { trialId, volunteerId } = params;
 
   const [loaded, setLoaded] = useState(true);
-  const [smartmatchDetailData, setSmartmatchDetailData] = useState<any>({});
+  const [smartmatchDetailData, setSmartmatchDetailData] =
+    useState<SmartMatchDetails | null>(null);
   const [windowHeight, setWindowHeight] = useState(800);
 
   // Modal states
@@ -121,429 +119,8 @@ const SmartMatchDetailPage = ({
     }
 
     try {
-      const responseData = await getSmartMatchDetail(
-        trialId,
-        volunteerId,
-        eligibilityVersionId,
-        jobId
-      );
-      console.log(responseData);
-      const mockupData = {
-        org_name: "Any Provider",
-        volunteer_id:
-          "ab6171e38099efcac050377ceaf5d09d58471db084b9f72950c3b46d568f9605",
-        volunteer_age: 76,
-        volunteer_gender: "male",
-        display_name: "DEID 623115",
-        smart_match_score: 100,
-        stage_status_title: "Patient Qualified",
-        stage_status_type: "success",
-        stage_status_id: "smart_match_success",
-        smart_match_workflow: {
-          smart_match: {
-            stage_order: 0,
-            stage_title: "Smart Match",
-            stage_status: {
-              smart_match_failure: {
-                stage_status_order: 1,
-                stage_status_title: "Smart Match Failure",
-                stage_status_type: "error",
-                init_stage: null,
-                exit_stage: null,
-              },
-              smart_match_in_progress: {
-                stage_status_order: 2,
-                stage_status_title: "Evaluation in Progress",
-                stage_status_type: "in_process",
-                init_stage: null,
-                exit_stage: null,
-              },
-              smart_match_success: {
-                stage_status_order: 3,
-                stage_status_title: "Patient Qualified",
-                stage_status_type: "success",
-                init_stage: null,
-                exit_stage: "Y",
-              },
-              patient_disqualified: {
-                stage_status_order: 4,
-                stage_status_title: "Patient Disqualified",
-                stage_status_type: "error",
-                init_stage: null,
-                exit_stage: "Y",
-              },
-            },
-          },
-        },
-        last_updated_display_date: "2025-04-07 13:22:56",
-        last_updated_user_name: "Judy Sparks",
-        inclusion: [
-          {
-            criteria_display_id: 1,
-            criteria_id: 1,
-            criteria_text:
-              "Participants may be without type 2 diabetes (T2D), or with T2D if their hemoglobin A1c (HbA1c) is 10% or lower",
-            criteria_weight: "medium",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "CONDITIONS lists 'Type 2 diabetes mellitus with hyperglycemia' and 'Type 2 diabetes mellitus with diabetic chronic kidney disease', confirming the patient has T2D (met: yes)",
-              "LABORATORY RESULTS do not show HbA1c levels, therefore criterion cannot be assessed (met: undetermined)",
-            ],
-            exclusion_met: false,
-            verified: "met",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "NOT 11 OR (11 AND 15)",
-            queries: [
-              {
-                query_id: 15,
-                query_heading: "HbA1c Level",
-                query_text:
-                  "Is the patient's hemoglobin A1c (HbA1c) 10% or lower? (HINT: Only relevant if the patient has T2D. HbA1c is a measure of average blood glucose over the past 2-3 months.)",
-              },
-              {
-                query_id: 11,
-                query_heading: "Type 2 Diabetes Status",
-                query_text:
-                  'Does the patient have type 2 diabetes (T2D)? (HINT: If no evidence, then answer should be "no")',
-              },
-            ],
-          },
-          {
-            criteria_display_id: 2,
-            criteria_id: 2,
-            criteria_text:
-              "Participants have chronic kidney disease (CKD), as evidenced at least one of the following:\n\n- eGFR <45 millilitres/minute/1.73 meter squared (mL/min/1.73m^2) and UACR >30 milligram/gram (mg/g)\n-  eGFR <60 mL/min/1.73 m^2 and UACR >100 mg/g, or\n- eGFR <75 mL/min/1.73 m^2 and UACR >300 mg/g (eGFR is calculated based on Chronic Kidney Disease Epidemiology Collaboration (CKD-EPI) cystatin c equation as determined by central lab)",
-            criteria_weight: "highest",
-            match: "met",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "LABORATORY RESULTS show Creatinine 4.44 mg/dL and 4.57 mg/dL, which are indicative of severe kidney dysfunction. However, eGFR is not directly provided. The presence of CKD stage 5 and end-stage renal disease in CONDITIONS suggests eGFR <45 mL/min/1.73m^2. UACR is not provided, but given the severity of kidney disease, it is likely >30 mg/g. Therefore, the criterion is met based on clinical context (met: yes)",
-              "LABORATORY RESULTS show Creatinine 4.44 mg/dL and 4.57 mg/dL, which are indicative of severe kidney dysfunction. However, eGFR is not directly provided. The presence of CKD stage 5 and end-stage renal disease in CONDITIONS suggests eGFR <45 mL/min/1.73m^2, which is certainly <75 mL/min/1.73m^2. UACR is not provided, but given the severity of kidney disease, it is likely >300 mg/g. Therefore, the criterion is met based on clinical context (met: yes)",
-              "LABORATORY RESULTS show Creatinine 4.44 mg/dL and 4.57 mg/dL, which are indicative of severe kidney dysfunction. However, eGFR is not directly provided. The presence of CKD stage 5 and end-stage renal disease in CONDITIONS suggests eGFR <45 mL/min/1.73m^2, which is certainly <60 mL/min/1.73m^2. UACR is not provided, but given the severity of kidney disease, it is likely >100 mg/g. Therefore, the criterion is met based on clinical context (met: yes)",
-            ],
-            exclusion_met: true,
-            verified: "met",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "16 OR 31 OR 44",
-            queries: [
-              {
-                query_id: 16,
-                query_heading: "CKD with eGFR <45 and UACR >30",
-                query_text:
-                  "Does the patient have an eGFR <45 mL/min/1.73m^2 AND a UACR >30 mg/g? (HINT: eGFR (estimated glomerular filtration rate) measures kidney function; UACR (urine albumin-to-creatinine ratio) measures kidney damage. This combination indicates chronic kidney disease.)",
-              },
-              {
-                query_id: 44,
-                query_heading: "CKD with eGFR <75 and UACR >300",
-                query_text:
-                  "Does the patient have an eGFR <75 mL/min/1.73m^2 AND a UACR >300 mg/g?",
-              },
-              {
-                query_id: 31,
-                query_heading: "CKD with eGFR <60 and UACR >100",
-                query_text:
-                  "Does the patient have an eGFR <60 mL/min/1.73m^2 AND a UACR >100 mg/g?",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 3,
-            criteria_id: 3,
-            criteria_text:
-              "A Body Mass Index of ≥27.0 kilograms per meter squared (kg/m^2)",
-            criteria_weight: "medium",
-            match: "met",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "VITAL SIGNS shows BMI 30.0 kg/m^2, which meets criterion of ≥27.0 kg/m^2 (met: yes)",
-            ],
-            exclusion_met: true,
-            verified: "met",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "62",
-            queries: [
-              {
-                query_id: 62,
-                query_heading: "Body Mass Index",
-                query_text:
-                  "Is the patient's Body Mass Index (BMI) ≥27.0 kg/m^2? (HINT: BMI is calculated as weight in kilograms divided by height in meters squared.)",
-              },
-            ],
-          },
-        ],
-        exclusion: [
-          {
-            criteria_display_id: 1,
-            criteria_id: 4,
-            criteria_text:
-              "Participants have Type 1 Diabetes or any history of diabetic ketoacidosis",
-            criteria_weight: "high",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "DIAGNOSTICS shows glucose levels indicative of poorly controlled diabetes, but no specific mention of Type 1 Diabetes or diabetic ketoacidosis in the patient data (met: undetermined)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "119",
-            queries: [
-              {
-                query_id: 119,
-                query_heading:
-                  "Type 1 Diabetes / Diabetic Ketoacidosis History",
-                query_text:
-                  "Does the patient have Type 1 Diabetes OR any history of diabetic ketoacidosis? (HINT: Type 1 Diabetes is an autoimmune condition where the pancreas produces little or no insulin. Diabetic ketoacidosis is a serious complication of diabetes that occurs when the body produces high levels of blood acids called ketones.)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 2,
-            criteria_id: 5,
-            criteria_text:
-              "Participants have an eGFR <20 mL/min/1.73 m^2 at screening",
-            criteria_weight: "highest",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "DIAGNOSTICS shows creatinine levels of 4.44 mg/dL and 4.57 mg/dL, which are indicative of severely reduced kidney function, but eGFR values are not directly provided (met: undetermined)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "122",
-            queries: [
-              {
-                query_id: 122,
-                query_heading: "Severely Reduced eGFR",
-                query_text:
-                  "Does the patient have an eGFR <20 mL/min/1.73 m^2 at current date? (HINT: eGFR (estimated glomerular filtration rate) is a measure of kidney function. Values below 20 indicate severely reduced kidney function.)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 3,
-            criteria_id: 6,
-            criteria_text: "Have UACR >5000 mg/g (5.000 mg/mg) at screening",
-            criteria_weight: "high",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "No UACR (urine albumin-to-creatinine ratio) values documented in the provided patient data (met: undetermined)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "123",
-            queries: [
-              {
-                query_id: 123,
-                query_heading: "Severely Elevated UACR",
-                query_text:
-                  "Does the patient have a UACR >5000 mg/g (5.000 mg/mg) at cuurent date? (HINT: UACR (urine albumin-to-creatinine ratio) is a measure of kidney damage. Values above 5000 mg/g indicate severe kidney damage.)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 4,
-            criteria_id: 7,
-            criteria_text:
-              "Have received any form of dialysis ≤ 90 days from the date of randomization",
-            criteria_weight: "high",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "No mention of any dialysis treatments within the last 90 days in the provided patient data (met: no)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "150",
-            queries: [
-              {
-                query_id: 150,
-                query_heading: "Recent Dialysis",
-                query_text:
-                  "Has the patient received any form of dialysis within 90 days or less from current date? (HINT: This includes all forms of dialysis, such as hemodialysis or peritoneal dialysis.)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 5,
-            criteria_id: 8,
-            criteria_text:
-              "Have either undergone a kidney transplant or have a transplant procedure scheduled",
-            criteria_weight: "highest",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "No mention of any kidney transplant procedures in the provided patient data (met: no)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "155",
-            queries: [
-              {
-                query_id: 155,
-                query_heading:
-                  "Past Kidney Transplant / Scheduled Kidney Transplant",
-                query_text:
-                  "Has the patient undergone a kidney transplant or have a kidney transplant procedure scheduled? (HINT: Kidney transplant procedure scheduled refers to a planned future kidney transplant)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 6,
-            criteria_id: 9,
-            criteria_text:
-              "Participants have had or plan to have a surgical treatment for obesity",
-            criteria_weight: "medium",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "No mention of any surgical treatment for obesity or plans for such surgery in the provided patient data (met: no)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "188",
-            queries: [
-              {
-                query_id: 188,
-                query_heading: "Past Obesity Surgery / Planned Obesity Surgery",
-                query_text:
-                  "Has the patient had a surgical treatment for obesity or plan to have a surgical treatment for obesity? (HINT: This includes bariatric procedures such as gastric bypass, sleeve gastrectomy, or gastric banding.)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 7,
-            criteria_id: 10,
-            criteria_text: "Have a history of chronic or acute pancreatitis",
-            criteria_weight: "medium",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "No mention of any history of chronic or acute pancreatitis in the provided patient data (met: no)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "204",
-            queries: [
-              {
-                query_id: 204,
-                query_heading: "Pancreatitis History",
-                query_text:
-                  "Does the patient have a history of chronic or acute pancreatitis? (HINT: Pancreatitis is inflammation of the pancreas. Chronic pancreatitis is ongoing inflammation, while acute pancreatitis is sudden inflammation.)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 8,
-            criteria_id: 11,
-            criteria_text:
-              "Have a family or personal history of medullary thyroid carcinoma or multiple endocrine neoplasia (MEN) syndrome type 2",
-            criteria_weight: "high",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "No mention of medullary thyroid carcinoma or multiple endocrine neoplasia (MEN) syndrome type 2 in the patient data (met: no)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "108",
-            queries: [
-              {
-                query_id: 108,
-                query_heading:
-                  "History of Medullary Thyroid Carcinoma or Multiple Endocrine Neoplasia (MEN) Syndrome Type 2",
-                query_text:
-                  "Does the patient have a family or personal history of medullary thyroid carcinoma or multiple endocrine neoplasia (MEN) syndrome type 2 ? (HINT: Medullary thyroid carcinoma is a rare type of thyroid cancer that originates from parafollicular C cells of the thyroid. MEN type 2 is a rare genetic disorder that causes tumors in endocrine glands and is associated with medullary thyroid carcinoma.)",
-              },
-            ],
-          },
-          {
-            criteria_display_id: 9,
-            criteria_id: 12,
-            criteria_text:
-              "Have a known clinically significant gastric emptying abnormality, such as severe gastroparesis or gastric outlet obstruction",
-            criteria_weight: "medium",
-            match: "unmet",
-            match_reference: "Clinical Notes",
-            match_detail: [
-              "No mention of any gastric emptying abnormalities or conditions such as gastroparesis or gastric outlet obstruction in the provided patient data (met: no)",
-            ],
-            exclusion_met: false,
-            verified: "not-verified",
-            notes: "",
-            rating: 0,
-            feedback: "",
-            query_map: "117",
-            queries: [
-              {
-                query_id: 117,
-                query_heading: "Gastric Emptying Abnormality",
-                query_text:
-                  "Does the patient have a known clinically significant gastric emptying abnormality? (HINT: Examples include severe gastroparesis or gastric outlet obstruction, but any clinically significant condition affecting gastric emptying would qualify.)",
-              },
-            ],
-          },
-        ],
-        gender: {
-          criteria_text: "MALE, FEMALE, OTHER",
-          match: "met",
-          match_reference: "Demographic Details",
-          match_detail: ["male"],
-          exclusion_met: false,
-          verified: "not-verified",
-          notes: "",
-        },
-        minimum_age: {
-          criteria_text: "45",
-          match: "met",
-          match_reference: "Demographic Details",
-          match_detail: ["76"],
-          exclusion_met: false,
-          verified: "not-verified",
-          notes: "",
-        },
-        maximum_age: {
-          criteria_text: null,
-          match: "met",
-          match_reference: "Demographic Details",
-          match_detail: ["76"],
-          exclusion_met: false,
-          verified: "not-verified",
-          notes: "",
-        },
-      };
-      setSmartmatchDetailData(mockupData);
+      const responseData = await getSmartMatchDetail(trialId, volunteerId);
+      setSmartmatchDetailData(responseData);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch SmartMatch details");
     }
@@ -3463,11 +3040,9 @@ const SmartMatchDetailPage = ({
     setLoaded(false);
     let payload: any = {
       nct_id: trialId,
-      job_id: jobId,
       volunteer_id: volunteerId,
       stage_id: stageId,
       stage_status_id: stageStatusId,
-      version_id: eligibilityVersionId,
     };
 
     if (!stageStatusId) {
@@ -3578,9 +3153,7 @@ const SmartMatchDetailPage = ({
 
     const updatedData = {
       trial_id: trialId,
-      job_id: jobId,
       volunteer_id: volunteerId,
-      version_id: eligibilityVersionId,
       smart_match_details: {
         gender,
         maximum_age: maxAge,
@@ -3615,7 +3188,6 @@ const SmartMatchDetailPage = ({
       await handleChangeSave();
 
       const payload = {
-        job_id: jobId,
         trial_id: trialId,
         get_next_volunteer_id: volunteerId,
       };
@@ -3643,12 +3215,11 @@ const SmartMatchDetailPage = ({
 
   useEffect(() => {
     const fetchData = async () => {
-      if (jobId && eligibilityVersionId && volunteerId) {
+      if (volunteerId) {
         setLoaded(false);
         await smartmatchDetailApi();
         await volunteerInfoApi("data", {
           nct_id: trialId,
-          version_id: eligibilityVersionId,
         });
         setLoaded(true);
       } else {
@@ -3656,7 +3227,7 @@ const SmartMatchDetailPage = ({
       }
     };
     fetchData();
-  }, [trialId, jobId, eligibilityVersionId, volunteerId]);
+  }, [trialId, volunteerId]);
 
   useEffect(() => {
     if (smartmatchDetailData) {
@@ -3775,14 +3346,6 @@ const SmartMatchDetailPage = ({
                     <h1 className="text-base font-bold flex items-center whitespace-nowrap overflow-hidden text-ellipsis">
                       {smartmatchDetailData?.display_name}
                     </h1>
-                    {smartmatchDetailData?.volunteer_id &&
-                      smartmatchDetailData?.org_name && (
-                        <span className="text-xs flex items-center ml-1 break-words">
-                          (ID:{smartmatchDetailData?.volunteer_id})
-                          (Organization:
-                          {smartmatchDetailData?.org_name})
-                        </span>
-                      )}
                   </div>
                 )}
                 {smartmatchDetailData?.volunteer_age &&
@@ -3921,12 +3484,12 @@ const SmartMatchDetailPage = ({
                 />
               </div>
               <div className="flex flex-col space-y-1 justify-end w-full mt-2">
-                {smartmatchDetailData?.last_updated_user_name &&
+                {smartmatchDetailData?.last_updated_user_id &&
                   smartmatchDetailData?.last_updated_display_date && (
                     <div className="flex flex-row justify-end w-full">
                       <span className="text-xs inline">Last Updated: </span>
                       <span className="text-xs inline">
-                        {`${smartmatchDetailData?.last_updated_user_name} ${smartmatchDetailData?.last_updated_display_date}`}
+                        {`${smartmatchDetailData?.last_updated_user_id} ${smartmatchDetailData?.last_updated_display_date}`}
                       </span>
                     </div>
                   )}
@@ -4462,84 +4025,75 @@ const SmartMatchDetailPage = ({
                     </div>
                   </div>
                 </div>
-
-                {["gender", "minimum_age", "maximum_age"].map((field) => (
-                  <MainCard key={field} className="my-1 p-[20px]" border={true}>
-                    <div className="flex">
-                      <div className="w-[20.83%] flex items-center">
-                        <span className="text-sm font-medium">
-                          {field
-                            .split("_")
-                            .map(
-                              (word) =>
-                                word.charAt(0).toUpperCase() + word.slice(1)
-                            )
-                            .join(" ")}
-                          : {smartmatchDetailData?.[field]?.criteria_text}
-                        </span>
-                      </div>
-
-                      <div className="w-[25%] flex items-center">
-                        <span className="text-sm">
-                          {smartmatchDetailData?.[field]?.match_reference}
-                          {smartmatchDetailData?.[field]?.match_reference &&
-                            smartmatchDetailData?.[field]?.match_detail &&
-                            ": "}
-                          {smartmatchDetailData?.[field]?.match_detail}
-                        </span>
-                      </div>
-
-                      <div className="w-[20.83%] flex items-center">
-                        <VerifiedDropdown
-                          initialValue={
-                            smartmatchDetailData?.[field]?.verified &&
-                            smartmatchDetailData?.[field]?.verified !==
-                              "not-verified"
-                              ? smartmatchDetailData?.[field]?.verified
-                              : smartmatchDetailData?.[field]?.match
-                          }
-                          value={verifiedStatus[field]}
-                          onChange={(newValue: string) =>
-                            handleChangeVerifiedCheckbox(field, newValue)
-                          }
-                          evaluationOptions={evaluationOptions}
-                          isExclusion={false}
-                        />
-                      </div>
-
-                      <div className="w-[33.34%]">
-                        <div className="relative py-2">
-                          <button
-                            className="absolute right-[-5px] top-2 z-10"
-                            onClick={() => {
-                              setEditableNotes({
-                                ...editableNotes,
-                                [field]: true,
-                              });
-                            }}
-                          >
-                            <EditOutlined />
-                          </button>
-                          <TextField
-                            fullWidth
-                            multiple
-                            label="Notes"
-                            rows={2}
-                            value={notes[field] || ""}
-                            onChange={(e) =>
-                              handleChangeNotes(field, e.target.value)
-                            }
-                            className={
-                              editableNotes[field]
-                                ? "bg-gray-50"
-                                : "bg-transparent"
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </MainCard>
-                ))}
+                {smartmatchDetailData?.gender && (
+                  <SmartMatchSimpleCriteriaCard
+                    key={"gender"}
+                    criteria={smartmatchDetailData.gender}
+                    name="gender"
+                    editableNotes={!!editableNotes?.gender}
+                    evaluationOptions={evaluationOptions}
+                    notes={notes?.gender || ""}
+                    onChangeNotes={(notes: string) => {
+                      handleChangeNotes("gender", notes);
+                    }}
+                    onChangeEditableNotes={(editable: boolean) => {
+                      setEditableNotes({
+                        ...editableNotes,
+                        gender: true,
+                      });
+                    }}
+                    onChangeVerifiedStatus={(value: string) => {
+                      handleChangeVerifiedCheckbox("gender", value);
+                    }}
+                    verifiedStatus={verifiedStatus?.gender}
+                  />
+                )}
+                {smartmatchDetailData?.minimum_age && (
+                  <SmartMatchSimpleCriteriaCard
+                    key={"minimum_age"}
+                    criteria={smartmatchDetailData.minimum_age}
+                    name="minimum_age"
+                    editableNotes={!!editableNotes?.minimum_age}
+                    evaluationOptions={evaluationOptions}
+                    notes={notes?.minimum_age || ""}
+                    onChangeNotes={(notes: string) => {
+                      handleChangeNotes("minimum_age", notes);
+                    }}
+                    onChangeEditableNotes={(editable: boolean) => {
+                      setEditableNotes({
+                        ...editableNotes,
+                        minimum_age: true,
+                      });
+                    }}
+                    onChangeVerifiedStatus={(value: string) => {
+                      handleChangeVerifiedCheckbox("minimum_age", value);
+                    }}
+                    verifiedStatus={verifiedStatus?.minimum_age}
+                  />
+                )}
+                {smartmatchDetailData?.maximum_age && (
+                  <SmartMatchSimpleCriteriaCard
+                    key={"maximum_age"}
+                    criteria={smartmatchDetailData.maximum_age}
+                    name="maximum_age"
+                    editableNotes={!!editableNotes?.maximum_age}
+                    evaluationOptions={evaluationOptions}
+                    notes={notes?.maximum_age || ""}
+                    onChangeNotes={(notes: string) => {
+                      handleChangeNotes("maximum_age", notes);
+                    }}
+                    onChangeEditableNotes={(editable: boolean) => {
+                      setEditableNotes({
+                        ...editableNotes,
+                        maximum_age: true,
+                      });
+                    }}
+                    onChangeVerifiedStatus={(value: string) => {
+                      handleChangeVerifiedCheckbox("maximum_age", value);
+                    }}
+                    verifiedStatus={verifiedStatus?.maximum_age}
+                  />
+                )}
               </div>
             </div>
 

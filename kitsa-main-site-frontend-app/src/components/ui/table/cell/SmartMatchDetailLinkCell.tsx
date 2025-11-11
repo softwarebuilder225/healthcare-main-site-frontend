@@ -12,7 +12,7 @@ export default function SmartMatchDetailLinkCell({
   name,
   trial_id,
 }: SmartMatchDetailLinkCellProps) {
-  const link = `/prescreening/${trial_id}/${row.job_id}/${row.version_id}/${row.volunteer_id}`;
+  const link = `/prescreening/${trial_id}/volunteers/${row.volunteer_id}`;
 
   return (
     <Link
