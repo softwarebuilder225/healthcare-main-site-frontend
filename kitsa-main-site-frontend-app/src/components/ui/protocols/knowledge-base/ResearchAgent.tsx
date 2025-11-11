@@ -139,8 +139,8 @@ const ResearchAgentTab = ({
 
   const kbColumns = [
     {
-      label: "Document Name",
-      accessor: "document_name",
+      label: "Title",
+      accessor: "title",
       sortable: true,
       renderCell: (row: KnowledgeBase) => (
         <a
@@ -149,14 +149,9 @@ const ResearchAgentTab = ({
           rel="noopener noreferrer"
           className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
         >
-          {row.document_name}
+          {row.title}
         </a>
       ),
-    },
-    {
-      label: "Source",
-      accessor: "source_type",
-      sortable: true,
     },
     {
       label: "Notes",
@@ -234,10 +229,13 @@ const ResearchAgentTab = ({
         refreshAgentResults();
       },
     },
-    `/ws/abp/protocol/knowledge-base/${protocolId}/ws`
+    `/ws/abp/protocol/${protocolId}/ws/tool`
   );
 
   const handlerSendMessage = () => {
+    console.log("query", query);
+    console.log("currentConversation", currentConversation);
+    console.log("webSocket.isConnected", webSocket.isConnected);
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
       return;
     }
@@ -736,7 +734,7 @@ const ResearchAgentTab = ({
             <>
               <h4>Are you sure to delete the Knowledge Base?</h4>
               <p>
-                <strong>{selectedKnowledgeBase.document_name}</strong>
+                <strong>{selectedKnowledgeBase.title}</strong>
               </p>
             </>
           }
