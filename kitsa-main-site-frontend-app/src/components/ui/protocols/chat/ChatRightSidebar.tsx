@@ -9,6 +9,8 @@ import { SectionComment, SectionEvent } from "@/types/protocol-agent";
 import CommentItem from "./CommentItem";
 import ActivityItem from "./ActivityItem";
 
+type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+
 interface ChatRightSidebarProps {
   rightSidebarCollapsed: boolean;
   setRightSidebarCollapsed: (value: boolean) => void;
@@ -28,6 +30,8 @@ interface ChatRightSidebarProps {
   saving: boolean;
   currentUser: any;
   loading?: boolean;
+  layoutMode?: LayoutMode;
+  showApprovalContent?: () => void;
 }
 
 export default function ChatRightSideBar({
@@ -49,6 +53,8 @@ export default function ChatRightSideBar({
   saving,
   currentUser,
   loading = false,
+  layoutMode = "both",
+  showApprovalContent,
 }: ChatRightSidebarProps) {
   const [activeTab, setActiveTab] = useState<"comments" | "activity">(
     "comments"
@@ -71,22 +77,45 @@ export default function ChatRightSideBar({
     // Clear selected text in parent component would need to be handled there
   };
 
+  // Handle click on collapsed sidebar - if chatOnly mode, show approval content instead
+  const handleCollapsedClick = () => {
+    if (layoutMode === "chatOnly" && showApprovalContent) {
+      showApprovalContent();
+    } else {
+      setRightSidebarCollapsed(false);
+    }
+  };
+
+  // Handle click on expand button in collapsed header - if chatOnly mode, show approval content instead
+  const handleExpandButtonClick = () => {
+    if (layoutMode === "chatOnly" && showApprovalContent) {
+      showApprovalContent();
+    } else {
+      setRightSidebarCollapsed(!rightSidebarCollapsed);
+    }
+  };
+
   return (
     <div
-      className={`hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out ${rightSidebarCollapsed ? "w-16" : "w-96"
-        }`}
+      className={`hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out ${
+        rightSidebarCollapsed ? "w-16" : "w-96"
+      }`}
     >
       <div className="flex flex-col h-full">
         {/* Sidebar Header */}
         {rightSidebarCollapsed ? (
           <div
-            className={`flex flex-col items-center p-4 border-b border-gray-200`}
+            className={`h-[65px] flex flex-col items-center p-4 border-b border-gray-200`}
           >
             <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
               <button
-                onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
+                onClick={handleExpandButtonClick}
                 className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                title="Expand comments"
+                title={
+                  layoutMode === "chatOnly"
+                    ? "Show approval content"
+                    : "Expand comments"
+                }
               >
                 <MessageOutlined className="text-sm" />
               </button>
@@ -116,20 +145,22 @@ export default function ChatRightSideBar({
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setActiveTab("comments")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "comments"
-                  ? "bg-blue-50 text-blue-600 border border-blue-200"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                  }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                  activeTab === "comments"
+                    ? "bg-blue-50 text-blue-600 border border-blue-200"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                }`}
               >
                 <MessageOutlined className="text-sm" />
                 Comments
               </button>
               <button
                 onClick={() => setActiveTab("activity")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "activity"
-                  ? "bg-blue-50 text-blue-600 border border-blue-200"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                  }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                  activeTab === "activity"
+                    ? "bg-blue-50 text-blue-600 border border-blue-200"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                }`}
               >
                 <ClockCircleOutlined className="text-sm" />
                 Activity
@@ -142,11 +173,13 @@ export default function ChatRightSideBar({
         {rightSidebarCollapsed ? (
           <div
             className="hidden lg:flex flex-col items-center py-6 space-y-4 flex-1 overflow-y-auto cursor-pointer"
-            onClick={() => setRightSidebarCollapsed(false)}
+            onClick={handleCollapsedClick}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") setRightSidebarCollapsed(false);
+              if (e.key === "Enter" || e.key === " ") {
+                handleCollapsedClick();
+              }
             }}
           >
             {comments.length > 0 && (
@@ -169,19 +202,22 @@ export default function ChatRightSideBar({
                       {rightSidebarCollapsed ? (
                         <>
                           <LoadingOutlined className="text-xl text-gray-400 mb-3 animate-spin" />
-                          <p className="text-gray-500 text-[10px]">Loading...</p>
+                          <p className="text-gray-500 text-[10px]">
+                            Loading...
+                          </p>
                         </>
                       ) : (
                         <>
                           <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
-                          <p className="text-gray-500 text-sm">Loading comments...</p>
+                          <p className="text-gray-500 text-sm">
+                            Loading comments...
+                          </p>
                           <p className="text-gray-400 text-xs">Please wait</p>
                         </>
                       )}
                     </div>
                   ) : comments.length === 0 ? (
-                    <div className="text-center py-16">
-                    </div>
+                    <div className="text-center py-16"></div>
                   ) : (
                     <div className="space-y-6">
                       {comments

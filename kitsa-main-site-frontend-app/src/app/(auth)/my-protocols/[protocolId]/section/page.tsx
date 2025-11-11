@@ -20,7 +20,6 @@ import NoteCell from "@/components/ui/table/cell/NoteCell";
 import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsUpdate,
@@ -29,7 +28,6 @@ import {
   updateProtocolSection,
   deleteProtocolSection,
 } from "@/app/api/my-protocols";
-import { convertSingleOptions } from "@/utils";
 import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
@@ -39,54 +37,6 @@ export default function ProtocolFeasibilityPage() {
   const router = useRouter();
   const params = useParams();
   const protocolId = params.protocolId as string;
-
-  const FILTERS_STORAGE_KEY = "protocol-feasibility-table-filters";
-
-  const defaultFilters: FilterField[] = [
-    {
-      key: "section_type",
-      label: "Section Type",
-      chipLabel: "Section Types",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "status",
-      label: "Status",
-      chipLabel: "Status",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "tags",
-      label: "Tags",
-      chipLabel: "Tags",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "notes",
-      label: "Search Notes",
-      chipLabel: "Notes",
-      type: "text" as const,
-      value: "",
-    },
-  ];
-
-  const [filters, setFilters] = useState<FilterField[]>(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch { }
-      }
-    }
-    return defaultFilters;
-  });
 
   const [protocolDetails, setProtocolDetails] =
     useState<ProtocolDetails | null>(null);
@@ -99,18 +49,9 @@ export default function ProtocolFeasibilityPage() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
+  const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-  const [search, setSearch] = useState("");
 
   const userData = localStorage.getItem("user-data");
 
@@ -250,32 +191,18 @@ export default function ProtocolFeasibilityPage() {
       try {
         await Promise.all([
           fetchProtocolSponsorTrialDetail(),
-          fetchFilterValues(),
-          fetchSectionDashboard(false),
+          fetchStatusOptions(),
+          fetchSectionDashboard(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
         setLoading(false);
-        setIsInitialLoad(false);
       }
     };
 
     initializeData();
   }, []);
-
-  // Handle pagination changes
-  useEffect(() => {
-    if (isInitialLoad) return;
-
-    const fetchData = async () => {
-      setLoading(true);
-      await fetchSectionDashboard(false);
-      setLoading(false);
-    };
-
-    fetchData();
-  }, [pagination.page, pagination.pageSize]);
 
   const fetchProtocolSponsorTrialDetail = async () => {
     try {
@@ -291,132 +218,36 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const fetchFilterValues = async () => {
+  const fetchStatusOptions = async () => {
     try {
-      const {
-        tags = [],
-        status = [],
-        section_types = [],
-      } = await agenticPlatformGeneralFilterValues({
+      const { status = [] } = await agenticPlatformGeneralFilterValues({
         module: "sections_dashboard",
         protocol_id: parseInt(protocolId),
       });
-
-      setFilters((prev) =>
-        prev.map((f) => {
-          switch (f.key) {
-            case "tags":
-              return {
-                ...f,
-                options: convertSingleOptions(tags),
-              };
-            case "section_type":
-              return {
-                ...f,
-                options: section_types,
-              };
-            case "status":
-              return {
-                ...f,
-                options: status,
-              };
-            default:
-              return f;
-          }
-        })
-      );
       setStatusOptions(status);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error("Failed to fetch status options:", err);
     }
   };
 
-  const fetchSectionDashboard = async (isReset: boolean) => {
+  const fetchSectionDashboard = async () => {
     try {
-      const payload = isReset
-        ? {
-          tags: [],
-          status: [],
-          section_type: [],
-          notes: "",
-        }
-        : {
-          section_type:
-            filters
-              .filter((f) => f.key === "section_type")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          status:
-            filters
-              .filter((f) => f.key === "status")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          notes:
-            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-            "",
-        };
-
       const responseData = await filterProtocolSections({
-        page: pagination.page - 1,
-        limit: pagination.pageSize,
         protocol_id: protocolId,
-        ...payload,
       });
 
-      setSections(responseData?.sections || []);
-      setPagination((p) => ({
-        ...p,
-        total: responseData.pagination.total_items,
-      }));
+      setSections(responseData?.content || []);
+
+      // Extract knowledgeBaseId from virtual array
+      const knowledgeBaseSection = responseData?.virtual?.find(
+        (section: ProtocolSection) => section.section_type === "knowledge_base"
+      );
+      if (knowledgeBaseSection) {
+        setKnowledgeBaseId(knowledgeBaseSection.id);
+      }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch my protocols");
+      showErrorToast(err?.message || "Failed to fetch sections");
     }
-  };
-
-  const handleFilterChange = (newFilters: FilterField[]) => {
-    setFilters(newFilters);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
-    }
-  };
-
-  const handleApplyFilters = async () => {
-    setLoading(true);
-    await fetchSectionDashboard(false);
-    setLoading(false);
-  };
-
-  const handleResetFilters = async () => {
-    setFilters(defaultFilters);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
-    }
-    setLoading(true);
-    await fetchSectionDashboard(true);
-    setLoading(false);
-  };
-
-  const handleRemoveFilter = (key: string) => {
-    setFilters((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                ? []
-                : "",
-          }
-          : f
-      )
-    );
   };
 
   const handleChangeNotes = (
@@ -529,8 +360,8 @@ export default function ProtocolFeasibilityPage() {
             !protocolDetails
               ? undefined
               : protocolDetails.trial_title
-                ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-                : protocolDetails.trial_id
+              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+              : protocolDetails.trial_id
           }
         />
 
@@ -568,8 +399,15 @@ export default function ProtocolFeasibilityPage() {
                 variant="secondary"
                 title="Knowledge Base"
                 onClick={() => {
-                  router.push(`/my-protocols/${protocolId}/knowledge_base`);
+                  if (knowledgeBaseId) {
+                    router.push(
+                      `/my-protocols/${protocolId}/knowledge_base/${knowledgeBaseId}`
+                    );
+                  } else {
+                    showErrorToast("Knowledge Base section not found");
+                  }
                 }}
+                disabled={!knowledgeBaseId}
               />
               <ActionButtons
                 menuItems={menuItems}
@@ -647,14 +485,11 @@ export default function ProtocolFeasibilityPage() {
           columns={columns}
           data={sections}
           loading={loading}
-          searchValue={search}
-          onSearch={setSearch}
-          pagination={pagination}
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
+          filters={[]}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
         />
       </MainCard>
       {selectedSection && (

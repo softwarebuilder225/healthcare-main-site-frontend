@@ -36,8 +36,12 @@ import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 
 // ===========================|| TRIALS - DETAIL ||=========================== //
 
-const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
-  const { protocolId } = params;
+const KnowledgeBaseAdd = ({
+  params,
+}: {
+  params: { protocolId: number; sectionId: number };
+}) => {
+  const { protocolId, sectionId } = params;
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
   const defaultKBFilters: FilterField[] = [
     {
@@ -113,11 +117,15 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
       setLoadingAgent(true);
 
       try {
-        const [{ conversation }, historyData] = await Promise.all([
-          enterResearchAgentChat(protocolId),
-          filterResearchAgentChatHistory(protocolId),
-          fetchKnowledgeBaseDashboard(false),
-        ]);
+        const [conversation, historyData, knowledgeBaseItems] =
+          await Promise.all([
+            enterResearchAgentChat(protocolId, sectionId),
+            filterResearchAgentChatHistory(protocolId, sectionId),
+            fetchKnowledgeBaseDashboard(false),
+          ]);
+
+        console.log("conversation.........", conversation);
+        console.log("historyData....", historyData);
 
         setCurrentConversation(conversation);
         setHistory(historyData);

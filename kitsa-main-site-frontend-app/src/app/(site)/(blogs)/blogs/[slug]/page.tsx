@@ -126,7 +126,20 @@ const ParagraphContent = ({ content }: { content: any }) => {
   if (content && typeof content === "object" && !Array.isArray(content)) {
     // Handle single image object
     if (content.type === "image") {
-      return (
+      const isAuto = content.size === "auto";
+      return isAuto ? (
+        <div className="my-6 w-full rounded-lg overflow-hidden">
+          <Image
+            src={content.path || content.src}
+            alt={content.alt || "Blog image"}
+            width={0}
+            height={0}
+            sizes="100vw"
+            style={{ width: "100%", height: "auto" }}
+            className="transition-opacity duration-300"
+          />
+        </div>
+      ) : (
         <div className="my-6 relative h-64 md:h-96 rounded-lg overflow-hidden">
           <Image
             src={content.path || content.src}
@@ -235,7 +248,20 @@ const ParagraphContent = ({ content }: { content: any }) => {
 
           // IMAGE HANDLING in arrays
           if (item.type === "image") {
-            return (
+            const isAuto = item.size === "auto";
+            return isAuto ? (
+              <div key={index} className="my-6 w-full rounded-lg overflow-hidden">
+                <Image
+                  src={item.path || item.src}
+                  alt={item.alt || "Blog image"}
+                  width={0}
+                  height={0}
+                  sizes="100vw"
+                  style={{ width: "100%", height: "auto" }}
+                  className="transition-opacity duration-300"
+                />
+              </div>
+            ) : (
               <div
                 key={index}
                 className="my-6 relative h-64 md:h-96 rounded-lg overflow-hidden"
@@ -724,6 +750,44 @@ const BlogDetailPage = () => {
                         key={index}
                         referencesSection={contentSection}
                       />
+                    );
+                  }
+
+                  // Add this: support top-level subParagraph sections
+                  if (contentSection.type === "subParagraph") {
+                    return (
+                      <div key={index} className="mb-10">
+                        <SubParagraphContent subParagraph={contentSection} />
+                      </div>
+                    );
+                  }
+
+                  // Optional: support highlightedParagraph sections used in the last blog
+                  if (contentSection.type === "highlightedParagraph") {
+                    return (
+                      <div
+                        key={index}
+                        className="mb-10 rounded-md border-l-4 border-blue-600 bg-blue-50 dark:bg-gray-900 p-4"
+                      >
+                        {contentSection.title && (
+                          <h2 className="text-2xl font-bold text-gray-700 dark:text-white mb-4">
+                            {parseTextWithBold(contentSection.title)}
+                          </h2>
+                        )}
+                        {contentSection.paragraphs?.map((paragraph: any, pIndex: number) => {
+                          if (typeof paragraph === "string") {
+                            return (
+                              <p
+                                key={pIndex}
+                                className="mb-4 text-gray-700 dark:text-gray-300"
+                              >
+                                {parseTextWithBoldAndLinks(paragraph)}
+                              </p>
+                            );
+                          }
+                          return <ParagraphContent key={pIndex} content={paragraph} />;
+                        })}
+                      </div>
                     );
                   }
 

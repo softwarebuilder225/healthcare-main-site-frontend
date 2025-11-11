@@ -103,7 +103,7 @@ export default function ChatBox({
 
         {/* Chat Header */}
         <div
-          className={`p-3 ${
+          className={`h-[65px] p-3 ${
             layoutMode === "chatOnly" && "pt-[13px]"
           } border-b bg-white flex-shrink-0`}
         >

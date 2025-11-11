@@ -122,10 +122,13 @@ export const deleteKnowledgeBase = async (
   }
 };
 
-export const enterResearchAgentChat = async (protocolId: number) => {
+export const enterResearchAgentChat = async (
+  protocolId: number,
+  sectionId: number
+) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/knowledge-base/chat/enter/${protocolId}`
+      `/protocol/chat/enter/${protocolId}/${sectionId}`
     );
 
     const responseData = response.data;
@@ -176,10 +179,13 @@ export const startNewKBChat = async (data: any) => {
   }
 };
 
-export const filterResearchAgentChatHistory = async (protocolId: number) => {
+export const filterResearchAgentChatHistory = async (
+  protocolId: number,
+  sectionId: number
+) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/knowledge-base/chat/history/${protocolId}`
+      `/protocol/chat/history/${protocolId}/${sectionId}`
     );
 
     const responseData = response.data;

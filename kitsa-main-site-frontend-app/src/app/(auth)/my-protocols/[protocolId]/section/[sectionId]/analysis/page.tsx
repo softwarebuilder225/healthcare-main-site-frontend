@@ -285,13 +285,21 @@ export default function ProtocolFeasibilityAnalysisPage({
           }
 
           // Detect delta/append semantics if server indicates chunking
-          const isDelta = !!(parsed && (parsed.delta || parsed.append || parsed.type === "delta"));
+          const isDelta = !!(
+            parsed &&
+            (parsed.delta || parsed.append || parsed.type === "delta")
+          );
 
           const mergedContent = isDelta
-            ? (last.content === "Analyzing..." ? "" : String(last.content || "")) + incomingText
+            ? (last.content === "Analyzing..."
+                ? ""
+                : String(last.content || "")) + incomingText
             : incomingText;
 
-          const mergedMetadata = mergeMetadata((last as any).metadata, incomingMeta);
+          const mergedMetadata = mergeMetadata(
+            (last as any).metadata,
+            incomingMeta
+          );
 
           next[lastIdx] = {
             ...last,
@@ -304,7 +312,9 @@ export default function ProtocolFeasibilityAnalysisPage({
             next[lastIdx] = {
               ...next[lastIdx],
               content: parsed.error,
-              ...(incomingMeta ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) } : {}),
+              ...(incomingMeta
+                ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
+                : {}),
             };
           }
 
@@ -1087,10 +1097,11 @@ export default function ProtocolFeasibilityAnalysisPage({
             {/* Chat Section */}
             {(layoutMode === "both" || layoutMode === "chatOnly") && (
               <div
-                className={`${layoutMode === "both"
-                  ? "w-1/2 border-r border-gray-200"
-                  : "w-full"
-                  }`}
+                className={`${
+                  layoutMode === "both"
+                    ? "w-1/2 border-r border-gray-200"
+                    : "w-full"
+                }`}
               >
                 {hasCoreData ? (
                   <ChatBox
@@ -1183,6 +1194,8 @@ export default function ProtocolFeasibilityAnalysisPage({
             selectedComment={selectedComment}
             setSelectedComment={setSelectedComment}
             loading={coreLoading || saving}
+            layoutMode={layoutMode}
+            showApprovalContent={handleShowApprovalFromSidebar}
           />
         </MainCard>
       </MainCard>
@@ -1309,7 +1322,9 @@ function extractErrorMessage(err: unknown): string {
     const msg =
       (typeof json.message === "string" && json.message) ||
       (typeof json.error === "string" && json.error) ||
-      (json.error && typeof json.error.message === "string" && json.error.message);
+      (json.error &&
+        typeof json.error.message === "string" &&
+        json.error.message);
     if (msg) return msg;
   }
 
@@ -1333,10 +1348,7 @@ function normalizeMetadata(meta: unknown): any | undefined {
 
   // Accept common aliases from different backends
   const refs =
-    obj.references_list ??
-    obj.references ??
-    obj.citations ??
-    obj.sources;
+    obj.references_list ?? obj.references ?? obj.citations ?? obj.sources;
 
   const fus =
     obj.follow_up_questions ??
@@ -1346,10 +1358,7 @@ function normalizeMetadata(meta: unknown): any | undefined {
     obj.suggestedQuestions;
 
   const progress =
-    obj.progress_updates ??
-    obj.progress ??
-    obj.steps ??
-    obj.logs;
+    obj.progress_updates ?? obj.progress ?? obj.steps ?? obj.logs;
 
   const toStringArray = (x: any) =>
     Array.isArray(x) ? x.map((v) => String(v)) : undefined;

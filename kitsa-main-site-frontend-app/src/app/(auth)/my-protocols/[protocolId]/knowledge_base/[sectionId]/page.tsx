@@ -25,10 +25,10 @@ import { AutocompleteOption } from "@/types/pipelines";
 export default function KnowledgeBasePage({
   params,
 }: {
-  params: { protocolId: number };
+  params: { protocolId: number; sectionId: number };
 }) {
   const router = useRouter();
-  const { protocolId } = params;
+  const { protocolId, sectionId } = params;
 
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
 
@@ -377,7 +377,9 @@ export default function KnowledgeBasePage({
     {
       icon: <PlusOutlined />,
       onClick: () => {
-        router.push(`/my-protocols/${protocolId}/knowledge_base/add`);
+        router.push(
+          `/my-protocols/${protocolId}/knowledge_base/${sectionId}/add`
+        );
       },
       ariaLabel: "add-knowledge-base",
       title: "Add Data",
