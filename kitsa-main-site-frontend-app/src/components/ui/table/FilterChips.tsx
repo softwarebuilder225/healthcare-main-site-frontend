@@ -80,7 +80,8 @@ export default function FilterChips({
         f.type === "searchableautocomplete" &&
         Array.isArray(f.value) &&
         f.value.length === 0
-      )
+      ) &&
+      !(f.type === "date" && (!f.value || f.value === ""))
   );
 
   const handleRemoveMapBounds = () => {
@@ -211,6 +212,17 @@ export default function FilterChips({
                 }
                 return "";
               })()})`
+            : ""}
+
+          {/*********************************************** for date type ************************************************/}
+          {f.type === "date" && f.value && typeof f.value === "string"
+            ? `: ${(() => {
+                try {
+                  return format(new Date(f.value), "dd MMM yyyy");
+                } catch (error) {
+                  return f.value;
+                }
+              })()}`
             : ""}
 
           <button

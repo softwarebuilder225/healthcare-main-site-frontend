@@ -8,6 +8,7 @@ import Chip from "@/components/ui/Chip";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import { showErrorToast } from "@/components/ui/Toast";
+import ChipItems from "@/components/ui/ChipItems";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { trialFinderSmartSearch } from "@/app/api/my-protocols";
@@ -29,7 +30,7 @@ function ExpandedRow({ row }: { row: any }) {
         <div className="col-span-2">
           <h6 className="text-sm font-medium text-[#222222]">Type</h6>
         </div>
-        <div className="col-span-1.5">
+        <div className="col-span-2">
           <h6 className="text-sm font-medium text-[#222222]">Status</h6>
         </div>
         <div className="col-span-2">
@@ -40,7 +41,7 @@ function ExpandedRow({ row }: { row: any }) {
         <div className="col-span-2">
           <h6 className="text-sm font-medium text-[#222222]">Age Range</h6>
         </div>
-        <div className="col-span-1.5">
+        <div className="col-span-1">
           <h6 className="text-sm font-medium text-[#222222]">Gender</h6>
         </div>
       </div>
@@ -51,25 +52,29 @@ function ExpandedRow({ row }: { row: any }) {
           <p className="text-sm text-[#222222]">{row.brief_title || "N/A"}</p>
         </div>
         <div className="col-span-2">
-          <p className="text-sm text-[#222222]">
-            {row.study_type || "Observational"}
-          </p>
+          <p className="text-sm text-[#222222]">{row.study_type || "N/A"}</p>
         </div>
-        <div className="col-span-1.5">
-          <Chip label={row.overall_status || "Ongoing"} status={"in_process"} />
+        <div className="col-span-2">
+          <Chip label={row.overall_status || "N/A"} status={"in_process"} />
+        </div>
+        <div className="col-span-2">
+          <p className="text-sm text-[#222222]">{row.start_date || "N/A"}</p>
         </div>
         <div className="col-span-2">
           <p className="text-sm text-[#222222]">
-            {row.study_start_date || "N/A"}
+            {(() => {
+              if (!row.age_range) return "N/A";
+              const ageList = [
+                row.age_range.adult === true ? "Adult" : null,
+                row.age_range.child === true ? "Child" : null,
+                row.age_range.older_adult === true ? "Old Adult" : null,
+              ].filter((element) => element !== null) as string[];
+              return ageList.length > 0 ? ageList.join(", ") : "N/A";
+            })()}
           </p>
         </div>
-        <div className="col-span-2">
-          <p className="text-sm text-[#222222]">
-            {row.age_range || "Old Adult (65+)"}
-          </p>
-        </div>
-        <div className="col-span-1.5">
-          <p className="text-sm text-[#222222]">{row.gender || "Female"}</p>
+        <div className="col-span-1">
+          <p className="text-sm text-[#222222]">{row.gender || "N/A"}</p>
         </div>
       </div>
     </div>
@@ -91,10 +96,37 @@ export default function TrialFinderDashboardPage() {
       key: "keyword",
       label: "",
       chipLabel: "Key Term",
-      type: "autocomplete" as const,
+      type: "creatableautocomplete" as const,
       value: [],
       options: [],
-      placeholder: "Conditions, Interventions, Trial ID",
+      placeholder: "Keywords, Trial ID, Trial Identifier",
+    },
+    {
+      key: "conditions",
+      label: "Conditions",
+      chipLabel: "Conditions",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
+      placeholder: "Conditions",
+    },
+    {
+      key: "interventions",
+      label: "Interventions",
+      chipLabel: "Interventions",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
+      placeholder: "Interventions",
+    },
+    {
+      key: "sponsors",
+      label: "Sponsors",
+      chipLabel: "Sponsors",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
+      placeholder: "Sponsors",
     },
     {
       key: "study_phase",
@@ -174,22 +206,6 @@ export default function TrialFinderDashboardPage() {
       ],
     },
     {
-      key: "radius",
-      label: "Radius",
-      chipLabel: "Radius",
-      type: "text" as const,
-      value: "",
-      placeholder: "10 miles",
-    },
-    {
-      key: "zip_code",
-      label: "Zip Code",
-      chipLabel: "Zip Code",
-      type: "text" as const,
-      value: "",
-      placeholder: "Postal/Zip Code",
-    },
-    {
       key: "country",
       label: "Country",
       chipLabel: "Country",
@@ -213,13 +229,19 @@ export default function TrialFinderDashboardPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
+  const [allCountries, setAllCountries] = useState<any[]>([]);
+  const [allStudyPhases, setAllStudyPhases] = useState<any[]>([]);
+  const [allStudyTypes, setAllStudyTypes] = useState<any[]>([]);
+  const [allTrialStatuses, setAllTrialStatuses] = useState<any[]>([]);
+  const [minDateRange, setMinDateRange] = useState<string>("");
+  const [maxDateRange, setMaxDateRange] = useState<string>("");
   const [dashboardData, setDashboardData] = useState<any>({
     totalSponsors: 0,
     sponsorData: [],
     phaseData: [],
     studyTypeData: [],
   });
-  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
+
   const columns = [
     {
       label: "Trial ID",
@@ -241,7 +263,7 @@ export default function TrialFinderDashboardPage() {
       accessor: "trial_identifier",
       renderCell: (row: any) => (
         <div className="flex flex-wrap">
-          {row.trial_identifier.map((trialId: any, index: any) => (
+          {row.trial_identifier?.map((trialId: any, index: any) => (
             <Chip
               key={index}
               className="mr-2 mb-2"
@@ -266,14 +288,12 @@ export default function TrialFinderDashboardPage() {
       accessor: "conditions",
       renderCell: (row: any) => (
         <div className="flex flex-wrap">
-          {row.conditions.map((condition: any, index: any) => (
-            <Chip
-              key={index}
-              className="mr-2 mb-2"
-              label={condition}
-              status={"tag1"}
-            />
-          ))}
+          <ChipItems
+            size="small"
+            items={row.conditions}
+            chipColor="condition"
+            maxVisible={3}
+          />
         </div>
       ),
       sortable: true,
@@ -327,7 +347,7 @@ export default function TrialFinderDashboardPage() {
             font-size: 14px;
             color: #333;
           ">
-            <span>${sponsor.name}: ${parseInt(
+            <span>${sponsor?.name}: ${parseInt(
             sponsor.value
           ).toLocaleString()}</span>
           </div>`;
@@ -548,6 +568,14 @@ export default function TrialFinderDashboardPage() {
           }
         })
       );
+      setAllCountries(convertSingleOptions(responseData?.countries || []));
+      setAllStudyPhases(convertSingleOptions(responseData?.study_phases || []));
+      setAllStudyTypes(convertSingleOptions(responseData?.study_types || []));
+      setAllTrialStatuses(
+        convertSingleOptions(responseData?.trial_statuses || [])
+      );
+      setMinDateRange(responseData?.date_range?.min || "");
+      setMaxDateRange(responseData?.date_range?.max || "");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch filter values");
     }
@@ -572,13 +600,15 @@ export default function TrialFinderDashboardPage() {
 
       const payload = isReset
         ? {
+            query: "",
             all_keywords: [],
+            conditions: [],
+            interventions: [],
+            sponsors: [],
             study_phases: [],
             study_types: [],
             trial_statuses: [],
             gender: [],
-            radius: "",
-            zipcode: "",
             country: "",
             ...ageParam,
           }
@@ -589,6 +619,21 @@ export default function TrialFinderDashboardPage() {
             all_keywords:
               filters
                 .filter((f) => f.key === "keyword")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            conditions:
+              filters
+                .filter((f) => f.key === "conditions")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            interventions:
+              filters
+                .filter((f) => f.key === "interventions")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            sponsors:
+              filters
+                .filter((f) => f.key === "sponsors")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || [],
             study_phases:
@@ -606,11 +651,9 @@ export default function TrialFinderDashboardPage() {
                 .filter((f) => f.key === "trial_status")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || [],
-            // study_start_date:
-            //   filters.find((f) => f.key === "study_start_date")?.value || "",
+            study_start_date:
+              filters.find((f) => f.key === "study_start_date")?.value || "",
             gender: filters.find((f) => f.key === "gender")?.value || [],
-            radius: filters.find((f) => f.key === "radius")?.value || "",
-            zipcode: filters.find((f) => f.key === "zip_code")?.value || "",
             country:
               filters
                 .filter((f) => f.key === "country")
@@ -649,7 +692,21 @@ export default function TrialFinderDashboardPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) =>
+        f.key === "study_phase"
+          ? { ...f, value: [], options: allStudyPhases }
+          : f.key === "study_type"
+          ? { ...f, value: [], options: allStudyTypes }
+          : f.key === "trial_status"
+          ? { ...f, value: [], options: allTrialStatuses }
+          : f.key === "country"
+          ? { ...f, value: [], options: allCountries }
+          : f.key === "study_start_date"
+          ? { ...f, value: "", min_date: minDateRange, max_date: maxDateRange }
+          : f
+      )
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -659,21 +716,34 @@ export default function TrialFinderDashboardPage() {
   };
 
   const handleRemoveFilter = (key: string) => {
-    setFilters((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
-          : f
-      )
+    const updatedFilters = filters.map((f) =>
+      f.key === key
+        ? {
+            ...f,
+            value:
+              f.type === "checkbox" ||
+              f.type === "select" ||
+              f.type === "autocomplete" ||
+              f.type === "creatableautocomplete" ||
+              f.type === "searchableautocomplete"
+                ? []
+                : f.type === "date" || f.type === "text"
+                ? ""
+                : f.type === "datetimerange"
+                ? { start_date_time: "", end_date_time: "" }
+                : f.type === "range"
+                ? [null, null]
+                : f.type === "number"
+                ? 0
+                : "",
+            not: false,
+          }
+        : f
     );
+    setFilters(updatedFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(updatedFilters));
+    }
   };
 
   const fillPreciseFilters = (categorizedTerms: any) => {
@@ -805,9 +875,8 @@ export default function TrialFinderDashboardPage() {
       name,
       value: (
         ((value as number) /
-          (responseData.study_type_counts?.INTERVENTIONAL ??
-            0 + responseData.study_type_counts?.OBSERVATIONAL ??
-            0)) *
+          ((responseData.study_type_counts?.INTERVENTIONAL ?? 0) +
+            (responseData.study_type_counts?.OBSERVATIONAL ?? 0))) *
         100
       ).toFixed(0),
     }));
@@ -818,12 +887,6 @@ export default function TrialFinderDashboardPage() {
       phaseData,
       studyTypeData,
     });
-  };
-
-  const handleRowSelectionChange = (
-    newSelectedRows: Record<number, boolean>
-  ) => {
-    setSelectedRows(newSelectedRows);
   };
 
   const breadcrumbLinks = [
@@ -918,9 +981,6 @@ export default function TrialFinderDashboardPage() {
           onRemoveFilter={handleRemoveFilter}
           expandableRows={true}
           renderExpandedRow={(row) => <ExpandedRow row={row} />}
-          selectableRows={true}
-          selectedRows={selectedRows}
-          onRowSelectionChange={handleRowSelectionChange}
         />
       </MainCard>
     </div>
