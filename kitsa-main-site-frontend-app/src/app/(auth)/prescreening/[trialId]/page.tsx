@@ -215,11 +215,9 @@ export default function PrescreeningDetailsPage({
           api={updateSmartMatchStageStatus}
           buildPayload={(row: SmartMatchVolunteerDetails, status: string) => ({
             trial_id: trialId,
-            job_id: row.job_id || 1,
             volunteer_id: row.volunteer_id,
             stage_id: "smart_match",
             stage_status_id: status,
-            version_id: row.version_id || 1,
           })}
           availableStatus={smartMatchStatusOptions}
         />
@@ -237,7 +235,6 @@ export default function PrescreeningDetailsPage({
           buildPayload={(row: SmartMatchVolunteerDetails, notes: string) => ({
             volunteer_id: row.volunteer_id,
             trial_id: trialId,
-            version_id: row.version_id || 1,
             notes: notes,
           })}
           onSave={(notes: string) => {
@@ -264,7 +261,6 @@ export default function PrescreeningDetailsPage({
           buildPayload={(row: any, tags: string[]) => ({
             volunteer_id: row.volunteer_id,
             trial_id: trialId,
-            version_id: row.version_id || 1,
             tags: tags,
           })}
           tagOptions={[]} // This should be populated from filter values
@@ -566,26 +562,26 @@ export default function PrescreeningDetailsPage({
 
   const menuItems = useMemo(
     () => [
-      {
-        id: "smartmatchjobs",
-        label: "SmartMatch Jobs",
-        buttonType: "primary" as const,
-        onClick: () => {
-          window.location.href = `/prescreening/${trialId}/smart-match-jobs`;
-        },
-      },
+      // {
+      //   id: "smartmatchjobs",
+      //   label: "SmartMatch Jobs",
+      //   buttonType: "primary" as const,
+      //   onClick: () => {
+      //     window.location.href = `/prescreening/${trialId}/smart-match-jobs`;
+      //   },
+      // },
       {
         id: "trial-eligibility-button",
         label: "Trial Eligibility",
-        buttonType: "secondary" as const,
+        buttonType: "primary" as const,
         onClick: () => {
-          window.location.href = `/my-trials/details/${trialId}/trial-eligibility`;
+          window.location.href = `/prescreening/${trialId}/trial-eligibility`;
         },
       },
       {
         id: "request_smartmatch",
         label: "Request SmartMatch",
-        buttonType: "primary" as const,
+        buttonType: "secondary" as const,
         onClick: handleClickRequestSmartMatch,
         disabled: loadingSmartmatchRequest,
       },

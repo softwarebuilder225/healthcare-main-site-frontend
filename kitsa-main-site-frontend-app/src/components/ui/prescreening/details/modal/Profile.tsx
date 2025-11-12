@@ -2,6 +2,7 @@
 
 import React from "react";
 import { UserOutlined } from "@ant-design/icons";
+import { VolunteerDetails } from "@/types/volunteers";
 
 // Simple Avatar component
 interface AvatarProps {
@@ -41,30 +42,11 @@ const Avatar: React.FC<AvatarProps> = ({
   );
 };
 
-interface DemographicData {
-  birth_date?: string;
-  age?: string;
-  gender?: string;
-  marital_status?: string;
-  display_demographic_details?: {
-    display_name?: string;
-    display_race?: string;
-    display_ethnicity?: string;
-    display_address_info?: {
-      address?: string;
-    };
-    email?: string;
-    phone_number?: string;
-    preferred_communication?: string;
-    high_risk_status?: string;
-  };
-}
-
 interface ProfileModalProps {
   selectedVid: number;
   profileOpen: boolean;
   setProfileOpen: (open: boolean) => void;
-  demographicData?: DemographicData;
+  demographicData: VolunteerDetails;
 }
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -210,7 +192,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     </div>
                   )}
 
-                  {demographicData?.marital_status && (
+                  {/* {demographicData?.marital_status && (
                     <div className="flex">
                       <div className="w-1/4">
                         <span className="text-sm text-[#212121]">
@@ -223,9 +205,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         </span>
                       </div>
                     </div>
-                  )}
+                  )} */}
 
-                  {demographicData?.display_demographic_details
+                  {/* {demographicData?.display_demographic_details
                     ?.display_address_info?.address && (
                     <div className="flex">
                       <div className="w-1/4">
@@ -240,9 +222,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         </span>
                       </div>
                     </div>
-                  )}
+                  )} */}
 
-                  {demographicData?.display_demographic_details?.email && (
+                  {/* {demographicData?.display_demographic_details?.email && (
                     <div className="flex">
                       <div className="w-1/4">
                         <span className="text-sm text-[#212121]">Email:</span>
@@ -253,9 +235,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         </span>
                       </div>
                     </div>
-                  )}
+                  )} */}
 
-                  {demographicData?.display_demographic_details
+                  {/* {demographicData?.display_demographic_details
                     ?.phone_number && (
                     <div className="flex">
                       <div className="w-1/4">
@@ -310,7 +292,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         </span>
                       </div>
                     </div>
-                  )}
+                  )} */}
                 </div>
               </div>
             </div>

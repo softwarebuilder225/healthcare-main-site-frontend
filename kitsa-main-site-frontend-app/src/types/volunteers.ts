@@ -155,6 +155,7 @@ export type VolunteerDetails = {
   dig_results: DiagnosticReportItem[];
   obs_results: VitalSignItem[];
   lab_results: LabResultItem[];
+  vs_results: VitalSignItem[];
   care_plan_results: CarePlanItem[];
   doc_results: DocumentResultItem[];
   procedure_results: ProcedureResultItem[];

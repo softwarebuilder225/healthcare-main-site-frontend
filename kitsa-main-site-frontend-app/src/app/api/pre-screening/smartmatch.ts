@@ -4,7 +4,6 @@ import apiClient from "../client";
 interface SmartmatchVolunteerDetailsUpdateData {
   volunteer_id: number;
   trial_id: number;
-  version_id: number;
   notes?: string;
   tags?: any[];
 }
@@ -12,16 +11,13 @@ interface SmartmatchVolunteerDetailsUpdateData {
 const smartmatchVolunteerDetailsUpdateSchema = Yup.object().shape({
   volunteer_id: Yup.number().required(),
   trial_id: Yup.number().required(),
-  version_id: Yup.number().required(),
   notes: Yup.string(),
   tags: Yup.array(),
 });
 
 interface SmartmatchStageStatusUpdateData {
   trial_id: number;
-  job_id: number;
   volunteer_id: number;
-  version_id: number;
   stage_id?: string;
   stage_status_id?: string;
   reset_stage?: boolean;
@@ -29,18 +25,14 @@ interface SmartmatchStageStatusUpdateData {
 
 const smartmatchStageStatusUpdateSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
-  job_id: Yup.number().required(),
   volunteer_id: Yup.number().required(),
   stage_id: Yup.string().required(),
   stage_status_id: Yup.string().nullable(),
-  version_id: Yup.number().required(),
 });
 
 const smartmatchDetailUpdateSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
-  job_id: Yup.number().required(),
   volunteer_id: Yup.number().required(),
-  version_id: Yup.number().required(),
   smart_match_details: Yup.object().shape({
     minimum_age: Yup.object().shape({
       notes: Yup.string().default(""),

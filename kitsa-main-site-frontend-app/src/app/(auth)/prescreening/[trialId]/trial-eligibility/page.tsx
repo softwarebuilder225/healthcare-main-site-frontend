@@ -87,9 +87,14 @@ interface TableDefinitions {
   };
 }
 
-const TrialEligibilityPage = () => {
-  const params = useParams();
-  const trialId = params.nctId as string;
+const TrialEligibilityPage = ({
+  params,
+}: {
+  params: {
+    trialId: number;
+  };
+}) => {
+  const { trialId } = params;
 
   // Loading states
   const [queryBuilderLoading, setQueryBuilderLoading] = useState(true);
@@ -170,7 +175,7 @@ const TrialEligibilityPage = () => {
   const fetchKitsaAdminIELocalQueries = async () => {
     try {
       const payload = {
-        nct_id: trialId,
+        trial_id: trialId,
         version_id: parseInt(versionId.toString(), 10),
       };
       const responseData = await kaIELocalQueriesLoad(payload);
@@ -186,7 +191,7 @@ const TrialEligibilityPage = () => {
   const saveKitsaAdminIELocalQueries = async () => {
     try {
       const payload = {
-        nct_id: trialId,
+        trial_id: trialId,
         version_id: parseInt(versionId.toString(), 10),
         query_title: queryData?.query_title,
         query: queryData?.query,
@@ -435,7 +440,7 @@ const TrialEligibilityPage = () => {
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/" },
-    { title: trialId, to: `/my-trials/details/${trialId}` },
+    { title: trialId.toString(), to: `/my-trials/details/${trialId}` },
     { title: "Trial Eligibility" },
   ];
 
