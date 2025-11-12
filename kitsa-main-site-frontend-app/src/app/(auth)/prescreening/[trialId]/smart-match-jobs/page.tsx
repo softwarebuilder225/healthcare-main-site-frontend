@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
@@ -8,12 +7,14 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { smartmatchJobsDashboard } from "@/app/api/smartmatch";
+import { filterSmartMatchJobs } from "@/app/api/pre-screening/smartmatch";
 
-export default function SmartMatchJobsPage() {
-  const params = useParams();
-  const nctId = params.nctId as string;
-
+export default function SmartMatchJobsPage({
+  params,
+}: {
+  params: { trialId: number };
+}) {
+  const { trialId } = params;
   const FILTERS_STORAGE_KEY = "smart-match-jobs-table-filters";
 
   const defaultFilters: FilterField[] = [
@@ -62,16 +63,11 @@ export default function SmartMatchJobsPage() {
 
   const columns = [
     {
-      label: "Org Name",
-      accessor: "org_name",
-      sortable: true,
-    },
-    {
       label: "Job ID",
       accessor: "job_id",
       renderCell: (row: any) => (
         <Link
-          href={`/prescreening/details/${nctId}/smart-match-jobs/${row.job_id}/${row.org_id}`}
+          href={`/prescreening/details/${trialId}/smart-match-jobs/${row.job_id}/${row.org_id}`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.job_id}
@@ -86,12 +82,12 @@ export default function SmartMatchJobsPage() {
     },
     {
       label: "Job Submitted Date",
-      accessor: "created_display_date",
+      accessor: "created_at",
       sortable: true,
     },
     {
       label: "Job Completion Date",
-      accessor: "last_updated_display_date",
+      accessor: "updated_at",
       sortable: true,
     },
     {
@@ -158,15 +154,20 @@ export default function SmartMatchJobsPage() {
             status: filters.find((f) => f.key === "status")?.value || "",
           };
 
-      const responseData = await smartmatchJobsDashboard({
+      const {
+        data: {
+          jobs = [],
+          pagination: { total_items = 0 },
+        },
+      } = await filterSmartMatchJobs({
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        nct_id: nctId,
+        trial_id: trialId,
         ...payload,
       });
 
-      setData(responseData.data);
-      setPagination((p) => ({ ...p, total: responseData.total }));
+      setData(jobs);
+      setPagination((p) => ({ ...p, total: total_items }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch smart match jobs data");
     }
@@ -210,7 +211,7 @@ export default function SmartMatchJobsPage() {
 
   const breadcrumbLinks = [
     { title: "Prescreening", to: "/prescreening" },
-    { title: nctId, to: `/prescreening/details/${nctId}` },
+    { title: trialId.toString(), to: `/prescreening/details/${trialId}` },
     { title: "SmartMatch Jobs" },
   ];
 
@@ -221,7 +222,7 @@ export default function SmartMatchJobsPage() {
         border={true}
       >
         <Breadcrumbs
-          heading={`Smart Match Jobs (${nctId})`}
+          heading={`Smart Match Jobs (${trialId})`}
           links={breadcrumbLinks}
         />
 

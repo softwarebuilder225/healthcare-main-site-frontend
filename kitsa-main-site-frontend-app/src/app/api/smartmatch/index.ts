@@ -9,48 +9,6 @@ const smartmatchTrialDashboardSchema = Yup.object().shape({
   job_id: Yup.number(),
 });
 
-const smartmatchDetailSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  job_id: Yup.number().required(),
-  volunteer_id: Yup.number().required(),
-  version_id: Yup.number().required(),
-});
-
-const smartmatchDetailUpdateSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  job_id: Yup.number().required(),
-  volunteer_id: Yup.number().required(),
-  version_id: Yup.number().required(),
-  smart_match_details: Yup.object().shape({
-    minimum_age: Yup.object().shape({
-      notes: Yup.string().default(""),
-      verified: Yup.string(),
-    }),
-    maximum_age: Yup.object().shape({
-      notes: Yup.string().default(""),
-      verified: Yup.string(),
-    }),
-    gender: Yup.object().shape({
-      notes: Yup.string().default(""),
-      verified: Yup.string(),
-    }),
-    exclusion_criteria: Yup.array().of(
-      Yup.object().shape({
-        criteria_id: Yup.number().required(),
-        verified: Yup.string(),
-        notes: Yup.string().default(""),
-      })
-    ),
-    inclusion_criteria: Yup.array().of(
-      Yup.object().shape({
-        criteria_id: Yup.number().required(),
-        verified: Yup.string(),
-        notes: Yup.string().default(""),
-      })
-    ),
-  }),
-});
-
 const smartmatchWorkflowStageDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   page: Yup.number().required(),
@@ -99,12 +57,6 @@ const splitCriteriaWeightSchema = Yup.object().shape({
   version_id: Yup.number(),
 });
 
-const smartmatchJobsDashboardSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  page: Yup.number().required(),
-  limit: Yup.number().required(),
-});
-
 const smartmatchJobsDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   job_id: Yup.string().required(),
@@ -142,75 +94,12 @@ const smartmatchCriteriaSaveSchema = Yup.object().shape({
   ),
 });
 
-const smartmatchStageUpdateSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  job_id: Yup.number().required(),
-  volunteer_id: Yup.number().required(),
-  stage_id: Yup.string().nullable(),
-  version_id: Yup.number().required(),
-});
-
-const smartmatchStageStatusUpdateSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
-  job_id: Yup.number().required(),
-  volunteer_id: Yup.number().required(),
-  stage_id: Yup.string().required(),
-  stage_status_id: Yup.string().nullable(),
-  version_id: Yup.number().required(),
-});
-
-const smartmatchVolunteerDetailsUpdateSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-  trial_id: Yup.number().required(),
-  version_id: Yup.string().required(),
-  notes: Yup.string(),
-  tags: Yup.array(),
-});
-
 // Interface definitions
 interface SmartmatchTrialDashboardData {
   nct_id: string;
   page?: number;
   limit?: number;
   job_id?: number;
-}
-
-interface SmartmatchDetailData {
-  nct_id: string;
-  job_id: number;
-  volunteer_id: number;
-  version_id: number;
-}
-
-interface SmartmatchDetailUpdateData {
-  nct_id: string;
-  job_id: number;
-  volunteer_id: number;
-  version_id: number;
-  smart_match_details: {
-    minimum_age: {
-      notes: string;
-      verified: string;
-    };
-    maximum_age: {
-      notes: string;
-      verified: string;
-    };
-    gender: {
-      notes: string;
-      verified: string;
-    };
-    exclusion_criteria: Array<{
-      criteria_id: number;
-      verified: string;
-      notes: string;
-    }>;
-    inclusion_criteria: Array<{
-      criteria_id: number;
-      verified: string;
-      notes: string;
-    }>;
-  };
 }
 
 interface SmartmatchWorkflowStageDetailData {
@@ -257,12 +146,6 @@ interface SplitCriteriaWeightData {
   version_id?: number;
 }
 
-interface SmartmatchJobsDashboardData {
-  nct_id: string;
-  page: number;
-  limit: number;
-}
-
 interface SmartmatchJobsDetailData {
   nct_id: string;
   job_id: string;
@@ -299,23 +182,6 @@ interface SmartmatchStageUpdateData {
   version_id: number;
 }
 
-interface SmartmatchStageStatusUpdateData {
-  trial_id: number;
-  job_id: number;
-  volunteer_id: number;
-  stage_id: string;
-  stage_status_id: string | null;
-  version_id: number;
-}
-
-interface SmartmatchVolunteerDetailsUpdateData {
-  volunteer_id: number;
-  trial_id: number;
-  version_id: string;
-  notes?: string;
-  tags?: any[];
-}
-
 // API functions
 export const smartmatchTrialDashboard = async (
   data: SmartmatchTrialDashboardData
@@ -330,25 +196,6 @@ export const smartmatchTrialDashboard = async (
     } else {
       throw new Error(
         "An unexpected error occurred while fetching trial dashboard"
-      );
-    }
-  }
-};
-
-export const smartmatchDetail = async (data: SmartmatchDetailData) => {
-  try {
-    await smartmatchDetailSchema.validate(data);
-    const response = await apiClient.post(
-      "/smart_match/detail/dashboard",
-      data
-    );
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching smartmatch detail"
       );
     }
   }
@@ -435,30 +282,6 @@ export const smartmatchCriteria = async (
   }
 };
 
-export const smartmatchJobsDashboard = async (
-  data: SmartmatchJobsDashboardData
-) => {
-  try {
-    await smartmatchJobsDashboardSchema.validate(data);
-    const response = await apiClient.post("/smart_match/jobs/dashboard", data);
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch jobs dashboard");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching jobs dashboard"
-      );
-    }
-  }
-};
-
 export const smartmatchJobsDetail = async (data: SmartmatchJobsDetailData) => {
   try {
     await smartmatchJobsDetailSchema.validate(data);
@@ -497,94 +320,6 @@ export const smartmatchJobDelete = async (data: SmartmatchJobDeleteData) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while deleting job");
-    }
-  }
-};
-
-export const smartmatchDetailUpdate = async (
-  data: SmartmatchDetailUpdateData
-) => {
-  try {
-    await smartmatchDetailUpdateSchema.validate(data);
-    const response = await apiClient.post("/smart_match/detail/update", data);
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to update detail");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while updating detail");
-    }
-  }
-};
-
-export const smartmatchStageUpdate = async (
-  data: SmartmatchStageUpdateData
-) => {
-  try {
-    await smartmatchStageUpdateSchema.validate(data);
-    const response = await apiClient.post("/smart_match/stage_update", data);
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while updating stage");
-    }
-  }
-};
-
-export const smartmatchStageStatusUpdate = async (
-  data: SmartmatchStageStatusUpdateData
-) => {
-  try {
-    await smartmatchStageStatusUpdateSchema.validate(data);
-    const response = await apiClient.post(
-      "/smart_match/stage_status_update",
-      data
-    );
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating stage status"
-      );
-    }
-  }
-};
-
-export const smartmatchVolunteerDetailsUpdate = async (
-  data: SmartmatchVolunteerDetailsUpdateData
-) => {
-  try {
-    await smartmatchVolunteerDetailsUpdateSchema.validate(data);
-    const response = await apiClient.post(
-      "/smart_match/update_trial_volunteer_details",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(
-        responseData.message || "Failed to update volunteer details"
-      );
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating volunteer details"
-      );
     }
   }
 };

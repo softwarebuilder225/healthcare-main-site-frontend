@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { isSmo } from "@/hooks";
+import { SmartMatchVolunteerDetails } from "@/types/prescreenings";
 
 type SmartMatchDetailLinkCellProps = {
-  row: any;
   name: string;
+  trial_id: number;
+  row: SmartMatchVolunteerDetails;
 };
 
 export default function SmartMatchDetailLinkCell({
   row,
   name,
+  trial_id,
 }: SmartMatchDetailLinkCellProps) {
-  const link = isSmo()
-    ? `/my-volunteers/details/${row.volunteer_id}/${row.org_id}`
-    : `/my-volunteers/details/${row.volunteer_id}`;
+  const link = `/prescreening/${trial_id}/volunteers/${row.volunteer_id}`;
 
   return (
     <Link

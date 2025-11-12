@@ -11,20 +11,16 @@ import {
 // UI components
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ClinicalNotes from "@/components/ui/volunteer/ClinicalNotes";
 import Other from "@/components/ui/volunteer/Other";
+import { VolunteerDetails } from "@/types/volunteers";
 
 interface PatientInformationModalProps {
-  orgId?: string;
-  selectedVid: number;
-  notesData: any;
+  volunteerDetails: VolunteerDetails;
 }
 
 const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
-  orgId,
-  selectedVid,
-  notesData,
+  volunteerDetails,
 }) => {
   const [histories, setHistories] = useState<any[]>([]);
   const [isSavingObservation, setIsSavingObservation] = useState(false);
@@ -37,14 +33,9 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
   const textRef = useRef<HTMLDivElement>(null);
   const [currentNotesData, setCurrentNotesData] = useState<any>({});
   const [currentOccurrenceIndex, setCurrentOccurrenceIndex] = useState(0);
+  const [notesData, setNotesData] = useState<any>({});
 
   const [availableEntities, setAvailableEntities] = useState<string[]>([]);
-
-  // const extraPayload =
-  //   user?.active_connection?.active_org_type === "smo" && orgId
-  //     ? { org_id: orgId }
-  //     : {};
-  const extraPayload = {};
 
   const mappings = {
     care_plan_results: { label: "Care Plans", component: Other },
@@ -68,6 +59,45 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
     doc_results: { label: "Documents", component: Other },
     clinical_notes: { label: "Clinical Notes", component: ClinicalNotes },
   };
+
+  useEffect(() => {
+    const {
+      care_plan_results,
+      // mh_results,
+      // par_results,
+      dig_results,
+      med_results,
+      allergy_results,
+      // med_admin_results,
+      obs_results,
+      lab_results,
+      procedure_results,
+      vs_results,
+      con_results,
+      // proc_results,
+      // prob_results,
+      doc_results,
+      clinical_notes,
+    } = volunteerDetails;
+    setNotesData({
+      care_plan_results,
+      // mh_results,
+      // par_results,
+      dig_results,
+      med_results,
+      allergy_results,
+      // med_admin_results,
+      obs_results,
+      lab_results,
+      procedure_results,
+      vs_results,
+      con_results,
+      // proc_results,
+      // prob_results,
+      doc_results,
+      clinical_notes,
+    });
+  }, [volunteerDetails]);
 
   const formatDosageInstructions = (instructions: any) => {
     if (!instructions) return "";

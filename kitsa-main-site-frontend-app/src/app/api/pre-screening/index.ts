@@ -123,7 +123,7 @@ export const requestPrescreeningSmartMatch = async (trialId: number) => {
 export const filterPrescreeningTrials = async (data: any) => {
   try {
     await filterPrescreeningTrialsSchema.validate(data);
-    const { trial_id, page, limit } = data;
+    const { trial_id, page = 0, limit = 25 } = data;
     const response = await apiClient.get(
       `/prescreening/${trial_id}/smartmatch/list?page=${page}&limit=${limit}`
     );

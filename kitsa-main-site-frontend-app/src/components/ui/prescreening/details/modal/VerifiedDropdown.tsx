@@ -3,17 +3,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { DownOutlined } from "@ant-design/icons";
 import Chip from "@/components/ui/Chip";
-
-interface EvaluationOption {
-  value: string;
-  label: string;
-}
+import { AutocompleteOption } from "@/types/pipelines";
 
 interface VerifiedDropdownProps {
   initialValue?: string;
   value?: string;
   onChange: (value: string) => void;
-  evaluationOptions?: EvaluationOption[];
+  evaluationOptions?: AutocompleteOption[];
   isExclusion?: boolean;
 }
 
