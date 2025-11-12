@@ -9,6 +9,7 @@ interface DateTimePickerProps {
   maxDate?: string;
   placeholder?: string;
   className?: string;
+  dateOnly?: boolean;
 }
 
 export default function DateTimePicker({
@@ -18,13 +19,14 @@ export default function DateTimePicker({
   maxDate,
   placeholder = "MM/DD/YYYY",
   className = "",
+  dateOnly = false,
 }: DateTimePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(
     value ? new Date(value) : null
   );
   const [selectedTime, setSelectedTime] = useState<string>(
-    value ? format(new Date(value), "HH:mm") : "00:00"
+    value && !dateOnly ? format(new Date(value), "HH:mm") : "00:00"
   );
   const [currentMonth, setCurrentMonth] = useState<Date>(
     selectedDate || new Date()
@@ -35,10 +37,12 @@ export default function DateTimePicker({
     if (value) {
       const date = new Date(value);
       setSelectedDate(date);
-      setSelectedTime(format(date, "HH:mm"));
+      if (!dateOnly) {
+        setSelectedTime(format(date, "HH:mm"));
+      }
       setCurrentMonth(date);
     }
-  }, [value]);
+  }, [value, dateOnly]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -46,12 +50,21 @@ export default function DateTimePicker({
         pickerRef.current &&
         !pickerRef.current.contains(event.target as Node)
       ) {
-        // Trigger onChange when clicking outside if we have both date and time
-        if (selectedDate && selectedTime) {
-          const [hours, minutes] = selectedTime.split(":");
-          const finalDate = new Date(selectedDate);
-          finalDate.setHours(parseInt(hours), parseInt(minutes));
-          onChange?.(finalDate.toISOString());
+        // Trigger onChange when clicking outside
+        if (selectedDate) {
+          if (dateOnly) {
+            // For date-only mode, return date string in YYYY-MM-DD format
+            const year = selectedDate.getFullYear();
+            const month = String(selectedDate.getMonth() + 1).padStart(2, "0");
+            const day = String(selectedDate.getDate()).padStart(2, "0");
+            onChange?.(`${year}-${month}-${day}`);
+          } else if (selectedTime) {
+            // For datetime mode, use selected time
+            const [hours, minutes] = selectedTime.split(":");
+            const finalDate = new Date(selectedDate);
+            finalDate.setHours(parseInt(hours), parseInt(minutes));
+            onChange?.(finalDate.toISOString());
+          }
         }
         setIsOpen(false);
       }
@@ -61,7 +74,7 @@ export default function DateTimePicker({
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen, selectedDate, selectedTime, onChange]);
+  }, [isOpen, selectedDate, selectedTime, onChange, dateOnly]);
 
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear();
@@ -85,13 +98,15 @@ export default function DateTimePicker({
 
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
-    // Trigger onChange immediately when date is selected
-    // if (selectedTime) {
-    //   const [hours, minutes] = selectedTime.split(":");
-    //   const finalDate = new Date(date);
-    //   finalDate.setHours(parseInt(hours), parseInt(minutes));
-    //   onChange?.(finalDate.toISOString());
-    // }
+    // For date-only mode, trigger onChange immediately when date is selected
+    if (dateOnly) {
+      // Return date string in YYYY-MM-DD format
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      onChange?.(`${year}-${month}-${day}`);
+      setIsOpen(false);
+    }
   };
 
   const handleTimeChange = (time: string) => {
@@ -211,18 +226,20 @@ export default function DateTimePicker({
             ))}
           </div>
 
-          {/* Time Picker */}
-          <div className="border-t pt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Time
-            </label>
-            <input
-              type="time"
-              value={selectedTime}
-              onChange={(e) => handleTimeChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
+          {/* Time Picker - Only show if not dateOnly */}
+          {!dateOnly && (
+            <div className="border-t pt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Time
+              </label>
+              <input
+                type="time"
+                value={selectedTime}
+                onChange={(e) => handleTimeChange(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+          )}
         </div>
       )}
     </div>
