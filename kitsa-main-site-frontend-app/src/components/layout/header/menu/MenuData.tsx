@@ -217,6 +217,11 @@ export const mobileAuthMenu: HeaderItem[] = [
         href: "/kitsa-admin/manage-protocols/protocols",
       },
       {
+        label: "Manage IE",
+        id: "kitsa-admin-manage-ie",
+        href: "/kitsa-admin/manage-ie",
+      },
+      {
         label: "Manage My Trials",
         id: "kitsa-admin-manage-my-trials",
         href: "/kitsa-admin/manage-my-trials",
@@ -453,6 +458,11 @@ export const desktopAuthMenu: HeaderItem[] = [
         label: "Manage Protocols",
         id: "kitsa-admin-manage-protocols",
         href: "/kitsa-admin/manage-protocols/protocols",
+      },
+      {
+        label: "Manage IE",
+        id: "kitsa-admin-manage-ie",
+        href: "/kitsa-admin/manage-ie",
       },
       {
         label: "Manage My Trials",

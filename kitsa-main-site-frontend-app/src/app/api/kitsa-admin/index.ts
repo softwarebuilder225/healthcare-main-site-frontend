@@ -59,11 +59,6 @@ const kitsaAdminUserDeleteSchema = Yup.object().shape({
   org_id: Yup.string().required(),
 });
 
-const kitsaAdminIEDashboardSchema = Yup.object().shape({
-  page: Yup.number().required(),
-  limit: Yup.number().required(),
-});
-
 const kitsaAdminIEPreProcessDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   version_id: Yup.number().required(),
@@ -577,28 +572,6 @@ export const kitsaAdminUserDelete = async (data: UserDeleteData) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while deleting user");
-    }
-  }
-};
-
-export const kitsaAdminIEDashboard = async (data: DashboardData) => {
-  try {
-    await kitsaAdminIEDashboardSchema.validate(data);
-    const response = await apiClient.post("/kitsa_admin/ie/dashboard", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch IE dashboard");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching IE dashboard"
-      );
     }
   }
 };
