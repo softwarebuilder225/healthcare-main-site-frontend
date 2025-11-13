@@ -71,14 +71,14 @@ export default function PreScreeningPage() {
 
   const columns = [
     {
-      label: "Trial ID",
-      accessor: "trial_id",
+      label: "Trial",
+      accessor: "trial_identifier",
       renderCell: (row: PreScreening) => (
         <Link
           href={`/prescreening/${row.id}`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
-          {row.trial_id}
+          {row.trial_identifier}
         </Link>
       ),
       sortable: true,

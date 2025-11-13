@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import Button from "@/components/ui/Button";
+// import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Chip from "@/components/ui/Chip";
 import ActionButtons from "@/components/ui/ActionButtons";
@@ -18,15 +18,21 @@ import {
   filterPrescreeningTrials,
 } from "@/app/api/pre-screening";
 import {
-  smartmatchVolunteerDetailsUpdate,
-  smartmatchStageStatusUpdate,
-} from "@/app/api/smartmatch";
+  updateSmartMatchVolunteerDetails,
+  updateSmartMatchStageStatus,
+} from "@/app/api/pre-screening/smartmatch";
 import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 import SmartMatchDetailLinkCell from "@/components/ui/table/cell/SmartMatchDetailLinkCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
-import { PreScreeningDetails } from "@/types/prescreenings";
+import {
+  PreScreeningDetails,
+  SmartMatchStageStatus,
+  SmartMatchWorkflow,
+} from "@/types/prescreenings";
+import { SmartMatchVolunteerDetails } from "@/types/prescreenings";
+import { AutocompleteOption } from "@/types/pipelines";
 
 export default function PrescreeningDetailsPage({
   params,
@@ -43,7 +49,9 @@ export default function PrescreeningDetailsPage({
     useState(false);
 
   // Table and filter states
-  const [tableData, setTableData] = useState<any[]>([]);
+  const [volunteers, setVolunteers] = useState<SmartMatchVolunteerDetails[]>(
+    []
+  );
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
@@ -169,22 +177,23 @@ export default function PrescreeningDetailsPage({
     return defaultFilters;
   });
 
-  // Status options for StatusCell
-  const statusOptions = [
-    { value: "", label: "None" },
-    { value: "eligible", label: "Eligible" },
-    { value: "ineligible", label: "Ineligible" },
-    { value: "pending", label: "Pending" },
-    { value: "review", label: "Under Review" },
-  ];
+  const [smartMatchWorkflow, setSmartMatchWorkflow] =
+    useState<SmartMatchWorkflow | null>(null);
+  const [smartMatchStatusOptions, setSmartMatchStatusOptions] = useState<
+    AutocompleteOption[]
+  >([]);
 
   // Table columns - matching the DashboardTable pattern
   const columns = [
     {
       label: "Name",
       accessor: "volunteer_id",
-      renderCell: (row: any) => (
-        <SmartMatchDetailLinkCell row={row} name={row.display_name || "NA"} />
+      renderCell: (row: SmartMatchVolunteerDetails) => (
+        <SmartMatchDetailLinkCell
+          row={row}
+          trial_id={trialId}
+          name={row.display_name || "NA"}
+        />
       ),
       sortable: true,
     },
@@ -203,16 +212,14 @@ export default function PrescreeningDetailsPage({
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={smartmatchStageStatusUpdate}
-          buildPayload={(row: any, status: string) => ({
+          api={updateSmartMatchStageStatus}
+          buildPayload={(row: SmartMatchVolunteerDetails, status: string) => ({
             trial_id: trialId,
-            job_id: row.job_id || 1,
             volunteer_id: row.volunteer_id,
-            stage_id: row.stage_id || "default",
+            stage_id: "smart_match",
             stage_status_id: status,
-            version_id: row.version_id || 1,
           })}
-          availableStatus={statusOptions}
+          availableStatus={smartMatchStatusOptions}
         />
       ),
       sortable: true,
@@ -224,15 +231,14 @@ export default function PrescreeningDetailsPage({
         <NoteCell
           row={row}
           value={row.notes}
-          api={smartmatchVolunteerDetailsUpdate}
-          buildPayload={(row: any, notes: string) => ({
+          api={updateSmartMatchVolunteerDetails}
+          buildPayload={(row: SmartMatchVolunteerDetails, notes: string) => ({
             volunteer_id: row.volunteer_id,
             trial_id: trialId,
-            version_id: row.version_id || "1",
             notes: notes,
           })}
           onSave={(notes: string) => {
-            setTableData((prev) =>
+            setVolunteers((prev) =>
               prev.map((item) =>
                 item.volunteer_id === row.volunteer_id
                   ? { ...item, notes }
@@ -251,17 +257,16 @@ export default function PrescreeningDetailsPage({
       renderCell: (row: any) => (
         <TagCell
           row={row}
-          api={smartmatchVolunteerDetailsUpdate}
+          api={updateSmartMatchVolunteerDetails}
           buildPayload={(row: any, tags: string[]) => ({
             volunteer_id: row.volunteer_id,
             trial_id: trialId,
-            version_id: row.version_id || "1",
             tags: tags,
           })}
           tagOptions={[]} // This should be populated from filter values
           value={row.tags || []}
           onSave={(tags: string[]) => {
-            setTableData((prev) =>
+            setVolunteers((prev) =>
               prev.map((item) =>
                 item.volunteer_id === row.volunteer_id
                   ? { ...item, tags }
@@ -338,36 +343,34 @@ export default function PrescreeningDetailsPage({
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await websiteGeneralFilterValues({
-        module: "smart_match_trials_dashboard",
+      const {
+        smart_match_workflow,
+        tags = [],
+        display_races = [],
+        display_ethnicities = [],
+      } = await websiteGeneralFilterValues({
+        module: "my_prescreening_volunteers",
       });
+
+      setSmartMatchWorkflow(smart_match_workflow);
 
       setFilters((prev) =>
         prev.map((f) => {
           switch (f.key) {
-            case "org":
-              return {
-                ...f,
-                options: convertOrgFilterOptions(responseData?.org_ids || []),
-              };
             case "tags":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.list_names || []),
+                options: convertSingleOptions(tags),
               };
             case "race":
               return {
                 ...f,
-                options: convertSingleOptions(
-                  responseData?.display_races || []
-                ),
+                options: convertSingleOptions(display_races),
               };
             case "ethnicity":
               return {
                 ...f,
-                options: convertSingleOptions(
-                  responseData?.display_ethnicities || []
-                ),
+                options: convertSingleOptions(display_ethnicities),
               };
             default:
               return f;
@@ -378,6 +381,17 @@ export default function PrescreeningDetailsPage({
       showErrorToast(err?.message || "Failed to fetch filter values");
     }
   };
+
+  useEffect(() => {
+    if (!smartMatchWorkflow) return;
+
+    setSmartMatchStatusOptions(
+      smartMatchWorkflow.stage_status.map((item: SmartMatchStageStatus) => ({
+        label: item.stage_status_title,
+        value: item.stage_status_id,
+      }))
+    );
+  }, [smartMatchWorkflow]);
 
   const fetchSmartMatchDashboard = async (isReset: boolean) => {
     try {
@@ -404,11 +418,6 @@ export default function PrescreeningDetailsPage({
             }
           : {
               // Apply current filters
-              org_filter_list:
-                filters
-                  .filter((f) => f.key === "org")
-                  .map((f) => f.value)[0]
-                  ?.map((v: any) => v.value) || [],
               tags:
                 filters
                   .filter((f) => f.key === "tags")
@@ -471,7 +480,7 @@ export default function PrescreeningDetailsPage({
       const {
         data: { volunteers = [], total_count = 0 },
       } = await filterPrescreeningTrials(payload);
-      setTableData(volunteers);
+      setVolunteers(volunteers);
       setPagination((p) => ({ ...p, total: total_count }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch smart match data");
@@ -553,26 +562,26 @@ export default function PrescreeningDetailsPage({
 
   const menuItems = useMemo(
     () => [
-      {
-        id: "smartmatchjobs",
-        label: "SmartMatch Jobs",
-        buttonType: "primary" as const,
-        onClick: () => {
-          window.location.href = `/my-trials/details/${trialId}/smart-match-jobs`;
-        },
-      },
+      // {
+      //   id: "smartmatchjobs",
+      //   label: "SmartMatch Jobs",
+      //   buttonType: "primary" as const,
+      //   onClick: () => {
+      //     window.location.href = `/prescreening/${trialId}/smart-match-jobs`;
+      //   },
+      // },
       {
         id: "trial-eligibility-button",
         label: "Trial Eligibility",
-        buttonType: "secondary" as const,
+        buttonType: "primary" as const,
         onClick: () => {
-          window.location.href = `/my-trials/details/${trialId}/trial-eligibility`;
+          window.location.href = `/prescreening/${trialId}/trial-eligibility`;
         },
       },
       {
         id: "request_smartmatch",
         label: "Request SmartMatch",
-        buttonType: "primary" as const,
+        buttonType: "secondary" as const,
         onClick: handleClickRequestSmartMatch,
         disabled: loadingSmartmatchRequest,
       },
@@ -584,7 +593,7 @@ export default function PrescreeningDetailsPage({
     preScreening && !loading
       ? [
           { title: "My PreScreenings", to: "/prescreening" },
-          { title: preScreening.trial_id },
+          { title: preScreening.trial_identifier },
         ]
       : [
           { title: "My PreScreenings", to: "/prescreening" },
@@ -607,8 +616,8 @@ export default function PrescreeningDetailsPage({
                 <div className="space-y-4">
                   <h1 className="text-2xl font-bold">
                     {preScreening?.trial_title
-                      ? `${preScreening.trial_title}: ${preScreening.trial_id}`
-                      : preScreening.trial_id}
+                      ? `${preScreening.trial_title}: ${preScreening.trial_identifier}`
+                      : preScreening.trial_identifier}
                   </h1>
 
                   <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
@@ -732,7 +741,7 @@ export default function PrescreeningDetailsPage({
           <Table
             id="smart-match-table"
             columns={columns}
-            data={tableData}
+            data={volunteers}
             loading={loading}
             searchValue={search}
             onSearch={setSearch}

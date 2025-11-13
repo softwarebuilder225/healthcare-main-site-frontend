@@ -119,7 +119,7 @@ const kaIEGlobalQueriesSaveSchema = Yup.object().shape({
 });
 
 const kaIELocalQueriesLoadSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
+  trial_id: Yup.number().required(),
   version_id: Yup.number().required(),
 });
 
@@ -301,7 +301,7 @@ interface IEGlobalQueriesData {
 }
 
 interface IELocalQueriesData {
-  nct_id: string;
+  trial_id: number;
   version_id: number;
 }
 
