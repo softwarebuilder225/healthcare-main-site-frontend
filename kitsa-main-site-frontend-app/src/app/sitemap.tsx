@@ -19,7 +19,7 @@ async function getVerifiedSites() {
     // 
     // const sites = await response.json();
     // return Array.isArray(sites) ? sites : [];
-    
+
     // For now, return empty array until API is implemented
     console.log('Verified sites API not implemented yet - skipping in sitemap');
     return [];
@@ -115,31 +115,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Resource pages
   const resourcePages = [
     {
-      url: `${SITE_URL}/resources/ai-powered-clinical-trial-software`,
+      url: `${SITE_URL}/resources/intelligent-trial-operations`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resources/clinical-trial-recruitment-software-for-screening-success`,
+      url: `${SITE_URL}/resources/optimized-site-enablement`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resources/clinical-trial-software-to-reduce-manual-work`,
+      url: `${SITE_URL}/resources/precision-screening-frameworks`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resources/clinical-trial-solutions-for-patient-recruitment`,
+      url: `${SITE_URL}/resources/automating-clinical-workflows`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resources/faster-clinical-trial-site-selection`,
+      url: `${SITE_URL}/resources/adaptive-trial-performance`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
@@ -170,6 +170,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${SITE_URL}/resources/patient-recruitment-solutions`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resources/ai-driven-clinical-operations`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resources/intelligent-site-selection`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resources/next-gen-patient-recruitment`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resources/revenue-and-visibility-for-cros`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resources/smart-protocol-design`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
