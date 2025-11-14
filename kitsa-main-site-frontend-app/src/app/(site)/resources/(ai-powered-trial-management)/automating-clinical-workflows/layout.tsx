@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     "site engagement",
   ],
   openGraph: {
-    url: "https://kitsa.com/resources/patient-recruitment-solutions",
+    url: "https://kitsa.com/resources/automating-clinical-workflows",
     type: "article",
     title: "Boost Patient Recruitment Solutions with AI Analytics",
     description: "Automate screening and accelerate clinical trial patient enrollment with AI-powered patient recruitment solutions.",
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.com/resources/patient-recruitment-solutions",
+    canonical: "https://kitsa.com/resources/automating-clinical-workflows",
   },
 };
 
