@@ -590,6 +590,8 @@ const ResearchAgentTab = ({
                           isAuthenticated={isAuthenticated}
                           user={user}
                           compact={true}
+                          // When a follow-up question is clicked, prefill the input
+                          onFollowUpClick={(q) => setQuery(q)}
                         />
                       ))}
                       <div ref={messagesEndRef} />
@@ -659,9 +661,9 @@ const ResearchAgentTab = ({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4 text-sm text-gray-500">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
                       <span>Research Results</span>
-                    </div>
+                    </h3>
                   </div>
                 </div>
               </div>
