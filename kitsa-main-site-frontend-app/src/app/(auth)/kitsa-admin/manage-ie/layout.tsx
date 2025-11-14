@@ -20,7 +20,7 @@ export default function SettingsLayout({
           <h1 className="text-xl font-medium text-[#262626]">
             Kitsa Management
           </h1>
-          <p className="text-sm text-gray-500">Manage PreScreenings</p>
+          <p className="text-sm text-gray-500">Manage Eligibility Criteria</p>
         </div>
 
         <div className="w-full">{children}</div>

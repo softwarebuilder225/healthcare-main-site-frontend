@@ -24,33 +24,37 @@ const kitsaAdminIEDashboardSchema = Yup.object().shape({
 });
 
 interface adminUpdateIEForm {
-  prescreening_id: number;
+  trial_id: string;
+  version_id: number;
   status?: string;
   notes?: string;
   tags?: string[];
 }
 
-const adminUpdateTrialSchema = Yup.object().shape({
-  prescreening_id: Yup.number().required(),
+const adminUpdateIESourceSchema = Yup.object().shape({
+  trial_id: Yup.string().required(),
+  version_id: Yup.number().required(),
   status: Yup.string().optional(),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
 });
 
 interface adminDeleteTrialForm {
-  prescreening_id_list: number[];
-  permanently_delete?: boolean;
+  trial_id: string;
+  version_id: number;
+  force?: boolean;
 }
 
 const adminDeleteIESourceSchema = Yup.object().shape({
-  prescreening_id_list: Yup.array().of(Yup.number()).required(),
-  permanently_delete: Yup.boolean().optional(),
+  trial_id: Yup.string().required(),
+  version_id: Yup.number().required(),
+  force: Yup.boolean().optional().default(false),
 });
 
 export const adminFilterIESource = async (data: AdminFilterIESource) => {
   try {
     await kitsaAdminIEDashboardSchema.validate(data);
-    const response = await apiClient.get("/manage/ie/list", {
+    const response = await apiClient.get("/manage/criteria/list", {
       params: data,
     });
     const responseData = response.data;
@@ -71,17 +75,17 @@ export const adminFilterIESource = async (data: AdminFilterIESource) => {
 
 export const adminUpdateIESource = async (data: adminUpdateIEForm) => {
   try {
-    await adminUpdateTrialSchema.validate(data);
-    const { prescreening_id } = data;
+    await adminUpdateIESourceSchema.validate(data);
+    const { trial_id, version_id } = data;
     const response = await apiClient.patch(
-      `/prescreening/${prescreening_id}/update`,
+      `/manage/criteria/${trial_id}/${version_id}/update`,
       data
     );
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {
       throw new Error(
-        responseData.message || "Failed to update prescreening details"
+        responseData.message || "Failed to update IESource details"
       );
     }
 
@@ -91,7 +95,7 @@ export const adminUpdateIESource = async (data: adminUpdateIEForm) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while updating prescreening details"
+        "An unexpected error occurred while updating IESource details"
       );
     }
   }
@@ -100,7 +104,13 @@ export const adminUpdateIESource = async (data: adminUpdateIEForm) => {
 export const adminDeleteIESource = async (data: adminDeleteTrialForm) => {
   try {
     await adminDeleteIESourceSchema.validate(data);
-    const response = await apiClient.post(`/manage/prescreening/delete`, data);
+    const { trial_id, version_id, force } = data;
+    const response = await apiClient.delete(
+      `/manage/criteria/${trial_id}/${version_id}/delete`,
+      {
+        params: { force },
+      }
+    );
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {

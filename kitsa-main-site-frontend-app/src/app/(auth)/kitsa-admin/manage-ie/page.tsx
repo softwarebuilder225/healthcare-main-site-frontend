@@ -111,6 +111,7 @@ export default function ManageIESourceDashboard() {
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [forceDelete, setForceDelete] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -213,7 +214,8 @@ export default function ManageIESourceDashboard() {
           value={value}
           api={adminUpdateIESource}
           buildPayload={(row: IESourceItem, notes) => ({
-            prescreening_id: row.trial_id,
+            trial_id: row.trial_id,
+            version_id: row.version_id,
             notes,
           })}
         />
@@ -230,10 +232,8 @@ export default function ManageIESourceDashboard() {
           row={row}
           api={adminUpdateIESource}
           buildPayload={(row: any, tags: any) => ({
-            my_trials_id: row.id,
-            org_id: row.org_id,
-            user_id: row.user_id,
-            status: row.status,
+            trial_id: row.trial_id,
+            version_id: row.version_id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -269,8 +269,8 @@ export default function ManageIESourceDashboard() {
             {
               icon: <DeleteOutlined className="text-red-500" />,
               onClick: () => {
-                // setSelectedRequest(row);
-                // setShowDeleteModal(true);
+                setSelectedSourceItem(row);
+                setShowDeleteModal(true);
               },
               ariaLabel: "delete-source",
               title: "Delete the IE Source",
@@ -299,6 +299,12 @@ export default function ManageIESourceDashboard() {
 
     initializeData();
   }, []);
+
+  useEffect(() => {
+    if (showDeleteModal) {
+      setForceDelete(false);
+    }
+  }, [showDeleteModal]);
 
   // Handle pagination changes
   useEffect(() => {
@@ -415,15 +421,22 @@ export default function ManageIESourceDashboard() {
     }
   };
 
-  const handleDeleteTrial = async (trialId: string) => {
+  const handleDeleteTrial = async (trialId: string, versionId: number) => {
     if (!selectedSourceItem) return;
     try {
       setDeletingRows((prev) => new Set(prev).add(selectedSourceItem.trial_id));
-      // await adminDeleteIESource({ prescreening_id_list: [trialId] });
-      // setData((prevData) =>
-      //   prevData.filter((item: any) => item.id !== trialId)
-      // );
-      // showSuccessToast("Deleted successfully");
+      await adminDeleteIESource({
+        trial_id: trialId,
+        version_id: versionId,
+        force: forceDelete,
+      });
+      setData((prevData) =>
+        prevData.filter(
+          (item: IESourceItem) =>
+            item.trial_id !== trialId && item.version_id !== versionId
+        )
+      );
+      showSuccessToast("Deleted successfully");
       setShowDeleteModal(false);
     } catch (err: any) {
       showErrorToast(err.message);
@@ -524,8 +537,24 @@ export default function ManageIESourceDashboard() {
           onClose={() => setShowDeleteModal(false)}
           loading={deletingRows.has(selectedSourceItem.trial_id)}
           title="Confirmation!"
-          description={`Are you sure to delete the trial - ${selectedSourceItem.trial_id}?`}
-          onConfirm={() => handleDeleteTrial(selectedSourceItem.trial_id)}
+          description={
+            <>
+              <h3>{`Are you sure to delete the trial - ${selectedSourceItem.trial_id}?`}</h3>
+              <p>Are you sure to delete all the relating objects?</p>
+              <input
+                type="checkbox"
+                onChange={(event) => {
+                  setForceDelete(event.target.checked);
+                }}
+              />
+            </>
+          }
+          onConfirm={() =>
+            handleDeleteTrial(
+              selectedSourceItem.trial_id,
+              selectedSourceItem.version_id
+            )
+          }
         />
       )}
     </div>
