@@ -6,8 +6,9 @@ import {
   SaveOutlined,
   LoadingOutlined,
   EditOutlined,
-  SettingOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
+import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -151,36 +152,50 @@ export default function ProtocolFeasibilityPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: ProtocolSection) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: <EditOutlined className="text-[#1890ff]" />,
-              onClick: () => {
-                router.push(`/my-protocols/${protocolId}/section/${row.id}`);
-              },
-              ariaLabel: "section-edit",
+      renderCell: (row: ProtocolSection) => {
+        const buttons = [
+          {
+            icon: (
+              <Icon
+                icon="bi:pencil-square"
+                color="#1890ff"
+                width="14"
+                height="14"
+              />
+            ),
+            onClick: () => {
+              router.push(`/my-protocols/${protocolId}/section/${row.id}`);
             },
-            {
-              icon: <SettingOutlined className="text-[#1890ff]" />,
-              onClick: () => {
-                router.push(
-                  `/my-protocols/${protocolId}/section/${row.id}/workflow`
-                );
-              },
-              ariaLabel: "workflow-edit",
+            ariaLabel: "section-edit",
+            title: "Edit Trial",
+          },
+          {
+            icon: <TeamOutlined className="text-[#1890ff]" />,
+            onClick: () => {
+              router.push(
+                `/my-protocols/${protocolId}/section/${row.id}/workflow`
+              );
             },
-            {
-              icon: <DeleteOutlined className="text-[#EF4444]" />,
-              onClick: () => {
-                setSelectedSection(row);
-                setShowDeleteModal(true);
-              },
-              ariaLabel: "section-delete",
+            ariaLabel: "workflow-edit",
+            title: "Manage Workflow",
+          },
+        ];
+
+        // Only show Delete button for Kitsa Admin
+        if (isKitsaAdmin) {
+          buttons.push({
+            icon: <DeleteOutlined className="text-[#EF4444]" />,
+            onClick: () => {
+              setSelectedSection(row);
+              setShowDeleteModal(true);
             },
-          ]}
-        />
-      ),
+            ariaLabel: "section-delete",
+            title: "Delete Section",
+          });
+        }
+
+        return <ActionCell buttons={buttons} />;
+      },
     },
   ];
 

@@ -5,6 +5,7 @@ import {
   ArrowLeftOutlined,
   DeleteOutlined,
   LoadingOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -12,7 +13,6 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
-import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 // import { UserOrg } from "@/types/auth";
@@ -85,10 +85,9 @@ export default function SectionDetailsPage() {
 
   const [selectedSectionType, setSelectedSectionType] =
     useState<AutocompleteOption | null>(null);
-  const [additionalBackgroundInfo, setAdditionalBackgroundInfo] = useState("");
-  const [docFiles, setDocFiles] = useState<
-    Array<{ id: number; name?: string }>
-  >([{ id: Date.now() }]);
+  const [sectionNotes, setSectionNotes] = useState<
+    Array<{ id: number; value: string }>
+  >([{ id: Date.now(), value: "" }]);
   const [protocolDetails, setProtocolDetails] =
     useState<ProtocolDetails | null>(null);
 
@@ -118,7 +117,27 @@ export default function SectionDetailsPage() {
   useEffect(() => {
     if (!sectionDetails) return;
 
-    setAdditionalBackgroundInfo(sectionDetails.additional_background || "");
+    // Parse the additional_background string into an array of notes
+    // If it's empty or null, start with one empty note
+    const backgroundText = sectionDetails.additional_background || "";
+    if (backgroundText.trim() === "") {
+      setSectionNotes([{ id: Date.now(), value: "" }]);
+    } else {
+      // Split by newlines and create note objects
+      const notes = backgroundText
+        .split("\n")
+        .filter((note) => note.trim() !== "");
+      if (notes.length === 0) {
+        setSectionNotes([{ id: Date.now(), value: "" }]);
+      } else {
+        setSectionNotes(
+          notes.map((note, index) => ({
+            id: Date.now() + index,
+            value: note.trim(),
+          }))
+        );
+      }
+    }
   }, [sectionDetails]);
 
   // useEffect(() => {
@@ -194,6 +213,13 @@ export default function SectionDetailsPage() {
 
     try {
       setIsSaving(true);
+
+      // Join the notes array into a string (filter out empty notes)
+      const additionalBackground = sectionNotes
+        .map((note) => note.value.trim())
+        .filter((note) => note !== "")
+        .join("\n");
+
       if (isAddMode) {
         if (!selectedSectionType) {
           showErrorToast("Please choose the section type");
@@ -203,7 +229,7 @@ export default function SectionDetailsPage() {
         await createProtocolSection({
           protocol_id: protocolId,
           section_type: selectedSectionType.value,
-          additional_background: additionalBackgroundInfo,
+          additional_background: additionalBackground,
           // workflow_assignments: {
           //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
           //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
@@ -215,7 +241,7 @@ export default function SectionDetailsPage() {
           protocol_id: protocolId,
           section_id: sectionId,
           // section_type: selectedSectionType.value,
-          additional_background: additionalBackgroundInfo,
+          additional_background: additionalBackground,
           // workflow_assignments: {
           //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
           //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
@@ -254,19 +280,23 @@ export default function SectionDetailsPage() {
     setChanged(true);
   };
 
-  const handleChangeDocFile = (newFile: File, id: number) => {
-    const updatedFiles = docFiles.map((file) =>
-      file.id === id ? { ...file, name: newFile.name } : file
+  const handleNoteChange = (id: number, value: string) => {
+    setSectionNotes((prev) =>
+      prev.map((note) => (note.id === id ? { ...note, value } : note))
     );
-    setDocFiles(updatedFiles);
+    setChanged(true);
   };
 
-  const handleAddFileUploader = () => {
-    setDocFiles([...docFiles, { id: Date.now() }]);
+  const handleAddNote = () => {
+    setSectionNotes((prev) => [...prev, { id: Date.now(), value: "" }]);
+    setChanged(true);
   };
 
-  const handleRemoveFileUploader = (id: number) => {
-    setDocFiles(docFiles.filter((file) => file.id !== id));
+  const handleRemoveNote = (id: number) => {
+    if (sectionNotes.length > 1) {
+      setSectionNotes((prev) => prev.filter((note) => note.id !== id));
+      setChanged(true);
+    }
   };
 
   const breadcrumbLinks = !isAddMode
@@ -483,66 +513,44 @@ export default function SectionDetailsPage() {
                   </>
                 )}
 
-                {/* Additional Background Information */}
+                {/* Section Notes */}
                 <div className="col-span-3">
                   <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Additional Background Information
+                    Section Notes
                   </label>
                 </div>
                 <div className="col-span-9">
-                  <TextField
-                    multiple
-                    rows={7}
-                    placeholder="Please provide any additional background information about the section that you would like to consider."
-                    value={additionalBackgroundInfo || ""}
-                    onChange={(e) => {
-                      setAdditionalBackgroundInfo(e.target.value);
-                      setChanged(true);
-                    }}
-                    variant="primary"
-                    className="w-full"
-                  />
-                </div>
-
-                {/* Additional Relevant Documents */}
-                <div className="col-span-3">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Additional Relevant Documents
-                  </label>
-                </div>
-                <div className="col-span-9">
-                  <div className="space-y-2">
-                    {docFiles.map((file) => (
-                      <div key={file.id} className="flex gap-2 items-center">
+                  <div className="space-y-3">
+                    {sectionNotes.map((note) => (
+                      <div key={note.id} className="flex gap-2 items-center">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <FileUploader
-                              handleChange={(newFile) =>
-                                handleChangeDocFile(newFile, file.id)
-                              }
-                              name={`file-${file.id}`}
-                              types={["PDF", "DOC", "DOCX"]}
-                              className="flex-1"
-                            />
-                            <span className="text-sm text-gray-600 whitespace-nowrap">
-                              {file.name
-                                ? `File name: ${file.name}`
-                                : "no files uploaded yet"}
-                            </span>
-                          </div>
+                          <TextField
+                            placeholder="Enter a note..."
+                            value={note.value}
+                            onChange={(e) =>
+                              handleNoteChange(note.id, e.target.value)
+                            }
+                            variant="primary"
+                            className="w-full"
+                            fullWidth
+                          />
                         </div>
                         <button
-                          onClick={() => handleRemoveFileUploader(file.id)}
-                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
+                          onClick={() => handleRemoveNote(note.id)}
+                          disabled={sectionNotes.length === 1}
+                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                          aria-label="Remove note"
                         >
                           <DeleteOutlined />
                         </button>
                       </div>
                     ))}
                     <Button
-                      title="Add Another File"
-                      size="small"
-                      onClick={handleAddFileUploader}
+                      title="Add Note"
+                      variant="secondary"
+                      onClick={handleAddNote}
+                      startIcon={<PlusOutlined />}
+                      className="mt-2"
                     />
                   </div>
                 </div>
