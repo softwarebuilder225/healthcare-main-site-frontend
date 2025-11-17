@@ -139,7 +139,7 @@ const TextField = forwardRef<
     };
 
     // Apply default character limits: 255 for single-line, 512 for multi-line
-    const effectiveMaxLength = maxLength || (multiple ? 512 : 255);
+    const effectiveMaxLength = maxLength || (multiple ? 5120 : 255);
 
     // Define variant-based styles
     const variantStyles = {
