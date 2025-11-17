@@ -158,6 +158,7 @@ const TagCell: React.FC<TagCellProps> = ({
             onKeyDown={handleKeyDown}
             onInputChange={handleInputChange}
             inputValue={inputValue}
+            fullWidth={true}
           />
           <div className="group relative">
             <Button
@@ -210,12 +211,25 @@ const TagCell: React.FC<TagCellProps> = ({
         </>
       ) : (
         <>
-          <ChipItems
-            items={tags.map((t: any) => t.value)}
-            maxVisible={maxVisible}
-            chipColor="tag"
-            size="small"
-          />
+          {tags.length > 0 ? (
+            <ChipItems
+              items={tags.map((t: any) => t.value)}
+              maxVisible={maxVisible}
+              chipColor="tag"
+              size="small"
+            />
+          ) : !readonly ? (
+            <CreatableAutocomplete
+              isMulti
+              value={[]}
+              onChange={() => {}}
+              options={tagOptions.map((t: any) => ({ label: t, value: t }))}
+              className={autocompleteClasses}
+              placeholder=""
+              fullWidth={true}
+              {...({ isDisabled: true } as any)}
+            />
+          ) : null}
           {!readonly && (
             <div className="group relative">
               <Button

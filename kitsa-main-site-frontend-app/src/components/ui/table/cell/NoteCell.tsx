@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   EditOutlined,
   CloseCircleOutlined,
@@ -43,11 +43,42 @@ export default function NoteCell({
   const [edit, setEdit] = useState(false);
   const [notes, setNotes] = useState(initialData);
   const [saving, setSaving] = useState(false);
-  const textFieldRef = useRef<HTMLInputElement>(null);
+  const textFieldRef = useRef<HTMLTextAreaElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNotes(initialData);
   }, [initialData]);
+
+  // Auto-resize textarea based on content
+  const autoResize = useCallback(() => {
+    const textarea = textFieldRef.current;
+    if (!textarea) return;
+
+    // Reset height to auto to get the correct scrollHeight
+    textarea.style.height = "auto";
+
+    // Calculate new height based on scrollHeight
+    const scrollHeight = textarea.scrollHeight;
+    const minHeight = 40; // Minimum height for 1 row
+    const maxHeight = edit ? 400 : 200; // Max height: 400px when editing, 200px when displaying
+
+    // Set the height, clamping between min and max
+    const newHeight = Math.max(minHeight, Math.min(scrollHeight, maxHeight));
+    textarea.style.height = `${newHeight}px`;
+    textarea.style.overflowY = scrollHeight > maxHeight ? "auto" : "hidden";
+  }, [edit]);
+
+  // Auto-resize when notes change or edit mode changes
+  useEffect(() => {
+    autoResize();
+  }, [notes, autoResize]);
+
+  // Auto-resize when component mounts or when entering edit mode
+  useEffect(() => {
+    // Small delay to ensure textarea is rendered
+    setTimeout(autoResize, 0);
+  }, [edit, autoResize]);
 
   const handleSave = async () => {
     if (readonly || !buildPayload) return;
@@ -70,7 +101,8 @@ export default function NoteCell({
     setEdit(false);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Save on Enter (without Shift), allow Shift+Enter for new lines
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSave();
@@ -79,6 +111,7 @@ export default function NoteCell({
 
   return (
     <div
+      ref={containerRef}
       className="flex items-center gap-2"
       onClick={(e) => {
         e.stopPropagation();
@@ -90,8 +123,14 @@ export default function NoteCell({
             ref={textFieldRef}
             value={notes}
             readOnly={readonly}
-            onChange={(e) => setNotes(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onChange={(e) => {
+              setNotes(e.target.value);
+              // Trigger auto-resize after state update
+              setTimeout(autoResize, 0);
+            }}
+            onKeyDown={handleKeyDown}
+            multiple={true}
+            rows={1}
             fullWidth
           />
           <div className="group relative">
@@ -129,7 +168,9 @@ export default function NoteCell({
                 saving ? (
                   <Spin size="small" />
                 ) : (
-                  <SaveOutlined style={{ fontSize: "16px", color: "#22c55e" }} />
+                  <SaveOutlined
+                    style={{ fontSize: "16px", color: "#22c55e" }}
+                  />
                 )
               }
               disabled={saving}
@@ -143,7 +184,15 @@ export default function NoteCell({
         </>
       ) : (
         <>
-          <TextField readOnly={readonly} value={notes} disabled fullWidth />
+          <TextField
+            ref={textFieldRef}
+            readOnly={readonly}
+            value={notes}
+            disabled
+            multiple={true}
+            rows={1}
+            fullWidth
+          />
           {!readonly && (
             <div className="group relative">
               <Button
@@ -155,7 +204,9 @@ export default function NoteCell({
                 }}
                 title=""
                 endIcon={
-                  <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+                  <EditOutlined
+                    style={{ fontSize: "16px", color: "#1890ff" }}
+                  />
                 }
                 noGap
                 className="border-none px-[0px]"

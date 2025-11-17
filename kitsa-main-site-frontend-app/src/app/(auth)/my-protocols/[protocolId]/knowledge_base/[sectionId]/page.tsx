@@ -34,9 +34,9 @@ export default function KnowledgeBasePage({
 
   const defaultFilters: FilterField[] = [
     {
-      key: "document_name",
-      label: "Document Name",
-      chipLabel: "doc",
+      key: "title",
+      label: "Title",
+      chipLabel: "Title",
       type: "text" as const,
       value: "",
     },
@@ -100,13 +100,8 @@ export default function KnowledgeBasePage({
 
   const columns = [
     {
-      label: "ID",
-      accessor: "id",
-      sortable: true,
-    },
-    {
-      label: "Document Name",
-      accessor: "document_name",
+      label: "Title",
+      accessor: "title",
       sortable: true,
       renderCell: (row: KnowledgeBase) => (
         <a
@@ -115,14 +110,16 @@ export default function KnowledgeBasePage({
           rel="noopener noreferrer"
           className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
         >
-          {row.document_name}
+          {row.title}
         </a>
       ),
+      width: "600px",
     },
     {
       label: "Source",
       accessor: "source_type",
       sortable: true,
+      width: "150px",
     },
     {
       label: "Notes",
@@ -145,7 +142,7 @@ export default function KnowledgeBasePage({
         />
       ),
       sortable: true,
-      width: "200px",
+      width: "400px",
     },
     {
       label: "Tags",
@@ -169,7 +166,7 @@ export default function KnowledgeBasePage({
           value={row.tags || []}
         />
       ),
-      width: "150px",
+      width: "400px",
     },
     {
       label: "Action",
@@ -261,9 +258,8 @@ export default function KnowledgeBasePage({
           }
         : {
             document_name:
-              filters
-                .filter((f) => f.key === "document_name")
-                .map((f) => f.value)[0] || "",
+              filters.filter((f) => f.key === "title").map((f) => f.value)[0] ||
+              "",
             source_type:
               filters
                 .filter((f) => f.key === "source_type")
@@ -382,7 +378,7 @@ export default function KnowledgeBasePage({
         );
       },
       ariaLabel: "add-knowledge-base",
-      title: "Add Data",
+      title: "Add Knowledge Base",
       variant: "primary" as const,
     },
   ];
@@ -420,7 +416,7 @@ export default function KnowledgeBasePage({
             <>
               <h4>Are you sure to delete the Knowledge Base?</h4>
               <p>
-                <strong>{selectedKnowledgeBase.document_name}</strong>
+                <strong>{selectedKnowledgeBase.title}</strong>
               </p>
             </>
           }

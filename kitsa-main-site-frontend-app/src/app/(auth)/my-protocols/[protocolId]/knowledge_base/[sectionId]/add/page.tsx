@@ -352,7 +352,7 @@ const KnowledgeBaseAdd = ({
     },
     {
       title: "Knowledge Base",
-      to: `/my-protocols/${protocolId}/knowledge_base`,
+      to: `/my-protocols/${protocolId}/knowledge_base/${sectionId}`,
     },
     {
       title: "Add",
@@ -368,7 +368,7 @@ const KnowledgeBaseAdd = ({
         <Breadcrumbs links={breadcrumbLinks} />
 
         <h2 className="text-lg font-medium text-[#212121]">
-          Add background data to contextualize the model&#39;s response
+          Add to Knowledge Base
         </h2>
 
         <div className="space-y-6">

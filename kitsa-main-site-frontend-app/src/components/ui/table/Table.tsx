@@ -419,9 +419,11 @@ export function LeftDrawer({
               )}
               {filter.type === "date" && (
                 <DateTimePicker
+                  key={`${filter.key}-${filter.value || "empty"}`}
                   value={filter.value || ""}
                   minDate={filter.min_date || ""}
                   maxDate={filter.max_date || ""}
+                  dateOnly={true}
                   onChange={(newValue) => {
                     const newFilters = [...filters];
                     newFilters[idx].value = newValue;

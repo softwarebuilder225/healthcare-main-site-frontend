@@ -65,30 +65,30 @@ export const mobileNonAuthMenu: HeaderItem[] = [
         href: "/blogs",
       },
       {
-        label: "Clinical Trial Software",
+        label: "AI-Powered Trial Management",
         href: "#",
-        id: "clinical-trial-software",
+        id: "ai-powered-trial-management",
         path: "#",
         submenu: [
           {
-            label: "AI-Powered Clinical Trial Software",
-            href: "/resources/ai-powered-clinical-trial-software",
+            label: "Intelligent Trial Operations",
+            href: "/resources/intelligent-trial-operations",
           },
           {
-            label: "Patient Recruitment Software",
-            href: "/resources/clinical-trial-solutions-for-patient-recruitment",
+            label: "Automating Clinical Workflows",
+            href: "/resources/automating-clinical-workflows",
           },
           {
-            label: "Reduce Manual Work in Trials",
-            href: "/resources/clinical-trial-software-to-reduce-manual-work",
+            label: "Precision Screening Frameworks",
+            href: "/resources/precision-screening-frameworks",
           },
           {
-            label: "Screening Success Software",
-            href: "/resources/clinical-trial-recruitment-software-for-screening-success",
+            label: "Optimized Site Enablement",
+            href: "/resources/optimized-site-enablement",
           },
           {
-            label: "Clinical Trial Site Selection",
-            href: "/resources/faster-clinical-trial-site-selection",
+            label: "Adaptive Trial Performance",
+            href: "/resources/adaptive-trial-performance",
           },
         ],
       },
@@ -117,6 +117,34 @@ export const mobileNonAuthMenu: HeaderItem[] = [
           {
             label: "Patient Recruitment Solutions",
             href: "/resources/patient-recruitment-solutions",
+          },
+        ],
+      },
+      {
+        label: "AI driven Site Selection",
+        href: "#",
+        id: "ai-driven-site-selection",
+        path: "#",
+        submenu: [
+          {
+            label: "AI-Driven Clinical Operations",
+            href: "/resources/ai-driven-clinical-operations",
+          },
+          {
+            label: "Intelligent Site Selection",
+            href: "/resources/intelligent-site-selection",
+          },
+          {
+            label: "Next-Gen Patient Recruitment",
+            href: "/resources/next-gen-patient-recruitment",
+          },
+          {
+            label: "Revenue & Visibility for CROs",
+            href: "/resources/revenue-and-visibility-for-cros",
+          },
+          {
+            label: "Smart Protocol Design",
+            href: "/resources/smart-protocol-design",
           },
         ],
       },
@@ -303,30 +331,30 @@ export const desktopNonAuthMenu: HeaderItem[] = [
         href: "/blogs",
       },
       {
-        label: "Clinical Trial Software",
+        label: "AI-Powered Trial Management",
         href: "#",
-        id: "clinical-trial-software",
+        id: "ai-powered-trial-management",
         path: "#",
         submenu: [
           {
-            label: "AI-Powered Clinical Trial Software",
-            href: "/resources/ai-powered-clinical-trial-software",
+            label: "Intelligent Trial Operations",
+            href: "/resources/intelligent-trial-operations",
           },
           {
-            label: "Patient Recruitment Software",
-            href: "/resources/clinical-trial-solutions-for-patient-recruitment",
+            label: "Automating Clinical Workflows",
+            href: "/resources/automating-clinical-workflows",
           },
           {
-            label: "Reduce Manual Work in Trials",
-            href: "/resources/clinical-trial-software-to-reduce-manual-work",
+            label: "Precision Screening Frameworks",
+            href: "/resources/precision-screening-frameworks",
           },
           {
-            label: "Screening Success Software",
-            href: "/resources/clinical-trial-recruitment-software-for-screening-success",
+            label: "Optimized Site Enablement",
+            href: "/resources/optimized-site-enablement",
           },
           {
-            label: "Clinical Trial Site Selection",
-            href: "/resources/faster-clinical-trial-site-selection",
+            label: "Adaptive Trial Performance",
+            href: "/resources/adaptive-trial-performance",
           },
         ],
       },
@@ -355,6 +383,34 @@ export const desktopNonAuthMenu: HeaderItem[] = [
           {
             label: "Patient Recruitment Solutions",
             href: "/resources/patient-recruitment-solutions",
+          },
+        ],
+      },
+      {
+        label: "AI driven Site Selection",
+        href: "#",
+        id: "ai-driven-site-selection",
+        path: "#",
+        submenu: [
+          {
+            label: "AI-Driven Clinical Operations",
+            href: "/resources/ai-driven-clinical-operations",
+          },
+          {
+            label: "Intelligent Site Selection",
+            href: "/resources/intelligent-site-selection",
+          },
+          {
+            label: "Next-Gen Patient Recruitment",
+            href: "/resources/next-gen-patient-recruitment",
+          },
+          {
+            label: "Revenue & Visibility for CROs",
+            href: "/resources/revenue-and-visibility-for-cros",
+          },
+          {
+            label: "Smart Protocol Design",
+            href: "/resources/smart-protocol-design",
           },
         ],
       },

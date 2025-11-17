@@ -70,7 +70,7 @@ export default function KnowledgeBasePage({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -105,8 +105,8 @@ export default function KnowledgeBasePage({
       sortable: true,
     },
     {
-      label: "Document Name",
-      accessor: "document_name",
+      label: "Title",
+      accessor: "title",
       sortable: true,
       renderCell: (row: KnowledgeBase) => (
         <a
@@ -115,7 +115,7 @@ export default function KnowledgeBasePage({
           rel="noopener noreferrer"
           className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
         >
-          {row.document_name}
+          {row.title}
         </a>
       ),
     },
@@ -254,29 +254,29 @@ export default function KnowledgeBasePage({
     try {
       const payload = isReset
         ? {
-          document_name: "",
-          source_type: "",
-          tags: [],
-          notes: "",
-        }
+            document_name: "",
+            source_type: "",
+            tags: [],
+            notes: "",
+          }
         : {
-          document_name:
-            filters
-              .filter((f) => f.key === "document_name")
-              .map((f) => f.value)[0] || "",
-          source_type:
-            filters
-              .filter((f) => f.key === "source_type")
-              .map((f) => f.value)[0] || "",
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          notes:
-            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-            "",
-        };
+            document_name:
+              filters
+                .filter((f) => f.key === "document_name")
+                .map((f) => f.value)[0] || "",
+            source_type:
+              filters
+                .filter((f) => f.key === "source_type")
+                .map((f) => f.value)[0] || "",
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            notes:
+              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+              "",
+          };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
         await filterKnowledgeBase({
@@ -329,14 +329,14 @@ export default function KnowledgeBasePage({
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );
@@ -418,7 +418,7 @@ export default function KnowledgeBasePage({
             <>
               <h4>Are you sure to delete the Knowledge Base?</h4>
               <p>
-                <strong>{selectedKnowledgeBase.document_name}</strong>
+                <strong>{selectedKnowledgeBase.title}</strong>
               </p>
             </>
           }

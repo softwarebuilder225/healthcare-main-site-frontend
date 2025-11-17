@@ -210,7 +210,7 @@ export interface SectionEvent {
 export interface KnowledgeBase {
   id: number;
   protocol_id: number;
-  document_name: string;
+  title: string;
   source_type: string;
   source_url: string;
   tags?: string[] | null;

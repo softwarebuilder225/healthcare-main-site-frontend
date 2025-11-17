@@ -29,7 +29,7 @@ const blogs = [
 
 const CTRChallenges = [
   {
-    icon: "/images/Resources/cluster2/patient-enrollment.png",
+    icon: "/images/Resources/patient-enrollment.png",
     content: "Manual screening slows patient enrollment",
   },
   {
