@@ -25,6 +25,7 @@ interface ConversationSidebarProps {
   showApprovalContent: () => void;
   layoutMode: LayoutMode;
   loading?: boolean;
+  disableNewChat?: boolean;
 }
 
 export default function ConversationSidebar({
@@ -40,6 +41,7 @@ export default function ConversationSidebar({
   showApprovalContent,
   layoutMode,
   loading = false,
+  disableNewChat = false,
 }: ConversationSidebarProps) {
   const [currentConversationTitle, setCurrentConversationTitle] =
     useState("Conversations");
@@ -204,7 +206,7 @@ export default function ConversationSidebar({
                   size="small"
                   className="px-3 mx-auto block shadow-none"
                   onClick={() => setShowStartModal(true)}
-                  disabled={loading}
+                  disabled={loading || disableNewChat}
                 />
               </div>
             )}

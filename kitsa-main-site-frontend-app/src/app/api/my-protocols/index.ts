@@ -1110,6 +1110,37 @@ export const deleteConversation = async (
   }
 };
 
+export const checkConversationStatus = async (
+  protocolId: number,
+  conversationId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/chat/status/${protocolId}/${conversationId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error("Failed to check conversation status");
+      }
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while checking conversation status"
+      );
+    }
+  }
+};
+
 export const sendMessage = async (data: any) => {
   try {
     await messageSchema.validate(data);

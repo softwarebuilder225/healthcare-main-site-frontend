@@ -29,6 +29,8 @@ interface ChatBoxProps {
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
+  inputDisabled?: boolean;
+  inputPlaceholder?: string;
 }
 
 export default function ChatBox({
@@ -47,6 +49,8 @@ export default function ChatBox({
   onExpand,
   onShowBoth,
   layoutMode,
+  inputDisabled,
+  inputPlaceholder,
 }: ChatBoxProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -203,13 +207,18 @@ export default function ChatBox({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                disabled={sending || loading}
+                disabled={
+                  inputDisabled !== undefined
+                    ? inputDisabled
+                    : sending || loading
+                }
                 placeholder={
-                  loading
+                  inputPlaceholder ??
+                  (loading
                     ? "Loading..."
                     : sending
                     ? "Waiting for reply..."
-                    : "Ask anything..."
+                    : "Ask anything...")
                 }
                 className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
                 onKeyDown={(e) => {
@@ -221,7 +230,12 @@ export default function ChatBox({
               />
               <button
                 type="submit"
-                disabled={!query.trim() || sending || loading}
+                disabled={
+                  !query.trim() ||
+                  (inputDisabled !== undefined
+                    ? inputDisabled
+                    : sending || loading)
+                }
                 className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-300 disabled:cursor-not-allowed"
               >
                 {sending ? (

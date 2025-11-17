@@ -235,6 +235,7 @@ export interface Conversation {
   is_new: boolean;
   has_more: boolean;
   status: string;
+  chat_status?: string;
   title?: string;
   messages: Message[];
   message_count: number;

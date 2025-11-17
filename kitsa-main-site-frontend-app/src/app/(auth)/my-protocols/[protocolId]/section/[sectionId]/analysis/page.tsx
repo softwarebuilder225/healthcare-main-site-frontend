@@ -1,11 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
   getProtocolConverstion,
   myProtocolsDetail,
+  checkConversationStatus,
   retrieveProtocolSection,
   retrieveProtocolSectionContent,
   updateProtocolSectionContent,
@@ -162,6 +163,101 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [selectedText, setSelectedText] = useState("");
   const [selectedRange, setSelectedRange] = useState<any | null>(null);
   const [orgMembers, setOrgMembers] = useState<ActiveOrgUser[]>([]);
+  const [chatStatus, setChatStatus] = useState<string>("active");
+  const statusPollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const normalizeConversationResponse = useCallback((response: any) => {
+    if (!response) return null;
+    return response.conversation ?? response;
+  }, []);
+
+  const extractChatStatus = useCallback((response: any) => {
+    if (!response) return "active";
+    return (
+      response.chat_status ??
+      response.status ??
+      response?.conversation?.chat_status ??
+      response?.conversation?.status ??
+      "active"
+    );
+  }, []);
+
+  const clearStatusPolling = useCallback(() => {
+    if (statusPollingRef.current) {
+      clearInterval(statusPollingRef.current);
+      statusPollingRef.current = null;
+    }
+  }, []);
+
+  const refreshConversationData = useCallback(async () => {
+    try {
+      const [conversationResponse, historyData] = await Promise.all([
+        enterProtocolSectionChat({
+          protocol_id: protocolId,
+          section_id: sectionId,
+        }),
+        filterProtocolSectionChatHistory({
+          protocol_id: protocolId,
+          section_id: sectionId,
+        }),
+      ]);
+
+      const normalizedConversation =
+        normalizeConversationResponse(conversationResponse);
+      setCurrentConversation(normalizedConversation);
+      setMessages(normalizedConversation?.messages ?? []);
+      if (historyData && historyData.length) {
+        if (historyData && historyData.length) {
+          setHistory(historyData);
+        } else if (normalizedConversation) {
+          setHistory([
+            {
+              conversation_id: normalizedConversation.conversation_id,
+              title: normalizedConversation.title || "New Chat",
+              last_updated: new Date().toISOString(),
+              message_count: normalizedConversation.message_count ?? 0,
+            },
+          ]);
+        }
+      }
+      setChatStatus(extractChatStatus(conversationResponse));
+    } catch (error: any) {
+      console.error("Failed to refresh conversation", error);
+    }
+  }, [protocolId, sectionId, normalizeConversationResponse, extractChatStatus]);
+
+  const checkConversationHeartbeat = useCallback(async () => {
+    if (!currentConversation) return;
+    try {
+      const data = await checkConversationStatus(
+        protocolId,
+        currentConversation.conversation_id
+      );
+      const nextStatus = data?.status || chatStatus;
+      if (nextStatus) {
+        setChatStatus(nextStatus);
+      }
+      if (nextStatus === "active") {
+        clearStatusPolling();
+        await refreshConversationData();
+      }
+    } catch (error) {
+      console.error("Failed to check conversation status", error);
+    }
+  }, [
+    protocolId,
+    currentConversation,
+    chatStatus,
+    clearStatusPolling,
+    refreshConversationData,
+  ]);
+
+  const startStatusPolling = useCallback(() => {
+    if (statusPollingRef.current || !currentConversation) return;
+    statusPollingRef.current = setInterval(() => {
+      checkConversationHeartbeat();
+    }, 10000);
+  }, [currentConversation, checkConversationHeartbeat]);
 
   // Auto-collapse sidebars based on layout mode
   useEffect(() => {
@@ -215,20 +311,14 @@ export default function ProtocolFeasibilityAnalysisPage({
         logout();
       },
       onProcessingStart: () => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            role: "agent",
-            content: "Analyzing...",
-            created_at: new Date().toISOString(),
-            metadata: { progress_updates: [] }, // prepare container
-          } as any,
-        ]);
         setSending(true);
+        setChatStatus("in_progress");
+        startStatusPolling();
       },
       onProcessingComplete: () => {
         setSending(false);
+        setChatStatus("active");
+        clearStatusPolling();
       },
       onDataReceived: (msg: string) => {
         // Final message received at once (non-stream)
@@ -410,6 +500,9 @@ export default function ProtocolFeasibilityAnalysisPage({
   useEffect(() => {
     if (!currentConversation) return;
     setMessages(currentConversation.messages);
+    setChatStatus(
+      currentConversation.chat_status || currentConversation.status || "active"
+    );
   }, [currentConversation]);
 
   useEffect(() => {
@@ -421,6 +514,48 @@ export default function ProtocolFeasibilityAnalysisPage({
   useEffect(() => {
     if (!selectedComment) return;
   }, [selectedComment]);
+
+  useEffect(() => {
+    if (!currentConversation) return;
+    if (chatStatus === "initializing" || chatStatus === "in_progress") {
+      if (chatStatus === "in_progress") {
+        setMessages((prev) => {
+          if (prev.length === 0) {
+            return [
+              {
+                id: Date.now(),
+                role: "agent",
+                content: "Analyzing...",
+                created_at: new Date().toISOString(),
+              },
+            ];
+          }
+          const last = prev[prev.length - 1];
+          if (last.role === "agent" && last.content === "Analyzing...") {
+            return prev;
+          }
+          return [
+            ...prev,
+            {
+              id: Date.now(),
+              role: "agent",
+              content: "Analyzing...",
+              created_at: new Date().toISOString(),
+            },
+          ];
+        });
+      }
+      startStatusPolling();
+    } else {
+      clearStatusPolling();
+    }
+  }, [chatStatus, currentConversation, startStatusPolling, clearStatusPolling]);
+
+  useEffect(() => {
+    return () => {
+      clearStatusPolling();
+    };
+  }, [clearStatusPolling]);
 
   // Load comments
   const fetchComments = async () => {
@@ -506,6 +641,9 @@ export default function ProtocolFeasibilityAnalysisPage({
         conversationId
       );
       setCurrentConversation(conversation);
+      setChatStatus(
+        conversation.chat_status || conversation.status || "active"
+      );
     } finally {
       setChatLoading(false);
     }
@@ -519,7 +657,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     (async () => {
       setConversationsLoading(true);
       try {
-        const [conversation, historyData] = await Promise.all([
+        const [conversationResponse, historyData] = await Promise.all([
           enterProtocolSectionChat({
             protocol_id: protocolId,
             section_id: sectionId,
@@ -532,12 +670,23 @@ export default function ProtocolFeasibilityAnalysisPage({
 
         if (cancelled) return;
 
+        const normalizedConversation =
+          normalizeConversationResponse(conversationResponse);
         if (historyData.length > 0) {
           setHistory(historyData);
-        } else {
-          setHistory([conversation]);
+        } else if (normalizedConversation) {
+          setHistory([
+            {
+              conversation_id: normalizedConversation.conversation_id,
+              title: normalizedConversation.title || "New Chat",
+              last_updated: new Date().toISOString(),
+              message_count: normalizedConversation.message_count ?? 0,
+            },
+          ]);
         }
-        setCurrentConversation(conversation);
+        setCurrentConversation(normalizedConversation);
+        setMessages(normalizedConversation?.messages ?? []);
+        setChatStatus(extractChatStatus(conversationResponse));
       } catch (error: any) {
         if (!cancelled) {
           console.error("Conversations init error:", error);
@@ -550,7 +699,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     return () => {
       cancelled = true;
     };
-  }, [protocolId, sectionId]);
+  }, [protocolId, sectionId, extractChatStatus, normalizeConversationResponse]);
 
   // 2) Core section data (can be slower, ChatBox waits on this)
   useEffect(() => {
@@ -614,6 +763,10 @@ export default function ProtocolFeasibilityAnalysisPage({
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
       return;
     }
+    if (chatStatus === "initializing" || chatStatus === "in_progress") {
+      showErrorToast("Please wait for the agent to finish processing.");
+      return;
+    }
 
     // Add user message immediately
     const userMessage = {
@@ -639,6 +792,8 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
 
     setQuery("");
+    setChatStatus("in_progress");
+    startStatusPolling();
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -659,6 +814,10 @@ export default function ProtocolFeasibilityAnalysisPage({
   };
 
   const handleNewChat = async () => {
+    if (chatStatus === "initializing" || chatStatus === "in_progress") {
+      showErrorToast("Please wait for the agent to finish processing.");
+      return;
+    }
     setNewChatCreating(true);
     try {
       const conversation = await startNewChat({
@@ -679,6 +838,13 @@ export default function ProtocolFeasibilityAnalysisPage({
         ...history,
       ]);
       setCurrentConversation(conversation);
+      setMessages(conversation.messages || []);
+      const status =
+        conversation.chat_status || conversation.status || "active";
+      setChatStatus(status);
+      if (status === "initializing" || status === "in_progress") {
+        startStatusPolling();
+      }
       setShowStartModal(false);
     } catch (err: any) {
       console.error(err);
@@ -1056,6 +1222,10 @@ export default function ProtocolFeasibilityAnalysisPage({
     protocol && section && sectionContent && currentWorkflowStage
   );
 
+  const isAgentInitializing = chatStatus === "initializing";
+  const isAgentProcessing = chatStatus === "in_progress";
+  const chatActionsDisabled = isAgentInitializing || isAgentProcessing;
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
@@ -1091,6 +1261,7 @@ export default function ProtocolFeasibilityAnalysisPage({
             showApprovalContent={handleShowApprovalFromSidebar}
             layoutMode={layoutMode}
             loading={conversationsLoading}
+            disableNewChat={chatActionsDisabled || newChatCreating}
           />
 
           {/* Main Content Area */}
@@ -1121,6 +1292,14 @@ export default function ProtocolFeasibilityAnalysisPage({
                     onExpand={handleExpandChat}
                     onShowBoth={handleShowBoth}
                     layoutMode={layoutMode}
+                    inputDisabled={chatActionsDisabled}
+                    inputPlaceholder={
+                      isAgentInitializing
+                        ? "Initializing agent..."
+                        : isAgentProcessing
+                        ? "Waiting for reply..."
+                        : undefined
+                    }
                   />
                 ) : (
                   <ChatBoxSkeleton
