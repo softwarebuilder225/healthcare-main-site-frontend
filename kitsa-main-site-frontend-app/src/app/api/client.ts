@@ -46,7 +46,19 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response) {
       if (error.response.status === 401) {
-        // Handle unauthorized (maybe redirect to login)
+        // Dispatch event to trigger logout in AuthContext
+        if (typeof window !== "undefined") {
+          const event = new CustomEvent("unauthorized", {
+            detail: {
+              message: error.response.data?.message || "Session expired",
+              unauthorized: true,
+            },
+          });
+          window.dispatchEvent(event);
+        }
+
+        // Enhance error with unauthorized flag
+        error.unauthorized = true;
       }
 
       if (error.response.data?.status === "FAILED") {
@@ -68,8 +80,11 @@ apbApiClient.interceptors.request.use(
   async (config) => {
     try {
       // Only set Content-Type to JSON if it's not already set (FormData sets its own)
-      if (!config.headers['Content-Type'] && !(config.data instanceof FormData)) {
-        config.headers['Content-Type'] = 'application/json';
+      if (
+        !config.headers["Content-Type"] &&
+        !(config.data instanceof FormData)
+      ) {
+        config.headers["Content-Type"] = "application/json";
       }
       return config;
     } catch (error) {
@@ -88,7 +103,19 @@ apbApiClient.interceptors.response.use(
   (error) => {
     if (error.response) {
       if (error.response.status === 401) {
-        // Handle unauthorized (maybe redirect to login)
+        // Dispatch event to trigger logout in AuthContext
+        if (typeof window !== "undefined") {
+          const event = new CustomEvent("unauthorized", {
+            detail: {
+              message: error.response.data?.message || "Session expired",
+              unauthorized: true,
+            },
+          });
+          window.dispatchEvent(event);
+        }
+
+        // Enhance error with unauthorized flag
+        error.unauthorized = true;
       }
 
       if (error.response.data?.status === "FAILED") {
@@ -129,7 +156,19 @@ portalClient.interceptors.response.use(
   (error) => {
     if (error.response) {
       if (error.response.status === 401) {
-        // Handle unauthorized (maybe redirect to login)
+        // Dispatch event to trigger logout in AuthContext
+        if (typeof window !== "undefined") {
+          const event = new CustomEvent("unauthorized", {
+            detail: {
+              message: error.response.data?.message || "Session expired",
+              unauthorized: true,
+            },
+          });
+          window.dispatchEvent(event);
+        }
+
+        // Enhance error with unauthorized flag
+        error.unauthorized = true;
       }
 
       if (error.response.data?.status === "FAILED") {
@@ -193,7 +232,19 @@ export const createClient = (
     (error) => {
       if (error.response) {
         if (error.response.status === 401) {
-          // Handle unauthorized (maybe redirect to login)
+          // Dispatch event to trigger logout in AuthContext
+          if (typeof window !== "undefined") {
+            const event = new CustomEvent("unauthorized", {
+              detail: {
+                message: error.response.data?.message || "Session expired",
+                unauthorized: true,
+              },
+            });
+            window.dispatchEvent(event);
+          }
+
+          // Enhance error with unauthorized flag
+          error.unauthorized = true;
         }
 
         if (error.response.data?.status === "FAILED") {

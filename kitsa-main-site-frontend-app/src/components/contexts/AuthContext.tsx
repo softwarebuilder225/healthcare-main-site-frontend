@@ -186,6 +186,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [isAuthenticated]);
 
+  // Listen for 401 unauthorized events from API interceptors
+  useEffect(() => {
+    const handleUnauthorized = async (event: Event) => {
+      const customEvent = event as CustomEvent;
+      console.warn(
+        "Unauthorized access detected, logging out...",
+        customEvent.detail
+      );
+      // Automatically logout when 401 is detected
+      await logout();
+    };
+
+    window.addEventListener("unauthorized", handleUnauthorized);
+
+    return () => {
+      window.removeEventListener("unauthorized", handleUnauthorized);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // logout is stable, no need to include in deps
+
   // Login function
   const login = async (loginData: LoginData): Promise<boolean> => {
     try {

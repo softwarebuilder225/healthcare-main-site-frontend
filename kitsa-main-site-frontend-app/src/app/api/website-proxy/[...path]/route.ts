@@ -169,6 +169,34 @@ async function proxyRequest(
       }
 
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        const errorResponse = NextResponse.json(
+          {
+            error: "Unauthorized",
+            message: "Authentication required",
+            details: errorData,
+            unauthorized: true, // Flag for client to detect 401
+          },
+          { status: 401 }
+        );
+
+        // Clear authentication cookies
+        errorResponse.cookies.delete("kitsa_access_token");
+        errorResponse.cookies.delete("kitsa_refresh_token");
+        errorResponse.cookies.set("kitsa_access_token", "", {
+          expires: new Date(0),
+          path: "/",
+        });
+        errorResponse.cookies.set("kitsa_refresh_token", "", {
+          expires: new Date(0),
+          path: "/",
+        });
+
+        return errorResponse;
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
