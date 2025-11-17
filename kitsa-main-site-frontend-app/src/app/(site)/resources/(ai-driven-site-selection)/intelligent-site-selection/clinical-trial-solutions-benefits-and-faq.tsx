@@ -114,10 +114,9 @@ const ClinicalTrialSolutionsBenefitsAndFAQ = () => {
             <div className="space-y-8">
               <div>
                 <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">About Us</h2>
-                <p className="text-sm md:text-base text-white max-w-[80%]">
-                  Kitsa is an AI-powered clinical trial solution and marketplace for hospitals, rural clinics, and
-                  independent research sites. It cuts screening failures, accelerates recruitment, and increases revenue
-                  through AI patient matching, explainable insights, and secure referral networks.
+                <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+                  "Kitsa transformed our patient recruitment model. We saw immediate multi-<br />million-dollar revenue potential and dramatically cut screening failures."
+                  <br /><span className="font-bold">- Clinical Research Philadelphia</span>
                 </p>
               </div>
             </div>
