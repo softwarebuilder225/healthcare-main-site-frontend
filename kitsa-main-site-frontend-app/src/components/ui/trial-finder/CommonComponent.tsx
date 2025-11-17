@@ -215,7 +215,7 @@ export default function TrialFinderCommon({
         <div className="flex flex-wrap">
           <ChipItems
             size="small"
-            items={row.conditions}
+            items={row.conditions || []}
             chipColor="condition"
             maxVisible={3}
           />
