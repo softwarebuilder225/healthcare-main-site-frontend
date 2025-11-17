@@ -23,18 +23,85 @@ const kitsaAdminIEDashboardSchema = Yup.object().shape({
   limit: Yup.number().required(),
 });
 
+interface SponsorInfo {
+  name: string;
+  agency_class?: string;
+  lead_or_collaborator?: string;
+}
+
+interface BasicCriteria {
+  criteria_id: number;
+  criteria_type: string;
+  criteria_text: "minimum_age" | "maximum_age" | "gender";
+}
+
 interface adminUpdateIEForm {
   trial_id: string;
   version_id: number;
-  status?: string;
+  version_name?: string;
+  trial_display_name?: string;
+  trial_title?: string;
+  conditions?: string[];
+  sponsors?: SponsorInfo[];
+  eligibility_criteria?: string;
+  basic_criteria?: BasicCriteria[];
   notes?: string;
   tags?: string[];
 }
 
+const adminCreateIESourceSchema = Yup.object().shape({
+  trial_id: Yup.string().required(),
+  version_id: Yup.number().optional().nullable(),
+  version_name: Yup.string().required(),
+  trial_title: Yup.string().optional(),
+  trial_display_name: Yup.string().optional(),
+  conditions: Yup.array().of(Yup.string()).required(),
+  sponsors: Yup.array().of(
+    Yup.object().shape({
+      name: Yup.string().required(),
+      agency_class: Yup.string().optional(),
+      lead_or_collaborator: Yup.string().optional(),
+    })
+  ),
+  eligibility_criteria: Yup.string().required(),
+  basic_criteria: Yup.array().of(
+    Yup.object().shape({
+      criteria_id: Yup.number().required(),
+      criteria_type: Yup.string()
+        .oneOf(["gender", "minimum_age", "maximum_age"])
+        .required(),
+      criteria_text: Yup.string().required(),
+    })
+  ),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+});
+
 const adminUpdateIESourceSchema = Yup.object().shape({
   trial_id: Yup.string().required(),
   version_id: Yup.number().required(),
-  status: Yup.string().optional(),
+  version_name: Yup.string().optional(),
+  trial_title: Yup.string().optional(),
+  trial_display_name: Yup.string().optional(),
+  conditions: Yup.array().of(Yup.string()).required(),
+  sponsors: Yup.array().of(
+    Yup.object().shape({
+      name: Yup.string().required(),
+      agency_class: Yup.string().optional(),
+      lead_or_collaborator: Yup.string().optional(),
+    })
+  ),
+  eligibility_criteria: Yup.string().required(),
+  basic_criteria: Yup.array().of(
+    Yup.object().shape({
+      criteria_id: Yup.number().required(),
+      criteria_type: Yup.string()
+        .oneOf(["gender", "minimum_age", "maximum_age"])
+        .required(),
+      criteria_text: Yup.string().required(),
+    })
+  ),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
 });
@@ -50,6 +117,26 @@ const adminDeleteIESourceSchema = Yup.object().shape({
   version_id: Yup.number().required(),
   force: Yup.boolean().optional().default(false),
 });
+
+export const adminCreateIESource = async (data: any) => {
+  try {
+    await adminCreateIESourceSchema.validate(data);
+    const response = await apiClient.post(`/manage/criteria/create`, data);
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error(responseData.message || "Failed to create IESource");
+    }
+
+    return responseData.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while creating IESource.");
+    }
+  }
+};
 
 export const adminFilterIESource = async (data: AdminFilterIESource) => {
   try {
@@ -69,6 +156,29 @@ export const adminFilterIESource = async (data: AdminFilterIESource) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while fetching IE source");
+    }
+  }
+};
+
+export const adminGetIESource = async (trialId: string, versionId: number) => {
+  try {
+    const response = await apiClient.get(
+      `/manage/criteria/${trialId}/${versionId}/details`
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error(responseData.message || "Failed to get IE Source");
+    }
+
+    return responseData.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while retrieving IE source"
+      );
     }
   }
 };

@@ -13,6 +13,8 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
+  adminCreateIESource,
+  adminGetIESource,
   adminFilterIESource,
   adminUpdateIESource,
   adminDeleteIESource,
@@ -20,7 +22,7 @@ import {
 
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import { AdminOrganization } from "@/types/user";
-// import NewProtocolModal from "./AddMyTrialsModal";
+import IESourceModal from "@/components/ui/ie/IESourceModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { IESourceItem } from "@/types/ie";
 import IESourceStatusCell from "@/components/ui/ie/IEStatus";
@@ -107,7 +109,7 @@ export default function ManageIESourceDashboard() {
 
   const [availableTags, setAvailableTags] = useState<any[]>([]);
   const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
-  const [showNewModal, setShowNewModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -123,6 +125,8 @@ export default function ManageIESourceDashboard() {
   const [search, setSearch] = useState("");
   const [selectedSourceItem, setSelectedSourceItem] =
     useState<IESourceItem | null>(null);
+  const [selectedCriteria, setSelectedCriteria] = useState<any>(null);
+  const [criteriaDetails, setCriteriaDetails] = useState<any[]>([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -146,7 +150,23 @@ export default function ManageIESourceDashboard() {
       accessor: "trial_id",
       renderCell: (row: IESourceItem, value: string) => (
         <Link
-          href={`/kitsa-admin/manage-ie/${value}/${row.version_id}`}
+          href={`#`}
+          onClick={async () => {
+            const found = criteriaDetails.find(
+              (item) =>
+                item.trial_id === row.trial_id &&
+                item.version_id === row.version_id
+            );
+
+            if (found) {
+              setSelectedCriteria(found);
+            } else {
+              const data = await adminGetIESource(row.trial_id, row.version_id);
+              setCriteriaDetails([...criteriaDetails, data]);
+              setSelectedCriteria(data);
+            }
+            setShowModal(true);
+          }}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {value}
@@ -281,6 +301,31 @@ export default function ManageIESourceDashboard() {
     },
   ];
 
+  const handleSave = async (data: any) => {
+    setSaving(true);
+    const mode = setSelectedCriteria === null ? "add" : "edit";
+
+    try {
+      if (mode === "edit") {
+        await adminUpdateIESource(data);
+      } else {
+        await adminCreateIESource(data);
+      }
+      showSuccessToast(
+        `Successfully ${mode === "add" ? "created" : "updated"} the IE Source.`
+      );
+      fetchCriteria(false);
+    } catch (error: any) {
+      console.error(error);
+      showErrorToast(
+        error?.message ||
+          `Failed to ${mode === "add" ? "create" : "update"} an IE Source`
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
@@ -288,7 +333,7 @@ export default function ManageIESourceDashboard() {
         await Promise.all([
           fetchFilterValues(),
           fetchAllOrganizations(),
-          fetchTrials(false),
+          fetchCriteria(false),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -311,7 +356,7 @@ export default function ManageIESourceDashboard() {
     if (isInitialLoad) return;
 
     const fetchData = async () => {
-      await fetchTrials(false);
+      await fetchCriteria(false);
     };
 
     fetchData();
@@ -375,7 +420,7 @@ export default function ManageIESourceDashboard() {
     }
   };
 
-  const fetchTrials = async (isReset: boolean) => {
+  const fetchCriteria = async (isReset: boolean) => {
     try {
       setLoading(true);
 
@@ -430,12 +475,7 @@ export default function ManageIESourceDashboard() {
         version_id: versionId,
         force: forceDelete,
       });
-      setData((prevData) =>
-        prevData.filter(
-          (item: IESourceItem) =>
-            item.trial_id !== trialId && item.version_id !== versionId
-        )
-      );
+      fetchCriteria(false);
       showSuccessToast("Deleted successfully");
       setShowDeleteModal(false);
     } catch (err: any) {
@@ -460,7 +500,7 @@ export default function ManageIESourceDashboard() {
 
   const handleApplyFilters = async () => {
     setPagination((p) => ({ ...p, page: 1 }));
-    await fetchTrials(false);
+    await fetchCriteria(false);
   };
 
   const handleResetFilters = async () => {
@@ -483,7 +523,7 @@ export default function ManageIESourceDashboard() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
 
-    await fetchTrials(true);
+    await fetchCriteria(true);
   };
 
   const handleRemoveFilter = (key: string) => {
@@ -504,7 +544,8 @@ export default function ManageIESourceDashboard() {
     {
       icon: <PlusOutlined />,
       onClick: () => {
-        setShowNewModal(true);
+        setSelectedCriteria(null);
+        setShowModal(true);
       },
       ariaLabel: "add-trial",
       title: "Add New Trial",
@@ -540,13 +581,16 @@ export default function ManageIESourceDashboard() {
           description={
             <>
               <h3>{`Are you sure to delete the trial - ${selectedSourceItem.trial_id}?`}</h3>
-              <p>Are you sure to delete all the relating objects?</p>
-              <input
-                type="checkbox"
-                onChange={(event) => {
-                  setForceDelete(event.target.checked);
-                }}
-              />
+              <label>
+                <input
+                  id="delete-all-confirm"
+                  type="checkbox"
+                  onChange={(event) => {
+                    setForceDelete(event.target.checked);
+                  }}
+                />
+                Confirm to delete all the relating objects.
+              </label>
             </>
           }
           onConfirm={() =>
@@ -557,6 +601,13 @@ export default function ManageIESourceDashboard() {
           }
         />
       )}
+      <IESourceModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        ieSource={selectedCriteria}
+        onSave={handleSave}
+        mode={selectedCriteria === null ? "add" : "edit"}
+      />
     </div>
   );
 }
