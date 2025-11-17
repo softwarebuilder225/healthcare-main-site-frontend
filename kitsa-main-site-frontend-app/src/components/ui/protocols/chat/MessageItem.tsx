@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, memo } from "react";
 import { Message } from "@/types/protocol-agent";
 import { UserAvatar } from "../../Avatar";
 import ReactMarkdown from "react-markdown";
@@ -16,7 +16,7 @@ interface MessageItemProps {
   onFollowUpClick?: (question: string) => void;
 }
 
-export default function MessageItem({
+function MessageItem({
   message,
   isAuthenticated = false,
   user,
@@ -128,10 +128,10 @@ export default function MessageItem({
 
   const metadata:
     | {
-      references_list?: string[];
-      follow_up_questions?: string[];
-      progress_updates?: string[];
-    }
+        references_list?: string[];
+        follow_up_questions?: string[];
+        progress_updates?: string[];
+      }
     | undefined = (message as any)?.metadata;
 
   const hasRefs = Boolean(metadata?.references_list?.length);
@@ -157,8 +157,9 @@ export default function MessageItem({
   if (compact) {
     return (
       <div
-        className={`flex items-start gap-2 mb-3 ${message.role === "user" ? "justify-end" : "justify-start"
-          }`}
+        className={`flex items-start gap-2 mb-3 ${
+          message.role === "user" ? "justify-end" : "justify-start"
+        }`}
       >
         {message.role !== "user" && (
           <div className="w-6 h-6 mt-1 rounded flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
@@ -171,14 +172,16 @@ export default function MessageItem({
         )}
         <div className="flex-1 max-w-[85%]">
           <div
-            className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
-              }`}
+            className={`flex ${
+              message.role === "user" ? "justify-end" : "justify-start"
+            }`}
           >
             <div
-              className={`px-3 py-2 rounded-lg text-sm max-w-full ${message.role === "user"
+              className={`px-3 py-2 rounded-lg text-sm max-w-full ${
+                message.role === "user"
                   ? "bg-blue-500 text-white rounded-br-sm"
                   : "bg-gray-100 text-gray-800 rounded-bl-sm"
-                } ${message.role !== "user" ? "relative group" : ""}`}
+              } ${message.role !== "user" ? "relative group" : ""}`}
             >
               {/* Copy button for agent messages (top-right) */}
               {message.role !== "user" && !isWaiting && (
@@ -248,8 +251,8 @@ export default function MessageItem({
                               typeof props.children === "string"
                                 ? props.children
                                 : Array.isArray(props.children)
-                                  ? props.children.join("")
-                                  : "";
+                                ? props.children.join("")
+                                : "";
                             // Some h3 headings have background highlight (like "Transparency Requirements")
                             const hasHighlight =
                               text.includes("Requirements") ||
@@ -258,10 +261,11 @@ export default function MessageItem({
                             return (
                               <h3
                                 {...props}
-                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${hasHighlight
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
+                                  hasHighlight
                                     ? "bg-gray-100 px-2 py-1 rounded inline-block"
                                     : ""
-                                  }`}
+                                }`}
                               />
                             );
                           },
@@ -396,8 +400,9 @@ export default function MessageItem({
                             return (
                               <code
                                 {...props}
-                                className={`${className || ""
-                                  } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono`}
+                                className={`${
+                                  className || ""
+                                } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono`}
                               >
                                 {children}
                               </code>
@@ -559,10 +564,11 @@ export default function MessageItem({
                     key={idx}
                     type="button"
                     onClick={() => onFollowUpClick?.(q)}
-                    className={`text-xs text-start px-2 py-1 rounded border ${message.role === "user"
+                    className={`text-xs text-start px-2 py-1 rounded border ${
+                      message.role === "user"
                         ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
                         : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
-                      } transition-colors`}
+                    } transition-colors`}
                     title={q}
                   >
                     {q}
@@ -573,8 +579,9 @@ export default function MessageItem({
           )}
           {timestampText && (
             <div
-              className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"
-                }`}
+              className={`text-xs text-gray-500 mt-1 ${
+                message.role === "user" ? "text-right" : "text-left"
+              }`}
             >
               {timestampText}
             </div>
@@ -592,8 +599,9 @@ export default function MessageItem({
   // Full version
   return (
     <div
-      className={`flex items-start gap-3 mb-6 ${message.role === "user" ? "justify-end" : "justify-start"
-        }`}
+      className={`flex items-start gap-3 mb-6 ${
+        message.role === "user" ? "justify-end" : "justify-start"
+      }`}
     >
       {message.role !== "user" && (
         <div className="w-8 h-8 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-sm font-medium">
@@ -602,14 +610,16 @@ export default function MessageItem({
       )}
       <div className="flex-1 max-w-[80%]">
         <div
-          className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
-            }`}
+          className={`flex ${
+            message.role === "user" ? "justify-end" : "justify-start"
+          }`}
         >
           <div
-            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${message.role === "user"
+            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${
+              message.role === "user"
                 ? "bg-blue-500 text-white rounded-br-sm"
                 : "bg-gray-100 text-gray-800 rounded-bl-sm"
-              } ${message.role !== "user" ? "relative group" : ""}`}
+            } ${message.role !== "user" ? "relative group" : ""}`}
           >
             {/* Copy button for agent messages (top-right) */}
             {message.role !== "user" && !isWaiting && (
@@ -680,8 +690,8 @@ export default function MessageItem({
                               typeof props.children === "string"
                                 ? props.children
                                 : Array.isArray(props.children)
-                                  ? props.children.join("")
-                                  : "";
+                                ? props.children.join("")
+                                : "";
                             // Some h3 headings have background highlight (like "Transparency Requirements")
                             const hasHighlight =
                               text.includes("Requirements") ||
@@ -690,10 +700,11 @@ export default function MessageItem({
                             return (
                               <h3
                                 {...props}
-                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${hasHighlight
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
+                                  hasHighlight
                                     ? "bg-gray-100 px-2 py-1 rounded inline-block"
                                     : ""
-                                  }`}
+                                }`}
                               />
                             );
                           },
@@ -828,8 +839,9 @@ export default function MessageItem({
                             return (
                               <code
                                 {...props}
-                                className={`${className || ""
-                                  } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono border border-gray-200`}
+                                className={`${
+                                  className || ""
+                                } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono border border-gray-200`}
                               >
                                 {children}
                               </code>
@@ -996,8 +1008,9 @@ export default function MessageItem({
 
         {timestampText && (
           <div
-            className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"
-              }`}
+            className={`text-xs text-gray-500 mt-1 ${
+              message.role === "user" ? "text-right" : "text-left"
+            }`}
           >
             {timestampText}
           </div>
@@ -1012,3 +1025,5 @@ export default function MessageItem({
     </div>
   );
 }
+
+export default memo(MessageItem);

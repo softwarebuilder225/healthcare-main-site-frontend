@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 
 import {
   LoadingOutlined,
@@ -50,6 +50,14 @@ export default function ChatBox({
 }: ChatBoxProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  // Memoize the follow-up click handler to prevent unnecessary re-renders
+  const handleFollowUpClick = useCallback(
+    (question: string) => {
+      setQuery(question);
+    },
+    [setQuery]
+  );
 
   const scrollToBottom = () => {
     if (messagesEndRef.current) {
@@ -171,15 +179,15 @@ export default function ChatBox({
             </div>
           ) : (
             <>
-              {messages.map((msg: Message, index) => (
+              {messages.map((msg: Message) => (
                 <MessageItem
-                  key={index}
+                  key={msg.id}
                   message={msg}
                   isAuthenticated={isAuthenticated}
                   user={user}
                   compact={true}
                   // When a follow-up question is clicked, prefill the input
-                  onFollowUpClick={(q) => setQuery(q)}
+                  onFollowUpClick={handleFollowUpClick}
                 />
               ))}
               <div ref={messagesEndRef} />
