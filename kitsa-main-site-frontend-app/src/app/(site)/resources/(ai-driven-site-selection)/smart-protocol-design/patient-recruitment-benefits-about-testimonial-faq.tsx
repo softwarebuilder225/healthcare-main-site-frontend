@@ -119,9 +119,8 @@ function PatientRecruitmentBenefitsAboutTestimonialFaq() {
               Real Stories from Our Clients
             </h3>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              "Kitsa transformed our patient recruitment model. We saw an immediate increase<br /> in revenue of
-              $2.25M and quickly reduced our screening failures."
-              <br />- Clinical Research Philadelphia
+              "Kitsa transformed our patient recruitment model. We saw immediate multi-<br />million-dollar revenue potential and dramatically cut screening failures."
+              <br /><span className="font-bold">- Clinical Research Philadelphia</span>
             </p>
           </div>
           <div className="flex items-center justify-center" aria-hidden="true">
