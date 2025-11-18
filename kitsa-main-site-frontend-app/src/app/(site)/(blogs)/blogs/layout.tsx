@@ -1,36 +1,6 @@
 "use client";
 
-import { Metadata } from "next";
 import { useEffect, useState, ReactNode } from "react";
-
-export const metadata: Metadata = {
-  title: "Kitsa Blog",
-  description:
-    "Stay updated with the latest insights on clinical trials and AI in healthcare",
-  keywords: [
-    "Clinical Trials",
-    "Healthcare",
-    "AI",
-    "Machine Learning",
-    "Patient Recruitment",
-    "Medical Research",
-    "Healthcare Innovation",
-    "Artificial Intelligence",
-    "LLM",
-    "Clinical Research",
-  ],
-  openGraph: {
-    url: "https://kitsa.com/blogs",
-    type: "website",
-    title: "Kitsa Blog",
-    description:
-      "Stay updated with the latest insights on clinical trials and AI in healthcare",
-    images: [],
-  },
-  alternates: {
-    canonical: "https://kitsa.com/blogs",
-  },
-};
 
 
 /**
