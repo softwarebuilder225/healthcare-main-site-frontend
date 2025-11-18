@@ -1,5 +1,13 @@
-import { generateWebPageJsonLd } from "@/utils/seo";
+import { Metadata } from "next";
+import { generateMetadata, generateWebPageJsonLd } from "@/utils/seo";
 import ClientMainContent from "../../../components/layout/ClientMainContent";
+
+export const metadata: Metadata = generateMetadata({
+  title: "Contact Us | Kitsa - Get in Touch for Clinical Trial Solutions",
+  description: "Contact our team to discover how our AI-powered solutions can support your clinical trial needs.",
+  keywords: ["contact kitsa", "clinical trial support", "patient recruitment help", "site selection assistance", "get in touch"],
+  canonical: "https://kitsa.com/contact",
+});
 
 export default function ContactLayout({
   children,

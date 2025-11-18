@@ -1,22 +1,8 @@
 "use client";
 
-import { Metadata } from "next";
-import { generateMetadata } from "@/utils/seo";
 import React, { FC, useState } from "react";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
-
-export const metadata: Metadata = generateMetadata({
-  title: "About Kitsa Health | Clinical Research Organizations & Solutions",
-  description: "Learn about Kitsa Health's mission to transform clinical research. Connecting clinical research organizations, sites, and sponsors for better patient outcomes.",
-  keywords: ["clinical research organizations",
-    "clinical trial solutions",
-    "clinical trial services",
-    "clinical research network", "about kitsa", "clinical trials team", "healthcare AI", "medical research", "leadership team", "advisors"],
-  canonical: "https://kitsa.com/about-us",
-  ogImage: "https://kitsa.com/images/AboutUs/meet-our-team-1.png",
-  ogImageAlt: "Kitsa Leadership Team",
-});
 
 const LeadershipTeamsData: {
   name: string;
@@ -25,28 +11,28 @@ const LeadershipTeamsData: {
   imgSrc: string;
   linkedinUrl: string;
 }[] = [
-    {
-      name: "Ajay Nyamati",
-      role: "Co-Founder & CEO",
-      bio: "With more than 2 decades of Sales & Strategy in global companies,  Ajay has spent 10+ years in the Digital Health space across payors, providers and pharma. Before co-founding Kitsa, he was the business leader for clinical trials solutions in Amazon Web Services.",
-      imgSrc: "/images/AboutUs/Ajay.png",
-      linkedinUrl: "https://www.linkedin.com/in/ajaynn/",
-    },
-    {
-      name: "Rohit Banga",
-      role: "Co-founder & CTO",
-      bio: "Rohit is an experienced entrepreneur who led his own CRO and has over 18 years of experience in clinical trial research. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
-      imgSrc: "/images/AboutUs/Rohit.png",
-      linkedinUrl: "https://www.linkedin.com/in/bangarohit/",
-    },
-    {
-      name: "Deepak Behera",
-      role: "Chief Medical Officer",
-      bio: "Physician-scientist with over 20 years of research experience in Radiopharmaceuticals. Co-founder of Adaptive Research which is bringing clinical research closer to community practices. Director, Molecular Imaging Society of India.",
-      imgSrc: "/images/AboutUs/Deepak.png",
-      linkedinUrl: "https://www.linkedin.com/in/deebehera/",
-    },
-  ];
+  {
+    name: "Ajay Nyamati",
+    role: "Co-Founder & CEO",
+    bio: "With more than 2 decades of Sales & Strategy in global companies,  Ajay has spent 10+ years in the Digital Health space across payors, providers and pharma. Before co-founding Kitsa, he was the business leader for clinical trials solutions in Amazon Web Services.",
+    imgSrc: "/images/AboutUs/Ajay.png",
+    linkedinUrl: "https://www.linkedin.com/in/ajaynn/",
+  },
+  {
+    name: "Rohit Banga",
+    role: "Co-founder & CTO",
+    bio: "Rohit is an experienced entrepreneur who led his own CRO and has over 18 years of experience in clinical trial research. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
+    imgSrc: "/images/AboutUs/Rohit.png",
+    linkedinUrl: "https://www.linkedin.com/in/bangarohit/",
+  },
+  {
+    name: "Deepak Behera",
+    role: "Chief Medical Officer",
+    bio: "Physician-scientist with over 20 years of research experience in Radiopharmaceuticals. Co-founder of Adaptive Research which is bringing clinical research closer to community practices. Director, Molecular Imaging Society of India.",
+    imgSrc: "/images/AboutUs/Deepak.png",
+    linkedinUrl: "https://www.linkedin.com/in/deebehera/",
+  },
+];
 
 const AdvisoryTeamsData: {
   name: string;
@@ -55,21 +41,21 @@ const AdvisoryTeamsData: {
   imgSrc: string;
   linkedinUrl: string;
 }[] = [
-    {
-      name: "Tracy Harman Blumenfeld",
-      role: "Co-Founder, President & CEO @ RapidTrials",
-      bio: "30+ years of advisory services to life science companies, PE & providers in designing and running clinical trials. Held board positions in AAHRPP, NAMSA, MHPHOPE and other prominent healthcare associations.",
-      imgSrc: "/images/AboutUs/Tracy.png",
-      linkedinUrl: "https://www.linkedin.com/in/tracyharmonblumenfeld/",
-    },
-    {
-      name: "Kashinath Yadalam",
-      role: "Owner @ Lake Charles Clinical Trials",
-      bio: "Distinguished life fellow of the American Psychiatric Association. 40 years of experience in psychiatry & neuroscience. Conducted over 500 trials for various psychiatric and neurological disorders.",
-      imgSrc: "/images/AboutUs/Kashinath.png",
-      linkedinUrl: "https://www.linkedin.com/in/kashinath-yadalam-4b983630/",
-    },
-  ];
+  {
+    name: "Tracy Harman Blumenfeld",
+    role: "Co-Founder, President & CEO @ RapidTrials",
+    bio: "30+ years of advisory services to life science companies, PE & providers in designing and running clinical trials. Held board positions in AAHRPP, NAMSA, MHPHOPE and other prominent healthcare associations.",
+    imgSrc: "/images/AboutUs/Tracy.png",
+    linkedinUrl: "https://www.linkedin.com/in/tracyharmonblumenfeld/",
+  },
+  {
+    name: "Kashinath Yadalam",
+    role: "Owner @ Lake Charles Clinical Trials",
+    bio: "Distinguished life fellow of the American Psychiatric Association. 40 years of experience in psychiatry & neuroscience. Conducted over 500 trials for various psychiatric and neurological disorders.",
+    imgSrc: "/images/AboutUs/Kashinath.png",
+    linkedinUrl: "https://www.linkedin.com/in/kashinath-yadalam-4b983630/",
+  },
+];
 
 const AboutUs: FC = () => {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
@@ -100,14 +86,16 @@ const AboutUs: FC = () => {
               onMouseLeave={() => setHoveredCard(null)}
               onTouchStart={() => setHoveredCard(`leadership-${index}`)}
               onTouchEnd={() => setHoveredCard(null)}
-              className={`bg-white dark:bg-gray-800 rounded-xl relative transition-all duration-300 ease-in-out h-120 ${hoveredCard === `leadership-${index}` ? "z-10" : ""
-                }`}
+              className={`bg-white dark:bg-gray-800 rounded-xl relative transition-all duration-300 ease-in-out h-120 ${
+                hoveredCard === `leadership-${index}` ? "z-10" : ""
+              }`}
             >
               <div
-                className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === `leadership-${index}`
+                className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${
+                  hoveredCard === `leadership-${index}`
                     ? "shadow-lg transform scale-105 bg-white"
                     : "bg-white"
-                  }`}
+                }`}
                 style={{
                   transformOrigin: "50% 50% 0px",
                 }}
@@ -133,8 +121,9 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-all duration-200 flex-shrink-0 ${hoveredCard === `leadership-${index}` ? "transform scale-95" : ""
-                          }`}
+                        className={`w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-all duration-200 flex-shrink-0 ${
+                          hoveredCard === `leadership-${index}` ? "transform scale-95" : ""
+                        }`}
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
                         <Icon
@@ -172,14 +161,16 @@ const AboutUs: FC = () => {
               onMouseLeave={() => setHoveredCard(null)}
               onTouchStart={() => setHoveredCard(`advisory-${index}`)}
               onTouchEnd={() => setHoveredCard(null)}
-              className={`bg-white dark:bg-gray-800 rounded-xl relative transition-all duration-300 ease-in-out h-120 ${hoveredCard === `advisory-${index}` ? "z-10" : ""
-                }`}
+              className={`bg-white dark:bg-gray-800 rounded-xl relative transition-all duration-300 ease-in-out h-120 ${
+                hoveredCard === `advisory-${index}` ? "z-10" : ""
+              }`}
             >
               <div
-                className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === `advisory-${index}`
+                className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${
+                  hoveredCard === `advisory-${index}`
                     ? "shadow-lg transform scale-105 bg-white"
                     : "bg-white"
-                  }`}
+                }`}
                 style={{
                   transformOrigin: "50% 50% 0px",
                 }}
