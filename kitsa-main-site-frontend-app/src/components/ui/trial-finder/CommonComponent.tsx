@@ -188,14 +188,12 @@ export default function TrialFinderCommon({
       accessor: "trial_identifier",
       renderCell: (row: any) => (
         <div className="flex flex-wrap">
-          {row.trial_identifier?.map((trialId: any, index: any) => (
-            <Chip
-              key={index}
-              className="mr-2 mb-2"
-              label={trialId}
-              status={"tag"}
-            />
-          ))}
+          <ChipItems
+            size="small"
+            items={row.trial_identifier || []}
+            chipColor="tag"
+            maxVisible={3}
+          />
         </div>
       ),
       sortable: true,
