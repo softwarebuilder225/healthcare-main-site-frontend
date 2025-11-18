@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { sortedBlogPosts } from "./data";
 
-const metadata: Metadata = {
+export const metadata: Metadata = {
   title: "Kitsa Blog",
   description:
     "Stay updated with the latest insights on clinical trials and AI in healthcare",

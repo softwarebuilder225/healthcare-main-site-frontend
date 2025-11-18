@@ -1,5 +1,7 @@
 "use client";
 
+import { Metadata } from "next";
+import { generateMetadata } from "@/utils/seo";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
@@ -12,6 +14,13 @@ import {
   TouchedFields,
 } from "@/types/contact";
 import Spin from "@/components/ui/Spin";
+
+export const metadata: Metadata = generateMetadata({
+  title: "Contact Us | Kitsa - Get in Touch for Clinical Trial Solutions",
+  description: "Contact our team to discover how our AI-powered solutions can support your clinical trial needs.",
+  keywords: ["contact kitsa", "clinical trial support", "patient recruitment help", "site selection assistance", "get in touch"],
+  canonical: "https://kitsa.com/contact",
+});
 
 const Contact = () => {
   const router = useRouter();
@@ -242,19 +251,19 @@ const Contact = () => {
   // Handle form change
   const handleChange =
     (field: keyof ContactFormState) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-      setFormData({
-        ...formData,
-        [field]: e.target.value,
-      });
+      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+        setFormData({
+          ...formData,
+          [field]: e.target.value,
+        });
 
-      // Clear any existing messages when user starts typing
-      clearMessage();
+        // Clear any existing messages when user starts typing
+        clearMessage();
 
-      if (touched[field as keyof TouchedFields]) {
-        validateField(field as keyof ValidationErrors, e.target.value);
-      }
-    };
+        if (touched[field as keyof TouchedFields]) {
+          validateField(field as keyof ValidationErrors, e.target.value);
+        }
+      };
 
   // Handle role select change
   const handleRoleChange = (option: any): void => {
@@ -313,7 +322,7 @@ const Contact = () => {
       // Success case
       setMessage(
         response.message ||
-          "Thank you for your message! We'll get back to you soon."
+        "Thank you for your message! We'll get back to you soon."
       );
       setMessageType("success");
 

@@ -1,18 +1,5 @@
-import { Metadata } from "next";
-import { generateMetadata, generateWebPageJsonLd, generateBreadcrumbJsonLd } from "@/utils/seo";
+import { generateWebPageJsonLd, generateBreadcrumbJsonLd } from "@/utils/seo";
 import ClientMainContent from "../../../components/layout/ClientMainContent";
-
-export const metadata: Metadata = generateMetadata({
-  title: "About Kitsa Health | Clinical Research Organizations & Solutions",
-  description: "Learn about Kitsa Health's mission to transform clinical research. Connecting clinical research organizations, sites, and sponsors for better patient outcomes.",
-  keywords: ["clinical research organizations",
-    "clinical trial solutions",
-    "clinical trial services",
-    "clinical research network", "about kitsa", "clinical trials team", "healthcare AI", "medical research", "leadership team", "advisors"],
-  canonical: "https://kitsa.com/about-us",
-  ogImage: "https://kitsa.com/images/AboutUs/meet-our-team-1.png",
-  ogImageAlt: "Kitsa Leadership Team",
-});
 
 export default function AboutUsLayout({
   children,
@@ -37,7 +24,7 @@ export default function AboutUsLayout({
             jobTitle: "Co-Founder & CEO"
           },
           {
-            "@type": "Person", 
+            "@type": "Person",
             name: "Rohit Banga",
             jobTitle: "Co-founder & CTO"
           }

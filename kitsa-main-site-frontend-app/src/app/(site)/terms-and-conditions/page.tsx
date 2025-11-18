@@ -4,7 +4,7 @@ import React from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 
-const metadata: Metadata = {
+export const metadata: Metadata = {
   title: "Kitsa",
   description:
     "Terms and Conditions for Kitsa's clinical trial matching platform. Review our legal terms governing the use of our services that connect patients with clinical trials using AI technology.",
