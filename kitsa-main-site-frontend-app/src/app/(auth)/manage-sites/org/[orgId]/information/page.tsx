@@ -260,7 +260,7 @@ export default function InformationPage() {
         setLoading(true);
         await Promise.all([fetchOrgDetails()]);
       } catch (err: any) {
-        showErrorToast(err?.message || "Failed to fetch site details.");
+        console.error(err?.message || "Failed to fetch site details.");
       } finally {
         setLoading(false);
       }
@@ -319,7 +319,7 @@ export default function InformationPage() {
       // Refresh the org details
       await fetchOrgDetails();
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update organization");
+      console.error(error?.message || "Failed to update organization");
       throw error;
     }
   };

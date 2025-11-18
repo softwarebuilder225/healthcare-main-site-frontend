@@ -114,7 +114,7 @@ const SmartMatchDetailPage = ({
   // API functions
   const smartmatchDetailApi = async () => {
     if (!volunteerId) {
-      showErrorToast("Missing required parameters");
+      console.error("Missing required parameters");
       return;
     }
 
@@ -122,7 +122,7 @@ const SmartMatchDetailPage = ({
       const responseData = await getSmartMatchDetail(trialId, volunteerId);
       setSmartmatchDetailData(responseData);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch SmartMatch details");
+      console.error(err?.message || "Failed to fetch SmartMatch details");
     }
   };
 
@@ -131,7 +131,7 @@ const SmartMatchDetailPage = ({
       const { data } = await getVolunteerDetails(volunteerId);
       setVolunteerDetails(data);
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to fetch volunteer info");
+      console.error(err.message || "Failed to fetch volunteer info");
     }
   };
 
@@ -140,7 +140,7 @@ const SmartMatchDetailPage = ({
     stageStatusId: string
   ) => {
     if (!volunteerId) {
-      showErrorToast("Missing required parameters");
+      console.error("Missing required parameters");
       return;
     }
 
@@ -160,7 +160,7 @@ const SmartMatchDetailPage = ({
       const responseData = await updateSmartMatchStageStatus(payload);
       showSuccessToast(responseData?.message || "Status updated successfully");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to update status");
+      console.error(err?.message || "Failed to update status");
     } finally {
       setLoaded(true);
     }
@@ -213,7 +213,7 @@ const SmartMatchDetailPage = ({
 
   const handleChangeSave = async () => {
     if (!volunteerId) {
-      showErrorToast("Missing required parameters");
+      console.error("Missing required parameters");
       return;
     }
 
@@ -277,7 +277,7 @@ const SmartMatchDetailPage = ({
       }
       showSuccessToast("Data saved successfully");
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to save data");
+      console.error(err.message || "Failed to save data");
     } finally {
       setIsSaving(false);
     }
@@ -285,7 +285,7 @@ const SmartMatchDetailPage = ({
 
   const handleChangeSaveAndNext = async () => {
     if (!volunteerId) {
-      showErrorToast("Missing required parameters");
+      console.error("Missing required parameters");
       return;
     }
 
@@ -303,7 +303,7 @@ const SmartMatchDetailPage = ({
         `/my-trials/details/${response?.nct_id}/${response?.org_id}/${response?.job_id}/${response?.version_id}/${response?.volunteer_id}`
       );
     } catch (error: any) {
-      showErrorToast(error.message || "Failed to save and navigate");
+      console.error(error.message || "Failed to save and navigate");
     } finally {
       setIsSavingAndNexting(false);
     }
@@ -425,7 +425,7 @@ const SmartMatchDetailPage = ({
       await smartmatchStageStatusUpdateApi("smart_match", newValue);
       setStatusDropdownOpen(false);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update status");
+      console.error(error?.message || "Failed to update status");
     } finally {
       setStatusSaving(false);
     }

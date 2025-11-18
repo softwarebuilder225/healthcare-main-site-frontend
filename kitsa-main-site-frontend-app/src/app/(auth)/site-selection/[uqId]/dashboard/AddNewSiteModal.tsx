@@ -52,7 +52,7 @@ export default function AddNewSiteModal({
     try {
       // Validation
       if (!selectedSite) {
-        showErrorToast("Please select a site");
+        console.error("Please select a site");
         return;
       }
 
@@ -71,7 +71,7 @@ export default function AddNewSiteModal({
       // Notify parent to refresh data
       onSiteAdded();
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to add site to site selection");
+      console.error(err?.message || "Failed to add site to site selection");
     } finally {
       setIsSaving(false);
     }

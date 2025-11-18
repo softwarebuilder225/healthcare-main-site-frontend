@@ -286,7 +286,7 @@ export default function PreScreeningPage() {
       setAvailableTags(tagOpts);
       setStatusOptions(statusOpts);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 

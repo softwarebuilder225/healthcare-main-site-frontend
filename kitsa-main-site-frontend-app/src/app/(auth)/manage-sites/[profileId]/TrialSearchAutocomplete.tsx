@@ -165,7 +165,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
       // Reset flags on error so user can try again
       setPreventSearch(false);
       setHasSelectedResult(false);
-      showErrorToast("Failed to add trial to site");
+      console.error("Failed to add trial to site");
     }
   };
 

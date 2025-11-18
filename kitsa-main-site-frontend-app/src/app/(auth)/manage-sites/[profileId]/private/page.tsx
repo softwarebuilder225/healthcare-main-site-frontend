@@ -94,7 +94,7 @@ export default function PrivatePage() {
         total: data?.total_members || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch site team members.");
+      console.error(err?.message || "Failed to fetch site team members.");
     } finally {
       setTeamMembersLoading(false);
     }
@@ -163,7 +163,7 @@ export default function PrivatePage() {
         setTeamMemberToDelete(null);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete team member");
+      console.error(error?.message || "Failed to delete team member");
     } finally {
       setModalLoading(false);
     }
@@ -180,7 +180,7 @@ export default function PrivatePage() {
         await fetchSiteTeamMembers(false);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to add team member");
+      console.error(error?.message || "Failed to add team member");
     } finally {
       setModalLoading(false);
     }
@@ -211,7 +211,7 @@ export default function PrivatePage() {
         await fetchSiteTeamMembers(false);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update team member");
+      console.error(error?.message || "Failed to update team member");
     } finally {
       setModalLoading(false);
     }

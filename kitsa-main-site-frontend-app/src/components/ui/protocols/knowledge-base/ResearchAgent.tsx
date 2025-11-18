@@ -381,7 +381,7 @@ const ResearchAgentTab = ({
     );
 
     if (!success) {
-      showErrorToast("Failed to send message. Please try again.");
+      console.error("Failed to send message. Please try again.");
       // Remove the user message if sending failed
       setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
       return;

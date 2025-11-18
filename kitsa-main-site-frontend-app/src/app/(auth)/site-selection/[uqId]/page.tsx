@@ -55,7 +55,7 @@ export default function SiteSelectionTrialPage() {
           });
         })
         .catch((err: any) => {
-          showErrorToast(
+          console.error(
             err?.message || "Failed to fetch existing site selection"
           );
         })
@@ -82,14 +82,14 @@ export default function SiteSelectionTrialPage() {
       };
 
       if (isAddMode) {
-        showErrorToast("Can't create site selection.");
+        console.error("Can't create site selection.");
       } else {
         await editSiteSelection(payload);
         showSuccessToast("Successfully updated");
       }
       router.push(`/site-selection`);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save site selection");
+      console.error(err?.message || "Failed to save site selection");
     } finally {
       setIsSaving(false);
     }

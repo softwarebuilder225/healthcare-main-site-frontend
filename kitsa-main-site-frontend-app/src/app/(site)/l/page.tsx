@@ -439,7 +439,7 @@ export default function ListViewPage() {
 
   const toggleFavorite = async (row: any, isSaved: boolean) => {
     if (!isAuthenticated || !user) {
-      showErrorToast("Please log in to save favourites");
+      console.error("Please log in to save favourites");
       return;
     }
 
@@ -473,7 +473,7 @@ export default function ListViewPage() {
         isSaved ? "Site removed from saved sites" : "Site saved successfully"
       );
     } catch (error) {
-      showErrorToast(
+      console.error(
         isSaved
           ? "Failed to remove site from saved sites"
           : "Failed to save site"
@@ -573,7 +573,7 @@ export default function ListViewPage() {
       });
 
       if (responseData.status === "error") {
-        showErrorToast(responseData.message || "Failed to fetch sites.");
+        console.error(responseData.message || "Failed to fetch sites.");
         return;
       }
 
@@ -584,7 +584,7 @@ export default function ListViewPage() {
         total: responseData.data?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch saved sites.");
+      console.error(err?.message || "Failed to fetch saved sites.");
     }
   };
 

@@ -127,7 +127,7 @@ const KnowledgeBaseAdd = ({
         setHistory(historyData);
       } catch (error: any) {
         console.error("Initialization error:", error);
-        showErrorToast(error?.message || "Failed to load protocol data.");
+        console.error(error?.message || "Failed to load protocol data.");
       } finally {
         setLoadingAgent(false);
       }
@@ -137,7 +137,7 @@ const KnowledgeBaseAdd = ({
   const fetchAgentResearchResult = async (conversationId: number) => {
     return getKnowledgeBaseAgentResults(protocolId, conversationId).catch(
       (error) => {
-        showErrorToast(error?.message || "Failed to get agent results");
+        console.error(error?.message || "Failed to get agent results");
       }
     );
   };
@@ -185,7 +185,7 @@ const KnowledgeBaseAdd = ({
         total: paginationResponse.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch my protocols");
+      console.error(err?.message || "Failed to fetch my protocols");
     }
   };
 
@@ -262,7 +262,7 @@ const KnowledgeBaseAdd = ({
       setShowStartModal(false);
     } catch (err: any) {
       console.error(err);
-      showErrorToast(err?.message || "Failed to start new chat.");
+      console.error(err?.message || "Failed to start new chat.");
     } finally {
       setSaving(false);
     }
@@ -277,7 +277,7 @@ const KnowledgeBaseAdd = ({
         setCurrentConversation(conversation);
       })
       .catch((error) => {
-        showErrorToast(error?.message || "Failed to load conversation");
+        console.error(error?.message || "Failed to load conversation");
       })
       .finally(() => {
         setLoadingAgent(false);
@@ -301,7 +301,7 @@ const KnowledgeBaseAdd = ({
       );
       setCurrentConversation(conversation);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to send message");
+      console.error(error?.message || "Failed to send message");
     }
   };
 
@@ -317,7 +317,7 @@ const KnowledgeBaseAdd = ({
 
       fetchKnowledgeBaseDashboard(false);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to add.");
+      console.error(error?.message || "Failed to add.");
     }
   };
 
@@ -336,7 +336,7 @@ const KnowledgeBaseAdd = ({
         );
       })
       .catch((error) => {
-        showErrorToast(error?.message || "Failed to delete knowledge base.");
+        console.error(error?.message || "Failed to delete knowledge base.");
       });
   };
 

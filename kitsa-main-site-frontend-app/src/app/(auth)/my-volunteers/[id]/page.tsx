@@ -62,7 +62,7 @@ export default function VolunteerDetailPage({
       })
       .catch((err) => {
         setLoaded(true);
-        showErrorToast(err.message || "Failed to fetch volunteer details");
+        console.error(err.message || "Failed to fetch volunteer details");
       });
   };
 
@@ -80,7 +80,7 @@ export default function VolunteerDetailPage({
         showSuccessToast("Notes updated successfully");
       })
       .catch((err) => {
-        showErrorToast(err.message || "Failed to update notes");
+        console.error(err.message || "Failed to update notes");
       })
       .finally(() => {
         setIsNoteUpdating(false);
@@ -96,7 +96,7 @@ export default function VolunteerDetailPage({
       setHistory(data?.observations || []);
       showSuccessToast("Observation saved successfully");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save observation");
+      console.error(err?.message || "Failed to save observation");
     } finally {
     }
   };
@@ -110,7 +110,7 @@ export default function VolunteerDetailPage({
       setHistory(data?.observations || []);
       showSuccessToast("Observation archived successfully");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to archive observation");
+      console.error(err?.message || "Failed to archive observation");
     } finally {
     }
   };

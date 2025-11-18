@@ -171,7 +171,7 @@ const createUrlManager = () => {
       await navigator.clipboard.writeText(shareUrl);
       showSuccessToast("Link copied to clipboard");
     } catch {
-      showErrorToast("Failed to copy link");
+      console.error("Failed to copy link");
     }
   };
 
@@ -823,7 +823,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         setIsAIEnabled(response.data?.is_ehr_connected);
       } catch (error) {
         console.error("fetchSiteInfo: Error:", error);
-        showErrorToast(error instanceof Error ? error.message : String(error));
+        console.error(error instanceof Error ? error.message : String(error));
       } finally {
         setSectionLoading((prev) => ({ ...prev, siteInfo: false }));
       }
@@ -854,7 +854,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           },
         }));
       } catch (error) {
-        showErrorToast(error instanceof Error ? error.message : String(error));
+        console.error(error instanceof Error ? error.message : String(error));
       } finally {
         setSectionLoading((prev) => ({ ...prev, qa: false }));
       }
@@ -894,7 +894,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           currentTrialPage: response.data.pagination?.page || page,
         }));
       } catch (error) {
-        showErrorToast(error instanceof Error ? error.message : String(error));
+        console.error(error instanceof Error ? error.message : String(error));
       } finally {
         setSectionLoading((prev) => ({ ...prev, trials: false }));
       }
@@ -925,7 +925,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           },
         }));
       } catch (error) {
-        showErrorToast(error instanceof Error ? error.message : String(error));
+        console.error(error instanceof Error ? error.message : String(error));
       } finally {
         setSectionLoading((prev) => ({ ...prev, photos: false }));
       }
@@ -990,7 +990,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
     try {
       if (!isAuthenticated || !user) {
-        showErrorToast("Please log in to save favourites");
+        console.error("Please log in to save favourites");
         return;
       }
 
@@ -1020,7 +1020,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           : "Site saved successfully"
       );
     } catch (error) {
-      showErrorToast(error instanceof Error ? error.message : String(error));
+      console.error(error instanceof Error ? error.message : String(error));
     }
   }, [
     state.siteId,

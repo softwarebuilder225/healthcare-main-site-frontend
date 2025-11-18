@@ -502,7 +502,7 @@ export default function TrialFinderCommon({
       setMinDateRange(responseData?.date_range?.min || "");
       setMaxDateRange(responseData?.date_range?.max || "");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -536,7 +536,7 @@ export default function TrialFinderCommon({
       fillPreciseFilters(responseData?.extracted_entities);
       fillGraph(responseData?.statistics);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch trial finder data");
+      console.error(err?.message || "Failed to fetch trial finder data");
     }
   };
 

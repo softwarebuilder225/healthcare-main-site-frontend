@@ -151,7 +151,7 @@ export default function Ctgov() {
     );
 
     if (selectedIndices.length === 0) {
-      showErrorToast(
+      console.error(
         "Please select at least one trial to add to knowledge base"
       );
       return;
@@ -163,7 +163,7 @@ export default function Ctgov() {
       .filter((id) => id);
 
     if (nctIds.length === 0) {
-      showErrorToast("No valid trial IDs found in selected trials");
+      console.error("No valid trial IDs found in selected trials");
       return;
     }
 
@@ -179,7 +179,7 @@ export default function Ctgov() {
         `Successfully added ${nctIds.length} trial(s) to knowledge base`
       );
     } catch (error: any) {
-      showErrorToast(
+      console.error(
         error?.message || "Failed to add trials to knowledge base"
       );
     } finally {
