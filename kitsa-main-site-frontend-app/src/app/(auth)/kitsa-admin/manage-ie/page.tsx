@@ -26,6 +26,8 @@ import IESourceModal from "@/components/ui/ie/IESourceModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { IESourceItem } from "@/types/ie";
 import IESourceStatusCell from "@/components/ui/ie/IEStatus";
+import CriteriaOrganizationsModal from "@/components/ui/ie/CriteriaOrganzationsModal";
+import CriteriaOrganizationsUpdateModal from "@/components/ui/ie/CriteriaOrganzationsUpdateModal";
 
 export default function ManageIESourceDashboard() {
   const router = useRouter();
@@ -110,6 +112,8 @@ export default function ManageIESourceDashboard() {
   const [availableTags, setAvailableTags] = useState<any[]>([]);
   const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
   const [showModal, setShowModal] = useState(false);
+  const [showOrgModal, setShowOrgModal] = useState(false);
+  const [showOrgUpdateModal, setShowOrgUpdateModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -271,8 +275,8 @@ export default function ManageIESourceDashboard() {
             {
               icon: <EyeOutlined className="text-green-500" />,
               onClick: () => {
-                // setSelectedRequest(row);
-                // setShowDetailsModal(true);
+                setSelectedSourceItem(row);
+                setShowOrgModal(true);
               },
               ariaLabel: "show-organizations",
               title: "Show Organizations",
@@ -280,8 +284,8 @@ export default function ManageIESourceDashboard() {
             {
               icon: <PlusOutlined className="text-blue-500" />,
               onClick: () => {
-                // setSelectedRequest(row);
-                // setShowDetailsModal(true);
+                setSelectedSourceItem(row);
+                setShowOrgUpdateModal(true);
               },
               ariaLabel: "add-organization",
               title: "Add Organization",
@@ -608,6 +612,27 @@ export default function ManageIESourceDashboard() {
         onSave={handleSave}
         mode={selectedCriteria === null ? "add" : "edit"}
       />
+      {selectedSourceItem && (
+        <>
+          <CriteriaOrganizationsModal
+            isOpen={showOrgModal}
+            onClose={() => {
+              setShowOrgModal(false);
+            }}
+            sourceItem={selectedSourceItem}
+          />
+          <CriteriaOrganizationsUpdateModal
+            isOpen={showOrgUpdateModal}
+            onClose={() => {
+              setShowOrgUpdateModal(false);
+            }}
+            sourceItem={selectedSourceItem}
+            organizations={organizations}
+            loading={saving}
+            onSave={async (data: any) => {}}
+          />
+        </>
+      )}
     </div>
   );
 }
