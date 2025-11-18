@@ -234,7 +234,7 @@ export default function SiteFeasibilityFormsPage() {
       setForms(MOCK_FORMS);
       setPagination((p) => ({ ...p, total: MOCK_FORMS.length }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load feasibility forms");
+      console.error(err?.message || "Failed to load feasibility forms");
     }
   };
 
@@ -279,7 +279,7 @@ export default function SiteFeasibilityFormsPage() {
 
       console.log(`Successfully deleted "${formToDelete.title}".`);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete form.");
+      console.error(error?.message || "Failed to delete form.");
     } finally {
       setIsDeleting(false);
       setShowDeleteModal(false);

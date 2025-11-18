@@ -97,7 +97,7 @@ const TagCell: React.FC<TagCellProps> = ({
       onSave && onSave(finalTags.map((t: any) => t.value));
       showSuccessToast(response?.message || "Successfully saved");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save");
+      console.error(err?.message || "Failed to save");
     } finally {
       setSaving(false);
     }

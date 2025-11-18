@@ -132,7 +132,7 @@ export default function InformationPage() {
         ]);
         await fetchSiteQA();
       } catch (err: any) {
-        showErrorToast(err?.message || "Failed to fetch site details.");
+        console.error(err?.message || "Failed to fetch site details.");
       } finally {
         setLoading(false);
       }
@@ -192,7 +192,7 @@ export default function InformationPage() {
         setSitePhotos(responseData.data?.photos || []);
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch site photos.");
+      console.error(err?.message || "Failed to fetch site photos.");
     } finally {
       setIsLoadingPhotos(false);
     }
@@ -206,7 +206,7 @@ export default function InformationPage() {
       const totalPhotosAfterUpload = currentPhotoCount + files.length;
 
       if (totalPhotosAfterUpload > 10) {
-        showErrorToast(
+        console.error(
           `You cannot upload more than 10 photos. You currently have ${currentPhotoCount} photos and are trying to upload ${
             files.length
           } more. Maximum allowed: ${10 - currentPhotoCount} additional photos.`
@@ -240,7 +240,7 @@ export default function InformationPage() {
 
       // Check if we have enough available IDs
       if (availableIds.length < selectedFiles.length) {
-        showErrorToast(
+        console.error(
           `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
         );
         return;
@@ -278,10 +278,10 @@ export default function InformationPage() {
 
         await fetchSitePhotos();
       } else {
-        showErrorToast(response.message || "Failed to upload photos");
+        console.error(response.message || "Failed to upload photos");
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to upload photos");
+      console.error(err?.message || "Failed to upload photos");
     } finally {
       setIsUploadingPhotos(false);
     }
@@ -304,10 +304,10 @@ export default function InformationPage() {
 
         await fetchSitePhotos();
       } else {
-        showErrorToast(response.message || "Failed to delete photo");
+        console.error(response.message || "Failed to delete photo");
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to delete photo");
+      console.error(err?.message || "Failed to delete photo");
     }
   };
 
@@ -329,10 +329,10 @@ export default function InformationPage() {
         // Update local state instead of API call
         setSitePhotos([]);
       } else {
-        showErrorToast(response.message || "Failed to delete photos");
+        console.error(response.message || "Failed to delete photos");
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to delete photos");
+      console.error(err?.message || "Failed to delete photos");
     } finally {
       setIsAllPhotosDeleting(false);
     }
@@ -495,11 +495,11 @@ export default function InformationPage() {
           setIsAboutModalOpen(false);
         }
       } else {
-        showErrorToast(response.message || "Failed to update section");
+        console.error(response.message || "Failed to update section");
         // Don't update formData if API call failed
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update section.");
+      console.error(error?.message || "Failed to update section.");
       // Don't update formData if API call failed
     } finally {
       setModalLoading(false);
@@ -540,7 +540,7 @@ export default function InformationPage() {
         setIsRenameModalOpen(false);
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to submit sites for rename");
+      console.error(err?.message || "Failed to submit sites for rename");
     } finally {
       setModalLoading(false);
     }
@@ -607,7 +607,7 @@ export default function InformationPage() {
         setIsLocationModalOpen(false);
       }
     } catch (err: any) {
-      showErrorToast(
+      console.error(
         err?.message || "Failed to submit sites for location update"
       );
     } finally {
@@ -659,7 +659,7 @@ export default function InformationPage() {
         setIsCoordinatesModalOpen(false);
       }
     } catch (err: any) {
-      showErrorToast(
+      console.error(
         err?.message || "Failed to submit sites for coordinates update"
       );
     } finally {
@@ -694,7 +694,7 @@ export default function InformationPage() {
         setIsSiteInfoModalOpen(false);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update site information.");
+      console.error(error?.message || "Failed to update site information.");
     } finally {
       setModalLoading(false);
     }
@@ -730,7 +730,7 @@ export default function InformationPage() {
         setIsPrimaryContactModalOpen(false);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update primary contact.");
+      console.error(error?.message || "Failed to update primary contact.");
     } finally {
       setModalLoading(false);
     }
@@ -821,10 +821,10 @@ export default function InformationPage() {
         );
         setIsSocialProfilesModalOpen(false);
       } else {
-        showErrorToast(response.message || "Failed to update social profiles");
+        console.error(response.message || "Failed to update social profiles");
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update social profiles.");
+      console.error(error?.message || "Failed to update social profiles.");
     } finally {
       setModalLoading(false);
     }
@@ -889,10 +889,10 @@ export default function InformationPage() {
         setIsGoogleMapsModalOpen(true);
         showSuccessToast("Google Maps data fetched successfully!");
       } else {
-        showErrorToast(response.message || "Failed to fetch Google Maps data");
+        console.error(response.message || "Failed to fetch Google Maps data");
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch Google Maps data");
+      console.error(err?.message || "Failed to fetch Google Maps data");
     } finally {
       setIsFetchingGoogleMaps(false);
     }

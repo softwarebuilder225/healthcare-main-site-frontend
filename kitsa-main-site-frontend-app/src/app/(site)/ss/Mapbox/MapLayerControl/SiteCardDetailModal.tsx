@@ -140,7 +140,7 @@ const createUrlManager = () => {
       await navigator.clipboard.writeText(shareUrl);
       showSuccessToast("Link copied to clipboard");
     } catch {
-      showErrorToast("Failed to copy link");
+      console.error("Failed to copy link");
     }
   };
 
@@ -783,7 +783,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         setIsVerified(combinedResponse?.is_verified);
         setIsAIEnabled(combinedResponse?.is_ehr_connected);
       } catch (error) {
-        showErrorToast(error instanceof Error ? error.message : String(error));
+        console.error(error instanceof Error ? error.message : String(error));
       } finally {
         updateState({ isLoading: false });
       }
@@ -833,7 +833,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       const user = localStorage.getItem("user-data");
 
       if (!user) {
-        showErrorToast("Please log in to save favourites");
+        console.error("Please log in to save favourites");
         return;
       }
 
@@ -863,7 +863,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           : "Site saved successfully"
       );
     } catch (error) {
-      showErrorToast(error instanceof Error ? error.message : String(error));
+      console.error(error instanceof Error ? error.message : String(error));
     }
   }, [
     state.siteId,

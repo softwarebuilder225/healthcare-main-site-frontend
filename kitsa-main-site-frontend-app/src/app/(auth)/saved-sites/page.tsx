@@ -221,7 +221,7 @@ export default function SavedSitesPage() {
 
   const toggleFavorite = async (row: any) => {
     if (!isAuthenticated || !user) {
-      showErrorToast("Please log in to save favourites");
+      console.error("Please log in to save favourites");
       return;
     }
 
@@ -255,7 +255,7 @@ export default function SavedSitesPage() {
 
       showSuccessToast("Site removed from saved sites");
     } catch (error) {
-      showErrorToast("Failed to remove site from saved sites");
+      console.error("Failed to remove site from saved sites");
     } finally {
       setLoadingRowId(null);
     }
@@ -350,7 +350,7 @@ export default function SavedSitesPage() {
         console.warn("Error updating favorites cache:", e);
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch saved sites.");
+      console.error(err?.message || "Failed to fetch saved sites.");
     }
   };
 

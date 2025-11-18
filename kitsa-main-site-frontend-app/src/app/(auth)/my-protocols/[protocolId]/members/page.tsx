@@ -182,7 +182,7 @@ export default function ProtocolMembersPage() {
         );
       })
       .catch((err) => {
-        showErrorToast(err?.message || "Failed to delete user.");
+        console.error(err?.message || "Failed to delete user.");
       })
       .finally(() => {
         setShowDeleteModal(false);
@@ -231,7 +231,7 @@ export default function ProtocolMembersPage() {
       );
 
       if (!curOrg) {
-        showErrorToast("Invalid organization.");
+        console.error("Invalid organization.");
         return;
       }
 
@@ -258,7 +258,7 @@ export default function ProtocolMembersPage() {
       })
       .catch((err) => {
         console.error(err);
-        showErrorToast(err?.message || "Failed to fetch protocol details");
+        console.error(err?.message || "Failed to fetch protocol details");
       })
       .finally(() => {
         setLoading(false);
@@ -374,7 +374,7 @@ export default function ProtocolMembersPage() {
         setShowNewModal(false);
       })
       .catch((err) => {
-        showErrorToast(err?.message || "Failed to create protocol Member");
+        console.error(err?.message || "Failed to create protocol Member");
       })
       .finally(() => {
         setIsSaving(false);
@@ -409,7 +409,7 @@ export default function ProtocolMembersPage() {
         showSuccessToast("Successfully updated.");
       })
       .catch((err) => {
-        showErrorToast(err?.message || "Failed to update protocol member.");
+        console.error(err?.message || "Failed to update protocol member.");
       })
       .finally(() => {
         setIsSaving(false);

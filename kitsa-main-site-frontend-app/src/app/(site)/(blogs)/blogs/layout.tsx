@@ -2,6 +2,7 @@
 
 import { useEffect, useState, ReactNode } from "react";
 
+
 /**
  * Client component wrapper that creates a static height for the main content area
  * based on the header height

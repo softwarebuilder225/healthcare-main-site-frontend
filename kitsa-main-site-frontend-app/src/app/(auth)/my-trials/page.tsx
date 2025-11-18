@@ -235,7 +235,7 @@ export default function MyTrialsPage() {
       setAvailableTags(convertSingleOptions(responseData?.tags || []));
       setStatusOptions(convertStatusFilterOptions(responseData?.status || []));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -281,7 +281,7 @@ export default function MyTrialsPage() {
         total: responseData?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch my trials");
+      console.error(err?.message || "Failed to fetch my trials");
     }
   };
 

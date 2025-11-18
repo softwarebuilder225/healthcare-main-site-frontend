@@ -4,17 +4,7 @@ import { generateMetadata } from "@/utils/seo";
 import SponsorHero from "./hero";
 import InsightsByNumbers from "./insights";
 import KeyFeatures from "./key-features";
-// import InSites from "./InSites";
-// import Keys from "./Keys";
 import KeyBenefits from "./key-benefits";
-
-// import SiteSelectionMain from "./SiteSelection/Main";
-// import FindRightSites from "./SiteSelection/FindRightSites";
-// import SelectRightSite from "./SiteSelection/SelectRightSite";
-// import ProtocolFeasibilityMain from "./ProtocolFeasibility/Main";
-// import OptimizeTrial from "./ProtocolFeasibility/OptimizeTrial";
-// import Kitsa from "./ProtocolFeasibility/Kitsa";
-// import PartnerWithKitsa from "./PartnerWithKitsa";
 
 export const metadata: Metadata = generateMetadata({
   title: "Clinical Trial Services for Research Sites | Kitsa Health",
@@ -34,11 +24,11 @@ export const metadata: Metadata = generateMetadata({
     "trial success",
     "sponsor solutions"
   ],
-  canonical: "https://kitsa.com/for-sponsors",
+  canonical: "https://kitsa.com/for-sponsors", // keep non-www, no trailing slash
 });
 
 function Sponsors() {
-  const jsonLd = {
+  const serviceJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
     name: "Clinical Trial Site Selection & Protocol Feasibility",
@@ -59,17 +49,23 @@ function Sponsors() {
     }
   };
 
+  const webPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://kitsa.com/for-sponsors#webpage",
+    url: "https://kitsa.com/for-sponsors",
+    name: "Clinical Trial Services for Research Sites | Kitsa Health",
+    description: "Comprehensive clinical trial services for research sites.",
+    isPartOf: { "@type": "Website", url: "https://kitsa.com", name: "Kitsa" }
+  };
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }} />
       <SponsorHero />
       <InsightsByNumbers />
       <KeyFeatures />
-      {/* <InSites /> */}
-      {/* <Keys /> */}
       <KeyBenefits />
     </>
   );

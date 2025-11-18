@@ -169,7 +169,7 @@ export default function SmartMatchJobsPage({
       setData(jobs);
       setPagination((p) => ({ ...p, total: total_items }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch smart match jobs data");
+      console.error(err?.message || "Failed to fetch smart match jobs data");
     }
   };
 

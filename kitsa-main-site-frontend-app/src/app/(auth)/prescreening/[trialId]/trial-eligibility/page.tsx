@@ -168,7 +168,7 @@ const TrialEligibilityPage = ({
       setUpdatedInCriteriaList(responseData?.inclusion || []);
       setUpdatedExCriteriaList(responseData?.exclusion || []);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load criteria dashboard");
+      console.error(err?.message || "Failed to load criteria dashboard");
     }
   };
 
@@ -184,7 +184,7 @@ const TrialEligibilityPage = ({
         setQueryData(responseData);
       }
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to load local queries");
+      console.error(err.message || "Failed to load local queries");
     }
   };
 
@@ -200,7 +200,7 @@ const TrialEligibilityPage = ({
       const responseData = await kaIELocalQueriesSave(payload);
       showSuccessToast(responseData?.message || "Query saved successfully");
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to save query");
+      console.error(err.message || "Failed to save query");
     }
   };
 
@@ -211,7 +211,7 @@ const TrialEligibilityPage = ({
       });
       setTableDefinitions(tables);
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to load volunteer table structure");
+      console.error(err.message || "Failed to load volunteer table structure");
     }
   };
 
@@ -290,7 +290,7 @@ const TrialEligibilityPage = ({
     const errors = validateQuery(queryData);
 
     if (errors.length > 0) {
-      showErrorToast(errors.join("\n"));
+      console.error(errors.join("\n"));
       return;
     }
 

@@ -857,7 +857,7 @@ if (typeof window !== "undefined") {
     facilityData: any = {}
   ) => {
     if (!facilityId) {
-      showErrorToast("Unable to display site details. Missing site ID.");
+      console.error("Unable to display site details. Missing site ID.");
       return;
     }
 
@@ -932,7 +932,7 @@ if (typeof window !== "undefined") {
           : "Site removed from saved sites"
       );
     } catch (error) {
-      showErrorToast(error instanceof Error ? error.message : String(error));
+      console.error(error instanceof Error ? error.message : String(error));
     } finally {
       heartButtons.forEach((button) => button.classList.remove("opacity-50"));
     }

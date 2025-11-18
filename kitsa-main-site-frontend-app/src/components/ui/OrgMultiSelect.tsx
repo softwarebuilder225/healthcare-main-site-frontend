@@ -89,7 +89,7 @@ const OrgMultiSelect: React.FC<OrgMultiSelectProps> = ({
         );
       showSuccessToast(response?.message || "Successfully saved");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save");
+      console.error(err?.message || "Failed to save");
     } finally {
       setSaving(false);
     }

@@ -105,7 +105,7 @@ export default function SectionDetailsPage() {
           setSectionDetails(response);
         })
         .catch((err: any) => {
-          showErrorToast(err?.message || "Failed to fetch existing scenario");
+          console.error(err?.message || "Failed to fetch existing scenario");
         })
         .finally(() => {
           setLoading(false);
@@ -196,7 +196,7 @@ export default function SectionDetailsPage() {
       setIsSaving(true);
       if (isAddMode) {
         if (!selectedSectionType) {
-          showErrorToast("Please choose the section type");
+          console.error("Please choose the section type");
           return;
         }
 
@@ -225,7 +225,7 @@ export default function SectionDetailsPage() {
       }
       showSuccessToast(successMsg);
     } catch (err: any) {
-      showErrorToast(err?.message || failureMsg);
+      console.error(err?.message || failureMsg);
     } finally {
       setIsSaving(false);
       router.push(`/my-trials/${protocolId}/section`);
@@ -239,7 +239,7 @@ export default function SectionDetailsPage() {
       });
       setProtocolDetails(responseData);
     } catch (err: any) {
-      showErrorToast(
+      console.error(
         err?.message || "Failed to fetch protocol sponsor trial detail"
       );
     }

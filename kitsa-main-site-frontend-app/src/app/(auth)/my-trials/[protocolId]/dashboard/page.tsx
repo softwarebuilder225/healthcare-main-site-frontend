@@ -256,7 +256,7 @@ export default function MyTrialDashboardPage() {
       setAvailableTags(convertSingleOptions(responseData?.tags || []));
       setStatusOptions(convertStatusFilterOptions(responseData?.status || []));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -280,7 +280,7 @@ export default function MyTrialDashboardPage() {
         total: responseData ? 1 : 0,
       }));
     } catch (err: any) {
-      // showErrorToast(err?.message || "Failed to fetch my protocols");
+      // console.error(err?.message || "Failed to fetch my protocols");
       console.log(err?.message || "Failed to fetch protocol details");
     }
   };

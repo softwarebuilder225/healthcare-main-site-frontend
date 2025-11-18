@@ -118,7 +118,7 @@ export default function SectionWorkflowPage({
         );
 
         if (!curOrg) {
-          showErrorToast("Invalid organization.");
+          console.error("Invalid organization.");
           return;
         }
 
@@ -130,7 +130,7 @@ export default function SectionWorkflowPage({
         setOriginalWorkflowStages(workflow_stages);
       } catch (error: any) {
         console.error("Initialization error:", error);
-        showErrorToast(error?.message || "Failed to load protocol data.");
+        console.error(error?.message || "Failed to load protocol data.");
       } finally {
         setLoading(false);
       }
@@ -175,7 +175,7 @@ export default function SectionWorkflowPage({
       );
     } catch (error: any) {
       console.error("Save workflow error:", error);
-      showErrorToast(error?.message || "Failed to update workflow editable.");
+      console.error(error?.message || "Failed to update workflow editable.");
     } finally {
       setSaving(false);
     }
@@ -205,7 +205,7 @@ export default function SectionWorkflowPage({
       showSuccessToast("Workflow members updated successfully!");
     } catch (error: any) {
       console.error("Save workflow error:", error);
-      showErrorToast(error?.message || "Failed to update workflow members.");
+      console.error(error?.message || "Failed to update workflow members.");
     } finally {
       setSaving(false);
     }

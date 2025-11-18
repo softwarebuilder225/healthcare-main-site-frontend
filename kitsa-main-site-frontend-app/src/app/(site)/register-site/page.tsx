@@ -297,7 +297,7 @@ const RegisterSite = () => {
 
     // Validate CAPTCHA
     if (data.captcha !== captchaData.answer.toString()) {
-      showErrorToast("Incorrect CAPTCHA answer. Please try again.");
+      console.error("Incorrect CAPTCHA answer. Please try again.");
       refreshCaptcha();
       return;
     }
@@ -344,7 +344,7 @@ const RegisterSite = () => {
       let errorMessage =
         (error instanceof Error && error.message) ||
         `Failed to register site request. Please try again.`;
-      showErrorToast(errorMessage);
+      console.error(errorMessage);
       refreshCaptcha(); // Reset CAPTCHA on error
     } finally {
       setIsRegistering(false);
