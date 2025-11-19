@@ -84,7 +84,7 @@ export default function ChatBox({
 
   // Initial scroll to bottom when component mounts with messages
   useEffect(() => {
-    if (messages.length > 0) {
+    if (messages?.length > 0) {
       // Use a longer delay for initial load to ensure everything is rendered
       const timeoutId = setTimeout(() => {
         if (messagesEndRef.current) {
@@ -173,7 +173,7 @@ export default function ChatBox({
           ref={messagesContainerRef}
           className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-white"
         >
-          {messages.length === 0 ? (
+          {messages?.length === 0 ? (
             <div className="text-center py-8">
               <RobotOutlined className="text-3xl text-gray-300 mb-3" />
               <p className="text-sm text-gray-500 mb-1">No messages yet</p>
@@ -183,7 +183,7 @@ export default function ChatBox({
             </div>
           ) : (
             <>
-              {messages.map((msg: Message) => (
+              {messages?.map((msg: Message) => (
                 <MessageItem
                   key={msg.id}
                   message={msg}

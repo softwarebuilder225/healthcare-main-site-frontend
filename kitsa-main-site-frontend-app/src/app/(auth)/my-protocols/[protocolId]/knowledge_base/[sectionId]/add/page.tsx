@@ -397,31 +397,27 @@ const KnowledgeBaseAdd = ({
           </div>
 
           <TabPanel value={value} index={0}>
-            {loadingAgent || !currentConversation || !user ? (
-              <Spin size={"large"} />
-            ) : (
-              <ResearchAgent
-                protocolId={protocolId}
-                conversations={history}
-                currentConversation={currentConversation}
-                kbItems={knowledgeBaseItems}
-                kbFilters={kbFilters}
-                kbPagination={kbItemsPagination}
-                loading={loadingAgent}
-                user={user as OAuthUser}
-                isAuthenticated={isAuthenticated}
-                logout={logout}
-                setShowStartModal={setShowStartModal}
-                onAddToKB={handleAddToKnowledgeBase}
-                onDeleteKB={handleDeleteKnowledgBase}
-                onSelectConversation={handleSelectConversation}
-                fetchAgentResults={fetchAgentResearchResult}
-                handleApplyFilters={handleKBApplyFilters}
-                handleFilterChange={handleKBFilterChange}
-                handleRemoveFilter={handleKBRemoveFilter}
-                handleResetFilters={handleKBResetFilters}
-              />
-            )}
+            <ResearchAgent
+              protocolId={protocolId}
+              conversations={history}
+              currentConversation={currentConversation as any}
+              kbItems={knowledgeBaseItems}
+              kbFilters={kbFilters}
+              kbPagination={kbItemsPagination}
+              loading={loadingAgent || !currentConversation || !user}
+              user={user as OAuthUser}
+              isAuthenticated={isAuthenticated}
+              logout={logout}
+              setShowStartModal={setShowStartModal}
+              onAddToKB={handleAddToKnowledgeBase}
+              onDeleteKB={handleDeleteKnowledgBase}
+              onSelectConversation={handleSelectConversation}
+              fetchAgentResults={fetchAgentResearchResult}
+              handleApplyFilters={handleKBApplyFilters}
+              handleFilterChange={handleKBFilterChange}
+              handleRemoveFilter={handleKBRemoveFilter}
+              handleResetFilters={handleKBResetFilters}
+            />
           </TabPanel>
           <TabPanel value={value} index={1}>
             <DataSources />
