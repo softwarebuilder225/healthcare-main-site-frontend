@@ -16,8 +16,8 @@ import {
   deleteKnowledgeBase,
   addAgentResultsToKnowledgeBase,
   sendMessageToResearchAgent,
-  startNewKBChat,
 } from "@/app/api/my-protocols/kb";
+import { startNewChat } from "@/app/api/my-protocols";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
 import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
@@ -34,7 +34,7 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import { OAuthUser } from "@/types/auth";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 
-// ===========================|| TRIALS - DETAIL ||=========================== //
+// ===========================|| MY PROTOCOL - SECTION DASHBOARD - KNOWLEDGE BASE- ADD ||=========================== //
 
 const KnowledgeBaseAdd = ({
   params,
@@ -246,8 +246,9 @@ const KnowledgeBaseAdd = ({
   const handleNewChat = async () => {
     setSaving(true);
     try {
-      const { conversation } = await startNewKBChat({
+      const { conversation } = await startNewChat({
         protocol_id: protocolId,
+        section_id: sectionId,
         force_new: true,
         message_limit: 50,
       });

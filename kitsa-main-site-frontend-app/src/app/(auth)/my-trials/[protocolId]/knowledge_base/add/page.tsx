@@ -16,8 +16,8 @@ import {
   deleteKnowledgeBase,
   addAgentResultsToKnowledgeBase,
   sendMessageToResearchAgent,
-  startNewKBChat,
 } from "@/app/api/my-protocols/kb";
+import { startNewChat } from "@/app/api/my-protocols";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
 import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
@@ -78,8 +78,6 @@ const KnowledgeBaseAdd = ({
   const [loadingAgent, setLoadingAgent] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
-  const [loadingDataSources, setLoadingDataSources] = useState(false);
-  const [loadingClinicalGov, setLoadingClinicalGov] = useState(false);
 
   const [kbFilterTags, setKBFilterTags] = useState<AutocompleteOption[]>([]);
   const [kbItemsPagination, setKBItemPagination] = useState({
@@ -242,8 +240,9 @@ const KnowledgeBaseAdd = ({
   const handleNewChat = async () => {
     setSaving(true);
     try {
-      const { conversation } = await startNewKBChat({
+      const { conversation } = await startNewChat({
         protocol_id: protocolId,
+        section_id: sectionId,
         force_new: true,
         message_limit: 50,
       });
