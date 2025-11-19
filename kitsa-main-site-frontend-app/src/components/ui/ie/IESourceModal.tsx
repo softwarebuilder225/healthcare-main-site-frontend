@@ -77,6 +77,8 @@ interface IESourceModalProps {
   ieSource?: IESource | null;
   onSave: (data: any) => Promise<void>;
   mode?: "add" | "edit";
+  saving?: boolean;
+  loading?: boolean;
 }
 
 export default function IESourceModal({
@@ -85,8 +87,9 @@ export default function IESourceModal({
   ieSource,
   onSave,
   mode = "add",
+  loading = false,
+  saving = false,
 }: IESourceModalProps) {
-  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<
     "success" | "error" | "info" | ""
@@ -243,7 +246,6 @@ export default function IESourceModal({
   }, [ieSource, mode, reset, clearErrors]);
 
   const onSubmit = async (data: IESourceFormValues) => {
-    setLoading(true);
     clearMessage();
 
     try {
@@ -322,8 +324,6 @@ export default function IESourceModal({
 
       setMessage(errorMessage);
       setMessageType("error");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -390,18 +390,21 @@ export default function IESourceModal({
 
   const modalTitle = mode === "add" ? "Add IE Source" : "Edit IE Source";
   const submitButtonText = mode === "add" ? "Create IE Source" : "Save Changes";
-  const loadingText = mode === "add" ? "Creating..." : "Saving...";
+  const savingText = mode === "add" ? "Creating..." : "Saving...";
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-5xl w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">{modalTitle}</h2>
+          <h2 className="text-xl font-semibold">
+            {modalTitle}
+            {loading && " (Loading details...)"}
+          </h2>
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
+            disabled={loading || saving}
           >
             <CloseOutlined className="text-lg" />
           </button>
@@ -432,7 +435,7 @@ export default function IESourceModal({
                     error={!!errors.trial_id}
                     helperText={errors.trial_id?.message}
                     placeholder="e.g., NCT00001159"
-                    disabled={loading}
+                    disabled={loading || saving}
                     {...register("trial_id")}
                     onChange={(e) => {
                       clearMessage();
@@ -449,7 +452,7 @@ export default function IESourceModal({
                     error={!!errors.version_name}
                     helperText={errors.version_name?.message}
                     placeholder="e.g., Protocol v1.2"
-                    disabled={loading}
+                    disabled={loading || saving}
                     {...register("version_name")}
                     onChange={(e) => {
                       clearMessage();
@@ -465,7 +468,7 @@ export default function IESourceModal({
                     error={!!errors.trial_display_name}
                     helperText={errors.trial_display_name?.message}
                     placeholder="Display name"
-                    disabled={loading}
+                    disabled={loading || saving}
                     {...register("trial_display_name")}
                     onChange={(e) => {
                       clearMessage();
@@ -483,7 +486,7 @@ export default function IESourceModal({
                     error={!!errors.trial_title}
                     helperText={errors.trial_title?.message}
                     placeholder="Full trial title"
-                    disabled={loading}
+                    disabled={loading || saving}
                     {...register("trial_title")}
                     onChange={(e) => {
                       clearMessage();
@@ -551,7 +554,7 @@ export default function IESourceModal({
                     error={!!errors.notes}
                     helperText={errors.notes?.message}
                     placeholder="Additional notes"
-                    disabled={loading}
+                    disabled={loading || saving}
                     {...register("notes")}
                     onChange={(e) => {
                       clearMessage();
@@ -571,7 +574,7 @@ export default function IESourceModal({
                   title="Add Sponsor"
                   variant="secondary"
                   onClick={handleAddSponsor}
-                  disabled={loading}
+                  disabled={loading || saving}
                   type="button"
                 />
               </div>
@@ -588,7 +591,7 @@ export default function IESourceModal({
                         placeholder="Sponsor Name"
                         error={!!errors.sponsors?.[index]?.name}
                         helperText={errors.sponsors?.[index]?.name?.message}
-                        disabled={loading}
+                        disabled={loading || saving}
                         {...register(`sponsors.${index}.name`)}
                       />
                     </div>
@@ -606,7 +609,7 @@ export default function IESourceModal({
                               field.onChange(v === "" ? null : v); // <- map "" back to null
                             }}
                             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            disabled={loading}
+                            disabled={loading || saving}
                           >
                             <option value="">Select Agency Class</option>
                             {agencyClassOptions.map(
@@ -634,7 +637,7 @@ export default function IESourceModal({
                               field.onChange(v === "" ? null : v);
                             }}
                             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            disabled={loading}
+                            disabled={loading || saving}
                           >
                             <option value="">Select Type</option>
                             {leadOrCollaboratorOptions.map((option) => (
@@ -652,7 +655,7 @@ export default function IESourceModal({
                         type="button"
                         onClick={() => removeSponsor(index)}
                         className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
-                        disabled={loading}
+                        disabled={loading || saving}
                       >
                         <DeleteOutlined className="text-lg" />
                       </button>
@@ -687,7 +690,7 @@ export default function IESourceModal({
                         error={!!errors.minimum_age}
                         helperText={errors.minimum_age?.message}
                         placeholder="0"
-                        disabled={loading}
+                        disabled={loading || saving}
                         min={0}
                         max={120}
                         {...register("minimum_age", {
@@ -707,7 +710,7 @@ export default function IESourceModal({
                         placeholder="120"
                         min={0}
                         max={120}
-                        disabled={loading}
+                        disabled={loading || saving}
                         {...register("maximum_age", {
                           setValueAs: (v) =>
                             v === "" ? null : parseInt(v, 10),
@@ -731,7 +734,7 @@ export default function IESourceModal({
                         <Checkbox
                           checked={selectedGenders.includes(gender)}
                           onChange={() => handleGenderChange(gender)}
-                          disabled={loading}
+                          disabled={loading || saving}
                         />
                         <span className="text-sm text-gray-700">
                           {gender.charAt(0) + gender.slice(1).toLowerCase()}
@@ -757,7 +760,7 @@ export default function IESourceModal({
                 error={!!errors.eligibility_criteria}
                 helperText={errors.eligibility_criteria?.message}
                 placeholder="Enter inclusion and exclusion criteria..."
-                disabled={loading}
+                disabled={loading || saving}
                 {...register("eligibility_criteria")}
                 onChange={(e) => {
                   clearMessage();
@@ -775,14 +778,14 @@ export default function IESourceModal({
             variant="tertiary"
             size="large"
             onClick={handleClose}
-            disabled={loading}
+            disabled={loading || saving}
           />
           <Button
-            title={loading ? loadingText : submitButtonText}
+            title={saving ? savingText : submitButtonText}
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading || (!isDirty && mode === "edit")}
+            disabled={loading || saving || (!isDirty && mode === "edit")}
           />
         </div>
       </div>
