@@ -37,11 +37,17 @@ export default function QASectionModal({
   // Initialize local form data only when modal opens (not when formData changes)
   useEffect(() => {
     if (isOpen) {
-      // Extract only the data for questions in this section
+      // Extract only the data for questions in this section (excluding year_established)
       const sectionData: Record<string, any> = {};
-      questions.forEach((question) => {
-        sectionData[question.question_id] = formData[question.question_id];
-      });
+      questions
+        .filter(
+          (question: any) =>
+            question.question_id !== "year_established" &&
+            !question.label?.toLowerCase().includes("year established")
+        )
+        .forEach((question) => {
+          sectionData[question.question_id] = formData[question.question_id];
+        });
       setLocalFormData(sectionData);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -357,7 +363,13 @@ export default function QASectionModal({
         </div>
         <div className="flex-1 overflow-y-auto p-6">
           <div className="lg:flex lg:flex-wrap">
-            {questions.map((question: any) => renderFormField(question))}
+            {questions
+              .filter(
+                (question: any) =>
+                  question.question_id !== "year_established" &&
+                  !question.label?.toLowerCase().includes("year established")
+              )
+              .map((question: any) => renderFormField(question))}
           </div>
         </div>
         <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
