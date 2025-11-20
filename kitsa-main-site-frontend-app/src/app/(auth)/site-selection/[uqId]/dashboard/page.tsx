@@ -610,14 +610,17 @@ export default function SiteSelectionDashboardPage() {
   ];
 
   const tableButtons = [
-    // {
-    //   onClick: () => {
-    //     router.push("/site-agent");
-    //   },
-    //   ariaLabel: "site-agent",
-    //   title: "Site Agent",
-    //   variant: "secondary" as const,
-    // },
+    {
+      onClick: () => {
+        // router.push("/site-agent");
+        router.push(
+          `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
+        );
+      },
+      ariaLabel: "site-agent",
+      title: "Site Agent",
+      variant: "secondary" as const,
+    },
     {
       type: "ActionButton",
       title: "Actions",
