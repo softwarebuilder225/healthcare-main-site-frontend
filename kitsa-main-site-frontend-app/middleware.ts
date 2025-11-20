@@ -9,6 +9,7 @@ const PROTECTED_ROUTES = [
   "/my-protocols",
   "/my-trials",
   "/manage-sites",
+  "/manage-org",
   "/site-agent",
   "/trial-finder",
   "/prescreening",

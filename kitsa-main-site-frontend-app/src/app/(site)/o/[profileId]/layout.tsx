@@ -4,12 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useParams, useRouter } from "next/navigation";
 
-import { InfoCircleOutlined, EditOutlined } from "@ant-design/icons";
-import Button from "@/components/ui/Button";
+import { InfoCircleOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { updateOrgProfile } from "@/app/api/manage-orgs";
-import EditOrgProfileIdModal from "./EditOrgProfileIdModal";
 
 export default function ManageSiteLayout({
   children,
@@ -18,7 +14,6 @@ export default function ManageSiteLayout({
 }) {
   const pathname = usePathname();
   const params = useParams();
-  const router = useRouter();
   const profileId = params?.profileId as string;
 
   const tabs = [
@@ -31,9 +26,6 @@ export default function ManageSiteLayout({
   ];
 
   const [headerHeight, setHeaderHeight] = useState(0);
-  const [isEditProfileIdModalOpen, setIsEditProfileIdModalOpen] =
-    useState(false);
-  const [isUpdatingProfileId, setIsUpdatingProfileId] = useState(false);
 
   useEffect(() => {
     // Get the header element and its height
@@ -56,21 +48,6 @@ export default function ManageSiteLayout({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const handleUpdateProfileId = async (newProfileId: string) => {
-    try {
-      setIsUpdatingProfileId(true);
-      await updateOrgProfile({ profile_id: newProfileId.trim() });
-      showSuccessToast("Profile ID updated successfully!");
-      setIsEditProfileIdModalOpen(false);
-      // Navigate to the new profile ID URL
-      router.push(`/o/${newProfileId.trim()}`);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update profile ID");
-    } finally {
-      setIsUpdatingProfileId(false);
-    }
-  };
-
   return (
     <main
       style={{
@@ -83,19 +60,6 @@ export default function ManageSiteLayout({
           className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
           border={true}
         >
-          <div className="flex gap-2 mb-2">
-            <div className="flex text-lg font-medium items-center gap-2 text-sm text-secondary">
-              <span>Profile ID: {profileId}</span>
-              <button
-                onClick={() => setIsEditProfileIdModalOpen(true)}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                title="Edit profile ID"
-              >
-                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-              </button>
-            </div>
-          </div>
-
           <div className="mb-2 md:mb-4">
             <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">
               {tabs.map((tab) => (
@@ -121,14 +85,6 @@ export default function ManageSiteLayout({
           <div className="w-full">{children}</div>
         </MainCard>
       </div>
-
-      <EditOrgProfileIdModal
-        isOpen={isEditProfileIdModalOpen}
-        onClose={() => setIsEditProfileIdModalOpen(false)}
-        currentProfileId={profileId}
-        loading={isUpdatingProfileId}
-        onConfirm={handleUpdateProfileId}
-      />
     </main>
   );
 }

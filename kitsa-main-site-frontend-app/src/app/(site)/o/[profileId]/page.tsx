@@ -9,16 +9,11 @@ import React, {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
-  EditOutlined,
   MailOutlined,
   PhoneOutlined,
   UserOutlined,
   GlobalOutlined,
   CameraOutlined,
-  DeleteOutlined,
-  UploadOutlined,
-  PlusOutlined,
-  LoadingOutlined,
 } from "@ant-design/icons";
 import {
   MapPin,
@@ -33,36 +28,14 @@ import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showErrorToast } from "@/components/ui/Toast";
 import ProfileImage from "@/components/ui/ProfileImage";
-import Button from "@/components/ui/Button";
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import EditOrgNameModal from "./EditOrgNameModal";
-import EditOrgAddressModal from "./EditOrgAddressModal";
-import SocialProfilesModal from "./SocialProfilesModal";
-import PrimaryContactModal from "./PrimaryContactModal";
-import SecondaryContactModal from "./SecondaryContactModal";
-import ContactDetailsModal from "./ContactDetailsModal";
 import {
   getOrgDetailInfo,
   getOrgSitesList,
   getOrgDetailQA,
 } from "@/app/api/org";
-import {
-  updateOrgContact,
-  updateOrgLocation,
-  updateOrgProfile,
-  updateOrgInfo,
-  getOrgQADefinitions,
-  updateOrgQA,
-  uploadOrgPhotos,
-  listOrgPhotos,
-  deleteOrgPhoto,
-  deleteAllOrgPhotos,
-} from "@/app/api/manage-orgs";
-import OrgInformationModal from "./OrgInformationModal";
-import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
-import QASectionModal from "./QASectionModal";
+import { listOrgPhotos } from "@/app/api/manage-orgs";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -79,9 +52,8 @@ const SiteLocationMap: React.FC<{
   latitude?: number;
   longitude?: number;
   siteName?: string;
-  onEdit?: () => void;
   useFullHeight?: boolean;
-}> = ({ latitude, longitude, siteName, onEdit, useFullHeight = false }) => {
+}> = ({ latitude, longitude, siteName, useFullHeight = false }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
@@ -136,40 +108,22 @@ const SiteLocationMap: React.FC<{
   if (!validLatitude || !validLongitude) {
     return (
       <div
-        className={`w-full ${heightClass} bg-gray-100 rounded-lg flex items-center justify-center relative group`}
+        className={`w-full ${heightClass} bg-gray-100 rounded-lg flex items-center justify-center`}
       >
         <p className="text-gray-500 text-sm">
           {latitude !== undefined && longitude !== undefined
             ? "Invalid coordinates - please check latitude and longitude values"
             : "Location not available"}
         </p>
-        {onEdit && (
-          <button
-            onClick={onEdit}
-            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
-            title="Edit coordinates"
-          >
-            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-          </button>
-        )}
       </div>
     );
   }
 
   return (
     <div
-      className={`w-full ${heightClass} rounded-lg overflow-hidden border border-gray-200 relative group`}
+      className={`w-full ${heightClass} rounded-lg overflow-hidden border border-gray-200`}
     >
       <div ref={mapContainerRef} className="w-full h-full" />
-      {onEdit && (
-        <button
-          onClick={onEdit}
-          className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors z-10"
-          title="Edit coordinates"
-        >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-        </button>
-      )}
     </div>
   );
 };
@@ -190,7 +144,7 @@ const SiteImageSlider: React.FC<{
           : prevIndex + 1
         : 0
     );
-  }, [photos]);
+  }, [photos.length]);
 
   const prevSlide = useCallback(() => {
     setCurrentIndex((prevIndex) =>
@@ -200,7 +154,11 @@ const SiteImageSlider: React.FC<{
           : prevIndex - 1
         : 0
     );
-  }, [photos]);
+  }, [photos.length]);
+
+  const goToSlide = useCallback((index: number) => {
+    setCurrentIndex(index);
+  }, []);
 
   useEffect(() => {
     if (isAutoPlaying && photos && photos.length > 1) {
@@ -213,7 +171,7 @@ const SiteImageSlider: React.FC<{
         clearInterval(intervalRef.current);
       }
     };
-  }, [isAutoPlaying, nextSlide, photos]);
+  }, [isAutoPlaying, nextSlide, photos.length]);
 
   if (!photos || photos.length === 0) {
     return (
@@ -226,48 +184,85 @@ const SiteImageSlider: React.FC<{
   const active = photos[Math.min(currentIndex, photos.length - 1)];
 
   return (
-    <div className="relative w-full h-full group">
-      <ProfileImage
-        src={active?.medium_url || ""}
-        alt={active?.title || siteName || "Site image"}
-        fallbackSrc=""
-        className="w-full h-full object-cover rounded-[8px]"
-      />
+    <div className="relative w-full h-[250px] rounded-lg overflow-hidden border border-gray-200 group">
+      {/* Main Image */}
+      <div className="relative w-full h-full">
+        <ProfileImage
+          src={active?.medium_url || ""}
+          alt={active?.title || siteName || "Organization image"}
+          fallbackSrc=""
+          className="w-full h-full object-cover"
+        />
 
-      {/* Navigation Arrows */}
+        {/* Overlay with site name */}
+        {siteName && (
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+            <h3 className="text-white font-semibold text-sm">{siteName}</h3>
+          </div>
+        )}
+
+        {/* Navigation Arrows */}
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={prevSlide}
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+              aria-label="Previous image"
+            >
+              <Icon icon="tabler:chevron-left" className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+              aria-label="Next image"
+            >
+              <Icon icon="tabler:chevron-right" className="w-4 h-4" />
+            </button>
+          </>
+        )}
+
+        {/* Play/Pause Button */}
+        {photos.length > 1 && (
+          <button
+            onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+            className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+            aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
+          >
+            <Icon
+              icon={
+                isAutoPlaying ? "tabler:player-pause" : "tabler:player-play"
+              }
+              className="w-4 h-4"
+            />
+          </button>
+        )}
+      </div>
+
+      {/* Dots Indicator */}
       {photos.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={prevSlide}
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Previous image"
-          >
-            <Icon icon="tabler:chevron-left" className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={nextSlide}
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Next image"
-          >
-            <Icon icon="tabler:chevron-right" className="w-4 h-4" />
-          </button>
-        </>
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-2">
+          {photos.map((photo, index) => (
+            <button
+              key={index}
+              onClick={() => goToSlide(index)}
+              className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                index === currentIndex
+                  ? "bg-white scale-125"
+                  : "bg-white/50 hover:bg-white/75"
+              }`}
+              aria-label={`Go to slide ${index + 1}`}
+            />
+          ))}
+        </div>
       )}
 
-      {/* Play/Pause Button */}
+      {/* Image Counter */}
       {photos.length > 1 && (
-        <button
-          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-          aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
-        >
-          <Icon
-            icon={isAutoPlaying ? "tabler:player-pause" : "tabler:player-play"}
-            className="w-4 h-4"
-          />
-        </button>
+        <div className="absolute top-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">
+          {currentIndex + 1} / {photos.length}
+        </div>
       )}
     </div>
   );
@@ -278,39 +273,12 @@ export default function InformationPage() {
 
   const [loading, setLoading] = useState(false);
   const [orgDetails, setOrgDetails] = useState<any>(null);
-  const [selectedMember, setSelectedMember] = useState<any | null>(null);
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
-  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
-  const [isPrimaryContactModalOpen, setIsPrimaryContactModalOpen] =
-    useState(false);
-  const [isSecondaryContactModalOpen, setIsSecondaryContactModalOpen] =
-    useState(false);
-  const [isSocialProfilesModalOpen, setIsSocialProfilesModalOpen] =
-    useState(false);
-  const [modalLoading, setModalLoading] = useState(false);
   const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
   const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
-  const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
-  const [isDeleteAllPhotosModalOpen, setIsDeleteAllPhotosModalOpen] =
-    useState(false);
-  const [isAllPhotosDeleting, setIsAllPhotosDeleting] = useState(false);
-  const [showLogoCropModal, setShowLogoCropModal] = useState(false);
-  const [selectedLogoImage, setSelectedLogoImage] = useState<File | null>(null);
-  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
-  const [isDeletingLogo, setIsDeletingLogo] = useState(false);
-  const [isDeleteLogoModalOpen, setIsDeleteLogoModalOpen] = useState(false);
-  const logoFileInputRef = useRef<HTMLInputElement>(null);
   const [orgSites, setOrgSites] = useState<any[]>([]);
   const [isLoadingSites, setIsLoadingSites] = useState(false);
-
-  // QA form state
-  const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
-  const [formData, setFormData] = useState<Record<string, any>>({});
-  const [isOrgInfoQAModalOpen, setIsOrgInfoQAModalOpen] = useState(false);
+  const [showMap, setShowMap] = useState(false); // Toggle between map and gallery
+  const [qaData, setQAData] = useState<Record<string, any>>({});
 
   useEffect(() => {
     const initialize = async () => {
@@ -319,10 +287,9 @@ export default function InformationPage() {
         await Promise.all([
           fetchOrgDetails(),
           fetchOrgPhotos(),
-          fetchQADefList(),
           fetchOrgSites(),
+          fetchOrgQA(),
         ]);
-        await fetchOrgQA();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch organization details.");
       } finally {
@@ -347,19 +314,6 @@ export default function InformationPage() {
     }
   };
 
-  const fetchQADefList = async () => {
-    try {
-      const responseData = await getOrgQADefinitions({
-        include_inactive: false,
-      });
-      if (responseData.status === "success") {
-        setQADefinitions(responseData.data?.groups || []);
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch QA definitions.");
-    }
-  };
-
   const fetchOrgQA = async () => {
     if (!profileId) return;
     try {
@@ -367,31 +321,8 @@ export default function InformationPage() {
         profile_id: String(profileId),
       });
       if (responseData.status === "success" && responseData.data?.groups) {
-        const formDataFromAPI: Record<string, any> = {};
-        Object.entries(responseData.data.groups).forEach(
-          ([, groupData]: [string, any]) => {
-            Object.entries(groupData).forEach(
-              ([questionId, value]: [string, any]) => {
-                if (value !== null && value !== undefined) {
-                  if (
-                    typeof value === "object" &&
-                    value.standard !== undefined
-                  ) {
-                    formDataFromAPI[questionId] = {
-                      standard: value.standard || [],
-                      custom: value.custom || [],
-                    };
-                  } else if (Array.isArray(value)) {
-                    formDataFromAPI[questionId] = value;
-                  } else {
-                    formDataFromAPI[questionId] = value;
-                  }
-                }
-              }
-            );
-          }
-        );
-        setFormData(formDataFromAPI);
+        // Store the groups object directly
+        setQAData(responseData.data.groups);
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch organization QA.");
@@ -422,7 +353,7 @@ export default function InformationPage() {
     if (!profileId) return;
     try {
       setIsLoadingPhotos(true);
-      const responseData = await listOrgPhotos();
+      const responseData = await listOrgPhotos(String(profileId));
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
       }
@@ -435,510 +366,6 @@ export default function InformationPage() {
       setOrgPhotos([]);
     } finally {
       setIsLoadingPhotos(false);
-    }
-  };
-
-  const handleSaveOrganizationInfo = async (data: {
-    email?: string;
-    website?: string;
-    phone?: string;
-  }) => {
-    try {
-      setModalLoading(true);
-      await updateOrgContact({
-        email: data.email,
-        website_url: data.website, // website from modal maps to website_url in API
-        phone: data.phone,
-      });
-      // Update local state instead of refetching
-      // Create a completely new contact object to ensure React detects the change
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        const updatedContact = {
-          ...(prev.contact || {}),
-          email: data.email !== undefined ? data.email : prev.contact?.email,
-          website_url:
-            data.website !== undefined
-              ? data.website
-              : prev.contact?.website_url,
-          phone: data.phone !== undefined ? data.phone : prev.contact?.phone,
-        };
-        return {
-          ...prev,
-          contact: updatedContact,
-        };
-      });
-      showSuccessToast("Organization information updated successfully!");
-      setIsEditModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(
-        error?.message || "Failed to update organization information"
-      );
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleRenameOrg = async (newName: string) => {
-    try {
-      setModalLoading(true);
-      await updateOrgInfo({ name: newName.trim() });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          name: newName.trim(),
-        };
-      });
-      showSuccessToast("Organization name updated!");
-      setIsRenameModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update organization name");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdateAddress = async (
-    addressData: Record<string, string | number>
-  ) => {
-    try {
-      setModalLoading(true);
-      await updateOrgLocation({
-        address1: addressData.address1 as string,
-        address2: addressData.address2 as string,
-        city: addressData.city as string,
-        state: addressData.state as string,
-        postal_code: addressData.postal_code as string,
-        country: addressData.country as string,
-        latitude: addressData.latitude as number,
-        longitude: addressData.longitude as number,
-      });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          address1: addressData.address1 as string,
-          address2: addressData.address2 as string,
-          city: addressData.city as string,
-          state: addressData.state as string,
-          postal_code: addressData.postal_code as string,
-          country: addressData.country as string,
-          latitude: addressData.latitude as number,
-          longitude: addressData.longitude as number,
-        };
-      });
-      showSuccessToast("Organization address updated!");
-      setIsAddressModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update organization address");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdatePrimaryContact = async (data: Record<string, string>) => {
-    try {
-      setModalLoading(true);
-      const primary_contact_info = {
-        name: data.primary_contact_name?.trim() || "",
-        role: data.primary_contact_role?.trim() || "",
-        email: data.primary_contact_email?.trim() || "",
-        phone: data.primary_contact_phone?.trim() || "",
-      };
-      await updateOrgContact({
-        primary_contact_info,
-      });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          contact: {
-            ...prev.contact,
-            primary_contact_info,
-          },
-        };
-      });
-      showSuccessToast("Primary contact updated!");
-      setIsPrimaryContactModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update primary contact");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdateSecondaryContact = async (data: Record<string, string>) => {
-    try {
-      setModalLoading(true);
-      const secondary_contact_info = {
-        name: data.secondary_contact_name?.trim() || "",
-        role: data.secondary_contact_role?.trim() || "",
-        email: data.secondary_contact_email?.trim() || "",
-        phone: data.secondary_contact_phone?.trim() || "",
-      };
-      await updateOrgContact({
-        secondary_contact_info,
-      });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          contact: {
-            ...prev.contact,
-            secondary_contact_info,
-          },
-        };
-      });
-      showSuccessToast("Secondary contact updated!");
-      setIsSecondaryContactModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update secondary contact");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdateSocialProfiles = async (data: any) => {
-    setModalLoading(true);
-    try {
-      // Update formData with social profile values
-      const updatedFormData = {
-        ...formData,
-        facebook_page_url: data.facebook_page_url?.trim() || "",
-        instagram_profile_url: data.instagram_profile_url?.trim() || "",
-        yelp_business_page_url: data.yelp_business_page_url?.trim() || "",
-        tiktok_profile_url: data.tiktok_profile_url?.trim() || "",
-        snapchat_profile_url: data.snapchat_profile_url?.trim() || "",
-        twitter_profile_url: data.twitter_profile_url?.trim() || "",
-        linkedIn_page_url: data.linkedIn_page_url?.trim() || "",
-        gitHub_profile_url: data.gitHub_profile_url?.trim() || "",
-        youtube_channel_url: data.youtube_channel_url?.trim() || "",
-        pinterest_profile_url: data.pinterest_profile_url?.trim() || "",
-      };
-      setFormData(updatedFormData);
-
-      // Build payload with updated formData
-      const defMap = buildDefinitionMap(qaDefinitions);
-      const payload: Record<string, any> = {};
-
-      Object.entries(updatedFormData).forEach(([questionId, value]) => {
-        const def = defMap[questionId];
-        if (!def) return;
-
-        if (def.form_field_type === "multiselect_with_other") {
-          if (
-            value &&
-            typeof value === "object" &&
-            value.standard !== undefined
-          ) {
-            const options = def?.allowed_values?.options || [];
-            const standardValues = (value.standard || []).map(
-              (label: string) => {
-                const option = options.find((opt: any) => opt.label === label);
-                return option?.value || label;
-              }
-            );
-            payload[questionId] = {
-              standard: standardValues,
-              custom: value.custom || [],
-            };
-          } else if (Array.isArray(value)) {
-            const options = def?.allowed_values?.options || [];
-            const standardSet = new Set(
-              options.map((opt: any) =>
-                opt?.value !== undefined ? opt.value : opt
-              )
-            );
-            const selectedValues: string[] = value as string[];
-            const standard: string[] = [];
-            const custom: string[] = [];
-            selectedValues.forEach((v) => {
-              if (standardSet.has(v)) standard.push(v);
-              else if (typeof v === "string" && v.trim().length > 0)
-                custom.push(v);
-            });
-            payload[questionId] = { standard, custom };
-          } else {
-            payload[questionId] = { standard: [], custom: [] };
-          }
-        } else if (def.form_field_type === "multiselect") {
-          const options = def?.allowed_values?.options || [];
-          const convertedValues = (value || []).map((label: string) => {
-            const option = options.find((opt: any) => opt.label === label);
-            return option?.value || label;
-          });
-          payload[questionId] = convertedValues;
-        } else {
-          payload[questionId] = value;
-        }
-      });
-
-      const response = await updateOrgQA({
-        answers: payload,
-      });
-
-      if (response.status === "success") {
-        showSuccessToast(
-          response?.message || "Social profiles updated successfully!"
-        );
-        setIsSocialProfilesModalOpen(false);
-      } else {
-        showErrorToast(response.message || "Failed to update social profiles");
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update social profiles.");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleLogoFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-      setSelectedLogoImage(file);
-      setShowLogoCropModal(true);
-    } else if (file) {
-      showErrorToast("Please select a valid image file");
-    }
-    // Reset the input value to allow selecting the same file again
-    event.target.value = "";
-  };
-
-  const handleLogoCropComplete = async (croppedImageBlob: Blob) => {
-    // TODO: Implement logo upload using new API structure
-    // Logo upload functionality needs to be implemented with the new API
-    showErrorToast(
-      "Logo upload is not yet implemented with the new API structure"
-    );
-    setShowLogoCropModal(false);
-    setSelectedLogoImage(null);
-  };
-
-  const handleLogoCropCancel = () => {
-    setShowLogoCropModal(false);
-    setSelectedLogoImage(null);
-  };
-
-  const handleDeleteLogo = async () => {
-    // TODO: Implement logo delete using new API structure
-    // Logo delete functionality needs to be implemented with the new API
-    showErrorToast(
-      "Logo delete is not yet implemented with the new API structure"
-    );
-    setIsDeleteLogoModalOpen(false);
-  };
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-
-    const totalPhotos = orgPhotos.length + files.length;
-    if (totalPhotos > 10) {
-      showErrorToast(
-        `You can upload a maximum of 10 photos. You currently have ${orgPhotos.length}.`
-      );
-      return;
-    }
-
-    setSelectedFiles(files);
-    setShowPhotoUpload(true);
-  };
-
-  const handleUploadPhotos = async () => {
-    if (!selectedFiles.length) return;
-
-    try {
-      setIsUploadingPhotos(true);
-
-      const existingPhotoIds = new Set(
-        orgPhotos
-          .map((photo: any) => Number(photo.photo_id))
-          .filter((value) => Number.isFinite(value))
-      );
-      const availableIds: number[] = [];
-      for (let i = 1; i <= 10; i++) {
-        if (!existingPhotoIds.has(i)) {
-          availableIds.push(i);
-        }
-      }
-
-      if (availableIds.length < selectedFiles.length) {
-        showErrorToast(
-          `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
-        );
-        return;
-      }
-
-      const photosData: Record<
-        number,
-        {
-          file: File;
-          title?: string;
-          description?: string;
-          is_primary?: boolean;
-        }
-      > = {};
-
-      selectedFiles.forEach((file, index) => {
-        const photoId = availableIds[index];
-        photosData[photoId] = {
-          file,
-          title: file.name || `Organization photo ${photoId}`,
-          description: `Uploaded organization photo ${photoId}`,
-          is_primary: orgPhotos.length === 0 && index === 0,
-        };
-      });
-
-      if (!orgDetails?.org_id) {
-        showErrorToast("Organization ID is missing. Please refresh the page.");
-        return;
-      }
-
-      const response = await uploadOrgPhotos({
-        org_id: orgDetails.org_id,
-        photos: photosData,
-      });
-
-      if (response?.status === "success") {
-        showSuccessToast(response?.message || "Photos uploaded successfully!");
-      } else {
-        showSuccessToast("Photos uploaded successfully!");
-      }
-
-      setSelectedFiles([]);
-      setShowPhotoUpload(false);
-      await fetchOrgPhotos();
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to upload organization photos.");
-    } finally {
-      setIsUploadingPhotos(false);
-    }
-  };
-
-  const handleDeletePhoto = async (photoId: string | number) => {
-    try {
-      await deleteOrgPhoto(Number(photoId));
-      showSuccessToast("Photo deleted successfully!");
-      await fetchOrgPhotos();
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete organization photo.");
-    }
-  };
-
-  const handleConfirmDeleteAllPhotos = async () => {
-    try {
-      setIsAllPhotosDeleting(true);
-      await deleteAllOrgPhotos();
-      showSuccessToast("All organization photos deleted successfully!");
-      await fetchOrgPhotos();
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete organization photos.");
-    } finally {
-      setIsAllPhotosDeleting(false);
-      setIsDeleteAllPhotosModalOpen(false);
-    }
-  };
-
-  const buildDefinitionMap = (groups: any[]) => {
-    const defMap: Record<string, any> = {};
-    groups.forEach((group) => {
-      (group.questions || []).forEach((q: any) => {
-        defMap[q.question_id] = q;
-      });
-    });
-    return defMap;
-  };
-
-  const handleInputChange = (questionId: string, value: any) => {
-    setFormData((prev) => ({ ...prev, [questionId]: value }));
-  };
-
-  const handleUpdateQA = async (
-    groupName: string,
-    updatedData: Record<string, any>
-  ) => {
-    setModalLoading(true);
-    try {
-      // Build payload ONLY for the section being updated (updatedData)
-      const defMap = buildDefinitionMap(qaDefinitions);
-      const payload: Record<string, any> = {};
-
-      // Only process the questions in the updated section
-      Object.entries(updatedData).forEach(([questionId, value]) => {
-        const def = defMap[questionId];
-        if (!def) return;
-
-        if (def.form_field_type === "multiselect_with_other") {
-          if (
-            value &&
-            typeof value === "object" &&
-            value.standard !== undefined
-          ) {
-            const options = def?.allowed_values?.options || [];
-            const standardValues = (value.standard || []).map(
-              (label: string) => {
-                const option = options.find((opt: any) => opt.label === label);
-                return option?.value || label;
-              }
-            );
-            payload[questionId] = {
-              standard: standardValues,
-              custom: value.custom || [],
-            };
-          } else if (Array.isArray(value)) {
-            const options = def?.allowed_values?.options || [];
-            const standardSet = new Set(
-              options.map((opt: any) =>
-                opt?.value !== undefined ? opt.value : opt
-              )
-            );
-            const selectedValues: string[] = value as string[];
-            const standard: string[] = [];
-            const custom: string[] = [];
-            selectedValues.forEach((v) => {
-              if (standardSet.has(v)) standard.push(v);
-              else if (typeof v === "string" && v.trim().length > 0)
-                custom.push(v);
-            });
-            payload[questionId] = { standard, custom };
-          } else {
-            payload[questionId] = { standard: [], custom: [] };
-          }
-        } else if (def.form_field_type === "multiselect") {
-          const options = def?.allowed_values?.options || [];
-          const convertedValues = (value || []).map((label: string) => {
-            const option = options.find((opt: any) => opt.label === label);
-            return option?.value || label;
-          });
-          payload[questionId] = convertedValues;
-        } else {
-          payload[questionId] = value;
-        }
-      });
-
-      const response = await updateOrgQA({
-        answers: payload,
-      });
-
-      if (response.status === "success") {
-        // Only update formData after successful API response
-        const updatedFormData = { ...formData, ...updatedData };
-        setFormData(updatedFormData);
-
-        showSuccessToast(response?.message || "Section updated successfully!");
-        setIsOrgInfoQAModalOpen(false);
-      } else {
-        showErrorToast(response.message || "Failed to update section");
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update section.");
-    } finally {
-      setModalLoading(false);
     }
   };
 
@@ -1019,6 +446,18 @@ export default function InformationPage() {
     ]
   );
 
+  // Get social profiles from QA data
+  // MUST be called before any early returns to follow Rules of Hooks
+  const socialProfiles = useMemo(() => {
+    return qaData?.social_profiles || {};
+  }, [qaData]);
+
+  // Get basic information from QA data
+  // MUST be called before any early returns to follow Rules of Hooks
+  const basicInfo = useMemo(() => {
+    return qaData?.basic_information || {};
+  }, [qaData]);
+
   if (loading) {
     return (
       <div className="w-full flex justify-center py-10">
@@ -1027,153 +466,86 @@ export default function InformationPage() {
     );
   }
 
-  // Find the org_info/org_overview/org_information/basic_information group
-  const processGroups = (groups: any[]) => {
-    return groups.filter(
-      (g) =>
-        g.group_name === "org_info" ||
-        g.group_name === "org_overview" ||
-        g.group_name === "org_information" ||
-        g.group_name === "basic_information"
-    );
-  };
-
-  const orgInfoGroups = processGroups(qaDefinitions);
-  const orgInfoGroup = orgInfoGroups.length > 0 ? orgInfoGroups[0] : null;
-
   return (
     <div className="w-full">
       {orgDetails && (
         <div className="mb-6 w-full">
-          {/* Original org detail section (restored) */}
+          {/* Original org detail section */}
           <div className="flex flex-col lg:flex-row gap-12 px-2 mb-6">
             <div className="w-full lg:w-[35%] min-h-[250px] flex flex-col gap-4">
-              {/* Organization Logo Section */}
-              <MainCard className="p-6" border={true}>
-                <div className="flex flex-col items-center gap-4">
-                  <div className="relative">
-                    <ProfileImage
-                      src={
-                        orgDetails?.profile_photo_medium_url ||
-                        orgDetails?.profile_photo_thumbnail_url ||
-                        orgDetails?.logo_url ||
-                        "/images/profile.png"
-                      }
-                      fallbackSrc="/images/profile.png"
-                      alt="Organization Logo"
-                      className="w-32 h-32 rounded-full object-cover border border-gray-200"
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 rounded-full transition-opacity duration-200 cursor-pointer group">
-                      <CameraOutlined className="text-white text-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                    <input
-                      ref={logoFileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLogoFileSelect}
-                      className="hidden"
-                    />
-                    <button
-                      onClick={() => logoFileInputRef.current?.click()}
-                      className="absolute inset-0 w-full h-full"
-                      aria-label="Upload logo"
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      title="Upload Logo"
-                      variant="tertiary"
-                      size="small"
-                      onClick={() => logoFileInputRef.current?.click()}
-                      startIcon={<UploadOutlined />}
-                    />
-                    {(orgDetails?.profile_photo_medium_url ||
-                      orgDetails?.profile_photo_thumbnail_url ||
-                      orgDetails?.logo_url) && (
-                      <Button
-                        title="Delete Logo"
-                        variant="tertiary"
-                        size="small"
-                        onClick={() => setIsDeleteLogoModalOpen(true)}
-                        startIcon={<DeleteOutlined />}
-                        className="text-red-600 hover:text-red-700"
-                      />
-                    )}
-                  </div>
-                </div>
-              </MainCard>
-              {isValidLatitude(orgDetails?.latitude) &&
-                isValidLongitude(orgDetails?.longitude) && (
-                  <SiteLocationMap
-                    latitude={orgDetails?.latitude}
-                    longitude={orgDetails?.longitude}
-                    siteName={orgDetails?.name}
-                  />
+              {/* Map/Gallery Toggle */}
+              <div className="flex gap-2 mb-3">
+                {orgPhotos && orgPhotos.length > 0 && (
+                  <button
+                    onClick={() => setShowMap(false)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                      !showMap
+                        ? "bg-blue-100 text-blue-700 border border-blue-200"
+                        : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                    }`}
+                  >
+                    <Icon icon="tabler:photo" className="w-3 h-3 mr-1 inline" />
+                    Gallery
+                  </button>
                 )}
+                <button
+                  onClick={() => setShowMap(true)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                    showMap
+                      ? "bg-blue-100 text-blue-700 border border-blue-200"
+                      : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                  }`}
+                >
+                  <Icon icon="tabler:map-pin" className="w-3 h-3 mr-1 inline" />
+                  Map
+                </button>
+              </div>
+
+              {/* Conditional Rendering */}
+              {orgPhotos && orgPhotos.length > 0 ? (
+                <>
+                  {showMap ? (
+                    <SiteLocationMap
+                      latitude={orgDetails?.latitude}
+                      longitude={orgDetails?.longitude}
+                      siteName={orgDetails?.name}
+                    />
+                  ) : (
+                    <SiteImageSlider
+                      siteName={orgDetails?.name}
+                      photos={orgPhotos || []}
+                    />
+                  )}
+                </>
+              ) : (
+                <SiteLocationMap
+                  latitude={orgDetails?.latitude}
+                  longitude={orgDetails?.longitude}
+                  siteName={orgDetails?.name}
+                />
+              )}
             </div>
             <div className="w-full lg:w-[65%] flex flex-col">
               <MainCard className="flex flex-col p-6" border={true}>
                 <div className="flex flex-col items-start gap-1 mb-4">
-                  <div className="flex items-center gap-2">
-                    <p className="text-xl font-semibold text-gray-800 text-left">
-                      {orgDetails?.name}
+                  <p className="text-xl font-semibold text-gray-800 text-left">
+                    {orgDetails?.name}
+                  </p>
+                  {hasAddress && (
+                    <p className="text-[#3E3E3E] text-left text-sm md:text-center">
+                      {[addressDetails.address1, addressDetails.address2]
+                        .filter(Boolean)
+                        .join(", ")}{" "}
+                      {locationLine && `${locationLine} `}
+                      {addressDetails.country || ""}
                     </p>
-                    <button
-                      onClick={() => setIsRenameModalOpen(true)}
-                      className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                      title="Edit organization name"
-                    >
-                      <EditOutlined
-                        style={{ fontSize: "16px", color: "#4A5565" }}
-                      />
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {hasAddress ? (
-                      <>
-                        <p className="text-[#3E3E3E] text-left text-sm md:text-center">
-                          {[addressDetails.address1, addressDetails.address2]
-                            .filter(Boolean)
-                            .join(", ")}{" "}
-                          {locationLine && `${locationLine} `}
-                          {addressDetails.country || ""}
-                        </p>
-                        <button
-                          onClick={() => setIsAddressModalOpen(true)}
-                          className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                          title="Edit address"
-                        >
-                          <EditOutlined
-                            style={{ fontSize: "16px", color: "#4A5565" }}
-                          />
-                        </button>
-                      </>
-                    ) : (
-                      <Button
-                        title="Add Address"
-                        variant="tertiary"
-                        size="small"
-                        onClick={() => setIsAddressModalOpen(true)}
-                      />
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h2 className="text-base font-medium text-gray-800">
-                      Organization Information
-                    </h2>
-                    <button
-                      onClick={() => setIsEditModalOpen(true)}
-                      className="p-1 text-gray-400 hover:text-gray-600 transition-colors rounded-md"
-                      aria-label="Edit organization information"
-                    >
-                      <EditOutlined
-                        style={{ fontSize: "16px", color: "#4A5565" }}
-                      />
-                    </button>
-                  </div>
+                  <h2 className="text-base font-medium text-gray-800 mb-2">
+                    Organization Information
+                  </h2>
                   <div className="flex flex-col gap-2 mt-2">
                     <div className="flex flex-col gap-2 md:flex-row justify-between">
                       <div className="flex w-full md:w-1/3">
@@ -1231,19 +603,10 @@ export default function InformationPage() {
                   <h2 className="text-base font-medium text-gray-800">
                     Social Profiles
                   </h2>
-                  <button
-                    onClick={() => setIsSocialProfilesModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit social profiles"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
                 </div>
                 <div className="flex flex-col gap-2 mt-2">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {formData.facebook_page_url && (
+                    {socialProfiles.facebook_page_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:facebook"
@@ -1251,7 +614,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.facebook_page_url}
+                            href={socialProfiles.facebook_page_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1259,17 +622,17 @@ export default function InformationPage() {
                             Facebook
                           </a>
                           <a
-                            href={formData.facebook_page_url}
+                            href={socialProfiles.facebook_page_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.facebook_page_url}
+                            {socialProfiles.facebook_page_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.instagram_profile_url && (
+                    {socialProfiles.instagram_profile_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:instagram"
@@ -1277,7 +640,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.instagram_profile_url}
+                            href={socialProfiles.instagram_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1285,17 +648,17 @@ export default function InformationPage() {
                             Instagram
                           </a>
                           <a
-                            href={formData.instagram_profile_url}
+                            href={socialProfiles.instagram_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.instagram_profile_url}
+                            {socialProfiles.instagram_profile_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.yelp_business_page_url && (
+                    {socialProfiles.yelp_business_page_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:yelp"
@@ -1303,7 +666,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.yelp_business_page_url}
+                            href={socialProfiles.yelp_business_page_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1311,17 +674,17 @@ export default function InformationPage() {
                             Yelp
                           </a>
                           <a
-                            href={formData.yelp_business_page_url}
+                            href={socialProfiles.yelp_business_page_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.yelp_business_page_url}
+                            {socialProfiles.yelp_business_page_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.tiktok_profile_url && (
+                    {socialProfiles.tiktok_profile_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:tiktok"
@@ -1329,7 +692,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.tiktok_profile_url}
+                            href={socialProfiles.tiktok_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1337,17 +700,17 @@ export default function InformationPage() {
                             TikTok
                           </a>
                           <a
-                            href={formData.tiktok_profile_url}
+                            href={socialProfiles.tiktok_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.tiktok_profile_url}
+                            {socialProfiles.tiktok_profile_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.snapchat_profile_url && (
+                    {socialProfiles.snapchat_profile_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:snapchat"
@@ -1355,7 +718,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.snapchat_profile_url}
+                            href={socialProfiles.snapchat_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1363,17 +726,17 @@ export default function InformationPage() {
                             Snapchat
                           </a>
                           <a
-                            href={formData.snapchat_profile_url}
+                            href={socialProfiles.snapchat_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.snapchat_profile_url}
+                            {socialProfiles.snapchat_profile_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.twitter_profile_url && (
+                    {socialProfiles.twitter_profile_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:twitter"
@@ -1381,7 +744,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.twitter_profile_url}
+                            href={socialProfiles.twitter_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1389,17 +752,17 @@ export default function InformationPage() {
                             Twitter
                           </a>
                           <a
-                            href={formData.twitter_profile_url}
+                            href={socialProfiles.twitter_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.twitter_profile_url}
+                            {socialProfiles.twitter_profile_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.linkedIn_page_url && (
+                    {socialProfiles.linkedIn_page_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:linkedin"
@@ -1407,7 +770,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.linkedIn_page_url}
+                            href={socialProfiles.linkedIn_page_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1415,17 +778,17 @@ export default function InformationPage() {
                             LinkedIn
                           </a>
                           <a
-                            href={formData.linkedIn_page_url}
+                            href={socialProfiles.linkedIn_page_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.linkedIn_page_url}
+                            {socialProfiles.linkedIn_page_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.gitHub_profile_url && (
+                    {socialProfiles.gitHub_profile_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:github"
@@ -1433,7 +796,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.gitHub_profile_url}
+                            href={socialProfiles.gitHub_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1441,17 +804,17 @@ export default function InformationPage() {
                             GitHub
                           </a>
                           <a
-                            href={formData.gitHub_profile_url}
+                            href={socialProfiles.gitHub_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.gitHub_profile_url}
+                            {socialProfiles.gitHub_profile_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.youtube_channel_url && (
+                    {socialProfiles.youtube_channel_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:youtube"
@@ -1459,7 +822,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.youtube_channel_url}
+                            href={socialProfiles.youtube_channel_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1467,17 +830,17 @@ export default function InformationPage() {
                             YouTube
                           </a>
                           <a
-                            href={formData.youtube_channel_url}
+                            href={socialProfiles.youtube_channel_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.youtube_channel_url}
+                            {socialProfiles.youtube_channel_url}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.pinterest_profile_url && (
+                    {socialProfiles.pinterest_profile_url && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:pinterest"
@@ -1485,7 +848,7 @@ export default function InformationPage() {
                         />
                         <div className="flex flex-col min-w-0 flex-1">
                           <a
-                            href={formData.pinterest_profile_url}
+                            href={socialProfiles.pinterest_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1493,27 +856,27 @@ export default function InformationPage() {
                             Pinterest
                           </a>
                           <a
-                            href={formData.pinterest_profile_url}
+                            href={socialProfiles.pinterest_profile_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.pinterest_profile_url}
+                            {socialProfiles.pinterest_profile_url}
                           </a>
                         </div>
                       </div>
                     )}
                   </div>
-                  {!formData.facebook_page_url &&
-                    !formData.instagram_profile_url &&
-                    !formData.yelp_business_page_url &&
-                    !formData.tiktok_profile_url &&
-                    !formData.snapchat_profile_url &&
-                    !formData.twitter_profile_url &&
-                    !formData.linkedIn_page_url &&
-                    !formData.gitHub_profile_url &&
-                    !formData.youtube_channel_url &&
-                    !formData.pinterest_profile_url && (
+                  {!socialProfiles.facebook_page_url &&
+                    !socialProfiles.instagram_profile_url &&
+                    !socialProfiles.yelp_business_page_url &&
+                    !socialProfiles.tiktok_profile_url &&
+                    !socialProfiles.snapchat_profile_url &&
+                    !socialProfiles.twitter_profile_url &&
+                    !socialProfiles.linkedIn_page_url &&
+                    !socialProfiles.gitHub_profile_url &&
+                    !socialProfiles.youtube_channel_url &&
+                    !socialProfiles.pinterest_profile_url && (
                       <p className="text-sm text-gray-500">
                         No social profiles added
                       </p>
@@ -1526,15 +889,6 @@ export default function InformationPage() {
                   <h2 className="text-base font-medium text-gray-800">
                     Primary Contact
                   </h2>
-                  <button
-                    onClick={() => setIsPrimaryContactModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit primary contact"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
                 </div>
                 <div className="flex flex-col gap-2 mt-2">
                   <div className="flex flex-col gap-2 md:flex-row justify-between">
@@ -1601,15 +955,6 @@ export default function InformationPage() {
                   <h2 className="text-base font-medium text-gray-800">
                     Secondary Contact
                   </h2>
-                  <button
-                    onClick={() => setIsSecondaryContactModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit secondary contact"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
                 </div>
                 <div className="flex flex-col gap-2 mt-2">
                   <div className="flex flex-col gap-2 md:flex-row justify-between">
@@ -1673,224 +1018,26 @@ export default function InformationPage() {
             </div>
           </div>
 
-          {/* Organization Photos */}
-          <div className="mb-6 w-full">
-            <MainCard className="p-6" border={true}>
-              <div className="flex flex-col gap-2 md:flex-row justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-semibold text-gray-800">
-                    Organization Photos
-                  </h2>
-                  <span className="text-sm text-gray-500">
-                    ({orgPhotos.length}/10)
-                  </span>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="file"
-                    id="org-photo-upload"
-                    multiple
-                    accept="image/*"
-                    onChange={handleFileSelect}
-                    disabled={orgPhotos.length >= 10}
-                    className="hidden"
-                  />
-                  <label
-                    htmlFor="org-photo-upload"
-                    className={`flex items-center gap-2 px-4 py-2 text-white shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] text-sm ${
-                      orgPhotos.length >= 10
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-[#007BFF] hover:bg-[#1677ff] cursor-pointer"
-                    }`}
-                  >
-                    <PlusOutlined />
-                    {orgPhotos.length >= 10
-                      ? "Max Photos (10/10)"
-                      : "Add Photos"}
-                  </label>
-                  {orgPhotos.length > 0 && (
-                    <Button
-                      title="Delete All"
-                      variant="tertiary"
-                      size="medium"
-                      onClick={() => setIsDeleteAllPhotosModalOpen(true)}
-                      startIcon={<DeleteOutlined />}
-                      className="text-red-600 hover:text-red-700"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {isLoadingPhotos ? (
-                <div className="flex justify-center py-8">
-                  <Spin size="large" />
-                </div>
-              ) : orgPhotos.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <CameraOutlined className="text-4xl mb-2" />
-                  <p>No photos uploaded yet</p>
-                  <p className="text-sm">
-                    Click &quot;Add Photos&quot; to upload organization photos
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                  {orgPhotos.map((photo: any) => (
-                    <div key={photo.photo_id} className="relative group">
-                      <div className="aspect-square rounded-lg overflow-hidden border border-gray-200">
-                        <ProfileImage
-                          src={photo.medium_url || ""}
-                          alt={photo.title}
-                          fallbackSrc=""
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      {photo.is_primary && (
-                        <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
-                          Primary
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                        <Button
-                          title="Delete"
-                          variant="tertiary"
-                          size="small"
-                          onClick={() => handleDeletePhoto(photo.photo_id)}
-                          startIcon={<DeleteOutlined />}
-                          className="bg-red-600 text-white hover:bg-red-700"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Upload Modal */}
-              {showPhotoUpload && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                  <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-                    <h3 className="text-lg font-semibold mb-4">
-                      Upload Photos
-                    </h3>
-                    <div className="mb-4">
-                      <p className="text-sm text-gray-600 mb-2">
-                        Selected {selectedFiles.length} file(s)
-                      </p>
-                      <div className="space-y-1">
-                        {selectedFiles.map((file, index) => (
-                          <div key={index} className="text-sm text-gray-700">
-                            {file.name}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Button
-                        title="Cancel"
-                        variant="tertiary"
-                        onClick={() => {
-                          setShowPhotoUpload(false);
-                          setSelectedFiles([]);
-                        }}
-                        className="flex-1"
-                      />
-                      <Button
-                        title={isUploadingPhotos ? "Uploading..." : "Upload"}
-                        variant="secondary"
-                        onClick={handleUploadPhotos}
-                        disabled={isUploadingPhotos}
-                        endIcon={
-                          isUploadingPhotos ? (
-                            <Spin size="small" color="white" />
-                          ) : (
-                            <UploadOutlined />
-                          )
-                        }
-                        className="flex-1"
-                      />
-                    </div>
-                    <p className="text-xs text-gray-500 mt-3">
-                      Uploaded files will be saved to the organization gallery.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </MainCard>
-          </div>
-
           {/* Organization Info (QA) */}
-          {orgInfoGroup && (
+          {basicInfo && Object.keys(basicInfo).length > 0 && (
             <div className="mb-6 w-full">
               <MainCard className="p-6" border={true}>
                 <div className="flex items-center gap-2 mb-4">
                   <h2 className="text-lg font-semibold text-gray-800">
-                    {orgInfoGroup.group_label || "Organization Information"}
+                    Organization Information
                   </h2>
-                  <button
-                    onClick={() => setIsOrgInfoQAModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit organization information"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
                 </div>
                 <div className="mt-4">
-                  {orgInfoGroup.questions &&
-                  orgInfoGroup.questions.length > 0 ? (
-                    <div className="flex flex-col gap-4">
-                      {orgInfoGroup.questions.map((question: any) => {
-                        const value = formData[question.question_id];
-                        if (!value && value !== 0 && value !== false)
-                          return null;
-
-                        // Handle richtext fields - render HTML
-                        if (question.form_field_type === "richtext") {
-                          return (
-                            <div
-                              key={question.question_id}
-                              className="flex flex-col gap-1"
-                            >
-                              <span className="text-sm font-medium text-gray-700">
-                                {question.label}:
-                              </span>
-                              <div
-                                className="text-sm text-gray-600 prose prose-sm max-w-none"
-                                dangerouslySetInnerHTML={{
-                                  __html: value || "",
-                                }}
-                              />
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <div
-                            key={question.question_id}
-                            className="flex flex-col gap-1"
-                          >
-                            <span className="text-sm font-medium text-gray-700">
-                              {question.label}:
-                            </span>
-                            <span className="text-sm text-gray-600">
-                              {Array.isArray(value)
-                                ? value.join(", ")
-                                : typeof value === "object" && value.standard
-                                ? [
-                                    ...(value.standard || []),
-                                    ...(value.custom || []),
-                                  ].join(", ")
-                                : String(value)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  {basicInfo.site_overview ? (
+                    <div
+                      className="text-sm text-gray-600 prose prose-sm max-w-none [&_h4]:text-base [&_h4]:font-semibold [&_h4]:text-gray-800 [&_h4]:mb-2 [&_p]:text-sm [&_p]:text-gray-600 [&_p]:mb-2"
+                      dangerouslySetInnerHTML={{
+                        __html: basicInfo.site_overview || "",
+                      }}
+                    />
                   ) : (
                     <p className="text-sm text-gray-500">
-                      No organization information available. Click "Edit" to add
-                      information.
+                      No organization information available.
                     </p>
                   )}
                 </div>
@@ -2047,151 +1194,6 @@ export default function InformationPage() {
             )}
           </div>
         </div>
-      )}
-
-      {orgDetails && (
-        <EditOrgNameModal
-          isOpen={isRenameModalOpen}
-          onClose={() => setIsRenameModalOpen(false)}
-          currentName={orgDetails?.name || ""}
-          loading={modalLoading}
-          onConfirm={handleRenameOrg}
-        />
-      )}
-
-      {orgDetails && (
-        <EditOrgAddressModal
-          isOpen={isAddressModalOpen}
-          onClose={() => setIsAddressModalOpen(false)}
-          loading={modalLoading}
-          currentAddress={{
-            address1: addressDetails.address1 || "",
-            address2: addressDetails.address2 || "",
-            city: addressDetails.city || "",
-            state: addressDetails.state || "",
-            postal_code: addressDetails.postal_code || "",
-            country: addressDetails.country || "",
-            latitude: addressDetails.latitude,
-            longitude: addressDetails.longitude,
-          }}
-          onConfirm={handleUpdateAddress}
-          orgName={orgDetails.name}
-        />
-      )}
-
-      {orgDetails && (
-        <SocialProfilesModal
-          isOpen={isSocialProfilesModalOpen}
-          onClose={() => setIsSocialProfilesModalOpen(false)}
-          onConfirm={handleUpdateSocialProfiles}
-          currentData={{
-            facebook_page_url: formData.facebook_page_url || "",
-            instagram_profile_url: formData.instagram_profile_url || "",
-            yelp_business_page_url: formData.yelp_business_page_url || "",
-            tiktok_profile_url: formData.tiktok_profile_url || "",
-            snapchat_profile_url: formData.snapchat_profile_url || "",
-            twitter_profile_url: formData.twitter_profile_url || "",
-            linkedIn_page_url: formData.linkedIn_page_url || "",
-            gitHub_profile_url: formData.gitHub_profile_url || "",
-            youtube_channel_url: formData.youtube_channel_url || "",
-            pinterest_profile_url: formData.pinterest_profile_url || "",
-          }}
-          loading={modalLoading}
-        />
-      )}
-
-      {orgDetails && (
-        <PrimaryContactModal
-          isOpen={isPrimaryContactModalOpen}
-          onClose={() => setIsPrimaryContactModalOpen(false)}
-          onConfirm={handleUpdatePrimaryContact}
-          currentData={{
-            primary_contact_info: primaryContact,
-          }}
-          loading={modalLoading}
-        />
-      )}
-
-      {orgDetails && (
-        <SecondaryContactModal
-          isOpen={isSecondaryContactModalOpen}
-          onClose={() => setIsSecondaryContactModalOpen(false)}
-          onConfirm={handleUpdateSecondaryContact}
-          currentData={{
-            secondary_contact_info: secondaryContact,
-          }}
-          loading={modalLoading}
-        />
-      )}
-
-      <ConfirmModal
-        isOpen={isDeleteAllPhotosModalOpen}
-        onClose={() => setIsDeleteAllPhotosModalOpen(false)}
-        onConfirm={handleConfirmDeleteAllPhotos}
-        title="Delete All Photos"
-        description="Are you sure you want to delete all organization photos? This action cannot be undone."
-        confirmText="Delete All"
-        loading={isAllPhotosDeleting}
-        confirmLoadingEndIcon={<LoadingOutlined />}
-      />
-
-      {/* Contact Details Modal */}
-      <ContactDetailsModal
-        member={selectedMember}
-        isOpen={isContactModalOpen}
-        onClose={() => {
-          setIsContactModalOpen(false);
-          setSelectedMember(null);
-        }}
-      />
-
-      {/* Edit Organization Information Modal */}
-      <OrgInformationModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        currentData={{
-          email: contactInfo?.email || "",
-          website: contactInfo?.website_url || "",
-          phone: contactInfo?.phone || "",
-        }}
-        onConfirm={handleSaveOrganizationInfo}
-        loading={modalLoading}
-      />
-
-      {/* Logo Crop Modal */}
-      {showLogoCropModal && selectedLogoImage && (
-        <PhotoCropModal
-          image={selectedLogoImage}
-          onCropComplete={handleLogoCropComplete}
-          onCancel={handleLogoCropCancel}
-          isUploading={isUploadingLogo}
-        />
-      )}
-
-      {/* Delete Logo Confirmation Modal */}
-      <ConfirmModal
-        isOpen={isDeleteLogoModalOpen}
-        onClose={() => setIsDeleteLogoModalOpen(false)}
-        onConfirm={handleDeleteLogo}
-        title="Delete Organization Logo"
-        description="Are you sure you want to delete the organization logo? This action cannot be undone."
-        confirmText="Delete Logo"
-        loading={isDeletingLogo}
-        confirmLoadingEndIcon={<LoadingOutlined />}
-      />
-
-      {/* QA Section Modal for Organization Info */}
-      {orgInfoGroup && (
-        <QASectionModal
-          isOpen={isOrgInfoQAModalOpen}
-          onClose={() => setIsOrgInfoQAModalOpen(false)}
-          onConfirm={(data) => handleUpdateQA(orgInfoGroup.group_name, data)}
-          title={orgInfoGroup.group_label || "Edit Organization Information"}
-          questions={orgInfoGroup.questions || []}
-          formData={formData}
-          onInputChange={handleInputChange}
-          loading={modalLoading}
-        />
       )}
     </div>
   );

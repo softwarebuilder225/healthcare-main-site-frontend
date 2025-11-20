@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
+import { MailOutlined, PhoneOutlined, PlusOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -61,6 +61,10 @@ const ExpandedRow = ({ row }: { row: any }) => {
 
 export default function ManageSitesPage() {
   const router = useRouter();
+
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
 
   const FILTERS_STORAGE_KEY = "manage-sites-table-filters";
   const defaultFilters: FilterField[] = [
@@ -327,6 +331,17 @@ export default function ManageSitesPage() {
     );
   };
 
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: () =>
+        router.push(`/manage-org/${activeOrganization?.profile_id}`),
+      ariaLabel: "manage-organization",
+      title: "Manage Organization",
+      variant: "primary" as const,
+    },
+  ];
+
   const breadcrumbLinks = [
     { title: "Manage Sites", to: "/manage-sites" },
     { title: "Dashboard" },
@@ -348,6 +363,7 @@ export default function ManageSitesPage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
+          buttons={tableButtons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}

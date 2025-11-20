@@ -361,9 +361,13 @@ export const uploadOrgPhotos = async (data: {
 };
 
 // List Organization Photos
-export const listOrgPhotos = async () => {
+export const listOrgPhotos = async (profile_id: string) => {
   try {
-    const response = await apiClient.get("/manage-orgs/photos");
+    if (!profile_id) {
+      throw new Error("profile_id is required");
+    }
+
+    const response = await apiClient.get(`/manage-orgs/photos/${profile_id}`);
 
     const responseData = response.data;
 

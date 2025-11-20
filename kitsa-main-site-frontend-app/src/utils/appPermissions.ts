@@ -133,6 +133,7 @@ export const isRouteAccessible = async (
   // Map paths to app IDs
   const pathToAppId: Record<string, string> = {
     "/manage-sites": "masi",
+    "/manage-org": "maor",
     "/site-agent": "site-agent",
     "/my-protocols": "mypr",
     "/my-trials": "mytr",
