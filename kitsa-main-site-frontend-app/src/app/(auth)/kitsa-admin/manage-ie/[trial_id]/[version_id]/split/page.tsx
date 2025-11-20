@@ -17,7 +17,77 @@ import {
 import { Criteria, CriteriaOperation } from "@/types/ie";
 import { weightOptions } from "@/constants/prescreening";
 import NewCriteriaModal from "@/components/ui/ie/NewCriteriaModal";
-// import { IESplitItem } from "@/types/ie";
+
+// Custom weight selector dropdown with colored options
+const WeightSelector = ({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) => {
+  const getWeightStyle = (weight: string) => {
+    switch (weight) {
+      case "highest":
+        return "bg-red-500 text-white border-red-500";
+      case "high":
+        return "bg-orange-500 text-white border-orange-500";
+      case "medium":
+        return "bg-yellow-500 text-white border-yellow-500";
+      case "low":
+        return "bg-blue-500 text-white border-blue-500";
+      default:
+        return "bg-white text-gray-700 border-gray-300";
+    }
+  };
+
+  const getOptionStyle = (weight: string) => {
+    switch (weight) {
+      case "highest":
+        return { backgroundColor: "#ef4444", color: "white" };
+      case "high":
+        return { backgroundColor: "#f97316", color: "white" };
+      case "medium":
+        return { backgroundColor: "#eab308", color: "white" };
+      case "low":
+        return { backgroundColor: "#3b82f6", color: "white" };
+      default:
+        return { backgroundColor: "white", color: "#374151" };
+    }
+  };
+
+  return (
+    <select
+      value={value || ""}
+      onChange={(e) => onChange(e.target.value)}
+      className={`w-full px-3 py-1.5 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer ${getWeightStyle(
+        value
+      )}`}
+      style={{
+        backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='${
+          value ? "%23ffffff" : "%236b7280"
+        }' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`,
+        backgroundPosition: "right 0.5rem center",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: "1.5em 1.5em",
+        paddingRight: "2.5rem",
+      }}
+    >
+      <option value="" style={getOptionStyle("")}>
+        None
+      </option>
+      {weightOptions.map((weight) => (
+        <option
+          key={weight.id}
+          value={weight.id}
+          style={getOptionStyle(weight.id)}
+        >
+          {weight.label}
+        </option>
+      ))}
+    </select>
+  );
+};
 
 export default function IESplitDashboard({
   params,
@@ -270,7 +340,7 @@ export default function IESplitDashboard({
 
     if (filteredData.length === 0) {
       return (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-12 text-gray-500 text-sm">
           No split criteria available yet. Click &quot;Split Criteria&quot; to
           generate.
         </div>
@@ -278,49 +348,47 @@ export default function IESplitDashboard({
     }
 
     return (
-      <div className="space-y-4">
-        <div className="grid grid-cols-12 gap-2 font-semibold text-sm text-gray-700 mb-2">
-          <div className="col-span-2">Weight</div>
+      <div className="space-y-3">
+        <div className="grid grid-cols-12 gap-3 text-xs font-semibold text-gray-700 pb-2 border-b border-gray-200">
+          <div className="col-span-2">Weights</div>
           <div className="col-span-9">Criterion Text</div>
-          <div className="col-span-1">Actions</div>
+          <div className="col-span-1 text-center">Actions</div>
         </div>
 
         {filteredData.map((item, index) => (
-          <div key={index} className="grid grid-cols-12 gap-2 items-start">
+          <div
+            key={index}
+            className="grid grid-cols-12 gap-3 items-start py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors"
+          >
             <div className="col-span-2">
-              <select
+              <WeightSelector
                 value={item.criteria_weight || ""}
-                onChange={(e) =>
+                onChange={(newWeight) =>
                   handleCriteriaWeightChange(
                     item.criteria_id!,
                     item.criteria_type,
-                    e.target.value
+                    newWeight
                   )
                 }
-              >
-                <option value={""}>None</option>
-                {weightOptions.map((weight, idx) => (
-                  <option key={idx} value={weight.id}>
-                    {weight.label}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
             <div className="col-span-9">
               <textarea
                 value={item.criteria_text || ""}
                 onChange={(e) => handleCriteriaTextChange(item, e.target.value)}
-                rows={3}
-                className="w-full"
+                rows={2}
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                placeholder="Enter criterion text..."
               />
             </div>
             <div className="col-span-1 flex justify-center items-start pt-2">
               <button
                 onClick={() => handleDeleteCriterion(item)}
-                className="text-red-500 hover:text-red-700"
+                className="text-red-500 hover:text-red-700 transition-colors p-1 hover:bg-red-50 rounded"
+                title="Delete criterion"
               >
                 <svg
-                  className="w-5 h-5"
+                  className="w-4 h-4"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -339,19 +407,18 @@ export default function IESplitDashboard({
       </div>
     );
   };
-
   const tabs = [
     {
-      label: `Inclusion (${
-        ieSplitData.filter((item) => item.criteria_type === "inclusion").length
-      })`,
+      label: "Inclusion",
       value: "inclusion",
+      count: ieSplitData.filter((item) => item.criteria_type === "inclusion")
+        .length,
     },
     {
-      label: `Exclusion (${
-        ieSplitData.filter((item) => item.criteria_type === "exclusion").length
-      })`,
+      label: "Exclusion",
       value: "exclusion",
+      count: ieSplitData.filter((item) => item.criteria_type === "exclusion")
+        .length,
     },
   ];
 
@@ -364,26 +431,30 @@ export default function IESplitDashboard({
   }
 
   return (
-    <div className="flex-1 min-h-0">
-      <div className="flex justify-between items-center">
+    <div className="flex-1 min-h-0 p-6">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-lg font-medium text-gray-800">
+          <h1 className="text-lg font-semibold text-gray-900">
             {trial_id} - IE Split
-          </h2>
+          </h1>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <Button
             variant="tertiary"
             size="small"
             onClick={handleSave}
-            startIcon={isSaving ? <SaveOutlined /> : null}
+            startIcon={isSaving ? <LoadingOutlined /> : <SaveOutlined />}
+            disabled={isSaving}
             title="Save"
           />
           <Button
             variant="secondary"
             size="small"
             onClick={handleSplit}
-            startIcon={isSplitting && !showConfirmModal && <LoadingOutlined />}
+            startIcon={
+              isSplitting && !showConfirmModal ? <LoadingOutlined /> : null
+            }
             disabled={!sourceCriteria || isSplitting}
             title="Split Criteria"
           />
@@ -391,113 +462,140 @@ export default function IESplitDashboard({
       </div>
 
       <MainCard>
-        <div className="grid grid-cols-2 gap-8">
+        <div className="grid grid-cols-2 gap-6">
           {/* Left Column - Source Criteria */}
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-lg font-semibold mb-4">Source Criteria</h2>
+          <div className="space-y-4">
+            <h2 className="text-sm font-semibold text-gray-900 mb-3">
+              Source Criteria
+            </h2>
 
-              {/* Demographics */}
-              <div className="space-y-4 mb-6">
-                <div className="flex gap-4">
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium">Min Age:</label>
-                    <input
-                      type="number"
-                      value={minAge?.toString() || ""}
-                      onChange={(e) => setMinAge(parseInt(e.target.value))}
-                      min={0}
-                      max={maxAge || 120}
-                      className="w-20"
-                      disabled
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium">Max Age:</label>
-                    <input
-                      type="number"
-                      value={maxAge?.toString() || ""}
-                      onChange={(e) => setMaxAge(parseInt(e.target.value))}
-                      min={minAge || 0}
-                      max={120}
-                      className="w-20"
-                      disabled
-                    />
-                  </div>
-                </div>
+            {/* Demographics - Age and Gender in same row */}
+            <div className="flex items-center gap-6 pb-4 border-b border-gray-200">
+              {/* Age inputs */}
+              <div className="flex items-center gap-3">
+                <label className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                  Min Age:
+                </label>
+                <input
+                  type="number"
+                  value={minAge?.toString() || ""}
+                  onChange={(e) => setMinAge(parseInt(e.target.value))}
+                  min={0}
+                  max={maxAge || 120}
+                  className="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  disabled
+                />
+              </div>
 
-                <div className="flex gap-4">
-                  {["Male", "Female", "Other"].map((item) => (
-                    <Checkbox
-                      key={item}
-                      label={item}
+              <div className="flex items-center gap-3">
+                <label className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                  Max Age:
+                </label>
+                <input
+                  type="number"
+                  value={maxAge?.toString() || ""}
+                  onChange={(e) => setMaxAge(parseInt(e.target.value))}
+                  min={minAge || 0}
+                  max={120}
+                  className="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  disabled
+                />
+              </div>
+
+              {/* Gender checkboxes */}
+              <div className="flex items-center gap-3 ml-4">
+                {["Male", "Female", "Other"].map((item) => (
+                  <label
+                    key={item}
+                    className="flex items-center gap-1.5 cursor-not-allowed"
+                  >
+                    <input
+                      type="checkbox"
                       checked={gender?.includes(item.toUpperCase())}
                       onChange={() => {}}
                       disabled
+                      className="w-4 h-4 rounded focus:ring-orange-500 disabled:opacity-100 accent-orange-500"
+                      style={{
+                        accentColor: gender?.includes(item.toUpperCase())
+                          ? "#f97316"
+                          : "#d1d5db",
+                      }}
                     />
-                  ))}
-                </div>
+                    <span className="text-xs font-medium text-gray-700">
+                      {item}
+                    </span>
+                  </label>
+                ))}
               </div>
+            </div>
 
-              {/* Criteria Text */}
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Enter Criteria Text
-                </label>
-                <textarea
-                  value={sourceCriteria}
-                  onChange={(e) => setSourceCriteria(e.target.value)}
-                  rows={10}
-                  className="w-full"
-                  placeholder="Enter eligibility criteria..."
-                />
-              </div>
+            {/* Criteria Text */}
+            <div className="pt-2">
+              <label className="block text-xs font-medium text-gray-700 mb-2">
+                Enter Criteria Text
+              </label>
+              <textarea
+                value={sourceCriteria}
+                onChange={(e) => setSourceCriteria(e.target.value)}
+                rows={18}
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                placeholder="Enter eligibility criteria..."
+              />
             </div>
           </div>
 
           {/* Right Column - Split Criteria */}
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold">Split Criteria</h2>
-              <Button
-                variant="tertiary"
-                size="small"
+          <div className="space-y-4">
+            <div className="flex justify-between items-center mb-3">
+              <h2 className="text-sm font-semibold text-gray-900">
+                Splitted Criteria
+              </h2>
+              <button
                 onClick={() => setShowAddModal(true)}
-                startIcon={<PlusOutlined />}
-                title="Add Criteria"
-              />
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded hover:bg-blue-50 transition-colors"
+              >
+                <PlusOutlined className="text-xs" />
+                Add Criteria
+              </button>
             </div>
 
-            <div className="max-h-[600px] overflow-y-auto">
-              <div className="flex">
+            {/* Tabs */}
+            <div className="border-b border-gray-200">
+              <div className="flex gap-1">
                 {tabs.map((tab) => (
                   <button
                     key={tab.value}
-                    className={`py-3 px-4 mr-2 text-base ${
+                    className={`relative px-4 py-2 text-sm font-medium transition-colors ${
                       activeTab === tab.value
-                        ? "bg-primary text-white rounded-t-md"
-                        : "bg-gray-100 text-website-400 rounded-t-md"
+                        ? "text-blue-600"
+                        : "text-gray-600 hover:text-gray-900"
                     }`}
                     onClick={() => setActiveTab(tab.value)}
                   >
-                    {tab.label}
+                    {tab.label} ({tab.count})
+                    {activeTab === tab.value && (
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></span>
+                    )}
                   </button>
                 ))}
               </div>
-              <div>{renderCriteriaList()}</div>
+            </div>
+
+            {/* Criteria List */}
+            <div className="max-h-[550px] overflow-y-auto pr-2">
+              {renderCriteriaList()}
             </div>
           </div>
         </div>
       </MainCard>
+
+      {/* Modals */}
       <NewCriteriaModal
         isOpen={showAddModal}
-        onClose={() => {
-          setShowAddModal(false);
-        }}
+        onClose={() => setShowAddModal(false)}
         onAdd={handleAddCriterion}
       />
 
-      {/* Confirm Split Modal */}
       <ConfirmModal
         isOpen={showConfirmModal}
         onClose={() => setShowConfirmModal(false)}
