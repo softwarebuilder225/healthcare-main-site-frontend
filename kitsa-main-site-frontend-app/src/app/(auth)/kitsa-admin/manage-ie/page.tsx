@@ -18,6 +18,7 @@ import {
   adminFilterIESource,
   adminUpdateIESource,
   adminDeleteIESource,
+  adminUpdateIESourceOrgAssignments,
 } from "@/app/api/kitsa-admin/ie";
 
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
@@ -115,6 +116,7 @@ export default function ManageIESourceDashboard() {
   const [showOrgModal, setShowOrgModal] = useState(false);
   const [showOrgUpdateModal, setShowOrgUpdateModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [retrievingDetails, setRetrievingDetails] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [saving, setSaving] = useState(false);
   const [forceDelete, setForceDelete] = useState(false);
@@ -148,6 +150,24 @@ export default function ManageIESourceDashboard() {
   const [data, setData] = useState<IESourceItem[]>([]);
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
 
+  const handleTrialClick = async (trial_id: string, version_id: number) => {
+    const found = criteriaDetails.find(
+      (item) => item.trial_id === trial_id && item.version_id === version_id
+    );
+
+    setShowModal(true);
+
+    if (found) {
+      setSelectedCriteria(found);
+    } else {
+      setRetrievingDetails(true);
+      const data = await adminGetIESource(trial_id, version_id);
+      setCriteriaDetails([...criteriaDetails, data]);
+      setSelectedCriteria(data);
+    }
+    setRetrievingDetails(false);
+  };
+
   const columns = [
     {
       label: "Trial ID",
@@ -155,22 +175,7 @@ export default function ManageIESourceDashboard() {
       renderCell: (row: IESourceItem, value: string) => (
         <Link
           href={`#`}
-          onClick={async () => {
-            const found = criteriaDetails.find(
-              (item) =>
-                item.trial_id === row.trial_id &&
-                item.version_id === row.version_id
-            );
-
-            if (found) {
-              setSelectedCriteria(found);
-            } else {
-              const data = await adminGetIESource(row.trial_id, row.version_id);
-              setCriteriaDetails([...criteriaDetails, data]);
-              setSelectedCriteria(data);
-            }
-            setShowModal(true);
-          }}
+          onClick={() => handleTrialClick(row.trial_id, row.version_id)}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {value}
@@ -195,7 +200,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Split"
-          link={`/ktisa-admin/path/to/path`}
+          link={`/kitsa-admin/manage-ie/${row.trial_id}/${row.version_id}/split`}
         />
       ),
       sortable: false,
@@ -325,6 +330,30 @@ export default function ManageIESourceDashboard() {
         error?.message ||
           `Failed to ${mode === "add" ? "create" : "update"} an IE Source`
       );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleOrgAssignmentSave = async (
+    trial_id: string,
+    version_id: number,
+    org_ids: number[],
+    force_delete: boolean = false
+  ) => {
+    try {
+      setSaving(true);
+      const { data } = await adminUpdateIESourceOrgAssignments({
+        trial_id,
+        version_id,
+        org_ids,
+        permanently_delete: force_delete,
+      });
+      console.log(data);
+      fetchCriteria(false);
+      setShowOrgUpdateModal(false);
+    } catch (error: any) {
+      console.log(error?.message || "Failed to update org assignment");
     } finally {
       setSaving(false);
     }
@@ -610,6 +639,8 @@ export default function ManageIESourceDashboard() {
         onClose={() => setShowModal(false)}
         ieSource={selectedCriteria}
         onSave={handleSave}
+        loading={retrievingDetails}
+        saving={saving}
         mode={selectedCriteria === null ? "add" : "edit"}
       />
       {selectedSourceItem && (
@@ -629,7 +660,7 @@ export default function ManageIESourceDashboard() {
             sourceItem={selectedSourceItem}
             organizations={organizations}
             loading={saving}
-            onSave={async (data: any) => {}}
+            onSave={handleOrgAssignmentSave}
           />
         </>
       )}

@@ -49,6 +49,25 @@ interface adminUpdateIEForm {
   tags?: string[];
 }
 
+interface adminUpdateIEOrgAssignmentForm {
+  trial_id: string;
+  version_id: number;
+  org_ids: number[];
+  permanently_delete?: boolean;
+}
+
+interface IESplitEditData {
+  trial_id: string;
+  criteria?: any[];
+}
+
+interface IESplitGenerateData {
+  trial_id: string;
+  version_id: number;
+  source_criteria?: string;
+  confirm: boolean;
+}
+
 const adminCreateIESourceSchema = Yup.object().shape({
   trial_id: Yup.string().required(),
   version_id: Yup.number().optional().nullable(),
@@ -104,6 +123,25 @@ const adminUpdateIESourceSchema = Yup.object().shape({
   ),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const adminUpdateIESourceOrgAssignmentsSchema = Yup.object().shape({
+  trial_id: Yup.string().required(),
+  version_id: Yup.number().required(),
+  org_ids: Yup.array().of(Yup.number().required()).required(),
+  permanently_delete: Yup.boolean().optional().default(false),
+});
+
+const kitsaAdminIESplitEditSchema = Yup.object().shape({
+  trial_id: Yup.string().required(),
+  criteria: Yup.array().optional(),
+});
+
+const kitsaAdminIESplitGenerateSchema = Yup.object().shape({
+  trial_id: Yup.string().required(),
+  version_id: Yup.number().required(),
+  source_criteria: Yup.string().optional(),
+  confirm: Yup.boolean().required(),
 });
 
 interface adminDeleteTrialForm {
@@ -211,6 +249,37 @@ export const adminUpdateIESource = async (data: adminUpdateIEForm) => {
   }
 };
 
+export const adminUpdateIESourceOrgAssignments = async (
+  data: adminUpdateIEOrgAssignmentForm
+) => {
+  try {
+    await adminUpdateIESourceOrgAssignmentsSchema.validate(data);
+    const { trial_id, version_id } = data;
+    const response = await apiClient.patch(
+      `/manage/criteria/${trial_id}/${version_id}/org`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error(
+        responseData.message ||
+          "Failed to update IESource organization assignments"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating IESource organization assignments"
+      );
+    }
+  }
+};
+
 export const adminDeleteIESource = async (data: adminDeleteTrialForm) => {
   try {
     await adminDeleteIESourceSchema.validate(data);
@@ -233,6 +302,81 @@ export const adminDeleteIESource = async (data: adminDeleteTrialForm) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while deleting IE Source");
+    }
+  }
+};
+
+export const adminGetIESplitDetails = async (
+  trial_id: string,
+  version_id: number
+) => {
+  try {
+    const response = await apiClient.get(
+      `/manage/ie/${trial_id}/${version_id}/split/details`
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error(responseData.message || "Failed to fetch split detail");
+    }
+
+    return responseData.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching split detail"
+      );
+    }
+  }
+};
+
+export const adminUpdateIESplit = async (data: IESplitEditData) => {
+  try {
+    await kitsaAdminIESplitEditSchema.validate(data);
+    const { trial_id } = data;
+    const response = await apiClient.patch(
+      `/manage/ie/${trial_id}/split/edit`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData.message || "Failed to edit split");
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while editing split");
+    }
+  }
+};
+
+export const adminGenerateIESplit = async (data: IESplitGenerateData) => {
+  try {
+    await kitsaAdminIESplitGenerateSchema.validate(data);
+
+    const { trial_id, version_id } = data;
+    const response = await apiClient.post(
+      `/manage/ie/${trial_id}/${version_id}/split/generate`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error(responseData.message || "Failed to generate split");
+    }
+
+    return responseData.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while generating split");
     }
   }
 };

@@ -96,6 +96,13 @@ export const OrganizationUpdateFormDataSchema = Yup.object({
   org_type: Yup.string().required("Organization type is required"),
   user_id: Yup.string().required(),
   org_id: Yup.string().required(),
+  primary_contact_info: Yup.object().optional(),
+  social_profiles: Yup.object().optional(),
+  organization_info: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
 });
 
 export const getOrgs = async (data: GetOrgsData) => {
@@ -151,7 +158,13 @@ export const updateOrg = async (
         return;
       }
       if (value !== undefined && value !== null) {
-        formData.append(key, String(value));
+        if (value instanceof Blob) {
+          formData.append(key, value);
+        } else if (typeof value === "object") {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, String(value));
+        }
       }
     });
     response = await apiClient.put(`/organization/update_org`, formData, {

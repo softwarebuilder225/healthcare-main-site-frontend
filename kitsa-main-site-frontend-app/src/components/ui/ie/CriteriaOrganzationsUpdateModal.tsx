@@ -14,7 +14,12 @@ interface CriteriaOrganizationsUpdateModalProps {
   sourceItem: IESourceItem;
   organizations: AdminOrganization[];
   onClose: () => void;
-  onSave: (data: any) => Promise<void>;
+  onSave: (
+    trial_id: string,
+    version_id: number,
+    org_ids: number[],
+    force_delete: boolean
+  ) => Promise<void>;
 }
 
 export default function CriteriaOrganizationsUpdateModal({
@@ -134,9 +139,6 @@ export default function CriteriaOrganizationsUpdateModal({
                   >
                     Name
                   </th>
-                  <th
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none`}
-                  ></th>
                 </tr>
               </thead>
               <tbody className="font-normal text-sm">
@@ -148,12 +150,11 @@ export default function CriteriaOrganizationsUpdateModal({
                     >
                       <td className="px-4 py-2">{item.id}</td>
                       <td className="px-4 py-2">{item.name}</td>
-                      <td></td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={3} className="px-4 py-2">
+                    <td colSpan={2} className="px-4 py-2">
                       No organization has access to this trial.
                     </td>
                   </tr>
@@ -177,7 +178,12 @@ export default function CriteriaOrganizationsUpdateModal({
             variant="secondary"
             size="large"
             onClick={() => {
-              onSave({});
+              onSave(
+                sourceItem.trial_id,
+                sourceItem.version_id,
+                selectedOrgs.map((item) => parseInt(item.value)),
+                true
+              );
             }}
             disabled={loading}
           />

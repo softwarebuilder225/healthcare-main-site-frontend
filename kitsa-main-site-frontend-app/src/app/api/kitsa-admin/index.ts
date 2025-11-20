@@ -69,24 +69,6 @@ const kitsaAdminIEPreProcessNextSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
 });
 
-const kitsaAdminIESplitDetailSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-});
-
-const kitsaAdminIESplitEditSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-  criteria: Yup.array().optional(),
-});
-
-const kitsaAdminIESplitGenerateSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-  source_criteria: Yup.string().optional(),
-  confirm: Yup.boolean().required(),
-});
-
 const kitsaAdminIECQMDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   version_id: Yup.number().required(),
@@ -254,24 +236,6 @@ interface IEPreProcessDetailData {
 
 interface IEPreProcessNextData {
   nct_id: string;
-}
-
-interface IESplitDetailData {
-  nct_id: string;
-  version_id: number;
-}
-
-interface IESplitEditData {
-  nct_id: string;
-  version_id: number;
-  criteria?: any[];
-}
-
-interface IESplitGenerateData {
-  nct_id: string;
-  version_id: number;
-  source_criteria?: string;
-  confirm: boolean;
 }
 
 interface IECQMDetailData {
@@ -626,71 +590,6 @@ export const kitsaAdminIEPreProcessNext = async (
       throw error;
     } else {
       throw new Error("An unexpected error occurred while processing next");
-    }
-  }
-};
-
-export const kitsaAdminIESplitDetail = async (data: IESplitDetailData) => {
-  try {
-    await kitsaAdminIESplitDetailSchema.validate(data);
-    const response = await apiClient.post("/kitsa_admin/ie/split/detail", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch split detail");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching split detail"
-      );
-    }
-  }
-};
-
-export const kitsaAdminIESplitEdit = async (data: IESplitEditData) => {
-  try {
-    await kitsaAdminIESplitEditSchema.validate(data);
-    const response = await apiClient.post("/kitsa_admin/ie/split/edit", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to edit split");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while editing split");
-    }
-  }
-};
-
-export const kitsaAdminIESplitGenerate = async (data: IESplitGenerateData) => {
-  try {
-    await kitsaAdminIESplitGenerateSchema.validate(data);
-    const response = await apiClient.post(
-      "/kitsa_admin/ie/split/generate",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to generate split");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while generating split");
     }
   }
 };
