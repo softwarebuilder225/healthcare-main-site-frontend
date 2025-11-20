@@ -107,7 +107,8 @@ export const isRouteAccessible = async (
     "/prescreening",
     "/s", // Site Finder
     "/l", // Site List
-    "/ss", // Site Search
+    "/ss", // Site Search,
+    "/o", // Organization
   ];
 
   // Check if it's a non-auth route

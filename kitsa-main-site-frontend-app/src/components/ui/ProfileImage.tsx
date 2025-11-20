@@ -108,36 +108,9 @@ export default function ProfileImage({
       onClick={onClick}
       onLoad={(e) => {
         const img = e.target as HTMLImageElement;
-        console.log(`[ProfileImage] Image loaded successfully:`, {
-          src: imageSrc,
-          naturalWidth: img.naturalWidth,
-          naturalHeight: img.naturalHeight,
-          fileSize: imageSrc.startsWith("data:")
-            ? Math.round(imageSrc.length * 0.75)
-            : "unknown",
-          srcType: imageSrc.startsWith("data:")
-            ? "data-url"
-            : imageSrc.startsWith("blob:")
-            ? "blob-url"
-            : "direct-url",
-          originalSrc: src,
-        });
       }}
       onError={(e) => {
         const img = e.target as HTMLImageElement;
-        console.error(`[ProfileImage] Image load error:`, {
-          src: imageSrc,
-          srcType: imageSrc.startsWith("data:")
-            ? "data-url"
-            : imageSrc.startsWith("blob:")
-            ? "blob-url"
-            : "direct-url",
-          srcLength: imageSrc.length,
-          error: img.src,
-          originalSrc: src,
-          isDataUrlCorrupted:
-            imageSrc.startsWith("data:") && !imageSrc.includes(","),
-        });
 
         if (imageSrc !== fallbackSrc) {
           console.log("[ProfileImage] Falling back to default image");
