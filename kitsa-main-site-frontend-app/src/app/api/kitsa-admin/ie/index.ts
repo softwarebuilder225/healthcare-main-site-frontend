@@ -49,6 +49,13 @@ interface adminUpdateIEForm {
   tags?: string[];
 }
 
+interface adminUpdateIEOrgAssignmentForm {
+  trial_id: string;
+  version_id: number;
+  org_ids: number[];
+  permanently_delete?: boolean;
+}
+
 const adminCreateIESourceSchema = Yup.object().shape({
   trial_id: Yup.string().required(),
   version_id: Yup.number().optional().nullable(),
@@ -104,6 +111,13 @@ const adminUpdateIESourceSchema = Yup.object().shape({
   ),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const adminUpdateIESourceOrgAssignmentsSchema = Yup.object().shape({
+  trial_id: Yup.string().required(),
+  version_id: Yup.number().required(),
+  org_ids: Yup.array().of(Yup.number().required()).required(),
+  permanently_delete: Yup.boolean().optional().default(false),
 });
 
 interface adminDeleteTrialForm {
@@ -206,6 +220,37 @@ export const adminUpdateIESource = async (data: adminUpdateIEForm) => {
     } else {
       throw new Error(
         "An unexpected error occurred while updating IESource details"
+      );
+    }
+  }
+};
+
+export const adminUpdateIESourceOrgAssignments = async (
+  data: adminUpdateIEOrgAssignmentForm
+) => {
+  try {
+    await adminUpdateIESourceOrgAssignmentsSchema.validate(data);
+    const { trial_id, version_id } = data;
+    const response = await apiClient.patch(
+      `/manage/criteria/${trial_id}/${version_id}/org`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error(
+        responseData.message ||
+          "Failed to update IESource organization assignments"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating IESource organization assignments"
       );
     }
   }

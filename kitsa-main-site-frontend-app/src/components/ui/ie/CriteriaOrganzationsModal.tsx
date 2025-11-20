@@ -86,9 +86,6 @@ export default function CriteriaOrganizationsModal({
                     >
                       Name
                     </th>
-                    <th
-                      className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none`}
-                    ></th>
                   </tr>
                 </thead>
                 <tbody className="font-normal text-sm">
@@ -99,7 +96,6 @@ export default function CriteriaOrganizationsModal({
                     >
                       <td className="px-4 py-2">{item.id}</td>
                       <td className="px-4 py-2">{item.name}</td>
-                      <td></td>
                     </tr>
                   ))}
                 </tbody>
