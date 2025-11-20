@@ -28,6 +28,22 @@ export interface BasicCriterion {
   criteria_text: string;
 }
 
+export interface Criteria {
+  criteria_id: number;
+  criteria_text: string;
+  criteria_type: "inclusion" | "exclusion" | string;
+  criteria_weight: string;
+  isNew?: boolean;
+}
+
+export interface CriteriaOperation {
+  criteria_type: string;
+  criteria_id?: number;
+  criteria_text?: string;
+  criteria_weight?: string;
+  operation: "add" | "update_weight" | "update_text" | "delete";
+}
+
 export interface IESource {
   id?: number;
   trial_id: string;
@@ -41,6 +57,15 @@ export interface IESource {
   basic_criteria?: BasicCriterion[];
   tags?: string[];
   notes?: string | null;
+}
+
+export interface IESourceSimple {
+  criteria: string;
+  gender?: string;
+  minimum_age?: string;
+  maximum_age?: string;
+  query_mapped_yn: boolean;
+  split_yn: boolean;
 }
 
 export interface IESourceResponse {
