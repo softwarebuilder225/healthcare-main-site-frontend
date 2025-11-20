@@ -142,16 +142,22 @@ export default function TrialFinderCommon({
   buildPayload,
   onResetFilters,
 }: TrialFinderCommonProps) {
+  // Removed country & query filters from initialization
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(filtersStorageKey);
       if (stored) {
         try {
-          return JSON.parse(stored);
+          const parsed: FilterField[] = JSON.parse(stored);
+          return parsed.filter(
+            (f) => f.key !== "country" && f.key !== "query"
+          );
         } catch { }
       }
     }
-    return defaultFilters;
+    return defaultFilters.filter(
+      (f) => f.key !== "country" && f.key !== "query"
+    );
   });
 
   // Keep a ref with the latest filters to avoid stale state during Apply
@@ -166,8 +172,8 @@ export default function TrialFinderCommon({
     }
   };
 
+  // Removed allCountries (country filter no longer used)
   const [data, setData] = useState<any[]>([]);
-  const [allCountries, setAllCountries] = useState<any[]>([]);
   const [allStudyPhases, setAllStudyPhases] = useState<any[]>([]);
   const [allStudyTypes, setAllStudyTypes] = useState<any[]>([]);
   const [allTrialStatuses, setAllTrialStatuses] = useState<any[]>([]);
@@ -503,11 +509,6 @@ export default function TrialFinderCommon({
                   responseData?.trial_statuses || []
                 ),
               };
-            case "country":
-              return {
-                ...f,
-                options: convertSingleOptions(responseData?.countries || []),
-              };
             case "study_start_date":
               return {
                 ...f,
@@ -519,7 +520,6 @@ export default function TrialFinderCommon({
           }
         })
       );
-      setAllCountries(convertSingleOptions(responseData?.countries || []));
       setAllStudyPhases(convertSingleOptions(responseData?.study_phases || []));
       setAllStudyTypes(convertSingleOptions(responseData?.study_types || []));
       setAllTrialStatuses(
@@ -550,28 +550,9 @@ export default function TrialFinderCommon({
         ...payload,
       };
 
-      // Normalize selected countries to plain strings
-      const countryFilter = currentFilters.find((f) => f.key === "country");
-      const selectedCountries: string[] = Array.isArray(countryFilter?.value)
-        ? (countryFilter!.value as any[])
-          .map((c) =>
-            typeof c === "string" ? c : (c?.label ?? c?.value ?? String(c))
-          )
-          .filter(Boolean)
-        : [];
+      // Removed country-derived query augmentation & country param deletion
 
-      // Append countries into the NLQ query text (backend parses location from query)
-      if (selectedCountries.length > 0) {
-        const baseQuery = typeof params.query === "string" ? params.query : "";
-        const countryNLQ = selectedCountries.map((c) => `in ${c}`).join(" OR ");
-        params.query = [baseQuery, countryNLQ].filter(Boolean).join(" ").trim();
-      }
-
-      // Remove unsupported country params (backend doesn’t accept country[])
-      delete params.country;
-      delete params["country[]"];
-
-      // Use [] aliases expected by FastAPI
+      // Standard bracket conversions
       const bracketize = (srcKey: string, destKey?: string) => {
         if (Array.isArray(params[srcKey]) && params[srcKey].length > 0) {
           params[destKey || `${srcKey}[]`] = params[srcKey];
@@ -613,15 +594,15 @@ export default function TrialFinderCommon({
   const handleResetFilters = async () => {
     const resetFilters = onResetFilters
       ? onResetFilters(filters, setFilters)
-      : defaultFilters.map((f) =>
-        f.key === "study_phase"
-          ? { ...f, value: [], options: allStudyPhases }
-          : f.key === "study_type"
-            ? { ...f, value: [], options: allStudyTypes }
-            : f.key === "trial_status"
-              ? { ...f, value: [], options: allTrialStatuses }
-              : f.key === "country"
-                ? { ...f, value: [], options: allCountries }
+      : defaultFilters
+        .filter((f) => f.key !== "country" && f.key !== "query")
+        .map((f) =>
+          f.key === "study_phase"
+            ? { ...f, value: [], options: allStudyPhases }
+            : f.key === "study_type"
+              ? { ...f, value: [], options: allStudyTypes }
+              : f.key === "trial_status"
+                ? { ...f, value: [], options: allTrialStatuses }
                 : f.key === "study_start_date"
                   ? {
                     ...f,
@@ -629,10 +610,9 @@ export default function TrialFinderCommon({
                     min_date: minDateRange,
                     max_date: maxDateRange,
                   }
-                  : f
-      );
+                  : { ...f, value: Array.isArray(f.value) ? [] : "" }
+        );
 
-    // Keep ref and state in sync before fetching
     filtersRef.current = resetFilters;
     setFilters(resetFilters);
     if (typeof window !== "undefined") {
@@ -984,7 +964,8 @@ export default function TrialFinderCommon({
           searchValue={search}
           onSearch={setSearch}
           pagination={pagination}
-          filters={filters.filter((item) => item.key !== "query")}
+          // Removed country & query filters from UI
+          filters={filters}
           buttons={buttons ? buttons(selectedRows, data) : undefined}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
