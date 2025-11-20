@@ -83,6 +83,36 @@ export const getActiveOrgType = (): string | undefined => {
 };
 
 /**
+ * Get the active organization type from localStorage
+ */
+export const getActiveOrgRole = (): string | undefined => {
+  if (typeof window === "undefined") return undefined;
+
+  try {
+    const activeOrg = localStorage.getItem("active-org");
+    return activeOrg ? JSON.parse(activeOrg)?.role : undefined;
+  } catch (error) {
+    console.error("Error parsing active-org from localStorage:", error);
+    return undefined;
+  }
+};
+
+/**
+ * Get the active organization type from localStorage
+ */
+export const getActiveOrgProfileId = (): string | undefined => {
+  if (typeof window === "undefined") return undefined;
+
+  try {
+    const activeOrg = localStorage.getItem("active-org");
+    return activeOrg ? JSON.parse(activeOrg)?.profile_id : undefined;
+  } catch (error) {
+    console.error("Error parsing active-org from localStorage:", error);
+    return undefined;
+  }
+};
+
+/**
  * Check if a route is accessible based on app permissions
  */
 export const isRouteAccessible = async (
@@ -128,6 +158,31 @@ export const isRouteAccessible = async (
   // Check if it's a blog route
   if (pathname.startsWith("/blogs/")) {
     return true;
+  }
+
+  // Special handling for /manage-org/{profile_id}/ routes
+  // Only admin/superadmin of the org with matching profile_id can access
+  // Kitsa admin/superadmin can access everything
+  const manageOrgMatch = pathname.match(/^\/manage-org\/([^\/]+)/);
+  if (manageOrgMatch) {
+    const routeProfileId = manageOrgMatch[1];
+
+    // Kitsa orgs can access everything
+    if (orgType === "kitsa") {
+      // Continue to check app accessibility
+    } else {
+      // For non-kitsa orgs, check if user is admin/superadmin of the matching org
+      const activeOrgProfileId = getActiveOrgProfileId();
+      const activeOrgRole = getActiveOrgRole();
+
+      // Must match profile_id and be admin or superadmin
+      if (
+        routeProfileId !== activeOrgProfileId ||
+        (activeOrgRole !== "admin" && activeOrgRole !== "superadmin")
+      ) {
+        return false;
+      }
+    }
   }
 
   // Map paths to app IDs
