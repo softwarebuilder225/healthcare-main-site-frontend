@@ -106,7 +106,7 @@ export default function PipelineDefinitionsPage() {
         keyword: isReset
           ? ""
           : filters.find((f) => f.key === "keyword")?.value || "",
-        page: page,
+        page: page - 1,
         limit: pageSize,
       });
       setData(pipelines);
