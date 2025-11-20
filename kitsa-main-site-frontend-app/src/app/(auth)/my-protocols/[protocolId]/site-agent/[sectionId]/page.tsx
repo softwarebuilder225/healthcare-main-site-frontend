@@ -1,5 +1,8 @@
 "use client";
 
+// This page should go into some place in the site-selection, but temporary putting here
+// We will refactor later while integrating the backend apis for this page.
+
 import React, { useState, useEffect } from "react";
 
 // project imports

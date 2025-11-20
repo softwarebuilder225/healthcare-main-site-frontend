@@ -411,20 +411,6 @@ export default function ProtocolFeasibilityPage() {
             <div className="col-span-12 sm:col-span-8 md:col-span-7 lg:col-span-6 flex justify-end items-center gap-2">
               <Button
                 variant="secondary"
-                title="Site Agent"
-                onClick={() => {
-                  if (knowledgeBaseId) {
-                    router.push(
-                      `/my-protocols/${protocolId}/site-agent/${knowledgeBaseId}`
-                    );
-                  } else {
-                    console.error("Knowledge Base section not found");
-                  }
-                }}
-                disabled={!knowledgeBaseId}
-              />
-              <Button
-                variant="secondary"
                 title="Knowledge Base"
                 onClick={() => {
                   if (knowledgeBaseId) {
