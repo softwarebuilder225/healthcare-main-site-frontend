@@ -295,7 +295,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       })
       .catch((err) => {
         console.error(err);
-        showErrorToast(err?.message || "Failed to fetch organization users");
+        console.error(err?.message || "Failed to fetch organization users");
       });
   }, []);
 
@@ -570,7 +570,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       );
       setComments(comments);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load comments");
+      console.error(err?.message || "Failed to load comments");
     } finally {
       setSaving(false);
     }
@@ -588,7 +588,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
       );
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load comments");
+      console.error(err?.message || "Failed to load comments");
     } finally {
       setSaving(false);
     }
@@ -619,7 +619,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         setSelectedContentVersion(data);
       })
       .catch((error: any) => {
-        showErrorToast(
+        console.error(
           error?.message || "Failed to retrieve the content version."
         );
       })
@@ -690,7 +690,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       } catch (error: any) {
         if (!cancelled) {
           console.error("Conversations init error:", error);
-          showErrorToast(error?.message || "Failed to load conversations.");
+          console.error(error?.message || "Failed to load conversations.");
         }
       } finally {
         if (!cancelled) setConversationsLoading(false);
@@ -740,7 +740,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       } catch (error: any) {
         if (!cancelled) {
           console.error("Core init error:", error);
-          showErrorToast(error?.message || "Failed to load protocol data.");
+          console.error(error?.message || "Failed to load protocol data.");
         }
       } finally {
         if (!cancelled) setCoreLoading(false);
@@ -764,7 +764,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       return;
     }
     if (chatStatus === "initializing" || chatStatus === "in_progress") {
-      showErrorToast("Please wait for the agent to finish processing.");
+      console.error("Please wait for the agent to finish processing.");
       return;
     }
 
@@ -785,7 +785,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     );
 
     if (!success) {
-      showErrorToast("Failed to send message. Please try again.");
+      console.error("Failed to send message. Please try again.");
       // Remove the user message if sending failed
       setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
       return;
@@ -815,7 +815,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   const handleNewChat = async () => {
     if (chatStatus === "initializing" || chatStatus === "in_progress") {
-      showErrorToast("Please wait for the agent to finish processing.");
+      console.error("Please wait for the agent to finish processing.");
       return;
     }
     setNewChatCreating(true);
@@ -848,7 +848,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       setShowStartModal(false);
     } catch (err: any) {
       console.error(err);
-      showErrorToast(err?.message || "Failed to start new chat.");
+      console.error(err?.message || "Failed to start new chat.");
     } finally {
       setNewChatCreating(false);
     }
@@ -878,7 +878,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         );
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to change lock status.");
+      console.error(error?.message || "Failed to change lock status.");
     } finally {
       setSaving(false);
     }
@@ -899,7 +899,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       setSectionContent({ ...sectionContent, content });
       showSuccessToast("Successfully saved.");
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to save content.");
+      console.error(error?.message || "Failed to save content.");
     } finally {
       setSaving(false);
     }
@@ -941,7 +941,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       );
       setEvents(events);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to save content.");
+      console.error(error?.message || "Failed to save content.");
     } finally {
       setSaving(false);
     }
@@ -976,7 +976,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           await fetchFeedbacks();
         }
       } catch (err: any) {
-        showErrorToast(err?.message || "Failed to add comment");
+        console.error(err?.message || "Failed to add comment");
       }
     };
 
@@ -989,7 +989,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       });
       await fetchComments();
     } catch (error: any) {
-      showErrorToast(error?.message || "failed to reply.");
+      console.error(error?.message || "failed to reply.");
     } finally {
       setSaving(false);
     }
@@ -998,7 +998,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const handleEditComment =
     (comment_type: string) => async (commentId: number, comment: string) => {
       if (!sectionContent) {
-        showErrorToast("No content version is selected.");
+        console.error("No content version is selected.");
         return;
       }
       setSaving(true);
@@ -1021,7 +1021,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           await fetchFeedbacks();
         }
       } catch (error: any) {
-        showErrorToast(error?.message || "failed to edit the comment.");
+        console.error(error?.message || "failed to edit the comment.");
       } finally {
         setSaving(false);
       }
@@ -1030,7 +1030,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const handleResolveComment =
     (comment_type: string) => async (comment_id: number) => {
       if (!sectionContent) {
-        showErrorToast("No content version is selected.");
+        console.error("No content version is selected.");
         return;
       }
       setSaving(true);
@@ -1054,7 +1054,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           await fetchFeedbacks();
         }
       } catch (error: any) {
-        showErrorToast(error?.message || "failed to edit the comment.");
+        console.error(error?.message || "failed to edit the comment.");
       } finally {
         setSaving(false);
       }
@@ -1063,7 +1063,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const handleUnresolveComment =
     (comment_type: string) => async (comment_id: number) => {
       if (!sectionContent) {
-        showErrorToast("No content version is selected.");
+        console.error("No content version is selected.");
         return;
       }
 
@@ -1087,7 +1087,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           await fetchFeedbacks();
         }
       } catch (error: any) {
-        showErrorToast(error?.message || "failed to edit the comment.");
+        console.error(error?.message || "failed to edit the comment.");
       } finally {
         setSaving(false);
       }
@@ -1096,7 +1096,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const handleDeleteComment =
     (comment_type: string) => async (comment_id: number) => {
       if (!sectionContent) {
-        showErrorToast("No content version is selected.");
+        console.error("No content version is selected.");
         return;
       }
 
@@ -1116,7 +1116,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           await fetchFeedbacks();
         }
       } catch (error: any) {
-        showErrorToast(error?.message || "failed to delete the comment.");
+        console.error(error?.message || "failed to delete the comment.");
       } finally {
         setSaving(false);
       }
@@ -1186,7 +1186,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       setConversationToDelete(null);
     } catch (err: any) {
       console.error(err);
-      showErrorToast(err?.message || "Failed to delete conversation.");
+      console.error(err?.message || "Failed to delete conversation.");
     } finally {
       setSaving(false);
     }

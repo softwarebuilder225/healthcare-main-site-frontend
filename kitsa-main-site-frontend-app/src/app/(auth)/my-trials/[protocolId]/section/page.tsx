@@ -272,7 +272,7 @@ export default function ProtocolFeasibilityPage() {
       setProtocolDetails(responseData);
       setNotes(responseData?.notes || "");
     } catch (err: any) {
-      showErrorToast(
+      console.error(
         err?.message || "Failed to fetch protocol sponsor trial detail"
       );
     }
@@ -314,7 +314,7 @@ export default function ProtocolFeasibilityPage() {
       );
       setStatusOptions(status);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -361,7 +361,7 @@ export default function ProtocolFeasibilityPage() {
         total: responseData.pagination.total_items,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch my protocols");
+      console.error(err?.message || "Failed to fetch my protocols");
     }
   };
 
@@ -421,7 +421,7 @@ export default function ProtocolFeasibilityPage() {
       });
       showSuccessToast("Notes updated successfully");
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to update notes");
+      console.error(err.message || "Failed to update notes");
     } finally {
       setIsNoteUpdating(false);
     }
@@ -448,7 +448,7 @@ export default function ProtocolFeasibilityPage() {
         }
       )
       .catch((error) => {
-        showErrorToast(error?.message || "Failed to delete section.");
+        console.error(error?.message || "Failed to delete section.");
       })
       .finally(() => {
         setIsDeleting(false);
@@ -475,7 +475,7 @@ export default function ProtocolFeasibilityPage() {
 
       showSuccessToast("Protocol file downloaded successfully");
     } catch (error: any) {
-      showErrorToast("Failed to download protocol file: " + error.message);
+      console.error("Failed to download protocol file: " + error.message);
     }
   };
 

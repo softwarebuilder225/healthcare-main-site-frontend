@@ -185,7 +185,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const handleAddDocument = () => {
     if (documents.length >= 10) {
-      showErrorToast("Maximum of 10 documents allowed per activity");
+      console.error("Maximum of 10 documents allowed per activity");
       return;
     }
     setDocuments([
@@ -202,7 +202,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (file) {
       const validationError = validateFile(file);
       if (validationError) {
-        showErrorToast(validationError);
+        console.error(validationError);
         return;
       }
     }
@@ -227,7 +227,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       handleClose();
     } catch (error: any) {
       console.error(`Error ${mode}ing activity:`, error);
-      showErrorToast(error?.message || `Failed to ${mode} activity`);
+      console.error(error?.message || `Failed to ${mode} activity`);
     } finally {
       setIsSaving(false);
     }

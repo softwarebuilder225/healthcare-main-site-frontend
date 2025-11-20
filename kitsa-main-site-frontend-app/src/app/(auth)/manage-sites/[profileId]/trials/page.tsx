@@ -127,7 +127,7 @@ export default function TrialsPage() {
       });
       setSiteDetails(responseData.data);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch site details.");
+      console.error(err?.message || "Failed to fetch site details.");
     }
   };
 
@@ -157,7 +157,7 @@ export default function TrialsPage() {
         total: data?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(
+      console.error(
         err?.message || "Failed to fetch manage sites clinical trials."
       );
     }
@@ -217,7 +217,7 @@ export default function TrialsPage() {
         throw new Error(response?.message || "Failed to add trial to site");
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to add trial to site");
+      console.error(error?.message || "Failed to add trial to site");
     }
   };
 
@@ -243,7 +243,7 @@ export default function TrialsPage() {
         setTrialToDelete(null);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete trial");
+      console.error(error?.message || "Failed to delete trial");
     } finally {
       setModalLoading(false);
     }

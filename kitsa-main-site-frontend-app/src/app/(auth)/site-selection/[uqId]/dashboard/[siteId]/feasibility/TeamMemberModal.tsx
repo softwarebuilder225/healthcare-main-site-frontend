@@ -304,7 +304,7 @@ export default function TeamMemberModal({
       if (onSaved) await onSaved();
       onClose();
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save contact");
+      console.error(err?.message || "Failed to save contact");
     }
   };
 

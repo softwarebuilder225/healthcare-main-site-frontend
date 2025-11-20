@@ -90,7 +90,7 @@ export default function NoteCell({
       onSave?.(notes);
       showSuccessToast("Successfully saved notes");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save notes");
+      console.error(err?.message || "Failed to save notes");
     } finally {
       setSaving(false);
     }

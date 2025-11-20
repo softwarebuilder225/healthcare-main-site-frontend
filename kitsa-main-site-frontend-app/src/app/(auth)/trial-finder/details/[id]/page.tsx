@@ -61,7 +61,7 @@ const TrialDetail = () => {
         setLoaded(true);
       } catch (err: any) {
         setLoaded(true);
-        showErrorToast(err?.message || "Failed to fetch trial details");
+        console.error(err?.message || "Failed to fetch trial details");
       }
     };
 
@@ -77,7 +77,7 @@ const TrialDetail = () => {
       router.push("/my-trials");
     } catch (err: any) {
       setLoaded(true);
-      showErrorToast(err?.message || "Failed to add trial to My Trials");
+      console.error(err?.message || "Failed to add trial to My Trials");
     }
   };
 

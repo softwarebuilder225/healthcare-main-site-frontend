@@ -282,7 +282,7 @@ export default function ManageSitesPage() {
         total: responseData.data.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch manage sites.");
+      console.error(err?.message || "Failed to fetch manage sites.");
     }
   };
 

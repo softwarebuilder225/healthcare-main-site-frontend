@@ -422,7 +422,7 @@ export default function SiteFeasibilityPage() {
         })
       );
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -508,7 +508,7 @@ export default function SiteFeasibilityPage() {
         total: paginationData.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load activities");
+      console.error(err?.message || "Failed to load activities");
       setActivities([]);
     }
   };
@@ -549,7 +549,7 @@ export default function SiteFeasibilityPage() {
       await fetchActivities();
       showSuccessToast(`Successfully deleted activity.`);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete activity.");
+      console.error(error?.message || "Failed to delete activity.");
     } finally {
       setIsDeleting(false);
       setShowDeleteModal(false);
@@ -573,7 +573,7 @@ export default function SiteFeasibilityPage() {
       await fetchMySiteTeamMembers();
       showSuccessToast("Private Contact deleted.");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to delete private contact.");
+      console.error(err?.message || "Failed to delete private contact.");
     } finally {
       setIsDeletingPrivateMember(false);
       setShowDeletePrivateMemberModal(false);

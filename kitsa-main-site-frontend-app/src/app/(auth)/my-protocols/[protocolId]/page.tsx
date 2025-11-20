@@ -51,7 +51,7 @@ export default function ProtocolEditPage() {
           });
         })
         .catch((err: any) => {
-          showErrorToast(err?.message || "Failed to fetch existing trial");
+          console.error(err?.message || "Failed to fetch existing trial");
         })
         .finally(() => {
           setLoading(false);
@@ -76,14 +76,14 @@ export default function ProtocolEditPage() {
       };
 
       if (isAddMode) {
-        showErrorToast("Can't create protocol.");
+        console.error("Can't create protocol.");
       } else {
         await myProtocolsEdit(payload);
         showSuccessToast("Successfully updated");
       }
       router.push(`/my-protocols`);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save trial");
+      console.error(err?.message || "Failed to save trial");
     } finally {
       setIsSaving(false);
     }

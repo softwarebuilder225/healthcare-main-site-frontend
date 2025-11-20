@@ -445,7 +445,7 @@ export default function SiteSelectionDashboardPage() {
 
       setStatistics(stats);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load site selection sites");
+      console.error(err?.message || "Failed to load site selection sites");
     }
   };
 
@@ -495,7 +495,7 @@ export default function SiteSelectionDashboardPage() {
         })
       );
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -664,7 +664,7 @@ export default function SiteSelectionDashboardPage() {
         }".`
       );
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete site.");
+      console.error(error?.message || "Failed to delete site.");
     } finally {
       setIsDeletingSingle(false);
       setShowDeleteSingleModal(false);

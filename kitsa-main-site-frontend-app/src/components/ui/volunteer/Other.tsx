@@ -92,7 +92,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
 
   const onOpenDocument = async (record: DocumentResultItem) => {
     if (!record.s3_key) {
-      showErrorToast("Document key not found");
+      console.error("Document key not found");
       return;
     }
 
@@ -114,7 +114,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
       document.body.removeChild(link);
     } catch (err: any) {
       console.error(err);
-      showErrorToast("Failed to open document");
+      console.error("Failed to open document");
     }
 
     setDownloadingDocs(

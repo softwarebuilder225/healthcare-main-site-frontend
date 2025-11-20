@@ -260,7 +260,7 @@ const ClaimSite = () => {
       showSuccessToast("Site Claim submitted");
       router.push("/s");
     } catch (error: any) {
-      showErrorToast(error?.message || "Error claiming site");
+      console.error(error?.message || "Error claiming site");
     } finally {
       setIsClaming(false);
     }
@@ -269,7 +269,7 @@ const ClaimSite = () => {
   const onSubmit = async (data: ClaimSiteFormValues) => {
     // Validate CAPTCHA
     if (data.captcha !== captchaData.answer.toString()) {
-      showErrorToast("Incorrect CAPTCHA answer. Please try again.");
+      console.error("Incorrect CAPTCHA answer. Please try again.");
       refreshCaptcha();
       return;
     }

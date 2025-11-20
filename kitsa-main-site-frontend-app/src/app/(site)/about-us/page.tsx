@@ -4,8 +4,6 @@ import React, { FC, useState } from "react";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
 
-// Note: Metadata is exported separately to avoid client/server conflicts
-
 const LeadershipTeamsData: {
   name: string;
   role: string;

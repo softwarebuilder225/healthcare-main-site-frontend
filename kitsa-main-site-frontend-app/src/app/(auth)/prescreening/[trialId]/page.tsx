@@ -297,7 +297,7 @@ export default function PrescreeningDetailsPage({
         setPreScreening(data);
         setNotes(data?.notes || "");
       } catch (err: any) {
-        showErrorToast(err?.message || "Failed to fetch trial details");
+        console.error(err?.message || "Failed to fetch trial details");
       }
     };
 
@@ -378,7 +378,7 @@ export default function PrescreeningDetailsPage({
         })
       );
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -483,7 +483,7 @@ export default function PrescreeningDetailsPage({
       setVolunteers(volunteers);
       setPagination((p) => ({ ...p, total: total_count }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch smart match data");
+      console.error(err?.message || "Failed to fetch smart match data");
     }
   };
 
@@ -494,7 +494,7 @@ export default function PrescreeningDetailsPage({
         note: notes,
       });
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to update notes");
+      console.error(err?.message || "Failed to update notes");
     }
   };
 
@@ -508,7 +508,7 @@ export default function PrescreeningDetailsPage({
       const resp = await requestPrescreeningSmartMatch(trialId);
       showSuccessToast(resp?.message || "SmartMatch request sent successfully");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to request SmartMatch");
+      console.error(err?.message || "Failed to request SmartMatch");
     } finally {
       setLoadingSmartmatchRequest(false);
     }

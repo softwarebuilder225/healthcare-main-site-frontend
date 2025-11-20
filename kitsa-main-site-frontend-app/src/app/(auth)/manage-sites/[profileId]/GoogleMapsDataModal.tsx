@@ -99,7 +99,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
     const place_id = data.place_id || "";
 
     if (!profile_id || !place_id) {
-      showErrorToast("Missing required information (profile_id or place_id)");
+      console.error("Missing required information (profile_id or place_id)");
       return;
     }
 
@@ -123,7 +123,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
         error instanceof Error
           ? error.message
           : "Failed to sync Google Maps data";
-      showErrorToast(errorMessage);
+      console.error(errorMessage);
     } finally {
       setIsSyncing(false);
     }

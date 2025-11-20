@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
@@ -8,6 +8,7 @@ import Chip from "@/components/ui/Chip";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import { showErrorToast } from "@/components/ui/Toast";
+import Button from "../Button";
 import ChipItems from "@/components/ui/ChipItems";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
@@ -141,20 +142,38 @@ export default function TrialFinderCommon({
   buildPayload,
   onResetFilters,
 }: TrialFinderCommonProps) {
+  // Removed country & query filters from initialization
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(filtersStorageKey);
       if (stored) {
         try {
-          return JSON.parse(stored);
-        } catch {}
+          const parsed: FilterField[] = JSON.parse(stored);
+          return parsed.filter(
+            (f) => f.key !== "country" && f.key !== "query"
+          );
+        } catch { }
       }
     }
-    return defaultFilters;
+    return defaultFilters.filter(
+      (f) => f.key !== "country" && f.key !== "query"
+    );
   });
 
+  // Keep a ref with the latest filters to avoid stale state during Apply
+  const filtersRef = useRef<FilterField[]>(filters);
+
+  // Helper to update filters state + ref + storage in one place
+  const updateFilters = (newFilters: FilterField[]) => {
+    filtersRef.current = newFilters;
+    setFilters(newFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(filtersStorageKey, JSON.stringify(newFilters));
+    }
+  };
+
+  // Removed allCountries (country filter no longer used)
   const [data, setData] = useState<any[]>([]);
-  const [allCountries, setAllCountries] = useState<any[]>([]);
   const [allStudyPhases, setAllStudyPhases] = useState<any[]>([]);
   const [allStudyTypes, setAllStudyTypes] = useState<any[]>([]);
   const [allTrialStatuses, setAllTrialStatuses] = useState<any[]>([]);
@@ -172,6 +191,21 @@ export default function TrialFinderCommon({
     {
       label: "Trial ID",
       accessor: "nct_id",
+      searchable_columns: [
+        "nct_id",
+        "trial_identifier",
+        "brief_title",
+        "conditions",
+        "lead_sponsor",
+        "phase",
+        "study_type",
+        "overall_status",
+        "start_date",
+        "gender",
+        "age_range.adult",
+        "age_range.child",
+        "age_range.older_adult"
+      ],
       renderCell: (row: any) => (
         <Link
           href={`https://clinicaltrials.gov/study/${row.nct_id}`}
@@ -188,14 +222,12 @@ export default function TrialFinderCommon({
       accessor: "trial_identifier",
       renderCell: (row: any) => (
         <div className="flex flex-wrap">
-          {row.trial_identifier?.map((trialId: any, index: any) => (
-            <Chip
-              key={index}
-              className="mr-2 mb-2"
-              label={trialId}
-              status={"tag"}
-            />
-          ))}
+          <ChipItems
+            size="small"
+            items={row.trial_identifier || []}
+            chipColor="tag"
+            maxVisible={3}
+          />
         </div>
       ),
       sortable: true,
@@ -384,7 +416,7 @@ export default function TrialFinderCommon({
           ">
             <span>${studyType.name}: ${parseInt(
             studyType.value
-          ).toLocaleString()}%</span>
+          ).toLocaleString()}</span>
           </div>`;
         }
         return "";
@@ -392,7 +424,7 @@ export default function TrialFinderCommon({
     },
     labels: dashboardData.studyTypeData.map((item: any) => {
       const value = parseInt(item.value);
-      return value > 0 ? `${item.name} (${value})%` : `${item.name} (0)`;
+      return `${item.name} (${isNaN(value) ? 0 : value.toLocaleString()})`;
     }),
     colors: ["#FFCFC0", "#FE8E6B", "#FF5722", "#BA2D00"],
     legend: {
@@ -477,11 +509,6 @@ export default function TrialFinderCommon({
                   responseData?.trial_statuses || []
                 ),
               };
-            case "country":
-              return {
-                ...f,
-                options: convertSingleOptions(responseData?.countries || []),
-              };
             case "study_start_date":
               return {
                 ...f,
@@ -493,7 +520,6 @@ export default function TrialFinderCommon({
           }
         })
       );
-      setAllCountries(convertSingleOptions(responseData?.countries || []));
       setAllStudyPhases(convertSingleOptions(responseData?.study_phases || []));
       setAllStudyTypes(convertSingleOptions(responseData?.study_types || []));
       setAllTrialStatuses(
@@ -502,33 +528,47 @@ export default function TrialFinderCommon({
       setMinDateRange(responseData?.date_range?.min || "");
       setMaxDateRange(responseData?.date_range?.max || "");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
-  const fetchTrialFinderData = async (isReset: boolean, withQuery: boolean) => {
+  const fetchTrialFinderData = async (isReset: boolean, withQuery: boolean, filtersOverride?: FilterField[]) => {
     try {
+      const currentFilters = filtersOverride ?? filtersRef.current;
+
       const ageParam = {
-        adult:
-          filters
-            .find((f) => f.key === "age_range")
-            ?.value?.includes("adult") || false,
-        child:
-          filters
-            .find((f) => f.key === "age_range")
-            ?.value?.includes("child") || false,
-        older_adult:
-          filters.find((f) => f.key === "age_range")?.value?.includes("old") ||
-          false,
+        adult: currentFilters.find((f) => f.key === "age_range")?.value?.includes("adult") || false,
+        child: currentFilters.find((f) => f.key === "age_range")?.value?.includes("child") || false,
+        older_adult: currentFilters.find((f) => f.key === "age_range")?.value?.includes("old") || false,
       };
 
-      const payload = buildPayload(filters, isReset, withQuery, ageParam);
+      const payload = buildPayload(currentFilters, isReset, withQuery, ageParam);
 
-      const responseData = await trialFinderSmartSearch({
+      const params: any = {
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
-      });
+      };
+
+      // Removed country-derived query augmentation & country param deletion
+
+      // Standard bracket conversions
+      const bracketize = (srcKey: string, destKey?: string) => {
+        if (Array.isArray(params[srcKey]) && params[srcKey].length > 0) {
+          params[destKey || `${srcKey}[]`] = params[srcKey];
+        }
+        delete params[srcKey];
+      };
+      bracketize("study_phases");
+      bracketize("study_types");
+      bracketize("trial_statuses");
+      bracketize("gender", "gender[]");
+      bracketize("all_keywords", "all_keywords[]");
+      bracketize("conditions", "conditions[]");
+      bracketize("interventions", "interventions[]");
+      bracketize("sponsors", "sponsors[]");
+
+      const responseData = await trialFinderSmartSearch(params);
 
       setData(responseData?.trials || []);
       setPagination((p) => ({ ...p, total: responseData?.total || 0 }));
@@ -536,50 +576,50 @@ export default function TrialFinderCommon({
       fillPreciseFilters(responseData?.extracted_entities);
       fillGraph(responseData?.statistics);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch trial finder data");
+      console.error(err?.message || "Failed to fetch trial finder data");
     }
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
-    setFilters(newFilters);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(filtersStorageKey, JSON.stringify(newFilters));
-    }
+    updateFilters(newFilters);
   };
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchTrialFinderData(false, false);
+    // Use the latest filters immediately (ref) to avoid stale reads
+    await fetchTrialFinderData(false, false, filtersRef.current);
     setLoading(false);
   };
 
   const handleResetFilters = async () => {
     const resetFilters = onResetFilters
       ? onResetFilters(filters, setFilters)
-      : defaultFilters.map((f) =>
+      : defaultFilters
+        .filter((f) => f.key !== "country" && f.key !== "query")
+        .map((f) =>
           f.key === "study_phase"
             ? { ...f, value: [], options: allStudyPhases }
             : f.key === "study_type"
-            ? { ...f, value: [], options: allStudyTypes }
-            : f.key === "trial_status"
-            ? { ...f, value: [], options: allTrialStatuses }
-            : f.key === "country"
-            ? { ...f, value: [], options: allCountries }
-            : f.key === "study_start_date"
-            ? {
-                ...f,
-                value: "",
-                min_date: minDateRange,
-                max_date: maxDateRange,
-              }
-            : f
+              ? { ...f, value: [], options: allStudyTypes }
+              : f.key === "trial_status"
+                ? { ...f, value: [], options: allTrialStatuses }
+                : f.key === "study_start_date"
+                  ? {
+                    ...f,
+                    value: "",
+                    min_date: minDateRange,
+                    max_date: maxDateRange,
+                  }
+                  : { ...f, value: Array.isArray(f.value) ? [] : "" }
         );
+
+    filtersRef.current = resetFilters;
     setFilters(resetFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(filtersStorageKey);
     }
     setLoading(true);
-    await fetchTrialFinderData(true, false);
+    await fetchTrialFinderData(true, false, resetFilters);
     setLoading(false);
   };
 
@@ -587,31 +627,28 @@ export default function TrialFinderCommon({
     const updatedFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+          ...f,
+          value:
+            f.type === "checkbox" ||
               f.type === "select" ||
               f.type === "autocomplete" ||
               f.type === "creatableautocomplete" ||
               f.type === "searchableautocomplete"
-                ? []
-                : f.type === "date" || f.type === "text"
+              ? []
+              : f.type === "date" || f.type === "text"
                 ? ""
                 : f.type === "datetimerange"
-                ? { start_date_time: "", end_date_time: "" }
-                : f.type === "range"
-                ? [null, null]
-                : f.type === "number"
-                ? 0
-                : "",
-            not: false,
-          }
+                  ? { start_date_time: "", end_date_time: "" }
+                  : f.type === "range"
+                    ? [null, null]
+                    : f.type === "number"
+                      ? 0
+                      : "",
+          not: false,
+        }
         : f
     );
-    setFilters(updatedFilters);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(filtersStorageKey, JSON.stringify(updatedFilters));
-    }
+    updateFilters(updatedFilters);
   };
 
   const fillPreciseFilters = (categorizedTerms: any) => {
@@ -730,23 +767,18 @@ export default function TrialFinderCommon({
           name === "NA"
             ? "Not Available"
             : name === "null"
-            ? "Unknown"
-            : name.replace("/", " / "),
+              ? "Unknown"
+              : name.replace("/", " / "),
         value: (value as number).toString(),
       }))
       .sort((a, b) => parseInt(b.value) - parseInt(a.value));
 
-    // Process study type data with percentage calculations
+    // Study type data (use raw counts; donut will auto-calc percentages)
     const studyTypeData = Object.entries(
       responseData.study_type_counts || {}
     ).map(([name, value]) => ({
       name,
-      value: (
-        ((value as number) /
-          ((responseData.study_type_counts?.INTERVENTIONAL ?? 0) +
-            (responseData.study_type_counts?.OBSERVATIONAL ?? 0))) *
-        100
-      ).toFixed(0),
+      value: (value as number).toString(),
     }));
 
     setDashboardData({
@@ -762,6 +794,70 @@ export default function TrialFinderCommon({
   ) => {
     setSelectedRows(newSelectedRows);
   };
+
+  // Derived flags for chart visibility
+  const hasPhaseData =
+    (dashboardData.phaseData || []).some(
+      (item: any) => parseInt(item.value) > 0
+    ) && (studyPhaseOptions.xaxis as any)?.categories?.length > 0;
+
+  const hasStudyTypeData = (dashboardData.studyTypeData || []).some(
+    (item: any) => parseInt(item.value) > 0
+  );
+
+  // Reusable empty state for charts
+  function EmptyState({
+    title,
+    message,
+    actionLabel,
+    onAction,
+    kind = "donut",
+  }: {
+    title: string;
+    message?: string;
+    actionLabel?: string;
+    onAction?: () => void;
+    kind?: "donut" | "bar";
+  }) {
+    const Icon = () =>
+      kind === "bar" ? (
+        // horizontal barchart icon
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="3" y="5" width="14" height="3" rx="1" />
+          <rect x="3" y="10.5" width="10" height="3" rx="1" />
+          <rect x="3" y="16" width="7" height="3" rx="1" />
+        </svg>
+      ) : (
+        // donut chart icon
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1010 10h-2a8 8 0 11-8-8V2z" />
+          <path d="M12 2a1 1 0 011 1v9h9a1 1 0 110 2h-10a2 2 0 01-2-2V3a1 1 0 011-1z" />
+        </svg>
+      );
+
+    return (
+      <div className="w-full h-[180px] flex items-center justify-center">
+        <div className="relative w-full h-full flex items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gradient-to-br from-white to-gray-50 shadow-sm">
+          <div className="absolute inset-0 rounded-xl pointer-events-none ring-1 ring-inset ring-gray-100" />
+          <div className="flex flex-col items-center gap-2 px-4 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+              <Icon />
+            </div>
+            <p className="text-sm font-medium text-[#262626]">{title}</p>
+            {message && <p className="text-xs text-[#6b7280]">{message}</p>}
+            {actionLabel && onAction && (
+              <Button
+                variant="tertiary"
+                size="small"
+                title={actionLabel}
+                onClick={onAction}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={containerClassName}>
@@ -803,34 +899,57 @@ export default function TrialFinderCommon({
               <div className="flex-1 flex flex-col items-center">
                 <div className="w-full flex justify-center">
                   <ReactApexChart
+                    key={`sponsor-${dashboardData.sponsorData.map((i: any) => `${i.name}:${i.value}`).join("|")}`}
                     options={sponsorOptions}
                     series={sponsorSeries}
                     type="donut"
-                    width={550}
+                    width={500}
                     height={200}
                   />
                 </div>
               </div>
               <div className="flex-1 flex flex-col items-center">
                 <div className="w-full flex justify-center">
-                  <ReactApexChart
-                    options={studyPhaseOptions}
-                    series={studyPhaseSeries}
-                    type="bar"
-                    width={550}
-                    height={200}
-                  />
+                  {hasPhaseData ? (
+                    <ReactApexChart
+                      key={`phase-${dashboardData.phaseData.map((i: any) => `${i.name}:${i.value}`).join("|")}`}
+                      options={studyPhaseOptions}
+                      series={studyPhaseSeries}
+                      type="bar"
+                      width={400}
+                      height={200}
+                    />
+                  ) : (
+                    <EmptyState
+                      title="No study phase data"
+                      message="Try broadening filters to see phase distribution."
+                      actionLabel="Retry"
+                      onAction={handleApplyFilters}
+                      kind="bar"
+                    />
+                  )}
                 </div>
               </div>
               <div className="flex-1 flex flex-col items-center">
                 <div className="w-full flex justify-center">
-                  <ReactApexChart
-                    options={studyTypeOptions}
-                    series={studyTypeSeries}
-                    type="donut"
-                    width={550}
-                    height={200}
-                  />
+                  {hasStudyTypeData ? (
+                    <ReactApexChart
+                      key={`studyType-${dashboardData.studyTypeData.map((i: any) => `${i.name}:${i.value}`).join("|")}`}
+                      options={studyTypeOptions}
+                      series={studyTypeSeries}
+                      type="donut"
+                      width={500}
+                      height={200}
+                    />
+                  ) : (
+                    <EmptyState
+                      title="No study type data"
+                      message="Adjust filters or refresh to load data."
+                      actionLabel="Retry"
+                      onAction={handleApplyFilters}
+                      kind="donut"
+                    />
+                  )}
                 </div>
               </div>
             </div>
@@ -845,7 +964,8 @@ export default function TrialFinderCommon({
           searchValue={search}
           onSearch={setSearch}
           pagination={pagination}
-          filters={filters.filter((item) => item.key !== "query")}
+          // Removed country & query filters from UI
+          filters={filters}
           buttons={buttons ? buttons(selectedRows, data) : undefined}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}

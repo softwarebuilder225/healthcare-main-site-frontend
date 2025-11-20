@@ -205,7 +205,7 @@ export default function SiteSelectionMembersPage() {
         );
       })
       .catch((err) => {
-        showErrorToast(err?.message || "Failed to delete user.");
+        console.error(err?.message || "Failed to delete user.");
       })
       .finally(() => {
         setShowDeleteModal(false);
@@ -260,7 +260,7 @@ export default function SiteSelectionMembersPage() {
       })
       .catch((err) => {
         console.error(err);
-        showErrorToast(err?.message || "Failed to fetch organization users");
+        console.error(err?.message || "Failed to fetch organization users");
       });
   }, []);
 
@@ -280,7 +280,7 @@ export default function SiteSelectionMembersPage() {
       })
       .catch((err) => {
         console.error(err);
-        showErrorToast(
+        console.error(
           err?.message || "Failed to fetch site selection team members"
         );
       })
@@ -411,7 +411,7 @@ export default function SiteSelectionMembersPage() {
         retrieveProtocolDetails();
       })
       .catch((err) => {
-        showErrorToast(
+        console.error(
           err?.message || "Failed to create site-selection member"
         );
         throw err; // Re-throw to let modal handle it
@@ -465,7 +465,7 @@ export default function SiteSelectionMembersPage() {
         setCurMember(null);
       })
       .catch((err) => {
-        showErrorToast(
+        console.error(
           err?.message || "Failed to update site-selection member."
         );
         throw err;
