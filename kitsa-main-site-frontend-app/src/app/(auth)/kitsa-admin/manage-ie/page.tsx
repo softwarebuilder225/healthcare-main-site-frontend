@@ -200,7 +200,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Split"
-          link={`/ktisa-admin/path/to/path`}
+          link={`/kitsa-admin/manage-ie/${row.trial_id}/${row.version_id}/split`}
         />
       ),
       sortable: false,
