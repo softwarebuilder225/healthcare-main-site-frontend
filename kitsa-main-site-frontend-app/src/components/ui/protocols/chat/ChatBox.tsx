@@ -11,7 +11,7 @@ import {
 import { Message } from "@/types/protocol-agent";
 import MessageItem from "./MessageItem";
 
-type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+type LayoutMode = "both" | "chatOnly" | "approvalOnly" | "resultsOnly";
 
 interface ChatBoxProps {
   setMobileMenuOpen: (value: boolean) => void;
@@ -132,9 +132,7 @@ export default function ChatBox({
                 </div>
               </div>
             </div>
-
             <div className="flex items-center gap-2">
-              {/* Layout controls */}
               <div className="hidden lg:flex items-center gap-1">
                 {layoutMode === "both" && (
                   <button
@@ -149,7 +147,7 @@ export default function ChatBox({
                   <button
                     onClick={onShowBoth}
                     className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
-                    title={"Show approval content"}
+                    title="Show other content"
                   >
                     <svg
                       width="16"
@@ -160,6 +158,24 @@ export default function ChatBox({
                       strokeWidth={1.5}
                     >
                       <path d="M13 4l-6 6 6 6" />
+                    </svg>
+                  </button>
+                )}
+                {(layoutMode === "approvalOnly" || layoutMode === "resultsOnly") && (
+                  <button
+                    onClick={onShowBoth}
+                    className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                    title="Restore split view"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                    >
+                      <path d="M7 4l6 6-6 6" />
                     </svg>
                   </button>
                 )}

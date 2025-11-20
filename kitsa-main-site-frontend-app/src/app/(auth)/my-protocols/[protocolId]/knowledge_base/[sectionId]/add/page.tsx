@@ -11,20 +11,18 @@ import {
   filterResearchAgentChatHistory,
   enterResearchAgentChat,
   getKnowledgeBaseAgentResults,
-  getResearchAgentConverstionDetail,
   filterKnowledgeBase,
   deleteKnowledgeBase,
   addAgentResultsToKnowledgeBase,
   sendMessageToResearchAgent,
 } from "@/app/api/my-protocols/kb";
-import { startNewChat } from "@/app/api/my-protocols";
+import { startNewChat, getProtocolConverstion } from "@/app/api/my-protocols";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
 import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
 import Ctgov from "@/components/ui/protocols/knowledge-base/Ctgov";
-import Spin from "@/components/ui/Spin";
 import { AutocompleteOption } from "@/types/pipelines";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import {
   Conversation,
   ConversationHistoryItem,
@@ -78,8 +76,6 @@ const KnowledgeBaseAdd = ({
   const [loadingAgent, setLoadingAgent] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
-  const [loadingDataSources, setLoadingDataSources] = useState(false);
-  const [loadingClinicalGov, setLoadingClinicalGov] = useState(false);
 
   const [kbFilterTags, setKBFilterTags] = useState<AutocompleteOption[]>([]);
   const [kbItemsPagination, setKBItemPagination] = useState({
@@ -97,7 +93,7 @@ const KnowledgeBaseAdd = ({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultKBFilters;
@@ -150,30 +146,30 @@ const KnowledgeBaseAdd = ({
     try {
       const payload = isReset
         ? {
-            document_name: "",
-            source_type: "",
-            tags: [],
-            notes: "",
-          }
+          document_name: "",
+          source_type: "",
+          tags: [],
+          notes: "",
+        }
         : {
-            document_name:
-              kbFilters
-                .filter((f) => f.key === "document_name")
-                .map((f) => f.value)[0] || "",
-            source_type:
-              kbFilters
-                .filter((f) => f.key === "source_type")
-                .map((f) => f.value)[0] || "",
-            tags:
-              kbFilters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            notes:
-              kbFilters
-                .filter((f) => f.key === "notes")
-                .map((f) => f.value)[0] || "",
-          };
+          document_name:
+            kbFilters
+              .filter((f) => f.key === "document_name")
+              .map((f) => f.value)[0] || "",
+          source_type:
+            kbFilters
+              .filter((f) => f.key === "source_type")
+              .map((f) => f.value)[0] || "",
+          tags:
+            kbFilters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          notes:
+            kbFilters
+              .filter((f) => f.key === "notes")
+              .map((f) => f.value)[0] || "",
+        };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
         await filterKnowledgeBase({
@@ -230,14 +226,14 @@ const KnowledgeBaseAdd = ({
       prev.map((f: any) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -277,7 +273,7 @@ const KnowledgeBaseAdd = ({
     if (currentConversation?.conversation_id === item.conversation_id) return;
 
     setLoadingAgent(true);
-    getResearchAgentConverstionDetail(protocolId, item.conversation_id)
+    getProtocolConverstion(protocolId, item.conversation_id)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
@@ -300,7 +296,7 @@ const KnowledgeBaseAdd = ({
       });
       console.log("reply response:", response);
 
-      const conversation = await getResearchAgentConverstionDetail(
+      const conversation = await getProtocolConverstion(
         protocolId,
         currentConversation.conversation_id
       );
@@ -383,11 +379,10 @@ const KnowledgeBaseAdd = ({
                 <button
                   key={tab.index}
                   onClick={(e) => handleTabChange(e, tab.index)}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                    value === tab.index
-                      ? "border-blue-500 text-blue-600"
-                      : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                  }`}
+                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                    }`}
                   {...a11yProps(tab.index)}
                 >
                   {tab.label}
@@ -400,7 +395,9 @@ const KnowledgeBaseAdd = ({
             <ResearchAgent
               protocolId={protocolId}
               conversations={history}
+              setConversations={setHistory}
               currentConversation={currentConversation as any}
+              setCurrentConversation={setCurrentConversation}
               kbItems={knowledgeBaseItems}
               kbFilters={kbFilters}
               kbPagination={kbItemsPagination}

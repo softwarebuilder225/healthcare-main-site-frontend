@@ -171,31 +171,6 @@ export const filterResearchAgentChatHistory = async (
   }
 };
 
-export const getResearchAgentConverstionDetail = async (
-  protocolId: number,
-  conversationID: number
-) => {
-  try {
-    const response = await apbApiClient.get(
-      `/protocol/knowledge-base/chat/detail/${protocolId}/${conversationID}`
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch chat");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while fetching chat");
-    }
-  }
-};
-
 export const sendMessageToResearchAgent = async (data: any) => {
   try {
     await messageSchema.validate(data);

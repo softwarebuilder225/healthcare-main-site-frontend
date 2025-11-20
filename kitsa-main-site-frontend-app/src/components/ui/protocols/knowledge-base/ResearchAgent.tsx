@@ -2,13 +2,11 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
-  SendOutlined,
   CheckOutlined,
   DeleteOutlined,
   PlusOutlined,
   MenuOutlined,
   ExpandOutlined,
-  RobotOutlined,
   LoadingOutlined,
   FileSearchOutlined,
 } from "@ant-design/icons";
@@ -20,9 +18,11 @@ import {
   KnowledgeBase,
   Message,
 } from "@/types/protocol-agent";
+import {
+  deleteConversation,
+} from "@/app/api/my-protocols";
 import MainCard from "@/components/ui/MainCard";
 import ConversationSidebar from "../chat/ChatLeftSidebar";
-import MessageItem from "../chat/MessageItem";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "../../table/cell/ActionCell";
 import NoteCell from "../../table/cell/NoteCell";
@@ -32,7 +32,7 @@ import { OAuthUser } from "@/types/auth";
 import { FilterField } from "@/types";
 import Button from "../../Button";
 import { useProtocolChat } from "@/hooks/socketProvider";
-import { showErrorToast } from "../../Toast";
+import { showSuccessToast } from "../../Toast";
 import ChatBoxSkeleton from "../chat/ChatBoxSkeleton";
 import ResearchResultsSkeleton from "./ResearchResultsSkeleton";
 import ChatBox from "../chat/ChatBox";
@@ -40,7 +40,9 @@ import ChatBox from "../chat/ChatBox";
 interface ResearchAgentProps {
   protocolId: number;
   conversations: ConversationHistoryItem[];
-  currentConversation: Conversation;
+  setConversations: (conversations: ConversationHistoryItem[]) => void;
+  currentConversation: Conversation | null;
+  setCurrentConversation: (conversation: Conversation | null) => void;
   kbItems: KnowledgeBase[];
   kbFilters: FilterField[];
   kbPagination: any;
@@ -64,7 +66,9 @@ type LayoutMode = "both" | "chatOnly" | "resultsOnly";
 const ResearchAgentTab = ({
   protocolId,
   conversations,
+  setConversations,
   currentConversation,
+  setCurrentConversation,
   kbFilters,
   kbItems,
   kbPagination,
@@ -92,11 +96,17 @@ const ResearchAgentTab = ({
   const [loadingAgentResults, setLoadingAgentResults] = useState(true);
   const [agentResults, setAgentResults] = useState<any[]>([]);
   const [keyword, setKeyword] = useState("");
-  const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>(
-    []
+  const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>([]);
+
+  const [selectedConversationId, setSelectedConversationId] = useState<number | undefined>(
+    currentConversation?.conversation_id
   );
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [conversationToDelete, setConversationToDelete] =
+    useState<ConversationHistoryItem | null>(null);
+  const [showDeleteConversationModal, setShowDeleteConversationModal] =
+    useState(false);
   const [selectedKnowledgeBase, setSelectedKnowledgeBase] =
     useState<KnowledgeBase | null>(null);
   const [activeTab, setActiveTab] = useState("agent-results");
@@ -108,19 +118,25 @@ const ResearchAgentTab = ({
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const refreshAgentResults = useCallback(() => {
-    setLoadingAgentResults(true);
-    fetchAgentResults(currentConversation?.conversation_id)
-      .then((data: any) => {
-        setAgentResults(data);
-      })
-      .finally(() => {
-        setLoadingAgentResults(false);
-      });
+  // Keep local selectedConversationId in sync when parent updates currentConversation
+  useEffect(() => {
+    if (currentConversation?.conversation_id) {
+      setSelectedConversationId(currentConversation.conversation_id);
+    }
   }, [currentConversation]);
 
+  const refreshAgentResults = useCallback(() => {
+    if (!currentConversation?.conversation_id) return;
+    setLoadingAgentResults(true);
+    fetchAgentResults(currentConversation.conversation_id)
+      .then((data: any) => {
+        if (Array.isArray(data)) setAgentResults(data);
+      })
+      .finally(() => setLoadingAgentResults(false));
+  }, [currentConversation, fetchAgentResults]);
+
   useEffect(() => {
-    setMessages(currentConversation?.messages);
+    setMessages(currentConversation?.messages || []);
 
     refreshAgentResults();
   }, [currentConversation]);
@@ -406,16 +422,19 @@ const ResearchAgentTab = ({
     try {
       await onAddToKB(selectedAgentResults);
 
-      fetchAgentResults(currentConversation?.conversation_id)
-        .then((data: any) => {
-          setAgentResults(data);
-          setSelectedAgentResults([]);
-        })
-        .finally(() => {
-          setSaving(false);
-        });
+      const conversationId = currentConversation?.conversation_id;
+      if (typeof conversationId !== "number") {
+        return;
+      }
+
+      fetchAgentResults(conversationId).then((data: any) => {
+        setAgentResults(data);
+        setSelectedAgentResults([]);
+      });
     } catch (error: any) {
       console.error(error);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -471,6 +490,77 @@ const ResearchAgentTab = ({
     }
   }, [layoutMode]);
 
+  // NEW: robust conversation selection handler
+  const handleSidebarConversationSelect = async (item: ConversationHistoryItem) => {
+    if (sending) return; // avoid switching mid-stream
+    if (item.conversation_id === selectedConversationId) {
+      setMobileMenuOpen(false);
+      return;
+    }
+    setSelectedConversationId(item.conversation_id);
+    // Optimistic reset
+    setMessages([]);
+    setLoadingAgentResults(true);
+    try {
+      await onSelectConversation(item);
+    } catch (e) {
+      console.error("Failed to select conversation", e);
+    } finally {
+      // Allow parent to push new currentConversation prop
+      setTimeout(() => {
+        setMessages(currentConversation?.messages || []);
+        refreshAgentResults();
+        setLoadingAgentResults(false);
+        setMobileMenuOpen(false);
+      }, 0);
+    }
+  };
+
+  const handleDeleteConversation = async () => {
+    if (!conversationToDelete) return;
+
+    setSaving(true);
+    try {
+      await deleteConversation(
+        protocolId,
+        conversationToDelete.conversation_id
+      );
+
+      // Remove from history
+      setConversations(
+        conversations.filter(
+          (conv) =>
+            conv.conversation_id !== conversationToDelete.conversation_id
+        )
+      );
+
+      // If deleted conversation is current, clear it
+      if (
+        currentConversation?.conversation_id ===
+        conversationToDelete.conversation_id
+      ) {
+        setCurrentConversation(null);
+        setMessages([]);
+      }
+
+      showSuccessToast("Conversation deleted successfully.");
+      setShowDeleteConversationModal(false);
+      setConversationToDelete(null);
+    } catch (err: any) {
+      console.error(err);
+      console.error(err?.message || "Failed to delete conversation.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteConversationClick = (
+    conversation: ConversationHistoryItem
+  ) => {
+    setConversationToDelete(conversation);
+    setShowDeleteConversationModal(true);
+  };
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
@@ -487,12 +577,12 @@ const ResearchAgentTab = ({
           conversations={conversations}
           leftSidebarCollapsed={leftSidebarCollapsed}
           mobileMenuOpen={mobileMenuOpen}
-          onSelectConversation={onSelectConversation}
-          onDeleteConversation={(item: ConversationHistoryItem) => { }}
+          onSelectConversation={handleSidebarConversationSelect}
+          onDeleteConversation={handleDeleteConversationClick}
           setLeftSidebarCollapsed={setLeftSidebarCollapsed}
           setMobileMenuOpen={setMobileMenuOpen}
           setShowStartModal={setShowStartModal}
-          currentConversationId={currentConversation?.conversation_id}
+          currentConversationId={selectedConversationId}
           layoutMode={
             layoutMode === "resultsOnly"
               ? "approvalOnly"
@@ -501,6 +591,7 @@ const ResearchAgentTab = ({
                 : "both"
           }
           loading={loading}
+          disableNewChat={sending || loading}
           showApprovalContent={handleShowResultsFromSidebar}
         />
 
@@ -834,6 +925,26 @@ const ResearchAgentTab = ({
           onConfirm={handleDeleteKB}
         />
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteConversationModal}
+        onClose={() => {
+          setShowDeleteConversationModal(false);
+          setConversationToDelete(null);
+        }}
+        loading={saving}
+        title="Delete Conversation"
+        description={
+          <>
+            Are you sure you want to delete{" "}
+            <span className="font-bold">
+              {conversationToDelete?.title || "this conversation"}
+            </span>
+            ? This action cannot be undone.
+          </>
+        }
+        onConfirm={handleDeleteConversation}
+      />
     </div>
   );
 };

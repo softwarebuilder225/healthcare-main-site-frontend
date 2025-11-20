@@ -5,7 +5,6 @@ import {
   DeleteOutlined,
   SaveOutlined,
   LoadingOutlined,
-  EditOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
@@ -20,7 +19,7 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsUpdate,
@@ -383,7 +382,7 @@ export default function ProtocolFeasibilityPage() {
         {/* Trial Header Section */}
         <div className="grid grid-cols-12 gap-4 mb-6">
           {/* Left Section - Trial Info */}
-          <div className="col-span-12 md:col-span-8 lg:col-span-8">
+          <div className="col-span-12 sm:col-span-4 md:col-span-5 lg:col-span-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 {isKitsaAdmin && protocolDetails?.trial_id && (
@@ -409,7 +408,21 @@ export default function ProtocolFeasibilityPage() {
 
           {/* Right Section - Actions */}
           {isKitsaAdmin && (
-            <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
+            <div className="col-span-12 sm:col-span-8 md:col-span-7 lg:col-span-6 flex justify-end items-center gap-2">
+              <Button
+                variant="secondary"
+                title="Site Agent"
+                onClick={() => {
+                  if (knowledgeBaseId) {
+                    router.push(
+                      `/my-protocols/${protocolId}/site-agent/${knowledgeBaseId}`
+                    );
+                  } else {
+                    console.error("Knowledge Base section not found");
+                  }
+                }}
+                disabled={!knowledgeBaseId}
+              />
               <Button
                 variant="secondary"
                 title="Knowledge Base"
