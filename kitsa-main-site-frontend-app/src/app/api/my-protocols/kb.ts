@@ -31,12 +31,6 @@ const addAgentResultToKBSchema = Yup.object().shape({
   agent_result_ids: Yup.array().of(Yup.number().required()).required(),
 });
 
-const startChatSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
-  force_new: Yup.boolean().required().default(true),
-  title: Yup.string().optional(),
-  message_limit: Yup.number().optional(),
-});
 
 export const filterKnowledgeBase = async (data: any) => {
   try {
@@ -149,35 +143,6 @@ export const enterResearchAgentChat = async (
   }
 };
 
-export const startNewKBChat = async (data: any) => {
-  try {
-    await startChatSchema.validate(data);
-
-    const { protocol_id } = data;
-    const response = await apbApiClient.post(
-      `/protocol/knowledge-base/chat/start/${protocol_id}?force_new=${
-        data.force_new
-      }&title=${data?.title || ""}&message_limit=${data.message_limit}`,
-      {}
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to start conversation streaming");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while starting chat streaming."
-      );
-    }
-  }
-};
 
 export const filterResearchAgentChatHistory = async (
   protocolId: number,
@@ -202,31 +167,6 @@ export const filterResearchAgentChatHistory = async (
       throw new Error(
         "An unexpected error occurred while fetching the ResearchAgent chat history"
       );
-    }
-  }
-};
-
-export const getResearchAgentConverstionDetail = async (
-  protocolId: number,
-  conversationID: number
-) => {
-  try {
-    const response = await apbApiClient.get(
-      `/protocol/knowledge-base/chat/detail/${protocolId}/${conversationID}`
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch chat");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while fetching chat");
     }
   }
 };
