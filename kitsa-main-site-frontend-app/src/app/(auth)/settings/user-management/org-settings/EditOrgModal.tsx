@@ -615,18 +615,17 @@ export default function EditOrganizationModal({
                       disabled={loading}
                     />
                   </div>
-                  <Button
-                    title={shouldDeletePhoto ? "Upload" : "Delete Logo"}
-                    variant="tertiary"
-                    size="small"
-                    type="button"
-                    onClick={handleRemovePhoto}
-                    disabled={
-                      loading ||
-                      shouldDeletePhoto ||
-                      (!organization?.logo_url && !photoPreviewUrl)
-                    }
-                  />
+                  {!shouldDeletePhoto &&
+                    (organization?.logo_url || photoPreviewUrl) && (
+                      <Button
+                        title="Delete Logo"
+                        variant="tertiary"
+                        size="small"
+                        type="button"
+                        onClick={handleRemovePhoto}
+                        disabled={loading}
+                      />
+                    )}
                 </div>
                 {showCropModal && selectedImage && (
                   <PhotoCropModal
