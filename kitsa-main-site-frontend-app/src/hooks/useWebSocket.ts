@@ -274,7 +274,6 @@ export function useWebSocket(options: WebSocketOptions): UseWebSocketReturn {
 
     try {
       socketRef.current.send(data);
-      log("Message sent:", data);
       return true;
     } catch (error) {
       log("Failed to send message:", error);

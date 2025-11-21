@@ -15,8 +15,7 @@ interface CriteriaOrganizationsUpdateModalProps {
   organizations: AdminOrganization[];
   onClose: () => void;
   onSave: (
-    trial_id: string,
-    version_id: number,
+    trial_id: number,
     org_ids: number[],
     force_delete: boolean
   ) => Promise<void>;
@@ -179,8 +178,7 @@ export default function CriteriaOrganizationsUpdateModal({
             size="large"
             onClick={() => {
               onSave(
-                sourceItem.trial_id,
-                sourceItem.version_id,
+                sourceItem.id,
                 selectedOrgs.map((item) => parseInt(item.value)),
                 true
               );

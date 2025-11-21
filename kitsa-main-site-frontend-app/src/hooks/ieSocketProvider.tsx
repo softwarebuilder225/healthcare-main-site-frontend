@@ -5,14 +5,13 @@ import {
 } from "./useWebSocket";
 
 interface IESplitMessage {
-  version_id: number;
   action: string;
   source_criteria: string;
 }
 
 // Specialized hook for protocol chat
 export function useIESourceWebSocket(
-  trialId: string,
+  trialId: number,
   endpoint: string,
   options?: Partial<WebSocketOptions>
 ) {
@@ -38,7 +37,7 @@ export interface IESourceChatMessage extends WebSocketMessage {
 
 // Helper hook for protocol chat with predefined handlers
 export function useIESourceChat(
-  trialId: string,
+  trialId: number,
   handlers: {
     onError?: (message: string) => void;
     onExpiredToken?: () => void;
