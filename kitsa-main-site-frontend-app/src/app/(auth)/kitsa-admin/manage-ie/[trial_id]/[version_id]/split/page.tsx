@@ -7,7 +7,6 @@ import { LoadingOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import Checkbox from "@/components/ui/Checkbox";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
   adminGetIESplitDetails,
@@ -15,79 +14,10 @@ import {
   adminGenerateIESplit,
 } from "@/app/api/kitsa-admin/ie";
 import { Criteria, CriteriaOperation } from "@/types/ie";
-import { weightOptions } from "@/constants/prescreening";
 import NewCriteriaModal from "@/components/ui/ie/NewCriteriaModal";
-
-// Custom weight selector dropdown with colored options
-const WeightSelector = ({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) => {
-  const getWeightStyle = (weight: string) => {
-    switch (weight) {
-      case "highest":
-        return "bg-red-500 text-white border-red-500";
-      case "high":
-        return "bg-orange-500 text-white border-orange-500";
-      case "medium":
-        return "bg-yellow-500 text-white border-yellow-500";
-      case "low":
-        return "bg-blue-500 text-white border-blue-500";
-      default:
-        return "bg-white text-gray-700 border-gray-300";
-    }
-  };
-
-  const getOptionStyle = (weight: string) => {
-    switch (weight) {
-      case "highest":
-        return { backgroundColor: "#ef4444", color: "white" };
-      case "high":
-        return { backgroundColor: "#f97316", color: "white" };
-      case "medium":
-        return { backgroundColor: "#eab308", color: "white" };
-      case "low":
-        return { backgroundColor: "#3b82f6", color: "white" };
-      default:
-        return { backgroundColor: "white", color: "#374151" };
-    }
-  };
-
-  return (
-    <select
-      value={value || ""}
-      onChange={(e) => onChange(e.target.value)}
-      className={`w-full px-3 py-1.5 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer ${getWeightStyle(
-        value
-      )}`}
-      style={{
-        backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='${
-          value ? "%23ffffff" : "%236b7280"
-        }' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`,
-        backgroundPosition: "right 0.5rem center",
-        backgroundRepeat: "no-repeat",
-        backgroundSize: "1.5em 1.5em",
-        paddingRight: "2.5rem",
-      }}
-    >
-      <option value="" style={getOptionStyle("")}>
-        None
-      </option>
-      {weightOptions.map((weight) => (
-        <option
-          key={weight.id}
-          value={weight.id}
-          style={getOptionStyle(weight.id)}
-        >
-          {weight.label}
-        </option>
-      ))}
-    </select>
-  );
-};
+import { useIESourceChat } from "@/hooks/ieSocketProvider";
+import { useAuth } from "@/components/contexts/AuthContext";
+import WeightSelector from "@/components/ui/ie/WeightSelector";
 
 export default function IESplitDashboard({
   params,
@@ -96,6 +26,7 @@ export default function IESplitDashboard({
 }) {
   const router = useRouter();
   const { trial_id, version_id } = params;
+  const { logout } = useAuth();
 
   // State management
   const [loading, setLoading] = useState(false);
@@ -149,6 +80,36 @@ export default function IESplitDashboard({
     }
   };
 
+  const webSocket = useIESourceChat(
+    trial_id,
+    {
+      onError: (message: string) => {
+        console.error(message);
+        setIsSplitting(false);
+      },
+      onExpiredToken: () => {
+        logout();
+      },
+      onProcessingStart: () => {
+        setIsSplitting(true);
+      },
+      onProcessingComplete: () => {
+        setIsSplitting(false);
+      },
+      onDataReceived: (msg: string) => {
+        const { trial_criteria_split_data } = JSON.parse(msg);
+        setIESplitData(trial_criteria_split_data);
+        setIsSplitting(false);
+        setShowConfirmModal(false);
+      },
+      // NEW: collect progress/unknown messages and surface under the analyzing bubble
+      onProgress: (payload) => {
+        console.log(payload);
+      },
+    },
+    `/ws/website/manage/ie/${trial_id}/ws`
+  );
+
   const handleSave = async () => {
     setIsSaving(true);
 
@@ -167,6 +128,7 @@ export default function IESplitDashboard({
       try {
         await adminUpdateIESplit({
           trial_id,
+          version_id,
           criteria: finalOutput,
         });
 
@@ -191,8 +153,18 @@ export default function IESplitDashboard({
     if (ieSplitData && ieSplitData.length > 0) {
       setShowConfirmModal(true);
     } else {
-      await handleConfirmSplit();
+      // await handleConfirmSplit();
+      handleConfirmSplitWebsocket();
     }
+  };
+
+  const handleConfirmSplitWebsocket = async () => {
+    setIsSplitting(true);
+    webSocket.sendChatMessage({
+      version_id,
+      action: "split",
+      source_criteria: sourceCriteria,
+    });
   };
 
   const handleConfirmSplit = async () => {
@@ -602,7 +574,8 @@ export default function IESplitDashboard({
         loading={isSplitting}
         title="Confirmation"
         description="Are you sure you want to split this source criteria again? This will replace existing split criteria."
-        onConfirm={handleConfirmSplit}
+        // onConfirm={handleConfirmSplit}
+        onConfirm={handleConfirmSplitWebsocket}
       />
     </div>
   );
