@@ -16,6 +16,10 @@ const nextConfig = {
         source: "/ws/abp/:path*",
         destination: `${process.env.NEXT_PUBLIC_BACKEND_APB_API_URL}/:path*`,
       },
+      {
+        source: "/ws/website/:path*",
+        destination: `${process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL}/:path*`,
+      },
     ];
   },
 };

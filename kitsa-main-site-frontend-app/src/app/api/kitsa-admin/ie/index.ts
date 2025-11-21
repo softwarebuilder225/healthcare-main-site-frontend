@@ -15,8 +15,8 @@ interface AdminFilterIESource {
 const kitsaAdminIEDashboardSchema = Yup.object().shape({
   trial_id: Yup.string().optional(),
   version_name: Yup.string().optional(),
-  split_yn: Yup.boolean().optional(),
-  query_mapped_yn: Yup.boolean().optional(),
+  split_yn: Yup.boolean().optional().nullable().default(null),
+  query_mapped_yn: Yup.boolean().optional().nullable().default(null),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   page: Yup.number().required(),
@@ -103,7 +103,7 @@ const adminUpdateIESourceSchema = Yup.object().shape({
   version_name: Yup.string().optional(),
   trial_title: Yup.string().optional(),
   trial_display_name: Yup.string().optional(),
-  conditions: Yup.array().of(Yup.string()).required(),
+  conditions: Yup.array().of(Yup.string()).optional(),
   sponsors: Yup.array().of(
     Yup.object().shape({
       name: Yup.string().required(),
@@ -111,7 +111,7 @@ const adminUpdateIESourceSchema = Yup.object().shape({
       lead_or_collaborator: Yup.string().optional(),
     })
   ),
-  eligibility_criteria: Yup.string().required(),
+  eligibility_criteria: Yup.string().optional(),
   basic_criteria: Yup.array().of(
     Yup.object().shape({
       criteria_id: Yup.number().required(),
@@ -159,7 +159,7 @@ const adminDeleteIESourceSchema = Yup.object().shape({
 export const adminCreateIESource = async (data: any) => {
   try {
     await adminCreateIESourceSchema.validate(data);
-    const response = await apiClient.post(`/manage/criteria/create`, data);
+    const response = await apiClient.post(`/manage/ie/create`, data);
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {
@@ -179,7 +179,7 @@ export const adminCreateIESource = async (data: any) => {
 export const adminFilterIESource = async (data: AdminFilterIESource) => {
   try {
     await kitsaAdminIEDashboardSchema.validate(data);
-    const response = await apiClient.get("/manage/criteria/list", {
+    const response = await apiClient.get("/manage/ie/list", {
       params: data,
     });
     const responseData = response.data;
@@ -201,7 +201,7 @@ export const adminFilterIESource = async (data: AdminFilterIESource) => {
 export const adminGetIESource = async (trialId: string, versionId: number) => {
   try {
     const response = await apiClient.get(
-      `/manage/criteria/${trialId}/${versionId}/details`
+      `/manage/ie/${trialId}/${versionId}/details`
     );
     const responseData = response.data;
 
@@ -226,7 +226,7 @@ export const adminUpdateIESource = async (data: adminUpdateIEForm) => {
     await adminUpdateIESourceSchema.validate(data);
     const { trial_id, version_id } = data;
     const response = await apiClient.patch(
-      `/manage/criteria/${trial_id}/${version_id}/update`,
+      `/manage/ie/${trial_id}/${version_id}/update`,
       data
     );
     const responseData = response.data;
@@ -256,7 +256,7 @@ export const adminUpdateIESourceOrgAssignments = async (
     await adminUpdateIESourceOrgAssignmentsSchema.validate(data);
     const { trial_id, version_id } = data;
     const response = await apiClient.patch(
-      `/manage/criteria/${trial_id}/${version_id}/org`,
+      `/manage/ie/${trial_id}/${version_id}/org`,
       data
     );
     const responseData = response.data;
@@ -285,7 +285,7 @@ export const adminDeleteIESource = async (data: adminDeleteTrialForm) => {
     await adminDeleteIESourceSchema.validate(data);
     const { trial_id, version_id, force } = data;
     const response = await apiClient.delete(
-      `/manage/criteria/${trial_id}/${version_id}/delete`,
+      `/manage/ie/${trial_id}/${version_id}/delete`,
       {
         params: { force },
       }

@@ -7,7 +7,6 @@ import { LoadingOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import Checkbox from "@/components/ui/Checkbox";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
   adminGetIESplitDetails,
@@ -17,6 +16,8 @@ import {
 import { Criteria, CriteriaOperation } from "@/types/ie";
 import { weightOptions } from "@/constants/prescreening";
 import NewCriteriaModal from "@/components/ui/ie/NewCriteriaModal";
+import { useIESourceChat } from "@/hooks/ieSocketProvider";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 // Custom weight selector dropdown with colored options
 const WeightSelector = ({
@@ -96,6 +97,7 @@ export default function IESplitDashboard({
 }) {
   const router = useRouter();
   const { trial_id, version_id } = params;
+  const { logout } = useAuth();
 
   // State management
   const [loading, setLoading] = useState(false);
@@ -149,6 +151,36 @@ export default function IESplitDashboard({
     }
   };
 
+  const webSocket = useIESourceChat(
+    trial_id,
+    {
+      onError: (message: string) => {
+        console.error(message);
+        setIsSplitting(false);
+      },
+      onExpiredToken: () => {
+        logout();
+      },
+      onProcessingStart: () => {
+        setIsSplitting(true);
+      },
+      onProcessingComplete: () => {
+        setIsSplitting(false);
+      },
+      onDataReceived: (msg: string) => {
+        const { trial_criteria_split_data } = JSON.parse(msg);
+        setIESplitData(trial_criteria_split_data);
+        setIsSplitting(false);
+        setShowConfirmModal(false);
+      },
+      // NEW: collect progress/unknown messages and surface under the analyzing bubble
+      onProgress: (payload) => {
+        console.log(payload);
+      },
+    },
+    `/ws/website/manage/ie/${trial_id}/ws`
+  );
+
   const handleSave = async () => {
     setIsSaving(true);
 
@@ -191,8 +223,18 @@ export default function IESplitDashboard({
     if (ieSplitData && ieSplitData.length > 0) {
       setShowConfirmModal(true);
     } else {
-      await handleConfirmSplit();
+      // await handleConfirmSplit();
+      handleConfirmSplitWebsocket();
     }
+  };
+
+  const handleConfirmSplitWebsocket = async () => {
+    setIsSplitting(true);
+    webSocket.sendChatMessage({
+      version_id,
+      action: "split",
+      source_criteria: sourceCriteria,
+    });
   };
 
   const handleConfirmSplit = async () => {
@@ -602,7 +644,8 @@ export default function IESplitDashboard({
         loading={isSplitting}
         title="Confirmation"
         description="Are you sure you want to split this source criteria again? This will replace existing split criteria."
-        onConfirm={handleConfirmSplit}
+        // onConfirm={handleConfirmSplit}
+        onConfirm={handleConfirmSplitWebsocket}
       />
     </div>
   );
