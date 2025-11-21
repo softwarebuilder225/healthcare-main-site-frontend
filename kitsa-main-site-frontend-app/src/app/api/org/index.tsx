@@ -26,6 +26,11 @@ const GetOrgProfileIdSchema = Yup.object().shape({
   org_id: Yup.number().required("org_id is required").min(1),
 });
 
+// Get Organization Info Schema
+const GetOrgInfoSchema = Yup.object().shape({
+  org_id: Yup.number().required("org_id is required").min(1),
+});
+
 // Get Organization Sites List Schema
 const GetOrgSitesListSchema = Yup.object().shape({
   profile_id: Yup.string().required("profile_id is required"),
@@ -187,6 +192,35 @@ export const getOrgProfileId = async (data: { org_id: number }) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching organization profile ID"
+      );
+    }
+  }
+};
+
+// Get Organization Info
+export const getOrgInfo = async (data: { org_id: number }) => {
+  try {
+    await GetOrgInfoSchema.validate(data);
+
+    const response = await apiClient.get(
+      `/organization/get_org_info/${data.org_id}`
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch organization information"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching organization information"
       );
     }
   }

@@ -3,6 +3,7 @@ import { CloseOutlined, CameraOutlined } from "@ant-design/icons";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
+import countryList from "react-select-country-list";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -14,9 +15,48 @@ import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import ProfileImage from "@/components/ui/ProfileImage";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
+import {
+  uploadOrgProfilePhoto,
+  deleteOrgProfilePhoto,
+} from "@/app/api/manage-orgs";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 // Initialize the countries library
 countries.registerLocale(en);
+
+// Helper function to convert country name to ISO alpha-3 code
+const getCountryCodeFromName = (countryName: string): string => {
+  if (!countryName) return "";
+
+  // If it's already a 3-letter code, return it
+  if (
+    countryName.length === 3 &&
+    /^[A-Z]{3}$/.test(countryName.toUpperCase())
+  ) {
+    return countryName.toUpperCase();
+  }
+
+  // If it's a 2-letter code, convert to alpha-3
+  if (countryName.length === 2) {
+    const alpha3 = countries.alpha2ToAlpha3(countryName.toUpperCase());
+    return alpha3 || countryName.toUpperCase();
+  }
+
+  // Try to find the country by name using the same list as CountrySelect
+  const countryOptions = countryList()
+    .getData()
+    .find(
+      (country) => country.label.toLowerCase() === countryName.toLowerCase()
+    );
+
+  if (countryOptions) {
+    // Convert alpha-2 to alpha-3 (same as CountrySelect does)
+    const alpha3 = countries.alpha2ToAlpha3(countryOptions.value);
+    return alpha3 || countryOptions.value;
+  }
+
+  return "";
+};
 
 type FormValidationErrors = {
   [K in Exclude<keyof OrganizationFormData, "profile_photo">]: {
@@ -87,6 +127,8 @@ export default function EditOrganizationModal({
   onSave: (data: OrganizationFormData) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [isDeletingPhoto, setIsDeletingPhoto] = useState(false);
 
   // Form data and validation states
   const [formData, setFormData] =
@@ -302,11 +344,22 @@ export default function EditOrganizationModal({
       type: croppedImageBlob.type || "image/webp",
     });
 
-    setFormData((prev) => ({ ...prev, profile_photo: croppedFile }));
-    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-    setPhotoPreviewUrl(URL.createObjectURL(croppedFile));
-    setShowCropModal(false);
-    setSelectedImage(null);
+    setIsUploadingPhoto(true);
+    try {
+      const response = await uploadOrgProfilePhoto(croppedFile);
+      if (response?.status === "success") {
+        showSuccessToast("Profile photo uploaded successfully!");
+        setFormData((prev) => ({ ...prev, profile_photo: croppedFile }));
+        if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+        setPhotoPreviewUrl(URL.createObjectURL(croppedFile));
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to upload profile photo");
+    } finally {
+      setIsUploadingPhoto(false);
+      setShowCropModal(false);
+      setSelectedImage(null);
+    }
   };
 
   const handleCropCancel = () => {
@@ -314,17 +367,32 @@ export default function EditOrganizationModal({
     setSelectedImage(null);
   };
 
-  const handleRemovePhoto = () => {
-    setFormData((prev) => ({ ...prev, profile_photo: null }));
-    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-    setPhotoPreviewUrl("/images/profile.png");
-    setSelectedImage(null);
-    setShowCropModal(false);
+  const handleRemovePhoto = async () => {
+    setIsDeletingPhoto(true);
+    try {
+      const response = await deleteOrgProfilePhoto();
+      if (response?.status === "success") {
+        showSuccessToast("Profile photo deleted successfully!");
+        setFormData((prev) => ({ ...prev, profile_photo: null }));
+        if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+        setPhotoPreviewUrl("/images/profile.png");
+        setSelectedImage(null);
+        setShowCropModal(false);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to delete profile photo");
+    } finally {
+      setIsDeletingPhoto(false);
+    }
   };
 
   // Check if form has changes (comparing with initial state from organization)
   const hasFormChanges = (): boolean => {
     if (!organization) return false;
+
+    const countryCode = getCountryCodeFromName(
+      organization.address?.country || ""
+    );
 
     const originalData: OrganizationFormData = {
       name: organization.name || "",
@@ -337,7 +405,7 @@ export default function EditOrganizationModal({
       city: organization.address?.city || "",
       state: organization.address?.state || "",
       postal_code: organization.address?.postal_code || "",
-      country: organization.address?.country || "",
+      country: countryCode,
       org_type: organization.org_type || "",
     };
 
@@ -350,6 +418,10 @@ export default function EditOrganizationModal({
   // Populate form when organization changes
   useEffect(() => {
     if (organization) {
+      const countryCode = getCountryCodeFromName(
+        organization.address?.country || ""
+      );
+
       const orgData: OrganizationFormData = {
         name: organization.name || "",
         website: organization.website || "",
@@ -361,7 +433,7 @@ export default function EditOrganizationModal({
         city: organization.address?.city || "",
         state: organization.address?.state || "",
         postal_code: organization.address?.postal_code || "",
-        country: organization.address?.country || "",
+        country: countryCode,
         org_type: organization.org_type || "",
       };
 
@@ -395,6 +467,7 @@ export default function EditOrganizationModal({
 
     try {
       // Convert form data to the expected format
+      // Note: profile_photo is handled separately via uploadOrgProfilePhoto/deleteOrgProfilePhoto
       const OrganizationFormData: OrganizationFormData = {
         name: formData.name,
         website: formData.website || "",
@@ -408,7 +481,7 @@ export default function EditOrganizationModal({
         postal_code: formData.postal_code || "",
         country: formData.country || "",
         org_type: formData.org_type,
-        profile_photo: formData.profile_photo || null,
+        profile_photo: null, // Profile photo is handled separately
       };
 
       await onSave(OrganizationFormData);
@@ -472,12 +545,28 @@ export default function EditOrganizationModal({
                       }
                       fallbackSrc="/images/profile.png"
                       alt="Organization"
-                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 cursor-pointer`}
-                      onClick={() => fileInputRef.current?.click()}
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 ${
+                        loading || isUploadingPhoto || isDeletingPhoto
+                          ? "cursor-not-allowed opacity-50"
+                          : "cursor-pointer"
+                      }`}
+                      onClick={() => {
+                        if (!loading && !isUploadingPhoto && !isDeletingPhoto) {
+                          fileInputRef.current?.click();
+                        }
+                      }}
                     />
                     <div
-                      className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200 cursor-pointer"
-                      onClick={() => fileInputRef.current?.click()}
+                      className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200 ${
+                        loading || isUploadingPhoto || isDeletingPhoto
+                          ? "cursor-not-allowed"
+                          : "cursor-pointer"
+                      }`}
+                      onClick={() => {
+                        if (!loading && !isUploadingPhoto && !isDeletingPhoto) {
+                          fileInputRef.current?.click();
+                        }
+                      }}
                     >
                       <CameraOutlined className="text-white text-lg" />
                     </div>
@@ -487,16 +576,19 @@ export default function EditOrganizationModal({
                       accept="image/*"
                       onChange={handleFileSelect}
                       className="hidden"
-                      disabled={loading}
+                      disabled={loading || isUploadingPhoto || isDeletingPhoto}
                     />
                   </div>
                   <Button
-                    title="Delete Logo"
+                    title={isDeletingPhoto ? "Deleting..." : "Delete Logo"}
                     variant="tertiary"
                     size="small"
                     type="button"
                     onClick={handleRemovePhoto}
-                    disabled={loading}
+                    disabled={loading || isDeletingPhoto || isUploadingPhoto}
+                    endIcon={
+                      isDeletingPhoto ? <Spin size="small" /> : undefined
+                    }
                   />
                 </div>
                 {showCropModal && selectedImage && (
@@ -504,7 +596,7 @@ export default function EditOrganizationModal({
                     image={selectedImage}
                     onCropComplete={handleCropComplete}
                     onCancel={handleCropCancel}
-                    isUploading={false}
+                    isUploading={isUploadingPhoto}
                   />
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">

@@ -1,5 +1,18 @@
 import * as Yup from "yup";
 import apiClient from "../client";
+import { AxiosError } from "axios";
+import { GetOrgsData } from "@/types/org";
+
+const GetOrgsDataSchema = Yup.object().shape({
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+  org_uq_id: Yup.string().optional(),
+  name: Yup.string().optional(),
+  org_type: Yup.string().optional(),
+  module: Yup.string()
+    .required("Module is required")
+    .oneOf(["organization_management", "add_user"], "Invalid module specified"),
+});
 
 // Update Organization Profile ID Schema
 const UpdateOrgProfileSchema = Yup.object().shape({
@@ -74,6 +87,34 @@ const OrgPhotoDeleteSchema = Yup.object().shape({
     .required("photo_id is required")
     .min(1, "photo_id must be at least 1"),
 });
+
+export const getOrgs = async (data: GetOrgsData) => {
+  try {
+    await GetOrgsDataSchema.validate(data);
+    const response = await apiClient.get("/organization/get_orgs", {
+      params: data,
+    });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to fetch user orgs");
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(
+        error.response?.data?.details?.detail ||
+          "Invalid request data for fetching user orgs"
+      );
+    } else {
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while fetching user orgs"
+      );
+    }
+  }
+};
 
 // Update Organization Profile ID
 export const updateOrgProfile = async (data: { profile_id: string }) => {
@@ -435,6 +476,105 @@ export const deleteAllOrgPhotos = async () => {
     } else {
       throw new Error(
         "An unexpected error occurred while deleting all organization photos"
+      );
+    }
+  }
+};
+
+// List Organization Profile Photos
+export const listOrgProfilePhotos = async (profile_id: string) => {
+  try {
+    if (!profile_id || typeof profile_id !== "string") {
+      throw new Error("profile_id is required and must be a string");
+    }
+
+    const response = await apiClient.get(
+      `/manage-orgs/profile-photos/${profile_id}`
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch organization profile photos"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching organization profile photos"
+      );
+    }
+  }
+};
+
+// Upload Organization Profile Photo
+export const uploadOrgProfilePhoto = async (file: File) => {
+  try {
+    if (!file) {
+      throw new Error("Profile photo file is required");
+    }
+
+    // Create FormData for file upload
+    const formData = new FormData();
+    formData.append("profile_photo", file);
+
+    const response = await apiClient.put(
+      "/manage-orgs/photos/profile_photo/upload",
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to upload organization profile photo"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while uploading organization profile photo"
+      );
+    }
+  }
+};
+
+// Delete Organization Profile Photo
+export const deleteOrgProfilePhoto = async () => {
+  try {
+    const response = await apiClient.delete(
+      "/manage-orgs/photos/profile_photo/delete"
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to delete organization profile photo"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting organization profile photo"
       );
     }
   }
