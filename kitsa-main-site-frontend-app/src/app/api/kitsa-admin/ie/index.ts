@@ -58,6 +58,7 @@ interface adminUpdateIEOrgAssignmentForm {
 
 interface IESplitEditData {
   trial_id: string;
+  version_id: number;
   criteria?: any[];
 }
 
@@ -134,6 +135,7 @@ const adminUpdateIESourceOrgAssignmentsSchema = Yup.object().shape({
 
 const kitsaAdminIESplitEditSchema = Yup.object().shape({
   trial_id: Yup.string().required(),
+  version_id: Yup.number().required(),
   criteria: Yup.array().optional(),
 });
 
@@ -335,9 +337,9 @@ export const adminGetIESplitDetails = async (
 export const adminUpdateIESplit = async (data: IESplitEditData) => {
   try {
     await kitsaAdminIESplitEditSchema.validate(data);
-    const { trial_id } = data;
+    const { trial_id, version_id } = data;
     const response = await apiClient.patch(
-      `/manage/ie/${trial_id}/split/edit`,
+      `/manage/ie/${trial_id}/${version_id}/split/edit`,
       data
     );
     const responseData = response.data;
