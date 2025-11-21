@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient, { createClient } from "../client";
 import { AxiosError } from "axios";
 import { GetOrgsData } from "@/types/org";
 
@@ -513,42 +513,58 @@ export const listOrgProfilePhotos = async (profile_id: string) => {
 };
 
 // Upload Organization Profile Photo
-export const uploadOrgProfilePhoto = async (file: File) => {
+export const uploadOrgProfilePhoto = async (photo: Blob) => {
   try {
-    if (!file) {
-      throw new Error("Profile photo file is required");
+    if (!photo) {
+      throw new Error("Profile photo is required");
     }
+
+    // Use custom client for multipart/form-data (same pattern as user profile photo)
+    const customClient = createClient("website", "multipart/form-data");
 
     // Create FormData for file upload
     const formData = new FormData();
-    formData.append("profile_photo", file);
+    formData.append("profile_photo", photo, "org-profile-photo.webp");
 
-    const response = await apiClient.put(
+    const response = await customClient.put(
       "/manage-orgs/photos/profile_photo/upload",
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
+      formData
     );
 
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
+    if (response.status === 200) {
+      if (response.data.status === "success") {
+        return response.data;
+      } else {
+        throw new Error(
+          response.data.message || "Failed to upload organization profile photo"
+        );
+      }
+    } else {
       throw new Error(
-        responseData?.message || "Failed to upload organization profile photo"
+        response.data.message || "Failed to upload organization profile photo"
       );
     }
 
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (response.status === 200) {
+      if (response.data.status === "success") {
+        return response.data;
+      } else {
+        throw new Error(
+          response.data.message || "Failed to upload organization profile photo"
+        );
+      }
     } else {
       throw new Error(
-        "An unexpected error occurred while uploading organization profile photo"
+        response.data.message || "Failed to upload organization profile photo"
       );
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details?.detail || "Invalid data");
+    } else {
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
+      throw new Error(errorMessage);
     }
   }
 };

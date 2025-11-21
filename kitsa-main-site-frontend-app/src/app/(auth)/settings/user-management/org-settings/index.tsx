@@ -11,6 +11,8 @@ import {
   updateOrgInfo,
   updateOrgContact,
   updateOrgLocation,
+  uploadOrgProfilePhoto,
+  deleteOrgProfilePhoto,
 } from "@/app/api/manage-orgs";
 import { getOrgInfo } from "@/app/api/org";
 
@@ -45,6 +47,29 @@ export default function OrganizationManagementSection({
     try {
       if (!selectedOrganization?.id) {
         throw new Error("Organization ID is required");
+      }
+
+      // Handle photo operations first (upload or delete)
+      if (formData.shouldDeletePhoto) {
+        try {
+          await deleteOrgProfilePhoto();
+        } catch (error: any) {
+          setPageNotification({
+            type: "error",
+            text: error?.message || "Failed to delete profile photo",
+          });
+          throw error;
+        }
+      } else if (formData.croppedPhotoBlob) {
+        try {
+          await uploadOrgProfilePhoto(formData.croppedPhotoBlob);
+        } catch (error: any) {
+          setPageNotification({
+            type: "error",
+            text: error?.message || "Failed to upload profile photo",
+          });
+          throw error;
+        }
       }
 
       // Update organization info (name, description)

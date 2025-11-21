@@ -15,11 +15,6 @@ import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import ProfileImage from "@/components/ui/ProfileImage";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
-import {
-  uploadOrgProfilePhoto,
-  deleteOrgProfilePhoto,
-} from "@/app/api/manage-orgs";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -59,14 +54,20 @@ const getCountryCodeFromName = (countryName: string): string => {
 };
 
 type FormValidationErrors = {
-  [K in Exclude<keyof OrganizationFormData, "profile_photo">]: {
+  [K in Exclude<
+    keyof OrganizationFormData,
+    "profile_photo" | "croppedPhotoBlob" | "shouldDeletePhoto"
+  >]: {
     error: boolean;
     message: string;
   };
 };
 
 type FormTouchedFields = {
-  [K in Exclude<keyof OrganizationFormData, "profile_photo">]: boolean;
+  [K in Exclude<
+    keyof OrganizationFormData,
+    "profile_photo" | "croppedPhotoBlob" | "shouldDeletePhoto"
+  >]: boolean;
 };
 
 const initialFormData: OrganizationFormData = {
@@ -127,8 +128,6 @@ export default function EditOrganizationModal({
   onSave: (data: OrganizationFormData) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const [isDeletingPhoto, setIsDeletingPhoto] = useState(false);
 
   // Form data and validation states
   const [formData, setFormData] =
@@ -139,6 +138,8 @@ export default function EditOrganizationModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showCropModal, setShowCropModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [croppedPhotoBlob, setCroppedPhotoBlob] = useState<Blob | null>(null);
+  const [shouldDeletePhoto, setShouldDeletePhoto] = useState(false);
 
   // Validate email format
   const validateEmail = (email: string): boolean => {
@@ -340,26 +341,22 @@ export default function EditOrganizationModal({
   };
 
   const handleCropComplete = async (croppedImageBlob: Blob) => {
+    // Store the cropped blob for upload when Save is clicked
+    setCroppedPhotoBlob(croppedImageBlob);
+    setShouldDeletePhoto(false); // Reset delete flag if user crops a new photo
+
+    // Update preview with the cropped blob
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl(URL.createObjectURL(croppedImageBlob));
+
+    // Store blob reference in form data (for change detection)
     const croppedFile = new File([croppedImageBlob], "org_profile.webp", {
       type: croppedImageBlob.type || "image/webp",
     });
+    setFormData((prev) => ({ ...prev, profile_photo: croppedFile }));
 
-    setIsUploadingPhoto(true);
-    try {
-      const response = await uploadOrgProfilePhoto(croppedFile);
-      if (response?.status === "success") {
-        showSuccessToast("Profile photo uploaded successfully!");
-        setFormData((prev) => ({ ...prev, profile_photo: croppedFile }));
-        if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-        setPhotoPreviewUrl(URL.createObjectURL(croppedFile));
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to upload profile photo");
-    } finally {
-      setIsUploadingPhoto(false);
-      setShowCropModal(false);
-      setSelectedImage(null);
-    }
+    setShowCropModal(false);
+    setSelectedImage(null);
   };
 
   const handleCropCancel = () => {
@@ -367,23 +364,17 @@ export default function EditOrganizationModal({
     setSelectedImage(null);
   };
 
-  const handleRemovePhoto = async () => {
-    setIsDeletingPhoto(true);
-    try {
-      const response = await deleteOrgProfilePhoto();
-      if (response?.status === "success") {
-        showSuccessToast("Profile photo deleted successfully!");
-        setFormData((prev) => ({ ...prev, profile_photo: null }));
-        if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-        setPhotoPreviewUrl("/images/profile.png");
-        setSelectedImage(null);
-        setShowCropModal(false);
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete profile photo");
-    } finally {
-      setIsDeletingPhoto(false);
-    }
+  const handleRemovePhoto = () => {
+    // Set flag to delete photo when Save is clicked
+    setShouldDeletePhoto(true);
+    setCroppedPhotoBlob(null); // Clear any cropped photo
+
+    // Update preview to show placeholder
+    setFormData((prev) => ({ ...prev, profile_photo: null }));
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl("/images/profile.png");
+    setSelectedImage(null);
+    setShowCropModal(false);
   };
 
   // Check if form has changes (comparing with initial state from organization)
@@ -415,9 +406,9 @@ export default function EditOrganizationModal({
     });
   };
 
-  // Populate form when organization changes
+  // Populate form when organization changes or modal opens
   useEffect(() => {
-    if (organization) {
+    if (organization && isOpen) {
       const countryCode = getCountryCodeFromName(
         organization.address?.country || ""
       );
@@ -440,10 +431,16 @@ export default function EditOrganizationModal({
       setFormData(orgData);
       setErrors(initialErrors);
       setTouched(initialTouched);
+
+      // Reset photo state when modal opens
       if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-      setPhotoPreviewUrl(null);
+      setPhotoPreviewUrl(organization?.logo_url || null);
+      setCroppedPhotoBlob(null);
+      setShouldDeletePhoto(false);
+      setSelectedImage(null);
+      setShowCropModal(false);
     }
-  }, [organization]);
+  }, [organization, isOpen]);
 
   const onSubmit = async (
     e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>
@@ -463,11 +460,15 @@ export default function EditOrganizationModal({
     // Validate all fields
     const isValid = validateFields();
 
+    if (!isValid) {
+      return;
+    }
+
     setLoading(true);
 
     try {
       // Convert form data to the expected format
-      // Note: profile_photo is handled separately via uploadOrgProfilePhoto/deleteOrgProfilePhoto
+      // Include photo data for parent component to handle
       const OrganizationFormData: OrganizationFormData = {
         name: formData.name,
         website: formData.website || "",
@@ -482,9 +483,15 @@ export default function EditOrganizationModal({
         country: formData.country || "",
         org_type: formData.org_type,
         profile_photo: null, // Profile photo is handled separately
+        croppedPhotoBlob: croppedPhotoBlob || null,
+        shouldDeletePhoto: shouldDeletePhoto || false,
       };
 
       await onSave(OrganizationFormData);
+
+      // Reset photo state after successful save
+      setCroppedPhotoBlob(null);
+      setShouldDeletePhoto(false);
     } catch (error: any) {
       console.error("Error saving organization:", error);
     } finally {
@@ -493,10 +500,39 @@ export default function EditOrganizationModal({
   };
 
   const handleClose = () => {
+    // Reset form data to original organization data
+    if (organization) {
+      const countryCode = getCountryCodeFromName(
+        organization.address?.country || ""
+      );
+
+      const orgData: OrganizationFormData = {
+        name: organization.name || "",
+        website: organization.website || "",
+        phone: organization.contact?.phone || "",
+        email: organization.contact?.email || "",
+        description: organization.description || "",
+        address1: organization.address?.address1 || "",
+        address2: organization.address?.address2 || "",
+        city: organization.address?.city || "",
+        state: organization.address?.state || "",
+        postal_code: organization.address?.postal_code || "",
+        country: countryCode,
+        org_type: organization.org_type || "",
+      };
+      setFormData(orgData);
+    }
     setErrors(initialErrors);
     setTouched(initialTouched);
+
+    // Reset photo state
     if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
     setPhotoPreviewUrl(null);
+    setCroppedPhotoBlob(null);
+    setShouldDeletePhoto(false);
+    setSelectedImage(null);
+    setShowCropModal(false);
+
     onClose();
   };
 
@@ -539,31 +575,31 @@ export default function EditOrganizationModal({
                   <div className="relative w-16 h-16 sm:w-20 sm:h-20">
                     <ProfileImage
                       src={
-                        photoPreviewUrl ||
-                        organization?.logo_url ||
-                        "/images/profile.png"
+                        shouldDeletePhoto
+                          ? "/images/profile.png"
+                          : photoPreviewUrl ||
+                            organization?.logo_url ||
+                            "/images/profile.png"
                       }
                       fallbackSrc="/images/profile.png"
                       alt="Organization"
                       className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 ${
-                        loading || isUploadingPhoto || isDeletingPhoto
+                        loading
                           ? "cursor-not-allowed opacity-50"
                           : "cursor-pointer"
                       }`}
                       onClick={() => {
-                        if (!loading && !isUploadingPhoto && !isDeletingPhoto) {
+                        if (!loading) {
                           fileInputRef.current?.click();
                         }
                       }}
                     />
                     <div
                       className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200 ${
-                        loading || isUploadingPhoto || isDeletingPhoto
-                          ? "cursor-not-allowed"
-                          : "cursor-pointer"
+                        loading ? "cursor-not-allowed" : "cursor-pointer"
                       }`}
                       onClick={() => {
-                        if (!loading && !isUploadingPhoto && !isDeletingPhoto) {
+                        if (!loading) {
                           fileInputRef.current?.click();
                         }
                       }}
@@ -576,18 +612,19 @@ export default function EditOrganizationModal({
                       accept="image/*"
                       onChange={handleFileSelect}
                       className="hidden"
-                      disabled={loading || isUploadingPhoto || isDeletingPhoto}
+                      disabled={loading}
                     />
                   </div>
                   <Button
-                    title={isDeletingPhoto ? "Deleting..." : "Delete Logo"}
+                    title={shouldDeletePhoto ? "Upload" : "Delete Logo"}
                     variant="tertiary"
                     size="small"
                     type="button"
                     onClick={handleRemovePhoto}
-                    disabled={loading || isDeletingPhoto || isUploadingPhoto}
-                    endIcon={
-                      isDeletingPhoto ? <Spin size="small" /> : undefined
+                    disabled={
+                      loading ||
+                      shouldDeletePhoto ||
+                      (!organization?.logo_url && !photoPreviewUrl)
                     }
                   />
                 </div>
@@ -596,7 +633,7 @@ export default function EditOrganizationModal({
                     image={selectedImage}
                     onCropComplete={handleCropComplete}
                     onCancel={handleCropCancel}
-                    isUploading={isUploadingPhoto}
+                    isUploading={false}
                   />
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
