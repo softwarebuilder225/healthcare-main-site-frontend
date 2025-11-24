@@ -59,6 +59,8 @@ import {
   listOrgPhotos,
   deleteOrgPhoto,
   deleteAllOrgPhotos,
+  uploadOrgProfilePhoto,
+  deleteOrgProfilePhoto,
 } from "@/app/api/manage-orgs";
 import OrgInformationModal from "./OrgInformationModal";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
@@ -303,6 +305,9 @@ export default function InformationPage() {
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isDeletingLogo, setIsDeletingLogo] = useState(false);
   const [isDeleteLogoModalOpen, setIsDeleteLogoModalOpen] = useState(false);
+  const [croppedPhotoBlob, setCroppedPhotoBlob] = useState<Blob | null>(null);
+  const [shouldDeletePhoto, setShouldDeletePhoto] = useState(false);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const logoFileInputRef = useRef<HTMLInputElement>(null);
   const [orgSites, setOrgSites] = useState<any[]>([]);
   const [isLoadingSites, setIsLoadingSites] = useState(false);
@@ -346,6 +351,22 @@ export default function InformationPage() {
       showErrorToast(error?.message || "Failed to fetch organization details.");
     }
   };
+
+  // Reset photo state when orgDetails changes (after successful upload/delete)
+  useEffect(() => {
+    if (orgDetails && logoPreviewUrl) {
+      // Clear preview URL when orgDetails updates (API now has the real URL)
+      URL.revokeObjectURL(logoPreviewUrl);
+      setLogoPreviewUrl(null);
+      setCroppedPhotoBlob(null);
+      setShouldDeletePhoto(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    orgDetails?.profile_photo_medium_url,
+    orgDetails?.profile_photo_thumbnail_url,
+    orgDetails?.logo_url,
+  ]);
 
   const fetchQADefList = async () => {
     try {
@@ -710,27 +731,62 @@ export default function InformationPage() {
   };
 
   const handleLogoCropComplete = async (croppedImageBlob: Blob) => {
-    // TODO: Implement logo upload using new API structure
-    // Logo upload functionality needs to be implemented with the new API
-    showErrorToast(
-      "Logo upload is not yet implemented with the new API structure"
-    );
+    // Store the cropped blob for upload
+    setCroppedPhotoBlob(croppedImageBlob);
+    setShouldDeletePhoto(false); // Reset delete flag if user crops a new photo
+
+    // Update preview with the cropped blob
+    if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+    setLogoPreviewUrl(URL.createObjectURL(croppedImageBlob));
+
     setShowLogoCropModal(false);
     setSelectedLogoImage(null);
+
+    // Upload immediately
+    try {
+      setIsUploadingLogo(true);
+      await uploadOrgProfilePhoto(croppedImageBlob);
+      showSuccessToast("Profile photo uploaded successfully!");
+
+      // Refresh organization details to get updated logo URL
+      await fetchOrgDetails();
+
+      // Preview URL will be cleared by useEffect when orgDetails updates
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to upload profile photo");
+      // Keep the preview on error so user can see what they selected
+    } finally {
+      setIsUploadingLogo(false);
+    }
   };
 
   const handleLogoCropCancel = () => {
     setShowLogoCropModal(false);
     setSelectedLogoImage(null);
+    // Don't clear croppedPhotoBlob or logoPreviewUrl here - user might want to retry
   };
 
   const handleDeleteLogo = async () => {
-    // TODO: Implement logo delete using new API structure
-    // Logo delete functionality needs to be implemented with the new API
-    showErrorToast(
-      "Logo delete is not yet implemented with the new API structure"
-    );
-    setIsDeleteLogoModalOpen(false);
+    try {
+      setIsDeletingLogo(true);
+      await deleteOrgProfilePhoto();
+      showSuccessToast("Profile photo deleted successfully!");
+
+      // Update preview to show placeholder
+      if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+      setLogoPreviewUrl("/images/profile.png");
+      setCroppedPhotoBlob(null);
+      setShouldDeletePhoto(false);
+
+      // Refresh organization details to get updated state
+      await fetchOrgDetails();
+
+      setIsDeleteLogoModalOpen(false);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to delete profile photo");
+    } finally {
+      setIsDeletingLogo(false);
+    }
   };
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -1051,19 +1107,42 @@ export default function InformationPage() {
               {/* Organization Logo Section */}
               <MainCard className="p-6" border={true}>
                 <div className="flex flex-col items-center gap-4">
-                  <div className="relative">
+                  <div className="relative w-32 h-32 group">
                     <ProfileImage
                       src={
-                        orgDetails?.profile_photo_medium_url ||
-                        orgDetails?.profile_photo_thumbnail_url ||
-                        orgDetails?.logo_url ||
-                        "/images/profile.png"
+                        shouldDeletePhoto
+                          ? "/images/profile.png"
+                          : logoPreviewUrl ||
+                            orgDetails?.profile_photo_medium_url ||
+                            orgDetails?.profile_photo_thumbnail_url ||
+                            orgDetails?.logo_url ||
+                            "/images/profile.png"
                       }
                       fallbackSrc="/images/profile.png"
                       alt="Organization Logo"
-                      className="w-32 h-32 rounded-full object-cover border border-gray-200"
+                      className={`w-32 h-32 rounded-full object-cover border border-gray-200 transition-all duration-200 ${
+                        isUploadingLogo || isDeletingLogo
+                          ? "cursor-not-allowed opacity-50"
+                          : "cursor-pointer"
+                      }`}
+                      onClick={() => {
+                        if (!isUploadingLogo && !isDeletingLogo) {
+                          logoFileInputRef.current?.click();
+                        }
+                      }}
                     />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 rounded-full transition-opacity duration-200 cursor-pointer group">
+                    <div
+                      className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 rounded-full transition-opacity duration-200 ${
+                        isUploadingLogo || isDeletingLogo
+                          ? "cursor-not-allowed"
+                          : "cursor-pointer"
+                      }`}
+                      onClick={() => {
+                        if (!isUploadingLogo && !isDeletingLogo) {
+                          logoFileInputRef.current?.click();
+                        }
+                      }}
+                    >
                       <CameraOutlined className="text-white text-xl opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                     <input
@@ -1072,34 +1151,23 @@ export default function InformationPage() {
                       accept="image/*"
                       onChange={handleLogoFileSelect}
                       className="hidden"
-                    />
-                    <button
-                      onClick={() => logoFileInputRef.current?.click()}
-                      className="absolute inset-0 w-full h-full"
-                      aria-label="Upload logo"
+                      disabled={isUploadingLogo || isDeletingLogo}
                     />
                   </div>
-                  <div className="flex gap-2">
-                    <Button
-                      title="Upload Logo"
-                      variant="tertiary"
-                      size="small"
-                      onClick={() => logoFileInputRef.current?.click()}
-                      startIcon={<UploadOutlined />}
-                    />
-                    {(orgDetails?.profile_photo_medium_url ||
+                  {!shouldDeletePhoto &&
+                    (logoPreviewUrl ||
+                      orgDetails?.profile_photo_medium_url ||
                       orgDetails?.profile_photo_thumbnail_url ||
                       orgDetails?.logo_url) && (
                       <Button
                         title="Delete Logo"
                         variant="tertiary"
                         size="small"
+                        type="button"
                         onClick={() => setIsDeleteLogoModalOpen(true)}
-                        startIcon={<DeleteOutlined />}
-                        className="text-red-600 hover:text-red-700"
+                        disabled={isUploadingLogo || isDeletingLogo}
                       />
                     )}
-                  </div>
                 </div>
               </MainCard>
               {isValidLatitude(orgDetails?.latitude) &&

@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
+import Link from "next/link";
 import { EditOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
@@ -28,6 +29,18 @@ export default function OrganizationManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
+
+  const userData = localStorage.getItem("user-data");
+
+  const isKitsaAdmin = useMemo(() => {
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
 
   const FILTERS_STORAGE_KEY = "organization-management-table-filters";
   const defaultFilters: FilterField[] = [
@@ -188,6 +201,19 @@ export default function OrganizationManagementPage() {
     {
       label: "Organization Name",
       accessor: "name",
+      renderCell: (row: any) => {
+        return isKitsaAdmin ? (
+          <Link
+            href={`/manage-org/${row?.profile_id}`}
+            className="text-[#1677FF] hover:underline cursor-pointer"
+            target="_blank"
+          >
+            {row?.name}
+          </Link>
+        ) : (
+          <span>{row?.name}</span>
+        );
+      },
       sortable: true,
     },
     {
@@ -207,8 +233,8 @@ export default function OrganizationManagementPage() {
       ),
     },
     {
-      label: "Organization ID",
-      accessor: "org_uq_id",
+      label: "Profile ID",
+      accessor: "profile_id",
       sortable: true,
     },
     {
@@ -272,21 +298,6 @@ export default function OrganizationManagementPage() {
           .join(", ");
         return location || <span className="text-gray-400">No location</span>;
       },
-    },
-    {
-      label: "Description",
-      accessor: "description",
-      sortable: false,
-      renderCell: (row: OrganizationData) =>
-        row.description ? (
-          <span className="text-sm" title={row.description}>
-            {row.description.length > 50
-              ? `${row.description.substring(0, 50)}...`
-              : row.description}
-          </span>
-        ) : (
-          <span className="text-gray-400">No description</span>
-        ),
     },
     {
       label: "Actions",
