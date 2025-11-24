@@ -117,10 +117,16 @@ export const getOrgs = async (data: GetOrgsData) => {
 };
 
 // Update Organization Profile ID
-export const updateOrgProfile = async (data: { profile_id: string }) => {
+export const updateOrgProfile = async (data: {
+  org_id: number;
+  profile_id: string;
+}) => {
   try {
     await UpdateOrgProfileSchema.validate(data);
-    const response = await apiClient.put("/manage-orgs/profile", data);
+    const response = await apiClient.put(
+      `/manage-orgs/profile/${data.org_id}`,
+      { profile_id: data.profile_id }
+    );
 
     const responseData = response.data;
 
@@ -144,6 +150,7 @@ export const updateOrgProfile = async (data: { profile_id: string }) => {
 
 // Update Organization Location
 export const updateOrgLocation = async (data: {
+  org_id: number;
   address1?: string;
   address2?: string;
   city?: string;
@@ -154,8 +161,12 @@ export const updateOrgLocation = async (data: {
   longitude?: number;
 }) => {
   try {
-    await UpdateOrgLocationSchema.validate(data);
-    const response = await apiClient.put("/manage-orgs/location", data);
+    const { org_id, ...locationData } = data;
+    await UpdateOrgLocationSchema.validate(locationData);
+    const response = await apiClient.put(
+      `/manage-orgs/location/${org_id}`,
+      locationData
+    );
 
     const responseData = response.data;
 
@@ -179,6 +190,7 @@ export const updateOrgLocation = async (data: {
 
 // Update Organization Contact Information
 export const updateOrgContact = async (data: {
+  org_id: number;
   website_url?: string;
   phone?: string;
   email?: string;
@@ -186,8 +198,12 @@ export const updateOrgContact = async (data: {
   secondary_contact_info?: Record<string, any>;
 }) => {
   try {
-    await UpdateOrgContactSchema.validate(data);
-    const response = await apiClient.put("/manage-orgs/contact", data);
+    const { org_id, ...contactData } = data;
+    await UpdateOrgContactSchema.validate(contactData);
+    const response = await apiClient.put(
+      `/manage-orgs/contact/${org_id}`,
+      contactData
+    );
 
     const responseData = response.data;
 
@@ -212,14 +228,19 @@ export const updateOrgContact = async (data: {
 
 // Update Organization Basic Information
 export const updateOrgInfo = async (data: {
+  org_id: number;
   name?: string;
   description?: string;
   logo_url?: string;
   is_profile_visible?: boolean;
 }) => {
   try {
-    await UpdateOrgInfoSchema.validate(data);
-    const response = await apiClient.put("/manage-orgs/info", data);
+    const { org_id, ...infoData } = data;
+    await UpdateOrgInfoSchema.validate(infoData);
+    const response = await apiClient.put(
+      `/manage-orgs/info/${org_id}`,
+      infoData
+    );
 
     const responseData = response.data;
 
@@ -242,17 +263,20 @@ export const updateOrgInfo = async (data: {
 };
 
 // Get Organization QA Definitions
-export const getOrgQADefinitions = async (
-  params: {
-    include_inactive?: boolean;
-  } = {}
-) => {
+export const getOrgQADefinitions = async (params: {
+  org_id: number;
+  include_inactive?: boolean;
+}) => {
   try {
-    await GetOrgQADefinitionsSchema.validate(params);
+    const { org_id, ...queryParams } = params;
+    await GetOrgQADefinitionsSchema.validate(queryParams);
 
-    const response = await apiClient.get("/manage-orgs/qa/definitions", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/manage-orgs/qa/definitions/${org_id}`,
+      {
+        params: queryParams,
+      }
+    );
 
     const responseData = response.data;
 
@@ -275,10 +299,14 @@ export const getOrgQADefinitions = async (
 };
 
 // Update Organization QA
-export const updateOrgQA = async (data: { answers: Record<string, any> }) => {
+export const updateOrgQA = async (data: {
+  org_id: number;
+  answers: Record<string, any>;
+}) => {
   try {
-    await UpdateOrgQASchema.validate(data);
-    const response = await apiClient.put("/manage-orgs/qa", data);
+    const { org_id, ...qaData } = data;
+    await UpdateOrgQASchema.validate(qaData);
+    const response = await apiClient.put(`/manage-orgs/qa/${org_id}`, qaData);
 
     const responseData = response.data;
 
@@ -348,10 +376,7 @@ export const uploadOrgPhotos = async (data: {
     // Create FormData for file upload
     const formData = new FormData();
 
-    // Add org_id to FormData
-    formData.append("org_id", data.org_id.toString());
-
-    // Add photos to FormData
+    // Add photos to FormData (org_id is now in the path)
     Object.entries(data.photos).forEach(([photoId, photoInfo]) => {
       formData.append(`photos[${photoId}][file]`, photoInfo.file);
       if (photoInfo.title) {
@@ -372,7 +397,7 @@ export const uploadOrgPhotos = async (data: {
     });
 
     const response = await apiClient.post(
-      "/manage-orgs/photos/upload",
+      `/manage-orgs/photos/upload/${data.org_id}`,
       formData,
       {
         headers: {
@@ -402,13 +427,21 @@ export const uploadOrgPhotos = async (data: {
 };
 
 // List Organization Photos
-export const listOrgPhotos = async (profile_id: string) => {
+export const listOrgPhotos = async (data: {
+  org_id: number;
+  profile_id: string;
+}) => {
   try {
-    if (!profile_id) {
+    if (!data.org_id || typeof data.org_id !== "number") {
+      throw new Error("org_id is required and must be a number");
+    }
+    if (!data.profile_id) {
       throw new Error("profile_id is required");
     }
 
-    const response = await apiClient.get(`/manage-orgs/photos/${profile_id}`);
+    const response = await apiClient.get(
+      `/manage-orgs/photos/${data.org_id}/${data.profile_id}`
+    );
 
     const responseData = response.data;
 
@@ -431,10 +464,15 @@ export const listOrgPhotos = async (profile_id: string) => {
 };
 
 // Delete Organization Photo
-export const deleteOrgPhoto = async (photo_id: number) => {
+export const deleteOrgPhoto = async (data: {
+  org_id: number;
+  photo_id: number;
+}) => {
   try {
-    await OrgPhotoDeleteSchema.validate({ photo_id });
-    const response = await apiClient.delete(`/manage-orgs/photos/${photo_id}`);
+    await OrgPhotoDeleteSchema.validate({ photo_id: data.photo_id });
+    const response = await apiClient.delete(
+      `/manage-orgs/photos/${data.org_id}/${data.photo_id}`
+    );
 
     const responseData = response.data;
 
@@ -457,9 +495,12 @@ export const deleteOrgPhoto = async (photo_id: number) => {
 };
 
 // Delete All Organization Photos
-export const deleteAllOrgPhotos = async () => {
+export const deleteAllOrgPhotos = async (org_id: number) => {
   try {
-    const response = await apiClient.delete("/manage-orgs/photos");
+    if (!org_id || typeof org_id !== "number") {
+      throw new Error("org_id is required and must be a number");
+    }
+    const response = await apiClient.delete(`/manage-orgs/photos/${org_id}`);
 
     const responseData = response.data;
 
@@ -482,14 +523,20 @@ export const deleteAllOrgPhotos = async () => {
 };
 
 // List Organization Profile Photos
-export const listOrgProfilePhotos = async (profile_id: string) => {
+export const listOrgProfilePhotos = async (data: {
+  org_id: number;
+  profile_id: string;
+}) => {
   try {
-    if (!profile_id || typeof profile_id !== "string") {
+    if (!data.org_id || typeof data.org_id !== "number") {
+      throw new Error("org_id is required and must be a number");
+    }
+    if (!data.profile_id || typeof data.profile_id !== "string") {
       throw new Error("profile_id is required and must be a string");
     }
 
     const response = await apiClient.get(
-      `/manage-orgs/profile-photos/${profile_id}`
+      `/manage-orgs/profile-photos/${data.org_id}/${data.profile_id}`
     );
 
     const responseData = response.data;
@@ -513,9 +560,15 @@ export const listOrgProfilePhotos = async (profile_id: string) => {
 };
 
 // Upload Organization Profile Photo
-export const uploadOrgProfilePhoto = async (photo: Blob) => {
+export const uploadOrgProfilePhoto = async (data: {
+  org_id: number;
+  photo: Blob;
+}) => {
   try {
-    if (!photo) {
+    if (!data.org_id || typeof data.org_id !== "number") {
+      throw new Error("org_id is required and must be a number");
+    }
+    if (!data.photo) {
       throw new Error("Profile photo is required");
     }
 
@@ -524,26 +577,12 @@ export const uploadOrgProfilePhoto = async (photo: Blob) => {
 
     // Create FormData for file upload
     const formData = new FormData();
-    formData.append("profile_photo", photo, "org-profile-photo.webp");
+    formData.append("profile_photo", data.photo, "org-profile-photo.webp");
 
     const response = await customClient.put(
-      "/manage-orgs/photos/profile_photo/upload",
+      `/manage-orgs/photos/profile_photo/upload/${data.org_id}`,
       formData
     );
-
-    if (response.status === 200) {
-      if (response.data.status === "success") {
-        return response.data;
-      } else {
-        throw new Error(
-          response.data.message || "Failed to upload organization profile photo"
-        );
-      }
-    } else {
-      throw new Error(
-        response.data.message || "Failed to upload organization profile photo"
-      );
-    }
 
     if (response.status === 200) {
       if (response.data.status === "success") {
@@ -570,10 +609,13 @@ export const uploadOrgProfilePhoto = async (photo: Blob) => {
 };
 
 // Delete Organization Profile Photo
-export const deleteOrgProfilePhoto = async () => {
+export const deleteOrgProfilePhoto = async (org_id: number) => {
   try {
+    if (!org_id || typeof org_id !== "number") {
+      throw new Error("org_id is required and must be a number");
+    }
     const response = await apiClient.delete(
-      "/manage-orgs/photos/profile_photo/delete"
+      `/manage-orgs/photos/profile_photo/delete/${org_id}`
     );
 
     const responseData = response.data;

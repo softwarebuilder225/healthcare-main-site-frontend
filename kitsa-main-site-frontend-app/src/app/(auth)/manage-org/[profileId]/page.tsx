@@ -31,12 +31,14 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Icon } from "@iconify/react";
 
+import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ProfileImage from "@/components/ui/ProfileImage";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import TextField from "@/components/ui/TextField";
 import EditOrgNameModal from "./EditOrgNameModal";
 import EditOrgAddressModal from "./EditOrgAddressModal";
 import SocialProfilesModal from "./SocialProfilesModal";
@@ -65,6 +67,8 @@ import {
 import OrgInformationModal from "./OrgInformationModal";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import QASectionModal from "./QASectionModal";
+import GoogleMapsDataModal from "../../manage-sites/[profileId]/GoogleMapsDataModal";
+import { getLocationDataGoogleMaps } from "@/app/api/manage-sites";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -277,6 +281,19 @@ const SiteImageSlider: React.FC<{
 
 export default function InformationPage() {
   const { profileId } = useParams();
+  const { user } = useAuth();
+
+  const userData = localStorage.getItem("user-data");
+
+  const isKitsaAdmin = useMemo(() => {
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
 
   const [loading, setLoading] = useState(false);
   const [orgDetails, setOrgDetails] = useState<any>(null);
@@ -317,14 +334,22 @@ export default function InformationPage() {
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [isOrgInfoQAModalOpen, setIsOrgInfoQAModalOpen] = useState(false);
 
+  // Google Maps integration state
+  const [googleMapsLink, setGoogleMapsLink] = useState("");
+  const [googleMapsLinkError, setGoogleMapsLinkError] = useState("");
+  const [googleMapsData, setGoogleMapsData] = useState<any>({});
+  const [isFetchingGoogleMaps, setIsFetchingGoogleMaps] = useState(false);
+  const [isGoogleMapsModalOpen, setIsGoogleMapsModalOpen] = useState(false);
+
   useEffect(() => {
     const initialize = async () => {
       try {
         setLoading(true);
+        // Fetch orgDetails first to get org_id
         await Promise.all([
           fetchOrgDetails(),
-          fetchOrgPhotos(),
           fetchQADefList(),
+          fetchOrgPhotos(),
           fetchOrgSites(),
         ]);
         await fetchOrgQA();
@@ -369,8 +394,13 @@ export default function InformationPage() {
   ]);
 
   const fetchQADefList = async () => {
+    if (!orgDetails?.org_id) {
+      // Wait for orgDetails to be available
+      return;
+    }
     try {
       const responseData = await getOrgQADefinitions({
+        org_id: orgDetails.org_id,
         include_inactive: false,
       });
       if (responseData.status === "success") {
@@ -440,10 +470,13 @@ export default function InformationPage() {
   };
 
   const fetchOrgPhotos = async () => {
-    if (!profileId) return;
+    if (!profileId || !orgDetails?.org_id) return;
     try {
       setIsLoadingPhotos(true);
-      const responseData = await listOrgPhotos(String(profileId));
+      const responseData = await listOrgPhotos({
+        org_id: orgDetails.org_id,
+        profile_id: String(profileId),
+      });
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
       }
@@ -464,9 +497,14 @@ export default function InformationPage() {
     website?: string;
     phone?: string;
   }) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setModalLoading(true);
       await updateOrgContact({
+        org_id: orgDetails.org_id,
         email: data.email,
         website_url: data.website, // website from modal maps to website_url in API
         phone: data.phone,
@@ -501,9 +539,13 @@ export default function InformationPage() {
   };
 
   const handleRenameOrg = async (newName: string) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setModalLoading(true);
-      await updateOrgInfo({ name: newName.trim() });
+      await updateOrgInfo({ org_id: orgDetails.org_id, name: newName.trim() });
       // Update local state instead of refetching
       setOrgDetails((prev: any) => {
         if (!prev) return prev;
@@ -524,9 +566,14 @@ export default function InformationPage() {
   const handleUpdateAddress = async (
     addressData: Record<string, string | number>
   ) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setModalLoading(true);
       await updateOrgLocation({
+        org_id: orgDetails.org_id,
         address1: addressData.address1 as string,
         address2: addressData.address2 as string,
         city: addressData.city as string,
@@ -561,6 +608,10 @@ export default function InformationPage() {
   };
 
   const handleUpdatePrimaryContact = async (data: Record<string, string>) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setModalLoading(true);
       const primary_contact_info = {
@@ -570,6 +621,7 @@ export default function InformationPage() {
         phone: data.primary_contact_phone?.trim() || "",
       };
       await updateOrgContact({
+        org_id: orgDetails.org_id,
         primary_contact_info,
       });
       // Update local state instead of refetching
@@ -593,6 +645,10 @@ export default function InformationPage() {
   };
 
   const handleUpdateSecondaryContact = async (data: Record<string, string>) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setModalLoading(true);
       const secondary_contact_info = {
@@ -602,6 +658,7 @@ export default function InformationPage() {
         phone: data.secondary_contact_phone?.trim() || "",
       };
       await updateOrgContact({
+        org_id: orgDetails.org_id,
         secondary_contact_info,
       });
       // Update local state instead of refetching
@@ -699,7 +756,13 @@ export default function InformationPage() {
         }
       });
 
+      if (!orgDetails?.org_id) {
+        showErrorToast("Organization ID is missing. Please refresh the page.");
+        return;
+      }
+
       const response = await updateOrgQA({
+        org_id: orgDetails.org_id,
         answers: payload,
       });
 
@@ -743,9 +806,16 @@ export default function InformationPage() {
     setSelectedLogoImage(null);
 
     // Upload immediately
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setIsUploadingLogo(true);
-      await uploadOrgProfilePhoto(croppedImageBlob);
+      await uploadOrgProfilePhoto({
+        org_id: orgDetails.org_id,
+        photo: croppedImageBlob,
+      });
       showSuccessToast("Profile photo uploaded successfully!");
 
       // Refresh organization details to get updated logo URL
@@ -767,9 +837,13 @@ export default function InformationPage() {
   };
 
   const handleDeleteLogo = async () => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setIsDeletingLogo(true);
-      await deleteOrgProfilePhoto();
+      await deleteOrgProfilePhoto(orgDetails.org_id);
       showSuccessToast("Profile photo deleted successfully!");
 
       // Update preview to show placeholder
@@ -877,8 +951,15 @@ export default function InformationPage() {
   };
 
   const handleDeletePhoto = async (photoId: string | number) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
-      await deleteOrgPhoto(Number(photoId));
+      await deleteOrgPhoto({
+        org_id: orgDetails.org_id,
+        photo_id: Number(photoId),
+      });
       showSuccessToast("Photo deleted successfully!");
       await fetchOrgPhotos();
     } catch (error: any) {
@@ -887,9 +968,13 @@ export default function InformationPage() {
   };
 
   const handleConfirmDeleteAllPhotos = async () => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setIsAllPhotosDeleting(true);
-      await deleteAllOrgPhotos();
+      await deleteAllOrgPhotos(orgDetails.org_id);
       showSuccessToast("All organization photos deleted successfully!");
       await fetchOrgPhotos();
     } catch (error: any) {
@@ -977,7 +1062,13 @@ export default function InformationPage() {
         }
       });
 
+      if (!orgDetails?.org_id) {
+        showErrorToast("Organization ID is missing. Please refresh the page.");
+        return;
+      }
+
       const response = await updateOrgQA({
+        org_id: orgDetails.org_id,
         answers: payload,
       });
 
@@ -995,6 +1086,74 @@ export default function InformationPage() {
       showErrorToast(error?.message || "Failed to update section.");
     } finally {
       setModalLoading(false);
+    }
+  };
+
+  const validateGoogleMapsLink = (link: string): boolean => {
+    if (!link.trim()) {
+      return true; // Empty is valid (will use profile_id)
+    }
+    return link.trim().startsWith("https://maps.app.goo.gl/");
+  };
+
+  const handleGoogleMapsLinkChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const value = e.target.value;
+    setGoogleMapsLink(value);
+
+    // Validate on change
+    if (value.trim() && !validateGoogleMapsLink(value)) {
+      setGoogleMapsLinkError(
+        "Google Maps link must begin with https://maps.app.goo.gl/"
+      );
+    } else {
+      setGoogleMapsLinkError("");
+    }
+  };
+
+  const handleFetchGoogleInfo = async () => {
+    // Validate if link is provided
+    if (googleMapsLink.trim() && !validateGoogleMapsLink(googleMapsLink)) {
+      setGoogleMapsLinkError(
+        "Google Maps link must begin with https://maps.app.goo.gl/"
+      );
+      return;
+    }
+
+    try {
+      setIsFetchingGoogleMaps(true);
+      setGoogleMapsLinkError("");
+
+      const requestData: {
+        profile_id?: string;
+        place_url?: string;
+      } = {};
+
+      if (googleMapsLink.trim()) {
+        requestData.place_url = googleMapsLink.trim();
+      } else {
+        requestData.profile_id = String(profileId);
+      }
+
+      const response = await getLocationDataGoogleMaps(requestData);
+
+      if (response.status === "success") {
+        const data = Array.isArray(response?.google_maps_data?.data)
+          ? response.google_maps_data.data[0]
+          : response?.google_maps_data?.data ||
+            response?.google_maps_data ||
+            {};
+        setGoogleMapsData(data);
+        setIsGoogleMapsModalOpen(true);
+        showSuccessToast("Google Maps data fetched successfully!");
+      } else {
+        showErrorToast(response.message || "Failed to fetch Google Maps data");
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch Google Maps data");
+    } finally {
+      setIsFetchingGoogleMaps(false);
     }
   };
 
@@ -1178,6 +1337,35 @@ export default function InformationPage() {
                     siteName={orgDetails?.name}
                   />
                 )}
+              {isKitsaAdmin && (
+                <div className="flex flex-row justify-start gap-4 w-full">
+                  <div className="text-website-400 flex-1">
+                    <TextField
+                      label=""
+                      id="google_maps_link"
+                      placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
+                      value={googleMapsLink}
+                      onChange={handleGoogleMapsLinkChange}
+                      error={!!googleMapsLinkError}
+                      helperText={googleMapsLinkError}
+                    />
+                  </div>
+                  <Button
+                    title={
+                      isFetchingGoogleMaps ? "Fetching..." : "Fetch Google Info"
+                    }
+                    variant="primary"
+                    type="button"
+                    onClick={handleFetchGoogleInfo}
+                    disabled={isFetchingGoogleMaps}
+                    endIcon={
+                      isFetchingGoogleMaps ? (
+                        <Spin size="small" color="white" />
+                      ) : undefined
+                    }
+                  />
+                </div>
+              )}
             </div>
             <div className="w-full lg:w-[65%] flex flex-col">
               <MainCard className="flex flex-col p-6" border={true}>
@@ -1998,9 +2186,7 @@ export default function InformationPage() {
             <div className="mb-6">
               <h2 className="text-xl font-semibold text-gray-800">Sites</h2>
               <p className="text-sm text-[#3E3E3E]">
-                {isLoadingSites ? (
-                  <Spin size="small" />
-                ) : (
+                {!isLoadingSites && orgSites.length > 0 && (
                   <>
                     {orgSites.length} site{orgSites.length !== 1 ? "s" : ""}{" "}
                     found
@@ -2031,7 +2217,9 @@ export default function InformationPage() {
                   return (
                     <Link
                       key={site.id}
-                      href={`/s/${site.profile_id}`}
+                      href={`/manage-sites/${site.profile_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50"
                       onClick={(e) => {
                         // Allow button clicks to work
@@ -2288,6 +2476,13 @@ export default function InformationPage() {
           loading={modalLoading}
         />
       )}
+
+      <GoogleMapsDataModal
+        isOpen={isGoogleMapsModalOpen}
+        onClose={() => setIsGoogleMapsModalOpen(false)}
+        data={googleMapsData}
+        profileId={String(profileId)}
+      />
     </div>
   );
 }
