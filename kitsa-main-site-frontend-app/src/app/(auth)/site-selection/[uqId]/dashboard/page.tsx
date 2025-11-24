@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
 
@@ -31,6 +31,18 @@ export default function SiteSelectionDashboardPage() {
   const siteSelectionId = params.uqId as string;
 
   const FILTERS_STORAGE_KEY = "site-selection-dashboard-table-filters";
+
+  const userData = localStorage.getItem("user-data");
+
+  const isKitsaAdmin = useMemo(() => {
+    if (!userData) return false;
+    try {
+      return JSON.parse(userData).kitsa_admin;
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      return false;
+    }
+  }, [userData]);
 
   const defaultFilters: FilterField[] = [
     {
@@ -610,17 +622,21 @@ export default function SiteSelectionDashboardPage() {
   ];
 
   const tableButtons = [
-    {
-      onClick: () => {
-        // router.push("/site-agent");
-        router.push(
-          `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
-        );
-      },
-      ariaLabel: "site-agent",
-      title: "Site Agent",
-      variant: "secondary" as const,
-    },
+    ...(isKitsaAdmin
+      ? [
+          {
+            onClick: () => {
+              // router.push("/site-agent");
+              router.push(
+                `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
+              );
+            },
+            ariaLabel: "site-agent",
+            title: "Site Agent",
+            variant: "secondary" as const,
+          },
+        ]
+      : []),
     {
       type: "ActionButton",
       title: "Actions",
