@@ -36,8 +36,7 @@ interface BasicCriteria {
 }
 
 interface adminUpdateIEForm {
-  trial_id: string;
-  version_id: number;
+  trial_id: number;
   version_name?: string;
   trial_display_name?: string;
   trial_title?: string;
@@ -50,28 +49,24 @@ interface adminUpdateIEForm {
 }
 
 interface adminUpdateIEOrgAssignmentForm {
-  trial_id: string;
-  version_id: number;
+  trial_id: number;
   org_ids: number[];
   permanently_delete?: boolean;
 }
 
 interface IESplitEditData {
-  trial_id: string;
-  version_id: number;
+  trial_id: number;
   criteria?: any[];
 }
 
 interface IESplitGenerateData {
-  trial_id: string;
-  version_id: number;
+  trial_id: number;
   source_criteria?: string;
   confirm: boolean;
 }
 
 const adminCreateIESourceSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
-  version_id: Yup.number().optional().nullable(),
+  trial_id: Yup.number().required(),
   version_name: Yup.string().required(),
   trial_title: Yup.string().optional(),
   trial_display_name: Yup.string().optional(),
@@ -99,8 +94,7 @@ const adminCreateIESourceSchema = Yup.object().shape({
 });
 
 const adminUpdateIESourceSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
-  version_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   version_name: Yup.string().optional(),
   trial_title: Yup.string().optional(),
   trial_display_name: Yup.string().optional(),
@@ -127,34 +121,29 @@ const adminUpdateIESourceSchema = Yup.object().shape({
 });
 
 const adminUpdateIESourceOrgAssignmentsSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
-  version_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   org_ids: Yup.array().of(Yup.number().required()).required(),
   permanently_delete: Yup.boolean().optional().default(false),
 });
 
 const kitsaAdminIESplitEditSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
-  version_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   criteria: Yup.array().optional(),
 });
 
 const kitsaAdminIESplitGenerateSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
-  version_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   source_criteria: Yup.string().optional(),
   confirm: Yup.boolean().required(),
 });
 
 interface adminDeleteTrialForm {
-  trial_id: string;
-  version_id: number;
+  trial_id: number;
   force?: boolean;
 }
 
 const adminDeleteIESourceSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
-  version_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   force: Yup.boolean().optional().default(false),
 });
 
@@ -200,11 +189,9 @@ export const adminFilterIESource = async (data: AdminFilterIESource) => {
   }
 };
 
-export const adminGetIESource = async (trialId: string, versionId: number) => {
+export const adminGetIESource = async (trialId: number) => {
   try {
-    const response = await apiClient.get(
-      `/manage/ie/${trialId}/${versionId}/details`
-    );
+    const response = await apiClient.get(`/manage/ie/${trialId}/details`);
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {
@@ -226,9 +213,9 @@ export const adminGetIESource = async (trialId: string, versionId: number) => {
 export const adminUpdateIESource = async (data: adminUpdateIEForm) => {
   try {
     await adminUpdateIESourceSchema.validate(data);
-    const { trial_id, version_id } = data;
+    const { trial_id } = data;
     const response = await apiClient.patch(
-      `/manage/ie/${trial_id}/${version_id}/update`,
+      `/manage/ie/${trial_id}/update`,
       data
     );
     const responseData = response.data;
@@ -256,11 +243,8 @@ export const adminUpdateIESourceOrgAssignments = async (
 ) => {
   try {
     await adminUpdateIESourceOrgAssignmentsSchema.validate(data);
-    const { trial_id, version_id } = data;
-    const response = await apiClient.patch(
-      `/manage/ie/${trial_id}/${version_id}/org`,
-      data
-    );
+    const { trial_id } = data;
+    const response = await apiClient.patch(`/manage/ie/${trial_id}/org`, data);
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {
@@ -285,13 +269,10 @@ export const adminUpdateIESourceOrgAssignments = async (
 export const adminDeleteIESource = async (data: adminDeleteTrialForm) => {
   try {
     await adminDeleteIESourceSchema.validate(data);
-    const { trial_id, version_id, force } = data;
-    const response = await apiClient.delete(
-      `/manage/ie/${trial_id}/${version_id}/delete`,
-      {
-        params: { force },
-      }
-    );
+    const { trial_id, force } = data;
+    const response = await apiClient.delete(`/manage/ie/${trial_id}/delete`, {
+      params: { force },
+    });
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {
@@ -308,13 +289,10 @@ export const adminDeleteIESource = async (data: adminDeleteTrialForm) => {
   }
 };
 
-export const adminGetIESplitDetails = async (
-  trial_id: string,
-  version_id: number
-) => {
+export const adminGetIESplitDetails = async (trial_id: number) => {
   try {
     const response = await apiClient.get(
-      `/manage/ie/${trial_id}/${version_id}/split/details`
+      `/manage/ie/${trial_id}/split/details`
     );
     const responseData = response.data;
 
@@ -337,9 +315,9 @@ export const adminGetIESplitDetails = async (
 export const adminUpdateIESplit = async (data: IESplitEditData) => {
   try {
     await kitsaAdminIESplitEditSchema.validate(data);
-    const { trial_id, version_id } = data;
+    const { trial_id } = data;
     const response = await apiClient.patch(
-      `/manage/ie/${trial_id}/${version_id}/split/edit`,
+      `/manage/ie/${trial_id}/split/edit`,
       data
     );
     const responseData = response.data;
@@ -362,9 +340,9 @@ export const adminGenerateIESplit = async (data: IESplitGenerateData) => {
   try {
     await kitsaAdminIESplitGenerateSchema.validate(data);
 
-    const { trial_id, version_id } = data;
+    const { trial_id } = data;
     const response = await apiClient.post(
-      `/manage/ie/${trial_id}/${version_id}/split/generate`,
+      `/manage/ie/${trial_id}/split/generate`,
       data
     );
     const responseData = response.data;

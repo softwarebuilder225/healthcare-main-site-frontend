@@ -150,10 +150,8 @@ export default function ManageIESourceDashboard() {
   const [data, setData] = useState<IESourceItem[]>([]);
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
 
-  const handleTrialClick = async (trial_id: string, version_id: number) => {
-    const found = criteriaDetails.find(
-      (item) => item.trial_id === trial_id && item.version_id === version_id
-    );
+  const handleTrialClick = async (trial_id: number) => {
+    const found = criteriaDetails.find((item) => item.id === trial_id);
 
     setShowModal(true);
 
@@ -161,7 +159,7 @@ export default function ManageIESourceDashboard() {
       setSelectedCriteria(found);
     } else {
       setRetrievingDetails(true);
-      const data = await adminGetIESource(trial_id, version_id);
+      const data = await adminGetIESource(trial_id);
       setCriteriaDetails([...criteriaDetails, data]);
       setSelectedCriteria(data);
     }
@@ -175,7 +173,7 @@ export default function ManageIESourceDashboard() {
       renderCell: (row: IESourceItem, value: string) => (
         <Link
           href={`#`}
-          onClick={() => handleTrialClick(row.trial_id, row.version_id)}
+          onClick={() => handleTrialClick(row.id)}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {value}
@@ -200,7 +198,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Split"
-          link={`/kitsa-admin/manage-ie/${row.trial_id}/${row.version_id}/split`}
+          link={`/kitsa-admin/manage-ie/${row.id}/split`}
         />
       ),
       sortable: false,
@@ -243,8 +241,7 @@ export default function ManageIESourceDashboard() {
           value={value}
           api={adminUpdateIESource}
           buildPayload={(row: IESourceItem, notes) => ({
-            trial_id: row.trial_id,
-            version_id: row.version_id,
+            trial_id: row.id,
             notes,
           })}
         />
@@ -260,9 +257,8 @@ export default function ManageIESourceDashboard() {
         <TagCell
           row={row}
           api={adminUpdateIESource}
-          buildPayload={(row: any, tags: any) => ({
-            trial_id: row.trial_id,
-            version_id: row.version_id,
+          buildPayload={(row: IESourceItem, tags: any) => ({
+            trial_id: row.id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -336,8 +332,7 @@ export default function ManageIESourceDashboard() {
   };
 
   const handleOrgAssignmentSave = async (
-    trial_id: string,
-    version_id: number,
+    trial_id: number,
     org_ids: number[],
     force_delete: boolean = false
   ) => {
@@ -345,7 +340,6 @@ export default function ManageIESourceDashboard() {
       setSaving(true);
       const { data } = await adminUpdateIESourceOrgAssignments({
         trial_id,
-        version_id,
         org_ids,
         permanently_delete: force_delete,
       });
@@ -499,13 +493,12 @@ export default function ManageIESourceDashboard() {
     }
   };
 
-  const handleDeleteTrial = async (trialId: string, versionId: number) => {
+  const handleDeleteTrial = async (trialId: number) => {
     if (!selectedSourceItem) return;
     try {
       setDeletingRows((prev) => new Set(prev).add(selectedSourceItem.trial_id));
       await adminDeleteIESource({
         trial_id: trialId,
-        version_id: versionId,
         force: forceDelete,
       });
       fetchCriteria(false);
@@ -626,12 +619,7 @@ export default function ManageIESourceDashboard() {
               </label>
             </>
           }
-          onConfirm={() =>
-            handleDeleteTrial(
-              selectedSourceItem.trial_id,
-              selectedSourceItem.version_id
-            )
-          }
+          onConfirm={() => handleDeleteTrial(selectedSourceItem.id)}
         />
       )}
       <IESourceModal

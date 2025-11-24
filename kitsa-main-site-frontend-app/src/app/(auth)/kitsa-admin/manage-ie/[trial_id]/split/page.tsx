@@ -22,10 +22,10 @@ import WeightSelector from "@/components/ui/ie/WeightSelector";
 export default function IESplitDashboard({
   params,
 }: {
-  params: { trial_id: string; version_id: number };
+  params: { trial_id: number };
 }) {
   const router = useRouter();
-  const { trial_id, version_id } = params;
+  const { trial_id } = params;
   const { logout } = useAuth();
 
   // State management
@@ -53,14 +53,13 @@ export default function IESplitDashboard({
   // Fetch initial data
   useEffect(() => {
     fetchIESplitDetails();
-  }, [trial_id, version_id]);
+  }, [trial_id]);
 
   const fetchIESplitDetails = async () => {
     try {
       setLoading(true);
       const { ie_source = {}, ie_split = {} } = await adminGetIESplitDetails(
-        trial_id,
-        version_id
+        trial_id
       );
 
       setIESplitData(ie_split);
@@ -128,7 +127,6 @@ export default function IESplitDashboard({
       try {
         await adminUpdateIESplit({
           trial_id,
-          version_id,
           criteria: finalOutput,
         });
 
@@ -161,7 +159,6 @@ export default function IESplitDashboard({
   const handleConfirmSplitWebsocket = async () => {
     setIsSplitting(true);
     webSocket.sendChatMessage({
-      version_id,
       action: "split",
       source_criteria: sourceCriteria,
     });
@@ -172,7 +169,6 @@ export default function IESplitDashboard({
     try {
       const { trial_criteria_split_data = [] } = await adminGenerateIESplit({
         trial_id,
-        version_id,
         source_criteria: sourceCriteria,
         confirm: true,
       });
