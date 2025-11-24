@@ -401,6 +401,7 @@ const KnowledgeBaseAdd = ({
               kbItems={knowledgeBaseItems}
               kbFilters={kbFilters}
               kbPagination={kbItemsPagination}
+              kbTableLoading={loadingAgent}
               loading={loadingAgent || !currentConversation || !user}
               user={user as OAuthUser}
               isAuthenticated={isAuthenticated}
