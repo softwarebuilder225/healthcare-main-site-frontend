@@ -346,13 +346,7 @@ export default function InformationPage() {
       try {
         setLoading(true);
         // Fetch orgDetails first to get org_id
-        await Promise.all([
-          fetchOrgDetails(),
-          fetchQADefList(),
-          fetchOrgPhotos(),
-          fetchOrgSites(),
-        ]);
-        await fetchOrgQA();
+        await fetchOrgDetails();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch organization details.");
       } finally {
@@ -361,6 +355,26 @@ export default function InformationPage() {
     };
     initialize();
   }, [profileId]);
+
+  // Fetch data that depends on org_id after orgDetails is loaded
+  useEffect(() => {
+    if (!orgDetails?.org_id) return;
+
+    const fetchDependentData = async () => {
+      try {
+        await Promise.all([
+          fetchOrgPhotos(),
+          fetchQADefList(),
+          fetchOrgSites(),
+        ]);
+        await fetchOrgQA();
+      } catch (err: any) {
+        showErrorToast(err?.message || "Failed to fetch organization data.");
+      }
+    };
+    fetchDependentData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orgDetails?.org_id]);
 
   const fetchOrgDetails = async () => {
     if (!profileId) return;

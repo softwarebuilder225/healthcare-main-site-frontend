@@ -187,10 +187,10 @@ const SiteImageSlider: React.FC<{
     <div className="relative w-full h-[250px] rounded-lg overflow-hidden border border-gray-200 group">
       {/* Main Image */}
       <div className="relative w-full h-full">
-      <ProfileImage
-        src={active?.medium_url || ""}
+        <ProfileImage
+          src={active?.medium_url || ""}
           alt={active?.title || siteName || "Organization image"}
-        fallbackSrc=""
+          fallbackSrc=""
           className="w-full h-full object-cover"
         />
 
@@ -201,42 +201,42 @@ const SiteImageSlider: React.FC<{
           </div>
         )}
 
-      {/* Navigation Arrows */}
-      {photos.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={prevSlide}
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Previous image"
-          >
-            <Icon icon="tabler:chevron-left" className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={nextSlide}
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Next image"
-          >
-            <Icon icon="tabler:chevron-right" className="w-4 h-4" />
-          </button>
-        </>
-      )}
+        {/* Navigation Arrows */}
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={prevSlide}
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+              aria-label="Previous image"
+            >
+              <Icon icon="tabler:chevron-left" className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+              aria-label="Next image"
+            >
+              <Icon icon="tabler:chevron-right" className="w-4 h-4" />
+            </button>
+          </>
+        )}
 
-      {/* Play/Pause Button */}
-      {photos.length > 1 && (
-        <button
-          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-          aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
-        >
-          <Icon
+        {/* Play/Pause Button */}
+        {photos.length > 1 && (
+          <button
+            onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+            className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+            aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
+          >
+            <Icon
               icon={
                 isAutoPlaying ? "tabler:player-pause" : "tabler:player-play"
               }
-            className="w-4 h-4"
-          />
-        </button>
+              className="w-4 h-4"
+            />
+          </button>
         )}
       </div>
 
@@ -284,12 +284,8 @@ export default function InformationPage() {
     const initialize = async () => {
       try {
         setLoading(true);
-        await Promise.all([
-          fetchOrgDetails(),
-          fetchOrgPhotos(),
-          fetchOrgSites(),
-          fetchOrgQA(),
-        ]);
+        // Fetch orgDetails first to get org_id
+        await fetchOrgDetails();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch organization details.");
       } finally {
@@ -299,6 +295,21 @@ export default function InformationPage() {
     initialize();
   }, [profileId]);
 
+  // Fetch data that depends on orgDetails after it's loaded
+  useEffect(() => {
+    if (!orgDetails?.org_id) return;
+
+    const fetchDependentData = async () => {
+      try {
+        await Promise.all([fetchOrgPhotos(), fetchOrgSites(), fetchOrgQA()]);
+      } catch (err: any) {
+        showErrorToast(err?.message || "Failed to fetch organization data.");
+      }
+    };
+    fetchDependentData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orgDetails?.org_id]);
+
   const fetchOrgDetails = async () => {
     if (!profileId) return;
     try {
@@ -306,8 +317,8 @@ export default function InformationPage() {
         profile_id: String(profileId),
       });
       if (responseData.status === "success") {
-    const details = responseData.data;
-    setOrgDetails(details);
+        const details = responseData.data;
+        setOrgDetails(details);
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch organization details.");
@@ -350,10 +361,13 @@ export default function InformationPage() {
   };
 
   const fetchOrgPhotos = async () => {
-    if (!profileId) return;
+    if (!profileId || !orgDetails?.org_id) return;
     try {
       setIsLoadingPhotos(true);
-      const responseData = await listOrgPhotos(String(profileId));
+      const responseData = await listOrgPhotos({
+        org_id: orgDetails.org_id,
+        profile_id: String(profileId),
+      });
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
       }
@@ -476,7 +490,7 @@ export default function InformationPage() {
               {/* Map/Gallery Toggle */}
               <div className="flex gap-2 mb-3">
                 {orgPhotos && orgPhotos.length > 0 && (
-                    <button
+                  <button
                     onClick={() => setShowMap(false)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                       !showMap
@@ -499,7 +513,7 @@ export default function InformationPage() {
                   <Icon icon="tabler:map-pin" className="w-3 h-3 mr-1 inline" />
                   Map
                 </button>
-                  </div>
+              </div>
 
               {/* Conditional Rendering */}
               {orgPhotos && orgPhotos.length > 0 ? (
@@ -518,34 +532,34 @@ export default function InformationPage() {
                   )}
                 </>
               ) : (
-              <SiteLocationMap
-                latitude={orgDetails?.latitude}
-                longitude={orgDetails?.longitude}
-                siteName={orgDetails?.name}
-              />
+                <SiteLocationMap
+                  latitude={orgDetails?.latitude}
+                  longitude={orgDetails?.longitude}
+                  siteName={orgDetails?.name}
+                />
               )}
             </div>
             <div className="w-full lg:w-[65%] flex flex-col">
               <MainCard className="flex flex-col p-6" border={true}>
                 <div className="flex flex-col items-start gap-1 mb-4">
-                    <p className="text-xl font-semibold text-gray-800 text-left">
-                      {orgDetails?.name}
-                    </p>
+                  <p className="text-xl font-semibold text-gray-800 text-left">
+                    {orgDetails?.name}
+                  </p>
                   {hasAddress && (
-                        <p className="text-[#3E3E3E] text-left text-sm md:text-center">
-                          {[addressDetails.address1, addressDetails.address2]
-                            .filter(Boolean)
-                            .join(", ")}{" "}
-                          {locationLine && `${locationLine} `}
-                          {addressDetails.country || ""}
-                        </p>
+                    <p className="text-[#3E3E3E] text-left text-sm md:text-center">
+                      {[addressDetails.address1, addressDetails.address2]
+                        .filter(Boolean)
+                        .join(", ")}{" "}
+                      {locationLine && `${locationLine} `}
+                      {addressDetails.country || ""}
+                    </p>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-2">
                   <h2 className="text-base font-medium text-gray-800 mb-2">
-                      Organization Information
-                    </h2>
+                    Organization Information
+                  </h2>
                   <div className="flex flex-col gap-2 mt-2">
                     <div className="flex flex-col gap-2 md:flex-row justify-between">
                       <div className="flex w-full md:w-1/3">
@@ -634,11 +648,11 @@ export default function InformationPage() {
                     )}
                     {socialProfiles.instagram_profile_url && (
                       <div className="flex items-center gap-3 text-gray-700">
-                            <Icon
+                        <Icon
                           icon="simple-icons:instagram"
-                              className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                            />
-                            <div className="flex flex-col min-w-0 flex-1">
+                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                        />
+                        <div className="flex flex-col min-w-0 flex-1">
                           <a
                             href={socialProfiles.instagram_profile_url}
                             target="_blank"
@@ -649,14 +663,14 @@ export default function InformationPage() {
                           </a>
                           <a
                             href={socialProfiles.instagram_profile_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm text-blue-600 hover:underline break-all"
-                              >
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline break-all"
+                          >
                             {socialProfiles.instagram_profile_url}
-                              </a>
-                            </div>
-                          </div>
+                          </a>
+                        </div>
+                      </div>
                     )}
                     {socialProfiles.yelp_business_page_url && (
                       <div className="flex items-center gap-3 text-gray-700">
@@ -681,7 +695,7 @@ export default function InformationPage() {
                           >
                             {socialProfiles.yelp_business_page_url}
                           </a>
-                  </div>
+                        </div>
                       </div>
                     )}
                     {socialProfiles.tiktok_profile_url && (
@@ -877,10 +891,10 @@ export default function InformationPage() {
                     !socialProfiles.gitHub_profile_url &&
                     !socialProfiles.youtube_channel_url &&
                     !socialProfiles.pinterest_profile_url && (
-                    <p className="text-sm text-gray-500">
-                      No social profiles added
-                    </p>
-                  )}
+                      <p className="text-sm text-gray-500">
+                        No social profiles added
+                      </p>
+                    )}
                 </div>
               </MainCard>
 
@@ -969,10 +983,10 @@ export default function InformationPage() {
                           </span>
                           <span className="text-sm text-[#101828] break-all">
                             {secondaryContact?.name || "N/A"}
-                  </span>
-                </div>
-                </div>
-              </div>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                     <div className="flex w-full md:w-1/4">
                       <div className="flex items-center gap-3 text-gray-700">
                         <span className="w-[16px] h-[16px] flex justify-center items-center">
@@ -983,9 +997,9 @@ export default function InformationPage() {
                           <span className="text-sm text-[#101828] break-all">
                             {secondaryContact?.role || "N/A"}
                           </span>
-                </div>
-                </div>
+                        </div>
                       </div>
+                    </div>
                     <div className="flex w-full md:w-1/4">
                       <div className="flex items-center gap-3 text-gray-700">
                         <span className="w-[16px] h-[16px] flex justify-center items-center">
@@ -1009,19 +1023,19 @@ export default function InformationPage() {
                           <span className="text-sm text-[#101828] break-all">
                             {secondaryContact?.phone || "N/A"}
                           </span>
-                </div>
-                          </div>
+                        </div>
                       </div>
                     </div>
-                    </div>
-            </MainCard>
+                  </div>
+                </div>
+              </MainCard>
             </div>
           </div>
 
           {/* Organization Info (QA) */}
           {basicInfo && Object.keys(basicInfo).length > 0 && (
-          <div className="mb-6 w-full">
-            <MainCard className="p-6" border={true}>
+            <div className="mb-6 w-full">
+              <MainCard className="p-6" border={true}>
                 <div className="flex items-center gap-2 mb-4">
                   <h2 className="text-lg font-semibold text-gray-800">
                     Organization Information
@@ -1040,9 +1054,9 @@ export default function InformationPage() {
                       No organization information available.
                     </p>
                   )}
-              </div>
-            </MainCard>
-          </div>
+                </div>
+              </MainCard>
+            </div>
           )}
 
           {/* Sites grid styled like FeaturedSites cards */}
@@ -1066,131 +1080,131 @@ export default function InformationPage() {
                 <Spin size="large" />
               </div>
             ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
                 {orgSites.map((site: any) => {
-                const addressParts = [
+                  const addressParts = [
                     site?.city,
                     site?.state,
                     site?.zip,
-                ].filter(Boolean);
-                const address = addressParts.join(", ");
-                const siteName =
+                  ].filter(Boolean);
+                  const address = addressParts.join(", ");
+                  const siteName =
                     site?.name ||
-                  site?.kitsa_id ||
-                  site?.profile_id ||
-                  "Unknown Facility";
+                    site?.kitsa_id ||
+                    site?.profile_id ||
+                    "Unknown Facility";
 
-                return (
-                  <Link
-                    key={site.id}
-                    href={`/s/${site.profile_id}`}
-                    className="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50"
-                    onClick={(e) => {
-                      // Allow button clicks to work
-                      const target = e.target as HTMLElement;
-                      if (target.closest("button")) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }
-                    }}
-                  >
-                    {/* Image/Map Header */}
-                    <div className="relative w-full h-32 overflow-hidden rounded-t-2xl">
+                  return (
+                    <Link
+                      key={site.id}
+                      href={`/s/${site.profile_id}`}
+                      className="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50"
+                      onClick={(e) => {
+                        // Allow button clicks to work
+                        const target = e.target as HTMLElement;
+                        if (target.closest("button")) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }
+                      }}
+                    >
+                      {/* Image/Map Header */}
+                      <div className="relative w-full h-32 overflow-hidden rounded-t-2xl">
                         {site?.primary_photo_url ? (
-                        <div className="w-full h-full">
+                          <div className="w-full h-full">
                             <ProfileImage
                               src={site.primary_photo_url}
                               alt={siteName}
                               fallbackSrc=""
                               className="w-full h-full object-cover"
-                          />
-                        </div>
+                            />
+                          </div>
                         ) : isValidLatitude(site?.latitude) &&
                           isValidLongitude(site?.longitude) ? (
-                        <div className="w-full h-full">
-                          <SiteLocationMap
+                          <div className="w-full h-full">
+                            <SiteLocationMap
                               latitude={site.latitude}
                               longitude={site.longitude}
-                            siteName={siteName}
-                            useFullHeight={true}
-                          />
-                        </div>
+                              siteName={siteName}
+                              useFullHeight={true}
+                            />
+                          </div>
                         ) : (
                           <div className="w-full h-full bg-gray-100 flex items-center justify-center">
                             <CameraOutlined className="text-gray-400 text-2xl" />
                           </div>
                         )}
-                    </div>
-
-                    {/* Title */}
-                    <h2 className="text-sm font-bold text-secondary mx-3 mt-2 mb-2">
-                      {siteName}
-                    </h2>
-
-                    {/* Address Section */}
-                    {address && (
-                      <div className="flex items-center text-[10px] text-gray-600 gap-2 mx-3 mb-3">
-                        <div className="flex-shrink-0">
-                          <MapPin size={14} color="#6b7280" />
-                        </div>
-                        <span>{address}</span>
-                      </div>
-                    )}
-
-                    {/* Stats Section */}
-                    <div className="flex flex-col gap-2 px-2 pb-4">
-                      <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                        <div className="w-6 flex items-center justify-center mr-3">
-                          <UserSearch size={16} color="#4299e1" />
-                        </div>
-                        <div className="flex-1 text-xs font-medium text-gray-600">
-                          Currently Recruiting
-                        </div>
-                        <div className="text-xs font-medium text-gray-600 text-right">
-                          {site?.statistics?.recruiting_trials_count ?? 0}
-                        </div>
                       </div>
 
-                      <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                        <div className="w-6 flex items-center justify-center mr-3">
-                          <HeartHandshake size={16} color="#4299e1" />
-                        </div>
-                        <div className="flex-1 text-xs font-medium text-gray-600">
-                          Sponsor Relationships
-                        </div>
-                        <div className="text-xs font-medium text-gray-600 text-right">
-                          {site?.statistics?.unique_sponsors_count ?? 0}
-                        </div>
-                      </div>
+                      {/* Title */}
+                      <h2 className="text-sm font-bold text-secondary mx-3 mt-2 mb-2">
+                        {siteName}
+                      </h2>
 
-                      <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                        <div className="w-6 flex items-center justify-center mr-3">
-                          <ReceiptText size={16} color="#4299e1" />
+                      {/* Address Section */}
+                      {address && (
+                        <div className="flex items-center text-[10px] text-gray-600 gap-2 mx-3 mb-3">
+                          <div className="flex-shrink-0">
+                            <MapPin size={14} color="#6b7280" />
+                          </div>
+                          <span>{address}</span>
                         </div>
-                        <div className="flex-1 text-xs font-medium text-gray-600">
-                          Conditions
-                        </div>
-                        <div className="text-xs font-medium text-gray-600 text-right">
-                          {site?.statistics?.unique_conditions_count ?? 0}
-                        </div>
-                      </div>
+                      )}
 
-                      <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                        <div className="w-6 flex items-center justify-center mr-3">
-                          <Users size={16} color="#4299e1" />
+                      {/* Stats Section */}
+                      <div className="flex flex-col gap-2 px-2 pb-4">
+                        <div className="flex items-center pb-1.5 border-b border-secondary-50">
+                          <div className="w-6 flex items-center justify-center mr-3">
+                            <UserSearch size={16} color="#4299e1" />
+                          </div>
+                          <div className="flex-1 text-xs font-medium text-gray-600">
+                            Currently Recruiting
+                          </div>
+                          <div className="text-xs font-medium text-gray-600 text-right">
+                            {site?.statistics?.recruiting_trials_count ?? 0}
+                          </div>
                         </div>
-                        <div className="flex-1 text-xs font-medium text-gray-600">
-                          Total Trials
+
+                        <div className="flex items-center pb-1.5 border-b border-secondary-50">
+                          <div className="w-6 flex items-center justify-center mr-3">
+                            <HeartHandshake size={16} color="#4299e1" />
+                          </div>
+                          <div className="flex-1 text-xs font-medium text-gray-600">
+                            Sponsor Relationships
+                          </div>
+                          <div className="text-xs font-medium text-gray-600 text-right">
+                            {site?.statistics?.unique_sponsors_count ?? 0}
+                          </div>
                         </div>
-                        <div className="text-xs font-medium text-gray-600 text-right">
-                          {site?.statistics?.total_trials_count ?? 0}
+
+                        <div className="flex items-center pb-1.5 border-b border-secondary-50">
+                          <div className="w-6 flex items-center justify-center mr-3">
+                            <ReceiptText size={16} color="#4299e1" />
+                          </div>
+                          <div className="flex-1 text-xs font-medium text-gray-600">
+                            Conditions
+                          </div>
+                          <div className="text-xs font-medium text-gray-600 text-right">
+                            {site?.statistics?.unique_conditions_count ?? 0}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center pb-1.5 border-b border-secondary-50">
+                          <div className="w-6 flex items-center justify-center mr-3">
+                            <Users size={16} color="#4299e1" />
+                          </div>
+                          <div className="flex-1 text-xs font-medium text-gray-600">
+                            Total Trials
+                          </div>
+                          <div className="text-xs font-medium text-gray-600 text-right">
+                            {site?.statistics?.total_trials_count ?? 0}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+                    </Link>
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
