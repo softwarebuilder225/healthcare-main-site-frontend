@@ -7,7 +7,15 @@ const resourceOptions: ResourceOption[] = [
   { cpu: 1024, memory: 2048 },
   { cpu: 2048, memory: 4096 },
   { cpu: 4096, memory: 8192 },
-  { cpu: 8192, memory: 16384 },
+
+  { cpu: 8192, memory: 16384 }, // 16 GB (min)
+  { cpu: 8192, memory: 20480 }, // 20 GB
+  { cpu: 8192, memory: 32768 }, // 32 GB
+  { cpu: 8192, memory: 61440 }, // 60 GB (max)
+
+  { cpu: 16384, memory: 32768 }, // 32 GB (min)
+  { cpu: 16384, memory: 65536 }, // 64 GB
+  { cpu: 16384, memory: 122880 }, // 120 GB (max)
 ];
 
 export default function FargateResourceSelector({
