@@ -7,11 +7,12 @@ import { usePathname, useParams, useRouter } from "next/navigation";
 import { InfoCircleOutlined, EditOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import Button from "@/components/ui/Button";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { updateOrgProfile } from "@/app/api/manage-orgs";
 import EditOrgProfileIdModal from "./EditOrgProfileIdModal";
 import { getOrgDetailInfo } from "@/app/api/org";
-import Button from "@/components/ui/Button";
 
 export default function ManageSiteLayout({
   children,
@@ -79,9 +80,16 @@ export default function ManageSiteLayout({
   }, []);
 
   const handleUpdateProfileId = async (newProfileId: string) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
     try {
       setIsUpdatingProfileId(true);
-      await updateOrgProfile({ profile_id: newProfileId.trim() });
+      await updateOrgProfile({
+        org_id: orgDetails.org_id,
+        profile_id: newProfileId.trim(),
+      });
       showSuccessToast("Profile ID updated successfully!");
       setIsEditProfileIdModalOpen(false);
       // Navigate to the new profile ID URL
@@ -99,33 +107,39 @@ export default function ManageSiteLayout({
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <div className="flex gap-1 mb-2 flex-col">
-          <div className="flex gap-2">
-            <div className="text-xl font-medium text-[#262626]">
-              {orgDetails?.name}
-            </div>
-          </div>
-
-          <div className="flex text-lg font-medium items-center gap-2 text-sm text-secondary">
-            <span>Profile ID: {profileId}</span>
-            <button
-              onClick={() => setIsEditProfileIdModalOpen(true)}
-              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-              title="Edit profile ID"
-            >
-              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-            </button>
-            <Button
-              variant="quaternary"
-              size="small"
-              title="Organization Detail"
-              onClick={() => {
-                window.open(`/o/${orgDetails?.profile_id}`, "_blank");
-              }}
-              className="whitespace-nowrap shadow-none"
-            />
-          </div>
-        </div>
+        {!loading && (
+          <Breadcrumbs
+            links={[
+              { title: "Manage Organizations", to: "#" },
+              { title: orgDetails?.name },
+            ]}
+            actions={
+              <div className="flex gap-2">
+                <div className="flex items-center text-sm text-secondary">
+                  Profile ID: {profileId}
+                </div>
+                <button
+                  onClick={() => setIsEditProfileIdModalOpen(true)}
+                  className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                  title="Edit profile ID"
+                >
+                  <EditOutlined
+                    style={{ fontSize: "16px", color: "#4A5565" }}
+                  />
+                </button>
+                <Button
+                  variant="quaternary"
+                  size="small"
+                  title="Organization Detail"
+                  onClick={() => {
+                    window.open(`/o/${orgDetails?.profile_id}`, "_blank");
+                  }}
+                  className="whitespace-nowrap shadow-none"
+                />
+              </div>
+            }
+          />
+        )}
 
         <div className="mb-2 md:mb-4">
           <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">

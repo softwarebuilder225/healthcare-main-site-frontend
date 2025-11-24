@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useParams, useRouter } from "next/navigation";
-
 import { InfoCircleOutlined } from "@ant-design/icons";
+
+import Button from "@/components/ui/Button";
 import MainCard from "@/components/ui/MainCard";
+import { getOrgDetailInfo } from "@/app/api/org";
 
 export default function ManageSiteLayout({
   children,
@@ -15,6 +17,26 @@ export default function ManageSiteLayout({
   const pathname = usePathname();
   const params = useParams();
   const profileId = params?.profileId as string;
+
+  const [orgDetails, setOrgDetails] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSiteDetails = async () => {
+      try {
+        setLoading(true);
+        const response = await getOrgDetailInfo({
+          profile_id: String(profileId),
+        });
+        setOrgDetails(response?.data);
+      } catch (e) {
+        // silent fail; fallback to profileId
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (profileId) fetchSiteDetails();
+  }, [profileId]);
 
   const tabs = [
     {
@@ -60,6 +82,27 @@ export default function ManageSiteLayout({
           className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
           border={true}
         >
+          <div className="flex gap-1 mb-4 flex-col">
+            <div className="flex gap-2">
+              <div className="text-xl font-medium text-[#262626]">
+                {orgDetails?.name}
+              </div>
+            </div>
+
+            <div className="flex text-lg items-center gap-2 text-sm text-secondary">
+              <span>Profile ID: {profileId}</span>
+              <Button
+                variant="quaternary"
+                size="small"
+                title="Organization Detail"
+                onClick={() => {
+                  window.open(`/o/${orgDetails?.profile_id}`, "_blank");
+                }}
+                className="whitespace-nowrap shadow-none"
+              />
+            </div>
+          </div>
+
           <div className="mb-2 md:mb-4">
             <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">
               {tabs.map((tab) => (

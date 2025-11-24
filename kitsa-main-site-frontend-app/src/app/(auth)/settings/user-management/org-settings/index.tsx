@@ -49,10 +49,12 @@ export default function OrganizationManagementSection({
         throw new Error("Organization ID is required");
       }
 
+      const orgId = selectedOrganization.id;
+
       // Handle photo operations first (upload or delete)
       if (formData.shouldDeletePhoto) {
         try {
-          await deleteOrgProfilePhoto();
+          await deleteOrgProfilePhoto(orgId);
         } catch (error: any) {
           setPageNotification({
             type: "error",
@@ -62,7 +64,10 @@ export default function OrganizationManagementSection({
         }
       } else if (formData.croppedPhotoBlob) {
         try {
-          await uploadOrgProfilePhoto(formData.croppedPhotoBlob);
+          await uploadOrgProfilePhoto({
+            org_id: orgId,
+            photo: formData.croppedPhotoBlob,
+          });
         } catch (error: any) {
           setPageNotification({
             type: "error",
@@ -74,12 +79,14 @@ export default function OrganizationManagementSection({
 
       // Update organization info (name, description)
       const infoPromise = updateOrgInfo({
+        org_id: orgId,
         name: formData.name,
         description: formData.description || undefined,
       });
 
       // Update organization contact (website_url, phone, email)
       const contactPromise = updateOrgContact({
+        org_id: orgId,
         website_url: formData.website || undefined,
         phone: formData.phone || undefined,
         email: formData.email || undefined,
@@ -87,6 +94,7 @@ export default function OrganizationManagementSection({
 
       // Update organization location (address fields)
       const locationPromise = updateOrgLocation({
+        org_id: orgId,
         address1: formData.address1 || undefined,
         address2: formData.address2 || undefined,
         city: formData.city || undefined,
