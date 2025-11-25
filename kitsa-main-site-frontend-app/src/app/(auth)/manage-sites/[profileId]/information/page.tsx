@@ -519,7 +519,7 @@ export default function InformationPage() {
         }
       });
 
-      const response = await updateSiteQA(Number(siteDetails?.site_id), {
+      const response = await updateSiteQA(String(profileId), {
         answers: payload,
       });
 
@@ -724,10 +724,7 @@ export default function InformationPage() {
         primary_contact_info: siteDetails.primary_contact_info || {},
         secondary_contact_info: siteDetails.secondary_contact_info || {},
       };
-      const response = await updateSiteContact(
-        Number(siteDetails.site_id),
-        updateData
-      );
+      const response = await updateSiteContact(String(profileId), updateData);
       if (response?.status === "success") {
         showSuccessToast(
           response?.message || "Site information updated successfully!"
@@ -762,10 +759,7 @@ export default function InformationPage() {
         },
         secondary_contact_info: siteDetails.secondary_contact_info || {},
       };
-      const response = await updateSiteContact(
-        Number(siteDetails.site_id),
-        updateData
-      );
+      const response = await updateSiteContact(String(profileId), updateData);
       if (response?.status === "success") {
         showSuccessToast(
           response?.message || "Primary contact updated successfully!"
@@ -829,7 +823,7 @@ export default function InformationPage() {
         }
       });
 
-      const response = await updateSiteQA(Number(siteDetails?.site_id), {
+      const response = await updateSiteQA(String(profileId), {
         answers: payload,
       });
 
@@ -889,14 +883,14 @@ export default function InformationPage() {
       setGoogleMapsLinkError("");
 
       const requestData: {
-        profile_id?: string;
+        profile_id: string;
         place_url?: string;
-      } = {};
+      } = {
+        profile_id: String(profileId),
+      };
 
       if (googleMapsLink.trim()) {
         requestData.place_url = googleMapsLink.trim();
-      } else {
-        requestData.profile_id = String(profileId);
       }
 
       const response = await getLocationDataGoogleMaps(requestData);

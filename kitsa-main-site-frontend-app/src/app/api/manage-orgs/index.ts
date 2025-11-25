@@ -580,6 +580,8 @@ export const uploadOrgProfilePhoto = async (data: {
 
     // Create FormData for file upload
     const formData = new FormData();
+    // Add org_id to FormData (required by parser, even though it's also in the path)
+    formData.append("org_id", data.org_id.toString());
     formData.append("profile_photo", data.photo, "org-profile-photo.webp");
 
     const response = await customClient.put(
