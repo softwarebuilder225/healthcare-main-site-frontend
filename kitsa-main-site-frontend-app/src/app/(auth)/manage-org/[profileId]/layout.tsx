@@ -130,7 +130,7 @@ export default function ManageSiteLayout({
                 <Button
                   variant="quaternary"
                   size="small"
-                  title="Organization Detail"
+                  title="View Profile"
                   onClick={() => {
                     window.open(`/o/${orgDetails?.profile_id}`, "_blank");
                   }}

@@ -239,6 +239,31 @@ export default function TiptapEditor({
     }
   }, [editor, selectedComment]);
 
+  const normalizeUrl = (url: string): string => {
+    if (!url) return url;
+
+    // Trim whitespace
+    url = url.trim();
+
+    // If URL already has a protocol (http://, https://, mailto:, tel:, etc.), return as-is
+    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(url)) {
+      return url;
+    }
+
+    // If it starts with //, it's a protocol-relative URL, add https:
+    if (url.startsWith("//")) {
+      return `https:${url}`;
+    }
+
+    // If it starts with /, it's a relative URL, return as-is (for internal links)
+    if (url.startsWith("/")) {
+      return url;
+    }
+
+    // Otherwise, assume it's a domain and add https://
+    return `https://${url}`;
+  };
+
   const setLink = () => {
     if (!editor) return;
 
@@ -256,8 +281,16 @@ export default function TiptapEditor({
       return;
     }
 
+    // Normalize URL to ensure it has a protocol (unless it's a relative path)
+    const normalizedUrl = normalizeUrl(url);
+
     // update link
-    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange("link")
+      .setLink({ href: normalizedUrl })
+      .run();
   };
 
   if (!editor) {

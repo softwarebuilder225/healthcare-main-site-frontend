@@ -1455,9 +1455,19 @@ export default function InformationPage() {
                             <span className="text-sm text-[#3E3E3E]">
                               Email
                             </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {contactInfo?.email || "N/A"}
-                            </span>
+                            {contactInfo?.email &&
+                            contactInfo.email !== "N/A" ? (
+                              <a
+                                href={`mailto:${contactInfo.email}`}
+                                className="text-sm text-[#1677FF] hover:underline break-all"
+                              >
+                                {contactInfo.email}
+                              </a>
+                            ) : (
+                              <span className="text-sm text-[#101828] break-all">
+                                N/A
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1470,9 +1480,21 @@ export default function InformationPage() {
                             <span className="text-sm text-[#3E3E3E]">
                               Website
                             </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {contactInfo?.website_url || "N/A"}
-                            </span>
+                            {contactInfo?.website_url &&
+                            contactInfo.website_url !== "N/A" ? (
+                              <a
+                                href={contactInfo.website_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-sm text-[#1677FF] hover:underline break-all"
+                              >
+                                {contactInfo.website_url}
+                              </a>
+                            ) : (
+                              <span className="text-sm text-[#101828] break-all">
+                                N/A
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -2133,7 +2155,14 @@ export default function InformationPage() {
                               className="flex flex-col gap-1"
                             >
                               <div
-                                className="text-sm text-gray-600 prose prose-sm max-w-none [&>h4]:text-base [&>h4]:font-semibold [&>h4]:text-gray-800 [&>h4]:mb-2 [&>p]:text-sm [&>p]:text-gray-600 [&>p]:mb-2"
+                                className="tiptap-editor"
+                                style={{
+                                  fontFamily:
+                                    "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                                  lineHeight: "1.6",
+                                  fontSize: "16px",
+                                  color: "#1f2937",
+                                }}
                                 dangerouslySetInnerHTML={{
                                   __html: value || "",
                                 }}
@@ -2153,7 +2182,14 @@ export default function InformationPage() {
                                 {question.label}:
                               </span>
                               <div
-                                className="text-sm text-gray-600 prose prose-sm max-w-none"
+                                className="tiptap-editor"
+                                style={{
+                                  fontFamily:
+                                    "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                                  lineHeight: "1.6",
+                                  fontSize: "16px",
+                                  color: "#1f2937",
+                                }}
                                 dangerouslySetInnerHTML={{
                                   __html: value || "",
                                 }}
