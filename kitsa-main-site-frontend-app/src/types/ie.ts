@@ -29,12 +29,22 @@ export interface BasicCriterion {
   criteria_text: string;
 }
 
+export interface CriteriaQuery {
+  query_id: number;
+  query_heading: string;
+  query_text: string;
+  isNew: boolean;
+}
+
 export interface Criteria {
   criteria_id: number;
   criteria_text: string;
   criteria_type: "inclusion" | "exclusion" | string;
   criteria_weight: string;
   isNew?: boolean;
+  queries?: CriteriaQuery[];
+  query_mapping_relation?: string;
+  query_mapping_description?: string;
 }
 
 export interface CriteriaOperation {
@@ -43,6 +53,16 @@ export interface CriteriaOperation {
   criteria_text?: string;
   criteria_weight?: string;
   operation: "add" | "update_weight" | "update_text" | "delete";
+}
+
+export interface CriteriaQueryOperation {
+  criteria_type: "inclusion" | "exclusion";
+  criteria_id: number;
+  operation: "delete" | "add" | "update_text" | "update_query_relation";
+  query_id?: number;
+  query_heading?: string;
+  query_text?: string;
+  query_mapping_relation?: string;
 }
 
 export interface IESource {
