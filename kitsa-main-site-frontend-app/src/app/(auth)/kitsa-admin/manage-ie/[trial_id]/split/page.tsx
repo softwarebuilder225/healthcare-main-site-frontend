@@ -34,6 +34,7 @@ export default function IESplitDashboard({
   const [isSaving, setIsSaving] = useState(false);
 
   const [sourceCriteria, setSourceCriteria] = useState("");
+  const [trialIdentifier, setTrialIdentifier] = useState(null);
   const [minAge, setMinAge] = useState<number | undefined>();
   const [maxAge, setMaxAge] = useState<number | undefined>();
   const [gender, setGender] = useState<string[]>([]);
@@ -65,6 +66,7 @@ export default function IESplitDashboard({
       setIESplitData(ie_split);
       setOriginalIESplitData(ie_split);
       setSourceCriteria(ie_source?.criteria || "");
+      setTrialIdentifier(ie_source?.trial_id);
       setMinAge(
         ie_source?.minimum_age ? parseInt(ie_source.minimum_age) : undefined
       );
@@ -404,7 +406,7 @@ export default function IESplitDashboard({
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-lg font-semibold text-gray-900">
-            {trial_id} - IE Split
+            {trialIdentifier || trial_id} - IE Split
           </h1>
         </div>
         <div className="flex gap-2">

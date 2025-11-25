@@ -210,7 +210,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Map"
-          link={`/ktisa-admin/path/to/path`}
+          link={`/kitsa-admin/manage-ie/${row.id}/map`}
         />
       ),
       sortable: false,
