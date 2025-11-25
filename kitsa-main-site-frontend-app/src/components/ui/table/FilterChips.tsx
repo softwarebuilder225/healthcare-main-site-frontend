@@ -240,14 +240,14 @@ export default function FilterChips({
       {showMapBounds && mapBoundsExist && (
         <span className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center">
           Map Bounds
-          <button
+          {/* <button
             className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
             onClick={handleRemoveMapBounds}
             type="button"
             aria-label="Remove map bounds"
           >
             <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
-          </button>
+          </button> */}
         </span>
       )}
       {advancedFilterQuery && (

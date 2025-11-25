@@ -1141,14 +1141,14 @@ export default function InformationPage() {
       setGoogleMapsLinkError("");
 
       const requestData: {
-        profile_id?: string;
+        profile_id: string;
         place_url?: string;
-      } = {};
+      } = {
+        profile_id: String(profileId),
+      };
 
       if (googleMapsLink.trim()) {
         requestData.place_url = googleMapsLink.trim();
-      } else {
-        requestData.profile_id = String(profileId);
       }
 
       const response = await getLocationDataGoogleMaps(requestData);
