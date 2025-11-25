@@ -2440,6 +2440,9 @@ export default function InformationPage() {
         onClose={() => setIsGoogleMapsModalOpen(false)}
         data={googleMapsData}
         profileId={String(profileId)}
+        onSyncComplete={async () => {
+          await Promise.all([fetchSiteDetails(), fetchSitePhotos()]);
+        }}
       />
 
       {/* QA Section Modals */}
