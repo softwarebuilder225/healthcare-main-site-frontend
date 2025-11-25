@@ -9,7 +9,7 @@ import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
@@ -44,7 +44,7 @@ export default function KnowledgeBasePage({
       key: "source_type",
       label: "Source Type",
       chipLabel: "source",
-      type: "text" as const,
+      type: "autocomplete" as const,
       value: "",
     },
     {
@@ -103,16 +103,19 @@ export default function KnowledgeBasePage({
       label: "Title",
       accessor: "title",
       sortable: true,
-      renderCell: (row: KnowledgeBase) => (
-        <a
-          href={row.source_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
-        >
-          {row.title}
-        </a>
-      ),
+      renderCell: (row: KnowledgeBase) =>
+        row.url ? (
+          <a
+            href={row.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+          >
+            {row.title}
+          </a>
+        ) : (
+          <span>{row.title}</span>
+        ),
       width: "600px",
     },
     {

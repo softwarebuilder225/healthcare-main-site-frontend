@@ -44,7 +44,7 @@ const KnowledgeBaseAdd = ({
   const defaultKBFilters: FilterField[] = [
     {
       key: "document_name",
-      label: "Document Name",
+      label: "Title",
       chipLabel: "doc",
       type: "text" as const,
       value: "",
@@ -53,7 +53,7 @@ const KnowledgeBaseAdd = ({
       key: "source_type",
       label: "Source Type",
       chipLabel: "source",
-      type: "text" as const,
+      type: "autocomplete" as const,
       value: "",
     },
     {
@@ -73,7 +73,8 @@ const KnowledgeBaseAdd = ({
     },
   ];
 
-  const [loadingAgent, setLoadingAgent] = useState(false);
+  const [loadingAgent, setLoadingAgent] = useState(false);      // full view loading
+  const [kbTableLoading, setKBTableLoading] = useState(false);  // NEW: table-only loading
   const [saving, setSaving] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
 
@@ -201,9 +202,9 @@ const KnowledgeBaseAdd = ({
   };
 
   const handleKBApplyFilters = async () => {
-    setLoadingAgent(true);
+    setKBTableLoading(true);          // NEW
     await fetchKnowledgeBaseDashboard(false);
-    setLoadingAgent(false);
+    setKBTableLoading(false);         // NEW
   };
 
   const handleKBResetFilters = async () => {
@@ -216,9 +217,9 @@ const KnowledgeBaseAdd = ({
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
-    setLoadingAgent(true);
+    setKBTableLoading(true);          // NEW
     await fetchKnowledgeBaseDashboard(true);
-    setLoadingAgent(false);
+    setKBTableLoading(false);         // NEW
   };
 
   const handleKBRemoveFilter = (key: string) => {
@@ -401,7 +402,8 @@ const KnowledgeBaseAdd = ({
               kbItems={knowledgeBaseItems}
               kbFilters={kbFilters}
               kbPagination={kbItemsPagination}
-              loading={loadingAgent || !currentConversation || !user}
+              loading={loadingAgent || !currentConversation || !user} // unchanged (global)
+              kbTableLoading={kbTableLoading}                        // NEW prop
               user={user as OAuthUser}
               isAuthenticated={isAuthenticated}
               logout={logout}
