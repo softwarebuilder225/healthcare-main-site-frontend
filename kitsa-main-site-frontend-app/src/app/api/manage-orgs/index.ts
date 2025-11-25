@@ -376,7 +376,10 @@ export const uploadOrgPhotos = async (data: {
     // Create FormData for file upload
     const formData = new FormData();
 
-    // Add photos to FormData (org_id is now in the path)
+    // Add org_id to FormData (required by parser, even though it's also in the path)
+    formData.append("org_id", data.org_id.toString());
+
+    // Add photos to FormData
     Object.entries(data.photos).forEach(([photoId, photoInfo]) => {
       formData.append(`photos[${photoId}][file]`, photoInfo.file);
       if (photoInfo.title) {

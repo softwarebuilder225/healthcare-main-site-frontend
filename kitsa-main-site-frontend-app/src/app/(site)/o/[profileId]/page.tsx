@@ -36,6 +36,7 @@ import {
   getOrgDetailQA,
 } from "@/app/api/org";
 import { listOrgPhotos } from "@/app/api/manage-orgs";
+import { normalizeUrl } from "@/utils/index";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -556,60 +557,78 @@ export default function InformationPage() {
                   )}
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <h2 className="text-base font-medium text-gray-800 mb-2">
-                    Organization Information
-                  </h2>
-                  <div className="flex flex-col gap-2 mt-2">
-                    <div className="flex flex-col gap-2 md:flex-row justify-between">
-                      <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
-                            <MailOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Email
-                            </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {contactInfo?.email || "N/A"}
-                            </span>
+                {(contactInfo?.email ||
+                  contactInfo?.website_url ||
+                  contactInfo?.phone) && (
+                  <div className="flex flex-col gap-2">
+                    <h2 className="text-base font-medium text-gray-800 mb-2">
+                      Organization Information
+                    </h2>
+                    <div className="flex flex-col gap-2 mt-2">
+                      <div className="flex flex-col gap-2 md:flex-row justify-between">
+                        {contactInfo?.email && (
+                          <div className="flex w-full md:w-1/3">
+                            <div className="flex items-center gap-3 text-gray-700">
+                              <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                <MailOutlined className="text-sm text-[#4A5565]" />
+                              </span>
+                              <div className="flex flex-col min-w-0 flex-1">
+                                <span className="text-sm text-[#3E3E3E]">
+                                  Email
+                                </span>
+                                <a
+                                  href={`mailto:${contactInfo.email}`}
+                                  className="text-sm text-blue-600 hover:underline break-all"
+                                >
+                                  {contactInfo.email}
+                                </a>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                      <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
-                            <GlobalOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Website
-                            </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {contactInfo?.website_url || "N/A"}
-                            </span>
+                        )}
+                        {contactInfo?.website_url && (
+                          <div className="flex w-full md:w-1/3">
+                            <div className="flex items-center gap-3 text-gray-700">
+                              <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                <GlobalOutlined className="text-sm text-[#4A5565]" />
+                              </span>
+                              <div className="flex flex-col min-w-0 flex-1">
+                                <span className="text-sm text-[#3E3E3E]">
+                                  Website
+                                </span>
+                                <a
+                                  href={normalizeUrl(contactInfo.website_url)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-sm text-blue-600 hover:underline break-all"
+                                >
+                                  {contactInfo.website_url}
+                                </a>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                      <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
-                            <PhoneOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Phone
-                            </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {contactInfo?.phone || "N/A"}
-                            </span>
+                        )}
+                        {contactInfo?.phone && (
+                          <div className="flex w-full md:w-1/3">
+                            <div className="flex items-center gap-3">
+                              <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                <PhoneOutlined className="text-sm text-[#4A5565]" />
+                              </span>
+                              <div className="flex flex-col min-w-0 flex-1">
+                                <span className="text-sm text-[#3E3E3E]">
+                                  Phone
+                                </span>
+                                <span className="text-sm text-[#101828] break-all">
+                                  {contactInfo.phone}
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
               </MainCard>
 
               <MainCard className="flex flex-col p-6 mt-4" border={true}>
@@ -627,16 +646,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.facebook_page_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Facebook
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.facebook_page_url}
+                            href={normalizeUrl(
+                              socialProfiles.facebook_page_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -653,16 +669,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.instagram_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Instagram
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.instagram_profile_url}
+                            href={normalizeUrl(
+                              socialProfiles.instagram_profile_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -679,16 +692,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.yelp_business_page_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Yelp
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.yelp_business_page_url}
+                            href={normalizeUrl(
+                              socialProfiles.yelp_business_page_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -705,16 +715,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.tiktok_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             TikTok
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.tiktok_profile_url}
+                            href={normalizeUrl(
+                              socialProfiles.tiktok_profile_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -731,16 +738,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.snapchat_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Snapchat
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.snapchat_profile_url}
+                            href={normalizeUrl(
+                              socialProfiles.snapchat_profile_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -757,16 +761,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.twitter_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Twitter
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.twitter_profile_url}
+                            href={normalizeUrl(
+                              socialProfiles.twitter_profile_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -783,16 +784,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.linkedIn_page_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             LinkedIn
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.linkedIn_page_url}
+                            href={normalizeUrl(
+                              socialProfiles.linkedIn_page_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -809,16 +807,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.gitHub_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             GitHub
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.gitHub_profile_url}
+                            href={normalizeUrl(
+                              socialProfiles.gitHub_profile_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -835,16 +830,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.youtube_channel_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             YouTube
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.youtube_channel_url}
+                            href={normalizeUrl(
+                              socialProfiles.youtube_channel_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -861,16 +853,13 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={socialProfiles.pinterest_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Pinterest
-                          </a>
+                          </span>
                           <a
-                            href={socialProfiles.pinterest_profile_url}
+                            href={normalizeUrl(
+                              socialProfiles.pinterest_profile_url
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -898,137 +887,175 @@ export default function InformationPage() {
                 </div>
               </MainCard>
 
-              <MainCard className="flex flex-col p-6 mt-4" border={true}>
-                <div className="flex items-center gap-2 pb-2">
-                  <h2 className="text-base font-medium text-gray-800">
-                    Primary Contact
-                  </h2>
-                </div>
-                <div className="flex flex-col gap-2 mt-2">
-                  <div className="flex flex-col gap-2 md:flex-row justify-between">
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
-                            Contact Person
-                          </span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.name || "N/A"}
-                          </span>
+              {(primaryContact?.name ||
+                primaryContact?.role ||
+                primaryContact?.email ||
+                primaryContact?.phone) && (
+                <MainCard className="flex flex-col p-6 mt-4" border={true}>
+                  <div className="flex items-center gap-2 pb-2">
+                    <h2 className="text-base font-medium text-gray-800">
+                      Primary Contact
+                    </h2>
+                  </div>
+                  <div className="flex flex-col gap-2 mt-2">
+                    <div className="flex flex-col gap-2 md:flex-row justify-between">
+                      {primaryContact?.name && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3 text-gray-700">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <UserOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Contact Person
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {primaryContact.name}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Role</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.role || "N/A"}
-                          </span>
+                      )}
+                      {primaryContact?.role && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3 text-gray-700">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <UserOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Role
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {primaryContact.role}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <MailOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Email</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.email || "N/A"}
-                          </span>
+                      )}
+                      {primaryContact?.email && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3 text-gray-700">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <MailOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Email
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {primaryContact.email}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Phone</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.phone || "N/A"}
-                          </span>
+                      )}
+                      {primaryContact?.phone && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <PhoneOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Phone
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {primaryContact.phone}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
-                </div>
-              </MainCard>
+                </MainCard>
+              )}
 
-              <MainCard className="flex flex-col p-6 mt-4" border={true}>
-                <div className="flex items-center gap-2 pb-2">
-                  <h2 className="text-base font-medium text-gray-800">
-                    Secondary Contact
-                  </h2>
-                </div>
-                <div className="flex flex-col gap-2 mt-2">
-                  <div className="flex flex-col gap-2 md:flex-row justify-between">
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
-                            Contact Person
-                          </span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.name || "N/A"}
-                          </span>
+              {(secondaryContact?.name ||
+                secondaryContact?.role ||
+                secondaryContact?.email ||
+                secondaryContact?.phone) && (
+                <MainCard className="flex flex-col p-6 mt-4" border={true}>
+                  <div className="flex items-center gap-2 pb-2">
+                    <h2 className="text-base font-medium text-gray-800">
+                      Secondary Contact
+                    </h2>
+                  </div>
+                  <div className="flex flex-col gap-2 mt-2">
+                    <div className="flex flex-col gap-2 md:flex-row justify-between">
+                      {secondaryContact?.name && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3 text-gray-700">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <UserOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Contact Person
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {secondaryContact.name}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Role</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.role || "N/A"}
-                          </span>
+                      )}
+                      {secondaryContact?.role && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3 text-gray-700">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <UserOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Role
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {secondaryContact.role}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <MailOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Email</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.email || "N/A"}
-                          </span>
+                      )}
+                      {secondaryContact?.email && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3 text-gray-700">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <MailOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Email
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {secondaryContact.email}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
-                          <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Phone</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.phone || "N/A"}
-                          </span>
+                      )}
+                      {secondaryContact?.phone && (
+                        <div className="flex w-full md:w-1/4">
+                          <div className="flex items-center gap-3">
+                            <span className="w-[16px] h-[16px] flex justify-center items-center">
+                              <PhoneOutlined className="text-sm text-[#4A5565]" />
+                            </span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <span className="text-sm text-[#3E3E3E]">
+                                Phone
+                              </span>
+                              <span className="text-sm text-[#101828] break-all">
+                                {secondaryContact.phone}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
-                </div>
-              </MainCard>
+                </MainCard>
+              )}
             </div>
           </div>
 
@@ -1044,7 +1071,14 @@ export default function InformationPage() {
                 <div className="mt-4">
                   {basicInfo.site_overview ? (
                     <div
-                      className="text-sm text-gray-600 prose prose-sm max-w-none [&_h4]:text-base [&_h4]:font-semibold [&_h4]:text-gray-800 [&_h4]:mb-2 [&_p]:text-sm [&_p]:text-gray-600 [&_p]:mb-2"
+                      className="tiptap-editor"
+                      style={{
+                        fontFamily:
+                          "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                        lineHeight: "1.6",
+                        fontSize: "16px",
+                        color: "#1f2937",
+                      }}
                       dangerouslySetInnerHTML={{
                         __html: basicInfo.site_overview || "",
                       }}
@@ -1098,6 +1132,7 @@ export default function InformationPage() {
                     <Link
                       key={site.id}
                       href={`/s/${site.profile_id}`}
+                      target="_blank"
                       className="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50"
                       onClick={(e) => {
                         // Allow button clicks to work
