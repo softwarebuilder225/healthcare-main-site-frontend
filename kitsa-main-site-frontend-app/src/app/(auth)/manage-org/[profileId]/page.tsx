@@ -69,6 +69,7 @@ import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import QASectionModal from "./QASectionModal";
 import GoogleMapsDataModal from "../../manage-sites/[profileId]/GoogleMapsDataModal";
 import { getLocationDataGoogleMaps } from "@/app/api/manage-sites";
+import { normalizeUrl } from "@/utils/index";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -1464,9 +1465,7 @@ export default function InformationPage() {
                                 {contactInfo.email}
                               </a>
                             ) : (
-                              <span className="text-sm text-[#101828] break-all">
-                                N/A
-                              </span>
+                              <span className="text-sm text-[#101828] break-all"></span>
                             )}
                           </div>
                         </div>
@@ -1483,7 +1482,7 @@ export default function InformationPage() {
                             {contactInfo?.website_url &&
                             contactInfo.website_url !== "N/A" ? (
                               <a
-                                href={contactInfo.website_url}
+                                href={normalizeUrl(contactInfo.website_url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-sm text-[#1677FF] hover:underline break-all"
@@ -1491,9 +1490,7 @@ export default function InformationPage() {
                                 {contactInfo.website_url}
                               </a>
                             ) : (
-                              <span className="text-sm text-[#101828] break-all">
-                                N/A
-                              </span>
+                              <span className="text-sm text-[#101828] break-all"></span>
                             )}
                           </div>
                         </div>
@@ -1508,7 +1505,7 @@ export default function InformationPage() {
                               Phone
                             </span>
                             <span className="text-sm text-[#101828] break-all">
-                              {contactInfo?.phone || "N/A"}
+                              {contactInfo?.phone || ""}
                             </span>
                           </div>
                         </div>
@@ -1542,16 +1539,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.facebook_page_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Facebook
-                          </a>
+                          </span>
                           <a
-                            href={formData.facebook_page_url}
+                            href={normalizeUrl(formData.facebook_page_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1568,16 +1560,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.instagram_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Instagram
-                          </a>
+                          </span>
                           <a
-                            href={formData.instagram_profile_url}
+                            href={normalizeUrl(formData.instagram_profile_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1594,16 +1581,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.yelp_business_page_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Yelp
-                          </a>
+                          </span>
                           <a
-                            href={formData.yelp_business_page_url}
+                            href={normalizeUrl(formData.yelp_business_page_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1620,16 +1602,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.tiktok_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             TikTok
-                          </a>
+                          </span>
                           <a
-                            href={formData.tiktok_profile_url}
+                            href={normalizeUrl(formData.tiktok_profile_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1646,16 +1623,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.snapchat_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Snapchat
-                          </a>
+                          </span>
                           <a
-                            href={formData.snapchat_profile_url}
+                            href={normalizeUrl(formData.snapchat_profile_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1672,16 +1644,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.twitter_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Twitter
-                          </a>
+                          </span>
                           <a
-                            href={formData.twitter_profile_url}
+                            href={normalizeUrl(formData.twitter_profile_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1698,16 +1665,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.linkedIn_page_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             LinkedIn
-                          </a>
+                          </span>
                           <a
-                            href={formData.linkedIn_page_url}
+                            href={normalizeUrl(formData.linkedIn_page_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1724,16 +1686,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.gitHub_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             GitHub
-                          </a>
+                          </span>
                           <a
-                            href={formData.gitHub_profile_url}
+                            href={normalizeUrl(formData.gitHub_profile_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1750,16 +1707,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.youtube_channel_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             YouTube
-                          </a>
+                          </span>
                           <a
-                            href={formData.youtube_channel_url}
+                            href={normalizeUrl(formData.youtube_channel_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1776,16 +1728,11 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={formData.pinterest_profile_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Pinterest
-                          </a>
+                          </span>
                           <a
-                            href={formData.pinterest_profile_url}
+                            href={normalizeUrl(formData.pinterest_profile_url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
@@ -1840,7 +1787,7 @@ export default function InformationPage() {
                             Contact Person
                           </span>
                           <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.name || "N/A"}
+                            {primaryContact?.name || ""}
                           </span>
                         </div>
                       </div>
@@ -1853,7 +1800,7 @@ export default function InformationPage() {
                         <div className="flex flex-col min-w-0 flex-1">
                           <span className="text-sm text-[#3E3E3E]">Role</span>
                           <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.role || "N/A"}
+                            {primaryContact?.role || ""}
                           </span>
                         </div>
                       </div>
@@ -1866,7 +1813,7 @@ export default function InformationPage() {
                         <div className="flex flex-col min-w-0 flex-1">
                           <span className="text-sm text-[#3E3E3E]">Email</span>
                           <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.email || "N/A"}
+                            {primaryContact?.email || ""}
                           </span>
                         </div>
                       </div>
@@ -1879,7 +1826,7 @@ export default function InformationPage() {
                         <div className="flex flex-col min-w-0 flex-1">
                           <span className="text-sm text-[#3E3E3E]">Phone</span>
                           <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.phone || "N/A"}
+                            {primaryContact?.phone || ""}
                           </span>
                         </div>
                       </div>
@@ -1915,7 +1862,7 @@ export default function InformationPage() {
                             Contact Person
                           </span>
                           <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.name || "N/A"}
+                            {secondaryContact?.name || ""}
                           </span>
                         </div>
                       </div>
@@ -1928,7 +1875,7 @@ export default function InformationPage() {
                         <div className="flex flex-col min-w-0 flex-1">
                           <span className="text-sm text-[#3E3E3E]">Role</span>
                           <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.role || "N/A"}
+                            {secondaryContact?.role || ""}
                           </span>
                         </div>
                       </div>
@@ -1941,7 +1888,7 @@ export default function InformationPage() {
                         <div className="flex flex-col min-w-0 flex-1">
                           <span className="text-sm text-[#3E3E3E]">Email</span>
                           <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.email || "N/A"}
+                            {secondaryContact?.email || ""}
                           </span>
                         </div>
                       </div>
@@ -1954,7 +1901,7 @@ export default function InformationPage() {
                         <div className="flex flex-col min-w-0 flex-1">
                           <span className="text-sm text-[#3E3E3E]">Phone</span>
                           <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.phone || "N/A"}
+                            {secondaryContact?.phone || ""}
                           </span>
                         </div>
                       </div>
@@ -2267,7 +2214,7 @@ export default function InformationPage() {
                   return (
                     <Link
                       key={site.id}
-                      href={`/manage-sites/${site.profile_id}`}
+                      href={`/manage-sites/${site.profile_id}/information`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50"
