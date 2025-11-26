@@ -59,8 +59,9 @@ const getCroppedImg = async (
       canvas.width = outputSize;
       canvas.height = outputSize;
 
-      // Clear canvas to ensure transparent background
-      ctx.clearRect(0, 0, outputSize, outputSize);
+      // Fill canvas with white background
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, outputSize, outputSize);
 
       // Create circular clipping path
       ctx.beginPath();
@@ -80,8 +81,7 @@ const getCroppedImg = async (
         outputSize
       );
 
-      // Use WebP format which supports transparency
-      // Fallback to PNG if WebP is not supported
+      // Use WebP format with white background
       canvas.toBlob(
         (blob) => {
           if (blob) {

@@ -71,9 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
+      localStorage.removeItem("user-data");
       localStorage.removeItem("active-org");
       localStorage.removeItem("available-orgs");
       localStorage.removeItem("all-orgs");
+      setIsAuthenticated(false);
+      setUser(null);
     } finally {
       setIsLoadingUserData(false);
     }
