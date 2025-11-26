@@ -222,7 +222,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Interim Criteria"
-          link={`/ktisa-admin/path/to/path`}
+          link={`/kitsa-admin/manage-ie/${row.id}/interim`}
         />
       ),
       sortable: false,
