@@ -134,7 +134,6 @@ export const isRouteAccessible = async (
     "/data-deletion",
     "/register-site",
     "/claim",
-    "/prescreening",
     "/s", // Site Finder
     "/l", // Site List
     "/ss", // Site Search,
@@ -198,6 +197,7 @@ export const isRouteAccessible = async (
     "/site-selection": "sise",
     "/settings": "settings",
     "/saved-sites": "saved-sites",
+    "/prescreening": "myps",
   };
 
   // Find the app ID for this path
