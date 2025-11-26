@@ -277,8 +277,8 @@ export default function FilterChips({
           <button
             className="text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
             onClick={() => {
-              localStorage.removeItem("map-bounds");
-              setMapBoundsExist(false);
+              // localStorage.removeItem("map-bounds");
+              // setMapBoundsExist(false);
               onReset();
             }}
             type="button"
