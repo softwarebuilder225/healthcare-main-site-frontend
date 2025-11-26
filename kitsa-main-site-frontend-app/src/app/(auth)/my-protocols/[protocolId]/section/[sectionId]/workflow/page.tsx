@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 
-import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import {
   myProtocolsDetail,
   retrieveProtocolSection,
@@ -21,6 +20,7 @@ import {
   ProtocolTeamMember,
   WorkflowStage,
 } from "@/types/protocol-agent";
+import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import Spin from "@/components/ui/Spin";
 import { UserOrg } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";
@@ -95,35 +95,20 @@ export default function SectionWorkflowPage({
           sectionData,
           { team_members = [] },
           {
-            data: { organizations = [] },
+            data: { users = [] },
           },
           { workflow_stages = [] },
         ] = await Promise.all([
           retrieveProtocolSection(protocolId, sectionId),
           myProtocolsDetail({ protocol_id: protocolId }),
-          getOrgUsers({
+          getCustomerOrgUsers({
             page: 0,
             limit: 100,
-            org_uq_id: activeOrganization
-              ? activeOrganization.org_uq_id
-              : undefined,
           }),
           retrieveWorkflowDetails(protocolId, sectionId),
         ]);
 
         setProtocolSection(sectionData);
-
-        const curOrg = organizations.find(
-          (org: any) => org?.org_id === activeOrganization?.id
-        );
-
-        if (!curOrg) {
-          console.error("Invalid organization.");
-          return;
-        }
-
-        const users = curOrg.users || [];
-
         setOrgUsers(users);
         setProtocolMembers(team_members);
         setWorkflowStages(workflow_stages);
