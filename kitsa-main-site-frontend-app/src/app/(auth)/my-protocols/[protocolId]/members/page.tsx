@@ -30,7 +30,7 @@ import {
   updateProtocolMember,
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
-import { getOrgUsers } from "@/app/api/kitsa-admin/users";
+import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
 import EditProtocolMemberModal from "@/components/ui/protocols/EditProtocolMemberModal";
 import { UserOrg } from "@/types/auth";
@@ -213,29 +213,11 @@ export default function ProtocolMembersPage() {
   ];
 
   useEffect(() => {
-    const activeOrganization: UserOrg | null = localStorage.getItem(
-      "active-org"
-    )
-      ? JSON.parse(localStorage.getItem("active-org") || "{}")
-      : null;
-
-    getOrgUsers({
+    getCustomerOrgUsers({
       page: 0,
       limit: 100,
-      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
-      kitsa_admin: true,
     }).then(({ data }) => {
-      const { organizations = [] } = data;
-      const curOrg = organizations.find(
-        (org: any) => org?.org_id === activeOrganization?.id
-      );
-
-      if (!curOrg) {
-        console.error("Invalid organization.");
-        return;
-      }
-
-      const users = curOrg.users || [];
+      const { users = [] } = data;
       setPagination((p) => ({
         ...p,
         total: users.length,

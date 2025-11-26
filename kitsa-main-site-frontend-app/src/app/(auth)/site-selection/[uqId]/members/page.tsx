@@ -237,17 +237,9 @@ export default function SiteSelectionMembersPage() {
   ];
 
   useEffect(() => {
-    const activeOrganization: UserOrg | null = localStorage.getItem(
-      "active-org"
-    )
-      ? JSON.parse(localStorage.getItem("active-org") || "{}")
-      : null;
-
     getCustomerOrgUsers({
       page: 0,
       limit: 100,
-      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
-      kitsa_admin: true,
     })
       .then(({ data }) => {
         const { users = [] } = data;
@@ -411,9 +403,7 @@ export default function SiteSelectionMembersPage() {
         retrieveProtocolDetails();
       })
       .catch((err) => {
-        console.error(
-          err?.message || "Failed to create site-selection member"
-        );
+        console.error(err?.message || "Failed to create site-selection member");
         throw err; // Re-throw to let modal handle it
       })
       .finally(() => {
