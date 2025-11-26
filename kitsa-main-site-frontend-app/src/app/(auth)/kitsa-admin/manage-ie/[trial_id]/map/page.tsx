@@ -24,6 +24,7 @@ import {
   CriteriaQueryOperation,
   CriteriaQuery as Query,
 } from "@/types/ie";
+import { useIESourceChat } from "@/hooks/ieSocketProvider";
 import { useAuth } from "@/components/contexts/AuthContext";
 
 interface SelectedCriteria {
@@ -44,7 +45,6 @@ export default function IECQMDashboard({
 }: {
   params: { trial_id: number };
 }) {
-  const router = useRouter();
   const { trial_id } = params;
   const { logout } = useAuth();
 
@@ -713,6 +713,43 @@ export default function IECQMDashboard({
     }
   };
 
+  const webSocket = useIESourceChat(
+    trial_id,
+    {
+      onError: (message: string) => {
+        console.error(message);
+        setGeneratingQueries(false);
+      },
+      onExpiredToken: () => {
+        logout();
+      },
+      onProcessingStart: () => {
+        setGeneratingQueries(true);
+      },
+      onProcessingComplete: () => {
+        setGeneratingQueries(false);
+      },
+      onDataReceived: (msg: string) => {
+        const { inclusion = [], exclusion = [] } = JSON.parse(msg);
+        setInclusionCriteria(inclusion);
+        setExclusionCriteria(exclusion);
+        setOriginalData({
+          inclusion: JSON.parse(JSON.stringify(inclusion)),
+          exclusion: JSON.parse(JSON.stringify(exclusion)),
+        });
+        setGeneratingQueries(false);
+        setIsConfirming(false);
+        setShowConfirmModal(false);
+        setConfirmValue("");
+      },
+      // NEW: collect progress/unknown messages and surface under the analyzing bubble
+      onProgress: (payload) => {
+        console.log(payload);
+      },
+    },
+    `/ws/website/manage/ie/${trial_id}/ws`
+  );
+
   const handleMakeQueries = (action: string) => {
     if (action === "make_queries") {
       executeQueryGeneration(action);
@@ -758,21 +795,26 @@ export default function IECQMDashboard({
             payload.criteria_id_list.exclusion = exclusionIds;
           }
         }
-      } else if (action === "generate_query_all") {
+      } else if (action === "generate_query_all" || action === "make_queries") {
         payload.generate_all = true;
       }
 
-      await adminGenerateIECQM(payload);
+      // await adminGenerateIECQM(payload);
 
-      showSuccessToast("Queries generated successfully");
-      await fetchIECQMDetails();
+      // showSuccessToast("Queries generated successfully");
+      // await fetchIECQMDetails();
+
+      webSocket.sendChatMessage({
+        action: "map",
+        ...payload,
+      });
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to generate queries");
     } finally {
-      setGeneratingQueries(false);
-      setIsConfirming(false);
-      setShowConfirmModal(false);
-      setConfirmValue("");
+      // setGeneratingQueries(false);
+      // setIsConfirming(false);
+      // setShowConfirmModal(false);
+      // setConfirmValue("");
     }
   };
 
