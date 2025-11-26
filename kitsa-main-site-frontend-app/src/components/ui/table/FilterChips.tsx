@@ -240,14 +240,14 @@ export default function FilterChips({
       {showMapBounds && mapBoundsExist && (
         <span className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center">
           Map Bounds
-          <button
+          {/* <button
             className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
             onClick={handleRemoveMapBounds}
             type="button"
             aria-label="Remove map bounds"
           >
             <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
-          </button>
+          </button> */}
         </span>
       )}
       {advancedFilterQuery && (
@@ -277,8 +277,8 @@ export default function FilterChips({
           <button
             className="text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
             onClick={() => {
-              localStorage.removeItem("map-bounds");
-              setMapBoundsExist(false);
+              // localStorage.removeItem("map-bounds");
+              // setMapBoundsExist(false);
               onReset();
             }}
             type="button"

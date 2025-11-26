@@ -203,7 +203,7 @@ export default function TrialsPage() {
   const handleAddTrialToSite = async (trial: any) => {
     try {
       const response = await addSiteTrial({
-        site_id: siteDetails.site_id,
+        profile_id: String(profileId),
         nct_id: trial,
       });
       if (response?.status === "success") {
@@ -227,11 +227,11 @@ export default function TrialsPage() {
   };
 
   const handleConfirmDeleteTrial = async () => {
-    if (!trialToDelete || !siteDetails?.site_id) return;
+    if (!trialToDelete || !profileId) return;
     setModalLoading(true);
     try {
       const response = await deleteSiteTrial({
-        site_id: siteDetails.site_id,
+        profile_id: String(profileId),
         nct_id: trialToDelete.nct_id,
       });
       if (response?.status === "success") {
@@ -313,7 +313,7 @@ export default function TrialsPage() {
             row={updatedRow}
             api={addSiteTrial}
             buildPayload={(row, status) => ({
-              site_id: siteDetails?.site_id,
+              profile_id: String(profileId),
               nct_id: row.nct_id,
               is_visible: status === "yes" ? true : false,
             })}
@@ -335,7 +335,7 @@ export default function TrialsPage() {
           row={row}
           api={addSiteTrial}
           buildPayload={(row, status) => ({
-            site_id: siteDetails?.site_id,
+            profile_id: String(profileId),
             nct_id: row.nct_id,
             recruitment_status: getStatusValueFromDisplay(status),
           })}

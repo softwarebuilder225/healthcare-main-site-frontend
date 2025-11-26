@@ -95,6 +95,13 @@ export const OrganizationUpdateFormDataSchema = Yup.object({
     .default(null),
   org_type: Yup.string().required("Organization type is required"),
   user_id: Yup.string().required(),
+  primary_contact_info: Yup.object().optional(),
+  social_profiles: Yup.object().optional(),
+  organization_info: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
 });
 
 const OrganizationAddFormDataSchema = Yup.object().shape({
@@ -110,6 +117,20 @@ const OrganizationAddFormDataSchema = Yup.object().shape({
   state: Yup.string().nullable(),
   postal_code: Yup.string().nullable(),
   country: Yup.string().nullable(),
+});
+
+const OrgPhotoUploadSchema = Yup.object().shape({
+  org_id: Yup.string().required("Organization ID is required"),
+  photos: Yup.object().required("Photos are required"),
+});
+
+const OrgPhotosListSchema = Yup.object().shape({
+  org_id: Yup.string().required("Organization ID is required"),
+});
+
+const OrgPhotoDeleteSchema = Yup.object().shape({
+  org_id: Yup.string().required("Organization ID is required"),
+  photo_id: Yup.number().required("Photo ID is required"),
 });
 
 export const addOrg = async (data: OrganizationFormData) => {
@@ -132,7 +153,13 @@ export const addOrg = async (data: OrganizationFormData) => {
         return;
       }
       if (value !== undefined && value !== null) {
-        formData.append(key, String(value));
+        if (value instanceof Blob) {
+          formData.append(key, value);
+        } else if (typeof value === "object") {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, String(value));
+        }
       }
     });
     response = await apiClient.post(`/manage/make_org`, formData, {
@@ -211,7 +238,13 @@ export const updateOrg = async (
         return;
       }
       if (value !== undefined && value !== null) {
-        formData.append(key, String(value));
+        if (value instanceof Blob) {
+          formData.append(key, value);
+        } else if (typeof value === "object") {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, String(value));
+        }
       }
     });
     response = await apiClient.put(

@@ -16,8 +16,7 @@ import Select from "@/components/ui/Select";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 // import { UserOrg } from "@/types/auth";
-// TODO: need to replace this API by the endpoint to list protocol members instead of org members.
-// import { getOrgUsers } from "@/app/api/kitsa-admin/users";
+import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import {
   createProtocolSection,
   editProtocolSection,
@@ -141,21 +140,11 @@ export default function SectionDetailsPage() {
   }, [sectionDetails]);
 
   // useEffect(() => {
-  //   const activeOrganization: UserOrg | null = localStorage.getItem(
-  //     "active-org"
-  //   )
-  //     ? JSON.parse(localStorage.getItem("active-org") || "{}")
-  //     : null;
-  //   setLoadingUsers(true);
-  //   getOrgUsers({
+  //   getCustomerOrgUsers({
   //     page: 0,
   //     limit: 100,
-  //     org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
-  //     kitsa_admin: true,
   //   })
-  //     .then(({ data }) => {
-  //       const { users = [] } = data;
-
+  //     .then(({ data: { users = []} }) => {
   //       setMembers(
   //         users.map((user: any) => ({
   //           label: `${user.name}(${user.role})`,

@@ -110,7 +110,7 @@ export default function KnowledgeBasePage({
       sortable: true,
       renderCell: (row: KnowledgeBase) => (
         <a
-          href={row.source_url}
+          href={row.source_url ?? undefined}
           target="_blank"
           rel="noopener noreferrer"
           className="text-blue-600 hover:text-blue-800 hover:underline no-underline"

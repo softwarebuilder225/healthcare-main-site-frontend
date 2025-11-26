@@ -402,7 +402,7 @@ const Overview = () => {
                 title="Let's Talk"
                 variant="secondary"
                 onClick={() => {
-                  router.push("/for-sites");
+                  router.push("/contact");
                 }}
               />
             </div>

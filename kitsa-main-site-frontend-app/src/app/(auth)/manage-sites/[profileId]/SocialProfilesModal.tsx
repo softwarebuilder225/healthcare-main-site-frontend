@@ -99,7 +99,8 @@ export default function SocialProfilesModal({
       setMessage(null);
       clearErrors();
     }
-  }, [isOpen, reset, clearErrors, currentData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, reset, clearErrors]);
 
   // Clear messages when user interacts with forms
   const clearMessage = () => {

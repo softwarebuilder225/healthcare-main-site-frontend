@@ -831,6 +831,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     [updateState]
   );
 
+  // Helper function to parse social profile string format: "{'standard': '...'}"
+  const parseSocialProfileValue = (value: any): string => {
+    if (!value) return "";
+    if (typeof value === "string") {
+      // Try to parse the string format: "{'standard': '...'}"
+      try {
+        // Replace single quotes with double quotes for JSON parsing
+        const jsonString = value.replace(/'/g, '"');
+        const parsed = JSON.parse(jsonString);
+        if (parsed.standard) {
+          return parsed.standard;
+        }
+      } catch (e) {
+        // If parsing fails, return the value as-is (might be a plain URL)
+        return value;
+      }
+    } else if (typeof value === "object" && value.standard) {
+      return value.standard;
+    }
+    return value || "";
+  };
+
   const fetchSiteQA = useCallback(
     async (profileId: string | number) => {
       if (!profileId) return;
@@ -1444,34 +1466,56 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           </div>
                           {/* Social Profiles */}
                           {state.apiResponse?.qa?.social_profiles &&
-                            (state.apiResponse.qa.social_profiles
-                              .facebook_page_url ||
+                            (parseSocialProfileValue(
                               state.apiResponse.qa.social_profiles
-                                .instagram_profile_url ||
-                              state.apiResponse.qa.social_profiles
-                                .tiktok_profile_url ||
-                              state.apiResponse.qa.social_profiles
-                                .yelp_business_page_url ||
-                              state.apiResponse.qa.social_profiles
-                                .snapchat_profile_url ||
-                              state.apiResponse.qa.social_profiles
-                                .twitter_profile_url ||
-                              state.apiResponse.qa.social_profiles
-                                .linkedIn_page_url ||
-                              state.apiResponse.qa.social_profiles
-                                .gitHub_profile_url ||
-                              state.apiResponse.qa.social_profiles
-                                .youtube_channel_url ||
-                              state.apiResponse.qa.social_profiles
-                                .pinterest_profile_url) && (
+                                .facebook_page_url
+                            ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .instagram_profile_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .tiktok_profile_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .yelp_business_page_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .snapchat_profile_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .twitter_profile_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .linkedIn_page_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .gitHub_profile_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .youtube_channel_url
+                              ) ||
+                              parseSocialProfileValue(
+                                state.apiResponse.qa.social_profiles
+                                  .pinterest_profile_url
+                              )) && (
                               <div className="flex flex-col mt-4">
                                 <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
                                   Social Profiles
                                 </h2>
                                 <div className="flex flex-col gap-2 mt-2">
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {state.apiResponse.qa.social_profiles
-                                      .facebook_page_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .facebook_page_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:facebook"
@@ -1479,11 +1523,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .facebook_page_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1491,26 +1535,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Facebook
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .facebook_page_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .facebook_page_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .instagram_profile_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .instagram_profile_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:instagram"
@@ -1518,11 +1564,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .instagram_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1530,26 +1576,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Instagram
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .instagram_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .instagram_profile_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .yelp_business_page_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .yelp_business_page_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:yelp"
@@ -1557,11 +1605,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .yelp_business_page_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1569,26 +1617,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Yelp
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .yelp_business_page_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .yelp_business_page_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .tiktok_profile_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .tiktok_profile_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:tiktok"
@@ -1596,11 +1646,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .tiktok_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1608,26 +1658,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             TikTok
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .tiktok_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .tiktok_profile_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .snapchat_profile_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .snapchat_profile_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:snapchat"
@@ -1635,11 +1687,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .snapchat_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1647,26 +1699,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Snapchat
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .snapchat_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .snapchat_profile_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .twitter_profile_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .twitter_profile_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:twitter"
@@ -1674,11 +1728,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .twitter_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1686,26 +1740,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Twitter
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .twitter_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .twitter_profile_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .linkedIn_page_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .linkedIn_page_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:linkedin"
@@ -1713,11 +1769,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .linkedIn_page_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1725,26 +1781,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             LinkedIn
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .linkedIn_page_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .linkedIn_page_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .gitHub_profile_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .gitHub_profile_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:github"
@@ -1752,11 +1810,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .gitHub_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1764,26 +1822,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             GitHub
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .gitHub_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .gitHub_profile_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .youtube_channel_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .youtube_channel_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:youtube"
@@ -1791,11 +1851,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .youtube_channel_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1803,26 +1863,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             YouTube
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .youtube_channel_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .youtube_channel_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>
                                     )}
-                                    {state.apiResponse.qa.social_profiles
-                                      .pinterest_profile_url && (
+                                    {parseSocialProfileValue(
+                                      state.apiResponse.qa.social_profiles
+                                        .pinterest_profile_url
+                                    ) && (
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <Icon
                                           icon="simple-icons:pinterest"
@@ -1830,11 +1892,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         />
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .pinterest_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-[#3E3E3E] hover:underline break-all"
@@ -1842,20 +1904,20 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Pinterest
                                           </a>
                                           <a
-                                            href={
+                                            href={parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .pinterest_profile_url
-                                            }
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-blue-600 hover:underline break-all"
                                           >
-                                            {
+                                            {parseSocialProfileValue(
                                               state.apiResponse.qa
                                                 .social_profiles
                                                 .pinterest_profile_url
-                                            }
+                                            )}
                                           </a>
                                         </div>
                                       </div>

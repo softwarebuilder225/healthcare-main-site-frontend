@@ -43,7 +43,7 @@ import {
   WorkflowStageAction,
 } from "@/types/protocol-agent";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";

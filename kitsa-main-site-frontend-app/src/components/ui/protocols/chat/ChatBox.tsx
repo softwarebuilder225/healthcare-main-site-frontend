@@ -11,7 +11,7 @@ import {
 import { Message } from "@/types/protocol-agent";
 import MessageItem from "./MessageItem";
 
-type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+type LayoutMode = "both" | "chatOnly" | "approvalOnly" | "resultsOnly";
 
 interface ChatBoxProps {
   setMobileMenuOpen: (value: boolean) => void;
@@ -84,7 +84,7 @@ export default function ChatBox({
 
   // Initial scroll to bottom when component mounts with messages
   useEffect(() => {
-    if (messages.length > 0) {
+    if (messages?.length > 0) {
       // Use a longer delay for initial load to ensure everything is rendered
       const timeoutId = setTimeout(() => {
         if (messagesEndRef.current) {
@@ -132,9 +132,7 @@ export default function ChatBox({
                 </div>
               </div>
             </div>
-
             <div className="flex items-center gap-2">
-              {/* Layout controls */}
               <div className="hidden lg:flex items-center gap-1">
                 {layoutMode === "both" && (
                   <button
@@ -149,7 +147,7 @@ export default function ChatBox({
                   <button
                     onClick={onShowBoth}
                     className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
-                    title={"Show approval content"}
+                    title="Show other content"
                   >
                     <svg
                       width="16"
@@ -163,6 +161,24 @@ export default function ChatBox({
                     </svg>
                   </button>
                 )}
+                {(layoutMode === "approvalOnly" || layoutMode === "resultsOnly") && (
+                  <button
+                    onClick={onShowBoth}
+                    className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                    title="Restore split view"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                    >
+                      <path d="M7 4l6 6-6 6" />
+                    </svg>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -173,7 +189,7 @@ export default function ChatBox({
           ref={messagesContainerRef}
           className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-white"
         >
-          {messages.length === 0 ? (
+          {messages?.length === 0 ? (
             <div className="text-center py-8">
               <RobotOutlined className="text-3xl text-gray-300 mb-3" />
               <p className="text-sm text-gray-500 mb-1">No messages yet</p>
@@ -183,7 +199,7 @@ export default function ChatBox({
             </div>
           ) : (
             <>
-              {messages.map((msg: Message) => (
+              {messages?.map((msg: Message) => (
                 <MessageItem
                   key={msg.id}
                   message={msg}

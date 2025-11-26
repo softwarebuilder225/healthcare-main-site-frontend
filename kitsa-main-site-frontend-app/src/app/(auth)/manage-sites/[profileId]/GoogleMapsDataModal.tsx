@@ -12,6 +12,7 @@ interface GoogleMapsDataModalProps {
   onClose: () => void;
   data: any;
   profileId?: string;
+  onSyncComplete?: () => void | Promise<void>;
 }
 
 const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
@@ -19,6 +20,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   onClose,
   data,
   profileId,
+  onSyncComplete,
 }) => {
   const [selectedPhotos, setSelectedPhotos] = useState<Set<string>>(new Set());
   const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
@@ -117,6 +119,12 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
       });
 
       showSuccessToast("Successfully synced Google Maps data to site");
+
+      // Refresh the main page data if callback is provided
+      if (onSyncComplete) {
+        await onSyncComplete();
+      }
+
       onClose();
     } catch (error) {
       const errorMessage =
@@ -533,7 +541,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
         {/* Modal Footer */}
         <div className="sticky bottom-0 bg-white flex justify-end p-4 border-t border-gray-200 gap-2">
           <Button
-            title={isSyncing ? "Syncing..." : "Confirm"}
+            title={isSyncing ? "Syncing..." : "Sync"}
             variant="secondary"
             onClick={handleConfirm}
             disabled={isSyncing}

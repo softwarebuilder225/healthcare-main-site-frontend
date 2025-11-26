@@ -48,14 +48,14 @@ const UpdateSiteQASchema = Yup.object().shape({
 
 // Trials management schemas
 const AddSiteTrialSchema = Yup.object().shape({
-  site_id: Yup.number().required("site_id is required"),
+  profile_id: Yup.string().required("profile_id is required"),
   nct_id: Yup.string().required("nct_id is required"),
   is_visible: Yup.boolean().optional(),
   recruitment_status: Yup.string().optional(),
 });
 
 const DeleteSiteTrialSchema = Yup.object().shape({
-  site_id: Yup.number().required("site_id is required"),
+  profile_id: Yup.string().required("profile_id is required"),
   nct_id: Yup.string().required("nct_id is required"),
 });
 
@@ -165,7 +165,7 @@ const UpdateSiteMemberSchema = Yup.object().shape({
 
 // Google Maps schemas
 const GetLocationDataGoogleMapsSchema = Yup.object().shape({
-  profile_id: Yup.string().optional(),
+  profile_id: Yup.string().required("profile_id is required"),
   place_url: Yup.string().optional(),
   limit: Yup.number().min(1).optional(),
   lat: Yup.number().optional(),
@@ -228,11 +228,11 @@ export const filterManagedSites = async (data: ManageSiteFilter = {}) => {
 };
 
 // Site Data Contact (update)
-export const updateSiteContact = async (siteId: number, data: any) => {
+export const updateSiteContact = async (profile_id: string, data: any) => {
   try {
     await UpdateSiteContactSchema.validate(data);
     const response = await apiClient.put(
-      `/manage-sites/contact/${siteId}`,
+      `/manage-sites/contact/${profile_id}`,
       data
     );
 
@@ -288,10 +288,16 @@ export const getQADefinitions = async (
 };
 
 // Update Site Q&A
-export const updateSiteQA = async (siteId: number, data: { answers: any }) => {
+export const updateSiteQA = async (
+  profile_id: string,
+  data: { answers: any }
+) => {
   try {
     await UpdateSiteQASchema.validate(data);
-    const response = await apiClient.put(`/manage-sites/qa/${siteId}`, data);
+    const response = await apiClient.put(
+      `/manage-sites/qa/${profile_id}`,
+      data
+    );
 
     const responseData = response.data;
 
@@ -315,7 +321,7 @@ export const updateSiteQA = async (siteId: number, data: { answers: any }) => {
 
 // Add Site Trial
 export const addSiteTrial = async (data: {
-  site_id: number;
+  profile_id: string;
   nct_id: string;
   is_visible?: boolean;
   recruitment_status?: string;
@@ -344,7 +350,7 @@ export const addSiteTrial = async (data: {
 
 // Delete/Hide Site Trial
 export const deleteSiteTrial = async (data: {
-  site_id: number;
+  profile_id: string;
   nct_id: string;
 }) => {
   try {
@@ -503,7 +509,7 @@ export const deleteSiteTeamMember = async (memberId: number) => {
 
 // Get Location Data from Google Maps
 export const getLocationDataGoogleMaps = async (data: {
-  profile_id?: string;
+  profile_id: string;
   place_url?: string;
   limit?: number;
   lat?: number;

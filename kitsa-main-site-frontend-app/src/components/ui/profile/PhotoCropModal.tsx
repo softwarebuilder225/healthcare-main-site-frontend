@@ -47,7 +47,7 @@ const getCroppedImg = async (
   return new Promise((resolve, reject) => {
     image.onload = () => {
       const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { willReadFrequently: false });
 
       if (!ctx) {
         reject(new Error("No 2d context"));
@@ -59,7 +59,15 @@ const getCroppedImg = async (
       canvas.width = outputSize;
       canvas.height = outputSize;
 
-      // Draw cropped image
+      // Clear canvas to ensure transparent background
+      ctx.clearRect(0, 0, outputSize, outputSize);
+
+      // Create circular clipping path
+      ctx.beginPath();
+      ctx.arc(outputSize / 2, outputSize / 2, outputSize / 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Draw cropped image within the circular clip
       ctx.drawImage(
         image,
         pixelCrop.x,
@@ -72,6 +80,8 @@ const getCroppedImg = async (
         outputSize
       );
 
+      // Use WebP format which supports transparency
+      // Fallback to PNG if WebP is not supported
       canvas.toBlob(
         (blob) => {
           if (blob) {
@@ -80,7 +90,7 @@ const getCroppedImg = async (
             reject(new Error("Canvas toBlob failed"));
           }
         },
-        "image/jpeg",
+        "image/webp",
         0.95 // Quality
       );
     };
