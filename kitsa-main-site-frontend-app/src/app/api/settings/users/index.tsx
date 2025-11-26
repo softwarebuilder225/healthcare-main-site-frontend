@@ -1,17 +1,22 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
 import { AxiosError } from "axios";
-import {
-  GetOrgUsersData,
-  AddUserForm,
-  UpdateUserAPIForm,
-  OrgUserRoleData,
-} from "@/types/org";
+import { AddUserForm, UpdateUserAPIForm, OrgUserRoleData } from "@/types/org";
+
+interface customOrgUsersRequest {
+  page: number;
+  limit: number;
+  email?: string;
+  role?: string;
+  name?: string;
+}
 
 const GetOrgUsersDataSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  org_uq_id: Yup.string(),
+  role: Yup.string().optional(),
+  email: Yup.string().optional(),
+  name: Yup.string().optional(),
 });
 
 const AddUserFormDataSchema = Yup.object().shape({
@@ -112,7 +117,7 @@ export const addOrgUser = async (data: AddUserForm) => {
   }
 };
 
-export const getCustomerOrgUsers = async (data: GetOrgUsersData) => {
+export const getCustomerOrgUsers = async (data: customOrgUsersRequest) => {
   try {
     await GetOrgUsersDataSchema.validate(data);
     const response = await apiClient.get("/organization/get_org_users", {

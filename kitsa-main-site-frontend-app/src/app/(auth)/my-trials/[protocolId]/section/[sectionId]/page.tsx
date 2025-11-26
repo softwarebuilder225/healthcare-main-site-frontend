@@ -17,7 +17,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 // import { UserOrg } from "@/types/auth";
 // TODO: need to replace this API by the endpoint to list protocol members instead of org members.
-// import { getOrgUsers } from "@/app/api/kitsa-admin/users";
+import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import {
   createProtocolSection,
   editProtocolSection,
@@ -122,21 +122,12 @@ export default function SectionDetailsPage() {
   }, [sectionDetails]);
 
   // useEffect(() => {
-  //   const activeOrganization: UserOrg | null = localStorage.getItem(
-  //     "active-org"
-  //   )
-  //     ? JSON.parse(localStorage.getItem("active-org") || "{}")
-  //     : null;
   //   setLoadingUsers(true);
-  //   getOrgUsers({
+  //   getCustomerOrgUsers({
   //     page: 0,
   //     limit: 100,
-  //     org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
-  //     kitsa_admin: true,
   //   })
-  //     .then(({ data }) => {
-  //       const { users = [] } = data;
-
+  //     .then(({ data: { users } }) => {
   //       setMembers(
   //         users.map((user: any) => ({
   //           label: `${user.name}(${user.role})`,
@@ -271,23 +262,25 @@ export default function SectionDetailsPage() {
 
   const breadcrumbLinks = !isAddMode
     ? [
-      { title: "My Trials", to: "/my-trials" },
-      {
-        title: `Section Dashboard (${protocolDetails ? protocolDetails.trial_id : protocolId
+        { title: "My Trials", to: "/my-trials" },
+        {
+          title: `Section Dashboard (${
+            protocolDetails ? protocolDetails.trial_id : protocolId
           })`,
-        to: `/my-trials/${protocolId}/section`,
-      },
-      { title: "Edit Section" },
-    ]
+          to: `/my-trials/${protocolId}/section`,
+        },
+        { title: "Edit Section" },
+      ]
     : [
-      { title: "My Trials", to: "/my-trials" },
-      {
-        title: `Section Dashboard (${protocolDetails ? protocolDetails.trial_id : protocolId
+        { title: "My Trials", to: "/my-trials" },
+        {
+          title: `Section Dashboard (${
+            protocolDetails ? protocolDetails.trial_id : protocolId
           })`,
-        to: `/my-trials/${protocolId}/section`,
-      },
-      { title: "Add New Section" },
-    ];
+          to: `/my-trials/${protocolId}/section`,
+        },
+        { title: "Add New Section" },
+      ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -397,8 +390,8 @@ export default function SectionDetailsPage() {
                             border: state.isFocused
                               ? "2px solid #3b82f6"
                               : state.isDisabled
-                                ? "1px solid #e5e7eb"
-                                : "1px solid #d1d5db",
+                              ? "1px solid #e5e7eb"
+                              : "1px solid #d1d5db",
                             boxShadow: state.isFocused
                               ? "0 0 0 3px rgba(59, 130, 246, 0.1)"
                               : "none",
@@ -455,8 +448,8 @@ export default function SectionDetailsPage() {
                             backgroundColor: state.isSelected
                               ? "#3b82f6"
                               : state.isFocused
-                                ? "#f3f4f6"
-                                : "transparent",
+                              ? "#f3f4f6"
+                              : "transparent",
                             color: state.isSelected ? "#ffffff" : "#374151",
                             padding: "10px 12px",
                             borderRadius: "6px",
