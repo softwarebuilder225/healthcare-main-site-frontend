@@ -11,9 +11,8 @@ import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { Protocol } from "@/types/protocol-agent";
+import type { MyTrial } from "@/types/my-trials";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   adminListMyTrials,
@@ -23,6 +22,13 @@ import {
   getTeamMembers,
 } from "@/app/api/my-trials/apb";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
+
+// Infer the list item shape used in this page from the API response and usages here
+type MyTrialsListItem = MyTrial & {
+  id: number; // backend list item identifier
+  // trial_info can be a string or an object with trial_title depending on backend
+  trial_info?: string | { trial_title?: string } | null;
+};
 
 // TODO: Replace with actual user id from context/auth
 const USER_ID = 1;
@@ -71,7 +77,7 @@ export default function MyTrialsPage() {
     return defaultFilters;
   });
 
-  const [data, setData] = useState<Protocol[]>([]);
+  const [data, setData] = useState<MyTrialsListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
@@ -89,7 +95,7 @@ export default function MyTrialsPage() {
     {
       label: "Trial ID",
       accessor: "trial_id",
-      renderCell: (row: Protocol) => (
+      renderCell: (row: MyTrialsListItem) => (
         <Link
           href={`/my-trials/${row.id}/dashboard`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
@@ -104,12 +110,16 @@ export default function MyTrialsPage() {
       label: "Trial Title",
       accessor: "trial_info",
       sortable: true,
-      renderCell: (row: Protocol) => row.trial_info?.trial_title || "",
+      renderCell: (row: MyTrialsListItem) => {
+        if (row.trial_title) return row.trial_title;
+        if (typeof row.trial_info === "string") return row.trial_info || "";
+        return (row.trial_info as any)?.trial_title || "";
+      },
     },
     {
       label: "Status",
       accessor: "status",
-      renderCell: (row: any) => (
+      renderCell: (row: MyTrialsListItem) => (
         <StatusCell
           row={row}
           api={async (payload: any) => {
@@ -131,7 +141,7 @@ export default function MyTrialsPage() {
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (row: Protocol, value: any, onEdit: (val: any) => void) => (
+      renderCell: (row: MyTrialsListItem, value: any, onEdit: (val: any) => void) => (
         <NoteCell
           row={row}
           value={value}
@@ -150,7 +160,7 @@ export default function MyTrialsPage() {
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+      renderCell: (row: MyTrialsListItem, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
           api={async (payload: any) => {
@@ -161,14 +171,14 @@ export default function MyTrialsPage() {
           })}
           tagOptions={availableTags}
           onSave={onEdit}
-          value={row.tags}
+          value={row.tags ?? []}
         />
       ),
     },
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: any) => {
+      renderCell: (row: MyTrialsListItem) => {
         return (
           <ActionCell
             buttons={[
@@ -244,34 +254,34 @@ export default function MyTrialsPage() {
     try {
       const payload = isReset
         ? {
-            trial_id: "",
-            status: [],
-            tags: [],
-            notes: "",
-            page: pagination.page - 1,
-            limit: pagination.pageSize,
-            user_id: USER_ID,
-          }
+          trial_id: "",
+          status: [],
+          tags: [],
+          notes: "",
+          page: pagination.page - 1,
+          limit: pagination.pageSize,
+          user_id: USER_ID,
+        }
         : {
-            trial_id:
-              filters
-                .filter((f) => f.key === "trial_id")
-                .map((f) => f.value)[0] || "",
-            status:
-              filters
-                .filter((f) => f.key === "status")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            notes: "",
-            page: pagination.page - 1,
-            limit: pagination.pageSize,
-            user_id: USER_ID,
-          };
+          trial_id:
+            filters
+              .filter((f) => f.key === "trial_id")
+              .map((f) => f.value)[0] || "",
+          status:
+            filters
+              .filter((f) => f.key === "status")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          notes: "",
+          page: pagination.page - 1,
+          limit: pagination.pageSize,
+          user_id: USER_ID,
+        };
 
       const responseData = await adminListMyTrials(payload);
 
@@ -350,14 +360,14 @@ export default function MyTrialsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
