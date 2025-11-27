@@ -277,7 +277,7 @@ export default function IESourceModal({
       ];
 
       const payload = {
-        trial_id: data.trial_id,
+        trial_id: mode === "edit" && ieSource?.id ? ieSource.id : data.trial_id,
         version_id: mode === "edit" ? data.version_id : null,
         version_name: data.version_name,
         trial_display_name: data.trial_display_name,

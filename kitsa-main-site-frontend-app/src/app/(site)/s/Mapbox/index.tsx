@@ -15,6 +15,7 @@ import dataLayers from "./MapLayerControl/dataLayers";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+import { urlParamsToFilterState } from "@/utils/urlFilters";
 
 // Extended OptimizedMapboxProps interface with additional properties used in this component
 interface OptimizedMapboxProps extends BaseOptimizedMapboxProps {
@@ -140,60 +141,95 @@ const Mapbox = ({
         queryParams.push(`nlq=${encodeURIComponent(searchQuery)}`);
       }
 
-      // Get filter values from localStorage
+      // Get filter values from localStorage and URL (URL takes precedence)
       if (typeof window !== "undefined") {
+        // First, try to get filters from URL parameters (most reliable)
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlFilters = urlParamsToFilterState(urlParams);
+
+        // Also get filters from localStorage as fallback
         const stored = localStorage.getItem("list-view-table-filters");
+        let localStorageFilters: any[] = [];
         if (stored) {
           try {
-            const filters = JSON.parse(stored);
-
-            // Add filter parameters
-            const filterParams = [
-              ["condition", "conditions"],
-              ["sponsor", "sponsors"],
-              ["facility_name", "facility_name"],
-              ["nct_id", "nct_id"],
-              ["organizationId", "org_id"],
-              ["siteGroups", "site_tags"],
-            ] as const;
-
-            filterParams.forEach(([filterKey, apiParam]) => {
-              const filter = filters.find((f: any) => f.key === filterKey);
-              if (filter?.value) {
-                // Handle array values (like siteGroups)
-                if (Array.isArray(filter.value)) {
-                  if (filter.value.length > 0) {
-                    queryParams.push(
-                      `${apiParam}=${encodeURIComponent(
-                        filter.value.join(",")
-                      )}`
-                    );
-                  }
-                } else {
-                  queryParams.push(
-                    `${apiParam}=${encodeURIComponent(filter.value)}`
-                  );
-                }
-              }
-            });
-
-            // Handle location parameters
-            const stateValue = filters.find(
-              (f: any) => f.key === "state"
-            )?.value;
-            const cityValue = filters.find((f: any) => f.key === "city")?.value;
-            const zipValue = filters.find((f: any) => f.key === "zip")?.value;
-
-            if (stateValue) {
-              queryParams.push(`state=${encodeURIComponent(stateValue)}`);
-            } else if (cityValue) {
-              queryParams.push(`city=${encodeURIComponent(cityValue)}`);
-            } else if (zipValue) {
-              queryParams.push(`zip=${encodeURIComponent(zipValue)}`);
-            }
+            localStorageFilters = JSON.parse(stored);
           } catch (err) {
             console.error("Error parsing filters from localStorage:", err);
           }
+        }
+
+        // Merge filters: URL filters take precedence, then localStorage
+        const getFilterValue = (filterKey: string) => {
+          // Check URL filters first
+          if (filterKey === "condition" && urlFilters.condition) {
+            return urlFilters.condition;
+          }
+          if (filterKey === "sponsor" && urlFilters.sponsor) {
+            return urlFilters.sponsor;
+          }
+          if (filterKey === "facility_name" && urlFilters.facilityName) {
+            return urlFilters.facilityName;
+          }
+          if (filterKey === "nct_id" && urlFilters.nctID) {
+            return urlFilters.nctID;
+          }
+          if (filterKey === "organizationId" && urlFilters.organizationId) {
+            return urlFilters.organizationId.toString();
+          }
+          if (filterKey === "siteGroups" && urlFilters.siteGroups) {
+            return urlFilters.siteGroups;
+          }
+
+          // Fallback to localStorage
+          const filter = localStorageFilters.find(
+            (f: any) => f.key === filterKey
+          );
+          return filter?.value;
+        };
+
+        // Add filter parameters
+        const filterParams = [
+          ["condition", "conditions"],
+          ["sponsor", "sponsors"],
+          ["facility_name", "facility_name"],
+          ["nct_id", "nct_id"],
+          ["organizationId", "org_id"],
+          ["siteGroups", "site_tags"],
+        ] as const;
+
+        filterParams.forEach(([filterKey, apiParam]) => {
+          const value = getFilterValue(filterKey);
+          if (value) {
+            // Handle array values (like siteGroups)
+            if (Array.isArray(value)) {
+              if (value.length > 0) {
+                queryParams.push(
+                  `${apiParam}=${encodeURIComponent(value.join(","))}`
+                );
+              }
+            } else {
+              queryParams.push(`${apiParam}=${encodeURIComponent(value)}`);
+            }
+          }
+        });
+
+        // Handle location parameters (from localStorage only, as URL doesn't store these)
+        const stateValue = localStorageFilters.find(
+          (f: any) => f.key === "state"
+        )?.value;
+        const cityValue = localStorageFilters.find(
+          (f: any) => f.key === "city"
+        )?.value;
+        const zipValue = localStorageFilters.find(
+          (f: any) => f.key === "zip"
+        )?.value;
+
+        if (stateValue) {
+          queryParams.push(`state=${encodeURIComponent(stateValue)}`);
+        } else if (cityValue) {
+          queryParams.push(`city=${encodeURIComponent(cityValue)}`);
+        } else if (zipValue) {
+          queryParams.push(`zip=${encodeURIComponent(zipValue)}`);
         }
       }
 

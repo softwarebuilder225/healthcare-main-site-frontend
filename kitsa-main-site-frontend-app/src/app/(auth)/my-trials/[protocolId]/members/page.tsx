@@ -30,7 +30,7 @@ import {
   updateProtocolMember,
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
-import { getOrgUsers } from "@/app/api/kitsa-admin/users";
+import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
 import EditProtocolMemberModal from "@/components/ui/protocols/EditProtocolMemberModal";
 import { UserOrg } from "@/types/auth";
@@ -94,14 +94,14 @@ export default function ProtocolMembersPage() {
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
         ? protocolMembers.filter(
-          (member) =>
-            member.role
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-            (member.created_at || "")
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0
-        )
+            (member) =>
+              member.role
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+              (member.created_at || "")
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0
+          )
         : protocolMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredProtocolMembers(
@@ -147,14 +147,14 @@ export default function ProtocolMembersPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );
@@ -196,7 +196,7 @@ export default function ProtocolMembersPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -219,23 +219,10 @@ export default function ProtocolMembersPage() {
       ? JSON.parse(localStorage.getItem("active-org") || "{}")
       : null;
 
-    getOrgUsers({
+    getCustomerOrgUsers({
       page: 0,
       limit: 100,
-      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
-      kitsa_admin: true,
-    }).then(({ data }) => {
-      const { organizations = [] } = data;
-      const curOrg = organizations.find(
-        (org: any) => org?.org_id === activeOrganization?.id
-      );
-
-      if (!curOrg) {
-        console.error("Invalid organization.");
-        return;
-      }
-
-      const users = curOrg.users || [];
+    }).then(({ data: { users } }) => {
       setPagination((p) => ({
         ...p,
         total: users.length,
@@ -401,8 +388,8 @@ export default function ProtocolMembersPage() {
               .map((item: any) => item?.user_id)
               .includes(member.user_id)
               ? updatedMembers.find(
-                (item: any) => item?.user_id === member.user_id
-              )
+                  (item: any) => item?.user_id === member.user_id
+                )
               : member
           )
         );
