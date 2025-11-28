@@ -24,8 +24,11 @@ import { websiteGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { getUserActiveOrg } from "@/app/api/user/orgs";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 export default function OrganizationManagementPage() {
+  const { user, fetchUserOrgData } = useAuth();
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
@@ -111,9 +114,23 @@ export default function OrganizationManagementPage() {
         setIsAddModalOpen(false);
         showSuccessToast("Organization added successfully!");
       } else {
-        await updateOrg(selectedOrganization.org_uq_id, formData);
+        const updatedOrgUqId = selectedOrganization.org_uq_id;
+        await updateOrg(updatedOrgUqId, formData);
         setIsEditModalOpen(false);
         showSuccessToast("Organization updated successfully!");
+
+        // If the updated organization is the active organization, refresh active-org data
+        if (activeOrganization?.org_uq_id === updatedOrgUqId && user?.id) {
+          try {
+            // Refresh the active organization data to get updated logo_url
+            await fetchUserOrgData(user.id);
+            // Dispatch event to notify Header component to update
+            window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+          } catch (error) {
+            console.error("Failed to refresh active organization:", error);
+            // Don't show error toast as the main update was successful
+          }
+        }
       }
       await fetchOrganizationData(false);
     } catch (error) {

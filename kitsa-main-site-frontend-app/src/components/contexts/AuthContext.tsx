@@ -69,6 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }))
         )
       );
+      // Dispatch event to notify Header component to update
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+      }
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
       await logout();
