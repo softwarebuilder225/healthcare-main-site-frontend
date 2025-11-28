@@ -30,7 +30,7 @@ import AddDocumentsModal from "./AddDocumentsModal";
 // Mockup data
 const regulatoryData = [
   { id: 1, document: "Regulatory Strategy Memo", description: "Pathway (505(b)(1)/(2)), regions, milestones", regulatory_stage: "Pre-IND", category: "Strategy", status: "", tags: [], notes: "AI-ready" },
-  { id: 2, document: "Target Product Profile (TPP) (added because essential)", description: "Desired labeling, claims, endpoints", regulatory_stage: "Pre-IND", category: "Strategy", status: "", tags: [], notes: "Strong AI use case" },
+  { id: 2, document: "Target Product Profile (TPP)", description: "Desired labeling, claims, endpoints", regulatory_stage: "Pre-IND", category: "Strategy", status: "", tags: [], notes: "Strong AI use case" },
   { id: 3, document: "Labeling Gap Assessment", description: "Evidence gaps vs. intended label", regulatory_stage: "Pre-IND", category: "Strategy", status: "", tags: [], notes: "AI-augmented" },
   { id: 4, document: "Protocol Synopsis", description: "Short-form trial concept", regulatory_stage: "Pre-IND → IND", category: "Protocol", status: "", tags: [], notes: "Comes before full protocol" },
   { id: 5, document: "Full Clinical Trial Protocol", description: "ICH E6-compliant detailed protocol", regulatory_stage: "IND", category: "Protocol", status: "in_progress", tags: [], notes: "Auto-expansion from synopsis" },
@@ -115,7 +115,7 @@ export default function MyTrialDashboardPage() {
       accessor: "description",
       renderCell: (row: any) => <span className="text-sm text-gray-800">{row.description}</span>,
       sortable: true,
-      width: "220px",
+      width: "320px",
     },
     {
       label: "Regulatory Stage",
@@ -143,7 +143,7 @@ export default function MyTrialDashboardPage() {
           readonly
           buildPayload={(_row: any, status: string) => ({ status })}
           availableStatus={statusOptions}
-          className={"min-w-[130px]"}
+          className={"min-w-[120px]"}
         />
       ),
       sortable: true,
@@ -163,7 +163,7 @@ export default function MyTrialDashboardPage() {
         />
       ),
       sortable: true,
-      width: "500px",
+      width: "450px",
     },
     {
       label: "Tags",
@@ -289,9 +289,11 @@ export default function MyTrialDashboardPage() {
 
   const handleGoTrialDetail = (id: number) => {
     if (id === 24) {
-      router.push(`/my-trials/${trialId}`);
+      // Open trial page in a new tab
+      window.open(`/my-trials/${trialId}`, "_blank", "noopener,noreferrer");
     } else {
-      router.push(`https://my.kitsa.ai/my-trials/protocol-feasibility/${trialDetails?.trial_id ?? String(trialId)}`);
+      // Open protocols section in a new tab
+      window.open(`/my-protocols/${trialId}/section`, "_blank", "noopener,noreferrer");
     }
   };
 

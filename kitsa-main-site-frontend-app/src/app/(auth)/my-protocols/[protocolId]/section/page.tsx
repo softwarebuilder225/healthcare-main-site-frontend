@@ -285,8 +285,28 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const handleGoTrialDetail = (trialId: string) => {
-    router.push(`/trial-finder/details/${trialId}`);
+  const handleGoTrialDetail = async (trialId: string) => {
+    // router.push(`/trial-finder/details/${trialId}`);
+    try {
+      const response = await fetch(
+        "/data/CLINICAL TRIAL PROTOCOL.docx"
+      );
+      if (!response.ok) {
+        throw new Error("Failed to fetch the protocol file");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${trialId}_CLINICAL_TRIAL_PROTOCOL.docx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error: any) {
+      console.error("Failed to download protocol file: " + error.message);
+    }
   };
 
   const handleDeleteSection = async () => {
@@ -374,8 +394,8 @@ export default function ProtocolFeasibilityPage() {
             !protocolDetails
               ? undefined
               : protocolDetails.trial_title
-              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-              : protocolDetails.trial_id
+                ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+                : protocolDetails.trial_id
           }
         />
 
@@ -500,10 +520,10 @@ export default function ProtocolFeasibilityPage() {
           data={sections}
           loading={loading}
           filters={[]}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
         />
       </MainCard>
       {selectedSection && (
