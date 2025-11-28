@@ -66,7 +66,7 @@ interface IESplitGenerateData {
 }
 
 const adminCreateIESourceSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
+  trial_id: Yup.string().required(),
   version_name: Yup.string().required(),
   trial_title: Yup.string().optional(),
   trial_display_name: Yup.string().optional(),
