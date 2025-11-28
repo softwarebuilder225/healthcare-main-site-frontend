@@ -108,6 +108,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         await checkAuthStatus();
+
+        const userDataString = localStorage.getItem("user-data");
+
+        if (userDataString) {
+          const userData: User = JSON.parse(userDataString);
+          setUser(userData);
+        }
       } catch (error) {
         await logout();
       }
