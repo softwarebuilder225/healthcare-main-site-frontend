@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
 
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MainCard from "@/components/ui/MainCard";
@@ -12,6 +11,9 @@ import {
 } from "@/app/api/kitsa-admin/ie/interim";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { QueryData, TableDefinitions } from "@/types/volunteer-query";
+import CriteriaHeaderWithStages, {
+  TrialInfoSimple,
+} from "@/components/ui/ie/CriteriaHeaderWithStages";
 
 const initialQueryData: QueryData = {
   query_title: "Interim Criteria Global",
@@ -36,19 +38,18 @@ export default function InterimCriteriaDashboard({
 }: {
   params: { trial_id: number };
 }) {
-  const router = useRouter();
   const { trial_id } = params;
 
   // State management
   const [loading, setLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [queryData, setQueryData] = useState<QueryData>(initialQueryData);
-  const [trialIdentifier, setTrialIdentifier] = useState(null);
+  const [trialInfoSimple, setTrialInfoSimple] =
+    useState<TrialInfoSimple | null>(null);
   const [tableDefinitions, setTableDefinitions] = useState<TableDefinitions>(
     {}
   );
 
-  // Fetch table structure
   const fetchVolunteerTableStructure = async () => {
     try {
       const { tables = {} } = await websiteGeneralFilterValues({
@@ -63,10 +64,18 @@ export default function InterimCriteriaDashboard({
   // Fetch global queries
   const fetchIEGlobalQueries = async () => {
     try {
-      const { trial_id: trialIdentifier, ...originalQueryData } =
-        await adminGetIEGlobalQueries(trial_id);
+      const {
+        trial_id: trialIdentifier,
+        split_yn = false,
+        query_mapped_yn = false,
+        ...originalQueryData
+      } = await adminGetIEGlobalQueries(trial_id);
       setQueryData(originalQueryData);
-      setTrialIdentifier(trialIdentifier);
+      setTrialInfoSimple({
+        trial_identifier: trialIdentifier,
+        split_yn,
+        query_mapped_yn,
+      });
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch IE global queries");
     }
@@ -106,11 +115,6 @@ export default function InterimCriteriaDashboard({
     query: { conditions, leftBrackets, rightBrackets, operators },
   }: QueryData) => {
     const errors: string[] = [];
-
-    // if (!query_title || query_title.trim() === "") {
-    //   errors.push("Query Title is required.");
-    //   return errors;
-    // }
 
     if (leftBrackets.length !== rightBrackets.length) {
       errors.push("The number of left and right brackets should be equal.");
@@ -251,12 +255,17 @@ export default function InterimCriteriaDashboard({
 
   return (
     <div className="flex-1 min-h-0 p-6">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-lg font-semibold text-gray-900">
-          {trialIdentifier || trial_id} - Interim Criteria
-        </h1>
-      </div>
+      <CriteriaHeaderWithStages
+        trialId={trial_id}
+        trialIdentifier={
+          trialInfoSimple ? trialInfoSimple.trial_identifier : null
+        }
+        split_yn={trialInfoSimple ? trialInfoSimple.split_yn : false}
+        query_mapped_yn={
+          trialInfoSimple ? trialInfoSimple.query_mapped_yn : false
+        }
+        currentStage="interim"
+      />
 
       <MainCard>
         <QueryBuilder

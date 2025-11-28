@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { LoadingOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -18,13 +17,15 @@ import NewCriteriaModal from "@/components/ui/ie/NewCriteriaModal";
 import { useIESourceChat } from "@/hooks/ieSocketProvider";
 import { useAuth } from "@/components/contexts/AuthContext";
 import WeightSelector from "@/components/ui/ie/WeightSelector";
+import CriteriaHeaderWithStages, {
+  TrialInfoSimple,
+} from "@/components/ui/ie/CriteriaHeaderWithStages";
 
 export default function IESplitDashboard({
   params,
 }: {
   params: { trial_id: number };
 }) {
-  const router = useRouter();
   const { trial_id } = params;
   const { logout } = useAuth();
 
@@ -34,7 +35,8 @@ export default function IESplitDashboard({
   const [isSaving, setIsSaving] = useState(false);
 
   const [sourceCriteria, setSourceCriteria] = useState("");
-  const [trialIdentifier, setTrialIdentifier] = useState(null);
+  const [trialInfoSimple, setTrialInfoSimple] =
+    useState<TrialInfoSimple | null>(null);
   const [minAge, setMinAge] = useState<number | undefined>();
   const [maxAge, setMaxAge] = useState<number | undefined>();
   const [gender, setGender] = useState<string[]>([]);
@@ -66,7 +68,11 @@ export default function IESplitDashboard({
       setIESplitData(ie_split);
       setOriginalIESplitData(ie_split);
       setSourceCriteria(ie_source?.criteria || "");
-      setTrialIdentifier(ie_source?.trial_id);
+      setTrialInfoSimple({
+        trial_identifier: ie_source?.trial_id,
+        split_yn: ie_source?.split_yn,
+        query_mapped_yn: ie_source?.query_mapped_yn,
+      });
       setMinAge(
         ie_source?.minimum_age ? parseInt(ie_source.minimum_age) : undefined
       );
@@ -402,34 +408,39 @@ export default function IESplitDashboard({
 
   return (
     <div className="flex-1 min-h-0 p-6">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-lg font-semibold text-gray-900">
-            {trialIdentifier || trial_id} - IE Split
-          </h1>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="tertiary"
-            size="small"
-            onClick={handleSave}
-            startIcon={isSaving ? <LoadingOutlined /> : <SaveOutlined />}
-            disabled={isSaving}
-            title="Save"
-          />
-          <Button
-            variant="secondary"
-            size="small"
-            onClick={handleSplit}
-            startIcon={
-              isSplitting && !showConfirmModal ? <LoadingOutlined /> : null
-            }
-            disabled={!sourceCriteria || isSplitting}
-            title="Split Criteria"
-          />
-        </div>
-      </div>
+      <CriteriaHeaderWithStages
+        trialId={trial_id}
+        trialIdentifier={
+          trialInfoSimple ? trialInfoSimple.trial_identifier : null
+        }
+        currentStage="split"
+        split_yn={trialInfoSimple ? trialInfoSimple.split_yn : false}
+        query_mapped_yn={
+          trialInfoSimple ? trialInfoSimple.query_mapped_yn : false
+        }
+        actions={
+          <>
+            <Button
+              variant="tertiary"
+              size="small"
+              onClick={handleSave}
+              startIcon={isSaving ? <LoadingOutlined /> : <SaveOutlined />}
+              disabled={isSaving}
+              title="Save"
+            />
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={handleSplit}
+              startIcon={
+                isSplitting && !showConfirmModal ? <LoadingOutlined /> : null
+              }
+              disabled={!sourceCriteria || isSplitting}
+              title="Split Criteria"
+            />
+          </>
+        }
+      />
 
       <MainCard>
         <div className="grid grid-cols-2 gap-6">
