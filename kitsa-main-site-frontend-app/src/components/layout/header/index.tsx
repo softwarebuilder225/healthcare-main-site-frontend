@@ -45,9 +45,13 @@ const usePageDetection = (pathname: string | null) => {
 // Main Header Component
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
-  const activeOrganization = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
+  const [activeOrganization, setActiveOrganization] = useState(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("active-org");
+      return stored ? JSON.parse(stored) : null;
+    }
+    return null;
+  });
   const [availableOrganizations, setAvailableOrganizations] = useState<
     UserOrg[]
   >([]);
@@ -63,6 +67,22 @@ const Header: React.FC = () => {
     HeaderItem[]
   >([]);
   const [isLoadingMenus, setIsLoadingMenus] = useState(true);
+
+  // Listen for active-org updates from localStorage
+  useEffect(() => {
+    const handleActiveOrgUpdate = () => {
+      const stored = localStorage.getItem("active-org");
+      const newActiveOrg = stored ? JSON.parse(stored) : null;
+      setActiveOrganization(newActiveOrg);
+    };
+
+    // Listen for custom event when active-org is updated
+    window.addEventListener("activeOrgUpdated", handleActiveOrgUpdate);
+
+    return () => {
+      window.removeEventListener("activeOrgUpdated", handleActiveOrgUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     const userData = localStorage.getItem("user-data");
@@ -168,11 +188,15 @@ const Header: React.FC = () => {
 
         // Update local state with the result
         localStorage.setItem("active-org", JSON.stringify(response));
+        setActiveOrganization(response); // Update state immediately
 
         // Clear accessible apps cache since permissions may have changed
         clearAccessibleAppsCache();
 
         setShowOrgSwitcher(false); // Go back to main view after selection
+
+        // Dispatch event to notify other components
+        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
 
         // Add this to reload main content
         location.reload();
