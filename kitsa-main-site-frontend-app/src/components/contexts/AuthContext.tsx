@@ -71,12 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
-      localStorage.removeItem("user-data");
-      localStorage.removeItem("active-org");
-      localStorage.removeItem("available-orgs");
-      localStorage.removeItem("all-orgs");
-      setIsAuthenticated(false);
-      setUser(null);
+      await logout();
     } finally {
       setIsLoadingUserData(false);
     }
@@ -93,26 +88,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return true;
       }
 
-      // Only clear state if we get a definitive "not authenticated" response
-      // Don't clear on network errors
-      console.log("Backend returned no user data");
-      localStorage.removeItem("user-data");
-      localStorage.removeItem("active-org");
-      localStorage.removeItem("available-orgs");
-      localStorage.removeItem("all-orgs");
-      setIsAuthenticated(false);
-      setUser(null);
+      await logout();
       return false;
     } catch (error: any) {
       // Don't automatically clear auth state on network errors
       // Only clear if it's a clear authentication failure (401, 403)
       if (error.status === 401 || error.status === 403) {
-        localStorage.removeItem("user-data");
-        localStorage.removeItem("active-org");
-        localStorage.removeItem("available-orgs");
-        localStorage.removeItem("all-orgs");
-        setIsAuthenticated(false);
-        setUser(null);
+        await logout();
       }
 
       return false;
@@ -124,43 +106,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initializeAuth = async () => {
       setLoading(true);
 
-      // Try to get user from localStorage first (for faster UI)
-      const userData = localStorage.getItem("user-data");
-      let hasLocalUser = false;
-
-      if (userData) {
-        try {
-          const parsedUserData = JSON.parse(userData);
-          setUser(parsedUserData);
-          setIsAuthenticated(true);
-          hasLocalUser = true;
-          console.log("✅ Restored user from localStorage");
-        } catch (error) {
-          console.error("Error parsing user data:", error);
-          localStorage.removeItem("user-data");
-        }
-      }
-
-      // Then verify with backend (cookies might be expired)
       try {
-        const isValidAuth = await checkAuthStatus();
-
-        // If backend auth fails but we had local data, it might be a network issue
-        // Don't immediately log out the user, give them a chance
-        if (!isValidAuth && hasLocalUser) {
-          console.warn(
-            "⚠️ Backend auth check failed but user data exists locally"
-          );
-          // You might want to show a warning instead of logging out immediately
-          // For now, we'll trust the backend, but you can modify this behavior
-        }
+        await checkAuthStatus();
       } catch (error) {
-        console.error("Backend auth check error:", error);
-        // Network error - if we have local data, keep user logged in temporarily
-        if (!hasLocalUser) {
-          setIsAuthenticated(false);
-          setUser(null);
-        }
+        await logout();
       }
 
       setLoading(false);
