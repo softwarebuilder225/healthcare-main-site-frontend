@@ -56,6 +56,7 @@ import {
   updateSiteCoordinatesImmediate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
+import { normalizeUrl } from "@/utils/index";
 
 import { SiteLocationMap, SiteImageSlider } from "./components";
 
@@ -1695,9 +1696,17 @@ export default function InformationPage() {
                             <span className="text-sm text-[#3E3E3E]">
                               Email
                             </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {siteDetails?.email || "N/A"}
-                            </span>
+                            {siteDetails?.email &&
+                            siteDetails.email !== "N/A" ? (
+                              <a
+                                href={`mailto:${siteDetails.email}`}
+                                className="text-sm text-[#1677FF] hover:underline break-all"
+                              >
+                                {siteDetails.email}
+                              </a>
+                            ) : (
+                              <span className="text-sm text-[#101828] break-all"></span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1710,9 +1719,19 @@ export default function InformationPage() {
                             <span className="text-sm text-[#3E3E3E]">
                               Website
                             </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {siteDetails?.website_url || "N/A"}
-                            </span>
+                            {siteDetails?.website_url &&
+                            siteDetails.website_url !== "N/A" ? (
+                              <a
+                                href={normalizeUrl(siteDetails.website_url)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-sm text-[#1677FF] hover:underline break-all"
+                              >
+                                {siteDetails.website_url}
+                              </a>
+                            ) : (
+                              <span className="text-sm text-[#101828] break-all"></span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1760,19 +1779,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.facebook_page_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Facebook
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.facebook_page_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.facebook_page_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1794,19 +1808,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.instagram_profile_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Instagram
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.instagram_profile_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.instagram_profile_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1828,19 +1837,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.yelp_business_page_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Yelp
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.yelp_business_page_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.yelp_business_page_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1860,19 +1864,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.tiktok_profile_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             TikTok
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.tiktok_profile_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.tiktok_profile_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1892,19 +1891,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.snapchat_profile_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Snapchat
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.snapchat_profile_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.snapchat_profile_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1924,19 +1918,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.twitter_profile_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Twitter
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.twitter_profile_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.twitter_profile_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1956,19 +1945,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.linkedIn_page_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             LinkedIn
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.linkedIn_page_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.linkedIn_page_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1988,19 +1972,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.gitHub_profile_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             GitHub
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.gitHub_profile_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.gitHub_profile_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -2020,19 +1999,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.youtube_channel_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             YouTube
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.youtube_channel_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.youtube_channel_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -2054,19 +2028,14 @@ export default function InformationPage() {
                           className="w-5 h-5 text-[#4A5565] flex-shrink-0"
                         />
                         <div className="flex flex-col min-w-0 flex-1">
-                          <a
-                            href={parseSocialProfileValue(
-                              formData.pinterest_profile_url
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#3E3E3E] hover:underline break-all"
-                          >
+                          <span className="text-sm text-[#3E3E3E] break-all">
                             Pinterest
-                          </a>
+                          </span>
                           <a
-                            href={parseSocialProfileValue(
-                              formData.pinterest_profile_url
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.pinterest_profile_url
+                              )
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
