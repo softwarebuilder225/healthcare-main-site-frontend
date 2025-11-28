@@ -181,7 +181,7 @@ export const mobileAuthMenu: HeaderItem[] = [
   {
     label: "My Trials",
     href: "/my-trials",
-    id: "mytr",
+    id: "myt",
     path: "/my-trials",
   },
   {
@@ -452,7 +452,7 @@ export const desktopAuthMenu: HeaderItem[] = [
   {
     label: "My Trials",
     href: "/my-trials",
-    id: "mytr",
+    id: "myt",
     path: "/my-trials",
   },
   {
