@@ -285,7 +285,7 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const handleGoTrialDetail = async (trialId: string) => {
+  const handleGoDocumentHub = async (trialId: string) => {
     // router.push(`/trial-finder/details/${trialId}`);
     try {
       const response = await fetch(
@@ -408,9 +408,9 @@ export default function ProtocolFeasibilityPage() {
                 {isKitsaAdmin && protocolDetails?.trial_id && (
                   <Button
                     variant="primary"
-                    title="Generate Protocol"
+                    title="Document Hub"
                     onClick={() =>
-                      handleGoTrialDetail(protocolDetails.trial_id)
+                      handleGoDocumentHub(protocolDetails.trial_id)
                     }
                   />
                 )}
