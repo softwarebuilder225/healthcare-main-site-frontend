@@ -50,6 +50,8 @@ const deleteTeamMembersSchema = Yup.object().shape({
 // NEW: schemas for the deliverables & sections APIs
 const trialDeliverablesSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
+  page: Yup.number().min(0).optional(),
+  limit: Yup.number().min(1).max(100).optional(),
 });
 
 const updateTrialDeliverablesSchema = Yup.object().shape({
@@ -107,6 +109,25 @@ const updateWorkflowStageInstanceSchema = Yup.object().shape({
   section_id: Yup.number().required(),
   workflow_stage_id: Yup.number().required(),
   is_editable: Yup.boolean().required(),
+});
+
+const availableDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+});
+
+const updateDeliverableSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  description: Yup.string().optional(),
+  stage: Yup.string().optional(),
+  category: Yup.string().optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const reorderDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  deliverable_ids: Yup.array().of(Yup.number().required()).required(),
 });
 
 // API Functions
@@ -262,11 +283,15 @@ export const deleteTeamMembers = async (
 };
 
 // Get trial deliverables
-export const getTrialDeliverables = async (my_trials_id: number) => {
-  await trialDeliverablesSchema.validate({ my_trials_id });
+export const getTrialDeliverables = async (
+  my_trials_id: number,
+  params?: { page?: number; limit?: number }
+) => {
+  await trialDeliverablesSchema.validate({ my_trials_id, ...params });
 
   const response = await apbApiClient.get(
-    `/my-trials/deliverables/${my_trials_id}`
+    `/my-trials/deliverables/${my_trials_id}`,
+    { params }
   );
 
   if (response.data?.status === "error") {
@@ -278,19 +303,44 @@ export const getTrialDeliverables = async (my_trials_id: number) => {
   return response.data?.data;
 };
 
-// Update trial deliverables
+// NEW: Get available deliverables (with is_added flag) for a trial
+export const getAvailableDeliverables = async (my_trials_id: number) => {
+  await availableDeliverablesSchema.validate({ my_trials_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/deliverables/${my_trials_id}/available`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message ||
+      "Failed to fetch available deliverables for trial"
+    );
+  }
+
+  // {
+  //   my_trials_id,
+  //   trial_id,
+  //   deliverables: AvailableDeliverableResponse[],
+  //   summary: { total_available, total_added, total_not_added }
+  // }
+  return response.data?.data;
+};
+
+// Update trial deliverables (add/remove by deliverable_uq_ids)
 export const updateTrialDeliverables = async (
   my_trials_id: number,
   deliverable_uq_ids: string[]
 ) => {
   const payload = {
     my_trials_id,
-    // user_id and org_id will be filled from KitsaAdminContext on the backend
     deliverable_uq_ids,
   };
 
+  // validate input
   await updateTrialDeliverablesSchema.validate(payload);
 
+  // backend expects body: { deliverable_uq_ids }
   const response = await apbApiClient.put(
     `/my-trials/deliverables/${my_trials_id}`,
     { deliverable_uq_ids }
@@ -302,7 +352,76 @@ export const updateTrialDeliverables = async (
     );
   }
 
-  // data: { my_trials_id, deliverables: [...], summary: {...} }
+  // data: {
+  //   my_trials_id,
+  //   deliverables: [...],
+  //   summary: { total, added, removed, unchanged }
+  // }
+  return response.data?.data;
+};
+
+// Update a single deliverable (description, stage, category, status, notes, tags)
+export const updateDeliverable = async (
+  deliverable_id: number,
+  data: {
+    description?: string;
+    stage?: string;
+    category?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+  }
+) => {
+  const payload = { deliverable_id, ...data };
+  await updateDeliverableSchema.validate(payload);
+
+  // user_id and org_id are filled from CurrentUserContext on the backend
+  const response = await apbApiClient.put(
+    `/my-trials/deliverable/${deliverable_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update deliverable"
+    );
+  }
+
+  // data: {
+  //   deliverable_id,
+  //   deliverable_uq_id,
+  //   name,
+  //   description,
+  //   stage,
+  //   category,
+  //   status,
+  //   notes,
+  //   tags,
+  //   updated_at
+  // }
+  return response.data?.data;
+};
+
+// Reorder deliverables for a trial (admin-only backend)
+export const reorderTrialDeliverables = async (
+  my_trials_id: number,
+  deliverable_ids: number[]
+) => {
+  const payload = { my_trials_id, deliverable_ids };
+  await reorderDeliverablesSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/deliverables/${my_trials_id}/reorder`,
+    { deliverable_ids }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to reorder trial deliverables"
+    );
+  }
+
+  // data: { my_trials_id, deliverables: [{ id, deliverable_uq_id, name, display_order, category, stage }] }
   return response.data?.data;
 };
 

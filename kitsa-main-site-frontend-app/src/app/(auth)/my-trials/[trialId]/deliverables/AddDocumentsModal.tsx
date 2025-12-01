@@ -1,6 +1,12 @@
 "use client";
-import React, { useMemo } from "react";
-import { PlusOutlined, CheckOutlined, CloseOutlined } from "@ant-design/icons";
+import React, { useMemo, useState } from "react";
+import {
+  PlusOutlined,
+  CheckOutlined,
+  CloseOutlined,
+  CaretUpOutlined,
+  CaretDownOutlined,
+} from "@ant-design/icons";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
@@ -19,6 +25,7 @@ interface AddDocumentsModalProps {
   onSearchChange: (value: string) => void;
   onSave: () => void;
   isSaving: boolean;
+  isLoading: boolean;
 }
 
 export default function AddDocumentsModal({
@@ -32,7 +39,11 @@ export default function AddDocumentsModal({
   onSearchChange,
   onSave,
   isSaving,
+  isLoading,
 }: AddDocumentsModalProps) {
+  const [sortBy, setSortBy] = useState<"name" | "category" | "stage" | null>("name");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>("asc");
+
   const filteredDocuments = useMemo(() => {
     const kw = (searchValue || "").toLowerCase().trim();
     if (!kw) return allDocuments;
@@ -44,11 +55,56 @@ export default function AddDocumentsModal({
     );
   }, [searchValue, allDocuments]);
 
-  // "Added" is driven ONLY by selectedDocuments so it updates
-  // immediately when you remove in the modal or after save.
-  const isAdded = (id: number) => selectedDocuments.includes(id);
+  const sortedDocuments = useMemo(() => {
+    if (!sortBy || !sortDirection) return filteredDocuments;
+    const docs = [...filteredDocuments];
 
+    docs.sort((a, b) => {
+      const aVal = (a[sortBy] ?? "").toString().toLowerCase();
+      const bVal = (b[sortBy] ?? "").toString().toLowerCase();
+      if (aVal === bVal) return 0;
+      if (sortDirection === "asc") return aVal < bVal ? -1 : 1;
+      return aVal > bVal ? -1 : 1;
+    });
+
+    return docs;
+  }, [filteredDocuments, sortBy, sortDirection]);
+
+  const isAdded = (id: number) => selectedDocuments.includes(id);
   const isSelectionChanged = selectedDocuments.length > 0;
+
+  const handleSortClick = (column: "name" | "category" | "stage") => {
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortDirection("asc");
+    } else if (sortDirection === "asc") {
+      setSortDirection("desc");
+    } else if (sortDirection === "desc") {
+      setSortBy(null);
+      setSortDirection(null);
+    } else {
+      setSortDirection("asc");
+    }
+  };
+
+  const renderCaret = (column: "name" | "category" | "stage") => (
+    <span className="flex flex-col ml-1 gap-[2px]">
+      <CaretUpOutlined
+        className={`text-xs ${sortBy === column && sortDirection === "asc"
+          ? "text-[#D9D9D9] font-semibold"
+          : "text-[#8C8C8C]"
+          }`}
+        style={{ fontSize: "10px" }}
+      />
+      <CaretDownOutlined
+        className={`text-xs -mt-1 ${sortBy === column && sortDirection === "desc"
+          ? "text-[#D9D9D9] font-semibold"
+          : "text-[#8C8C8C]"
+          }`}
+        style={{ fontSize: "10px" }}
+      />
+    </span>
+  );
 
   return (
     <Modal
@@ -126,83 +182,105 @@ export default function AddDocumentsModal({
             onChange={(e) => onSearchChange(e.target.value)}
             variant="primary"
             className="w-full"
+            disabled={isLoading}
           />
         </div>
 
         {/* Documents List Table */}
-        <div className="border border-gray-200 rounded-lg overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-700">
-                  Document ID
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-700">
-                  Name
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-700">
-                  Category
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-700">
-                  Stage
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-gray-700">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {filteredDocuments.map((doc) => {
-                const added = isAdded(doc.id);
-                return (
-                  <tr key={doc.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-2 text-sm text-gray-700 font-mono">
-                      {doc.id}
-                    </td>
-                    <td className="px-4 py-2 text-sm text-gray-900">
-                      {doc.name}
-                    </td>
-                    <td className="px-4 py-2 text-sm text-gray-600">
-                      {doc.category}
-                    </td>
-                    <td className="px-4 py-2 text-sm text-gray-600">
-                      {doc.stage}
-                    </td>
-                    <td className="px-4 py-2">
-                      {added ? (
-                        <span
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-medium bg-green-100 text-green-700"
-                          aria-label="document-added"
-                          title="Added"
-                        >
-                          <CheckOutlined className="text-[10px]" /> Added
-                        </span>
-                      ) : (
-                        <Button
-                          variant="primary"
-                          title=""
-                          onClick={() => onToggleSelect(doc.id)}
-                          startIcon={<PlusOutlined />}
-                          className="h-8 px-3 text-xs"
-                          noGap={true}
-                        />
-                      )}
+        <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[200px]">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <Spin size="large" />
+            </div>
+          ) : (
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-700 cursor-pointer select-none group"
+                    onClick={() => handleSortClick("name")}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      Name
+                      {renderCaret("name")}
+                    </span>
+                  </th>
+                  <th
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-700 cursor-pointer select-none group"
+                    onClick={() => handleSortClick("category")}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      Category
+                      {renderCaret("category")}
+                    </span>
+                  </th>
+                  <th
+                    className="px-4 py-2 text-left text-xs font-medium text-gray-700 cursor-pointer select-none group"
+                    onClick={() => handleSortClick("stage")}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      Stage
+                      {renderCaret("stage")}
+                    </span>
+                  </th>
+                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-700">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {sortedDocuments.map((doc, index) => {
+                  const added = isAdded(doc.id);
+                  return (
+                    <tr
+                      key={`${doc.id ?? "no-id"}-${index}`}
+                      className="hover:bg-gray-50"
+                    >
+                      <td className="px-4 py-2 text-sm text-gray-900">
+                        {doc.name}
+                      </td>
+                      <td className="px-4 py-2 text-sm text-gray-600">
+                        {doc.category}
+                      </td>
+                      <td className="px-4 py-2 text-sm text-gray-600">
+                        {doc.stage}
+                      </td>
+                      <td className="px-4 py-2">
+                        {added ? (
+                          <span
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-medium bg-green-100 text-green-700"
+                            aria-label="document-added"
+                            title="Added"
+                          >
+                            <CheckOutlined className="text-[10px]" /> Added
+                          </span>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            title=""
+                            onClick={() => onToggleSelect(doc.id)}
+                            startIcon={<PlusOutlined />}
+                            className="h-8 px-3 text-xs"
+                            noGap={true}
+                          />
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {sortedDocuments.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-6 text-sm text-center text-gray-500"
+                    >
+                      No documents found.
                     </td>
                   </tr>
-                );
-              })}
-              {filteredDocuments.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-4 py-6 text-sm text-center text-gray-500"
-                  >
-                    No documents found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </Modal>
