@@ -9,6 +9,7 @@ import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -322,9 +323,23 @@ export default function MyTrialDeliverablesPage() {
     {
       label: "Document",
       accessor: "name",
-      renderCell: (row: DeliverableRow) => (
-        <span className="text-sm text-gray-900">{row.name}</span>
-      ),
+      renderCell: (row: DeliverableRow) => {
+        const displayTitle = row.name;
+        return (
+          <Button
+            variant="primary"
+            title={displayTitle}
+            onClick={() => {
+              window.open(
+                `/my-trials/${trialId}/deliverables/${row.id}/section`,
+                "_blank",
+              );
+            }}
+            className="text-black text-[0.75rem] py-[0.25rem] w-full"
+          />
+        );
+      },
+      width: "320px",
       sortable: true,
     },
     {
