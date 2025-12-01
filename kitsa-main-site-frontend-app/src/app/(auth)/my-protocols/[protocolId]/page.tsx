@@ -9,7 +9,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { myProtocolsDetail, myProtocolsEdit } from "@/app/api/my-protocols";
+import { myTrialsDetail, myTrialsEdit } from "@/app/api/my-protocols";
 import ProtocolForm from "@/components/ui/protocols/ProtocolForm";
 
 export default function ProtocolEditPage() {
@@ -42,8 +42,8 @@ export default function ProtocolEditPage() {
     setLoading(true);
     if (protocolId && protocolId !== "add") {
       setIsAddMode(false);
-      myProtocolsDetail({
-        protocol_id: protocolId,
+      myTrialsDetail({
+        trial_id: protocolId,
       })
         .then((responseData: any) => {
           setSponsorTrial({
@@ -78,7 +78,7 @@ export default function ProtocolEditPage() {
       if (isAddMode) {
         console.error("Can't create protocol.");
       } else {
-        await myProtocolsEdit(payload);
+        await myTrialsEdit(payload);
         showSuccessToast("Successfully updated");
       }
       router.push(`/my-protocols`);

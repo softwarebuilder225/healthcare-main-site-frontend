@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from "react";
 
 import {
-  myProtocolsDetail,
-  retrieveProtocolSection,
+  myTrialsDetail,
+  retrieveMyTrialsSection,
   updateProtocolSectionMembers,
   updateWorkflowStageEditability,
   retrieveWorkflowDetails,
@@ -29,9 +29,9 @@ import { AutocompleteOption } from "@/types/pipelines";
 export default function SectionWorkflowPage({
   params,
 }: {
-  params: { protocolId: number; sectionId: number };
+  params: { trialId: string; deliverableId: number; sectionId: number };
 }) {
-  const { protocolId, sectionId } = params;
+  const { trialId, deliverableId, sectionId } = params;
 
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
@@ -99,13 +99,13 @@ export default function SectionWorkflowPage({
           },
           { workflow_stages = [] },
         ] = await Promise.all([
-          retrieveProtocolSection(protocolId, sectionId),
-          myProtocolsDetail({ protocol_id: protocolId }),
+          retrieveMyTrialsSection(deliverableId, sectionId),
+          myTrialsDetail({ trial_id: trialId }),
           getCustomerOrgUsers({
             page: 0,
             limit: 100,
           }),
-          retrieveWorkflowDetails(protocolId, sectionId),
+          retrieveWorkflowDetails(deliverableId, sectionId),
         ]);
 
         setProtocolSection(sectionData);
@@ -145,7 +145,7 @@ export default function SectionWorkflowPage({
 
     try {
       await updateWorkflowStageEditability(
-        protocolId,
+        deliverableId,
         sectionId,
         stageId,
         isEditable
@@ -178,7 +178,7 @@ export default function SectionWorkflowPage({
       }));
 
       const updateForm = {
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         stage_updates: stageUpdates,
       };
@@ -205,7 +205,7 @@ export default function SectionWorkflowPage({
     { title: "My Protocols", to: "/my-protocols" },
     {
       title: `Section Dashboard`,
-      to: `/my-protocols/${protocolId}/section`,
+      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
     },
     { title: "Edit Workflow" },
   ];

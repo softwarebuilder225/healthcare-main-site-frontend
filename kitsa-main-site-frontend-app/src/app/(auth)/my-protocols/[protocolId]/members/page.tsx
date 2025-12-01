@@ -28,7 +28,7 @@ import {
   createProtocolMember,
   deleteProtocolMember,
   updateProtocolMember,
-  myProtocolsDetail,
+  myTrialsDetail,
 } from "@/app/api/my-protocols";
 import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
@@ -233,7 +233,7 @@ export default function ProtocolMembersPage() {
 
   const retrieveProtocolDetails = useCallback(() => {
     setLoading(true);
-    myProtocolsDetail({ protocol_id: protocolId })
+    myTrialsDetail({ trial_id: protocolId })
       .then((response) => {
         setProtocolInfo(response);
         setProtocolMembers(response?.team_members || []);

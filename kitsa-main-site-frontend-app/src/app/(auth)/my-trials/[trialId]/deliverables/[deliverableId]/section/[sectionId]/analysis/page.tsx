@@ -5,9 +5,9 @@ import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
   getProtocolConverstion,
-  myProtocolsDetail,
+  myTrialsDetail,
   checkConversationStatus,
-  retrieveProtocolSection,
+  retrieveMyTrialsSection,
   retrieveProtocolSectionContent,
   updateProtocolSectionContent,
   updateProtocolSectionContentLock,
@@ -67,10 +67,10 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 export default function ProtocolFeasibilityAnalysisPage({
   params,
 }: {
-  params: { protocolId: number; sectionId: number };
+  params: { trialId: number; deliverableId: number; sectionId: number };
 }) {
   const { isAuthenticated, user, logout } = useAuth();
-  const { protocolId, sectionId } = params;
+  const { trialId, deliverableId, sectionId } = params;
 
   // Replace the single loading flag with staged loading flags
   const [coreLoading, setCoreLoading] = useState(true);
@@ -193,11 +193,11 @@ export default function ProtocolFeasibilityAnalysisPage({
     try {
       const [conversationResponse, historyData] = await Promise.all([
         enterProtocolSectionChat({
-          protocol_id: protocolId,
+          deliverable_id: deliverableId,
           section_id: sectionId,
         }),
         filterProtocolSectionChatHistory({
-          protocol_id: protocolId,
+          deliverable_id: deliverableId,
           section_id: sectionId,
         }),
       ]);
@@ -224,13 +224,18 @@ export default function ProtocolFeasibilityAnalysisPage({
     } catch (error: any) {
       console.error("Failed to refresh conversation", error);
     }
-  }, [protocolId, sectionId, normalizeConversationResponse, extractChatStatus]);
+  }, [
+    deliverableId,
+    sectionId,
+    normalizeConversationResponse,
+    extractChatStatus,
+  ]);
 
   const checkConversationHeartbeat = useCallback(async () => {
     if (!currentConversation) return;
     try {
       const data = await checkConversationStatus(
-        protocolId,
+        deliverableId,
         currentConversation.conversation_id
       );
       const nextStatus = data?.status || chatStatus;
@@ -245,7 +250,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       console.error("Failed to check conversation status", error);
     }
   }, [
-    protocolId,
+    deliverableId,
     currentConversation,
     chatStatus,
     clearStatusPolling,
@@ -301,7 +306,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   // WebSocket connection with improved lifecycle management
   const webSocket = useProtocolChat(
-    protocolId,
+    deliverableId,
     {
       onError: (message: string) => {
         console.error(message);
@@ -450,7 +455,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         });
       },
     },
-    `/ws/abp/protocol/${protocolId}/ws/tool`
+    `/ws/abp/my-trials/${deliverableId}/ws/tool`
   );
 
   // Helper: format various payloads into a single line for UI
@@ -564,7 +569,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setSaving(true);
     try {
       const { comments } = await getComments(
-        protocolId,
+        deliverableId,
         sectionId,
         sectionContent.id
       );
@@ -581,7 +586,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setSaving(true);
     try {
       const { content_versions_feedbacks = [] } = await getFeedbacks(
-        protocolId,
+        deliverableId,
         sectionId
       );
       setFeedbackItems(
@@ -609,7 +614,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setLoadingContentVersion(true);
     setShowContentVersionModal(true);
     retrieveProtocolSectionContent(
-      protocolId,
+      deliverableId,
       sectionId,
       event.content_version_id
     )
@@ -630,14 +635,14 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   useEffect(() => {
     fetchComments();
-  }, [protocolId, sectionId, sectionContent]);
+  }, [deliverableId, sectionId, sectionContent]);
 
   // Load conversation
   const fetchConversation = async (conversationId: number) => {
     setChatLoading(true);
     try {
       const conversation = await getProtocolConverstion(
-        protocolId,
+        deliverableId,
         conversationId
       );
       setCurrentConversation(conversation);
@@ -659,11 +664,11 @@ export default function ProtocolFeasibilityAnalysisPage({
       try {
         const [conversationResponse, historyData] = await Promise.all([
           enterProtocolSectionChat({
-            protocol_id: protocolId,
+            deliverable_id: deliverableId,
             section_id: sectionId,
           }),
           filterProtocolSectionChatHistory({
-            protocol_id: protocolId,
+            deliverable_id: deliverableId,
             section_id: sectionId,
           }),
         ]);
@@ -699,7 +704,12 @@ export default function ProtocolFeasibilityAnalysisPage({
     return () => {
       cancelled = true;
     };
-  }, [protocolId, sectionId, extractChatStatus, normalizeConversationResponse]);
+  }, [
+    deliverableId,
+    sectionId,
+    extractChatStatus,
+    normalizeConversationResponse,
+  ]);
 
   // 2) Core section data (can be slower, ChatBox waits on this)
   useEffect(() => {
@@ -714,11 +724,11 @@ export default function ProtocolFeasibilityAnalysisPage({
           { workflow_stages = [] },
           { content_versions_feedbacks = [] },
         ] = await Promise.all([
-          myProtocolsDetail({ protocol_id: protocolId }),
-          retrieveProtocolSection(protocolId, sectionId),
-          retrieveProtocolSectionContent(protocolId, sectionId),
-          retrieveWorkflowDetails(protocolId, sectionId),
-          getFeedbacks(protocolId, sectionId),
+          myTrialsDetail({ trial_id: trialId }),
+          retrieveMyTrialsSection(deliverableId, sectionId),
+          retrieveProtocolSectionContent(deliverableId, sectionId),
+          retrieveWorkflowDetails(deliverableId, sectionId),
+          getFeedbacks(deliverableId, sectionId),
         ]);
 
         if (cancelled) return;
@@ -733,7 +743,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         );
 
         const { events } = await retrieveWorkflowActivities(
-          protocolId,
+          deliverableId,
           sectionId
         );
         if (!cancelled) setEvents(events);
@@ -749,7 +759,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     return () => {
       cancelled = true;
     };
-  }, [protocolId, sectionId]);
+  }, [deliverableId, sectionId]);
 
   // Set current workflow stage
   useEffect(() => {
@@ -821,7 +831,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setNewChatCreating(true);
     try {
       const conversation = await startNewChat({
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         force_new: true,
         message_limit: 50,
@@ -860,7 +870,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setSaving(true);
     try {
       const { is_locked, locked_by } = await updateProtocolSectionContentLock({
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         content_version_id: sectionContent.id,
         action,
@@ -890,7 +900,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setSaving(true);
     try {
       await updateProtocolSectionContent({
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         content_version_id: sectionContent.id,
         content,
@@ -915,7 +925,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setSaving(true);
     try {
       await updateWorkflowStatus({
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         content_version_id: sectionContent.id,
         workflow_action: {
@@ -928,15 +938,15 @@ export default function ProtocolFeasibilityAnalysisPage({
 
       // Refresh data
       const [sectionContentData, { workflow_stages = [] }] = await Promise.all([
-        retrieveProtocolSectionContent(protocolId, sectionId),
-        retrieveWorkflowDetails(protocolId, sectionId),
+        retrieveProtocolSectionContent(deliverableId, sectionId),
+        retrieveWorkflowDetails(deliverableId, sectionId),
       ]);
 
       setSectionContent(sectionContentData);
       setWorkflowStages(workflow_stages);
 
       const { events } = await retrieveWorkflowActivities(
-        protocolId,
+        deliverableId,
         sectionId
       );
       setEvents(events);
@@ -953,7 +963,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
       setSaving(true);
       try {
-        await addComment(protocolId, sectionId, sectionContent.id, {
+        await addComment(deliverableId, sectionId, sectionContent.id, {
           comment_text: comment_text,
           comment_type: comment_type,
           ...(comment_type === "comment" && {
@@ -983,7 +993,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const handleReplyComment = async (commentId: number, comment: string) => {
     setSaving(true);
     try {
-      await replyComment(protocolId, sectionId, commentId, {
+      await replyComment(deliverableId, sectionId, commentId, {
         comment_text: comment,
         comment_type: "comment",
       });
@@ -1005,7 +1015,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       try {
         if (comment_type == "comment") {
           await editComment(
-            protocolId,
+            deliverableId,
             sectionId,
             sectionContent.id,
             commentId,
@@ -1015,7 +1025,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           );
           await fetchComments();
         } else {
-          await updateFeedback(protocolId, sectionId, commentId, {
+          await updateFeedback(deliverableId, sectionId, commentId, {
             comment_text: comment,
           });
           await fetchFeedbacks();
@@ -1037,7 +1047,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       try {
         if (comment_type === "comment") {
           await editComment(
-            protocolId,
+            deliverableId,
             sectionId,
             sectionContent.id,
             comment_id,
@@ -1048,7 +1058,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
           await fetchComments();
         } else {
-          await updateFeedback(protocolId, sectionId, comment_id, {
+          await updateFeedback(deliverableId, sectionId, comment_id, {
             is_resolved: true,
           });
           await fetchFeedbacks();
@@ -1071,7 +1081,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       try {
         if (comment_type === "comment") {
           await editComment(
-            protocolId,
+            deliverableId,
             sectionId,
             sectionContent.id,
             comment_id,
@@ -1081,7 +1091,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           );
           await fetchComments();
         } else {
-          await updateFeedback(protocolId, sectionId, comment_id, {
+          await updateFeedback(deliverableId, sectionId, comment_id, {
             is_resolved: false,
           });
           await fetchFeedbacks();
@@ -1104,7 +1114,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       try {
         if (comment_type === "comment") {
           await deleteComment(
-            protocolId,
+            deliverableId,
             sectionId,
             sectionContent.id,
             comment_id
@@ -1112,7 +1122,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
           await fetchComments();
         } else {
-          await deleteFeedback(protocolId, sectionId, comment_id);
+          await deleteFeedback(deliverableId, sectionId, comment_id);
           await fetchFeedbacks();
         }
       } catch (error: any) {
@@ -1160,7 +1170,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     setSaving(true);
     try {
       await deleteConversation(
-        protocolId,
+        deliverableId,
         conversationToDelete.conversation_id
       );
 
@@ -1213,7 +1223,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       title: protocol?.trial_id
         ? `Section Dashboard (${protocol.trial_id})`
         : "Section Dashboard",
-      to: `/my-protocols/${protocolId}/section`,
+      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
     },
     { title: section?.title || "loading..." },
   ];

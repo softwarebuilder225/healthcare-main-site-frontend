@@ -16,21 +16,22 @@ import Spin from "@/components/ui/Spin";
 import { ActiveOrgUser } from "@/types/user";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileImage from "@/components/ui/ProfileImage";
+import { ProtocolTeamMember } from "@/types/protocol-agent";
 import {
-  ProtocolTeamMember,
-} from "@/types/protocol-agent";
-import {
-  getTeamMembers,
-  addTeamMembers,
-  updateTeamMembers,
-  deleteTeamMembers,
-} from "@/app/api/my-trials/apb";
+  adminGetTeamMembers,
+  adminAddTeamMembers,
+  adminUpdateTeamMembers,
+  adminDeleteTeamMembers,
+} from "@/app/api/kitsa-admin/manage/my-trials";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
 import EditProtocolMemberModal from "@/components/ui/protocols/EditProtocolMemberModal";
 
-export default function TrialMembersPage() {
-  const params = useParams();
+export default function TrialMembersPage({
+  params,
+}: {
+  params: { orgId: number; trialId: number };
+}) {
   const FILTERS_STORAGE_KEY = "my-trial-members-table-filters";
   const { orgId, trialId } = params;
 
@@ -148,7 +149,7 @@ export default function TrialMembersPage() {
     if (!curMember) return;
     setIsDeleting(true);
     try {
-      await deleteTeamMembers(Number(trialId), [curMember.user_id]);
+      await adminDeleteTeamMembers(orgId, trialId, [curMember.user_id]);
       setTrialMembers(
         trialMembers.filter((member) => member.user_id !== curMember.user_id)
       );
@@ -169,7 +170,7 @@ export default function TrialMembersPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -190,7 +191,7 @@ export default function TrialMembersPage() {
     getOrgUsers({
       page: 0,
       limit: 100,
-      org_id: parseInt(orgId as string),
+      org_id: orgId,
       kitsa_admin: true,
     }).then(({ data }) => {
       const { organizations = [] } = data;
@@ -214,9 +215,9 @@ export default function TrialMembersPage() {
 
   const retrieveTrialMembers = useCallback(() => {
     setLoading(true);
-    getTeamMembers(Number(trialId))
-      .then((members) => {
-        setTrialMembers(members || []);
+    adminGetTeamMembers(orgId, trialId)
+      .then(({ team_members }) => {
+        setTrialMembers(team_members || []);
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to fetch trial members");
@@ -321,7 +322,7 @@ export default function TrialMembersPage() {
   const createTrialMemberHandler = async (data: any) => {
     setIsSaving(true);
     try {
-      await addTeamMembers(Number(trialId), [data]);
+      await adminAddTeamMembers(orgId, trialId, [data]);
       retrieveTrialMembers();
       setShowNewModal(false);
     } catch (err: any) {
@@ -335,7 +336,9 @@ export default function TrialMembersPage() {
     if (!curMember) return;
     setIsSaving(true);
     try {
-      await updateTeamMembers(Number(trialId), [{ user_id: curMember.user_id, ...data }]);
+      await adminUpdateTeamMembers(orgId, trialId, [
+        { user_id: curMember.user_id, ...data },
+      ]);
       retrieveTrialMembers();
       showSuccessToast("Successfully updated.");
     } catch (err: any) {
@@ -349,9 +352,7 @@ export default function TrialMembersPage() {
   return (
     <div className="flex-1 min-h-0">
       <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
-          Trial Management
-        </h2>
+        <h2 className="text-lg font-medium text-gray-800">Trial Management</h2>
         <p className="text-sm text-gray-600 mt-1">Edit Trial Members.</p>
       </div>
       <div className="flex-1 min-h-0">
@@ -376,8 +377,9 @@ export default function TrialMembersPage() {
               isOpen={showDeleteModal}
               onClose={() => setShowDeleteModal(false)}
               title="Confirm to delete the member"
-              description={`Are you sure to delete ${curMember?.details?.name || curMember.user_id
-                }(${curMember.role})?`}
+              description={`Are you sure to delete ${
+                curMember?.details?.name || curMember.user_id
+              }(${curMember.role})?`}
               loading={isDeleting}
               onConfirm={deleteMemberHandler}
             />
@@ -397,9 +399,7 @@ export default function TrialMembersPage() {
           loading={isSaving}
           orgUsers={orgMembers.filter(
             (member) =>
-              !trialMembers
-                .map((item) => item.user_id)
-                .includes(member.user_id)
+              !trialMembers.map((item) => item.user_id).includes(member.user_id)
           )}
           onSave={createTrialMemberHandler}
         />

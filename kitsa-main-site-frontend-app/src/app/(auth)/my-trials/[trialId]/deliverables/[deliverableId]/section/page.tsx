@@ -22,11 +22,11 @@ import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  myProtocolsUpdate,
-  filterProtocolSections,
-  myProtocolsDetail,
-  updateProtocolSection,
-  deleteProtocolSection,
+  myTrialsUpdate,
+  filterMyTrialsSections,
+  myTrialsDetail,
+  updateMyTrialsSection,
+  deleteMyTrialsSection,
 } from "@/app/api/my-protocols";
 import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -36,7 +36,9 @@ import StatusCell from "@/components/ui/table/cell/StatusCell";
 export default function ProtocolFeasibilityPage() {
   const router = useRouter();
   const params = useParams();
-  const protocolId = params.protocolId as string;
+
+  const trialId = params.trialId as string;
+  const deliverableId = params.deliverableId as string;
 
   const [protocolDetails, setProtocolDetails] =
     useState<ProtocolDetails | null>(null);
@@ -82,7 +84,7 @@ export default function ProtocolFeasibilityPage() {
                 sectionName
               );
               router.push(
-                `/my-protocols/${protocolId}/section/${row.id}/analysis`
+                `/my-trials/${trialId}/deliverables/${deliverableId}/section/${row.id}/analysis`
               );
             }}
             className="text-black text-[0.75rem] py-[0.25rem]"
@@ -113,7 +115,7 @@ export default function ProtocolFeasibilityPage() {
         <NoteCell
           row={row}
           value={value}
-          api={updateProtocolSection}
+          api={updateMyTrialsSection}
           buildPayload={(row: ProtocolSection, notes) => ({
             protocol_id: row.protocol_id,
             section_id: row.id,
@@ -135,7 +137,7 @@ export default function ProtocolFeasibilityPage() {
       ) => (
         <TagCell
           row={row}
-          api={updateProtocolSection}
+          api={updateMyTrialsSection}
           buildPayload={(row: ProtocolSection, tags: any) => ({
             protocol_id: row.protocol_id,
             section_id: row.id,
@@ -163,7 +165,9 @@ export default function ProtocolFeasibilityPage() {
               />
             ),
             onClick: () => {
-              router.push(`/my-protocols/${protocolId}/section/${row.id}`);
+              router.push(
+                `/my-trials/${trialId}/deliverables/${deliverableId}/section/${row.id}`
+              );
             },
             ariaLabel: "section-edit",
             title: "Edit Trial",
@@ -172,7 +176,7 @@ export default function ProtocolFeasibilityPage() {
             icon: <TeamOutlined className="text-[#1890ff]" />,
             onClick: () => {
               router.push(
-                `/my-protocols/${protocolId}/section/${row.id}/workflow`
+                `/my-trials/${trialId}/deliverables/${deliverableId}/section/${row.id}/workflow`
               );
             },
             ariaLabel: "workflow-edit",
@@ -204,9 +208,9 @@ export default function ProtocolFeasibilityPage() {
       setLoading(true);
       try {
         await Promise.all([
-          fetchProtocolSponsorTrialDetail(),
+          fetchMyTrialsDetail(),
           fetchStatusOptions(),
-          fetchSectionDashboard(),
+          fetchMyTrialsSectionDashboard(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -218,10 +222,10 @@ export default function ProtocolFeasibilityPage() {
     initializeData();
   }, []);
 
-  const fetchProtocolSponsorTrialDetail = async () => {
+  const fetchMyTrialsDetail = async () => {
     try {
-      const responseData = await myProtocolsDetail({
-        protocol_id: protocolId,
+      const responseData = await myTrialsDetail({
+        trial_id: trialId,
       });
       setProtocolDetails(responseData);
       setNotes(responseData?.notes || "");
@@ -236,7 +240,7 @@ export default function ProtocolFeasibilityPage() {
     try {
       const { status = [] } = await agenticPlatformGeneralFilterValues({
         module: "sections_dashboard",
-        protocol_id: parseInt(protocolId),
+        deliverable_id: parseInt(deliverableId),
       });
       setStatusOptions(status);
     } catch (err: any) {
@@ -244,11 +248,11 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const fetchSectionDashboard = async () => {
+  const fetchMyTrialsSectionDashboard = async () => {
     try {
-      const responseData = await filterProtocolSections({
-        protocol_id: protocolId,
-      });
+      const responseData = await filterMyTrialsSections(
+        parseInt(deliverableId)
+      );
 
       setSections(responseData?.content || []);
 
@@ -273,8 +277,8 @@ export default function ProtocolFeasibilityPage() {
   const handleUpdateNotes = async () => {
     setIsNoteUpdating(true);
     try {
-      const responseData = await myProtocolsUpdate({
-        protocol_id: protocolId,
+      const responseData = await myTrialsUpdate({
+        trial_id: trialId,
         notes: notes,
       });
       showSuccessToast("Notes updated successfully");
@@ -285,35 +289,15 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const handleGoDocumentHub = async (trialId: string) => {
-    // router.push(`/trial-finder/details/${trialId}`);
-    try {
-      const response = await fetch(
-        "/data/CLINICAL TRIAL PROTOCOL.docx"
-      );
-      if (!response.ok) {
-        throw new Error("Failed to fetch the protocol file");
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${trialId}_CLINICAL_TRIAL_PROTOCOL.docx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (error: any) {
-      console.error("Failed to download protocol file: " + error.message);
-    }
+  const handleGoTrialDetail = (trialId: string) => {
+    router.push(`/trial-finder/details/${trialId}`);
   };
 
   const handleDeleteSection = async () => {
     if (!selectedSection) return;
 
     setIsDeleting(true);
-    deleteProtocolSection(parseInt(protocolId), selectedSection.id)
+    deleteMyTrialsSection(parseInt(deliverableId), selectedSection.id)
       .then(
         ({
           deleted_section_id: sectionId,
@@ -345,7 +329,7 @@ export default function ProtocolFeasibilityPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${protocolId}_Protocol_Template.docx`;
+      link.download = `${trialId}_My_Trials_Template.docx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -363,20 +347,23 @@ export default function ProtocolFeasibilityPage() {
         id: "add-new-section-button",
         label: "Add Section",
         buttonType: "primary" as const,
-        onClick: () => router.push(`/my-protocols/${protocolId}/section/new`),
+        onClick: () =>
+          router.push(
+            `/my-trials/${trialId}/deliverables/${deliverableId}/section/new`
+          ),
       },
       {
         id: "edit-trial-button",
         label: "Edit Trial",
         buttonType: "primary" as const,
-        onClick: () => router.push(`/my-protocols/${protocolId}`),
+        onClick: () => router.push(`/my-trials/${trialId}`),
       },
     ],
-    [protocolId, protocolDetails, router]
+    [trialId, deliverableId, protocolDetails, router]
   );
 
   const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
+    { title: "My Trials", to: "/my-trials" },
     {
       title: "Section Dashboard",
     },
@@ -394,8 +381,8 @@ export default function ProtocolFeasibilityPage() {
             !protocolDetails
               ? undefined
               : protocolDetails.trial_title
-                ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-                : protocolDetails.trial_id
+              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+              : protocolDetails.trial_id
           }
         />
 
@@ -408,9 +395,9 @@ export default function ProtocolFeasibilityPage() {
                 {isKitsaAdmin && protocolDetails?.trial_id && (
                   <Button
                     variant="primary"
-                    title="Document Hub"
+                    title="Generate Protocol"
                     onClick={() =>
-                      handleGoDocumentHub(protocolDetails.trial_id)
+                      handleGoTrialDetail(protocolDetails.trial_id)
                     }
                   />
                 )}
@@ -435,7 +422,7 @@ export default function ProtocolFeasibilityPage() {
                 onClick={() => {
                   if (knowledgeBaseId) {
                     router.push(
-                      `/my-protocols/${protocolId}/knowledge_base/${knowledgeBaseId}`
+                      `/my-protocols/${trialId}/knowledge_base/${knowledgeBaseId}`
                     );
                   } else {
                     console.error("Knowledge Base section not found");
@@ -520,10 +507,10 @@ export default function ProtocolFeasibilityPage() {
           data={sections}
           loading={loading}
           filters={[]}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
         />
       </MainCard>
       {selectedSection && (
