@@ -79,8 +79,9 @@ export default function MyTrialDeliverablesPage() {
   // Derived docs for modal (memoized)
   const availableDocsForModal = useMemo<DeliverableRow[]>(() => {
     if (!availableDeliverablesRaw) return [];
-    return availableDeliverablesRaw.map((d: any) => ({
-      id: d.deliverable_id ?? 0,
+    return availableDeliverablesRaw.map((d: any, idx: number) => ({
+      // Use real deliverable_id when present; otherwise assign a unique negative temp id
+      id: d.deliverable_id != null ? d.deliverable_id : -(idx + 1),
       deliverable_uq_id: d.deliverable_uq_id,
       name: d.name,
       description: d.description,
@@ -214,22 +215,14 @@ export default function MyTrialDeliverablesPage() {
 
   const openAddDocumentModal = async () => {
     setShowAddDocumentModal(true);
-
     try {
       setIsLoadingAvailableDocs(true);
-
-      // Always fetch latest available deliverables when opening the modal
       const resp = await getAvailableDeliverables(numericTrialId);
-
-      // Update raw cache so memoized values stay in sync
       const raw = resp?.deliverables || [];
       setAvailableDeliverablesRaw(raw);
-
-      // Initialize selection from latest backend flags
       const initialSelectedIds = raw
         .filter((d: any) => d.is_added && d.deliverable_id != null)
         .map((d: any) => d.deliverable_id as number);
-
       setSelectedDocuments(initialSelectedIds);
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch available deliverables");
