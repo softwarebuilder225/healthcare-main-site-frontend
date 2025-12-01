@@ -1,17 +1,14 @@
 "use client";
-import React, { useEffect, useState, useMemo } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   SaveOutlined,
   LoadingOutlined,
-  TeamOutlined,
-  DeleteOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -25,33 +22,48 @@ import {
   updateTrial,
   getTrialDeliverables,
   updateTrialDeliverables,
+  getAvailableDeliverables,
+  updateDeliverable
 } from "@/app/api/my-trials/apb";
 import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import AddDocumentsModal from "./AddDocumentsModal";
+import EditDocumentModal from "./EditDocumentModal";
 
 export default function MyTrialDeliverablesPage() {
-  const router = useRouter();
   const params = useParams();
   const trialId = params.trialId as string;
   const numericTrialId = Number(trialId);
 
-  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
+  const [trialDetails, setTrialDetails] =
+    useState<(MyTrial & { id?: number }) | null>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Deliverables state
-  const [allDeliverables, setAllDeliverables] = useState<DeliverableRow[]>([]);
+  // Table visible data (current page from backend)
+  const [visibleDocuments, setVisibleDocuments] = useState<DeliverableRow[]>([]);
+
+  // Selection (IDs) – used by modal and table if needed
+  const [selectedDocuments, setSelectedDocuments] = useState<number[]>([]);
 
   // Add Document modal state
   const [showAddDocumentModal, setShowAddDocumentModal] = useState(false);
   const [isSavingDocuments, setIsSavingDocuments] = useState(false);
   const [searchDocuments, setSearchDocuments] = useState("");
+  const [isLoadingAvailableDocs, setIsLoadingAvailableDocs] = useState(false);
+
+  // Raw available-deliverables response cache
+  const [availableDeliverablesRaw, setAvailableDeliverablesRaw] = useState<any[] | null>(null);
+
+  // Edit Document modal state
+  const [showEditDocumentModal, setShowEditDocumentModal] = useState(false);
+  const [editingDocument, setEditingDocument] = useState<DeliverableRow | null>(null);
+  const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
 
   const userData =
     typeof window !== "undefined" ? localStorage.getItem("user-data") : null;
@@ -64,24 +76,262 @@ export default function MyTrialDeliverablesPage() {
     }
   }, [userData]);
 
+  // Derived docs for modal (memoized)
+  const availableDocsForModal = useMemo<DeliverableRow[]>(() => {
+    if (!availableDeliverablesRaw) return [];
+    return availableDeliverablesRaw.map((d: any) => ({
+      id: d.deliverable_id ?? 0,
+      deliverable_uq_id: d.deliverable_uq_id,
+      name: d.name,
+      description: d.description,
+      stage: d.stage,
+      category: d.category,
+      notes: d.notes,
+      tags: d.tags || [],
+      status: undefined,
+      created_at: undefined,
+      updated_at: undefined,
+    }));
+  }, [availableDeliverablesRaw]);
+
+  // ---- helpers: fetch detail, deliverables, filters ----
+
+  const fetchTrialDetail = async () => {
+    try {
+      const responseData = await getTrialDetail(numericTrialId);
+      setTrialDetails(responseData);
+      setNotes(responseData?.notes || "");
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch my-trial detail");
+    }
+  };
+
+  const fetchDeliverables = async (page: number, pageSize: number) => {
+    try {
+      const resp = await getTrialDeliverables(numericTrialId, {
+        page: page - 1,       // backend is 0-based
+        limit: pageSize,
+      });
+
+      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map(
+        (d: any) => ({
+          id: d.id,
+          deliverable_uq_id: d.deliverable_uq_id,
+          name: d.name,
+          description: d.description,
+          stage: d.stage,
+          category: d.category,
+          notes: d.notes,
+          tags: d.tags || [],
+          status: d.status,
+          created_at: d.created_at,
+          updated_at: d.updated_at,
+        })
+      );
+
+      setVisibleDocuments(deliverables);
+
+      // Init selection with currently added deliverables (their DB IDs)
+      setSelectedDocuments(deliverables.map((d) => d.id));
+
+      // Update total from backend pagination
+      const totalItems = resp?.pagination?.total_items ?? 0;
+      setPagination((p) => ({ ...p, total: totalItems }));
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial deliverables");
+    }
+  };
+
+  const fetchFilterOptions = async () => {
+    try {
+      const resp = await agenticPlatformGeneralFilterValues({
+        module: "my_trials_dashboard",
+      });
+      setStatusOptions(convertStatusFilterOptions(resp?.status || []));
+      setAvailableTags(convertSingleOptions(resp?.tags || []));
+    } catch (err: any) {
+      console.error("Failed to fetch status/tag options:", err);
+    }
+  };
+
+  useEffect(() => {
+    const init = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([
+          fetchTrialDetail(),
+          fetchDeliverables(pagination.page, pagination.pageSize),
+          fetchFilterOptions(),
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    init();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [numericTrialId]);
+
+  // ---- notes handlers ----
+
+  const handleChangeNotes = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setNotes(e.target.value);
+  };
+
+  const handleUpdateNotes = async () => {
+    setIsNoteUpdating(true);
+    try {
+      await updateTrial(numericTrialId, { notes });
+      showSuccessToast("Notes updated successfully");
+      await fetchTrialDetail();
+    } catch (err: any) {
+      console.error(err?.message || "Failed to update notes");
+    } finally {
+      setIsNoteUpdating(false);
+    }
+  };
+
+  // ---- table pagination ----
+
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) =>
+      setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
+
+  // Fetch when page or pageSize changes (backend-based)
+  useEffect(() => {
+    fetchDeliverables(pagination.page, pagination.pageSize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pagination.page, pagination.pageSize]);
+
+  // ---- modal logic: load available deliverables, select, save ----
+
+  const openAddDocumentModal = async () => {
+    setShowAddDocumentModal(true);
+
+    try {
+      setIsLoadingAvailableDocs(true);
+
+      // Always fetch latest available deliverables when opening the modal
+      const resp = await getAvailableDeliverables(numericTrialId);
+
+      // Update raw cache so memoized values stay in sync
+      const raw = resp?.deliverables || [];
+      setAvailableDeliverablesRaw(raw);
+
+      // Initialize selection from latest backend flags
+      const initialSelectedIds = raw
+        .filter((d: any) => d.is_added && d.deliverable_id != null)
+        .map((d: any) => d.deliverable_id as number);
+
+      setSelectedDocuments(initialSelectedIds);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch available deliverables");
+    } finally {
+      setIsLoadingAvailableDocs(false);
+    }
+  };
+
+  const toggleSelectDocument = (docId: number) => {
+    setSelectedDocuments((prev) =>
+      prev.includes(docId)
+        ? prev.filter((id) => id !== docId)
+        : [...prev, docId]
+    );
+  };
+
+  const removeDocument = (docId: number) => {
+    setSelectedDocuments((prev) => prev.filter((id) => id !== docId));
+  };
+
+  const handleSaveDocuments = async () => {
+    setIsSavingDocuments(true);
+    try {
+      // Map selected deliverable IDs back to deliverable_uq_ids using memoized docs
+      const selected = availableDocsForModal.filter((d) =>
+        selectedDocuments.includes(d.id)
+      );
+      const deliverable_uq_ids = selected.map((d) => d.deliverable_uq_id);
+
+      await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
+
+      // Refresh table deliverables from backend
+      await fetchDeliverables(pagination.page, pagination.pageSize);
+
+      showSuccessToast("Documents selection saved.");
+      setShowAddDocumentModal(false);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to save documents selection");
+    } finally {
+      setIsSavingDocuments(false);
+    }
+  };
+
+  const handleOpenEditDocument = (row: DeliverableRow) => {
+    setEditingDocument(row);
+    setShowEditDocumentModal(true);
+  };
+
+  const handleSaveEditDocument = async (payload: {
+    description?: string;
+    stage?: string;
+    category?: string;
+    notes?: string;
+    status?: string;
+    tags?: string[];
+  }) => {
+    if (!editingDocument) return;
+    setIsSavingEditDocument(true);
+
+    // Optimistic update
+    const prev = visibleDocuments;
+    const optimistic = visibleDocuments.map((d) =>
+      d.id === editingDocument.id
+        ? {
+          ...d,
+          description: payload.description ?? d.description,
+          stage: payload.stage ?? d.stage,
+          category: payload.category ?? d.category,
+          notes: payload.notes ?? d.notes,
+          status: payload.status ?? d.status,
+          tags: payload.tags ?? d.tags,
+        }
+        : d
+    );
+    setVisibleDocuments(optimistic);
+
+    try {
+      await updateDeliverable(editingDocument.id, payload);
+      // Ensure final state matches backend
+      await fetchDeliverables(pagination.page, pagination.pageSize);
+
+      showSuccessToast("Document updated successfully.");
+      setShowEditDocumentModal(false);
+      setEditingDocument(null);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to update deliverable");
+      // Roll back optimistic change on error
+      setVisibleDocuments(prev);
+    } finally {
+      setIsSavingEditDocument(false);
+    }
+  };
+
+  // ---- table columns & header ----
+  // (keep your existing columns; only shortened here for brevity)
   const columns = [
     {
       label: "Document",
       accessor: "name",
-      renderCell: (row: DeliverableRow) => {
-        const displayTitle = row.name;
-        return (
-          <Button
-            variant="primary"
-            title={displayTitle}
-            onClick={() => {
-              handleGoSection(row.id);
-            }}
-            className="text-black text-[0.75rem] py-[0.25rem] w-full"
-          />
-        );
-      },
-      width: "320px",
+      renderCell: (row: DeliverableRow) => (
+        <span className="text-sm text-gray-900">{row.name}</span>
+      ),
       sortable: true,
     },
     {
@@ -120,12 +370,16 @@ export default function MyTrialDeliverablesPage() {
         <StatusCell
           row={row}
           api={async (payload: any) => {
-            await updateTrial(numericTrialId, { status: payload.status });
+            await updateDeliverable(row.id, payload);
           }}
-          readonly
           buildPayload={(_row: any, status: string) => ({ status })}
           availableStatus={statusOptions}
-          className={"min-w-[120px]"}
+          className={"min-w-[130px]"}
+          onSave={(newStatus: string) => {
+            setVisibleDocuments((prev) =>
+              prev.map((d) => (d.id === row.id ? { ...d, status: newStatus } : d))
+            );
+          }}
         />
       ),
       sortable: true,
@@ -134,14 +388,25 @@ export default function MyTrialDeliverablesPage() {
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (row: DeliverableRow, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: DeliverableRow,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <NoteCell
           row={row}
           value={value}
-          api={async (_payload: any) => {
-            // Hook for future per-deliverable notes persistence
+          api={async (payload: any) => {
+            await updateDeliverable(row.id, payload);
           }}
           buildPayload={(_row: any, notes: string) => ({ notes })}
+          // Optimistically reflect saved notes in parent state too
+          onSave={(newNotes: string) => {
+            onEdit(newNotes);
+            setVisibleDocuments((prev) =>
+              prev.map((d) => (d.id === row.id ? { ...d, notes: newNotes } : d))
+            );
+          }}
         />
       ),
       sortable: true,
@@ -151,16 +416,25 @@ export default function MyTrialDeliverablesPage() {
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (row: DeliverableRow, _value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: DeliverableRow,
+        _value: any,
+        onEdit: (val: any) => void
+      ) => (
         <TagCell
           row={row}
-          api={async (_payload: any) => {
-            // Hook for future per-deliverable tags persistence
+          api={async (payload: any) => {
+            await updateDeliverable(row.id, payload);
           }}
           buildPayload={(_row: any, tags: string[]) => ({ tags })}
           tagOptions={availableTags.map((t) => t.value as string)}
-          onSave={onEdit}
           value={row.tags || []}
+          onSave={(newTags: string[]) => {
+            onEdit(newTags);
+            setVisibleDocuments((prev) =>
+              prev.map((d) => (d.id === row.id ? { ...d, tags: newTags } : d))
+            );
+          }}
         />
       ),
       width: "100px",
@@ -168,223 +442,37 @@ export default function MyTrialDeliverablesPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (_row: DeliverableRow) => {
+      renderCell: (row: DeliverableRow) => {
         const buttons = [
           {
-            icon: <Icon icon="bi:pencil-square" color="#1890ff" width="14" height="14" />,
-            onClick: () => { },
-            ariaLabel: "trial-edit",
-            title: "Edit Trial",
-          },
-          {
             icon: (
-              <div className="group relative">
-                <TeamOutlined className="text-[#1890ff]" />
-                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                  Manage Members
-                </div>
-              </div>
+              <Icon
+                icon="bi:pencil-square"
+                color="#1890ff"
+                width="14"
+                height="14"
+              />
             ),
-            onClick: async () => {
-              // router.push(`/my-trials/${trialId}/members`);
-            },
-            ariaLabel: "trial-members",
-            title: "Manage Members",
+            onClick: () => handleOpenEditDocument(row),
+            ariaLabel: "trial-edit",
+            title: "Edit Document",
           },
         ];
-
-        if (isKitsaAdmin) {
-          buttons.push({
-            icon: (
-              <div className="group relative">
-                <DeleteOutlined className="text-[#EF4444]" />
-                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                  Delete
-                </div>
-              </div>
-            ),
-            onClick: () => {
-              console.log("Delete clicked", _row);
-            },
-            ariaLabel: "trial-delete",
-            title: "Delete",
-          });
-        }
-
         return <ActionCell buttons={buttons} />;
       },
     },
   ];
 
-  // Init
-  useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      try {
-        await Promise.all([fetchTrialDetail(), fetchDeliverables(), fetchFilterOptions()]);
-      } catch (error) {
-        console.log("Error initializing data: " + error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    initializeData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trialId]);
-
-  const fetchTrialDetail = async () => {
-    try {
-      const responseData = await getTrialDetail(numericTrialId);
-      setTrialDetails(responseData);
-      setNotes(responseData?.notes || "");
-    } catch (err: any) {
-      console.error(err?.message || "Failed to fetch my-trial detail");
-    }
-  };
-
-  const fetchDeliverables = async () => {
-    try {
-      const resp = await getTrialDeliverables(numericTrialId);
-      // resp: { my_trials_id, trial_id, deliverables: [...] }
-      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map(
-        (d: any) => ({
-          id: d.id,
-          deliverable_uq_id: d.deliverable_uq_id,
-          name: d.name,
-          description: d.description,
-          stage: d.stage,
-          category: d.category,
-          notes: d.notes,
-          tags: d.tags || [],
-        })
-      );
-      setAllDeliverables(deliverables);
-      // Initialize visible documents & selection with all deliverables
-      setVisibleDocuments(deliverables);
-      setSelectedDocuments(deliverables.map((d) => d.id));
-    } catch (err: any) {
-      console.error(err?.message || "Failed to fetch trial deliverables");
-    }
-  };
-
-  const fetchFilterOptions = async () => {
-    try {
-      const resp = await agenticPlatformGeneralFilterValues({
-        module: "my_protocol_dashboard",
-      });
-      setStatusOptions(convertStatusFilterOptions(resp?.status || []));
-      setAvailableTags(convertSingleOptions(resp?.tags || []));
-    } catch (err: any) {
-      console.error("Failed to fetch status/tag options:", err);
-    }
-  };
-
-  const handleChangeNotes = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setNotes(e.target.value);
-  };
-
-  const handleUpdateNotes = async () => {
-    setIsNoteUpdating(true);
-    try {
-      await updateTrial(numericTrialId, { notes });
-      showSuccessToast("Notes updated successfully");
-      await fetchTrialDetail();
-    } catch (err: any) {
-      console.error(err.message || "Failed to update notes");
-    } finally {
-      setIsNoteUpdating(false);
-    }
-  };
-
-  const handleGoSection = (deliverable_id: number) => {
-    window.open(
-      `/my-trials/${trialId}/deliverables/${deliverable_id}/section`,
-      "_blank",
-    );
-  };
-
-  // Table data state & selection, now driven by backend deliverables
-  const [visibleDocuments, setVisibleDocuments] = useState<DeliverableRow[]>([]);
-
-  // Selected doc ids drive BOTH table and modal "Added" state
-  const [selectedDocuments, setSelectedDocuments] = useState<number[]>([]);
-
-  // Pagination (client-side)
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-
-  useEffect(() => {
-    setPagination((p) => ({ ...p, total: visibleDocuments.length }));
-  }, [visibleDocuments.length]);
-
-  const pagedData = useMemo(() => {
-    const start = (pagination.page - 1) * pagination.pageSize;
-    const end = start + pagination.pageSize;
-    return visibleDocuments.slice(start, end);
-  }, [visibleDocuments, pagination.page, pagination.pageSize]);
-
-  // Add Document Modal logic
-  const openAddDocumentModal = () => {
-    setShowAddDocumentModal(true);
-  };
-
-  const toggleSelectDocument = (docId: number) => {
-    setSelectedDocuments((prev) =>
-      prev.includes(docId) ? prev.filter((id) => id !== docId) : [...prev, docId]
-    );
-  };
-
-  const removeDocument = (docId: number) => {
-    setSelectedDocuments((prev) => prev.filter((id) => id !== docId));
-  };
-
-  // Save: sync selection with backend & table data
-  const handleSaveDocuments = async () => {
-    setIsSavingDocuments(true);
-    try {
-      // Map selected IDs back to deliverable_uq_ids
-      const selectedDeliverables = allDeliverables.filter((d) =>
-        selectedDocuments.includes(d.id)
-      );
-      const deliverable_uq_ids = selectedDeliverables.map(
-        (d) => d.deliverable_uq_id
-      );
-
-      // Persist to backend
-      await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
-
-      // Update visible documents
-      setVisibleDocuments(selectedDeliverables);
-      setSelectedDocuments(selectedDeliverables.map((d) => d.id));
-
-      showSuccessToast("Documents selection saved.");
-      setShowAddDocumentModal(false);
-    } catch (err: any) {
-      console.error(err?.message || "Failed to save documents selection");
-    } finally {
-      setIsSavingDocuments(false);
-    }
-  };
-
-  const tableButtons =
-    isKitsaAdmin
-      ? [
-        {
-          onClick: openAddDocumentModal,
-          ariaLabel: "add-document",
-          title: "Add Document",
-          variant: "primary" as const,
-        },
-      ]
-      : [];
+  const tableButtons = isKitsaAdmin
+    ? [
+      {
+        onClick: openAddDocumentModal,
+        ariaLabel: "add-document",
+        title: "Add Document",
+        variant: "primary" as const,
+      },
+    ]
+    : [];
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
@@ -474,9 +562,9 @@ export default function MyTrialDeliverablesPage() {
         </div>
 
         <Table
-          id={"my-trial-dashboard-table"}
+          id="my-trial-deliverables-table"
           columns={columns}
-          data={pagedData}
+          data={visibleDocuments}
           loading={loading}
           filters={[]}
           buttons={tableButtons}
@@ -491,7 +579,7 @@ export default function MyTrialDeliverablesPage() {
       <AddDocumentsModal
         isOpen={showAddDocumentModal}
         onClose={() => setShowAddDocumentModal(false)}
-        allDocuments={allDeliverables}
+        allDocuments={availableDocsForModal}
         selectedDocuments={selectedDocuments}
         onToggleSelect={toggleSelectDocument}
         onRemoveSelected={removeDocument}
@@ -499,6 +587,20 @@ export default function MyTrialDeliverablesPage() {
         onSearchChange={setSearchDocuments}
         onSave={handleSaveDocuments}
         isSaving={isSavingDocuments}
+        isLoading={isLoadingAvailableDocs}
+      />
+
+      <EditDocumentModal
+        isOpen={showEditDocumentModal}
+        onClose={() => {
+          setShowEditDocumentModal(false);
+          setEditingDocument(null);
+        }}
+        document={editingDocument}
+        isSaving={isSavingEditDocument}
+        statusOptions={statusOptions}
+        availableTags={availableTags}
+        onSave={handleSaveEditDocument}
       />
     </div>
   );

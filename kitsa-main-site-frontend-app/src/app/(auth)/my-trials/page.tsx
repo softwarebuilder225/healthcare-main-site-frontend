@@ -221,7 +221,7 @@ export default function MyTrialsPage() {
   const fetchFilterValues = async () => {
     try {
       const responseData = await agenticPlatformGeneralFilterValues({
-        module: "my_protocol_dashboard",
+        module: "my_trials_dashboard",
       });
 
       setFilters((prev) =>
