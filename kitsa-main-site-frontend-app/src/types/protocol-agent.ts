@@ -39,7 +39,10 @@ export interface TrialInfo {
 export interface Protocol {
   id: number;
   org_id: number;
+  deliverable_id: number;
+  deliverable_uq_id: string;
   trial_id: string;
+  trial_nct_id: string;
   trial_info?: TrialInfo;
   protocol_uq_id: string;
   protocol_version_name: string;

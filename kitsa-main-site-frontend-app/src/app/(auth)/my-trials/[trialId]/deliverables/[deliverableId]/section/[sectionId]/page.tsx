@@ -15,17 +15,14 @@ import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-// import { UserOrg } from "@/types/auth";
-import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import {
-  createProtocolSection,
-  editProtocolSection,
-  myProtocolsDetail,
-  retrieveProtocolSection,
+  createMyTrialsSection,
+  editMyTrialsSection,
+  myTrialsDetail,
+  retrieveMyTrialsSection,
 } from "@/app/api/my-protocols";
 import { ProtocolDetails } from "@/types/protocol-agent";
 import { AutocompleteOption } from "@/types/pipelines";
-// import Autocomplete from "@/components/ui/Autocomplete";
 
 // Define proper types for the scenario data
 
@@ -55,7 +52,7 @@ export default function SectionDetailsPage() {
   const router = useRouter();
   const params = useParams();
 
-  const { protocolId, sectionId } = params;
+  const { trialId, deliverableId, sectionId } = params;
 
   const [loading, setLoading] = useState(false);
   // const [loadingUsers, setLoadingUsers] = useState(false);
@@ -95,8 +92,8 @@ export default function SectionDetailsPage() {
     if (sectionId && sectionId !== "new") {
       setLoading(true);
       setIsAddMode(false);
-      retrieveProtocolSection(
-        parseInt(protocolId as string),
+      retrieveMyTrialsSection(
+        parseInt(deliverableId as string),
         parseInt(sectionId as string)
       )
         .then((response) => {
@@ -111,7 +108,7 @@ export default function SectionDetailsPage() {
     } else {
       setIsAddMode(true);
     }
-  }, [sectionId, protocolId]);
+  }, [sectionId, deliverableId]);
 
   useEffect(() => {
     if (!sectionDetails) return;
@@ -215,8 +212,8 @@ export default function SectionDetailsPage() {
           return;
         }
 
-        await createProtocolSection({
-          protocol_id: protocolId,
+        await createMyTrialsSection({
+          deliverable_id: deliverableId,
           section_type: selectedSectionType.value,
           additional_background: additionalBackground,
           // workflow_assignments: {
@@ -226,8 +223,8 @@ export default function SectionDetailsPage() {
           // },
         });
       } else {
-        await editProtocolSection({
-          protocol_id: protocolId,
+        await editMyTrialsSection({
+          deliverable_id: deliverableId,
           section_id: sectionId,
           // section_type: selectedSectionType.value,
           additional_background: additionalBackground,
@@ -243,14 +240,16 @@ export default function SectionDetailsPage() {
       console.error(err?.message || failureMsg);
     } finally {
       setIsSaving(false);
-      router.push(`/my-protocols/${protocolId}/section`);
+      router.push(
+        `/my-trials/${trialId}/deliverables/${deliverableId}/section`
+      );
     }
   };
 
   const fetchProtocolDetail = async () => {
     try {
-      const responseData = await myProtocolsDetail({
-        protocol_id: protocolId,
+      const responseData = await myTrialsDetail({
+        trial_id: trialId,
       });
       setProtocolDetails(responseData);
     } catch (err: any) {
@@ -293,9 +292,9 @@ export default function SectionDetailsPage() {
         { title: "My Protocols", to: "/my-protocols" },
         {
           title: `Section Dashboard (${
-            protocolDetails ? protocolDetails.trial_id : protocolId
+            protocolDetails ? protocolDetails.trial_id : trialId
           })`,
-          to: `/my-protocols/${protocolId}/section`,
+          to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
         },
         { title: "Edit Section" },
       ]
@@ -303,9 +302,9 @@ export default function SectionDetailsPage() {
         { title: "My Protocols", to: "/my-protocols" },
         {
           title: `Section Dashboard (${
-            protocolDetails ? protocolDetails.trial_id : protocolId
+            protocolDetails ? protocolDetails.trial_id : trialId
           })`,
-          to: `/my-protocols/${protocolId}/section`,
+          to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
         },
         { title: "Add New Section" },
       ];

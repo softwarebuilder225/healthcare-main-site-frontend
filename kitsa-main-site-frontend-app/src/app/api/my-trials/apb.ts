@@ -19,7 +19,6 @@ const trialDetailSchema = Yup.object().shape({
 
 const editTrialSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
-  // Add other fields as needed for EditMyTrialsForm
 });
 
 const updateTrialSchema = Yup.object().shape({
@@ -46,6 +45,68 @@ const teamMembersSchema = Yup.object().shape({
 const deleteTeamMembersSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
   user_ids: Yup.array().of(Yup.number().required()).required(),
+});
+
+// NEW: schemas for the deliverables & sections APIs
+const trialDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+});
+
+const updateTrialDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  deliverable_uq_ids: Yup.array().of(Yup.string().required()).required(),
+});
+
+const sectionIdSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+});
+
+const sectionDetailIdSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+});
+
+const updateSectionSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+});
+
+const editSectionSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  title: Yup.string().optional(),
+  status: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  additional_background: Yup.string().optional(),
+});
+
+const deleteSectionSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+});
+
+const updateSectionMembersSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  stage_updates: Yup.array()
+    .of(
+      Yup.object().shape({
+        stage_id: Yup.number().required(),
+        member_ids: Yup.array().of(Yup.number().required()).required(),
+      })
+    )
+    .required(),
+});
+
+const updateWorkflowStageInstanceSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  workflow_stage_id: Yup.number().required(),
+  is_editable: Yup.boolean().required(),
 });
 
 // API Functions
@@ -197,5 +258,242 @@ export const deleteTeamMembers = async (
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete team members");
   }
+  return response.data?.data;
+};
+
+// Get trial deliverables
+export const getTrialDeliverables = async (my_trials_id: number) => {
+  await trialDeliverablesSchema.validate({ my_trials_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/deliverables/${my_trials_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch trial deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update trial deliverables
+export const updateTrialDeliverables = async (
+  my_trials_id: number,
+  deliverable_uq_ids: string[]
+) => {
+  const payload = {
+    my_trials_id,
+    // user_id and org_id will be filled from KitsaAdminContext on the backend
+    deliverable_uq_ids,
+  };
+
+  await updateTrialDeliverablesSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/deliverables/${my_trials_id}`,
+    { deliverable_uq_ids }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update trial deliverables"
+    );
+  }
+
+  // data: { my_trials_id, deliverables: [...], summary: {...} }
+  return response.data?.data;
+};
+
+// Create a new section for a deliverable
+export const addSection = async (data: {
+  deliverable_id: number;
+  section_type: string; // backend expects SectionType enum value
+  tags?: string[];
+  notes?: string;
+  additional_background?: string;
+}) => {
+  const response = await apbApiClient.post("/my-trials/section/add", data);
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create section");
+  }
+
+  // data: SectionInitResponse
+  return response.data?.data;
+};
+
+// Get sections for a deliverable (content + virtual)
+export const getSectionsForDeliverable = async (deliverable_id: number) => {
+  await sectionIdSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/section/list/${deliverable_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch deliverable sections"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get detailed info for a specific section of a deliverable
+export const getSectionDetail = async (
+  deliverable_id: number,
+  section_id: number
+) => {
+  await sectionDetailIdSchema.validate({ deliverable_id, section_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/section/detail/${deliverable_id}/${section_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch deliverable section details"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update a section's tags, status, and/or notes
+export const updateSection = async (
+  deliverable_id: number,
+  section_id: number,
+  data: {
+    tags?: string[];
+    status?: string; // draft, in_progress, in_review, approved, finalized, archived
+    notes?: string;
+  }
+) => {
+  const payload = { deliverable_id, section_id, ...data };
+  await updateSectionSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/section/update/${deliverable_id}/${section_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update deliverable section"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Edit a section (title, status, tags, notes, additional_background)
+export const editSection = async (
+  deliverable_id: number,
+  section_id: number,
+  data: {
+    title?: string;
+    status?: string; // SectionStatus enum value
+    tags?: string[];
+    notes?: string;
+    additional_background?: string;
+  }
+) => {
+  const payload = { deliverable_id, section_id, ...data };
+  await editSectionSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/section/edit/${deliverable_id}/${section_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to edit deliverable section"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Delete a section from a deliverable
+export const deleteSection = async (
+  deliverable_id: number,
+  section_id: number
+) => {
+  await deleteSectionSchema.validate({ deliverable_id, section_id });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/section/delete/${deliverable_id}/${section_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to delete deliverable section"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update workflow stage members for a section
+export const updateSectionMembers = async (
+  deliverable_id: number,
+  section_id: number,
+  stage_updates: { stage_id: number; member_ids: number[] }[]
+) => {
+  const payload = {
+    deliverable_id,
+    section_id,
+    stage_updates,
+  };
+
+  await updateSectionMembersSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/section/update-members/${deliverable_id}/${section_id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update workflow stage members"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update workflow stage instance properties (e.g. is_editable)
+export const updateWorkflowStageInstance = async (
+  deliverable_id: number,
+  section_id: number,
+  workflow_stage_id: number,
+  data: {
+    is_editable: boolean;
+  }
+) => {
+  const payload = {
+    deliverable_id,
+    section_id,
+    workflow_stage_id,
+    ...data,
+  };
+
+  await updateWorkflowStageInstanceSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/section/update-workflow-stage-instance/${deliverable_id}/${section_id}/${workflow_stage_id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message ||
+        "Failed to update workflow stage instance editability"
+    );
+  }
+
   return response.data?.data;
 };

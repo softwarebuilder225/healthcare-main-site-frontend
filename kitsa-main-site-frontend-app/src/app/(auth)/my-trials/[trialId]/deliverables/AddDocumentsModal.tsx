@@ -5,18 +5,13 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
+import type { DeliverableRow } from "@/types/my-trials";
 
-type DocumentItem = {
-  id: number;
-  document: string;
-  category?: string;
-  regulatory_stage?: string;
-};
 
 interface AddDocumentsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  allDocuments: DocumentItem[];
+  allDocuments: DeliverableRow[];
   selectedDocuments: number[];
   onToggleSelect: (docId: number) => void;
   onRemoveSelected: (docId: number) => void;
@@ -43,7 +38,7 @@ export default function AddDocumentsModal({
     if (!kw) return allDocuments;
     return allDocuments.filter(
       (d) =>
-        d.document.toLowerCase().includes(kw) ||
+        (d.name || "").toLowerCase().includes(kw) ||
         String(d.id).includes(kw) ||
         (d.category || "").toLowerCase().includes(kw)
     );
@@ -112,7 +107,7 @@ export default function AddDocumentsModal({
                       title="Remove"
                     >
                       <span className="font-medium">
-                        {doc ? doc.document.slice(0, 30) : `Document ${docId}`}
+                        {doc ? (doc.name || "").slice(0, 30) : `Document ${docId}`}
                       </span>
                       <CloseOutlined className="text-[10px]" />
                     </div>
@@ -165,13 +160,13 @@ export default function AddDocumentsModal({
                       {doc.id}
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-900">
-                      {doc.document}
+                      {doc.name}
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-600">
                       {doc.category}
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-600">
-                      {doc.regulatory_stage}
+                      {doc.stage}
                     </td>
                     <td className="px-4 py-2">
                       {added ? (

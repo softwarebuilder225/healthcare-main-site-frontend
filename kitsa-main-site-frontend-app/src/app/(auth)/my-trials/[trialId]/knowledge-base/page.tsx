@@ -361,7 +361,7 @@ export default function MyTrialKnowledgeBasePage() {
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
-    { title: trialDetails?.trial_id ?? String(trialId), to: `/my-trials/${trialId}/dashboard` },
+    { title: trialDetails?.trial_id ?? String(trialId), to: `/my-trials/${trialId}/deliverables` },
     { title: "Knowledge Base" },
   ];
 

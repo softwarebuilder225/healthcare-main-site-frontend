@@ -95,7 +95,7 @@ export default function MyTrialsPage() {
       accessor: "trial_id",
       renderCell: (row: MyTrialsListItem) => (
         <Link
-          href={`/my-trials/${row.id}/dashboard`}
+          href={`/my-trials/${row.id}/deliverables`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_id}
