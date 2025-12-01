@@ -7,6 +7,15 @@ import CreatableAutocomplete from "../CreatableAutocomplete";
 import FileUploader from "../FileUploader";
 import { MyTrialFormProps } from "@/types/my-trials";
 
+const statusOptions = [
+  { label: "Draft", value: "draft" },
+  { label: "In Progress", value: "in_progress" },
+  { label: "In Review", value: "in_review" },
+  { label: "Approved", value: "approved" },
+  { label: "Finalized", value: "finalized" },
+  { label: "Archived", value: "archived" },
+];
+
 export default function MyTrialsForm({
   trial,
   isAddMode,
@@ -95,78 +104,76 @@ export default function MyTrialsForm({
           />
         </div>
 
-        {/* Trial Information */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Trial Information
-          </label>
-        </div>
-        <div className="col-span-9">
-          <TextField
-            multiple
-            rows={8}
-            placeholder="Provide trial information"
-            value={trial.trial_info || ""}
-            onChange={onChange("trial_info")}
-            variant="primary"
-            className="w-full"
-          />
-        </div>
-
-        {/* Upload Trial Documents */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Upload Trial Documents
-          </label>
-        </div>
-        <div className="col-span-9">
-          <div className="space-y-2">
-            {docFiles.map((file) => (
-              <div key={file.id} className="flex gap-2 items-center">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <FileUploader
-                      handleChange={(newFile) =>
-                        onChangeDocFile(newFile, file.id)
-                      }
-                      name={`file-${file.id}`}
-                      types={["PDF", "DOC", "DOCX"]}
-                      className="flex-1"
-                    />
-                    <span className="text-sm text-gray-600 whitespace-nowrap">
-                      {file.name
-                        ? `File name: ${file.name}`
-                        : "no files uploaded yet"}
-                    </span>
+        {!isAdmin && (
+          <>
+            {/* Upload Trial Documents */}
+            <div className="col-span-3">
+              <label className="block text-sm font-medium text-gray-900 mb-2">
+                Upload Trial Documents
+              </label>
+            </div>
+            <div className="col-span-9">
+              <div className="space-y-2">
+                {docFiles.map((file) => (
+                  <div key={file.id} className="flex gap-2 items-center">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <FileUploader
+                          handleChange={(newFile) =>
+                            onChangeDocFile(newFile, file.id)
+                          }
+                          name={`file-${file.id}`}
+                          types={["PDF", "DOC", "DOCX"]}
+                          className="flex-1"
+                        />
+                        <span className="text-sm text-gray-600 whitespace-nowrap">
+                          {file.name
+                            ? `File name: ${file.name}`
+                            : "no files uploaded yet"}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => onRemoveDocFile(file.id)}
+                      className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
+                    >
+                      <DeleteOutlined />
+                    </button>
                   </div>
-                </div>
-                <button
-                  onClick={() => onRemoveDocFile(file.id)}
-                  className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
-                >
-                  <DeleteOutlined />
-                </button>
+                ))}
+                <Button
+                  title="Add New Document"
+                  size="small"
+                  onClick={onAddDocFile}
+                />
               </div>
-            ))}
-            <Button title="Add New Document" size="small" onClick={onAddDocFile} />
-          </div>
-        </div>
+            </div>
 
-        {/* Status */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Status
-          </label>
-        </div>
-        <div className="col-span-9">
-          <TextField
-            placeholder="Enter trial status"
-            value={trial.status || ""}
-            onChange={onChange("status")}
-            variant="primary"
-            className="w-full"
-          />
-        </div>
+            {/* Status */}
+            <div className="col-span-3">
+              <label className="block text-sm font-medium text-gray-900 mb-2">
+                Status
+              </label>
+            </div>
+            <div className="col-span-9">
+              <select
+                value={trial.status || "draft"}
+                onChange={(e) =>
+                  onChange("status")({
+                    target: { value: e.target.value },
+                  } as any)
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              >
+                {statusOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        )}
 
         {/* Tags */}
         <div className="col-span-3">

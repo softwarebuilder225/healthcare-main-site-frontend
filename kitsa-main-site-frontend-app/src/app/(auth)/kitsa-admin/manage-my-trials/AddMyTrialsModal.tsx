@@ -20,11 +20,8 @@ const myTrialSchema = Yup.object({
   my_trials_version_name: Yup.string().required("Version name is required"),
 
   // Optional fields - use notRequired() instead of optional()
-  tags: Yup.array().of(Yup.string().required()).notRequired().default([]),
-  notes: Yup.string().notRequired().default(""),
   trial_title: Yup.string().notRequired().default(""),
   conditions: Yup.array().of(Yup.string().required()).notRequired().default([]),
-  trial_info: Yup.string().notRequired().default(""),
 });
 
 type MyTrialFormValues = Yup.InferType<typeof myTrialSchema>;
@@ -42,9 +39,13 @@ export default function NewMyTrialsModal({
   loading: boolean;
   onSave: (data: MyTrialFormValues) => Promise<void>;
 }) {
-  const [selectedOrg, setSelectedOrg] = useState<AutocompleteOption | null>(null);
+  const [selectedOrg, setSelectedOrg] = useState<AutocompleteOption | null>(
+    null
+  );
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   const {
     register,
@@ -61,11 +62,8 @@ export default function NewMyTrialsModal({
       org_id: 0,
       trial_id: "",
       my_trials_version_name: "",
-      tags: [],
-      notes: "",
       trial_title: "",
       conditions: [],
-      trial_info: "",
     },
   });
 
@@ -83,11 +81,8 @@ export default function NewMyTrialsModal({
         org_id: 0,
         trial_id: "",
         my_trials_version_name: "",
-        tags: [],
-        notes: "",
         trial_title: "",
         conditions: [],
-        trial_info: "",
       });
       clearMessage();
       clearErrors();
@@ -114,11 +109,10 @@ export default function NewMyTrialsModal({
         my_trials_version_name: data.my_trials_version_name,
       };
 
-      if (data.tags && data.tags.length > 0) payload.tags = data.tags;
-      if (data.notes && data.notes.trim()) payload.notes = data.notes;
-      if (data.trial_title && data.trial_title.trim()) payload.trial_title = data.trial_title;
-      if (data.conditions && data.conditions.length > 0) payload.conditions = data.conditions;
-      if (data.trial_info && data.trial_info.trim()) payload.trial_info = data.trial_info;
+      if (data.trial_title && data.trial_title.trim())
+        payload.trial_title = data.trial_title;
+      if (data.conditions && data.conditions.length > 0)
+        payload.conditions = data.conditions;
 
       await onSave(payload);
       reset();
@@ -175,7 +169,6 @@ export default function NewMyTrialsModal({
     );
   };
 
-  const tags = watch("tags") || [];
   const conditions = watch("conditions") || [];
 
   return (
@@ -329,73 +322,6 @@ export default function NewMyTrialsModal({
                       field.onChange((newValues || []).map((v: any) => v.value))
                     }
                     placeholder="Enter conditions"
-                  />
-                )}
-              />
-            </div>
-
-            {/* Trial Info - Optional */}
-            <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Trial Information
-              </label>
-              <Controller
-                name="trial_info"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    id="trial_info"
-                    multiple
-                    rows={4}
-                    value={field.value || ""}
-                    {...register("trial_info")}
-                    placeholder="Provide trial information"
-                  />
-                )}
-              />
-            </div>
-
-            {/* Tags - Optional */}
-            <div className="relative z-30">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Tags
-              </label>
-              <Controller
-                name="tags"
-                control={control}
-                render={({ field }) => (
-                  <CreatableAutocomplete
-                    isMulti
-                    options={[]}
-                    value={tags.map((tag: string) => ({
-                      label: tag,
-                      value: tag,
-                    }))}
-                    onChange={(newValues) =>
-                      field.onChange((newValues || []).map((v: any) => v.value))
-                    }
-                    placeholder="Add tags"
-                  />
-                )}
-              />
-            </div>
-
-            {/* Notes - Optional */}
-            <div className="relative pb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Notes
-              </label>
-              <Controller
-                name="notes"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    id="notes"
-                    multiple
-                    rows={3}
-                    value={field.value || ""}
-                    {...register("notes")}
-                    placeholder="Add any additional notes"
                   />
                 )}
               />

@@ -15,9 +15,7 @@ import { FilterField } from "@/types";
 import type { MyTrial } from "@/types/my-trials";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  adminListMyTrials,
-} from "@/app/api/kitsa-admin/manage/my-trials";
-import {
+  getTrials,
   updateTrial,
   getTeamMembers,
 } from "@/app/api/my-trials/apb";
@@ -71,7 +69,7 @@ export default function MyTrialsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -141,7 +139,11 @@ export default function MyTrialsPage() {
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (row: MyTrialsListItem, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: MyTrialsListItem,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <NoteCell
           row={row}
           value={value}
@@ -160,18 +162,23 @@ export default function MyTrialsPage() {
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (row: MyTrialsListItem, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: MyTrialsListItem,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <TagCell
           row={row}
           api={async (payload: any) => {
             await updateTrial(row.id, { tags: payload.tags });
           }}
-          buildPayload={(row: any, tags: any) => ({
+          buildPayload={(row: MyTrialsListItem, tags: any) => ({
+            id: row.id,
             tags,
           })}
-          tagOptions={availableTags}
+          tagOptions={[]}
           onSave={onEdit}
-          value={row.tags ?? []}
+          value={row.tags || []}
         />
       ),
     },
@@ -187,7 +194,7 @@ export default function MyTrialsPage() {
                   <div className="group relative">
                     <EditOutlined className="text-[#1890ff]" />
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                      Edit Protocol
+                      Edit Trial
                     </div>
                   </div>
                 ),
@@ -199,16 +206,16 @@ export default function MyTrialsPage() {
                   <div className="group relative">
                     <TeamOutlined className="text-[#1890ff]" />
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                      Manage Protocol Members
+                      Manage Trial Members
                     </div>
                   </div>
                 ),
                 onClick: async () => {
                   // Optionally fetch team members before navigating
-                  await getTeamMembers(row.id);
+                  // await getTeamMembers(row.id);
                   router.push(`/my-trials/${row.id}/members`);
                 },
-                ariaLabel: "protocol-members",
+                ariaLabel: "trial-members",
               },
             ]}
           />
@@ -221,7 +228,7 @@ export default function MyTrialsPage() {
   const fetchFilterValues = async () => {
     try {
       const responseData = await agenticPlatformGeneralFilterValues({
-        module: "my_protocol_dashboard",
+        module: "my_trials_dashboard",
       });
 
       setFilters((prev) =>
@@ -254,36 +261,36 @@ export default function MyTrialsPage() {
     try {
       const payload = isReset
         ? {
-          trial_id: "",
-          status: [],
-          tags: [],
-          notes: "",
-          page: pagination.page - 1,
-          limit: pagination.pageSize,
-          user_id: USER_ID,
-        }
+            trial_id: "",
+            status: [],
+            tags: [],
+            notes: "",
+            page: pagination.page - 1,
+            limit: pagination.pageSize,
+            user_id: USER_ID,
+          }
         : {
-          trial_id:
-            filters
-              .filter((f) => f.key === "trial_id")
-              .map((f) => f.value)[0] || "",
-          status:
-            filters
-              .filter((f) => f.key === "status")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          notes: "",
-          page: pagination.page - 1,
-          limit: pagination.pageSize,
-          user_id: USER_ID,
-        };
+            trial_id:
+              filters
+                .filter((f) => f.key === "trial_id")
+                .map((f) => f.value)[0] || "",
+            status:
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            notes: "",
+            page: pagination.page - 1,
+            limit: pagination.pageSize,
+            user_id: USER_ID,
+          };
 
-      const responseData = await adminListMyTrials(payload);
+      const responseData = await getTrials(payload);
 
       setData(responseData?.trials || []);
       setPagination((p) => ({
@@ -360,14 +367,14 @@ export default function MyTrialsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );

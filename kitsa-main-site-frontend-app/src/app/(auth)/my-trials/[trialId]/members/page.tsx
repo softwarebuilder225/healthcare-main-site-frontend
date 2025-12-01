@@ -68,7 +68,9 @@ export default function MyTrialMembersPage() {
 
   const [trialMembers, setTrialMembers] = useState<MyTrialTeamMember[]>([]);
   const [curMember, setCurMember] = useState<MyTrialTeamMember | null>(null);
-  const [filteredTrialMembers, setFilteredTrialMembers] = useState<MyTrialTeamMember[]>([]);
+  const [filteredTrialMembers, setFilteredTrialMembers] = useState<
+    MyTrialTeamMember[]
+  >([]);
 
   const [pagination, setPagination] = useState({
     page: 1,
@@ -102,7 +104,7 @@ export default function MyTrialMembersPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -164,14 +166,14 @@ export default function MyTrialMembersPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );
@@ -234,8 +236,9 @@ export default function MyTrialMembersPage() {
     try {
       const response = await getTeamMembers(numericTrialId);
       // Accept either { team_members: [...] } or raw array
-      const members: MyTrialTeamMember[] =
-        Array.isArray(response) ? response : response?.team_members || [];
+      const members: MyTrialTeamMember[] = Array.isArray(response)
+        ? response
+        : response?.team_members || [];
       setTrialMembers(members);
       setFilteredTrialMembers(members);
     } catch (err: any) {
@@ -357,13 +360,25 @@ export default function MyTrialMembersPage() {
     }
   };
 
-  const updateTrialMemberHandler = async (data: UpdateProtocolMemberFormData) => {
+  const updateTrialMemberHandler = async (
+    data: UpdateProtocolMemberFormData
+  ) => {
     if (!curMember) return;
     setIsSaving(true);
     try {
-      await updateTeamMembers(numericTrialId, [
-        { user_id: curMember.user_id, ...data },
-      ]);
+      await updateTeamMembers(
+        numericTrialId,
+        trialMembers.map((member) =>
+          member.user_id === curMember.user_id
+            ? { user_id: member.user_id, ...data }
+            : {
+                user_id: member.user_id,
+                role: member.role,
+                can_edit: member.can_edit,
+                can_manage_team: member.can_manage_team,
+              }
+        )
+      );
       showSuccessToast("Member updated successfully.");
       setShowEditModal(false);
       await retrieveTrialMembers();
@@ -426,7 +441,8 @@ export default function MyTrialMembersPage() {
         }}
         loading={isSaving}
         orgUsers={orgMembers.filter(
-          (member) => !trialMembers.map((item) => item.user_id).includes(member.user_id)
+          (member) =>
+            !trialMembers.map((item) => item.user_id).includes(member.user_id)
         )}
         onSave={createTrialMemberHandler}
       />
