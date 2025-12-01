@@ -132,7 +132,9 @@ export const getTrials = async (params: {
     delete queryParams.tags;
     queryParams["tags[]"] = params.tags;
   }
-  const response = await apbApiClient.get("/my-trials/list", { params: queryParams });
+  const response = await apbApiClient.get("/my-trials/list", {
+    params: queryParams,
+  });
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to fetch trials");
   }
@@ -165,7 +167,10 @@ export const editTrial = async (
   }
 ) => {
   await editTrialSchema.validate({ my_trials_id, ...data });
-  const response = await apbApiClient.put(`/my-trials/edit/${my_trials_id}`, data);
+  const response = await apbApiClient.put(
+    `/my-trials/edit/${my_trials_id}`,
+    data
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to edit trial");
   }
@@ -186,7 +191,10 @@ export const updateTrial = async (
   // Ensure my_trials_id is included in the payload
   const payload = { my_trials_id, ...data };
   await updateTrialSchema.validate(payload);
-  const response = await apbApiClient.put(`/my-trials/update/${my_trials_id}`, payload);
+  const response = await apbApiClient.put(
+    `/my-trials/update/${my_trials_id}`,
+    payload
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to update trial");
   }
@@ -204,9 +212,15 @@ export const getTeamMembers = async (my_trials_id: number) => {
 };
 
 // Add team members
-export const addTeamMembers = async (my_trials_id: number, team_members: any[]) => {
+export const addTeamMembers = async (
+  my_trials_id: number,
+  team_members: any[]
+) => {
   await teamMembersSchema.validate({ my_trials_id, team_members });
-  const response = await apbApiClient.post(`/my-trials/team/${my_trials_id}`, { my_trials_id, team_members });
+  const response = await apbApiClient.post(
+    `/my-trials/team/${my_trials_id}/add`,
+    { my_trials_id, team_members }
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to add team members");
   }
@@ -214,9 +228,15 @@ export const addTeamMembers = async (my_trials_id: number, team_members: any[]) 
 };
 
 // Update team members
-export const updateTeamMembers = async (my_trials_id: number, team_members: any[]) => {
+export const updateTeamMembers = async (
+  my_trials_id: number,
+  team_members: any[]
+) => {
   await teamMembersSchema.validate({ my_trials_id, team_members });
-  const response = await apbApiClient.put(`/my-trials/team/${my_trials_id}`, { my_trials_id, team_members });
+  const response = await apbApiClient.put(`/my-trials/team/${my_trials_id}`, {
+    my_trials_id,
+    team_members,
+  });
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to update team members");
   }
@@ -224,11 +244,17 @@ export const updateTeamMembers = async (my_trials_id: number, team_members: any[
 };
 
 // Delete team members
-export const deleteTeamMembers = async (my_trials_id: number, user_ids: number[]) => {
+export const deleteTeamMembers = async (
+  my_trials_id: number,
+  user_ids: number[]
+) => {
   await deleteTeamMembersSchema.validate({ my_trials_id, user_ids });
-  const response = await apbApiClient.delete(`/my-trials/team/${my_trials_id}`, {
-    data: { my_trials_id, user_ids },
-  });
+  const response = await apbApiClient.delete(
+    `/my-trials/team/${my_trials_id}`,
+    {
+      data: { my_trials_id, user_ids },
+    }
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete team members");
   }
@@ -239,10 +265,14 @@ export const deleteTeamMembers = async (my_trials_id: number, user_ids: number[]
 export const getTrialDeliverables = async (my_trials_id: number) => {
   await trialDeliverablesSchema.validate({ my_trials_id });
 
-  const response = await apbApiClient.get(`/my-trials/deliverables/${my_trials_id}`);
+  const response = await apbApiClient.get(
+    `/my-trials/deliverables/${my_trials_id}`
+  );
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch trial deliverables");
+    throw new Error(
+      response.data?.message || "Failed to fetch trial deliverables"
+    );
   }
 
   return response.data?.data;
@@ -267,7 +297,9 @@ export const updateTrialDeliverables = async (
   );
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update trial deliverables");
+    throw new Error(
+      response.data?.message || "Failed to update trial deliverables"
+    );
   }
 
   // data: { my_trials_id, deliverables: [...], summary: {...} }
@@ -277,7 +309,7 @@ export const updateTrialDeliverables = async (
 // Create a new section for a deliverable
 export const addSection = async (data: {
   deliverable_id: number;
-  section_type: string;           // backend expects SectionType enum value
+  section_type: string; // backend expects SectionType enum value
   tags?: string[];
   notes?: string;
   additional_background?: string;
@@ -322,8 +354,7 @@ export const getSectionDetail = async (
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message ||
-      "Failed to fetch deliverable section details"
+      response.data?.message || "Failed to fetch deliverable section details"
     );
   }
 
@@ -460,7 +491,7 @@ export const updateWorkflowStageInstance = async (
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-      "Failed to update workflow stage instance editability"
+        "Failed to update workflow stage instance editability"
     );
   }
 
