@@ -52,7 +52,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ heading, subheading, actions,
 
       {/* Subheading */}
       {subheading && (
-        <div className="text-sm text-secondary">
+        <div className="text-sm font-bold text-[#595959]">
           {subheading}
         </div>
       )}

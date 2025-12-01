@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import {
   CheckOutlined,
   EditOutlined,
@@ -13,11 +12,10 @@ import {
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
   adminGetIECQMDetails,
   adminUpdateIECQM,
-  adminGenerateIECQM,
+  // adminGenerateIECQM,
 } from "@/app/api/kitsa-admin/ie/map";
 import {
   Criteria,
@@ -26,6 +24,9 @@ import {
 } from "@/types/ie";
 import { useIESourceChat } from "@/hooks/ieSocketProvider";
 import { useAuth } from "@/components/contexts/AuthContext";
+import CriteriaHeaderWithStages, {
+  TrialInfoSimple,
+} from "@/components/ui/ie/CriteriaHeaderWithStages";
 
 interface SelectedCriteria {
   inclusion: number[];
@@ -79,6 +80,8 @@ export default function IECQMDashboard({
   const [isConfirming, setIsConfirming] = useState(false);
   const [confirmValue, setConfirmValue] = useState("");
   const [trialIdentifier, setTrialIdentifier] = useState(null);
+  const [trialInfoSimple, setTrialInfoSimple] =
+    useState<TrialInfoSimple | null>(null);
 
   const [editingRelation, setEditingRelation] = useState<EditingRelationState>(
     {}
@@ -122,6 +125,11 @@ export default function IECQMDashboard({
       setInclusionCriteria(inclusion);
       setExclusionCriteria(exclusion);
       setTrialIdentifier(ie_source?.trial_id);
+      setTrialInfoSimple({
+        trial_identifier: ie_source?.trial_id,
+        split_yn: ie_source?.split_yn,
+        query_mapped_yn: ie_source?.query_mapped_yn,
+      });
       setOriginalData({
         inclusion: JSON.parse(JSON.stringify(inclusion)),
         exclusion: JSON.parse(JSON.stringify(exclusion)),
@@ -1138,46 +1146,47 @@ export default function IECQMDashboard({
 
   return (
     <div className="flex-1 min-h-0 p-6">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-lg font-semibold text-gray-900">
-            {trialIdentifier || trial_id} - Make Inclusion/Exclusion Queries
-          </h1>
-        </div>
+      <CriteriaHeaderWithStages
+        trialId={trial_id}
+        trialIdentifier={
+          trialInfoSimple ? trialInfoSimple.trial_identifier : null
+        }
+        currentStage="map"
+        split_yn={trialInfoSimple?.split_yn}
+        query_mapped_yn={trialInfoSimple?.query_mapped_yn}
+        actions={
+          <div className="relative" ref={actionMenuRef}>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => setShowActionMenu(!showActionMenu)}
+              startIcon={
+                generatingQueries && !isConfirming ? (
+                  <LoadingOutlined />
+                ) : undefined
+              }
+              title="Make Queries"
+              disabled={generatingQueries}
+            />
 
-        {/* Action Menu */}
-        <div className="relative" ref={actionMenuRef}>
-          <Button
-            variant="secondary"
-            size="small"
-            onClick={() => setShowActionMenu(!showActionMenu)}
-            startIcon={
-              generatingQueries && !isConfirming ? (
-                <LoadingOutlined />
-              ) : undefined
-            }
-            title="Make Queries"
-            disabled={generatingQueries}
-          />
-
-          {showActionMenu && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
-              <div className="py-1">
-                {actionMenuItems.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={item.action}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                  >
-                    {item.label}
-                  </button>
-                ))}
+            {showActionMenu && (
+              <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+                <div className="py-1">
+                  {actionMenuItems.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={item.action}
+                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      </div>
+            )}
+          </div>
+        }
+      />
 
       <MainCard>
         {/* Tabs */}

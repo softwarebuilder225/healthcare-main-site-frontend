@@ -161,9 +161,9 @@ export default function PipelineRunsPage() {
   };
 
   const handleCloseDetailsModal = () => {
-    // Clear the hash to close modal
-    window.history.pushState(
-      "",
+    // Clear the hash without adding a new entry in the browser history
+    window.history.replaceState(
+      null,
       document.title,
       window.location.pathname + window.location.search
     );

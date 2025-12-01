@@ -190,7 +190,7 @@ export const isRouteAccessible = async (
     "/manage-org": "maor",
     "/site-agent": "site-agent",
     "/my-protocols": "mypr",
-    "/my-trials": "mytr",
+    "/my-trials": "myt",
     "/my-volunteers": "myvo",
     "/trial-finder": "trfi",
     "/kitsa-admin": "ksad",
