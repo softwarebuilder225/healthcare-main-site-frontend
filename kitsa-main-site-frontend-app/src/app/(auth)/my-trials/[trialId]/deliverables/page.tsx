@@ -20,49 +20,19 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import { getTrialDetail, updateTrial } from "@/app/api/my-trials/apb";
-import type { MyTrial } from "@/types/my-trials";
+import {
+  getTrialDetail,
+  updateTrial,
+  getTrialDeliverables,
+  updateTrialDeliverables,
+} from "@/app/api/my-trials/apb";
+import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import AddDocumentsModal from "./AddDocumentsModal";
 
-// Mockup data
-const regulatoryData = [
-  { id: 1, document: "Regulatory Strategy Memo", description: "Pathway (505(b)(1)/(2)), regions, milestones", regulatory_stage: "Pre-IND", category: "Strategy", status: "", tags: [], notes: "" },
-  { id: 2, document: "Target Product Profile (TPP)", description: "Desired labeling, claims, endpoints", regulatory_stage: "Pre-IND", category: "Strategy", status: "", tags: [], notes: "" },
-  { id: 3, document: "Labeling Gap Assessment", description: "Evidence gaps vs. intended label", regulatory_stage: "Pre-IND", category: "Strategy", status: "", tags: [], notes: "" },
-  { id: 4, document: "Protocol Synopsis", description: "Short-form trial concept", regulatory_stage: "Pre-IND → IND", category: "Protocol", status: "", tags: [], notes: "" },
-  { id: 5, document: "Full Clinical Trial Protocol", description: "ICH E6-compliant detailed protocol", regulatory_stage: "IND", category: "Protocol", status: "in_progress", tags: [], notes: "" },
-  { id: 6, document: "Eligibility Criteria Package", description: "Structured I/E + feasibility scoring", regulatory_stage: "Pre-IND/IND", category: "Feasibility", status: "", tags: [], notes: "" },
-  { id: 7, document: "Investigator’s Brochure (IB)", description: "Summary of clinical + nonclinical data", regulatory_stage: "IND", category: "Clinical/Nonclinical", status: "", tags: [], notes: "" },
-  { id: 8, document: "Informed Consent Form (ICF)", description: "Patient-facing ethics document", regulatory_stage: "IND/CTA", category: "Patient", status: "", tags: [], notes: "" },
-  { id: 9, document: "Statistical Analysis Plan (SAP)", description: "Statistical methods, estimands", regulatory_stage: "IND → Prior to DBL", category: "Biometrics", status: "", tags: [], notes: "" },
-  { id: 10, document: "Slide Deck for Pre-IND/Type B Meeting", description: "Executive summary + appendix", regulatory_stage: "Any", category: "Agency Meetings", status: "", tags: [], notes: "" },
-  { id: 11, document: "Meeting Request Letter", description: "FDA/EU meeting request", regulatory_stage: "Any", category: "Meetings", status: "", tags: [], notes: "" },
-  { id: 12, document: "Briefing Package (Pre-IND / Type B/C)", description: "Full background + sponsor positions", regulatory_stage: "Any", category: "Agency", status: "", tags: [], notes: "" },
-  { id: 13, document: "Minutes Reconciliation", description: "Align sponsor notes with FDA minutes", regulatory_stage: "Any", category: "Agency", status: "", tags: [], notes: "" },
-  { id: 14, document: "Orphan Drug Designation (ODD)", description: "Evidence of rarity/medical plausibility", regulatory_stage: "Pre-IND", category: "Designation", status: "", tags: [], notes: "" },
-  { id: 15, document: "Fast Track Designation", description: "Serious condition rationale", regulatory_stage: "Phase 2", category: "Designation", status: "", tags: [], notes: "" },
-  { id: 16, document: "Breakthrough / RMAT / PRIME", description: "Substantial improvement package", regulatory_stage: "Phase 2 → Pre-NDA", category: "Designation", status: "", tags: [], notes: "" },
-  { id: 17, document: "Initial Pediatric Study Plan (iPSP)", description: "US pediatric strategy", regulatory_stage: "Pre-IND/EOP2", category: "Pediatrics", status: "", tags: [], notes: "" },
-  { id: 18, document: "Paediatric Investigation Plan (PIP)", description: "EU pediatric plan", regulatory_stage: "Pre-IND/EOP2", category: "Pediatrics", status: "", tags: [], notes: "" },
-  { id: 19, document: "IND Content Readiness Map", description: "Gap analysis of IND sections", regulatory_stage: "IND", category: "Submission Prep", status: "", tags: [], notes: "" },
-  { id: 20, document: "CTA Package + IMPD", description: "Quality + Nonclinical + Clinical summary", regulatory_stage: "CTA", category: "Submission", status: "", tags: [], notes: "" },
-  { id: 21, document: "IND Amendments", description: "Protocol/IB updates + redlines", regulatory_stage: "IND", category: "Maintenance", status: "", tags: [], notes: "" },
-  { id: 22, document: "IND Annual Report", description: "Cumulative safety/exposure", regulatory_stage: "IND", category: "Maintenance", status: "", tags: [], notes: "" },
-  { id: 23, document: "EOP1/EOP2 Meeting Package", description: "End-of-phase synthesis", regulatory_stage: "EOP1/EOP2", category: "Meetings", status: "", tags: [], notes: "" },
-  { id: 24, document: "CSR – Clinical Study Report", description: "Full ICH E3 report", regulatory_stage: "Post-study → NDA", category: "Reporting", status: "in_progress", tags: [], notes: "" },
-  { id: 25, document: "Clinical Overview (Module 2.5)", description: "Integrated benefit–risk", regulatory_stage: "NDA/BLA", category: "Module 2", status: "", tags: [], notes: "" },
-  { id: 26, document: "Clinical Summaries (Module 2.7)", description: "Efficacy/safety summaries", regulatory_stage: "NDA/BLA", category: "Module 2", status: "", tags: [], notes: "" },
-  { id: 27, document: "Nonclinical Overview (2.4)", description: "Integrated nonclinical rationale", regulatory_stage: "NDA", category: "Module 2", status: "", tags: [], notes: "" },
-  { id: 28, document: "Nonclinical Summaries (2.6)", description: "Pharmacology/toxicology", regulatory_stage: "NDA", category: "Module 2", status: "", tags: [], notes: "" },
-  { id: 29, document: "Quality Overall Summary (QOS)", description: "Executive summary of Module 3", regulatory_stage: "NDA", category: "CMC", status: "", tags: [], notes: "" },
-  { id: 30, document: "USPI / SmPC / Labeling Pack", description: "Annotated label + sources", regulatory_stage: "NDA", category: "Labeling", status: "", tags: [], notes: "" },
-  { id: 31, document: "Advisory Committee Briefing Book", description: "Narrative + anticipated questions", regulatory_stage: "NDA", category: "Advisory", status: "", tags: [], notes: "" },
-];
-
-export default function MyTrialDashboardPage() {
+export default function MyTrialDeliverablesPage() {
   const router = useRouter();
   const params = useParams();
   const trialId = params.trialId as string;
@@ -75,12 +45,16 @@ export default function MyTrialDashboardPage() {
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Deliverables state
+  const [allDeliverables, setAllDeliverables] = useState<DeliverableRow[]>([]);
+
   // Add Document modal state
   const [showAddDocumentModal, setShowAddDocumentModal] = useState(false);
   const [isSavingDocuments, setIsSavingDocuments] = useState(false);
   const [searchDocuments, setSearchDocuments] = useState("");
 
-  const userData = typeof window !== "undefined" ? localStorage.getItem("user-data") : null;
+  const userData =
+    typeof window !== "undefined" ? localStorage.getItem("user-data") : null;
   const isKitsaAdmin = useMemo(() => {
     if (!userData) return false;
     try {
@@ -93,15 +67,15 @@ export default function MyTrialDashboardPage() {
   const columns = [
     {
       label: "Document",
-      accessor: "document",
-      renderCell: (row: any) => {
-        const displayTitle = row.document;
+      accessor: "name",
+      renderCell: (row: DeliverableRow) => {
+        const displayTitle = row.name;
         return (
           <Button
             variant="primary"
             title={displayTitle}
             onClick={() => {
-              handleGoTrialDetail(row.id);
+              handleGoSection(row.id);
             }}
             className="text-black text-[0.75rem] py-[0.25rem] w-full"
           />
@@ -113,21 +87,29 @@ export default function MyTrialDashboardPage() {
     {
       label: "Description",
       accessor: "description",
-      renderCell: (row: any) => <span className="text-sm text-gray-800">{row.description}</span>,
+      renderCell: (row: DeliverableRow) => (
+        <span className="text-sm text-gray-800">
+          {row.description || ""}
+        </span>
+      ),
       sortable: true,
       width: "320px",
     },
     {
       label: "Regulatory Stage",
-      accessor: "regulatory_stage",
-      renderCell: (row: any) => <span className="text-sm text-gray-800">{row.regulatory_stage}</span>,
+      accessor: "stage",
+      renderCell: (row: DeliverableRow) => (
+        <span className="text-sm text-gray-800">{row.stage || ""}</span>
+      ),
       sortable: true,
       width: "120px",
     },
     {
       label: "Category",
       accessor: "category",
-      renderCell: (row: any) => <span className="text-sm text-gray-800">{row.category}</span>,
+      renderCell: (row: DeliverableRow) => (
+        <span className="text-sm text-gray-800">{row.category || ""}</span>
+      ),
       sortable: true,
       width: "100px",
     },
@@ -152,12 +134,12 @@ export default function MyTrialDashboardPage() {
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+      renderCell: (row: DeliverableRow, value: any, onEdit: (val: any) => void) => (
         <NoteCell
           row={row}
           value={value}
           api={async (_payload: any) => {
-            // Hook for future notes persistence
+            // Hook for future per-deliverable notes persistence
           }}
           buildPayload={(_row: any, notes: string) => ({ notes })}
         />
@@ -169,11 +151,11 @@ export default function MyTrialDashboardPage() {
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (row: any, _value: any, onEdit: (val: any) => void) => (
+      renderCell: (row: DeliverableRow, _value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
           api={async (_payload: any) => {
-            // Hook for future tags persistence
+            // Hook for future per-deliverable tags persistence
           }}
           buildPayload={(_row: any, tags: string[]) => ({ tags })}
           tagOptions={availableTags.map((t) => t.value as string)}
@@ -186,7 +168,7 @@ export default function MyTrialDashboardPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (_row: any) => {
+      renderCell: (_row: DeliverableRow) => {
         const buttons = [
           {
             icon: <Icon icon="bi:pencil-square" color="#1890ff" width="14" height="14" />,
@@ -239,7 +221,7 @@ export default function MyTrialDashboardPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchTrialDetail(), fetchFilterOptions()]);
+        await Promise.all([fetchTrialDetail(), fetchDeliverables(), fetchFilterOptions()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -260,9 +242,36 @@ export default function MyTrialDashboardPage() {
     }
   };
 
+  const fetchDeliverables = async () => {
+    try {
+      const resp = await getTrialDeliverables(numericTrialId);
+      // resp: { my_trials_id, trial_id, deliverables: [...] }
+      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map(
+        (d: any) => ({
+          id: d.id,
+          deliverable_uq_id: d.deliverable_uq_id,
+          name: d.name,
+          description: d.description,
+          stage: d.stage,
+          category: d.category,
+          notes: d.notes,
+          tags: d.tags || [],
+        })
+      );
+      setAllDeliverables(deliverables);
+      // Initialize visible documents & selection with all deliverables
+      setVisibleDocuments(deliverables);
+      setSelectedDocuments(deliverables.map((d) => d.id));
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial deliverables");
+    }
+  };
+
   const fetchFilterOptions = async () => {
     try {
-      const resp = await agenticPlatformGeneralFilterValues({ module: "my_protocol_dashboard" });
+      const resp = await agenticPlatformGeneralFilterValues({
+        module: "my_protocol_dashboard",
+      });
       setStatusOptions(convertStatusFilterOptions(resp?.status || []));
       setAvailableTags(convertSingleOptions(resp?.tags || []));
     } catch (err: any) {
@@ -270,7 +279,9 @@ export default function MyTrialDashboardPage() {
     }
   };
 
-  const handleChangeNotes = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChangeNotes = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setNotes(e.target.value);
   };
 
@@ -287,35 +298,24 @@ export default function MyTrialDashboardPage() {
     }
   };
 
-  const handleGoTrialDetail: (id: number) => void = (id: number) => {
-    if (id === 24) {
-      // Open trial page in a new tab
-      window.open(`/my-trials/${trialId}/csr`, "_blank", "noopener,noreferrer");
-    } else {
-      // Open protocols section in a new tab
-      window.open(`/my-protocols/${trialId}/section`, "_blank", "noopener,noreferrer");
-    }
+  const handleGoSection = (deliverable_id: number) => {
+    window.open(
+      `/my-trials/${trialId}/deliverables/${deliverable_id}/section`,
+      "_blank",
+    );
   };
 
-  // Table data state (first 30 by default → also initial selection)
-  const initialSelectedIds = useMemo(
-    () => regulatoryData.slice(0, 30).map((d) => d.id),
-    []
-  );
-  const [visibleDocuments, setVisibleDocuments] = useState(
-    regulatoryData.filter((doc) => initialSelectedIds.includes(doc.id))
-  );
+  // Table data state & selection, now driven by backend deliverables
+  const [visibleDocuments, setVisibleDocuments] = useState<DeliverableRow[]>([]);
 
   // Selected doc ids drive BOTH table and modal "Added" state
-  const [selectedDocuments, setSelectedDocuments] = useState<number[]>(
-    initialSelectedIds
-  );
+  const [selectedDocuments, setSelectedDocuments] = useState<number[]>([]);
 
   // Pagination (client-side)
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
-    total: visibleDocuments.length,
+    total: 0,
     onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
     onPageSizeChange: (pageSize: number) =>
       setPagination((p) => ({ ...p, pageSize })),
@@ -336,52 +336,63 @@ export default function MyTrialDashboardPage() {
     setShowAddDocumentModal(true);
   };
 
-  // Toggle in-modal selection; this immediately updates:
-  //  - the badge/plus icon in the modal
-  //  - the "Selected Documents (N)" count
   const toggleSelectDocument = (docId: number) => {
     setSelectedDocuments((prev) =>
       prev.includes(docId) ? prev.filter((id) => id !== docId) : [...prev, docId]
     );
   };
 
-  // Removing from pill list does the same as toggling
   const removeDocument = (docId: number) => {
     setSelectedDocuments((prev) => prev.filter((id) => id !== docId));
   };
 
-  // Save: sync table data with selectedDocuments
+  // Save: sync selection with backend & table data
   const handleSaveDocuments = async () => {
     setIsSavingDocuments(true);
     try {
-      const newVisible = regulatoryData.filter((doc) =>
-        selectedDocuments.includes(doc.id)
+      // Map selected IDs back to deliverable_uq_ids
+      const selectedDeliverables = allDeliverables.filter((d) =>
+        selectedDocuments.includes(d.id)
       );
-      setVisibleDocuments(newVisible);
+      const deliverable_uq_ids = selectedDeliverables.map(
+        (d) => d.deliverable_uq_id
+      );
 
-      // Ensure selection and table count stay in sync after save
-      setSelectedDocuments(newVisible.map((d) => d.id));
+      // Persist to backend
+      await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
+
+      // Update visible documents
+      setVisibleDocuments(selectedDeliverables);
+      setSelectedDocuments(selectedDeliverables.map((d) => d.id));
 
       showSuccessToast("Documents selection saved.");
       setShowAddDocumentModal(false);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to save documents selection");
     } finally {
       setIsSavingDocuments(false);
     }
   };
 
-  const tableButtons = [
-    {
-      onClick: openAddDocumentModal,
-      ariaLabel: "add-document",
-      title: "Add Document",
-      variant: "primary" as const,
-    },
-  ];
+  const tableButtons =
+    isKitsaAdmin
+      ? [
+        {
+          onClick: openAddDocumentModal,
+          ariaLabel: "add-document",
+          title: "Add Document",
+          variant: "primary" as const,
+        },
+      ]
+      : [];
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
-    { title: trialDetails?.trial_id ?? String(trialId), to: `/my-trials/${trialId}/dashboard` },
-    { title: "Dashboard" },
+    {
+      title: trialDetails?.trial_id ?? String(trialId),
+      to: `/my-trials/${trialId}/deliverables`,
+    },
+    { title: "Deliverables" },
   ];
 
   return (
@@ -406,25 +417,35 @@ export default function MyTrialDashboardPage() {
           </div>
 
           <div className="col-span-12 lg:col-span-9">
-            {trialDetails?.conditions && Array.isArray(trialDetails?.conditions) && (
-              <div className="flex items-start gap-2">
-                <div className="flex-shrink-0">
-                  <h6 className="text-sm font-medium text-gray-900 whitespace-nowrap">Conditions:</h6>
-                </div>
-                <div className="flex-1">
-                  <div className="flex flex-wrap gap-1">
-                    {trialDetails.conditions.slice(0, 15).map((condition: string, index: number) => (
-                      <Chip key={index} label={condition} status="tag" className="text-xs" />
-                    ))}
-                    {trialDetails.conditions.length > 15 && (
-                      <span className="text-xs text-gray-500">
-                        +{trialDetails.conditions.length - 15} more
-                      </span>
-                    )}
+            {trialDetails?.conditions &&
+              Array.isArray(trialDetails?.conditions) && (
+                <div className="flex items-start gap-2">
+                  <div className="flex-shrink-0">
+                    <h6 className="text-sm font-medium text-gray-900 whitespace-nowrap">
+                      Conditions:
+                    </h6>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex flex-wrap gap-1">
+                      {trialDetails.conditions
+                        .slice(0, 15)
+                        .map((condition: string, index: number) => (
+                          <Chip
+                            key={index}
+                            label={condition}
+                            status="tag"
+                            className="text-xs"
+                          />
+                        ))}
+                      {trialDetails.conditions.length > 15 && (
+                        <span className="text-xs text-gray-500">
+                          +{trialDetails.conditions.length - 15} more
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
 
           <div className="col-span-12 lg:col-span-3 flex justify-end">
@@ -470,7 +491,7 @@ export default function MyTrialDashboardPage() {
       <AddDocumentsModal
         isOpen={showAddDocumentModal}
         onClose={() => setShowAddDocumentModal(false)}
-        allDocuments={regulatoryData}
+        allDocuments={allDeliverables}
         selectedDocuments={selectedDocuments}
         onToggleSelect={toggleSelectDocument}
         onRemoveSelected={removeDocument}

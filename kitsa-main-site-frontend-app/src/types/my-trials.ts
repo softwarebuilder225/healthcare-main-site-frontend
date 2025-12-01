@@ -21,3 +21,17 @@ export interface MyTrialFormProps {
   onRemoveDocFile: (id: number) => void;
   onChangeConditions: (values: string[]) => void;
 }
+
+export type DeliverableRow = {
+  id: number;
+  deliverable_uq_id: string;
+  name: string;
+  description?: string | null;
+  stage?: string | null;
+  category?: string | null;
+  notes?: string | null;
+  tags: string[];
+  status?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+};

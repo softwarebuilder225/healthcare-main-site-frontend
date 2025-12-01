@@ -390,7 +390,7 @@ export default function MyTrialDocumentHubPage() {
     { title: "My Trials", to: "/my-trials" },
     {
       title: trialDetails?.trial_id ?? String(trialId),
-      to: `/my-trials/${trialId}/dashboard`,
+      to: `/my-trials/${trialId}/deliverables`,
     },
     { title: "Document Hub" },
   ];
