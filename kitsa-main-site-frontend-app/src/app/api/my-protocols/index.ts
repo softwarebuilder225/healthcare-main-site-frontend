@@ -35,7 +35,7 @@ const deleteProtocolTeamMemberSchema = Yup.object().shape({
 });
 
 const createMyTrialsSectionSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   section_type: Yup.string().required(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
@@ -93,26 +93,22 @@ const myProtocolsDashboardSchema = Yup.object().shape({
   sort_dir: Yup.string().optional(),
 });
 
-const filterMyTrialsSectionsSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-});
-
 const updateContentLockSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
   content_version_id: Yup.number().required(),
   action: Yup.string().required().oneOf(["lock", "unlock"]),
 });
 
 const updateContentSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
   content_version_id: Yup.number().required(),
   content: Yup.string().required(),
 });
 
 const updateWorkflowStatusSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
   content_version_id: Yup.number().required(),
   workflow_action: Yup.object().required(),
@@ -120,12 +116,12 @@ const updateWorkflowStatusSchema = Yup.object().shape({
 });
 
 const filterChatHistorySchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
 });
 
 const messageSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   conversation_id: Yup.number().required(),
   user_id: Yup.number().default(0),
   message: Yup.string().required(),
@@ -133,7 +129,7 @@ const messageSchema = Yup.object().shape({
 });
 
 const startChatSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
   force_new: Yup.boolean().required().default(true),
   title: Yup.string().optional(),
@@ -321,15 +317,11 @@ export const deleteProtocolMember = async (data: any) => {
 };
 
 // Protocol sections
-export const filterMyTrialsSections = async (data: any) => {
+export const filterMyTrialsSections = async (deliverableId: number) => {
   try {
-    await filterMyTrialsSectionsSchema.validate(data);
-    const { ...queryParams } = data;
-    const response = await apbApiClient.get(`/my-trials/section/list`, {
-      params: {
-        ...queryParams,
-      },
-    });
+    const response = await apbApiClient.get(
+      `/my-trials/section/list/${deliverableId}`
+    );
 
     const responseData = response.data;
 
