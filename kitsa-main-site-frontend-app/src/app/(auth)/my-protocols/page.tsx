@@ -15,10 +15,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { Protocol } from "@/types/protocol-agent";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import {
-  myProtocolsDashboard,
-  myProtocolsUpdate,
-} from "@/app/api/my-protocols";
+import { myProtocolsDashboard, myTrialsUpdate } from "@/app/api/my-protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 
 export default function MyProtocolsPage() {
@@ -78,7 +75,7 @@ export default function MyProtocolsPage() {
       accessor: "trial_id",
       renderCell: (row: Protocol) => (
         <Link
-          href={`/my-protocols/${row.id}/section`}
+          href={`/my-trials/${row.trial_id}/${row.deliverable_id}/section`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_id}
@@ -99,7 +96,7 @@ export default function MyProtocolsPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={myProtocolsUpdate}
+          api={myTrialsUpdate}
           buildPayload={(row, status) => ({
             protocol_id: row.id,
             status,
@@ -121,7 +118,7 @@ export default function MyProtocolsPage() {
         <NoteCell
           row={row}
           value={value}
-          api={myProtocolsUpdate}
+          api={myTrialsUpdate}
           buildPayload={(row, notes) => ({
             protocol_id: row.id,
             notes,
@@ -138,7 +135,7 @@ export default function MyProtocolsPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={myProtocolsUpdate}
+          api={myTrialsUpdate}
           buildPayload={(row: any, tags: any) => ({
             protocol_id: row.id,
             tags: tags,
