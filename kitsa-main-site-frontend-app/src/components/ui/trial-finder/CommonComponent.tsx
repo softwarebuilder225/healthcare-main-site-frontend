@@ -12,7 +12,7 @@ import Button from "../Button";
 import ChipItems from "@/components/ui/ChipItems";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
-import { trialFinderSmartSearch } from "@/app/api/my-protocols";
+import { trialFinderSmartSearch } from "@/app/api/my-trials";
 import { convertSingleOptions } from "@/utils";
 
 // Dynamically import ApexCharts to avoid SSR issues
@@ -149,10 +149,8 @@ export default function TrialFinderCommon({
       if (stored) {
         try {
           const parsed: FilterField[] = JSON.parse(stored);
-          return parsed.filter(
-            (f) => f.key !== "country" && f.key !== "query"
-          );
-        } catch { }
+          return parsed.filter((f) => f.key !== "country" && f.key !== "query");
+        } catch {}
       }
     }
     return defaultFilters.filter(
@@ -204,7 +202,7 @@ export default function TrialFinderCommon({
         "gender",
         "age_range.adult",
         "age_range.child",
-        "age_range.older_adult"
+        "age_range.older_adult",
       ],
       renderCell: (row: any) => (
         <Link
@@ -532,17 +530,35 @@ export default function TrialFinderCommon({
     }
   };
 
-  const fetchTrialFinderData = async (isReset: boolean, withQuery: boolean, filtersOverride?: FilterField[]) => {
+  const fetchTrialFinderData = async (
+    isReset: boolean,
+    withQuery: boolean,
+    filtersOverride?: FilterField[]
+  ) => {
     try {
       const currentFilters = filtersOverride ?? filtersRef.current;
 
       const ageParam = {
-        adult: currentFilters.find((f) => f.key === "age_range")?.value?.includes("adult") || false,
-        child: currentFilters.find((f) => f.key === "age_range")?.value?.includes("child") || false,
-        older_adult: currentFilters.find((f) => f.key === "age_range")?.value?.includes("old") || false,
+        adult:
+          currentFilters
+            .find((f) => f.key === "age_range")
+            ?.value?.includes("adult") || false,
+        child:
+          currentFilters
+            .find((f) => f.key === "age_range")
+            ?.value?.includes("child") || false,
+        older_adult:
+          currentFilters
+            .find((f) => f.key === "age_range")
+            ?.value?.includes("old") || false,
       };
 
-      const payload = buildPayload(currentFilters, isReset, withQuery, ageParam);
+      const payload = buildPayload(
+        currentFilters,
+        isReset,
+        withQuery,
+        ageParam
+      );
 
       const params: any = {
         page: pagination.page - 1,
@@ -595,23 +611,23 @@ export default function TrialFinderCommon({
     const resetFilters = onResetFilters
       ? onResetFilters(filters, setFilters)
       : defaultFilters
-        .filter((f) => f.key !== "country" && f.key !== "query")
-        .map((f) =>
-          f.key === "study_phase"
-            ? { ...f, value: [], options: allStudyPhases }
-            : f.key === "study_type"
+          .filter((f) => f.key !== "country" && f.key !== "query")
+          .map((f) =>
+            f.key === "study_phase"
+              ? { ...f, value: [], options: allStudyPhases }
+              : f.key === "study_type"
               ? { ...f, value: [], options: allStudyTypes }
               : f.key === "trial_status"
-                ? { ...f, value: [], options: allTrialStatuses }
-                : f.key === "study_start_date"
-                  ? {
-                    ...f,
-                    value: "",
-                    min_date: minDateRange,
-                    max_date: maxDateRange,
-                  }
-                  : { ...f, value: Array.isArray(f.value) ? [] : "" }
-        );
+              ? { ...f, value: [], options: allTrialStatuses }
+              : f.key === "study_start_date"
+              ? {
+                  ...f,
+                  value: "",
+                  min_date: minDateRange,
+                  max_date: maxDateRange,
+                }
+              : { ...f, value: Array.isArray(f.value) ? [] : "" }
+          );
 
     filtersRef.current = resetFilters;
     setFilters(resetFilters);
@@ -627,25 +643,25 @@ export default function TrialFinderCommon({
     const updatedFilters = filters.map((f) =>
       f.key === key
         ? {
-          ...f,
-          value:
-            f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
               f.type === "select" ||
               f.type === "autocomplete" ||
               f.type === "creatableautocomplete" ||
               f.type === "searchableautocomplete"
-              ? []
-              : f.type === "date" || f.type === "text"
+                ? []
+                : f.type === "date" || f.type === "text"
                 ? ""
                 : f.type === "datetimerange"
-                  ? { start_date_time: "", end_date_time: "" }
-                  : f.type === "range"
-                    ? [null, null]
-                    : f.type === "number"
-                      ? 0
-                      : "",
-          not: false,
-        }
+                ? { start_date_time: "", end_date_time: "" }
+                : f.type === "range"
+                ? [null, null]
+                : f.type === "number"
+                ? 0
+                : "",
+            not: false,
+          }
         : f
     );
     updateFilters(updatedFilters);
@@ -767,8 +783,8 @@ export default function TrialFinderCommon({
           name === "NA"
             ? "Not Available"
             : name === "null"
-              ? "Unknown"
-              : name.replace("/", " / "),
+            ? "Unknown"
+            : name.replace("/", " / "),
         value: (value as number).toString(),
       }))
       .sort((a, b) => parseInt(b.value) - parseInt(a.value));
@@ -822,14 +838,26 @@ export default function TrialFinderCommon({
     const Icon = () =>
       kind === "bar" ? (
         // horizontal barchart icon
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <rect x="3" y="5" width="14" height="3" rx="1" />
           <rect x="3" y="10.5" width="10" height="3" rx="1" />
           <rect x="3" y="16" width="7" height="3" rx="1" />
         </svg>
       ) : (
         // donut chart icon
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path d="M12 2a10 10 0 1010 10h-2a8 8 0 11-8-8V2z" />
           <path d="M12 2a1 1 0 011 1v9h9a1 1 0 110 2h-10a2 2 0 01-2-2V3a1 1 0 011-1z" />
         </svg>
@@ -899,7 +927,9 @@ export default function TrialFinderCommon({
               <div className="flex-1 flex flex-col items-center">
                 <div className="w-full flex justify-center">
                   <ReactApexChart
-                    key={`sponsor-${dashboardData.sponsorData.map((i: any) => `${i.name}:${i.value}`).join("|")}`}
+                    key={`sponsor-${dashboardData.sponsorData
+                      .map((i: any) => `${i.name}:${i.value}`)
+                      .join("|")}`}
                     options={sponsorOptions}
                     series={sponsorSeries}
                     type="donut"
@@ -912,7 +942,9 @@ export default function TrialFinderCommon({
                 <div className="w-full flex justify-center">
                   {hasPhaseData ? (
                     <ReactApexChart
-                      key={`phase-${dashboardData.phaseData.map((i: any) => `${i.name}:${i.value}`).join("|")}`}
+                      key={`phase-${dashboardData.phaseData
+                        .map((i: any) => `${i.name}:${i.value}`)
+                        .join("|")}`}
                       options={studyPhaseOptions}
                       series={studyPhaseSeries}
                       type="bar"
@@ -934,7 +966,9 @@ export default function TrialFinderCommon({
                 <div className="w-full flex justify-center">
                   {hasStudyTypeData ? (
                     <ReactApexChart
-                      key={`studyType-${dashboardData.studyTypeData.map((i: any) => `${i.name}:${i.value}`).join("|")}`}
+                      key={`studyType-${dashboardData.studyTypeData
+                        .map((i: any) => `${i.name}:${i.value}`)
+                        .join("|")}`}
                       options={studyTypeOptions}
                       series={studyTypeSeries}
                       type="donut"
