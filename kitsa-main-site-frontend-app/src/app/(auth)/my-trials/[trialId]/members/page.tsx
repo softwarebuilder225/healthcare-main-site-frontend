@@ -252,7 +252,7 @@ export default function MyTrialMembersPage() {
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
-    { title: String(trialId), to: `/my-trials/${trialId}/dashboard` },
+    { title: String(trialId), to: `/my-trials/${trialId}/deliverables` },
     { title: "Manage Team Members" },
   ];
 
