@@ -83,9 +83,9 @@ export default function PipelineParameterModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
+      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        {/* Modal Header - Fixed */}
+        <div className="flex items-center justify-between p-6 border-b flex-shrink-0">
           <h2 className="text-xl font-semibold">{`Configure parameters for ${definition.pipeline_id}`}</h2>
           <button
             onClick={() => onClose()}
@@ -96,21 +96,23 @@ export default function PipelineParameterModal({
           </button>
         </div>
 
-        {/* Pipeline Information */}
-        <MainCard className="p-6" border={true}>
-          <ParameterConfigurator
-            parameters={parameters}
-            stageOptions={definition.stages.map(
-              (item) =>
-                ({ id: item.id, stage_id: item.stage_id } as StageReference)
-            )}
-            onChange={setParameters}
-            disabled={loading}
-          />
-        </MainCard>
+        {/* Pipeline Information - Scrollable */}
+        <div className="overflow-y-auto flex-1">
+          <MainCard className="p-6" border={true}>
+            <ParameterConfigurator
+              parameters={parameters}
+              stageOptions={definition.stages.map(
+                (item) =>
+                  ({ id: item.id, stage_id: item.stage_id } as StageReference)
+              )}
+              onChange={setParameters}
+              disabled={loading}
+            />
+          </MainCard>
+        </div>
 
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+        {/* Modal Footer - Fixed */}
+        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50 flex-shrink-0">
           <Button
             title="Cancel"
             variant="tertiary"
