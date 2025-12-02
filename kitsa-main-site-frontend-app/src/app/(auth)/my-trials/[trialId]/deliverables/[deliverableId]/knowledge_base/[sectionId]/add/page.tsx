@@ -16,7 +16,11 @@ import {
   addAgentResultsToKnowledgeBase,
   sendMessageToResearchAgent,
 } from "@/app/api/my-protocols/kb";
-import { startNewChat, getProtocolConverstion } from "@/app/api/my-protocols";
+import {
+  startNewChat,
+  getProtocolConverstion,
+  myTrialsDetail,
+} from "@/app/api/my-protocols";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
 import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
@@ -37,9 +41,9 @@ import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 const KnowledgeBaseAdd = ({
   params,
 }: {
-  params: { protocolId: number; sectionId: number };
+  params: { trialId: number; deliverableId: number; sectionId: number };
 }) => {
-  const { protocolId, sectionId } = params;
+  const { trialId, deliverableId, sectionId } = params;
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
   const defaultKBFilters: FilterField[] = [
     {
@@ -73,8 +77,8 @@ const KnowledgeBaseAdd = ({
     },
   ];
 
-  const [loadingAgent, setLoadingAgent] = useState(false);      // full view loading
-  const [kbTableLoading, setKBTableLoading] = useState(false);  // NEW: table-only loading
+  const [loadingAgent, setLoadingAgent] = useState(false); // full view loading
+  const [kbTableLoading, setKBTableLoading] = useState(false); // NEW: table-only loading
   const [saving, setSaving] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
 
@@ -94,11 +98,14 @@ const KnowledgeBaseAdd = ({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultKBFilters;
   });
+
+  const [trialDetails, setTrialDetails] = useState<any>(null);
+
   const [knowledgeBaseItems, setKnowledgeBaseItems] = useState<KnowledgeBase[]>(
     []
   );
@@ -116,9 +123,10 @@ const KnowledgeBaseAdd = ({
       try {
         const [conversation, historyData, knowledgeBaseItems] =
           await Promise.all([
-            enterResearchAgentChat(protocolId, sectionId),
-            filterResearchAgentChatHistory(protocolId, sectionId),
+            enterResearchAgentChat(deliverableId, sectionId),
+            filterResearchAgentChatHistory(deliverableId, sectionId),
             fetchKnowledgeBaseDashboard(false),
+            fetchMyTrialsDetail(),
           ]);
 
         console.log("conversation.........", conversation);
@@ -133,10 +141,10 @@ const KnowledgeBaseAdd = ({
         setLoadingAgent(false);
       }
     })();
-  }, [protocolId]);
+  }, [deliverableId]);
 
   const fetchAgentResearchResult = async (conversationId: number) => {
-    return getKnowledgeBaseAgentResults(protocolId, conversationId).catch(
+    return getKnowledgeBaseAgentResults(deliverableId, conversationId).catch(
       (error) => {
         console.error(error?.message || "Failed to get agent results");
       }
@@ -147,36 +155,36 @@ const KnowledgeBaseAdd = ({
     try {
       const payload = isReset
         ? {
-          document_name: "",
-          source_type: "",
-          tags: [],
-          notes: "",
-        }
+            document_name: "",
+            source_type: "",
+            tags: [],
+            notes: "",
+          }
         : {
-          document_name:
-            kbFilters
-              .filter((f) => f.key === "document_name")
-              .map((f) => f.value)[0] || "",
-          source_type:
-            kbFilters
-              .filter((f) => f.key === "source_type")
-              .map((f) => f.value)[0] || "",
-          tags:
-            kbFilters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          notes:
-            kbFilters
-              .filter((f) => f.key === "notes")
-              .map((f) => f.value)[0] || "",
-        };
+            document_name:
+              kbFilters
+                .filter((f) => f.key === "document_name")
+                .map((f) => f.value)[0] || "",
+            source_type:
+              kbFilters
+                .filter((f) => f.key === "source_type")
+                .map((f) => f.value)[0] || "",
+            tags:
+              kbFilters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            notes:
+              kbFilters
+                .filter((f) => f.key === "notes")
+                .map((f) => f.value)[0] || "",
+          };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
         await filterKnowledgeBase({
           page: kbItemsPagination.page - 1,
           limit: kbItemsPagination.pageSize,
-          protocol_id: protocolId,
+          deliverable_id: deliverableId,
           ...payload,
         });
 
@@ -187,6 +195,19 @@ const KnowledgeBaseAdd = ({
       }));
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch my protocols");
+    }
+  };
+
+  const fetchMyTrialsDetail = async () => {
+    try {
+      const responseData = await myTrialsDetail({
+        trial_id: trialId,
+      });
+      setTrialDetails(responseData);
+    } catch (err: any) {
+      console.error(
+        err?.message || "Failed to fetch protocol sponsor trial detail"
+      );
     }
   };
 
@@ -202,9 +223,9 @@ const KnowledgeBaseAdd = ({
   };
 
   const handleKBApplyFilters = async () => {
-    setKBTableLoading(true);          // NEW
+    setKBTableLoading(true); // NEW
     await fetchKnowledgeBaseDashboard(false);
-    setKBTableLoading(false);         // NEW
+    setKBTableLoading(false); // NEW
   };
 
   const handleKBResetFilters = async () => {
@@ -217,9 +238,9 @@ const KnowledgeBaseAdd = ({
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
-    setKBTableLoading(true);          // NEW
+    setKBTableLoading(true); // NEW
     await fetchKnowledgeBaseDashboard(true);
-    setKBTableLoading(false);         // NEW
+    setKBTableLoading(false); // NEW
   };
 
   const handleKBRemoveFilter = (key: string) => {
@@ -227,14 +248,14 @@ const KnowledgeBaseAdd = ({
       prev.map((f: any) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );
@@ -244,7 +265,7 @@ const KnowledgeBaseAdd = ({
     setSaving(true);
     try {
       const { conversation } = await startNewChat({
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         force_new: true,
         message_limit: 50,
@@ -274,7 +295,7 @@ const KnowledgeBaseAdd = ({
     if (currentConversation?.conversation_id === item.conversation_id) return;
 
     setLoadingAgent(true);
-    getProtocolConverstion(protocolId, item.conversation_id)
+    getProtocolConverstion(deliverableId, item.conversation_id)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
@@ -291,14 +312,14 @@ const KnowledgeBaseAdd = ({
 
     try {
       const response = await sendMessageToResearchAgent({
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         conversation_id: currentConversation.conversation_id,
         message,
       });
       console.log("reply response:", response);
 
       const conversation = await getProtocolConverstion(
-        protocolId,
+        deliverableId,
         currentConversation.conversation_id
       );
       setCurrentConversation(conversation);
@@ -312,7 +333,7 @@ const KnowledgeBaseAdd = ({
 
     try {
       await addAgentResultsToKnowledgeBase({
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         conversation_id: currentConversation.conversation_id,
         agent_result_ids: agentResultIds,
       });
@@ -324,7 +345,7 @@ const KnowledgeBaseAdd = ({
   };
 
   const handleDeleteKnowledgBase = async (knowledgeBaseId: number) => {
-    return deleteKnowledgeBase(protocolId, knowledgeBaseId)
+    return deleteKnowledgeBase(deliverableId, knowledgeBaseId)
       .then(({ knowledge_base_id: knowledgeBaseId, title: kbTitle }) => {
         setKnowledgeBaseItems((prev) =>
           prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
@@ -343,14 +364,18 @@ const KnowledgeBaseAdd = ({
   };
 
   const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
+    { title: "My Trials", to: "/my-trials" },
     {
-      title: "Section Dashboard",
-      to: `/my-protocols/${protocolId}/section`,
+      title: trialDetails?.trial_id ?? trialId,
+      to: `/my-trials/${trialId}`,
+    },
+    {
+      title: "Deliverables",
+      to: `/my-trials/${trialId}/deliverables`,
     },
     {
       title: "Knowledge Base",
-      to: `/my-protocols/${protocolId}/knowledge_base/${sectionId}`,
+      to: `/my-trials/${trialId}/deliverables/${deliverableId}/knowledge_base/${sectionId}`,
     },
     {
       title: "Add",
@@ -380,10 +405,11 @@ const KnowledgeBaseAdd = ({
                 <button
                   key={tab.index}
                   onClick={(e) => handleTabChange(e, tab.index)}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                    }`}
+                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
+                    value === tab.index
+                      ? "border-blue-500 text-blue-600"
+                      : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                  }`}
                   {...a11yProps(tab.index)}
                 >
                   {tab.label}
@@ -394,7 +420,7 @@ const KnowledgeBaseAdd = ({
 
           <TabPanel value={value} index={0}>
             <ResearchAgent
-              protocolId={protocolId}
+              deliverableId={deliverableId}
               conversations={history}
               setConversations={setHistory}
               currentConversation={currentConversation as any}
@@ -403,7 +429,7 @@ const KnowledgeBaseAdd = ({
               kbFilters={kbFilters}
               kbPagination={kbItemsPagination}
               loading={loadingAgent || !currentConversation || !user} // unchanged (global)
-              kbTableLoading={kbTableLoading}                        // NEW prop
+              kbTableLoading={kbTableLoading} // NEW prop
               user={user as OAuthUser}
               isAuthenticated={isAuthenticated}
               logout={logout}

@@ -17,6 +17,7 @@ import {
   updateKnowledgeBase,
   deleteKnowledgeBase,
 } from "@/app/api/my-protocols/kb";
+import { myTrialsDetail } from "@/app/api/my-protocols";
 import { convertSingleOptions } from "@/utils";
 import { KnowledgeBase } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -25,10 +26,10 @@ import { AutocompleteOption } from "@/types/pipelines";
 export default function KnowledgeBasePage({
   params,
 }: {
-  params: { protocolId: number; sectionId: number };
+  params: { trialId: number; deliverableId: number; sectionId: number };
 }) {
   const router = useRouter();
-  const { protocolId, sectionId } = params;
+  const { trialId, deliverableId, sectionId } = params;
 
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
 
@@ -76,6 +77,7 @@ export default function KnowledgeBasePage({
     return defaultFilters;
   });
 
+  const [trialDetails, setTrialDetails] = useState<any>(null);
   const [knowledgeBaseData, setKnowledgeBaseData] = useState<KnowledgeBase[]>(
     []
   );
@@ -138,7 +140,7 @@ export default function KnowledgeBasePage({
           value={value}
           api={updateKnowledgeBase}
           buildPayload={(row: KnowledgeBase, notes) => ({
-            protocol_id: protocolId,
+            deliverable_id: deliverableId,
             knowledge_base_id: row.id,
             notes,
           })}
@@ -160,7 +162,7 @@ export default function KnowledgeBasePage({
           row={row}
           api={updateKnowledgeBase}
           buildPayload={(row: KnowledgeBase, tags: any) => ({
-            protocol_id: protocolId,
+            deliverable_id: deliverableId,
             knowledge_base_id: row.id,
             tags: tags,
           })}
@@ -199,6 +201,7 @@ export default function KnowledgeBasePage({
         await Promise.all([
           fetchFilterValues(),
           fetchKnowledgeBaseDashboard(false),
+          fetchMyTrialsDetail(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -228,7 +231,7 @@ export default function KnowledgeBasePage({
     try {
       const { tags = [] } = await agenticPlatformGeneralFilterValues({
         module: "knowledge_base_dashboard",
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
       });
 
       setFilters((prev) =>
@@ -281,7 +284,7 @@ export default function KnowledgeBasePage({
         await filterKnowledgeBase({
           page: pagination.page - 1,
           limit: pagination.pageSize,
-          protocol_id: protocolId,
+          deliverable_id: deliverableId,
           ...payload,
         });
 
@@ -292,6 +295,19 @@ export default function KnowledgeBasePage({
       }));
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch my protocols");
+    }
+  };
+
+  const fetchMyTrialsDetail = async () => {
+    try {
+      const responseData = await myTrialsDetail({
+        trial_id: trialId,
+      });
+      setTrialDetails(responseData);
+    } catch (err: any) {
+      console.error(
+        err?.message || "Failed to fetch protocol sponsor trial detail"
+      );
     }
   };
 
@@ -345,7 +361,7 @@ export default function KnowledgeBasePage({
     if (!selectedKnowledgeBase) return;
 
     setIsDeleting(true);
-    deleteKnowledgeBase(protocolId, selectedKnowledgeBase.id)
+    deleteKnowledgeBase(deliverableId, selectedKnowledgeBase.id)
       .then(({ knowledge_base_id: knowledgeBaseId, title: kbTitle }) => {
         setKnowledgeBaseData((prev) =>
           prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
@@ -364,10 +380,14 @@ export default function KnowledgeBasePage({
   };
 
   const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
+    { title: "My Trials", to: "/my-trials" },
     {
-      title: "Section Dashboard",
-      to: `/my-protocols/${protocolId}/section`,
+      title: trialDetails?.trial_id ?? trialId,
+      to: `/my-trials/${trialId}`,
+    },
+    {
+      title: "Deliverables",
+      to: `/my-trials/${trialId}/deliverables`,
     },
     { title: "Knowledge Base" },
   ];
@@ -377,7 +397,7 @@ export default function KnowledgeBasePage({
       icon: <PlusOutlined />,
       onClick: () => {
         router.push(
-          `/my-protocols/${protocolId}/knowledge_base/${sectionId}/add`
+          `/my-trials/${trialId}/deliverables/${deliverableId}/knowledge_base/${sectionId}/add`
         );
       },
       ariaLabel: "add-knowledge-base",
