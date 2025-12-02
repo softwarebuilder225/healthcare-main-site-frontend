@@ -50,8 +50,6 @@ const deleteTeamMembersSchema = Yup.object().shape({
 // NEW: schemas for the deliverables & sections APIs
 const trialDeliverablesSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
-  page: Yup.number().min(0).optional(),
-  limit: Yup.number().min(1).max(100).optional(),
 });
 
 const updateTrialDeliverablesSchema = Yup.object().shape({
@@ -303,15 +301,11 @@ export const deleteTeamMembers = async (
 };
 
 // Get trial deliverables
-export const getTrialDeliverables = async (
-  my_trials_id: number,
-  params?: { page?: number; limit?: number }
-) => {
-  await trialDeliverablesSchema.validate({ my_trials_id, ...params });
+export const getTrialDeliverables = async (my_trials_id: number) => {
+  await trialDeliverablesSchema.validate({ my_trials_id });
 
   const response = await apbApiClient.get(
-    `/my-trials/deliverables/${my_trials_id}`,
-    { params }
+    `/my-trials/deliverables/${my_trials_id}`
   );
 
   if (response.data?.status === "error") {
@@ -320,6 +314,7 @@ export const getTrialDeliverables = async (
     );
   }
 
+  // data: { my_trials_id, trial_id, deliverables: [...] }
   return response.data?.data;
 };
 

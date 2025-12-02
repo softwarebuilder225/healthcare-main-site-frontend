@@ -72,3 +72,36 @@ export interface SectionDetailResponse {
   section_info: SectionInfo;
   workflow_instances: WorkflowInstance[];
 }
+
+export interface AddDeliverablesModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  allDeliverables: DeliverableRow[];
+  selectedDeliverables: number[];
+  onToggleSelect: (deliverableId: number) => void;
+  onRemoveSelected: (deliverableId: number) => void;
+  searchValue: string;
+  onSearchChange: (value: string) => void;
+  onSave: () => void;
+  isSaving: boolean;
+  isLoading: boolean;
+  totalCount?: number;
+  selectedCount?: number;
+}
+
+export interface EditDeliverableModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  deliverable: DeliverableRow | null;
+  isSaving: boolean;
+  statusOptions: { value: string; label: string }[];
+  availableTags: { value: string; label: string }[];
+  onSave: (payload: {
+    description?: string;
+    stage?: string;
+    category?: string;
+    notes?: string;
+    status?: string;
+    tags?: string[];
+  }) => Promise<void> | void;
+}
