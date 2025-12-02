@@ -76,6 +76,7 @@ const updateSectionSchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
+// Add (or update) schema if missing
 const editSectionSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
@@ -333,7 +334,7 @@ export const getAvailableDeliverables = async (my_trials_id: number) => {
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-        "Failed to fetch available deliverables for trial"
+      "Failed to fetch available deliverables for trial"
     );
   }
 
@@ -558,16 +559,17 @@ export const updateSection = async (
   section_id: number,
   data: {
     tags?: string[];
-    status?: string; // draft, in_progress, in_review, approved, finalized, archived
+    status?: string;
     notes?: string;
   }
 ) => {
   const payload = { deliverable_id, section_id, ...data };
   await updateSectionSchema.validate(payload);
 
+  // Backend validates body as UpdateSectionForm (needs deliverable_id & section_id)
   const response = await apbApiClient.put(
     `/my-trials/section/update/${deliverable_id}/${section_id}`,
-    data
+    payload
   );
 
   if (response.data?.status === "error") {
@@ -585,7 +587,7 @@ export const editSection = async (
   section_id: number,
   data: {
     title?: string;
-    status?: string; // SectionStatus enum value
+    status?: string;
     tags?: string[];
     notes?: string;
     additional_background?: string;
@@ -596,13 +598,11 @@ export const editSection = async (
 
   const response = await apbApiClient.put(
     `/my-trials/section/edit/${deliverable_id}/${section_id}`,
-    data
+    payload
   );
 
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to edit deliverable section"
-    );
+    throw new Error(response.data?.message || "Failed to edit section");
   }
 
   return response.data?.data;
@@ -682,7 +682,7 @@ export const updateWorkflowStageInstance = async (
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-        "Failed to update workflow stage instance editability"
+      "Failed to update workflow stage instance editability"
     );
   }
 

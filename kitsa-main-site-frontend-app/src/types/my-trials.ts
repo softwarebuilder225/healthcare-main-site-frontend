@@ -36,3 +36,39 @@ export type DeliverableRow = {
   updated_at?: string;
   display_order?: number;
 };
+
+export interface DeliverableSection {
+  id: number;
+  deliverable_id: number;
+  section_type: string;
+  section_number: string;
+  title: string;
+  status: string;
+  tags: string[];
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+
+export interface SectionInfo {
+  id: number;
+  info_content: string;
+  info_type: string;
+}
+
+export interface WorkflowInstance {
+  stage_name: string;
+  stage_type: string;
+  status: string;
+  member_ids: number[];
+}
+
+export interface SectionDetailResponse {
+  additional_background: string;
+  notes?: string;
+  section_type: string;
+  status: string;
+  section_info: SectionInfo;
+  workflow_instances: WorkflowInstance[];
+}

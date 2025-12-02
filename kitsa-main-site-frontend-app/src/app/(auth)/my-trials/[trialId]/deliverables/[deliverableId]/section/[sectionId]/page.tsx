@@ -15,38 +15,18 @@ import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import {
-  createMyTrialsSection,
-  editMyTrialsSection,
-  myTrialsDetail,
-  retrieveMyTrialsSection,
-} from "@/app/api/my-protocols";
-import { ProtocolDetails } from "@/types/protocol-agent";
+import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import type { MyTrial, SectionDetailResponse } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
+import { convertSingleOptions } from "@/utils";
+import {
+  addSection,
+  editSection,
+  getSectionDetail,
+  getTrials,
+  getTrialDetail,
+} from "@/app/api/my-trials/apb";
 
-// Define proper types for the scenario data
-
-interface SectionInfo {
-  id: number;
-  info_content: string;
-  info_type: string;
-}
-
-interface WorkflowInstance {
-  stage_name: string;
-  stage_type: string;
-  status: string;
-  member_ids: number[];
-}
-
-interface SectionDetailResponse {
-  additional_background: string;
-  notes?: string;
-  section_type: string;
-  status: string;
-  section_info: SectionInfo;
-  workflow_instances: WorkflowInstance[];
-}
 
 export default function SectionDetailsPage() {
   const router = useRouter();
@@ -55,60 +35,78 @@ export default function SectionDetailsPage() {
   const { trialId, deliverableId, sectionId } = params;
 
   const [loading, setLoading] = useState(false);
-  // const [loadingUsers, setLoadingUsers] = useState(false);
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [changed, setChanged] = useState(false);
-  // const [members, setMembers] = useState<AutocompleteOption[]>([]);
-  // const [authors, setAuthors] = useState<AutocompleteOption[]>([]);
-  // const [reviewers, setReviewers] = useState<AutocompleteOption[]>([]);
-  // const [approvers, setApprovers] = useState<AutocompleteOption[]>([]);
   const [sectionDetails, setSectionDetails] =
     useState<SectionDetailResponse | null>(null);
 
-  // Mockup For Demo
-  const sectionTypes: AutocompleteOption[] = [
-    { value: "objectives_endpoints", label: "Objectives and Endpoints" },
-    { value: "study_design", label: "Study Design" },
-    { value: "eligibility_criteria", label: "Eligibility Criteria" },
-    { value: "study_intervention", label: "Study Intervention" },
-    { value: "schedule_activities", label: "Schedule of Activities" },
-    {
-      value: "statistical_considerations",
-      label: "Statistical Considerations",
-    },
-  ];
+  // Dynamic content section options for dropdown
+  const [sectionTypeOptions, setSectionTypeOptions] = useState<AutocompleteOption[]>([]);
+  const [isLoadingSectionTypes, setIsLoadingSectionTypes] = useState(false);
 
   const [selectedSectionType, setSelectedSectionType] =
     useState<AutocompleteOption | null>(null);
   const [sectionNotes, setSectionNotes] = useState<
     Array<{ id: number; value: string }>
   >([{ id: Date.now(), value: "" }]);
-  const [protocolDetails, setProtocolDetails] =
-    useState<ProtocolDetails | null>(null);
+  const [myTrialDetails, setMyTrialDetails] =
+    useState<MyTrial | null>(null);
 
   useEffect(() => {
-    fetchProtocolDetail();
+    fetchMyTrialDetail();
+
     if (sectionId && sectionId !== "new") {
       setLoading(true);
       setIsAddMode(false);
-      retrieveMyTrialsSection(
-        parseInt(deliverableId as string),
-        parseInt(sectionId as string)
+      getSectionDetail(
+        parseInt(deliverableId as string, 10),
+        parseInt(sectionId as string, 10)
       )
         .then((response) => {
           setSectionDetails(response);
         })
         .catch((err: any) => {
-          console.error(err?.message || "Failed to fetch existing scenario");
+          console.error(err?.message || "Failed to fetch existing section");
         })
         .finally(() => {
           setLoading(false);
         });
     } else {
       setIsAddMode(true);
+      // Fetch content sections for the dropdown in Add mode
+      fetchSectionTypeOptions();
     }
   }, [sectionId, deliverableId]);
+
+  const fetchSectionTypeOptions = async () => {
+    try {
+      setIsLoadingSectionTypes(true);
+      const resp = await agenticPlatformGeneralFilterValues({
+        module: "content_sections",
+        deliverable_id: parseInt(deliverableId as string, 10),
+      });
+
+      const raw = resp?.content_section_types || [];
+      const opts: AutocompleteOption[] =
+        Array.isArray(raw) && raw.length > 0
+          ? typeof raw[0] === "string"
+            ? convertSingleOptions(raw as string[])
+            : "value" in (raw[0] as any) && "label" in (raw[0] as any)
+              ? (raw as AutocompleteOption[])
+              : (raw as any[]).map((x) => ({
+                value: String(x.value ?? x.key ?? x.id ?? x),
+                label: String(x.label ?? x.name ?? x),
+              }))
+          : [];
+      setSectionTypeOptions(opts);
+    } catch (err: any) {
+      console.error("Failed to fetch content section options:", err);
+      showErrorToast("Failed to load section types");
+    } finally {
+      setIsLoadingSectionTypes(false);
+    }
+  };
 
   useEffect(() => {
     if (!sectionDetails) return;
@@ -136,71 +134,17 @@ export default function SectionDetailsPage() {
     }
   }, [sectionDetails]);
 
-  // useEffect(() => {
-  //   getCustomerOrgUsers({
-  //     page: 0,
-  //     limit: 100,
-  //   })
-  //     .then(({ data: { users = []} }) => {
-  //       setMembers(
-  //         users.map((user: any) => ({
-  //           label: `${user.name}(${user.role})`,
-  //           value: user.user_id.toString(),
-  //         }))
-  //       );
-  //     })
-  //     .finally(() => {
-  //       setLoadingUsers(false);
-  //     });
-  // }, []);
-
-  // useEffect(() => {
-  //   if (!sectionDetails) return;
-
-  //   setSelectedSectionType(
-  //     sectionTypes.find(({ value }) => value === sectionDetails.section_type) ||
-  //       null
-  //   );
-  //   setAdditionalBackgroundInfo(sectionDetails.additional_background);
-
-  //   const [editStage, reviewStage, approveStage] =
-  //     sectionDetails.workflow_instances;
-
-  //   if (editStage) {
-  //     setAuthors(
-  //       members.filter(
-  //         ({ value }) => editStage.member_ids.indexOf(parseInt(value)) > -1
-  //       )
-  //     );
-  //   }
-  //   if (reviewStage) {
-  //     setReviewers(
-  //       members.filter(
-  //         ({ value }) => reviewStage.member_ids.indexOf(parseInt(value)) > -1
-  //       )
-  //     );
-  //   }
-  //   if (approveStage) {
-  //     setApprovers(
-  //       members.filter(
-  //         ({ value }) => approveStage.member_ids.indexOf(parseInt(value)) > -1
-  //       )
-  //     );
-  //   }
-  // }, [members, sectionDetails]);
-
   const handleSave = async () => {
     const successMsg = isAddMode
       ? "Successfully created a new section."
       : "Successfully updated the section.";
     const failureMsg = isAddMode
-      ? "Failed to creaet a new section."
+      ? "Failed to create a new section."
       : "Failed to update the section.";
 
     try {
       setIsSaving(true);
 
-      // Join the notes array into a string (filter out empty notes)
       const additionalBackground = sectionNotes
         .map((note) => note.value.trim())
         .filter((note) => note !== "")
@@ -212,28 +156,19 @@ export default function SectionDetailsPage() {
           return;
         }
 
-        await createMyTrialsSection({
-          deliverable_id: deliverableId,
-          section_type: selectedSectionType.value,
+        await addSection({
+          deliverable_id: parseInt(deliverableId as string, 10),
+          section_type: String(selectedSectionType.value),
           additional_background: additionalBackground,
-          // workflow_assignments: {
-          //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
-          //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
-          //   approval_member_ids: approvers.map(({ value }) => parseInt(value)),
-          // },
         });
       } else {
-        await editMyTrialsSection({
-          deliverable_id: deliverableId,
-          section_id: sectionId,
-          // section_type: selectedSectionType.value,
-          additional_background: additionalBackground,
-          // workflow_assignments: {
-          //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
-          //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
-          //   approval_member_ids: approvers.map(({ value }) => parseInt(value)),
-          // },
-        });
+        await editSection(
+          parseInt(deliverableId as string, 10),
+          parseInt(sectionId as string, 10),
+          {
+            additional_background: additionalBackground,
+          }
+        );
       }
       showSuccessToast(successMsg);
     } catch (err: any) {
@@ -246,15 +181,18 @@ export default function SectionDetailsPage() {
     }
   };
 
-  const fetchProtocolDetail = async () => {
+  const fetchMyTrialDetail = async () => {
     try {
-      const responseData = await myTrialsDetail({
-        trial_id: trialId,
-      });
-      setProtocolDetails(responseData);
+      const trials = await getTrials({ trial_id: String(trialId), limit: 1 });
+      const first = Array.isArray(trials?.items) ? trials.items[0] : null;
+      if (!first?.id) {
+        return;
+      }
+      const detail = await getTrialDetail(first.id);
+      setMyTrialDetails(detail as MyTrial);
     } catch (err: any) {
       console.error(
-        err?.message || "Failed to fetch protocol sponsor trial detail"
+        err?.message || "Failed to fetch trial detail"
       );
     }
   };
@@ -289,35 +227,35 @@ export default function SectionDetailsPage() {
 
   const breadcrumbLinks = !isAddMode
     ? [
-        { title: "My Trials", to: "/my-trials" },
-        {
-          title: protocolDetails?.trial_id ?? String(trialId),
-          to: `/my-trials/${trialId}`,
-        },
-        {
-          title: "Deliverables",
-          to: `/my-trials/${trialId}/deliverables`,
-        },
-        {
-          title: `Section (${sectionId})`,
-          to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
-        },
-        { title: "Edit" },
-      ]
+      { title: "My Trials", to: "/my-trials" },
+      {
+        title: myTrialDetails?.trial_id ?? String(trialId),
+        to: `/my-trials/${trialId}`,
+      },
+      {
+        title: "Deliverables",
+        to: `/my-trials/${trialId}/deliverables`,
+      },
+      {
+        title: `Section (${sectionId})`,
+        to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
+      },
+      { title: "Edit" },
+    ]
     : [
-        { title: "My Trials", to: "/my-trials" },
-        {
-          title: protocolDetails?.trial_id ?? String(trialId),
-          to: `/my-trials/${trialId}`,
-        },
-        {
-          title: "Deliverables",
-          to: `/my-trials/${trialId}/deliverables`,
-        },
-        {
-          title: "Add New Section",
-        },
-      ];
+      { title: "My Trials", to: "/my-trials" },
+      {
+        title: myTrialDetails?.trial_id ?? String(trialId),
+        to: `/my-trials/${trialId}`,
+      },
+      {
+        title: "Deliverables",
+        to: `/my-trials/${trialId}/deliverables`,
+      },
+      {
+        title: "Add New Section",
+      },
+    ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -370,188 +308,95 @@ export default function SectionDetailsPage() {
               </div>
             </div>
 
-            {/* Remove the old header elements */}
-            {/* Old code to remove:
-            <div className="flex justify-between items-center mb-4">
-              <Button
-                variant="quaternary"
-                size="small"
-                title="Back"
-                onClick={handleBack}
-              />
-              <div className="flex gap-2">
-                <Button
-                  variant="quaternary"
-                  size="small"
-                  title={isAddMode ? "Save" : "Update"}
-                  onClick={handleSave}
-                  disabled={isSaving}
-                  endIcon={isSaving ? <LoadingOutlined /> : null}
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center mb-4">
-              <h1 className="text-xl font-semibold text-gray-900">
-                {isAddMode ? "Add New Section" : "Edit Section"}
-              </h1>
-            </div>
-            */}
-
             {/* Form */}
             <div className="max-w-[83%] mx-auto">
               <div className="grid grid-cols-12 gap-6">
                 {/* Section Type */}
-                {isAddMode && (
+                {isAddMode ? (
                   <>
-                    <div className="col-span-3">
+                    <div className="flex items-center col-span-3">
                       <label className="block text-sm font-medium text-gray-900 mb-2">
                         Section Type
                       </label>
                     </div>
                     <div className="col-span-9">
-                      <Select
-                        value={selectedSectionType}
-                        onChange={handleSectionTypeChange}
-                        options={sectionTypes}
-                        placeholder="Select section type"
-                        className="w-[250px]"
-                        isDisabled={!isAddMode}
-                        styles={{
-                          control: (provided: any, state: any) => ({
-                            ...provided,
-                            backgroundColor: state.isDisabled
-                              ? "#f5f5f5"
-                              : "#ffffff",
-                            borderRadius: "8px",
-                            border: state.isFocused
-                              ? "2px solid #3b82f6"
-                              : state.isDisabled
-                              ? "1px solid #e5e7eb"
-                              : "1px solid #d1d5db",
-                            boxShadow: state.isFocused
-                              ? "0 0 0 3px rgba(59, 130, 246, 0.1)"
-                              : "none",
-                            minHeight: "48px",
-                            transition: "all 0.2s ease-in-out",
-                            cursor: state.isDisabled
-                              ? "not-allowed"
-                              : "pointer",
-                            "&:hover": {
-                              borderColor: state.isDisabled
-                                ? "#e5e7eb"
-                                : "#9ca3af",
-                            },
-                          }),
-                          singleValue: (provided: any, state: any) => ({
-                            ...provided,
-                            color: state.isDisabled ? "#9ca3af" : "#374151",
-                            fontSize: "14px",
-                            fontWeight: "500",
-                          }),
-                          placeholder: (provided: any) => ({
-                            ...provided,
-                            color: "#6b7280",
-                            fontSize: "14px",
-                            fontWeight: "400",
-                          }),
-                          indicatorSeparator: () => ({
-                            display: "none",
-                          }),
-                          dropdownIndicator: (provided: any, state: any) => ({
-                            ...provided,
-                            color: state.isDisabled ? "#d1d5db" : "#6b7280",
-                            padding: "8px 12px",
-                            transition: "all 0.2s ease-in-out",
-                            "&:hover": {
-                              color: state.isDisabled ? "#d1d5db" : "#374151",
-                            },
-                          }),
-                          menu: (provided: any) => ({
-                            ...provided,
-                            borderRadius: "8px",
-                            boxShadow:
-                              "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
-                            border: "1px solid #e5e7eb",
-                            overflow: "hidden",
-                          }),
-                          menuList: (provided: any) => ({
-                            ...provided,
-                            padding: "4px",
-                            maxHeight: "200px",
-                          }),
-                          option: (provided: any, state: any) => ({
-                            ...provided,
-                            backgroundColor: state.isSelected
-                              ? "#3b82f6"
-                              : state.isFocused
-                              ? "#f3f4f6"
-                              : "transparent",
-                            color: state.isSelected ? "#ffffff" : "#374151",
-                            padding: "10px 12px",
-                            borderRadius: "6px",
-                            margin: "2px 0",
-                            cursor: "pointer",
-                            fontSize: "14px",
-                            fontWeight: state.isSelected ? "500" : "400",
-                            transition: "all 0.15s ease-in-out",
-                            "&:active": {
-                              backgroundColor: state.isSelected
-                                ? "#2563eb"
-                                : "#e5e7eb",
-                            },
-                          }),
-                          valueContainer: (provided: any) => ({
-                            ...provided,
-                            padding: "0 16px",
-                          }),
-                        }}
-                      />
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={selectedSectionType}
+                          onChange={handleSectionTypeChange}
+                          options={sectionTypeOptions}
+                          placeholder={isLoadingSectionTypes ? "Loading section types..." : "Select section type"}
+                          className="w-[250px]"
+                          isDisabled={!isAddMode || isLoadingSectionTypes}
+                          styles={{
+                            control: (provided: any, state: any) => ({
+                              ...provided,
+                              backgroundColor: state.isDisabled ? "#f5f5f5" : "#ffffff",
+                              borderRadius: "8px",
+                              border: state.isFocused
+                                ? "2px solid #3b82f6"
+                                : state.isDisabled
+                                  ? "1px solid #e5e7eb"
+                                  : "1px solid #d1d5db",
+                              boxShadow: state.isFocused
+                                ? "0 0 0 3px rgba(59, 130, 246, 0.1)"
+                                : "none",
+                              minHeight: "48px",
+                              transition: "all 0.2s ease-in-out",
+                              cursor: state.isDisabled ? "not-allowed" : "pointer",
+                            }),
+                            indicatorSeparator: () => ({ display: "none" }),
+                          }}
+                        />
+                        {isLoadingSectionTypes && <Spin size="small" />}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Section Notes */}
+                    <div className="flex items-center col-span-3">
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Section Notes
+                      </label>
+                    </div>
+                    <div className="col-span-9">
+                      <div className="space-y-3">
+                        {sectionNotes.map((note) => (
+                          <div key={note.id} className="flex gap-2 items-center">
+                            <div className="flex-1">
+                              <TextField
+                                placeholder="Enter a note..."
+                                value={note.value}
+                                onChange={(e) =>
+                                  handleNoteChange(note.id, e.target.value)
+                                }
+                                variant="primary"
+                                className="w-full"
+                                fullWidth
+                              />
+                            </div>
+                            <button
+                              onClick={() => handleRemoveNote(note.id)}
+                              disabled={sectionNotes.length === 1}
+                              className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                              aria-label="Remove note"
+                            >
+                              <DeleteOutlined />
+                            </button>
+                          </div>
+                        ))}
+                        <Button
+                          title="Add Note"
+                          variant="secondary"
+                          onClick={handleAddNote}
+                          startIcon={<PlusOutlined />}
+                          className="mt-2"
+                        />
+                      </div>
                     </div>
                   </>
                 )}
-
-                {/* Section Notes */}
-                <div className="col-span-3">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Section Notes
-                  </label>
-                </div>
-                <div className="col-span-9">
-                  <div className="space-y-3">
-                    {sectionNotes.map((note) => (
-                      <div key={note.id} className="flex gap-2 items-center">
-                        <div className="flex-1">
-                          <TextField
-                            placeholder="Enter a note..."
-                            value={note.value}
-                            onChange={(e) =>
-                              handleNoteChange(note.id, e.target.value)
-                            }
-                            variant="primary"
-                            className="w-full"
-                            fullWidth
-                          />
-                        </div>
-                        <button
-                          onClick={() => handleRemoveNote(note.id)}
-                          disabled={sectionNotes.length === 1}
-                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-                          aria-label="Remove note"
-                        >
-                          <DeleteOutlined />
-                        </button>
-                      </div>
-                    ))}
-                    <Button
-                      title="Add Note"
-                      variant="secondary"
-                      onClick={handleAddNote}
-                      startIcon={<PlusOutlined />}
-                      className="mt-2"
-                    />
-                  </div>
-                </div>
 
                 {/** Workflow assignments */}
                 {/* <div className="col-span-3">
