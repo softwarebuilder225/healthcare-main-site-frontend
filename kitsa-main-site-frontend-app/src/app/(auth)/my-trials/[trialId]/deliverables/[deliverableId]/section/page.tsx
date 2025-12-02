@@ -20,16 +20,19 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+// Switch to my-trials apb APIs
 import {
-  listMyTrialsSections,
-  myTrialsDetail,
-  updateMyTrialsSection,
-  deleteMyTrialsSection,
-  retrieveMyTrialsSection,
-} from "@/app/api/my-protocols";
-import { getTrialDeliverables, updateDeliverable } from "@/app/api/my-trials/apb";
+  getTrials,
+  getTrialDetail,
+  getTrialDeliverables,
+  updateDeliverable,
+  getSectionsForDeliverable,
+  getSectionDetail,
+  updateSection,
+  deleteSection,
+} from "@/app/api/my-trials/apb";
 import type { MyTrial } from "@/types/my-trials";
-import { ProtocolSection } from "@/types/protocol-agent";
+import { DeliverableSection } from "@/types/my-trials";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -46,9 +49,9 @@ export default function ProtocolFeasibilityPage() {
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
-  const [sections, setSections] = useState<ProtocolSection[]>([]);
+  const [sections, setSections] = useState<DeliverableSection[]>([]);
   const [selectedSection, setSelectedSection] =
-    useState<ProtocolSection | null>(null);
+    useState<DeliverableSection | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -73,18 +76,12 @@ export default function ProtocolFeasibilityPage() {
     {
       label: "Section",
       accessor: "title",
-      renderCell: (row: any) => {
-        const sectionName = row.scenario_name;
-
+      renderCell: (row: DeliverableSection) => {
         return (
           <Button
             variant="tertiary"
             title={row.title}
             onClick={() => {
-              localStorage.setItem(
-                "protocol-feasibility-section-name",
-                sectionName
-              );
               router.push(
                 `/my-trials/${trialId}/deliverables/${deliverableId}/section/${row.id}/analysis`
               );
@@ -98,11 +95,9 @@ export default function ProtocolFeasibilityPage() {
     {
       label: "Status",
       accessor: "status",
-      renderCell: (row: ProtocolSection) => {
-        return (
-          <StatusCell availableStatus={statusOptions} row={row} readonly />
-        );
-      },
+      renderCell: (row: DeliverableSection) => (
+        <StatusCell availableStatus={statusOptions} row={row} readonly />
+      ),
       sortable: true,
     },
     {
@@ -110,19 +105,17 @@ export default function ProtocolFeasibilityPage() {
       accessor: "notes",
       editable: true,
       renderCell: (
-        row: ProtocolSection,
+        row: DeliverableSection,
         value: any,
         onEdit: (val: any) => void
       ) => (
         <NoteCell
           row={row}
           value={value}
-          api={updateMyTrialsSection}
-          buildPayload={(row: ProtocolSection, notes) => ({
-            protocol_id: row.protocol_id,
-            section_id: row.id,
-            notes,
-          })}
+          api={async (payload: any) => {
+            await updateSection(row.deliverable_id, row.id, payload);
+          }}
+          buildPayload={(row: DeliverableSection, notes) => ({ notes })}
         />
       ),
       sortable: true,
@@ -133,18 +126,16 @@ export default function ProtocolFeasibilityPage() {
       accessor: "tags",
       sortable: true,
       renderCell: (
-        row: ProtocolSection,
+        row: DeliverableSection,
         value: any,
         onEdit: (val: any) => void
       ) => (
         <TagCell
           row={row}
-          api={updateMyTrialsSection}
-          buildPayload={(row: ProtocolSection, tags: any) => ({
-            protocol_id: row.protocol_id,
-            section_id: row.id,
-            tags: tags,
-          })}
+          api={async (payload: any) => {
+            await updateSection(row.deliverable_id, row.id, payload);
+          }}
+          buildPayload={(row: DeliverableSection, tags: any) => ({ tags })}
           tagOptions={[]}
           onSave={onEdit}
           value={row.tags || []}
@@ -155,7 +146,7 @@ export default function ProtocolFeasibilityPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: ProtocolSection) => {
+      renderCell: (row: DeliverableSection) => {
         const buttons = [
           {
             icon: (
@@ -172,7 +163,7 @@ export default function ProtocolFeasibilityPage() {
               );
             },
             ariaLabel: "section-edit",
-            title: "Edit Trial",
+            title: "Edit Section",
           },
           {
             icon: <TeamOutlined className="text-[#1890ff]" />,
@@ -185,8 +176,6 @@ export default function ProtocolFeasibilityPage() {
             title: "Manage Workflow",
           },
         ];
-
-        // Only show Delete button for Kitsa Admin
         if (isKitsaAdmin) {
           buttons.push({
             icon: <DeleteOutlined className="text-[#EF4444]" />,
@@ -198,7 +187,6 @@ export default function ProtocolFeasibilityPage() {
             title: "Delete Section",
           });
         }
-
         return <ActionCell buttons={buttons} />;
       },
     },
@@ -227,14 +215,20 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchMyTrialsDetail = async () => {
     try {
-      const responseData = await myTrialsDetail({
-        trial_id: trialId,
-      });
+      // Resolve my_trials_id from trial_id (e.g., "KIT0001")
+      const trialsResp = await getTrials({ trial_id: trialId, limit: 1 });
+      const first = Array.isArray(trialsResp?.items) ? trialsResp.items[0] : null;
+      const myTrialsId = first?.id;
+      if (!myTrialsId) {
+        console.warn("No trial found for trial_id:", trialId);
+        return;
+      }
+
+      // Fetch full detail via apb getTrialDetail
+      const responseData = await getTrialDetail(myTrialsId);
       setMyTrialDetails(responseData);
     } catch (err: any) {
-      console.error(
-        err?.message || "Failed to fetch protocol sponsor trial detail"
-      );
+      console.error(err?.message || "Failed to fetch trial detail");
     }
   };
 
@@ -257,7 +251,7 @@ export default function ProtocolFeasibilityPage() {
     try {
       const { status = [] } = await agenticPlatformGeneralFilterValues({
         module: "sections_dashboard",
-        deliverable_id: parseInt(deliverableId),
+        deliverable_id: parseInt(deliverableId, 10),
       });
       setStatusOptions(status);
     } catch (err: any) {
@@ -267,13 +261,10 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchMyTrialsSectionDashboard = async () => {
     try {
-      const responseData = await listMyTrialsSections(parseInt(deliverableId));
-
-      setSections(responseData?.content || []);
-
-      // Extract knowledgeBaseId from virtual array
+      const responseData = await getSectionsForDeliverable(parseInt(deliverableId, 10));
+      setSections(responseData?.content as DeliverableSection[] || []);
       const knowledgeBaseSection = responseData?.virtual?.find(
-        (section: ProtocolSection) => section.section_type === "knowledge_base"
+        (section: DeliverableSection) => section.section_type === "knowledge_base"
       );
       if (knowledgeBaseSection) {
         setKnowledgeBaseId(knowledgeBaseSection.id);
@@ -309,20 +300,12 @@ export default function ProtocolFeasibilityPage() {
 
   const handleDeleteSection = async () => {
     if (!selectedSection) return;
-
     setIsDeleting(true);
-    deleteMyTrialsSection(parseInt(deliverableId), selectedSection.id)
-      .then(
-        ({
-          deleted_section_id: sectionId,
-          deleted_section_title: sectionTitle,
-        }) => {
-          setSections((prev) =>
-            prev.filter((section: ProtocolSection) => section.id !== sectionId)
-          );
-          showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
-        }
-      )
+    deleteSection(parseInt(deliverableId, 10), selectedSection.id)
+      .then(({ deleted_section_id: sectionId, deleted_section_title: sectionTitle }) => {
+        setSections((prev) => prev.filter((s) => s.id !== sectionId));
+        showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
+      })
       .catch((error) => {
         console.error(error?.message || "Failed to delete section.");
       })

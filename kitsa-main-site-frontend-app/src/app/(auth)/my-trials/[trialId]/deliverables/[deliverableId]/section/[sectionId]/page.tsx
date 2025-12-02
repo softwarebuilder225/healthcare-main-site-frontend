@@ -15,40 +15,18 @@ import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import {
-  createMyTrialsSection,
-  editMyTrialsSection,
-  myTrialsDetail,
-  retrieveMyTrialsSection,
-} from "@/app/api/my-protocols";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import { ProtocolDetails } from "@/types/protocol-agent";
+import type { MyTrial, SectionDetailResponse } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
 import { convertSingleOptions } from "@/utils";
+import {
+  addSection,
+  editSection,
+  getSectionDetail,
+  getTrials,
+  getTrialDetail,
+} from "@/app/api/my-trials/apb";
 
-// Define proper types for the scenario data
-
-interface SectionInfo {
-  id: number;
-  info_content: string;
-  info_type: string;
-}
-
-interface WorkflowInstance {
-  stage_name: string;
-  stage_type: string;
-  status: string;
-  member_ids: number[];
-}
-
-interface SectionDetailResponse {
-  additional_background: string;
-  notes?: string;
-  section_type: string;
-  status: string;
-  section_info: SectionInfo;
-  workflow_instances: WorkflowInstance[];
-}
 
 export default function SectionDetailsPage() {
   const router = useRouter();
@@ -72,24 +50,25 @@ export default function SectionDetailsPage() {
   const [sectionNotes, setSectionNotes] = useState<
     Array<{ id: number; value: string }>
   >([{ id: Date.now(), value: "" }]);
-  const [protocolDetails, setProtocolDetails] =
-    useState<ProtocolDetails | null>(null);
+  const [myTrialDetails, setMyTrialDetails] =
+    useState<MyTrial | null>(null);
 
   useEffect(() => {
-    fetchProtocolDetail();
+    fetchMyTrialDetail();
 
     if (sectionId && sectionId !== "new") {
       setLoading(true);
       setIsAddMode(false);
-      retrieveMyTrialsSection(
-        parseInt(deliverableId as string),
-        parseInt(sectionId as string)
+      // Use apb.ts getSectionDetail
+      getSectionDetail(
+        parseInt(deliverableId as string, 10),
+        parseInt(sectionId as string, 10)
       )
         .then((response) => {
           setSectionDetails(response);
         })
         .catch((err: any) => {
-          console.error(err?.message || "Failed to fetch existing scenario");
+          console.error(err?.message || "Failed to fetch existing section");
         })
         .finally(() => {
           setLoading(false);
@@ -161,13 +140,12 @@ export default function SectionDetailsPage() {
       ? "Successfully created a new section."
       : "Successfully updated the section.";
     const failureMsg = isAddMode
-      ? "Failed to creaet a new section."
+      ? "Failed to create a new section."
       : "Failed to update the section.";
 
     try {
       setIsSaving(true);
 
-      // Join the notes array into a string (filter out empty notes)
       const additionalBackground = sectionNotes
         .map((note) => note.value.trim())
         .filter((note) => note !== "")
@@ -179,28 +157,21 @@ export default function SectionDetailsPage() {
           return;
         }
 
-        await createMyTrialsSection({
-          deliverable_id: deliverableId,
-          section_type: selectedSectionType.value,
+        // apb.ts addSection
+        await addSection({
+          deliverable_id: parseInt(deliverableId as string, 10),
+          section_type: String(selectedSectionType.value),
           additional_background: additionalBackground,
-          // workflow_assignments: {
-          //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
-          //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
-          //   approval_member_ids: approvers.map(({ value }) => parseInt(value)),
-          // },
         });
       } else {
-        await editMyTrialsSection({
-          deliverable_id: deliverableId,
-          section_id: sectionId,
-          // section_type: selectedSectionType.value,
-          additional_background: additionalBackground,
-          // workflow_assignments: {
-          //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
-          //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
-          //   approval_member_ids: approvers.map(({ value }) => parseInt(value)),
-          // },
-        });
+        // apb.ts editSection
+        await editSection(
+          parseInt(deliverableId as string, 10),
+          parseInt(sectionId as string, 10),
+          {
+            additional_background: additionalBackground,
+          }
+        );
       }
       showSuccessToast(successMsg);
     } catch (err: any) {
@@ -213,15 +184,19 @@ export default function SectionDetailsPage() {
     }
   };
 
-  const fetchProtocolDetail = async () => {
+  const fetchMyTrialDetail = async () => {
     try {
-      const responseData = await myTrialsDetail({
-        trial_id: trialId,
-      });
-      setProtocolDetails(responseData);
+      // Resolve my_trials_id from trial_id, then get detail via apb.ts
+      const trials = await getTrials({ trial_id: String(trialId), limit: 1 });
+      const first = Array.isArray(trials?.items) ? trials.items[0] : null;
+      if (!first?.id) {
+        return;
+      }
+      const detail = await getTrialDetail(first.id);
+      setMyTrialDetails(detail as MyTrial);
     } catch (err: any) {
       console.error(
-        err?.message || "Failed to fetch protocol sponsor trial detail"
+        err?.message || "Failed to fetch trial detail"
       );
     }
   };
@@ -258,7 +233,7 @@ export default function SectionDetailsPage() {
     ? [
       { title: "My Trials", to: "/my-trials" },
       {
-        title: protocolDetails?.trial_id ?? String(trialId),
+        title: myTrialDetails?.trial_id ?? String(trialId),
         to: `/my-trials/${trialId}`,
       },
       {
@@ -274,7 +249,7 @@ export default function SectionDetailsPage() {
     : [
       { title: "My Trials", to: "/my-trials" },
       {
-        title: protocolDetails?.trial_id ?? String(trialId),
+        title: myTrialDetails?.trial_id ?? String(trialId),
         to: `/my-trials/${trialId}`,
       },
       {
@@ -341,7 +316,7 @@ export default function SectionDetailsPage() {
             <div className="max-w-[83%] mx-auto">
               <div className="grid grid-cols-12 gap-6">
                 {/* Section Type */}
-                {isAddMode && (
+                {isAddMode ? (
                   <>
                     <div className="flex items-center col-span-3">
                       <label className="block text-sm font-medium text-gray-900 mb-2">
@@ -381,49 +356,51 @@ export default function SectionDetailsPage() {
                       </div>
                     </div>
                   </>
-                )}
-
-                {/* Section Notes */}
-                {/* <div className="col-span-3">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Section Notes
-                  </label>
-                </div>
-                <div className="col-span-9">
-                  <div className="space-y-3">
-                    {sectionNotes.map((note) => (
-                      <div key={note.id} className="flex gap-2 items-center">
-                        <div className="flex-1">
-                          <TextField
-                            placeholder="Enter a note..."
-                            value={note.value}
-                            onChange={(e) =>
-                              handleNoteChange(note.id, e.target.value)
-                            }
-                            variant="primary"
-                            className="w-full"
-                            fullWidth
-                          />
-                        </div>
-                        <button
-                          onClick={() => handleRemoveNote(note.id)}
-                          disabled={sectionNotes.length === 1}
-                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-                          aria-label="Remove note"
-                        >
-                          <DeleteOutlined />
-                        </button>
+                ) : (
+                  <>
+                    {/* Section Notes */}
+                    <div className="flex items-center col-span-3">
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Section Notes
+                      </label>
+                    </div>
+                    <div className="col-span-9">
+                      <div className="space-y-3">
+                        {sectionNotes.map((note) => (
+                          <div key={note.id} className="flex gap-2 items-center">
+                            <div className="flex-1">
+                              <TextField
+                                placeholder="Enter a note..."
+                                value={note.value}
+                                onChange={(e) =>
+                                  handleNoteChange(note.id, e.target.value)
+                                }
+                                variant="primary"
+                                className="w-full"
+                                fullWidth
+                              />
+                            </div>
+                            <button
+                              onClick={() => handleRemoveNote(note.id)}
+                              disabled={sectionNotes.length === 1}
+                              className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                              aria-label="Remove note"
+                            >
+                              <DeleteOutlined />
+                            </button>
+                          </div>
+                        ))}
+                        <Button
+                          title="Add Note"
+                          variant="secondary"
+                          onClick={handleAddNote}
+                          startIcon={<PlusOutlined />}
+                          className="mt-2"
+                        />
                       </div>
-                    ))}
-                    <Button
-                      title="Add Note"
-                      variant="secondary"
-                      onClick={handleAddNote}
-                      startIcon={<PlusOutlined />}
-                      className="mt-2"
-                    />
-                  </div>
-                </div> */}
+                    </div>
+                  </>
+                )}
 
                 {/** Workflow assignments */}
                 {/* <div className="col-span-3">
