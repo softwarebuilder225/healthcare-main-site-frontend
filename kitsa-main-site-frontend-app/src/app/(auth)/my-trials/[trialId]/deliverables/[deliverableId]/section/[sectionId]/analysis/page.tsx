@@ -1220,18 +1220,14 @@ export default function ProtocolFeasibilityAnalysisPage({
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
-      title: protocol?.trial_id ?? String(trialId),
-      to: `/my-trials/${trialId}`,
-    },
-    {
-      title: "Deliverables",
+      title: (protocol?.trial_id ?? String(trialId)) + " (Deliverables)",
       to: `/my-trials/${trialId}/deliverables`,
     },
     {
-      title: `Section (${sectionId})`,
-      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section/${sectionId}`,
+      title: `Section`,
+      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
     },
-    { title: "Analysis" },
+    { title: "Workspace" },
   ];
 
   const hasCoreData = Boolean(

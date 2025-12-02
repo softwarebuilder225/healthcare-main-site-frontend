@@ -45,10 +45,14 @@ export default function MyTrialDeliverablesPage() {
   const [loading, setLoading] = useState(false);
 
   // Table visible data (current page from backend)
-  const [visibleDeliverables, setVisibleDeliverables] = useState<DeliverableRow[]>([]);
+  const [visibleDeliverables, setVisibleDeliverables] = useState<
+    DeliverableRow[]
+  >([]);
 
   // Selection (IDs)
-  const [selectedDeliverables, setSelectedDeliverables] = useState<number[]>([]);
+  const [selectedDeliverables, setSelectedDeliverables] = useState<number[]>(
+    []
+  );
 
   // Add Deliverable modal state
   const [showAddDeliverableModal, setShowAddDeliverableModal] = useState(false);
@@ -118,20 +122,22 @@ export default function MyTrialDeliverablesPage() {
         limit: pageSize,
       });
 
-      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map((d: any) => ({
-        id: d.id,
-        deliverable_uq_id: d.deliverable_uq_id,
-        name: d.name,
-        description: d.description,
-        stage: d.stage,
-        category: d.category,
-        notes: d.notes,
-        tags: d.tags || [],
-        status: d.status,
-        created_at: d.created_at,
-        updated_at: d.updated_at,
-        display_order: d.display_order, // keep
-      }));
+      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map(
+        (d: any) => ({
+          id: d.id,
+          deliverable_uq_id: d.deliverable_uq_id,
+          name: d.name,
+          description: d.description,
+          stage: d.stage,
+          category: d.category,
+          notes: d.notes,
+          tags: d.tags || [],
+          status: d.status,
+          created_at: d.created_at,
+          updated_at: d.updated_at,
+          display_order: d.display_order, // keep
+        })
+      );
 
       const sorted = sortByDisplayOrder(deliverables);
       setVisibleDeliverables(sorted);
@@ -259,8 +265,10 @@ export default function MyTrialDeliverablesPage() {
     }
   };
 
-  const [showEditDeliverableModal, setShowEditDeliverableModal] = useState(false);
-  const [editingDeliverable, setEditingDeliverable] = useState<DeliverableRow | null>(null);
+  const [showEditDeliverableModal, setShowEditDeliverableModal] =
+    useState(false);
+  const [editingDeliverable, setEditingDeliverable] =
+    useState<DeliverableRow | null>(null);
 
   const handleOpenEditDeliverable = (row: DeliverableRow) => {
     setEditingDeliverable(row);
@@ -281,19 +289,19 @@ export default function MyTrialDeliverablesPage() {
     const chosenStatus = payload.status;
 
     // Optimistic update + preserve default order
-    setVisibleDeliverables(prev =>
+    setVisibleDeliverables((prev) =>
       sortByDisplayOrder(
-        prev.map(d =>
+        prev.map((d) =>
           d.id === editingDeliverable.id
             ? {
-              ...d,
-              description: payload.description ?? d.description,
-              stage: payload.stage ?? d.stage,
-              category: payload.category ?? d.category,
-              notes: payload.notes ?? d.notes,
-              status: payload.status ?? d.status,
-              tags: payload.tags ?? d.tags,
-            }
+                ...d,
+                description: payload.description ?? d.description,
+                stage: payload.stage ?? d.stage,
+                category: payload.category ?? d.category,
+                notes: payload.notes ?? d.notes,
+                status: payload.status ?? d.status,
+                tags: payload.tags ?? d.tags,
+              }
             : d
         )
       )
@@ -304,10 +312,12 @@ export default function MyTrialDeliverablesPage() {
       await fetchDeliverables(pagination.page, pagination.pageSize);
       // If backend lags, reapply status then re-sort
       if (chosenStatus) {
-        setVisibleDeliverables(prev =>
+        setVisibleDeliverables((prev) =>
           sortByDisplayOrder(
-            prev.map(d =>
-              d.id === editingDeliverable.id ? { ...d, status: chosenStatus } : d
+            prev.map((d) =>
+              d.id === editingDeliverable.id
+                ? { ...d, status: chosenStatus }
+                : d
             )
           )
         );
@@ -388,7 +398,9 @@ export default function MyTrialDeliverablesPage() {
           className={"min-w-[130px]"}
           onSave={(newStatus: string) => {
             setVisibleDeliverables((prev) =>
-              prev.map((d) => (d.id === row.id ? { ...d, status: newStatus } : d))
+              prev.map((d) =>
+                d.id === row.id ? { ...d, status: newStatus } : d
+              )
             );
           }}
         />
@@ -476,22 +488,20 @@ export default function MyTrialDeliverablesPage() {
 
   const tableButtons = isKitsaAdmin
     ? [
-      {
-        onClick: openAddDeliverableModal,
-        ariaLabel: "add-deliverable",
-        title: "Add Deliverable",
-        variant: "primary" as const,
-      },
-    ]
+        {
+          onClick: openAddDeliverableModal,
+          ariaLabel: "add-deliverable",
+          title: "Add Deliverable",
+          variant: "primary" as const,
+        },
+      ]
     : [];
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
       title: trialDetails?.trial_id ?? String(trialId),
-      to: `/my-trials/${trialId}`,
     },
-    { title: "Deliverables" },
   ];
 
   return (
@@ -506,8 +516,8 @@ export default function MyTrialDeliverablesPage() {
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id
+              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id
           }
           subheading={"KScribe Design Studio"}
         />
@@ -582,10 +592,10 @@ export default function MyTrialDeliverablesPage() {
           loading={loading}
           filters={[]}
           buttons={tableButtons}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
           pagination={pagination}
         />
       </MainCard>
