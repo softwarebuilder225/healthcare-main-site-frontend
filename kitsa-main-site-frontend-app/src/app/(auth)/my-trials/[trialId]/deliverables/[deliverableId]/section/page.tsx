@@ -26,7 +26,6 @@ import {
   getTrialDeliverables,
   updateDeliverable,
   getSectionsForDeliverable,
-  getSectionDetail,
   updateSection,
   deleteSection,
 } from "@/app/api/my-trials/apb";
@@ -214,20 +213,10 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchMyTrialsDetail = async () => {
     try {
-      // Resolve my_trials_id from trial_id (e.g., "KIT0001")
-      const trialsResp = await getTrials({ trial_id: trialId, limit: 1 });
-      const first = Array.isArray(trialsResp?.items) ? trialsResp.items[0] : null;
-      const myTrialsId = first?.id;
-      if (!myTrialsId) {
-        console.warn("No trial found for trial_id:", trialId);
-        return;
-      }
-
-      // Fetch full detail via apb getTrialDetail
-      const responseData = await getTrialDetail(myTrialsId);
+      const responseData = await getTrialDetail(Number(trialId));
       setMyTrialDetails(responseData);
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch trial detail");
+      console.error(err?.message || "Failed to fetch my-trial detail");
     }
   };
 
