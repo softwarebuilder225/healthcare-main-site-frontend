@@ -23,11 +23,13 @@ import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myTrialsUpdate,
-  filterMyTrialsSections,
+  listMyTrialsSections,
   myTrialsDetail,
   updateMyTrialsSection,
   deleteMyTrialsSection,
+  retrieveMyTrialsSection,
 } from "@/app/api/my-protocols";
+import { getTrialDeliverables } from "@/app/api/my-trials/apb";
 import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
@@ -42,6 +44,7 @@ export default function ProtocolFeasibilityPage() {
 
   const [protocolDetails, setProtocolDetails] =
     useState<ProtocolDetails | null>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<ProtocolSection[]>([]);
@@ -209,6 +212,7 @@ export default function ProtocolFeasibilityPage() {
       try {
         await Promise.all([
           fetchMyTrialsDetail(),
+          fetchMyTrialsDeliverables(),
           fetchStatusOptions(),
           fetchMyTrialsSectionDashboard(),
         ]);
@@ -236,6 +240,19 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
+  const fetchMyTrialsDeliverables = async () => {
+    try {
+      const responseData = await getTrialDeliverables(Number(trialId));
+      setCurrentDeliverable(
+        responseData?.deliverables.find(
+          (d: any) => d.id === Number(deliverableId)
+        ) || {}
+      );
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial deliverables");
+    }
+  };
+
   const fetchStatusOptions = async () => {
     try {
       const { status = [] } = await agenticPlatformGeneralFilterValues({
@@ -250,9 +267,7 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchMyTrialsSectionDashboard = async () => {
     try {
-      const responseData = await filterMyTrialsSections(
-        parseInt(deliverableId)
-      );
+      const responseData = await listMyTrialsSections(parseInt(deliverableId));
 
       setSections(responseData?.content || []);
 
@@ -364,13 +379,7 @@ export default function ProtocolFeasibilityPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={
-            !protocolDetails
-              ? undefined
-              : protocolDetails.trial_title
-              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-              : protocolDetails.trial_id
-          }
+          heading={currentDeliverable?.name || ""}
         />
 
         {/* Trial Header Section */}
@@ -382,7 +391,7 @@ export default function ProtocolFeasibilityPage() {
                 {isKitsaAdmin && protocolDetails?.trial_id && (
                   <Button
                     variant="primary"
-                    title="Generate Protocol"
+                    title="Generate"
                     onClick={() =>
                       handleGoTrialDetail(protocolDetails.trial_id)
                     }
