@@ -11,22 +11,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import type { DeliverableRow } from "@/types/my-trials";
-
-
-interface AddDeliverablesModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  allDeliverables: DeliverableRow[];
-  selectedDeliverables: number[];
-  onToggleSelect: (deliverableId: number) => void;
-  onRemoveSelected: (deliverableId: number) => void;
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  onSave: () => void;
-  isSaving: boolean;
-  isLoading: boolean;
-}
+import type { AddDeliverablesModalProps } from "@/types/my-trials";
 
 export default function AddDeliverablesModal({
   isOpen,
@@ -40,9 +25,12 @@ export default function AddDeliverablesModal({
   onSave,
   isSaving,
   isLoading,
+  totalCount,
+  selectedCount,
 }: AddDeliverablesModalProps) {
-  const [sortBy, setSortBy] = useState<"name" | "category" | "stage" | null>("name");
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>("asc");
+  // Start with no client-side sort so we respect parent’s display_order
+  const [sortBy, setSortBy] = useState<"name" | "category" | "stage" | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
 
   const filteredDocuments = useMemo(() => {
     const kw = (searchValue || "").toLowerCase().trim();
@@ -106,6 +94,13 @@ export default function AddDeliverablesModal({
     </span>
   );
 
+  const effectiveTotal =
+    typeof totalCount === "number" ? totalCount : allDeliverables.length;
+  const effectiveSelected =
+    typeof selectedCount === "number"
+      ? selectedCount
+      : selectedDeliverables.length;
+
   return (
     <Modal
       isOpen={isOpen}
@@ -117,7 +112,7 @@ export default function AddDeliverablesModal({
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Add Deliverable</h3>
             <p className="text-sm text-gray-600 mt-1">
-              {selectedDeliverables.length} of {allDeliverables.length} deliverables selected
+              {effectiveSelected} of {effectiveTotal} deliverables selected
             </p>
           </div>
           <button

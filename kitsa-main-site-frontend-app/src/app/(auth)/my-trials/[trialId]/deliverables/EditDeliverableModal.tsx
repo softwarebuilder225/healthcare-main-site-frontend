@@ -6,26 +6,9 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import type { DeliverableRow } from "@/types/my-trials";
+import type { EditDeliverableModalProps } from "@/types/my-trials";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Chip from "@/components/ui/Chip";
-
-interface EditDeliverableModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  deliverable: DeliverableRow | null;
-  isSaving: boolean;
-  statusOptions: { value: string; label: string }[];
-  availableTags: { value: string; label: string }[];
-  onSave: (payload: {
-    description?: string;
-    stage?: string;
-    category?: string;
-    notes?: string;
-    status?: string;
-    tags?: string[];
-  }) => Promise<void> | void;
-}
 
 export default function EditDeliverableModal({
   isOpen,
