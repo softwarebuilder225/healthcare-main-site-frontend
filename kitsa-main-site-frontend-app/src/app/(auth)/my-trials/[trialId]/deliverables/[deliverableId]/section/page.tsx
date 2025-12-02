@@ -20,7 +20,6 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-// Switch to my-trials apb APIs
 import {
   getTrials,
   getTrialDetail,

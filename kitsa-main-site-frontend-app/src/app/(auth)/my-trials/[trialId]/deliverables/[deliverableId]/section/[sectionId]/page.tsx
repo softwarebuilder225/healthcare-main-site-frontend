@@ -59,7 +59,6 @@ export default function SectionDetailsPage() {
     if (sectionId && sectionId !== "new") {
       setLoading(true);
       setIsAddMode(false);
-      // Use apb.ts getSectionDetail
       getSectionDetail(
         parseInt(deliverableId as string, 10),
         parseInt(sectionId as string, 10)
@@ -157,14 +156,12 @@ export default function SectionDetailsPage() {
           return;
         }
 
-        // apb.ts addSection
         await addSection({
           deliverable_id: parseInt(deliverableId as string, 10),
           section_type: String(selectedSectionType.value),
           additional_background: additionalBackground,
         });
       } else {
-        // apb.ts editSection
         await editSection(
           parseInt(deliverableId as string, 10),
           parseInt(sectionId as string, 10),
@@ -186,7 +183,6 @@ export default function SectionDetailsPage() {
 
   const fetchMyTrialDetail = async () => {
     try {
-      // Resolve my_trials_id from trial_id, then get detail via apb.ts
       const trials = await getTrials({ trial_id: String(trialId), limit: 1 });
       const first = Array.isArray(trials?.items) ? trials.items[0] : null;
       if (!first?.id) {
