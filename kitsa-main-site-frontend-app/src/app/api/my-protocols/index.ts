@@ -317,7 +317,7 @@ export const deleteProtocolMember = async (data: any) => {
 };
 
 // Protocol sections
-export const filterMyTrialsSections = async (deliverableId: number) => {
+export const listMyTrialsSections = async (deliverableId: number) => {
   try {
     const response = await apbApiClient.get(
       `/my-trials/section/list/${deliverableId}`

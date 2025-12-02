@@ -4,7 +4,7 @@ import { apbApiClient } from "../client";
 const filterKnowledgeBaseSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   document_name: Yup.string().optional(),
   source_type: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
@@ -12,33 +12,32 @@ const filterKnowledgeBaseSchema = Yup.object().shape({
 });
 
 const updateKnowledgeBaseSchema = Yup.object().shape({
-  protocol_id: Yup.string().required(),
+  deliverable_id: Yup.string().required(),
   knowledge_base_id: Yup.number().required(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
 });
 
 const messageSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   conversation_id: Yup.number().required(),
   message: Yup.string().required(),
   additional_metadata: Yup.object().optional(),
 });
 
 const addAgentResultToKBSchema = Yup.object().shape({
-  protocol_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
   conversation_id: Yup.number().required(),
   agent_result_ids: Yup.array().of(Yup.number().required()).required(),
 });
-
 
 export const filterKnowledgeBase = async (data: any) => {
   try {
     await filterKnowledgeBaseSchema.validate(data);
 
-    const { protocol_id, ...params } = data;
+    const { deliverable_id, ...params } = data;
     const response = await apbApiClient.get(
-      `/protocol/knowledge-base/protocol/${protocol_id}`,
+      `/protocol/knowledge-base/protocol/${deliverable_id}`,
       {
         params,
       }
@@ -65,9 +64,9 @@ export const filterKnowledgeBase = async (data: any) => {
 export const updateKnowledgeBase = async (data: any) => {
   try {
     await updateKnowledgeBaseSchema.validate(data);
-    const { protocol_id, knowledge_base_id } = data;
+    const { deliverable_id, knowledge_base_id } = data;
     const response = await apbApiClient.put(
-      `/protocol/knowledge-base/update/${protocol_id}/${knowledge_base_id}`,
+      `/protocol/knowledge-base/update/${deliverable_id}/${knowledge_base_id}`,
       data
     );
 
@@ -90,12 +89,12 @@ export const updateKnowledgeBase = async (data: any) => {
 };
 
 export const deleteKnowledgeBase = async (
-  protocolId: number,
+  deliverableId: number,
   knowledgeBaseId: number
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/protocol/knowledge-base/delete/${protocolId}/${knowledgeBaseId}`
+      `/protocol/knowledge-base/delete/${deliverableId}/${knowledgeBaseId}`
     );
 
     const responseData = response.data;
@@ -117,12 +116,12 @@ export const deleteKnowledgeBase = async (
 };
 
 export const enterResearchAgentChat = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/chat/enter/${protocolId}/${sectionId}`
+      `/protocol/chat/enter/${deliverableId}/${sectionId}`
     );
 
     const responseData = response.data;
@@ -143,14 +142,13 @@ export const enterResearchAgentChat = async (
   }
 };
 
-
 export const filterResearchAgentChatHistory = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/chat/history/${protocolId}/${sectionId}`
+      `/protocol/chat/history/${deliverableId}/${sectionId}`
     );
 
     const responseData = response.data;
@@ -201,9 +199,9 @@ export const addAgentResultsToKnowledgeBase = async (data: any) => {
   try {
     await addAgentResultToKBSchema.validate(data);
 
-    const { protocol_id, conversation_id } = data;
+    const { deliverable_id, conversation_id } = data;
     const response = await apbApiClient.post(
-      `/protocol/knowledge-base/add/${protocol_id}/conversation/${conversation_id}`,
+      `/protocol/knowledge-base/add/${deliverable_id}/conversation/${conversation_id}`,
       data
     );
 
@@ -226,12 +224,12 @@ export const addAgentResultsToKnowledgeBase = async (data: any) => {
 };
 
 export const getKnowledgeBaseAgentResults = async (
-  protocolId: number,
+  deliverableId: number,
   conversationId: number
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/knowledge-base/agent-results/protocol/${protocolId}/conversation/${conversationId}`
+      `/protocol/knowledge-base/agent-results/protocol/${deliverableId}/conversation/${conversationId}`
     );
 
     const responseData = response.data;

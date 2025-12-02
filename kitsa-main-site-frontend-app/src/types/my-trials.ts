@@ -26,12 +26,49 @@ export type DeliverableRow = {
   id: number;
   deliverable_uq_id: string;
   name: string;
-  description?: string | null;
-  stage?: string | null;
-  category?: string | null;
+  description?: string;
+  stage?: string;
+  category?: string;
   notes?: string | null;
-  tags: string[];
-  status?: string | null;
-  created_at?: string | null;
-  updated_at?: string | null;
+  tags?: string[];
+  status?: string;
+  created_at?: string;
+  updated_at?: string;
+  display_order?: number;
 };
+
+export interface DeliverableSection {
+  id: number;
+  deliverable_id: number;
+  section_type: string;
+  section_number: string;
+  title: string;
+  status: string;
+  tags: string[];
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+
+export interface SectionInfo {
+  id: number;
+  info_content: string;
+  info_type: string;
+}
+
+export interface WorkflowInstance {
+  stage_name: string;
+  stage_type: string;
+  status: string;
+  member_ids: number[];
+}
+
+export interface SectionDetailResponse {
+  additional_background: string;
+  notes?: string;
+  section_type: string;
+  status: string;
+  section_info: SectionInfo;
+  workflow_instances: WorkflowInstance[];
+}

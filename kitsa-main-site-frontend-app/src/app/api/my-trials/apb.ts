@@ -76,6 +76,7 @@ const updateSectionSchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
+// Add (or update) schema if missing
 const editSectionSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
@@ -128,6 +129,25 @@ const updateDeliverableSchema = Yup.object().shape({
 const reorderDeliverablesSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
   deliverable_ids: Yup.array().of(Yup.number().required()).required(),
+});
+
+const trialContextListSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+});
+
+const updateTrialContextsSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  trial_contexts: Yup.array()
+    .of(
+      Yup.object().shape({
+        context_type: Yup.string().optional(),
+        trial_info: Yup.string().required(),
+        source: Yup.string().optional(),
+        notes: Yup.string().optional(),
+        tags: Yup.array().of(Yup.string()).optional(),
+      })
+    )
+    .required(),
 });
 
 // API Functions
@@ -382,9 +402,7 @@ export const updateDeliverable = async (
   );
 
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to update deliverable"
-    );
+    throw new Error(response.data?.message || "Failed to update deliverable");
   }
 
   // data: {
@@ -422,6 +440,61 @@ export const reorderTrialDeliverables = async (
   }
 
   // data: { my_trials_id, deliverables: [{ id, deliverable_uq_id, name, display_order, category, stage }] }
+  return response.data?.data;
+};
+
+// Get trial contexts for a deliverable
+export const getTrialContexts = async (deliverable_id: number) => {
+  await trialContextListSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/deliverable/${deliverable_id}/trial-contexts`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to fetch trial contexts");
+  }
+
+  // data: {
+  //   deliverable_id,
+  //   deliverable_name,
+  //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, updated_at }]
+  // }
+  return response.data?.data;
+};
+
+// Update trial contexts for a deliverable
+export const updateTrialContexts = async (
+  deliverable_id: number,
+  trial_contexts: Array<{
+    context_type?: string;
+    trial_info: string;
+    source?: string;
+    notes?: string;
+    tags?: string[];
+  }>
+) => {
+  const payload = { deliverable_id, trial_contexts };
+  await updateTrialContextsSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/deliverable/${deliverable_id}/trial-contexts`,
+    { trial_contexts }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update trial contexts"
+    );
+  }
+
+  // data: {
+  //   deliverable_id,
+  //   deliverable_name,
+  //   deleted_count,
+  //   created_count,
+  //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, created_at, updated_at }]
+  // }
   return response.data?.data;
 };
 
@@ -486,16 +559,17 @@ export const updateSection = async (
   section_id: number,
   data: {
     tags?: string[];
-    status?: string; // draft, in_progress, in_review, approved, finalized, archived
+    status?: string;
     notes?: string;
   }
 ) => {
   const payload = { deliverable_id, section_id, ...data };
   await updateSectionSchema.validate(payload);
 
+  // Backend validates body as UpdateSectionForm (needs deliverable_id & section_id)
   const response = await apbApiClient.put(
     `/my-trials/section/update/${deliverable_id}/${section_id}`,
-    data
+    payload
   );
 
   if (response.data?.status === "error") {
@@ -513,7 +587,7 @@ export const editSection = async (
   section_id: number,
   data: {
     title?: string;
-    status?: string; // SectionStatus enum value
+    status?: string;
     tags?: string[];
     notes?: string;
     additional_background?: string;
@@ -524,13 +598,11 @@ export const editSection = async (
 
   const response = await apbApiClient.put(
     `/my-trials/section/edit/${deliverable_id}/${section_id}`,
-    data
+    payload
   );
 
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to edit deliverable section"
-    );
+    throw new Error(response.data?.message || "Failed to edit section");
   }
 
   return response.data?.data;
@@ -610,7 +682,7 @@ export const updateWorkflowStageInstance = async (
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-        "Failed to update workflow stage instance editability"
+      "Failed to update workflow stage instance editability"
     );
   }
 
