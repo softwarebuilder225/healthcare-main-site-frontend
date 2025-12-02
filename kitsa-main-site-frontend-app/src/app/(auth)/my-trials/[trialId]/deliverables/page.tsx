@@ -464,19 +464,6 @@ export default function MyTrialDeliverablesPage() {
                 height="14"
               />
             ),
-            onClick: () => {},
-            ariaLabel: "trial-edit",
-            title: "Edit Trial",
-          },
-          {
-            icon: (
-              <Icon
-                icon="bi:pencil-square"
-                color="#1890ff"
-                width="14"
-                height="14"
-              />
-            ),
             onClick: () => handleOpenEditDocument(row),
             ariaLabel: "trial-edit",
             title: "Edit Document",
