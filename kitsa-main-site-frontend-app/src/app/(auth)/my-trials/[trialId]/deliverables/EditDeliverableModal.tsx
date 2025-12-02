@@ -10,10 +10,10 @@ import type { DeliverableRow } from "@/types/my-trials";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Chip from "@/components/ui/Chip";
 
-interface EditDocumentModalProps {
+interface EditDeliverableModalProps {
   isOpen: boolean;
   onClose: () => void;
-  document: DeliverableRow | null;
+  deliverable: DeliverableRow | null;
   isSaving: boolean;
   statusOptions: { value: string; label: string }[];
   availableTags: { value: string; label: string }[];
@@ -27,15 +27,15 @@ interface EditDocumentModalProps {
   }) => Promise<void> | void;
 }
 
-export default function EditDocumentModal({
+export default function EditDeliverableModal({
   isOpen,
   onClose,
-  document,
+  deliverable,
   isSaving,
   statusOptions,
   availableTags,
   onSave,
-}: EditDocumentModalProps) {
+}: EditDeliverableModalProps) {
   const [description, setDescription] = useState("");
   const [stage, setStage] = useState("");
   const [category, setCategory] = useState("");
@@ -49,14 +49,14 @@ export default function EditDocumentModal({
 
   // sync local state when document changes / modal opens
   useEffect(() => {
-    if (!document) return;
-    setDescription(document.description || "");
-    setStage(document.stage || "");
-    setCategory(document.category || "");
-    setNotes(document.notes || "");
-    setStatus(document.status || "");
-    setTags(document.tags || []);
-  }, [document]);
+    if (!deliverable) return;
+    setDescription(deliverable.description || "");
+    setStage(deliverable.stage || "");
+    setCategory(deliverable.category || "");
+    setNotes(deliverable.notes || "");
+    setStatus(deliverable.status || "");
+    setTags(deliverable.tags || []);
+  }, [deliverable]);
 
   // Close status dropdown on outside click
   useEffect(() => {
@@ -87,7 +87,7 @@ export default function EditDocumentModal({
     });
   };
 
-  if (!document) return null;
+  if (!deliverable) return null;
 
   const currentStatusOption =
     statusOptions.find((s) => s.value === status) || null;
@@ -106,9 +106,9 @@ export default function EditDocumentModal({
         <div className="flex items-center justify-between w-full">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Edit Document
+              Edit Deliverable
             </h3>
-            <p className="text-sm text-gray-600 mt-1">{document.name}</p>
+            <p className="text-sm text-gray-600 mt-1">{deliverable.name}</p>
           </div>
           <button
             onClick={onClose}

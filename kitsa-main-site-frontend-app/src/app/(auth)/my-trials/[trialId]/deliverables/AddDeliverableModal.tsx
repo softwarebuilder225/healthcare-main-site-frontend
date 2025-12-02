@@ -14,13 +14,13 @@ import Spin from "@/components/ui/Spin";
 import type { DeliverableRow } from "@/types/my-trials";
 
 
-interface AddDocumentsModalProps {
+interface AddDeliverablesModalProps {
   isOpen: boolean;
   onClose: () => void;
-  allDocuments: DeliverableRow[];
-  selectedDocuments: number[];
-  onToggleSelect: (docId: number) => void;
-  onRemoveSelected: (docId: number) => void;
+  allDeliverables: DeliverableRow[];
+  selectedDeliverables: number[];
+  onToggleSelect: (deliverableId: number) => void;
+  onRemoveSelected: (deliverableId: number) => void;
   searchValue: string;
   onSearchChange: (value: string) => void;
   onSave: () => void;
@@ -28,11 +28,11 @@ interface AddDocumentsModalProps {
   isLoading: boolean;
 }
 
-export default function AddDocumentsModal({
+export default function AddDeliverablesModal({
   isOpen,
   onClose,
-  allDocuments,
-  selectedDocuments,
+  allDeliverables,
+  selectedDeliverables,
   onToggleSelect,
   onRemoveSelected,
   searchValue,
@@ -40,20 +40,20 @@ export default function AddDocumentsModal({
   onSave,
   isSaving,
   isLoading,
-}: AddDocumentsModalProps) {
+}: AddDeliverablesModalProps) {
   const [sortBy, setSortBy] = useState<"name" | "category" | "stage" | null>("name");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>("asc");
 
   const filteredDocuments = useMemo(() => {
     const kw = (searchValue || "").toLowerCase().trim();
-    if (!kw) return allDocuments;
-    return allDocuments.filter(
+    if (!kw) return allDeliverables;
+    return allDeliverables.filter(
       (d) =>
         (d.name || "").toLowerCase().includes(kw) ||
         String(d.id).includes(kw) ||
         (d.category || "").toLowerCase().includes(kw)
     );
-  }, [searchValue, allDocuments]);
+  }, [searchValue, allDeliverables]);
 
   const sortedDocuments = useMemo(() => {
     if (!sortBy || !sortDirection) return filteredDocuments;
@@ -70,8 +70,8 @@ export default function AddDocumentsModal({
     return docs;
   }, [filteredDocuments, sortBy, sortDirection]);
 
-  const isAdded = (id: number) => selectedDocuments.includes(id);
-  const isSelectionChanged = selectedDocuments.length > 0;
+  const isAdded = (id: number) => selectedDeliverables.includes(id);
+  const isSelectionChanged = selectedDeliverables.length > 0;
 
   const handleSortClick = (column: "name" | "category" | "stage") => {
     if (sortBy !== column) {
@@ -115,9 +115,9 @@ export default function AddDocumentsModal({
       customHeader={
         <div className="flex items-center justify-between w-full">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Add Documents</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Add Deliverable</h3>
             <p className="text-sm text-gray-600 mt-1">
-              {selectedDocuments.length} of {allDocuments.length} documents selected
+              {selectedDeliverables.length} of {allDeliverables.length} deliverables selected
             </p>
           </div>
           <button
@@ -146,24 +146,24 @@ export default function AddDocumentsModal({
         {/* Selected Documents */}
         <div className="mb-6">
           <h4 className="font-medium text-gray-900 mb-3">
-            Selected Documents ({selectedDocuments.length})
+            Selected Deliverables ({selectedDeliverables.length})
           </h4>
           <div className="bg-gray-50 p-4 rounded-lg min-h-[70px]">
-            {selectedDocuments.length === 0 ? (
-              <p className="text-gray-500 text-sm">No documents selected</p>
+            {selectedDeliverables.length === 0 ? (
+              <p className="text-gray-500 text-sm">No deliverables selected</p>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {selectedDocuments.map((docId) => {
-                  const doc = allDocuments.find((d) => d.id === docId);
+                {selectedDeliverables.map((deliverableId) => {
+                  const doc = allDeliverables.find((d) => d.id === deliverableId);
                   return (
                     <div
-                      key={docId}
+                      key={deliverableId}
                       className="flex items-center gap-1 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full cursor-pointer hover:bg-blue-200"
-                      onClick={() => onRemoveSelected(docId)}
+                      onClick={() => onRemoveSelected(deliverableId)}
                       title="Remove"
                     >
                       <span className="font-medium">
-                        {doc ? (doc.name || "").slice(0, 30) : `Document ${docId}`}
+                        {doc ? (doc.name || "").slice(0, 30) : `Deliverable ${deliverableId}`}
                       </span>
                       <CloseOutlined className="text-[10px]" />
                     </div>
@@ -177,7 +177,7 @@ export default function AddDocumentsModal({
         {/* Search */}
         <div className="mb-4">
           <TextField
-            placeholder="Search documents by name, id, category..."
+            placeholder="Search deliverables by name, id, category..."
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             variant="primary"
@@ -274,7 +274,7 @@ export default function AddDocumentsModal({
                       colSpan={4}
                       className="px-4 py-6 text-sm text-center text-gray-500"
                     >
-                      No documents found.
+                      No deliverables found.
                     </td>
                   </tr>
                 )}
