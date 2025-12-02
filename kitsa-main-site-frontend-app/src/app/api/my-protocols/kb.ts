@@ -121,7 +121,7 @@ export const enterResearchAgentChat = async (
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/chat/enter/${deliverableId}/${sectionId}`
+      `/my-trials/chat/enter/${deliverableId}/${sectionId}`
     );
 
     const responseData = response.data;
@@ -148,7 +148,7 @@ export const filterResearchAgentChatHistory = async (
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/chat/history/${deliverableId}/${sectionId}`
+      `/my-trials/chat/history/${deliverableId}/${sectionId}`
     );
 
     const responseData = response.data;
