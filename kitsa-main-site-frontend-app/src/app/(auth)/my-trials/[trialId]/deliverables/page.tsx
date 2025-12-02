@@ -27,8 +27,8 @@ import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import AddDocumentsModal from "./AddDocumentsModal";
-import EditDocumentModal from "./EditDocumentModal";
+import AddDeliverableModal from "./AddDeliverableModal";
+import EditDeliverableModal from "./EditDeliverableModal";
 
 export default function MyTrialDeliverablesPage() {
   const params = useParams();
@@ -45,17 +45,15 @@ export default function MyTrialDeliverablesPage() {
   const [loading, setLoading] = useState(false);
 
   // Table visible data (current page from backend)
-  const [visibleDocuments, setVisibleDocuments] = useState<DeliverableRow[]>(
-    []
-  );
+  const [visibleDeliverables, setVisibleDeliverables] = useState<DeliverableRow[]>([]);
 
-  // Selection (IDs) – used by modal and table if needed
-  const [selectedDocuments, setSelectedDocuments] = useState<number[]>([]);
+  // Selection (IDs)
+  const [selectedDeliverables, setSelectedDeliverables] = useState<number[]>([]);
 
-  // Add Document modal state
-  const [showAddDocumentModal, setShowAddDocumentModal] = useState(false);
-  const [isSavingDocuments, setIsSavingDocuments] = useState(false);
-  const [searchDocuments, setSearchDocuments] = useState("");
+  // Add Deliverable modal state
+  const [showAddDeliverableModal, setShowAddDeliverableModal] = useState(false);
+  const [isSavingDeliverables, setIsSavingDeliverables] = useState(false);
+  const [searchDeliverables, setSearchDeliverables] = useState("");
   const [isLoadingAvailableDocs, setIsLoadingAvailableDocs] = useState(false);
 
   // Raw available-deliverables response cache
@@ -63,11 +61,6 @@ export default function MyTrialDeliverablesPage() {
     any[] | null
   >(null);
 
-  // Edit Document modal state
-  const [showEditDocumentModal, setShowEditDocumentModal] = useState(false);
-  const [editingDocument, setEditingDocument] = useState<DeliverableRow | null>(
-    null
-  );
   const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
 
   const userData =
@@ -82,10 +75,9 @@ export default function MyTrialDeliverablesPage() {
   }, [userData]);
 
   // Derived docs for modal (memoized)
-  const availableDocsForModal = useMemo<DeliverableRow[]>(() => {
+  const availableDeliverablesForModal = useMemo<DeliverableRow[]>(() => {
     if (!availableDeliverablesRaw) return [];
     return availableDeliverablesRaw.map((d: any, idx: number) => ({
-      // Use real deliverable_id when present; otherwise assign a unique negative temp id
       id: d.deliverable_id != null ? d.deliverable_id : -(idx + 1),
       deliverable_uq_id: d.deliverable_uq_id,
       name: d.name,
@@ -112,35 +104,39 @@ export default function MyTrialDeliverablesPage() {
     }
   };
 
+  const sortByDisplayOrder = (rows: DeliverableRow[]) =>
+    rows.slice().sort((a, b) => {
+      const ao = a.display_order ?? Number.MAX_SAFE_INTEGER;
+      const bo = b.display_order ?? Number.MAX_SAFE_INTEGER;
+      return ao - bo;
+    });
+
   const fetchDeliverables = async (page: number, pageSize: number) => {
     try {
       const resp = await getTrialDeliverables(numericTrialId, {
-        page: page - 1, // backend is 0-based
+        page: page - 1,
         limit: pageSize,
       });
 
-      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map(
-        (d: any) => ({
-          id: d.id,
-          deliverable_uq_id: d.deliverable_uq_id,
-          name: d.name,
-          description: d.description,
-          stage: d.stage,
-          category: d.category,
-          notes: d.notes,
-          tags: d.tags || [],
-          status: d.status,
-          created_at: d.created_at,
-          updated_at: d.updated_at,
-        })
-      );
+      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map((d: any) => ({
+        id: d.id,
+        deliverable_uq_id: d.deliverable_uq_id,
+        name: d.name,
+        description: d.description,
+        stage: d.stage,
+        category: d.category,
+        notes: d.notes,
+        tags: d.tags || [],
+        status: d.status,
+        created_at: d.created_at,
+        updated_at: d.updated_at,
+        display_order: d.display_order, // keep
+      }));
 
-      setVisibleDocuments(deliverables);
+      const sorted = sortByDisplayOrder(deliverables);
+      setVisibleDeliverables(sorted);
+      setSelectedDeliverables(sorted.map((d) => d.id));
 
-      // Init selection with currently added deliverables (their DB IDs)
-      setSelectedDocuments(deliverables.map((d) => d.id));
-
-      // Update total from backend pagination
       const totalItems = resp?.pagination?.total_items ?? 0;
       setPagination((p) => ({ ...p, total: totalItems }));
     } catch (err: any) {
@@ -217,8 +213,8 @@ export default function MyTrialDeliverablesPage() {
 
   // ---- modal logic: load available deliverables, select, save ----
 
-  const openAddDocumentModal = async () => {
-    setShowAddDocumentModal(true);
+  const openAddDeliverableModal = async () => {
+    setShowAddDeliverableModal(true);
     try {
       setIsLoadingAvailableDocs(true);
       const resp = await getAvailableDeliverables(numericTrialId);
@@ -227,7 +223,7 @@ export default function MyTrialDeliverablesPage() {
       const initialSelectedIds = raw
         .filter((d: any) => d.is_added && d.deliverable_id != null)
         .map((d: any) => d.deliverable_id as number);
-      setSelectedDocuments(initialSelectedIds);
+      setSelectedDeliverables(initialSelectedIds);
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch available deliverables");
     } finally {
@@ -235,47 +231,43 @@ export default function MyTrialDeliverablesPage() {
     }
   };
 
-  const toggleSelectDocument = (docId: number) => {
-    setSelectedDocuments((prev) =>
-      prev.includes(docId)
-        ? prev.filter((id) => id !== docId)
-        : [...prev, docId]
+  const toggleSelectDeliverable = (id: number) => {
+    setSelectedDeliverables((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
-  const removeDocument = (docId: number) => {
-    setSelectedDocuments((prev) => prev.filter((id) => id !== docId));
+  const removeDeliverable = (id: number) => {
+    setSelectedDeliverables((prev) => prev.filter((x) => x !== id));
   };
 
-  const handleSaveDocuments = async () => {
-    setIsSavingDocuments(true);
+  const handleSaveDeliverables = async () => {
+    setIsSavingDeliverables(true);
     try {
-      // Map selected deliverable IDs back to deliverable_uq_ids using memoized docs
-      const selected = availableDocsForModal.filter((d) =>
-        selectedDocuments.includes(d.id)
+      const selected = availableDeliverablesForModal.filter((d) =>
+        selectedDeliverables.includes(d.id)
       );
       const deliverable_uq_ids = selected.map((d) => d.deliverable_uq_id);
-
       await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
-
-      // Refresh table deliverables from backend
       await fetchDeliverables(pagination.page, pagination.pageSize);
-
-      showSuccessToast("Documents selection saved.");
-      setShowAddDocumentModal(false);
+      showSuccessToast("Deliverables selection saved.");
+      setShowAddDeliverableModal(false);
     } catch (err: any) {
-      console.error(err?.message || "Failed to save documents selection");
+      console.error(err?.message || "Failed to save deliverables selection");
     } finally {
-      setIsSavingDocuments(false);
+      setIsSavingDeliverables(false);
     }
   };
 
-  const handleOpenEditDocument = (row: DeliverableRow) => {
-    setEditingDocument(row);
-    setShowEditDocumentModal(true);
+  const [showEditDeliverableModal, setShowEditDeliverableModal] = useState(false);
+  const [editingDeliverable, setEditingDeliverable] = useState<DeliverableRow | null>(null);
+
+  const handleOpenEditDeliverable = (row: DeliverableRow) => {
+    setEditingDeliverable(row);
+    setShowEditDeliverableModal(true);
   };
 
-  const handleSaveEditDocument = async (payload: {
+  const handleSaveEditDeliverable = async (payload: {
     description?: string;
     stage?: string;
     category?: string;
@@ -283,45 +275,54 @@ export default function MyTrialDeliverablesPage() {
     status?: string;
     tags?: string[];
   }) => {
-    if (!editingDocument) return;
+    if (!editingDeliverable) return;
     setIsSavingEditDocument(true);
 
-    // Optimistic update
-    const prev = visibleDocuments;
-    const optimistic = visibleDocuments.map((d) =>
-      d.id === editingDocument.id
-        ? {
-            ...d,
-            description: payload.description ?? d.description,
-            stage: payload.stage ?? d.stage,
-            category: payload.category ?? d.category,
-            notes: payload.notes ?? d.notes,
-            status: payload.status ?? d.status,
-            tags: payload.tags ?? d.tags,
-          }
-        : d
+    const chosenStatus = payload.status;
+
+    // Optimistic update + preserve default order
+    setVisibleDeliverables(prev =>
+      sortByDisplayOrder(
+        prev.map(d =>
+          d.id === editingDeliverable.id
+            ? {
+              ...d,
+              description: payload.description ?? d.description,
+              stage: payload.stage ?? d.stage,
+              category: payload.category ?? d.category,
+              notes: payload.notes ?? d.notes,
+              status: payload.status ?? d.status,
+              tags: payload.tags ?? d.tags,
+            }
+            : d
+        )
+      )
     );
-    setVisibleDocuments(optimistic);
 
     try {
-      await updateDeliverable(editingDocument.id, payload);
-      // Ensure final state matches backend
+      await updateDeliverable(editingDeliverable.id, payload);
       await fetchDeliverables(pagination.page, pagination.pageSize);
-
-      showSuccessToast("Document updated successfully.");
-      setShowEditDocumentModal(false);
-      setEditingDocument(null);
+      // If backend lags, reapply status then re-sort
+      if (chosenStatus) {
+        setVisibleDeliverables(prev =>
+          sortByDisplayOrder(
+            prev.map(d =>
+              d.id === editingDeliverable.id ? { ...d, status: chosenStatus } : d
+            )
+          )
+        );
+      }
+      showSuccessToast("Deliverable updated successfully.");
+      setShowEditDeliverableModal(false);
+      setEditingDeliverable(null);
     } catch (err: any) {
       console.error(err?.message || "Failed to update deliverable");
-      // Roll back optimistic change on error
-      setVisibleDocuments(prev);
     } finally {
       setIsSavingEditDocument(false);
     }
   };
 
   // ---- table columns & header ----
-  // (keep your existing columns; only shortened here for brevity)
   const columns = [
     {
       label: "Document",
@@ -377,6 +378,7 @@ export default function MyTrialDeliverablesPage() {
       accessor: "status",
       renderCell: (row: any) => (
         <StatusCell
+          key={`${row.id}-${row.status}`}
           row={row}
           api={async (payload: any) => {
             await updateDeliverable(row.id, payload);
@@ -385,10 +387,8 @@ export default function MyTrialDeliverablesPage() {
           availableStatus={statusOptions}
           className={"min-w-[130px]"}
           onSave={(newStatus: string) => {
-            setVisibleDocuments((prev) =>
-              prev.map((d) =>
-                d.id === row.id ? { ...d, status: newStatus } : d
-              )
+            setVisibleDeliverables((prev) =>
+              prev.map((d) => (d.id === row.id ? { ...d, status: newStatus } : d))
             );
           }}
         />
@@ -414,7 +414,7 @@ export default function MyTrialDeliverablesPage() {
           // Optimistically reflect saved notes in parent state too
           onSave={(newNotes: string) => {
             onEdit(newNotes);
-            setVisibleDocuments((prev) =>
+            setVisibleDeliverables((prev) =>
               prev.map((d) => (d.id === row.id ? { ...d, notes: newNotes } : d))
             );
           }}
@@ -442,7 +442,7 @@ export default function MyTrialDeliverablesPage() {
           value={row.tags || []}
           onSave={(newTags: string[]) => {
             onEdit(newTags);
-            setVisibleDocuments((prev) =>
+            setVisibleDeliverables((prev) =>
               prev.map((d) => (d.id === row.id ? { ...d, tags: newTags } : d))
             );
           }}
@@ -464,9 +464,9 @@ export default function MyTrialDeliverablesPage() {
                 height="14"
               />
             ),
-            onClick: () => handleOpenEditDocument(row),
+            onClick: () => handleOpenEditDeliverable(row),
             ariaLabel: "trial-edit",
-            title: "Edit Document",
+            title: "Edit Deliverable",
           },
         ];
         return <ActionCell buttons={buttons} />;
@@ -476,13 +476,13 @@ export default function MyTrialDeliverablesPage() {
 
   const tableButtons = isKitsaAdmin
     ? [
-        {
-          onClick: openAddDocumentModal,
-          ariaLabel: "add-document",
-          title: "Add Document",
-          variant: "primary" as const,
-        },
-      ]
+      {
+        onClick: openAddDeliverableModal,
+        ariaLabel: "add-deliverable",
+        title: "Add Deliverable",
+        variant: "primary" as const,
+      },
+    ]
     : [];
 
   const breadcrumbLinks = [
@@ -506,8 +506,8 @@ export default function MyTrialDeliverablesPage() {
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-              : trialDetails.trial_id
+                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+                : trialDetails.trial_id
           }
           subheading={"KScribe Design Studio"}
         />
@@ -578,43 +578,43 @@ export default function MyTrialDeliverablesPage() {
         <Table
           id="my-trial-deliverables-table"
           columns={columns}
-          data={visibleDocuments}
+          data={visibleDeliverables}
           loading={loading}
           filters={[]}
           buttons={tableButtons}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
           pagination={pagination}
         />
       </MainCard>
 
-      <AddDocumentsModal
-        isOpen={showAddDocumentModal}
-        onClose={() => setShowAddDocumentModal(false)}
-        allDocuments={availableDocsForModal}
-        selectedDocuments={selectedDocuments}
-        onToggleSelect={toggleSelectDocument}
-        onRemoveSelected={removeDocument}
-        searchValue={searchDocuments}
-        onSearchChange={setSearchDocuments}
-        onSave={handleSaveDocuments}
-        isSaving={isSavingDocuments}
+      <AddDeliverableModal
+        isOpen={showAddDeliverableModal}
+        onClose={() => setShowAddDeliverableModal(false)}
+        allDeliverables={availableDeliverablesForModal}
+        selectedDeliverables={selectedDeliverables}
+        onToggleSelect={toggleSelectDeliverable}
+        onRemoveSelected={removeDeliverable}
+        searchValue={searchDeliverables}
+        onSearchChange={setSearchDeliverables}
+        onSave={handleSaveDeliverables}
+        isSaving={isSavingDeliverables}
         isLoading={isLoadingAvailableDocs}
       />
 
-      <EditDocumentModal
-        isOpen={showEditDocumentModal}
+      <EditDeliverableModal
+        isOpen={showEditDeliverableModal}
         onClose={() => {
-          setShowEditDocumentModal(false);
-          setEditingDocument(null);
+          setShowEditDeliverableModal(false);
+          setEditingDeliverable(null);
         }}
-        document={editingDocument}
+        deliverable={editingDeliverable}
         isSaving={isSavingEditDocument}
         statusOptions={statusOptions}
         availableTags={availableTags}
-        onSave={handleSaveEditDocument}
+        onSave={handleSaveEditDeliverable}
       />
     </div>
   );
