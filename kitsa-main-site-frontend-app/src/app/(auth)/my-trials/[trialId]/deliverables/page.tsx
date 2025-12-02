@@ -283,35 +283,42 @@ export default function MyTrialDeliverablesPage() {
     if (!editingDocument) return;
     setIsSavingEditDocument(true);
 
-    // Optimistic update
-    const prev = visibleDocuments;
-    const optimistic = visibleDocuments.map((d) =>
-      d.id === editingDocument.id
-        ? {
-          ...d,
-          description: payload.description ?? d.description,
-          stage: payload.stage ?? d.stage,
-          category: payload.category ?? d.category,
-          notes: payload.notes ?? d.notes,
-          status: payload.status ?? d.status,
-          tags: payload.tags ?? d.tags,
-        }
-        : d
+    const chosenStatus = payload.status;
+
+    // Optimistic
+    setVisibleDocuments(prev =>
+      prev.map(d =>
+        d.id === editingDocument.id
+          ? {
+              ...d,
+              description: payload.description ?? d.description,
+              stage: payload.stage ?? d.stage,
+              category: payload.category ?? d.category,
+              notes: payload.notes ?? d.notes,
+              status: payload.status ?? d.status,
+              tags: payload.tags ?? d.tags,
+            }
+          : d
+      )
     );
-    setVisibleDocuments(optimistic);
 
     try {
       await updateDeliverable(editingDocument.id, payload);
-      // Ensure final state matches backend
+      const beforeStatus = chosenStatus;
       await fetchDeliverables(pagination.page, pagination.pageSize);
-
+      // Reapply if backend stale
+      if (beforeStatus) {
+        setVisibleDocuments(prev =>
+          prev.map(d =>
+            d.id === editingDocument.id ? { ...d, status: beforeStatus } : d
+          )
+        );
+      }
       showSuccessToast("Document updated successfully.");
       setShowEditDocumentModal(false);
       setEditingDocument(null);
     } catch (err: any) {
       console.error(err?.message || "Failed to update deliverable");
-      // Roll back optimistic change on error
-      setVisibleDocuments(prev);
     } finally {
       setIsSavingEditDocument(false);
     }
@@ -376,6 +383,7 @@ export default function MyTrialDeliverablesPage() {
       accessor: "status",
       renderCell: (row: any) => (
         <StatusCell
+          key={`${row.id}-${row.status}`} // force remount on status change
           row={row}
           api={async (payload: any) => {
             await updateDeliverable(row.id, payload);
