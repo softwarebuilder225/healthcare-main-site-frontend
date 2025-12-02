@@ -20,6 +20,7 @@ import { ProtocolDetails } from "@/types/protocol-agent";
 
 interface TrialContext {
   id?: number; // Only present for existing contexts
+  tempId?: number; // Temporary ID for new contexts
   context_type: string;
   trial_info: string;
   source?: string;
