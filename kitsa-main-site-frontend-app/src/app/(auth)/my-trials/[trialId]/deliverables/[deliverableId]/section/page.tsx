@@ -12,7 +12,6 @@ import { Icon } from "@iconify/react";
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
-import ActionButtons from "@/components/ui/ActionButtons";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -22,15 +21,15 @@ import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  myTrialsUpdate,
   listMyTrialsSections,
   myTrialsDetail,
   updateMyTrialsSection,
   deleteMyTrialsSection,
   retrieveMyTrialsSection,
 } from "@/app/api/my-protocols";
-import { getTrialDeliverables } from "@/app/api/my-trials/apb";
-import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
+import { getTrialDeliverables, updateDeliverable } from "@/app/api/my-trials/apb";
+import type { MyTrial } from "@/types/my-trials";
+import { ProtocolSection } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -42,8 +41,8 @@ export default function ProtocolFeasibilityPage() {
   const trialId = params.trialId as string;
   const deliverableId = params.deliverableId as string;
 
-  const [protocolDetails, setProtocolDetails] =
-    useState<ProtocolDetails | null>(null);
+  const [myTrialDetails, setMyTrialDetails] =
+    useState<MyTrial | null>(null);
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
@@ -231,8 +230,7 @@ export default function ProtocolFeasibilityPage() {
       const responseData = await myTrialsDetail({
         trial_id: trialId,
       });
-      setProtocolDetails(responseData);
-      setNotes(responseData?.notes || "");
+      setMyTrialDetails(responseData);
     } catch (err: any) {
       console.error(
         err?.message || "Failed to fetch protocol sponsor trial detail"
@@ -243,11 +241,13 @@ export default function ProtocolFeasibilityPage() {
   const fetchMyTrialsDeliverables = async () => {
     try {
       const responseData = await getTrialDeliverables(Number(trialId));
-      setCurrentDeliverable(
+      const deliverable =
         responseData?.deliverables.find(
           (d: any) => d.id === Number(deliverableId)
-        ) || {}
-      );
+        ) || {};
+      setCurrentDeliverable(deliverable);
+      // Set notes from the current deliverable
+      setNotes(deliverable?.notes || "");
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial deliverables");
     }
@@ -292,13 +292,12 @@ export default function ProtocolFeasibilityPage() {
   const handleUpdateNotes = async () => {
     setIsNoteUpdating(true);
     try {
-      const responseData = await myTrialsUpdate({
-        trial_id: trialId,
-        notes: notes,
-      });
+      await updateDeliverable(Number(deliverableId), { notes }); // save notes on deliverable
       showSuccessToast("Notes updated successfully");
+      // Optionally refresh deliverable to reflect latest notes in breadcrumb/subheading
+      await fetchMyTrialsDeliverables();
     } catch (err: any) {
-      console.error(err.message || "Failed to update notes");
+      console.error(err?.message || "Failed to update notes");
     } finally {
       setIsNoteUpdating(false);
     }
@@ -359,7 +358,7 @@ export default function ProtocolFeasibilityPage() {
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
-      title: protocolDetails?.trial_id ?? trialId,
+      title: myTrialDetails?.trial_id ?? trialId,
       to: `/my-trials/${trialId}`,
     },
     {
@@ -379,7 +378,14 @@ export default function ProtocolFeasibilityPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={currentDeliverable?.name || ""}
+          heading={
+            !myTrialDetails
+              ? undefined
+              : myTrialDetails.trial_title
+                ? `${myTrialDetails.trial_id}: ${myTrialDetails.trial_title}`
+                : myTrialDetails.trial_id
+          }
+          subheading={currentDeliverable?.name || ""}
         />
 
         {/* Trial Header Section */}
@@ -388,16 +394,16 @@ export default function ProtocolFeasibilityPage() {
           <div className="col-span-12 sm:col-span-4 md:col-span-5 lg:col-span-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                {isKitsaAdmin && protocolDetails?.trial_id && (
+                {isKitsaAdmin && myTrialDetails?.trial_id && (
                   <Button
                     variant="primary"
                     title="Generate"
                     onClick={() =>
-                      handleGoTrialDetail(protocolDetails.trial_id)
+                      handleGoTrialDetail(myTrialDetails.trial_id)
                     }
                   />
                 )}
-                {protocolDetails?.tags?.map((tag: string, index: number) => (
+                {myTrialDetails?.tags?.map((tag: string, index: number) => (
                   <Chip
                     key={index}
                     label={tag}
@@ -456,8 +462,8 @@ export default function ProtocolFeasibilityPage() {
 
           {/* Conditions Section */}
           <div className="col-span-12 lg:col-span-9">
-            {protocolDetails?.conditions &&
-              Array.isArray(protocolDetails?.conditions) && (
+            {myTrialDetails?.conditions &&
+              Array.isArray(myTrialDetails?.conditions) && (
                 <div className="flex items-start gap-2">
                   <div className="flex-shrink-0">
                     <h6 className="text-sm font-medium text-gray-900 whitespace-nowrap">
@@ -466,7 +472,7 @@ export default function ProtocolFeasibilityPage() {
                   </div>
                   <div className="flex-1">
                     <div className="flex flex-wrap gap-1">
-                      {protocolDetails.conditions
+                      {myTrialDetails.conditions
                         .slice(0, 15)
                         .map((condition: string, index: number) => (
                           <Chip
@@ -476,9 +482,9 @@ export default function ProtocolFeasibilityPage() {
                             className="text-xs"
                           />
                         ))}
-                      {protocolDetails.conditions.length > 15 && (
+                      {myTrialDetails.conditions.length > 15 && (
                         <span className="text-xs text-gray-500">
-                          +{protocolDetails.conditions.length - 15} more
+                          +{myTrialDetails.conditions.length - 15} more
                         </span>
                       )}
                     </div>
@@ -519,10 +525,10 @@ export default function ProtocolFeasibilityPage() {
           data={sections}
           loading={loading}
           filters={[]}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
         />
       </MainCard>
       {selectedSection && (
