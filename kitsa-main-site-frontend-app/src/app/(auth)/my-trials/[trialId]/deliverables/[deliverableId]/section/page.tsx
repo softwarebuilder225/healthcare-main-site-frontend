@@ -341,27 +341,6 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const menuItems = useMemo(
-    () => [
-      {
-        id: "add-new-section-button",
-        label: "Add Section",
-        buttonType: "primary" as const,
-        onClick: () =>
-          router.push(
-            `/my-trials/${trialId}/deliverables/${deliverableId}/section/new`
-          ),
-      },
-      {
-        id: "edit-trial-button",
-        label: "Edit Trial",
-        buttonType: "primary" as const,
-        onClick: () => router.push(`/my-trials/${trialId}`),
-      },
-    ],
-    [trialId, deliverableId, protocolDetails, router]
-  );
-
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
@@ -425,6 +404,26 @@ export default function ProtocolFeasibilityPage() {
           {isKitsaAdmin && (
             <div className="col-span-12 sm:col-span-8 md:col-span-7 lg:col-span-6 flex justify-end items-center gap-2">
               <Button
+                variant="primary"
+                title="Add Context"
+                onClick={() => {
+                  router.push(
+                    `/my-trials/${trialId}/deliverables/${deliverableId}/trial-contexts`
+                  );
+                }}
+              />
+
+              <Button
+                variant="primary"
+                title="Add Section"
+                onClick={() => {
+                  router.push(
+                    `/my-trials/${trialId}/deliverables/${deliverableId}/section/new`
+                  );
+                }}
+              />
+
+              <Button
                 variant="secondary"
                 title="Knowledge Base"
                 onClick={() => {
@@ -437,10 +436,6 @@ export default function ProtocolFeasibilityPage() {
                   }
                 }}
                 disabled={!knowledgeBaseId}
-              />
-              <ActionButtons
-                menuItems={menuItems}
-                defaultSelected="add-new-section-button"
               />
             </div>
           )}
