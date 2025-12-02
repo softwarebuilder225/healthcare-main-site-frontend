@@ -23,7 +23,6 @@ import {
   addSection,
   editSection,
   getSectionDetail,
-  getTrials,
   getTrialDetail,
 } from "@/app/api/my-trials/apb";
 
@@ -183,17 +182,10 @@ export default function SectionDetailsPage() {
 
   const fetchMyTrialDetail = async () => {
     try {
-      const trials = await getTrials({ trial_id: String(trialId), limit: 1 });
-      const first = Array.isArray(trials?.items) ? trials.items[0] : null;
-      if (!first?.id) {
-        return;
-      }
-      const detail = await getTrialDetail(first.id);
+      const detail = await getTrialDetail(Number(trialId));
       setMyTrialDetails(detail as MyTrial);
     } catch (err: any) {
-      console.error(
-        err?.message || "Failed to fetch trial detail"
-      );
+      console.error(err?.message || "Failed to fetch my-trial detail");
     }
   };
 
