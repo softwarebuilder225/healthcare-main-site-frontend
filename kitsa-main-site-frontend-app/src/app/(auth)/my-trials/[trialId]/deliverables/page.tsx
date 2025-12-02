@@ -43,11 +43,11 @@ export default function MyTrialDeliverablesPage() {
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [loading, setLoading] = useState(false);
-
-  // Table visible data (current page from backend)
   const [visibleDeliverables, setVisibleDeliverables] = useState<
     DeliverableRow[]
   >([]);
+  // keep full list for client-side pagination
+  const [allDeliverables, setAllDeliverables] = useState<DeliverableRow[]>([]);
 
   // Selection (IDs)
   const [selectedDeliverables, setSelectedDeliverables] = useState<number[]>(
@@ -64,8 +64,14 @@ export default function MyTrialDeliverablesPage() {
   const [availableDeliverablesRaw, setAvailableDeliverablesRaw] = useState<
     any[] | null
   >(null);
+  const [availableSummary, setAvailableSummary] = useState<{
+    total_available: number;
+    total_added: number;
+  } | null>(null);
 
   const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
+
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
   const userData =
     typeof window !== "undefined" ? localStorage.getItem("user-data") : null;
@@ -81,7 +87,7 @@ export default function MyTrialDeliverablesPage() {
   // Derived docs for modal (memoized)
   const availableDeliverablesForModal = useMemo<DeliverableRow[]>(() => {
     if (!availableDeliverablesRaw) return [];
-    return availableDeliverablesRaw.map((d: any, idx: number) => ({
+    const mapped = availableDeliverablesRaw.map((d: any, idx: number) => ({
       id: d.deliverable_id != null ? d.deliverable_id : -(idx + 1),
       deliverable_uq_id: d.deliverable_uq_id,
       name: d.name,
@@ -93,7 +99,14 @@ export default function MyTrialDeliverablesPage() {
       status: undefined,
       created_at: undefined,
       updated_at: undefined,
+      display_order: d.display_order,
     }));
+    // Default order: by display_order
+    return mapped.sort((a, b) => {
+      const ao = a.display_order ?? Number.MAX_SAFE_INTEGER;
+      const bo = b.display_order ?? Number.MAX_SAFE_INTEGER;
+      return ao - bo;
+    });
   }, [availableDeliverablesRaw]);
 
   // ---- helpers: fetch detail, deliverables, filters ----
@@ -115,36 +128,19 @@ export default function MyTrialDeliverablesPage() {
       return ao - bo;
     });
 
-  const fetchDeliverables = async (page: number, pageSize: number) => {
+  const fetchDeliverables = async () => {
     try {
-      const resp = await getTrialDeliverables(numericTrialId, {
-        page: page - 1,
-        limit: pageSize,
-      });
-
-      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map(
-        (d: any) => ({
-          id: d.id,
-          deliverable_uq_id: d.deliverable_uq_id,
-          name: d.name,
-          description: d.description,
-          stage: d.stage,
-          category: d.category,
-          notes: d.notes,
-          tags: d.tags || [],
-          status: d.status,
-          created_at: d.created_at,
-          updated_at: d.updated_at,
-          display_order: d.display_order, // keep
-        })
-      );
-
+      const resp = await getTrialDeliverables(numericTrialId);
+      const deliverables: DeliverableRow[] = (resp?.deliverables ||
+        []) as DeliverableRow[];
       const sorted = sortByDisplayOrder(deliverables);
-      setVisibleDeliverables(sorted);
-      setSelectedDeliverables(sorted.map((d) => d.id));
-
-      const totalItems = resp?.pagination?.total_items ?? 0;
-      setPagination((p) => ({ ...p, total: totalItems }));
+      setAllDeliverables(sorted);
+      setPagination((p) => ({
+        ...p,
+        total: sorted.length,
+      }));
+      // initialize current page slice
+      setVisibleDeliverables(sorted.slice(0, pagination.pageSize));
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial deliverables");
     }
@@ -168,16 +164,47 @@ export default function MyTrialDeliverablesPage() {
       try {
         await Promise.all([
           fetchTrialDetail(),
-          fetchDeliverables(pagination.page, pagination.pageSize),
           fetchFilterOptions(),
+          fetchDeliverables(),
         ]);
       } finally {
         setLoading(false);
+        setIsInitialLoad(false);
       }
     };
     init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [numericTrialId]);
+
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize, page: 1 })), // reset page when size changes
+  });
+
+  // client-side paginate the already-fetched list
+  useEffect(() => {
+    if (isInitialLoad) return;
+    const startIdx = (pagination.page - 1) * pagination.pageSize;
+    const endIdx = startIdx + pagination.pageSize;
+    setVisibleDeliverables(allDeliverables.slice(startIdx, endIdx));
+  }, [pagination.page, pagination.pageSize, isInitialLoad, allDeliverables]);
+
+  // Refresh helper after mutations: refetch full list, then slice current page
+  const refreshCurrentPage = async () => {
+    setLoading(true);
+    try {
+      await fetchDeliverables();
+      const startIdx = (pagination.page - 1) * pagination.pageSize;
+      const endIdx = startIdx + pagination.pageSize;
+      setVisibleDeliverables((prev) => allDeliverables.slice(startIdx, endIdx));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // ---- notes handlers ----
 
@@ -200,23 +227,6 @@ export default function MyTrialDeliverablesPage() {
     }
   };
 
-  // ---- table pagination ----
-
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-
-  // Fetch when page or pageSize changes (backend-based)
-  useEffect(() => {
-    fetchDeliverables(pagination.page, pagination.pageSize);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagination.page, pagination.pageSize]);
-
   // ---- modal logic: load available deliverables, select, save ----
 
   const openAddDeliverableModal = async () => {
@@ -224,9 +234,19 @@ export default function MyTrialDeliverablesPage() {
     try {
       setIsLoadingAvailableDocs(true);
       const resp = await getAvailableDeliverables(numericTrialId);
-      const raw = resp?.deliverables || [];
-      setAvailableDeliverablesRaw(raw);
-      const initialSelectedIds = raw
+      const raw = (resp?.deliverables || []) as any[];
+
+      // Ensure modal list is ordered by display_order by default
+      const rawSorted = raw.slice().sort((a, b) => {
+        const ao = a.display_order ?? Number.MAX_SAFE_INTEGER;
+        const bo = b.display_order ?? Number.MAX_SAFE_INTEGER;
+        return ao - bo;
+      });
+
+      setAvailableDeliverablesRaw(rawSorted);
+      setAvailableSummary(resp?.summary ?? null);
+
+      const initialSelectedIds = rawSorted
         .filter((d: any) => d.is_added && d.deliverable_id != null)
         .map((d: any) => d.deliverable_id as number);
       setSelectedDeliverables(initialSelectedIds);
@@ -255,7 +275,7 @@ export default function MyTrialDeliverablesPage() {
       );
       const deliverable_uq_ids = selected.map((d) => d.deliverable_uq_id);
       await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
-      await fetchDeliverables(pagination.page, pagination.pageSize);
+      await refreshCurrentPage();
       showSuccessToast("Deliverables selection saved.");
       setShowAddDeliverableModal(false);
     } catch (err: any) {
@@ -285,43 +305,9 @@ export default function MyTrialDeliverablesPage() {
   }) => {
     if (!editingDeliverable) return;
     setIsSavingEditDocument(true);
-
-    const chosenStatus = payload.status;
-
-    // Optimistic update + preserve default order
-    setVisibleDeliverables((prev) =>
-      sortByDisplayOrder(
-        prev.map((d) =>
-          d.id === editingDeliverable.id
-            ? {
-                ...d,
-                description: payload.description ?? d.description,
-                stage: payload.stage ?? d.stage,
-                category: payload.category ?? d.category,
-                notes: payload.notes ?? d.notes,
-                status: payload.status ?? d.status,
-                tags: payload.tags ?? d.tags,
-              }
-            : d
-        )
-      )
-    );
-
     try {
       await updateDeliverable(editingDeliverable.id, payload);
-      await fetchDeliverables(pagination.page, pagination.pageSize);
-      // If backend lags, reapply status then re-sort
-      if (chosenStatus) {
-        setVisibleDeliverables((prev) =>
-          sortByDisplayOrder(
-            prev.map((d) =>
-              d.id === editingDeliverable.id
-                ? { ...d, status: chosenStatus }
-                : d
-            )
-          )
-        );
-      }
+      await refreshCurrentPage();
       showSuccessToast("Deliverable updated successfully.");
       setShowEditDeliverableModal(false);
       setEditingDeliverable(null);
@@ -612,6 +598,8 @@ export default function MyTrialDeliverablesPage() {
         onSave={handleSaveDeliverables}
         isSaving={isSavingDeliverables}
         isLoading={isLoadingAvailableDocs}
+        totalCount={availableSummary?.total_available}
+        selectedCount={availableSummary?.total_added}
       />
 
       <EditDeliverableModal

@@ -21,7 +21,6 @@ import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  getTrials,
   getTrialDetail,
   getTrialDeliverables,
   updateDeliverable,
@@ -284,10 +283,6 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const handleGoTrialDetail = (trialId: string) => {
-    router.push(`/trial-finder/details/${trialId}`);
-  };
-
   const handleDeleteSection = async () => {
     if (!selectedSection) return;
     setIsDeleting(true);
@@ -310,9 +305,18 @@ export default function ProtocolFeasibilityPage() {
       });
   };
 
-  const downloadProtocolFile = async () => {
+  const downloadProtocolFile = async (id: string, title: string) => {
     try {
-      const response = await fetch("/data/Protocol_Template.docx");
+      let response;
+
+      if (trialId === "1" && deliverableId === "15") {
+        response = await fetch("/data/KIT-188_Complete_CSR.docx");
+      } else if (trialId === "1" && deliverableId === "29") {
+        response = await fetch("/data/KIT188_Complete_Clinical_Protocol.docx");
+      } else {
+        response = await fetch("/data/Protocol_Template.docx");
+      }
+
       if (!response.ok) {
         throw new Error("Failed to fetch the protocol file");
       }
@@ -321,7 +325,7 @@ export default function ProtocolFeasibilityPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${trialId}_My_Trials_Template.docx`;
+      link.download = `${id}-${title}.docx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -372,7 +376,12 @@ export default function ProtocolFeasibilityPage() {
                   <Button
                     variant="primary"
                     title="Generate"
-                    onClick={() => handleGoTrialDetail(myTrialDetails.trial_id)}
+                    onClick={() =>
+                      downloadProtocolFile(
+                        myTrialDetails?.trial_id,
+                        currentDeliverable?.name ?? "Protocol"
+                      )
+                    }
                   />
                 )}
                 {myTrialDetails?.tags?.map((tag: string, index: number) => (
