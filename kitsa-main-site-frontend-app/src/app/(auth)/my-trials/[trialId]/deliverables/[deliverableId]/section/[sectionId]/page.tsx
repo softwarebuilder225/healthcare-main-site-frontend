@@ -289,24 +289,34 @@ export default function SectionDetailsPage() {
 
   const breadcrumbLinks = !isAddMode
     ? [
-        { title: "My Protocols", to: "/my-protocols" },
+        { title: "My Trials", to: "/my-trials" },
         {
-          title: `Section Dashboard (${
-            protocolDetails ? protocolDetails.trial_id : trialId
-          })`,
+          title: protocolDetails?.trial_id ?? String(trialId),
+          to: `/my-trials/${trialId}`,
+        },
+        {
+          title: "Deliverables",
+          to: `/my-trials/${trialId}/deliverables`,
+        },
+        {
+          title: `Section (${sectionId})`,
           to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
         },
-        { title: "Edit Section" },
+        { title: "Edit" },
       ]
     : [
-        { title: "My Protocols", to: "/my-protocols" },
+        { title: "My Trials", to: "/my-trials" },
         {
-          title: `Section Dashboard (${
-            protocolDetails ? protocolDetails.trial_id : trialId
-          })`,
-          to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
+          title: protocolDetails?.trial_id ?? String(trialId),
+          to: `/my-trials/${trialId}`,
         },
-        { title: "Add New Section" },
+        {
+          title: "Deliverables",
+          to: `/my-trials/${trialId}/deliverables`,
+        },
+        {
+          title: "Add New Section",
+        },
       ];
 
   return (

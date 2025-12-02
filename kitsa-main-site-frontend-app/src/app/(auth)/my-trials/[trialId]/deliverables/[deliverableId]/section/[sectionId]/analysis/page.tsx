@@ -1218,14 +1218,20 @@ export default function ProtocolFeasibilityAnalysisPage({
   };
 
   const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
+    { title: "My Trials", to: "/my-trials" },
     {
-      title: protocol?.trial_id
-        ? `Section Dashboard (${protocol.trial_id})`
-        : "Section Dashboard",
-      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
+      title: protocol?.trial_id ?? String(trialId),
+      to: `/my-trials/${trialId}`,
     },
-    { title: section?.title || "loading..." },
+    {
+      title: "Deliverables",
+      to: `/my-trials/${trialId}/deliverables`,
+    },
+    {
+      title: `Section (${sectionId})`,
+      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section/${sectionId}`,
+    },
+    { title: "Analysis" },
   ];
 
   const hasCoreData = Boolean(

@@ -19,6 +19,7 @@ import {
   ProtocolSection,
   ProtocolTeamMember,
   WorkflowStage,
+  Protocol,
 } from "@/types/protocol-agent";
 import { getCustomerOrgUsers } from "@/app/api/settings/users";
 import Spin from "@/components/ui/Spin";
@@ -36,6 +37,7 @@ export default function SectionWorkflowPage({
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
   const [changed, setChanged] = useState<boolean>(false);
+  const [protocol, setProtocol] = useState<Protocol | null>(null);
   const [protocolSection, setProtocolSection] =
     useState<ProtocolSection | null>(null);
   const [workflowStages, setWorkflowStages] = useState<WorkflowStage[]>([]);
@@ -93,7 +95,7 @@ export default function SectionWorkflowPage({
       try {
         const [
           sectionData,
-          { team_members = [] },
+          protocolData,
           {
             data: { users = [] },
           },
@@ -110,7 +112,8 @@ export default function SectionWorkflowPage({
 
         setProtocolSection(sectionData);
         setOrgUsers(users);
-        setProtocolMembers(team_members);
+        setProtocol(protocolData);
+        setProtocolMembers(protocolData.team_members);
         setWorkflowStages(workflow_stages);
         setOriginalWorkflowStages(workflow_stages);
       } catch (error: any) {
@@ -202,10 +205,18 @@ export default function SectionWorkflowPage({
   };
 
   const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
+    { title: "My Trials", to: "/my-trials" },
     {
-      title: `Section Dashboard`,
-      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
+      title: protocol?.trial_id ?? String(trialId),
+      to: `/my-trials/${trialId}`,
+    },
+    {
+      title: "Deliverables",
+      to: `/my-trials/${trialId}/deliverables`,
+    },
+    {
+      title: `Section (${sectionId})`,
+      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section/${sectionId}`,
     },
     { title: "Edit Workflow" },
   ];
