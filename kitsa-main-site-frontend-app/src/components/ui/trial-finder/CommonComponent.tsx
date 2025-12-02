@@ -150,7 +150,7 @@ export default function TrialFinderCommon({
         try {
           const parsed: FilterField[] = JSON.parse(stored);
           return parsed.filter((f) => f.key !== "country" && f.key !== "query");
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters.filter(
@@ -560,37 +560,74 @@ export default function TrialFinderCommon({
         ageParam
       );
 
-      const params: any = {
+      // Always provide query: use search state if withQuery, else fallback to empty string
+      const queryValue =
+        withQuery && typeof search === "string" ? search : typeof payload?.query === "string" ? payload.query : "";
+
+      const requestPayload: any = {
+        query: queryValue,
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        ...payload,
       };
 
-      // Removed country-derived query augmentation & country param deletion
+      // Arrays (only include when present)
+      if (Array.isArray(payload?.conditions) && payload.conditions.length)
+        requestPayload.conditions = payload.conditions;
+      if (Array.isArray(payload?.interventions) && payload.interventions.length)
+        requestPayload.interventions = payload.interventions;
+      if (Array.isArray(payload?.sponsors) && payload.sponsors.length)
+        requestPayload.sponsors = payload.sponsors;
+      if (Array.isArray(payload?.all_keywords) && payload.all_keywords.length)
+        requestPayload.all_keywords = payload.all_keywords;
+      if (Array.isArray(payload?.gender) && payload.gender.length)
+        requestPayload.gender = payload.gender;
+      if (Array.isArray(payload?.study_phases) && payload.study_phases.length)
+        requestPayload.study_phases = payload.study_phases;
+      if (Array.isArray(payload?.study_types) && payload.study_types.length)
+        requestPayload.study_types = payload.study_types;
+      if (Array.isArray(payload?.trial_statuses) && payload.trial_statuses.length)
+        requestPayload.trial_statuses = payload.trial_statuses;
 
-      // Standard bracket conversions
-      const bracketize = (srcKey: string, destKey?: string) => {
-        if (Array.isArray(params[srcKey]) && params[srcKey].length > 0) {
-          params[destKey || `${srcKey}[]`] = params[srcKey];
-        }
-        delete params[srcKey];
-      };
-      bracketize("study_phases");
-      bracketize("study_types");
-      bracketize("trial_statuses");
-      bracketize("gender", "gender[]");
-      bracketize("all_keywords", "all_keywords[]");
-      bracketize("conditions", "conditions[]");
-      bracketize("interventions", "interventions[]");
-      bracketize("sponsors", "sponsors[]");
+      // Scalars
+      if (typeof payload?.study_start_date === "string" && payload.study_start_date)
+        requestPayload.study_start_date = payload.study_start_date;
+      if (typeof payload?.country === "string" && payload.country)
+        requestPayload.country = payload.country;
 
-      const responseData = await trialFinderSmartSearch(params);
+      // Age range from payload or computed ageParam
+      if (payload?.age_range || ageParam) {
+        requestPayload.age_range = payload?.age_range ?? ageParam;
+      }
 
-      setData(responseData?.trials || []);
-      setPagination((p) => ({ ...p, total: responseData?.total || 0 }));
+      const responseData = await trialFinderSmartSearch(requestPayload);
 
-      fillPreciseFilters(responseData?.extracted_entities);
-      fillGraph(responseData?.statistics);
+      // Handle both raw and wrapped StandardResponse formats
+      const trials =
+        Array.isArray(responseData?.trials)
+          ? responseData.trials
+          : Array.isArray(responseData?.data?.trials)
+            ? responseData.data.trials
+            : [];
+
+      const total =
+        typeof responseData?.total === "number"
+          ? responseData.total
+          : typeof responseData?.data?.total === "number"
+            ? responseData.data.total
+            : 0;
+
+      const extracted =
+        responseData?.extracted_entities ??
+        responseData?.data?.extracted_entities;
+
+      const stats =
+        responseData?.statistics ?? responseData?.data?.statistics;
+
+      setData(trials);
+      setPagination((p) => ({ ...p, total }));
+
+      fillPreciseFilters(extracted);
+      fillGraph(stats);
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial finder data");
     }
@@ -611,23 +648,23 @@ export default function TrialFinderCommon({
     const resetFilters = onResetFilters
       ? onResetFilters(filters, setFilters)
       : defaultFilters
-          .filter((f) => f.key !== "country" && f.key !== "query")
-          .map((f) =>
-            f.key === "study_phase"
-              ? { ...f, value: [], options: allStudyPhases }
-              : f.key === "study_type"
+        .filter((f) => f.key !== "country" && f.key !== "query")
+        .map((f) =>
+          f.key === "study_phase"
+            ? { ...f, value: [], options: allStudyPhases }
+            : f.key === "study_type"
               ? { ...f, value: [], options: allStudyTypes }
               : f.key === "trial_status"
-              ? { ...f, value: [], options: allTrialStatuses }
-              : f.key === "study_start_date"
-              ? {
-                  ...f,
-                  value: "",
-                  min_date: minDateRange,
-                  max_date: maxDateRange,
-                }
-              : { ...f, value: Array.isArray(f.value) ? [] : "" }
-          );
+                ? { ...f, value: [], options: allTrialStatuses }
+                : f.key === "study_start_date"
+                  ? {
+                    ...f,
+                    value: "",
+                    min_date: minDateRange,
+                    max_date: maxDateRange,
+                  }
+                  : { ...f, value: Array.isArray(f.value) ? [] : "" }
+        );
 
     filtersRef.current = resetFilters;
     setFilters(resetFilters);
@@ -643,25 +680,25 @@ export default function TrialFinderCommon({
     const updatedFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+          ...f,
+          value:
+            f.type === "checkbox" ||
               f.type === "select" ||
               f.type === "autocomplete" ||
               f.type === "creatableautocomplete" ||
               f.type === "searchableautocomplete"
-                ? []
-                : f.type === "date" || f.type === "text"
+              ? []
+              : f.type === "date" || f.type === "text"
                 ? ""
                 : f.type === "datetimerange"
-                ? { start_date_time: "", end_date_time: "" }
-                : f.type === "range"
-                ? [null, null]
-                : f.type === "number"
-                ? 0
-                : "",
-            not: false,
-          }
+                  ? { start_date_time: "", end_date_time: "" }
+                  : f.type === "range"
+                    ? [null, null]
+                    : f.type === "number"
+                      ? 0
+                      : "",
+          not: false,
+        }
         : f
     );
     updateFilters(updatedFilters);
@@ -783,8 +820,8 @@ export default function TrialFinderCommon({
           name === "NA"
             ? "Not Available"
             : name === "null"
-            ? "Unknown"
-            : name.replace("/", " / "),
+              ? "Unknown"
+              : name.replace("/", " / "),
         value: (value as number).toString(),
       }))
       .sort((a, b) => parseInt(b.value) - parseInt(a.value));
