@@ -127,56 +127,60 @@ export default function KitsaManagementEditMyTrialPage({
     setChanged(true);
   };
 
-  return (
-    <div className="flex-1 min-h-0">
-      {loading ? (
+  if (loading) {
+    return (
+      <div className="w-full flex justify-center py-10">
         <Spin size="large" />
-      ) : (
-        <>
-          {/* Header */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-8">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                  Edit My Trial
-                </h1>
-                <p className="text-gray-600">
-                  Update your existing trial details
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  title="Back"
-                  variant="tertiary"
-                  startIcon={<ArrowLeftOutlined />}
-                  onClick={handleBack}
-                />
-                <Button
-                  variant="primary"
-                  title="Update Trial"
-                  onClick={handleSave}
-                  disabled={isSaving || !changed}
-                  endIcon={isSaving ? <LoadingOutlined /> : null}
-                  className="px-6"
-                />
-              </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <>
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                Edit My Trial
+              </h1>
+              <p className="text-gray-600">
+                Update your existing trial details
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <Button
+                title="Back"
+                variant="tertiary"
+                startIcon={<ArrowLeftOutlined />}
+                onClick={handleBack}
+              />
+              <Button
+                variant="primary"
+                title="Update Trial"
+                onClick={handleSave}
+                disabled={isSaving || !changed}
+                endIcon={isSaving ? <LoadingOutlined /> : null}
+                className="px-6"
+              />
             </div>
           </div>
+        </div>
 
-          {/* Form */}
-          <MyTrialsForm
-            trial={myTrial}
-            isAddMode={false}
-            isAdmin={false}
-            docFiles={docFiles}
-            onChange={handleMyTrialChange}
-            onChangeConditions={handleConditionsChange}
-            onAddDocFile={handleAddFileUploader}
-            onChangeDocFile={handleChangeDocFile}
-            onRemoveDocFile={handleRemoveFileUploader}
-          />
-        </>
-      )}
+        {/* Form */}
+        <MyTrialsForm
+          trial={myTrial}
+          isAddMode={false}
+          isAdmin={false}
+          docFiles={docFiles}
+          onChange={handleMyTrialChange}
+          onChangeConditions={handleConditionsChange}
+          onAddDocFile={handleAddFileUploader}
+          onChangeDocFile={handleChangeDocFile}
+          onRemoveDocFile={handleRemoveFileUploader}
+        />
+      </>
     </div>
   );
 }

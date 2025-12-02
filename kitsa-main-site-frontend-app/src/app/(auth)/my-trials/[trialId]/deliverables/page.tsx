@@ -1,10 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import {
-  SaveOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -24,7 +21,7 @@ import {
   getTrialDeliverables,
   updateTrialDeliverables,
   getAvailableDeliverables,
-  updateDeliverable
+  updateDeliverable,
 } from "@/app/api/my-trials/apb";
 import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
@@ -38,8 +35,9 @@ export default function MyTrialDeliverablesPage() {
   const trialId = params.trialId as string;
   const numericTrialId = Number(trialId);
 
-  const [trialDetails, setTrialDetails] =
-    useState<(MyTrial & { id?: number }) | null>(null);
+  const [trialDetails, setTrialDetails] = useState<
+    (MyTrial & { id?: number }) | null
+  >(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
@@ -47,7 +45,9 @@ export default function MyTrialDeliverablesPage() {
   const [loading, setLoading] = useState(false);
 
   // Table visible data (current page from backend)
-  const [visibleDocuments, setVisibleDocuments] = useState<DeliverableRow[]>([]);
+  const [visibleDocuments, setVisibleDocuments] = useState<DeliverableRow[]>(
+    []
+  );
 
   // Selection (IDs) – used by modal and table if needed
   const [selectedDocuments, setSelectedDocuments] = useState<number[]>([]);
@@ -59,11 +59,15 @@ export default function MyTrialDeliverablesPage() {
   const [isLoadingAvailableDocs, setIsLoadingAvailableDocs] = useState(false);
 
   // Raw available-deliverables response cache
-  const [availableDeliverablesRaw, setAvailableDeliverablesRaw] = useState<any[] | null>(null);
+  const [availableDeliverablesRaw, setAvailableDeliverablesRaw] = useState<
+    any[] | null
+  >(null);
 
   // Edit Document modal state
   const [showEditDocumentModal, setShowEditDocumentModal] = useState(false);
-  const [editingDocument, setEditingDocument] = useState<DeliverableRow | null>(null);
+  const [editingDocument, setEditingDocument] = useState<DeliverableRow | null>(
+    null
+  );
   const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
 
   const userData =
@@ -111,7 +115,7 @@ export default function MyTrialDeliverablesPage() {
   const fetchDeliverables = async (page: number, pageSize: number) => {
     try {
       const resp = await getTrialDeliverables(numericTrialId, {
-        page: page - 1,       // backend is 0-based
+        page: page - 1, // backend is 0-based
         limit: pageSize,
       });
 
@@ -200,8 +204,7 @@ export default function MyTrialDeliverablesPage() {
     page: 1,
     pageSize: 25,
     total: 0,
-    onPageChange: (page: number) =>
-      setPagination((p) => ({ ...p, page })),
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
     onPageSizeChange: (pageSize: number) =>
       setPagination((p) => ({ ...p, pageSize })),
   });
@@ -288,14 +291,14 @@ export default function MyTrialDeliverablesPage() {
     const optimistic = visibleDocuments.map((d) =>
       d.id === editingDocument.id
         ? {
-          ...d,
-          description: payload.description ?? d.description,
-          stage: payload.stage ?? d.stage,
-          category: payload.category ?? d.category,
-          notes: payload.notes ?? d.notes,
-          status: payload.status ?? d.status,
-          tags: payload.tags ?? d.tags,
-        }
+            ...d,
+            description: payload.description ?? d.description,
+            stage: payload.stage ?? d.stage,
+            category: payload.category ?? d.category,
+            notes: payload.notes ?? d.notes,
+            status: payload.status ?? d.status,
+            tags: payload.tags ?? d.tags,
+          }
         : d
     );
     setVisibleDocuments(optimistic);
@@ -332,7 +335,7 @@ export default function MyTrialDeliverablesPage() {
             onClick={() => {
               window.open(
                 `/my-trials/${trialId}/deliverables/${row.id}/section`,
-                "_blank",
+                "_blank"
               );
             }}
             className="text-black text-[0.75rem] py-[0.25rem] w-full"
@@ -346,9 +349,7 @@ export default function MyTrialDeliverablesPage() {
       label: "Description",
       accessor: "description",
       renderCell: (row: DeliverableRow) => (
-        <span className="text-sm text-gray-800">
-          {row.description || ""}
-        </span>
+        <span className="text-sm text-gray-800">{row.description || ""}</span>
       ),
       sortable: true,
       width: "320px",
@@ -385,7 +386,9 @@ export default function MyTrialDeliverablesPage() {
           className={"min-w-[130px]"}
           onSave={(newStatus: string) => {
             setVisibleDocuments((prev) =>
-              prev.map((d) => (d.id === row.id ? { ...d, status: newStatus } : d))
+              prev.map((d) =>
+                d.id === row.id ? { ...d, status: newStatus } : d
+              )
             );
           }}
         />
@@ -461,6 +464,19 @@ export default function MyTrialDeliverablesPage() {
                 height="14"
               />
             ),
+            onClick: () => {},
+            ariaLabel: "trial-edit",
+            title: "Edit Trial",
+          },
+          {
+            icon: (
+              <Icon
+                icon="bi:pencil-square"
+                color="#1890ff"
+                width="14"
+                height="14"
+              />
+            ),
             onClick: () => handleOpenEditDocument(row),
             ariaLabel: "trial-edit",
             title: "Edit Document",
@@ -473,35 +489,38 @@ export default function MyTrialDeliverablesPage() {
 
   const tableButtons = isKitsaAdmin
     ? [
-      {
-        onClick: openAddDocumentModal,
-        ariaLabel: "add-document",
-        title: "Add Document",
-        variant: "primary" as const,
-      },
-    ]
+        {
+          onClick: openAddDocumentModal,
+          ariaLabel: "add-document",
+          title: "Add Document",
+          variant: "primary" as const,
+        },
+      ]
     : [];
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
       title: trialDetails?.trial_id ?? String(trialId),
-      to: `/my-trials/${trialId}/deliverables`,
+      to: `/my-trials/${trialId}`,
     },
     { title: "Deliverables" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible" border={true}>
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
         <Breadcrumbs
           links={breadcrumbLinks}
           heading={
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id
+              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id
           }
           subheading={"KScribe Design Studio"}
         />
@@ -576,10 +595,10 @@ export default function MyTrialDeliverablesPage() {
           loading={loading}
           filters={[]}
           buttons={tableButtons}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
           pagination={pagination}
         />
       </MainCard>

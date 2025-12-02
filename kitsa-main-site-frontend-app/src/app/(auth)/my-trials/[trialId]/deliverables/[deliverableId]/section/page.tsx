@@ -365,7 +365,15 @@ export default function ProtocolFeasibilityPage() {
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
-      title: "Section Dashboard",
+      title: protocolDetails?.trial_id ?? trialId,
+      to: `/my-trials/${trialId}`,
+    },
+    {
+      title: "Deliverables",
+      to: `/my-trials/${trialId}/deliverables`,
+    },
+    {
+      title: "Section",
     },
   ];
 
