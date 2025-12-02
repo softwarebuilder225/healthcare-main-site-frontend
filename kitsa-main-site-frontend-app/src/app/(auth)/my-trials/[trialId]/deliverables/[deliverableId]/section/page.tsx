@@ -438,7 +438,7 @@ export default function ProtocolFeasibilityPage() {
                 onClick={() => {
                   if (knowledgeBaseId) {
                     router.push(
-                      `/my-protocols/${trialId}/knowledge_base/${knowledgeBaseId}`
+                      `/my-trials/${trialId}/deliverables/${deliverableId}/knowledge_base/${knowledgeBaseId}`
                     );
                   } else {
                     console.error("Knowledge Base section not found");

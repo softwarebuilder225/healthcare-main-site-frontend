@@ -38,7 +38,7 @@ import ResearchResultsSkeleton from "./ResearchResultsSkeleton";
 import ChatBox from "../chat/ChatBox";
 
 interface ResearchAgentProps {
-  protocolId: number;
+  deliverableId: number;
   conversations: ConversationHistoryItem[];
   setConversations: (conversations: ConversationHistoryItem[]) => void;
   currentConversation: Conversation | null;
@@ -46,8 +46,8 @@ interface ResearchAgentProps {
   kbItems: KnowledgeBase[];
   kbFilters: FilterField[];
   kbPagination: any;
-  loading: boolean;               // full-page loading
-  kbTableLoading: boolean;        // table-only loading
+  loading: boolean; // full-page loading
+  kbTableLoading: boolean; // table-only loading
   user: OAuthUser;
   isAuthenticated: boolean;
   logout: () => void;
@@ -69,7 +69,7 @@ const LEFT_SIDEBAR_COLLAPSED_KEY = "research-left-sidebar-collapsed";
 const RIGHT_SIDEBAR_COLLAPSED_KEY = "research-right-sidebar-collapsed";
 
 const ResearchAgent = ({
-  protocolId,
+  deliverableId,
   conversations,
   setConversations,
   currentConversation,
@@ -93,24 +93,32 @@ const ResearchAgent = ({
   handleRemoveFilter,
 }: ResearchAgentProps) => {
   const [query, setQuery] = useState("");
-  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const v = localStorage.getItem(LEFT_SIDEBAR_COLLAPSED_KEY);
-      if (v === "true" || v === "false") return v === "true";
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(
+    () => {
+      if (typeof window !== "undefined") {
+        const v = localStorage.getItem(LEFT_SIDEBAR_COLLAPSED_KEY);
+        if (v === "true" || v === "false") return v === "true";
+      }
+      return true; // keep conversation sidebar collapsed by default
     }
-    return true; // keep conversation sidebar collapsed by default
-  });
-  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const v = localStorage.getItem(RIGHT_SIDEBAR_COLLAPSED_KEY);
-      if (v === "true" || v === "false") return v === "true";
+  );
+  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState<boolean>(
+    () => {
+      if (typeof window !== "undefined") {
+        const v = localStorage.getItem(RIGHT_SIDEBAR_COLLAPSED_KEY);
+        if (v === "true" || v === "false") return v === "true";
+      }
+      return false; // SHOW research results by default
     }
-    return false; // SHOW research results by default
-  });
+  );
   const [layoutMode, setLayoutMode] = useState<LayoutMode>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(LAYOUT_MODE_KEY);
-      if (stored === "both" || stored === "chatOnly" || stored === "resultsOnly") {
+      if (
+        stored === "both" ||
+        stored === "chatOnly" ||
+        stored === "resultsOnly"
+      ) {
         return stored as LayoutMode;
       }
     }
@@ -124,11 +132,13 @@ const ResearchAgent = ({
   const [loadingAgentResults, setLoadingAgentResults] = useState(true);
   const [agentResults, setAgentResults] = useState<any[]>([]);
   const [keyword, setKeyword] = useState("");
-  const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>([]);
-  const [expandedResults, setExpandedResults] = useState<number[]>([]);
-  const [selectedConversationId, setSelectedConversationId] = useState<number | undefined>(
-    currentConversation?.conversation_id
+  const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>(
+    []
   );
+  const [expandedResults, setExpandedResults] = useState<number[]>([]);
+  const [selectedConversationId, setSelectedConversationId] = useState<
+    number | undefined
+  >(currentConversation?.conversation_id);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [conversationToDelete, setConversationToDelete] =
     useState<ConversationHistoryItem | null>(null);
@@ -150,12 +160,18 @@ const ResearchAgent = ({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    localStorage.setItem(LEFT_SIDEBAR_COLLAPSED_KEY, String(leftSidebarCollapsed));
+    localStorage.setItem(
+      LEFT_SIDEBAR_COLLAPSED_KEY,
+      String(leftSidebarCollapsed)
+    );
   }, [leftSidebarCollapsed]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    localStorage.setItem(RIGHT_SIDEBAR_COLLAPSED_KEY, String(rightSidebarCollapsed));
+    localStorage.setItem(
+      RIGHT_SIDEBAR_COLLAPSED_KEY,
+      String(rightSidebarCollapsed)
+    );
   }, [rightSidebarCollapsed]);
 
   // Sync selectedConversationId with parent currentConversation
@@ -254,7 +270,7 @@ const ResearchAgent = ({
   ];
 
   const webSocket = useProtocolChat(
-    protocolId,
+    deliverableId,
     {
       onError: (message: string) => {
         console.error(message);
@@ -331,13 +347,15 @@ const ResearchAgent = ({
             return next;
           }
 
-          const isDelta =
-            !!(parsed && (parsed.delta || parsed.append || parsed.type === "delta"));
+          const isDelta = !!(
+            parsed &&
+            (parsed.delta || parsed.append || parsed.type === "delta")
+          );
 
           const mergedContent = isDelta
             ? (last.content === "Analyzing..."
-              ? ""
-              : String(last.content || "")) + incomingText
+                ? ""
+                : String(last.content || "")) + incomingText
             : incomingText;
 
           const mergedMetadata = mergeMetadata(
@@ -397,7 +415,7 @@ const ResearchAgent = ({
         });
       },
     },
-    `/ws/abp/protocol/${protocolId}/ws/tool`
+    `/ws/abp/my-trials/${deliverableId}/ws/tool`
   );
 
   const handlerSendMessage = () => {
@@ -461,7 +479,9 @@ const ResearchAgent = ({
       console.error(e);
     } finally {
       setDeleting(false);
-      setDeletingIDs((prev) => prev.filter((i) => i !== selectedKnowledgeBase.id));
+      setDeletingIDs((prev) =>
+        prev.filter((i) => i !== selectedKnowledgeBase.id)
+      );
     }
   };
 
@@ -493,7 +513,9 @@ const ResearchAgent = ({
   }, [layoutMode]);
 
   // Conversation select
-  const handleSidebarConversationSelect = async (item: ConversationHistoryItem) => {
+  const handleSidebarConversationSelect = async (
+    item: ConversationHistoryItem
+  ) => {
     if (sending) return;
     if (item.conversation_id === selectedConversationId) {
       setMobileMenuOpen(false);
@@ -520,7 +542,10 @@ const ResearchAgent = ({
     if (!conversationToDelete) return;
     setSaving(true);
     try {
-      await deleteConversation(protocolId, conversationToDelete.conversation_id);
+      await deleteConversation(
+        deliverableId,
+        conversationToDelete.conversation_id
+      );
       setConversations(
         conversations.filter(
           (c) => c.conversation_id !== conversationToDelete.conversation_id
@@ -580,8 +605,8 @@ const ResearchAgent = ({
             layoutMode === "resultsOnly"
               ? "approvalOnly"
               : layoutMode === "chatOnly"
-                ? "chatOnly"
-                : "both"
+              ? "chatOnly"
+              : "both"
           }
           loading={loading}
           disableNewChat={sending || loading}
@@ -591,10 +616,11 @@ const ResearchAgent = ({
         <div className="flex-1 flex">
           {(layoutMode === "both" || layoutMode === "chatOnly") && (
             <div
-              className={`flex-1 flex flex-col ${layoutMode === "both" && !rightSidebarCollapsed
+              className={`flex-1 flex flex-col ${
+                layoutMode === "both" && !rightSidebarCollapsed
                   ? "w-1/2 border-r border-gray-200"
                   : "w-full"
-                }`}
+              }`}
             >
               {loading || !currentConversation ? (
                 <ChatBoxSkeleton
@@ -628,8 +654,8 @@ const ResearchAgent = ({
                     loading
                       ? "Loading..."
                       : sending
-                        ? "Waiting for reply..."
-                        : "Ask anything..."
+                      ? "Waiting for reply..."
+                      : "Ask anything..."
                   }
                 />
               )}
@@ -638,294 +664,310 @@ const ResearchAgent = ({
 
           {((layoutMode === "both" && !rightSidebarCollapsed) ||
             layoutMode === "resultsOnly") && (
-              <div
-                className={`flex-1 flex flex-col ${layoutMode === "both" ? "w-1/2" : "w-full"
-                  }`}
-              >
-                {loading ? (
-                  <ResearchResultsSkeleton />
-                ) : (
-                  <>
-                    <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
-                      <button
-                        onClick={() => setMobileMenuOpen(true)}
-                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                      >
-                        <MenuOutlined className="text-xl" />
-                      </button>
-                      <div className="w-10" />
-                    </div>
+            <div
+              className={`flex-1 flex flex-col ${
+                layoutMode === "both" ? "w-1/2" : "w-full"
+              }`}
+            >
+              {loading ? (
+                <ResearchResultsSkeleton />
+              ) : (
+                <>
+                  <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
+                    <button
+                      onClick={() => setMobileMenuOpen(true)}
+                      className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                    >
+                      <MenuOutlined className="text-xl" />
+                    </button>
+                    <div className="w-10" />
+                  </div>
 
-                    <div className="h-[65px] p-3 border-b bg-white flex-shrink-0 flex items-center">
-                      <div className="flex items-center justify-between w-full">
-                        <div className="flex items-center gap-3 text-sm text-gray-500">
-                          <div className="hidden lg:flex items-center gap-2">
-                            {layoutMode === "both" && !rightSidebarCollapsed && (
-                              <button
-                                onClick={handleExpandResults}
-                                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                                title="Expand results"
+                  <div className="h-[65px] p-3 border-b bg-white flex-shrink-0 flex items-center">
+                    <div className="flex items-center justify-between w-full">
+                      <div className="flex items-center gap-3 text-sm text-gray-500">
+                        <div className="hidden lg:flex items-center gap-2">
+                          {layoutMode === "both" && !rightSidebarCollapsed && (
+                            <button
+                              onClick={handleExpandResults}
+                              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                              title="Expand results"
+                            >
+                              <ExpandOutlined className="text-sm" />
+                            </button>
+                          )}
+                          {layoutMode === "resultsOnly" && (
+                            <button
+                              onClick={handleShowBoth}
+                              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                              title="Restore split view"
+                            >
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={1.5}
                               >
-                                <ExpandOutlined className="text-sm" />
-                              </button>
-                            )}
-                            {layoutMode === "resultsOnly" && (
-                              <button
-                                onClick={handleShowBoth}
-                                className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
-                                title="Restore split view"
-                              >
-                                <svg
-                                  width="16"
-                                  height="16"
-                                  viewBox="0 0 20 20"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth={1.5}
-                                >
-                                  <path d="M7 4l6 6-6 6" />
-                                </svg>
-                              </button>
-                            )}
-                          </div>
-                          <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                            <span>Research Results</span>
-                          </h3>
+                                <path d="M7 4l6 6-6 6" />
+                              </svg>
+                            </button>
+                          )}
                         </div>
-                        <div className="flex items-center" />
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                          <span>Research Results</span>
+                        </h3>
                       </div>
+                      <div className="flex items-center" />
                     </div>
+                  </div>
 
-                    <div className="border-b border-gray-200 p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6 text-sm text-gray-500">
-                          <button
-                            onClick={() => setActiveTab("agent-results")}
-                            className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "agent-results"
-                                ? "border-blue-600 text-blue-600"
-                                : "border-transparent hover:text-gray-700"
-                              }`}
-                          >
-                            <span>Relevant Research Results</span>
-                          </button>
+                  <div className="border-b border-gray-200 p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-6 text-sm text-gray-500">
+                        <button
+                          onClick={() => setActiveTab("agent-results")}
+                          className={`flex items-center gap-2 pb-2 border-b-2 ${
+                            activeTab === "agent-results"
+                              ? "border-blue-600 text-blue-600"
+                              : "border-transparent hover:text-gray-700"
+                          }`}
+                        >
+                          <span>Relevant Research Results</span>
+                        </button>
 
-                          <button
-                            onClick={() => setActiveTab("kd-items")}
-                            className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "kd-items"
-                                ? "border-blue-600 text-blue-600"
-                                : "border-transparent hover:text-gray-700"
-                              }`}
-                          >
-                            <span>Existing Knowledge Base</span>
-                          </button>
+                        <button
+                          onClick={() => setActiveTab("kd-items")}
+                          className={`flex items-center gap-2 pb-2 border-b-2 ${
+                            activeTab === "kd-items"
+                              ? "border-blue-600 text-blue-600"
+                              : "border-transparent hover:text-gray-700"
+                          }`}
+                        >
+                          <span>Existing Knowledge Base</span>
+                        </button>
+                      </div>
+
+                      <Button
+                        variant="tertiary"
+                        disabled={selectedAgentResults.length === 0 || saving}
+                        onClick={handleAddToKnowledgeBase}
+                        title="Save Changes"
+                        startIcon={saving ? <LoadingOutlined /> : null}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
+                    {activeTab === "agent-results" ? (
+                      loadingAgentResults ? (
+                        <div className="border border-gray-200 rounded-lg bg-white p-4">
+                          {Array.from({ length: 6 }).map((_, i) => (
+                            <div
+                              key={i}
+                              className="flex justify-between items-center py-3 border-b last:border-b-0"
+                            >
+                              <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" />
+                              <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
+                            </div>
+                          ))}
                         </div>
-
-                        <Button
-                          variant="tertiary"
-                          disabled={selectedAgentResults.length === 0 || saving}
-                          onClick={handleAddToKnowledgeBase}
-                          title="Save Changes"
-                          startIcon={saving ? <LoadingOutlined /> : null}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
-                      {activeTab === "agent-results" ? (
-                        loadingAgentResults ? (
-                          <div className="border border-gray-200 rounded-lg bg-white p-4">
-                            {Array.from({ length: 6 }).map((_, i) => (
-                              <div
-                                key={i}
-                                className="flex justify-between items-center py-3 border-b last:border-b-0"
-                              >
-                                <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" />
-                                <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="h-full overflow-auto">
-                            <table className="min-w-full border border-gray-200 rounded-lg">
-                              <thead className="bg-gray-50 sticky top-0 z-10">
+                      ) : (
+                        <div className="h-full overflow-auto">
+                          <table className="min-w-full border border-gray-200 rounded-lg">
+                            <thead className="bg-gray-50 sticky top-0 z-10">
+                              <tr>
+                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
+                                  Document Name
+                                </th>
+                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200 w-36">
+                                  Date
+                                </th>
+                                <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
+                                  In Knowledge Base
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {agentResults?.length === 0 ? (
                                 <tr>
-                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                                    Document Name
-                                  </th>
-                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200 w-36">
-                                    Date
-                                  </th>
-                                  <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
-                                    In Knowledge Base
-                                  </th>
+                                  <td colSpan={3} className="text-center p-3">
+                                    No results
+                                  </td>
                                 </tr>
-                              </thead>
-                              <tbody>
-                                {agentResults?.length === 0 ? (
-                                  <tr>
-                                    <td colSpan={3} className="text-center p-3">
-                                      No results
-                                    </td>
-                                  </tr>
-                                ) : (
-                                  agentResults.map((row) => {
-                                    const expanded = expandedResults.includes(row.id);
-                                    return (
-                                      <>
-                                        <tr
-                                          key={row.id}
-                                          className={`hover:bg-gray-50 ${expanded ? "bg-gray-50" : ""
-                                            }`}
-                                        >
-                                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                                            <div className="flex items-center gap-2">
-                                              <button
-                                                type="button"
-                                                onClick={() => handleExpandToggle(row.id)}
-                                                className="text-gray-500 hover:text-gray-700 mt-0.5"
-                                                aria-label={
-                                                  expanded
-                                                    ? "Collapse snippet"
-                                                    : "Expand snippet"
-                                                }
+                              ) : (
+                                agentResults.map((row) => {
+                                  const expanded = expandedResults.includes(
+                                    row.id
+                                  );
+                                  return (
+                                    <>
+                                      <tr
+                                        key={row.id}
+                                        className={`hover:bg-gray-50 ${
+                                          expanded ? "bg-gray-50" : ""
+                                        }`}
+                                      >
+                                        <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
+                                          <div className="flex items-center gap-2">
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                handleExpandToggle(row.id)
+                                              }
+                                              className="text-gray-500 hover:text-gray-700 mt-0.5"
+                                              aria-label={
+                                                expanded
+                                                  ? "Collapse snippet"
+                                                  : "Expand snippet"
+                                              }
+                                            >
+                                              {expanded ? (
+                                                <UpOutlined className="text-xs" />
+                                              ) : (
+                                                <DownOutlined className="text-xs" />
+                                              )}
+                                            </button>
+                                            <div className="flex-1">
+                                              <a
+                                                href={row.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-blue-600 hover:text-blue-800 hover:underline no-underline font-medium"
                                               >
-                                                {expanded ? (
-                                                  <UpOutlined className="text-xs" />
+                                                {row.title}
+                                              </a>
+                                            </div>
+                                          </div>
+                                        </td>
+                                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                                          {formatDate(row.date || null)}
+                                        </td>
+                                        <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
+                                          <div className="flex justify-center items-center">
+                                            {row.in_kb ? (
+                                              <CheckOutlined />
+                                            ) : (
+                                              <button
+                                                disabled={saving}
+                                                onClick={() => {
+                                                  setSelectedAgentResults(
+                                                    (prev) =>
+                                                      prev.includes(row.id)
+                                                        ? prev.filter(
+                                                            (i) => i !== row.id
+                                                          )
+                                                        : [...prev, row.id]
+                                                  );
+                                                }}
+                                                className={`p-1 rounded-full ${
+                                                  selectedAgentResults.includes(
+                                                    row.id
+                                                  )
+                                                    ? "text-red-500 hover:text-red-700 hover:bg-red-100"
+                                                    : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
+                                                }`}
+                                              >
+                                                {selectedAgentResults.includes(
+                                                  row.id
+                                                ) ? (
+                                                  <CheckOutlined
+                                                    className="w-4 h-4"
+                                                    title="deselect"
+                                                  />
                                                 ) : (
-                                                  <DownOutlined className="text-xs" />
+                                                  <PlusOutlined
+                                                    className="w-4 h-4"
+                                                    title="add to knowledge base"
+                                                  />
                                                 )}
                                               </button>
-                                              <div className="flex-1">
-                                                <a
-                                                  href={row.url}
-                                                  target="_blank"
-                                                  rel="noopener noreferrer"
-                                                  className="text-blue-600 hover:text-blue-800 hover:underline no-underline font-medium"
-                                                >
-                                                  {row.title}
-                                                </a>
-                                              </div>
-                                            </div>
-                                          </td>
-                                          <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
-                                            {formatDate(row.date || null)}
-                                          </td>
-                                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
-                                            <div className="flex justify-center items-center">
-                                              {row.in_kb ? (
-                                                <CheckOutlined />
-                                              ) : (
-                                                <button
-                                                  disabled={saving}
-                                                  onClick={() => {
-                                                    setSelectedAgentResults((prev) =>
-                                                      prev.includes(row.id)
-                                                        ? prev.filter((i) => i !== row.id)
-                                                        : [...prev, row.id]
-                                                    );
-                                                  }}
-                                                  className={`p-1 rounded-full ${selectedAgentResults.includes(row.id)
-                                                      ? "text-red-500 hover:text-red-700 hover:bg-red-100"
-                                                      : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
-                                                    }`}
-                                                >
-                                                  {selectedAgentResults.includes(row.id) ? (
-                                                    <CheckOutlined
-                                                      className="w-4 h-4"
-                                                      title="deselect"
-                                                    />
-                                                  ) : (
-                                                    <PlusOutlined
-                                                      className="w-4 h-4"
-                                                      title="add to knowledge base"
-                                                    />
-                                                  )}
-                                                </button>
-                                              )}
+                                            )}
+                                          </div>
+                                        </td>
+                                      </tr>
+                                      {expanded && (
+                                        <tr
+                                          key={`snippet-${row.id}`}
+                                          className="bg-gray-50"
+                                        >
+                                          <td
+                                            colSpan={3}
+                                            className="px-12 py-4 border-b border-gray-200"
+                                          >
+                                            <div className="p-4 bg-white border border-blue-100 rounded-md shadow-sm">
+                                              <h5 className="font-medium text-gray-800 mb-2">
+                                                Snippet
+                                              </h5>
+                                              <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
+                                                {row.snippet
+                                                  ? row.snippet
+                                                  : "No snippet available."}
+                                              </p>
                                             </div>
                                           </td>
                                         </tr>
-                                        {expanded && (
-                                          <tr
-                                            key={`snippet-${row.id}`}
-                                            className="bg-gray-50"
-                                          >
-                                            <td
-                                              colSpan={3}
-                                              className="px-12 py-4 border-b border-gray-200"
-                                            >
-                                              <div className="p-4 bg-white border border-blue-100 rounded-md shadow-sm">
-                                                <h5 className="font-medium text-gray-800 mb-2">
-                                                  Snippet
-                                                </h5>
-                                                <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
-                                                  {row.snippet
-                                                    ? row.snippet
-                                                    : "No snippet available."}
-                                                </p>
-                                              </div>
-                                            </td>
-                                          </tr>
-                                        )}
-                                      </>
-                                    );
-                                  })
-                                )}
-                              </tbody>
-                            </table>
-                          </div>
-                        )
-                      ) : (
-                        <div className="h-full overflow-auto">
-                          <Table
-                            id="knowledge-base-table"
-                            columns={kbColumns}
-                            data={kbItems}
-                            loading={kbTableLoading}
-                            searchValue={keyword}
-                            onSearch={setKeyword}
-                            pagination={kbPagination}
-                            filters={kbFilters}
-                            buttons={[]}
-                            onFilterChange={handleFilterChange}
-                            onApplyFilters={handleApplyFilters}
-                            onResetFilters={handleResetFilters}
-                            onRemoveFilter={handleRemoveFilter}
-                          />
+                                      )}
+                                    </>
+                                  );
+                                })
+                              )}
+                            </tbody>
+                          </table>
                         </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
+                      )
+                    ) : (
+                      <div className="h-full overflow-auto">
+                        <Table
+                          id="knowledge-base-table"
+                          columns={kbColumns}
+                          data={kbItems}
+                          loading={kbTableLoading}
+                          searchValue={keyword}
+                          onSearch={setKeyword}
+                          pagination={kbPagination}
+                          filters={kbFilters}
+                          buttons={[]}
+                          onFilterChange={handleFilterChange}
+                          onApplyFilters={handleApplyFilters}
+                          onResetFilters={handleResetFilters}
+                          onRemoveFilter={handleRemoveFilter}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           {(layoutMode === "chatOnly" ||
             (layoutMode === "both" && rightSidebarCollapsed)) && (
-              <div className="hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out w-16">
-                <div className="flex flex-col h-full">
-                  <div className="h-[65px] flex flex-col items-center p-4 border-b border-gray-200">
-                    <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
-                      <button
-                        onClick={
-                          layoutMode === "chatOnly"
-                            ? handleShowResultsFromSidebar
-                            : handleExpandResults
-                        }
-                        className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                        title={
-                          layoutMode === "chatOnly"
-                            ? "Show research results"
-                            : "Expand results"
-                        }
-                      >
-                        <FileSearchOutlined className="text-sm" />
-                      </button>
-                    </div>
+            <div className="hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out w-16">
+              <div className="flex flex-col h-full">
+                <div className="h-[65px] flex flex-col items-center p-4 border-b border-gray-200">
+                  <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
+                    <button
+                      onClick={
+                        layoutMode === "chatOnly"
+                          ? handleShowResultsFromSidebar
+                          : handleExpandResults
+                      }
+                      className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
+                      title={
+                        layoutMode === "chatOnly"
+                          ? "Show research results"
+                          : "Expand results"
+                      }
+                    >
+                      <FileSearchOutlined className="text-sm" />
+                    </button>
                   </div>
                 </div>
               </div>
-            )}
+            </div>
+          )}
         </div>
       </MainCard>
 
