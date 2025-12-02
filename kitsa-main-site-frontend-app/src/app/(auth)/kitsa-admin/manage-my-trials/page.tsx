@@ -6,7 +6,7 @@ import {
   DeleteOutlined,
   PlusOutlined,
   TeamOutlined,
-  EditOutlined
+  EditOutlined,
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
@@ -16,7 +16,10 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import {
+  agenticPlatformGeneralFilterValues,
+  websiteGeneralFilterValues,
+} from "@/app/api/common";
 import {
   adminListMyTrials,
   adminAddMyTrial,
@@ -24,7 +27,6 @@ import {
   adminUpdateTrial,
 } from "@/app/api/kitsa-admin/manage/my-trials";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { AdminOrganization } from "@/types/user";
 import NewProtocolModal from "./AddMyTrialsModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -92,7 +94,7 @@ export default function ManageMyTrialsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -101,121 +103,128 @@ export default function ManageMyTrialsPage() {
   const [data, setData] = useState<any[]>([]);
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
 
-  const columns = useMemo(() => [
-    {
-      label: "Organization",
-      accessor: "org_id",
-      renderCell: (row: any) => {
-        const org = organizations.find((item) => item.org_id === row.org_id);
-        return !!org ? org.name : row.org_id;
+  const columns = useMemo(
+    () => [
+      {
+        label: "Organization",
+        accessor: "org_id",
+        renderCell: (row: any) => {
+          const org = organizations.find((item) => item.org_id === row.org_id);
+          return !!org ? org.name : row.org_id;
+        },
       },
-    },
-    {
-      label: "Trial ID",
-      accessor: "trial_id",
-      sortable: true,
-    },
-    {
-      label: "Trial Title",
-      accessor: "trial_info.trial_title",
-      sortable: true,
-      renderCell: (row: any) => row.trial_info?.trial_title || "—",
-    },
-    {
-      label: "Version",
-      accessor: "my_trials_version_name",
-      sortable: true,
-    },
-    {
-      label: "Status",
-      accessor: "status",
-      renderCell: (row: any) => (
-        <StatusCell
-          row={row}
-          api={(payload: any) => adminUpdateTrial(payload.my_trials_id, payload)}
-          buildPayload={(row, status) => ({
-            my_trials_id: row.id,
-            org_id: row.org_id,
-            user_id: row.user_id,
-            status,
-          })}
-          availableStatus={
-            filters
-              .filter((f) => f.key === "status")
-              .map((f) => f.options)[0] || []
-          }
-          className="min-w-[130px] max-w-[150px]"
-        />
-      ),
-      sortable: true,
-    },
-    {
-      label: "Tags",
-      accessor: "tags",
-      sortable: true,
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-        <TagCell
-          row={row}
-          api={(payload: any) => adminUpdateTrial(payload.my_trials_id, payload)}
-          buildPayload={(row: any, tags: any) => ({
-            my_trials_id: row.id,
-            org_id: row.org_id,
-            user_id: row.user_id,
-            status: row.status,
-            tags: tags,
-          })}
-          tagOptions={[]}
-          onSave={onEdit}
-          value={row.tags}
-        />
-      ),
-    },
-    {
-      label: "Action",
-      accessor: "action",
-      renderCell: (row: any) => {
-        const isDeleting = deletingRows.has(row.my_trials_uq_id);
-        return (
-          <ActionCell
-            buttons={[
-              {
-                icon: <EditOutlined className="text-[#1890ff]" />,
-                onClick: () => {
-                  router.push(
-                    `/kitsa-admin/manage-my-trials/${row.org_id}/${row.id}`
-                  );
-                },
-                ariaLabel: "my-trials-edit",
-                disabled: isDeleting,
-              },
-              {
-                icon: <TeamOutlined className="text-[#1890ff]" />,
-                onClick: () => {
-                  router.push(
-                    `/kitsa-admin/manage-my-trials/${row.org_id}/${row.id}/members`
-                  );
-                },
-                ariaLabel: "my-trials-members",
-              },
-              {
-                icon: isDeleting ? (
-                  <Spin size="small" />
-                ) : (
-                  <DeleteOutlined className="text-[#EF4444]" />
-                ),
-                onClick: () => {
-                  setSelectedTrial(row);
-                  setShowDeleteModal(true);
-                },
-                ariaLabel: "my-trials-delete",
-                disabled: isDeleting,
-              },
-            ]}
+      {
+        label: "Trial ID",
+        accessor: "trial_id",
+        sortable: true,
+      },
+      {
+        label: "Trial Title",
+        accessor: "trial_info.trial_title",
+        sortable: true,
+        renderCell: (row: any) => row.trial_info?.trial_title || "—",
+      },
+      {
+        label: "Version",
+        accessor: "my_trials_version_name",
+        sortable: true,
+      },
+      {
+        label: "Status",
+        accessor: "status",
+        renderCell: (row: any) => (
+          <StatusCell
+            row={row}
+            api={(payload: any) =>
+              adminUpdateTrial(payload.my_trials_id, payload)
+            }
+            buildPayload={(row, status) => ({
+              my_trials_id: row.id,
+              org_id: row.org_id,
+              user_id: row.user_id,
+              status,
+            })}
+            availableStatus={
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.options)[0] || []
+            }
+            className="min-w-[130px] max-w-[150px]"
           />
-        );
+        ),
+        sortable: true,
       },
-    },
-  ], [data]);
+      {
+        label: "Tags",
+        accessor: "tags",
+        sortable: true,
+        renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+          <TagCell
+            row={row}
+            api={(payload: any) =>
+              adminUpdateTrial(payload.my_trials_id, payload)
+            }
+            buildPayload={(row: any, tags: any) => ({
+              my_trials_id: row.id,
+              org_id: row.org_id,
+              user_id: row.user_id,
+              status: row.status,
+              tags: tags,
+            })}
+            tagOptions={[]}
+            onSave={onEdit}
+            value={row.tags}
+          />
+        ),
+      },
+      {
+        label: "Action",
+        accessor: "action",
+        renderCell: (row: any) => {
+          const isDeleting = deletingRows.has(row.my_trials_uq_id);
+          return (
+            <ActionCell
+              buttons={[
+                {
+                  icon: <EditOutlined className="text-[#1890ff]" />,
+                  onClick: () => {
+                    router.push(
+                      `/kitsa-admin/manage-my-trials/${row.org_id}/${row.id}`
+                    );
+                  },
+                  ariaLabel: "my-trials-edit",
+                  disabled: isDeleting,
+                },
+                {
+                  icon: <TeamOutlined className="text-[#1890ff]" />,
+                  onClick: () => {
+                    router.push(
+                      `/kitsa-admin/manage-my-trials/${row.org_id}/${row.id}/members`
+                    );
+                  },
+                  ariaLabel: "my-trials-members",
+                },
+                {
+                  icon: isDeleting ? (
+                    <Spin size="small" />
+                  ) : (
+                    <DeleteOutlined className="text-[#EF4444]" />
+                  ),
+                  onClick: () => {
+                    setSelectedTrial(row);
+                    setShowDeleteModal(true);
+                  },
+                  ariaLabel: "my-trials-delete",
+                  disabled: isDeleting,
+                },
+              ]}
+            />
+          );
+        },
+      },
+    ],
+    [data]
+  );
 
   // Initialize data
   useEffect(() => {
@@ -224,7 +233,7 @@ export default function ManageMyTrialsPage() {
         await Promise.all([
           fetchFilterValues(),
           fetchAllOrganizations(),
-          fetchTrials(false)
+          fetchTrials(false),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -299,16 +308,12 @@ export default function ManageMyTrialsPage() {
 
   const fetchAllOrganizations = async () => {
     try {
-      const { data } = await getOrgUsers({
-        page: 0,
-        limit: 100,
+      const { organizations } = await websiteGeneralFilterValues({
+        module: "all_org_list",
       });
-      const { organizations = [] } = data;
       setOrganizations(organizations);
-      return organizations;
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch organizations");
-      return [];
     }
   };
 
@@ -322,10 +327,14 @@ export default function ManageMyTrialsPage() {
       const payload: any = {
         status: isReset
           ? []
-          : (filters.find(f => f.key === "status")?.value || []).map((v: any) => v.value),
+          : (filters.find((f) => f.key === "status")?.value || []).map(
+              (v: any) => v.value
+            ),
         tags: isReset
           ? []
-          : (filters.find(f => f.key === "tags")?.value || []).map((v: any) => v.value),
+          : (filters.find((f) => f.key === "tags")?.value || []).map(
+              (v: any) => v.value
+            ),
         page: pagination.page - 1,
         limit: pagination.pageSize,
       };
@@ -372,7 +381,9 @@ export default function ManageMyTrialsPage() {
     }
   };
 
-  const handleFilterChange: (newFilters: FilterField[]) => void = (newFilters: FilterField[]) => {
+  const handleFilterChange: (newFilters: FilterField[]) => void = (
+    newFilters: FilterField[]
+  ) => {
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -393,13 +404,13 @@ export default function ManageMyTrialsPage() {
           f.key === "status"
             ? statusOptions
             : f.key === "tags"
-              ? availableTags
-              : f.key === "org_id"
-                ? organizations.map((org) => ({
-                  label: org.name,
-                  value: org.org_id,
-                }))
-                : [],
+            ? availableTags
+            : f.key === "org_id"
+            ? organizations.map((org) => ({
+                label: org.name,
+                value: org.org_id,
+              }))
+            : [],
       }))
     );
     if (typeof window !== "undefined") {
@@ -414,10 +425,10 @@ export default function ManageMyTrialsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-          }
+              ...f,
+              value:
+                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+            }
           : f
       )
     );
