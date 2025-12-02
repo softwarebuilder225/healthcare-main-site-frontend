@@ -207,18 +207,14 @@ export default function SectionWorkflowPage({
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
-      title: protocol?.trial_id ?? String(trialId),
-      to: `/my-trials/${trialId}`,
-    },
-    {
-      title: "Deliverables",
+      title: (protocol?.trial_id ?? String(trialId)) + " (Deliverables)",
       to: `/my-trials/${trialId}/deliverables`,
     },
     {
-      title: `Section (${sectionId})`,
-      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section/${sectionId}`,
+      title: `Section`,
+      to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
     },
-    { title: "Edit Workflow" },
+    { title: "Workflow" },
   ];
 
   if (loading) {

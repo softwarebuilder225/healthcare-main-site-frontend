@@ -26,7 +26,6 @@ import {
   getTrialDetail,
 } from "@/app/api/my-trials/apb";
 
-
 export default function SectionDetailsPage() {
   const router = useRouter();
   const params = useParams();
@@ -41,7 +40,9 @@ export default function SectionDetailsPage() {
     useState<SectionDetailResponse | null>(null);
 
   // Dynamic content section options for dropdown
-  const [sectionTypeOptions, setSectionTypeOptions] = useState<AutocompleteOption[]>([]);
+  const [sectionTypeOptions, setSectionTypeOptions] = useState<
+    AutocompleteOption[]
+  >([]);
   const [isLoadingSectionTypes, setIsLoadingSectionTypes] = useState(false);
 
   const [selectedSectionType, setSelectedSectionType] =
@@ -49,8 +50,7 @@ export default function SectionDetailsPage() {
   const [sectionNotes, setSectionNotes] = useState<
     Array<{ id: number; value: string }>
   >([{ id: Date.now(), value: "" }]);
-  const [myTrialDetails, setMyTrialDetails] =
-    useState<MyTrial | null>(null);
+  const [myTrialDetails, setMyTrialDetails] = useState<MyTrial | null>(null);
 
   useEffect(() => {
     fetchMyTrialDetail();
@@ -92,8 +92,8 @@ export default function SectionDetailsPage() {
           ? typeof raw[0] === "string"
             ? convertSingleOptions(raw as string[])
             : "value" in (raw[0] as any) && "label" in (raw[0] as any)
-              ? (raw as AutocompleteOption[])
-              : (raw as any[]).map((x) => ({
+            ? (raw as AutocompleteOption[])
+            : (raw as any[]).map((x) => ({
                 value: String(x.value ?? x.key ?? x.id ?? x),
                 label: String(x.label ?? x.name ?? x),
               }))
@@ -219,35 +219,33 @@ export default function SectionDetailsPage() {
 
   const breadcrumbLinks = !isAddMode
     ? [
-      { title: "My Trials", to: "/my-trials" },
-      {
-        title: myTrialDetails?.trial_id ?? String(trialId),
-        to: `/my-trials/${trialId}`,
-      },
-      {
-        title: "Deliverables",
-        to: `/my-trials/${trialId}/deliverables`,
-      },
-      {
-        title: `Section (${sectionId})`,
-        to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
-      },
-      { title: "Edit" },
-    ]
+        { title: "My Trials", to: "/my-trials" },
+        {
+          title:
+            (myTrialDetails?.trial_id ?? String(trialId)) + " (Deliverables)",
+          to: `/my-trials/${trialId}/deliverables`,
+        },
+        {
+          title: "Sections",
+          to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
+        },
+        { title: "Edit Section" },
+      ]
     : [
-      { title: "My Trials", to: "/my-trials" },
-      {
-        title: myTrialDetails?.trial_id ?? String(trialId),
-        to: `/my-trials/${trialId}`,
-      },
-      {
-        title: "Deliverables",
-        to: `/my-trials/${trialId}/deliverables`,
-      },
-      {
-        title: "Add New Section",
-      },
-    ];
+        { title: "My Trials", to: "/my-trials" },
+        {
+          title:
+            (myTrialDetails?.trial_id ?? String(trialId)) + " (Deliverables)",
+          to: `/my-trials/${trialId}/deliverables`,
+        },
+        {
+          title: "Sections",
+          to: `/my-trials/${trialId}/deliverables/${deliverableId}/section`,
+        },
+        {
+          title: "Add New Section",
+        },
+      ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -317,25 +315,33 @@ export default function SectionDetailsPage() {
                           value={selectedSectionType}
                           onChange={handleSectionTypeChange}
                           options={sectionTypeOptions}
-                          placeholder={isLoadingSectionTypes ? "Loading section types..." : "Select section type"}
+                          placeholder={
+                            isLoadingSectionTypes
+                              ? "Loading section types..."
+                              : "Select section type"
+                          }
                           className="w-[250px]"
                           isDisabled={!isAddMode || isLoadingSectionTypes}
                           styles={{
                             control: (provided: any, state: any) => ({
                               ...provided,
-                              backgroundColor: state.isDisabled ? "#f5f5f5" : "#ffffff",
+                              backgroundColor: state.isDisabled
+                                ? "#f5f5f5"
+                                : "#ffffff",
                               borderRadius: "8px",
                               border: state.isFocused
                                 ? "2px solid #3b82f6"
                                 : state.isDisabled
-                                  ? "1px solid #e5e7eb"
-                                  : "1px solid #d1d5db",
+                                ? "1px solid #e5e7eb"
+                                : "1px solid #d1d5db",
                               boxShadow: state.isFocused
                                 ? "0 0 0 3px rgba(59, 130, 246, 0.1)"
                                 : "none",
                               minHeight: "48px",
                               transition: "all 0.2s ease-in-out",
-                              cursor: state.isDisabled ? "not-allowed" : "pointer",
+                              cursor: state.isDisabled
+                                ? "not-allowed"
+                                : "pointer",
                             }),
                             indicatorSeparator: () => ({ display: "none" }),
                           }}
@@ -355,7 +361,10 @@ export default function SectionDetailsPage() {
                     <div className="col-span-9">
                       <div className="space-y-3">
                         {sectionNotes.map((note) => (
-                          <div key={note.id} className="flex gap-2 items-center">
+                          <div
+                            key={note.id}
+                            className="flex gap-2 items-center"
+                          >
                             <div className="flex-1">
                               <TextField
                                 placeholder="Enter a note..."

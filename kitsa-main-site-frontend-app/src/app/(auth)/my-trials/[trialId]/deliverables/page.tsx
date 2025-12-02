@@ -43,12 +43,16 @@ export default function MyTrialDeliverablesPage() {
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [loading, setLoading] = useState(false);
-  const [visibleDeliverables, setVisibleDeliverables] = useState<DeliverableRow[]>([]);
+  const [visibleDeliverables, setVisibleDeliverables] = useState<
+    DeliverableRow[]
+  >([]);
   // keep full list for client-side pagination
   const [allDeliverables, setAllDeliverables] = useState<DeliverableRow[]>([]);
 
   // Selection (IDs)
-  const [selectedDeliverables, setSelectedDeliverables] = useState<number[]>([]);
+  const [selectedDeliverables, setSelectedDeliverables] = useState<number[]>(
+    []
+  );
 
   // Add Deliverable modal state
   const [showAddDeliverableModal, setShowAddDeliverableModal] = useState(false);
@@ -57,8 +61,13 @@ export default function MyTrialDeliverablesPage() {
   const [isLoadingAvailableDocs, setIsLoadingAvailableDocs] = useState(false);
 
   // Raw available-deliverables response cache
-  const [availableDeliverablesRaw, setAvailableDeliverablesRaw] = useState<any[] | null>(null);
-  const [availableSummary, setAvailableSummary] = useState<{ total_available: number; total_added: number } | null>(null);
+  const [availableDeliverablesRaw, setAvailableDeliverablesRaw] = useState<
+    any[] | null
+  >(null);
+  const [availableSummary, setAvailableSummary] = useState<{
+    total_available: number;
+    total_added: number;
+  } | null>(null);
 
   const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
 
@@ -122,7 +131,8 @@ export default function MyTrialDeliverablesPage() {
   const fetchDeliverables = async () => {
     try {
       const resp = await getTrialDeliverables(numericTrialId);
-      const deliverables: DeliverableRow[] = (resp?.deliverables || []) as DeliverableRow[];
+      const deliverables: DeliverableRow[] = (resp?.deliverables ||
+        []) as DeliverableRow[];
       const sorted = sortByDisplayOrder(deliverables);
       setAllDeliverables(sorted);
       setPagination((p) => ({
@@ -275,8 +285,10 @@ export default function MyTrialDeliverablesPage() {
     }
   };
 
-  const [showEditDeliverableModal, setShowEditDeliverableModal] = useState(false);
-  const [editingDeliverable, setEditingDeliverable] = useState<DeliverableRow | null>(null);
+  const [showEditDeliverableModal, setShowEditDeliverableModal] =
+    useState(false);
+  const [editingDeliverable, setEditingDeliverable] =
+    useState<DeliverableRow | null>(null);
 
   const handleOpenEditDeliverable = (row: DeliverableRow) => {
     setEditingDeliverable(row);
@@ -372,7 +384,9 @@ export default function MyTrialDeliverablesPage() {
           className={"min-w-[130px]"}
           onSave={(newStatus: string) => {
             setVisibleDeliverables((prev) =>
-              prev.map((d) => (d.id === row.id ? { ...d, status: newStatus } : d))
+              prev.map((d) =>
+                d.id === row.id ? { ...d, status: newStatus } : d
+              )
             );
           }}
         />
@@ -460,22 +474,20 @@ export default function MyTrialDeliverablesPage() {
 
   const tableButtons = isKitsaAdmin
     ? [
-      {
-        onClick: openAddDeliverableModal,
-        ariaLabel: "add-deliverable",
-        title: "Add Deliverable",
-        variant: "primary" as const,
-      },
-    ]
+        {
+          onClick: openAddDeliverableModal,
+          ariaLabel: "add-deliverable",
+          title: "Add Deliverable",
+          variant: "primary" as const,
+        },
+      ]
     : [];
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
       title: trialDetails?.trial_id ?? String(trialId),
-      to: `/my-trials/${trialId}`,
     },
-    { title: "Deliverables" },
   ];
 
   return (
@@ -490,8 +502,8 @@ export default function MyTrialDeliverablesPage() {
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id
+              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id
           }
           subheading={"KScribe Design Studio"}
         />
@@ -566,10 +578,10 @@ export default function MyTrialDeliverablesPage() {
           loading={loading}
           filters={[]}
           buttons={tableButtons}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
           pagination={pagination}
         />
       </MainCard>

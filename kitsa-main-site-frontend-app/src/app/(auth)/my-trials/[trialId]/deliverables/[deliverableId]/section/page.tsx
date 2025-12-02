@@ -41,8 +41,7 @@ export default function ProtocolFeasibilityPage() {
   const trialId = params.trialId as string;
   const deliverableId = params.deliverableId as string;
 
-  const [myTrialDetails, setMyTrialDetails] =
-    useState<MyTrial | null>(null);
+  const [myTrialDetails, setMyTrialDetails] = useState<MyTrial | null>(null);
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
@@ -248,10 +247,13 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchMyTrialsSectionDashboard = async () => {
     try {
-      const responseData = await getSectionsForDeliverable(parseInt(deliverableId, 10));
-      setSections(responseData?.content as DeliverableSection[] || []);
+      const responseData = await getSectionsForDeliverable(
+        parseInt(deliverableId, 10)
+      );
+      setSections((responseData?.content as DeliverableSection[]) || []);
       const knowledgeBaseSection = responseData?.virtual?.find(
-        (section: DeliverableSection) => section.section_type === "knowledge_base"
+        (section: DeliverableSection) =>
+          section.section_type === "knowledge_base"
       );
       if (knowledgeBaseSection) {
         setKnowledgeBaseId(knowledgeBaseSection.id);
@@ -285,10 +287,15 @@ export default function ProtocolFeasibilityPage() {
     if (!selectedSection) return;
     setIsDeleting(true);
     deleteSection(parseInt(deliverableId, 10), selectedSection.id)
-      .then(({ deleted_section_id: sectionId, deleted_section_title: sectionTitle }) => {
-        setSections((prev) => prev.filter((s) => s.id !== sectionId));
-        showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
-      })
+      .then(
+        ({
+          deleted_section_id: sectionId,
+          deleted_section_title: sectionTitle,
+        }) => {
+          setSections((prev) => prev.filter((s) => s.id !== sectionId));
+          showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
+        }
+      )
       .catch((error) => {
         console.error(error?.message || "Failed to delete section.");
       })
@@ -333,15 +340,11 @@ export default function ProtocolFeasibilityPage() {
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
-      title: myTrialDetails?.trial_id ?? trialId,
-      to: `/my-trials/${trialId}`,
-    },
-    {
-      title: "Deliverables",
+      title: (myTrialDetails?.trial_id ?? String(trialId)) + " (Deliverables)",
       to: `/my-trials/${trialId}/deliverables`,
     },
     {
-      title: "Section",
+      title: "Sections",
     },
   ];
 
@@ -357,8 +360,8 @@ export default function ProtocolFeasibilityPage() {
             !myTrialDetails
               ? undefined
               : myTrialDetails.trial_title
-                ? `${myTrialDetails.trial_id}: ${myTrialDetails.trial_title}`
-                : myTrialDetails.trial_id
+              ? `${myTrialDetails.trial_id}: ${myTrialDetails.trial_title}`
+              : myTrialDetails.trial_id
           }
           subheading={currentDeliverable?.name || ""}
         />
@@ -373,7 +376,12 @@ export default function ProtocolFeasibilityPage() {
                   <Button
                     variant="primary"
                     title="Generate"
-                    onClick={() => downloadProtocolFile(myTrialDetails?.trial_id, currentDeliverable?.name ?? "Protocol")}
+                    onClick={() =>
+                      downloadProtocolFile(
+                        myTrialDetails?.trial_id,
+                        currentDeliverable?.name ?? "Protocol"
+                      )
+                    }
                   />
                 )}
                 {myTrialDetails?.tags?.map((tag: string, index: number) => (
@@ -498,10 +506,10 @@ export default function ProtocolFeasibilityPage() {
           data={sections}
           loading={loading}
           filters={[]}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
         />
       </MainCard>
       {selectedSection && (
