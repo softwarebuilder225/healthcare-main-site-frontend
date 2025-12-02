@@ -304,6 +304,8 @@ export default function ProtocolFeasibilityPage() {
 
       if (trialId === "1" && deliverableId === "15") {
         response = await fetch("/data/KIT-188_Complete_CSR.docx");
+      } else if (trialId === "1" && deliverableId === "29") {
+        response = await fetch("/data/KIT188_Complete_Clinical_Protocol.docx");
       } else {
         response = await fetch("/data/Protocol_Template.docx");
       }
