@@ -198,13 +198,13 @@ const Header: React.FC = () => {
         // Dispatch event to notify other components
         window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
 
-        // Add this to reload main content
-        location.reload();
+        // Navigate to home page and reload
+        window.location.href = "/";
       } catch (error) {
         console.error("Failed to update active organization:", error);
       }
     },
-    [availableOrganizations]
+    [availableOrganizations, user?.id]
   );
 
   const handleClickSiteFinder = useCallback(() => {
