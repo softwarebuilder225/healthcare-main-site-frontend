@@ -208,13 +208,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Generate blog post URLs from the blog data with better date handling
   const blogPages = blogPosts
-    .filter((post) => post.slug && post.date) // Only include posts that have slugs and dates
-    .map((post) => ({
-      url: `${SITE_URL}/blogs/${post.slug}`,
-      lastModified: new Date(post.date),
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    }));
+    .filter((post) => post.slug && post.date)
+    .map((post) => {
+      const iso = typeof post.date === "string" ? post.date : new Date(post.date).toISOString();
+      const lastModified = Number.isNaN(Date.parse(iso)) ? new Date() : new Date(iso);
+      return {
+        url: `${SITE_URL}/blogs/${post.slug}`,
+        lastModified,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      };
+    });
 
   // Generate verified clinical trial site URLs
   const verifiedSites = await getVerifiedSites();
@@ -222,11 +226,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/s/${site.profile_id || site.id}`,
     lastModified: new Date(site.updated_at || site.created_at || new Date()),
     changeFrequency: "weekly" as const,
-    priority: 0.7, // High priority for individual site pages
+    priority: 0.7,
   }));
 
-  // Combine all pages and sort by priority (highest first)
-  const sitemap = [...staticPages, ...resourcePages, ...blogPages, ...sitePages].sort((a, b) => b.priority - a.priority);
+  // If org and ss profiles are public, include them (remove if not intended)
+  const orgPages = verifiedSites.map((site: any) => ({
+    url: `${SITE_URL}/o/${site.org_id || site.profile_id || site.id}`,
+    lastModified: new Date(site.updated_at || site.created_at || new Date()),
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+  const ssPages = verifiedSites.map((site: any) => ({
+    url: `${SITE_URL}/ss/${site.profile_id || site.id}`,
+    lastModified: new Date(site.updated_at || site.created_at || new Date()),
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+
+  const sitemap = [
+    ...staticPages,
+    ...resourcePages,
+    ...blogPages,
+    ...sitePages,
+    ...orgPages,
+    ...ssPages,
+  ].sort((a, b) => b.priority - a.priority);
 
   return sitemap;
 }

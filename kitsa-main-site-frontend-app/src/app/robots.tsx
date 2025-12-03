@@ -20,6 +20,9 @@ export default function robots(): MetadataRoute.Robots {
           "/blogs",
           "/blogs/*",
           "/s",
+          "/s/*",
+          "/o/*",
+          "/ss/*",
           "/register-site",
           "/sitemap.xml",
         ],
@@ -27,7 +30,7 @@ export default function robots(): MetadataRoute.Robots {
           "/api/",
           "/account-settings/",
           "/kitsa-admin/",
-          "/manage-sites/", 
+          "/manage-sites/",
           "/my-protocols/",
           "/my-trials/",
           "/my-volunteers/",
@@ -40,8 +43,7 @@ export default function robots(): MetadataRoute.Robots {
           "/auth/",
           "/claim/",
           "/_next/",
-          "/search?*",
-          "*?*=*", // Block URLs with query parameters for sensitive areas
+          "/search?*", // keep disallow for internal search results
           "*/private/*",
           "*/admin/*",
           "*/test/*",
@@ -50,10 +52,9 @@ export default function robots(): MetadataRoute.Robots {
           "/es/",
         ],
       },
-      // Allow search engines to index blog content specifically
       {
         userAgent: "Googlebot",
-        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors/*"],
+        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors/*", "/s/*", "/o/*", "/ss/*"],
         crawlDelay: 1,
       },
     ],
