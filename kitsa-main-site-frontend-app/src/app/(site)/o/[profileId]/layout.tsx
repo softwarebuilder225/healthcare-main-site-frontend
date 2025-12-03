@@ -2,10 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useParams, useRouter } from "next/navigation";
+import { usePathname, useParams } from "next/navigation";
 import { InfoCircleOutlined } from "@ant-design/icons";
 
-import Button from "@/components/ui/Button";
 import MainCard from "@/components/ui/MainCard";
 import { getOrgDetailInfo } from "@/app/api/org";
 
@@ -25,9 +24,7 @@ export default function ManageSiteLayout({
     const fetchSiteDetails = async () => {
       try {
         setLoading(true);
-        const response = await getOrgDetailInfo({
-          profile_id: String(profileId),
-        });
+        const response = await getOrgDetailInfo(String(profileId));
         setOrgDetails(response?.data);
       } catch (e) {
         // silent fail; fallback to profileId

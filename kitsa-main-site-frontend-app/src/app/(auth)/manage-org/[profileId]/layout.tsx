@@ -31,9 +31,7 @@ export default function ManageSiteLayout({
     const fetchSiteDetails = async () => {
       try {
         setLoading(true);
-        const response = await getOrgDetailInfo({
-          profile_id: String(profileId),
-        });
+        const response = await getOrgDetailInfo(String(profileId));
         setOrgDetails(response?.data);
       } catch (e) {
         // silent fail; fallback to profileId
