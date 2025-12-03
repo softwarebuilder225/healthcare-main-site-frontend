@@ -129,17 +129,19 @@ export default function MyTrialDeliverablesPage() {
       return ao - bo;
     });
 
-  const fetchDeliverables = async () => {
+  const fetchDeliverables = async (): Promise<DeliverableRow[]> => {
     try {
       const resp = await getTrialDeliverables(numericTrialId);
-      const deliverables: DeliverableRow[] = (resp?.deliverables ||
-        []) as DeliverableRow[];
+      const deliverables: DeliverableRow[] = (resp?.deliverables || []) as DeliverableRow[];
       const sorted = sortByDisplayOrder(deliverables);
+
       setAllDeliverables(sorted);
-      // initialize current page slice
       setVisibleDeliverables(sorted); // show all, no pagination
+
+      return sorted;
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial deliverables");
+      return [];
     }
   };
 
@@ -177,8 +179,8 @@ export default function MyTrialDeliverablesPage() {
   const refreshCurrentPage = async () => {
     setLoading(true);
     try {
-      await fetchDeliverables();
-      setVisibleDeliverables(allDeliverables); // show all
+      const latest = await fetchDeliverables();
+      setVisibleDeliverables(latest); // ensure we use the latest data
     } finally {
       setLoading(false);
     }
@@ -253,7 +255,9 @@ export default function MyTrialDeliverablesPage() {
       );
       const deliverable_uq_ids = selected.map((d) => d.deliverable_uq_id);
       await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
-      await refreshCurrentPage();
+
+      await refreshCurrentPage(); // table data count updates here
+
       showSuccessToast("Deliverables selection saved.");
       setShowAddDeliverableModal(false);
     } catch (err: any) {

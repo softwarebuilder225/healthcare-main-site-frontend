@@ -12,7 +12,7 @@ export const metadata: Metadata = generateMetadata({
     "clinical research network",
     "patient recruitment",
     "clinical studies",
-    "medical research", 
+    "medical research",
     "healthcare",
     "AI",
     "trial finder",
@@ -22,11 +22,24 @@ export const metadata: Metadata = generateMetadata({
     "partners",
     "get in touch",
   ],
-  canonical: "https://kitsa.com/",
+  // Prefer no trailing slash to match the majority of canonicals
+  canonical: "https://kitsa.com",
   ogImage: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
   ogImageAlt: "Kitsa - Clinical Research Network",
 });
 
 export default function HomePage() {
-  return <Home />;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Kitsa – Clinical Research Network",
+    "url": "https://kitsa.com",
+    "description": "AI-powered clinical research network for sponsors and sites: site selection, prescreening, protocol design, and trial operations."
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Home />
+    </>
+  );
 }
