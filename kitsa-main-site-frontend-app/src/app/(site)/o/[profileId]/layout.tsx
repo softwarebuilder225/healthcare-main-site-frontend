@@ -91,15 +91,6 @@ export default function ManageSiteLayout({
 
             <div className="flex text-lg items-center gap-2 text-sm text-secondary">
               <span>Profile ID: {profileId}</span>
-              <Button
-                variant="quaternary"
-                size="small"
-                title="View Profile"
-                onClick={() => {
-                  window.open(`/o/${orgDetails?.profile_id}`, "_blank");
-                }}
-                className="whitespace-nowrap shadow-none"
-              />
             </div>
           </div>
 
