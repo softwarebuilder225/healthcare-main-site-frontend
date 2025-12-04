@@ -58,15 +58,6 @@ export const authStatus = async (
     if (response.status === 200) {
       const { status = "", data = {} } = await response.data;
       if (status === "success" && data) {
-        // const userData = {
-        //   id: data.data.id?.toString() || "",
-        //   name: data.data.name || "",
-        //   email: data.data.email || "",
-        //   role: data.data.role || "user",
-        //   image: data.data.image || null,
-        //   is_email_verified: data.data.is_email_verified,
-        // };
-
         return !!data?.authenticated;
       } else {
         return false;
@@ -75,7 +66,6 @@ export const authStatus = async (
 
     return false;
   } catch (error) {
-    console.error("Auth check failed:", error);
     return false;
   }
 };

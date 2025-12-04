@@ -3,6 +3,35 @@ import { HeaderItem } from "@/types/header-menu";
 // Apps that are always accessible regardless of organization type
 const ALWAYS_ACCESSIBLE_APPS = ["site-finder", "saved-sites", "settings"];
 
+// Non-authenticated routes that are always accessible
+export const NON_AUTH_ROUTES = [
+  "/",
+  "/for-sites",
+  "/for-sponsors",
+  "/about-us",
+  "/contact",
+  "/blogs",
+  "/resources",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  "/data-deletion",
+  "/register-site",
+  "/claim",
+  "/s", // Site Finder
+  "/l", // Site List
+  "/ss", // Site Search,
+  "/o", // Organization
+];
+
+/**
+ * Check if a route is a public/non-authenticated route
+ */
+export const isPublicRoute = (pathname: string): boolean => {
+  return NON_AUTH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+};
+
 // Cache for accessible apps
 interface AccessibleAppsCache {
   apps: string[];
@@ -120,32 +149,8 @@ export const isRouteAccessible = async (
   orgType?: string,
   accessibleApps?: string[]
 ): Promise<boolean> => {
-  // Non-authenticated routes are always accessible
-  const nonAuthRoutes = [
-    "/",
-    "/for-sites",
-    "/for-sponsors",
-    "/about-us",
-    "/contact",
-    "/blogs",
-    "/resources",
-    "/privacy-policy",
-    "/terms-and-conditions",
-    "/data-deletion",
-    "/register-site",
-    "/claim",
-    "/s", // Site Finder
-    "/l", // Site List
-    "/ss", // Site Search,
-    "/o", // Organization
-  ];
-
   // Check if it's a non-auth route
-  if (
-    nonAuthRoutes.some(
-      (route) => pathname === route || pathname.startsWith(`${route}/`)
-    )
-  ) {
+  if (isPublicRoute(pathname)) {
     return true;
   }
 
