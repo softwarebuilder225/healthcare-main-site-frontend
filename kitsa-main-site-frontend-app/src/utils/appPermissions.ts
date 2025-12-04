@@ -149,16 +149,6 @@ export const isRouteAccessible = async (
     return true;
   }
 
-  // Check if it's a resource route
-  if (pathname.startsWith("/resources/")) {
-    return true;
-  }
-
-  // Check if it's a blog route
-  if (pathname.startsWith("/blogs/")) {
-    return true;
-  }
-
   // Special handling for /manage-org/{profile_id}/ routes
   // Only admin/superadmin of the org with matching profile_id can access
   // Kitsa admin/superadmin can access everything
@@ -168,7 +158,8 @@ export const isRouteAccessible = async (
 
     // Kitsa orgs can access everything
     if (orgType === "kitsa") {
-      // Continue to check app accessibility
+      // No need to check app accessibility
+      return true;
     } else {
       // For non-kitsa orgs, check if user is admin/superadmin of the matching org
       const activeOrgProfileId = getActiveOrgProfileId();
@@ -180,6 +171,8 @@ export const isRouteAccessible = async (
         (activeOrgRole !== "admin" && activeOrgRole !== "superadmin")
       ) {
         return false;
+      } else {
+        return true;
       }
     }
   }
