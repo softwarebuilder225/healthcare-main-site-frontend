@@ -1,16 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../client";
 
-// Get Organization Detail Info Schema
-const GetOrgDetailInfoSchema = Yup.object().shape({
-  profile_id: Yup.string().required("profile_id is required"),
-});
-
-// Get Organization Simplified Detail Schema
-const GetOrgSimplifiedDetailSchema = Yup.object().shape({
-  profile_id: Yup.string().required("profile_id is required"),
-});
-
 // Get Organization Team Members Schema
 const GetOrgTeamMembersSchema = Yup.object().shape({
   profile_id: Yup.string().required("profile_id is required"),
@@ -41,17 +31,11 @@ const GetOrgSitesListSchema = Yup.object().shape({
 });
 
 // Get Detailed Organization Information
-export const getOrgDetailInfo = async (data: { profile_id: string }) => {
+export const getOrgDetailInfo = async (profile_id: string) => {
   try {
-    await GetOrgDetailInfoSchema.validate(data);
-
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.get("/organization/detail/info", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/organization/detail/${profile_id}/info`
+    );
 
     const responseData = response.data;
 
@@ -75,17 +59,11 @@ export const getOrgDetailInfo = async (data: { profile_id: string }) => {
 };
 
 // Get Simplified Organization Information
-export const getOrgSimplifiedDetail = async (data: { profile_id: string }) => {
+export const getOrgSimplifiedDetail = async (profile_id: string) => {
   try {
-    await GetOrgSimplifiedDetailSchema.validate(data);
-
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.get("/organization/detail/simplified", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/organization/detail/${profile_id}/simplified`
+    );
 
     const responseData = response.data;
 
@@ -108,13 +86,38 @@ export const getOrgSimplifiedDetail = async (data: { profile_id: string }) => {
   }
 };
 
-// Get Organization Team Members
-export const getOrgTeamMembers = async (data: { profile_id: string }) => {
+// List Organization Photos
+export const getOrgPhotos = async (profile_id: string) => {
   try {
-    await GetOrgTeamMembersSchema.validate(data);
-
     const response = await apiClient.get(
-      `/organization/detail/team_members/${data.profile_id}`
+      `/organization/detail/${profile_id}/photos`
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch organization photos"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching organization photos"
+      );
+    }
+  }
+};
+
+// Get Organization Team Members
+export const getOrgTeamMembers = async (profile_id: string) => {
+  try {
+    const response = await apiClient.get(
+      `/organization/detail/${profile_id}/team_members`
     );
 
     const responseData = response.data;
@@ -138,15 +141,11 @@ export const getOrgTeamMembers = async (data: { profile_id: string }) => {
 };
 
 // Get Organization Q&A Data
-export const getOrgDetailQA = async (data: { profile_id: string }) => {
+export const getOrgDetailQA = async (profile_id: string) => {
   try {
-    await getOrgDetailQASchema.validate(data);
-
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.get("/organization/detail/qa", { params });
+    const response = await apiClient.get(
+      `/organization/detail/${profile_id}/qa`
+    );
 
     const responseData = response.data;
 
@@ -237,8 +236,9 @@ export const getOrgSitesList = async (data: {
   try {
     await GetOrgSitesListSchema.validate(data);
 
+    const { profile_id } = data;
+
     const params: Record<string, string | number> = {
-      profile_id: data.profile_id,
       page: data.page ?? 0,
       limit: data.limit ?? 20,
     };
@@ -246,9 +246,12 @@ export const getOrgSitesList = async (data: {
     if (data.sort_by) params.sort_by = data.sort_by;
     if (data.sort_dir) params.sort_dir = data.sort_dir;
 
-    const response = await apiClient.get("/organization/detail/sites", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/organization/detail/${profile_id}/sites`,
+      {
+        params,
+      }
+    );
 
     const responseData = response.data;
 
