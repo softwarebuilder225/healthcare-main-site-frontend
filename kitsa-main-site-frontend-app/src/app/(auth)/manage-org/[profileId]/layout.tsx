@@ -13,6 +13,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { updateOrgProfile } from "@/app/api/manage-orgs";
 import EditOrgProfileIdModal from "./EditOrgProfileIdModal";
 import { getOrgDetailInfo } from "@/app/api/org";
+import { clearAccessibleAppsCache } from "@/utils/appPermissions";
 
 export default function ManageSiteLayout({
   children,
@@ -88,6 +89,38 @@ export default function ManageSiteLayout({
         org_id: orgDetails.org_id,
         profile_id: newProfileId.trim(),
       });
+
+      // Update active-org localStorage if this is the currently active org
+      try {
+        const activeOrgString = localStorage.getItem("active-org");
+        if (activeOrgString) {
+          const activeOrg = JSON.parse(activeOrgString);
+          // Check if the updated org matches the active org (by org_id)
+          if (activeOrg.id === orgDetails.org_id) {
+            // Update profile_id in active-org
+            const updatedActiveOrg = {
+              ...activeOrg,
+              profile_id: newProfileId.trim(),
+            };
+            localStorage.setItem(
+              "active-org",
+              JSON.stringify(updatedActiveOrg)
+            );
+
+            // Dispatch event to notify other components (like Header) to update
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+            }
+
+            // Clear accessible apps cache since permissions may have changed
+            clearAccessibleAppsCache();
+          }
+        }
+      } catch (error) {
+        console.error("Error updating active-org in localStorage:", error);
+        // Don't block the flow if localStorage update fails
+      }
+
       showSuccessToast("Profile ID updated successfully!");
       setIsEditProfileIdModalOpen(false);
       // Navigate to the new profile ID URL
