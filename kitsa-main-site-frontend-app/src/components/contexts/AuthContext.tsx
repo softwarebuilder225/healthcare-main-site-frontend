@@ -83,26 +83,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Check authentication status with backend
   const checkAuthStatus = async (): Promise<boolean> => {
-    try {
-      const response = await authStatus(false);
+    const response = await authStatus(false);
 
-      if (response) {
-        setIsAuthenticated(true);
-
-        return true;
-      }
-
-      await logout();
-      return false;
-    } catch (error: any) {
-      // Don't automatically clear auth state on network errors
-      // Only clear if it's a clear authentication failure (401, 403)
-      if (error.status === 401 || error.status === 403) {
-        await logout();
-      }
-
-      return false;
+    if (response) {
+      setIsAuthenticated(true);
+    } else {
+      console.log("Auth check failed, logging out...");
+      setIsAuthenticated(false);
+      setUser(null);
     }
+    return response;
   };
 
   // Initialize authentication state
@@ -110,17 +100,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initializeAuth = async () => {
       setLoading(true);
 
-      try {
-        await checkAuthStatus();
+      await checkAuthStatus();
 
-        const userDataString = localStorage.getItem("user-data");
-
-        if (userDataString) {
-          const userData: User = JSON.parse(userDataString);
-          setUser(userData);
-        }
-      } catch (error) {
-        await logout();
+      const userDataString = localStorage.getItem("user-data");
+      if (userDataString) {
+        const userData: User = JSON.parse(userDataString);
+        setUser(userData);
       }
 
       setLoading(false);
@@ -271,6 +256,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     try {
       // Call logout endpoint to clear httpOnly cookies
+      console.log("Logging out...");
       await logoutAPI();
     } catch (error) {
       console.error("Logout API error:", error);
