@@ -4,7 +4,8 @@ import { PhoneOutlined, MailOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { SiteImageSlider, SiteLocationMap } from "./information/components";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
+import SiteImageSlider from "@/components/ui/SiteImageSlider";
 import { syncSiteDataGoogleMaps } from "@/app/api/manage-sites";
 
 interface GoogleMapsDataModalProps {

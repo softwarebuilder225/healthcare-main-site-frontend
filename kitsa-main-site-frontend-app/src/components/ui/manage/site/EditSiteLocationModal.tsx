@@ -6,185 +6,41 @@ import TextField from "@/components/ui/TextField";
 import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
 import Spin from "@/components/ui/Spin";
 
-// Map imports
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
+import { isValidLatitude, isValidLongitude } from "@/utils";
 
-// Helper function to validate coordinates
-const isValidCoordinate = (value: any): boolean => {
-  if (typeof value !== "number") return false;
-  return !isNaN(value) && isFinite(value);
-};
-
-// Helper function to validate latitude
-const isValidLatitude = (lat: number): boolean => {
-  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
-};
-
-// Helper function to validate longitude
-const isValidLongitude = (lng: number): boolean => {
-  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
-};
-
-// Simple Map Component for Organization Location
-const OrganizationLocationMap: React.FC<{
-  latitude?: number;
-  longitude?: number;
-  orgName?: string;
-  onMapClick?: (lat: number, lng: number) => void;
-}> = ({ latitude, longitude, orgName, onMapClick }) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
-
-  // Validate coordinates
-  const validLatitude = latitude && isValidLatitude(latitude) ? latitude : null;
-  const validLongitude =
-    longitude && isValidLongitude(longitude) ? longitude : null;
-
-  // Initialize map when valid coordinates are available
-  useEffect(() => {
-    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
-
-    // Set Mapbox access token
-    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!accessToken) {
-      console.warn("Mapbox access token not found");
-      return;
-    }
-    mapboxgl.accessToken = accessToken;
-
-    // Create map instance only if it doesn't exist
-    if (!mapRef.current) {
-      try {
-        mapRef.current = new mapboxgl.Map({
-          container: mapContainerRef.current,
-          style: "mapbox://styles/mapbox/streets-v12",
-          center: [validLongitude, validLatitude],
-          zoom: 12,
-          attributionControl: false,
-        });
-
-        // Add navigation control
-        mapRef.current.addControl(
-          new mapboxgl.NavigationControl(),
-          "top-right"
-        );
-
-        // Handle map clicks to update coordinates
-        if (onMapClick) {
-          mapRef.current.on("click", (e) => {
-            const { lng, lat } = e.lngLat;
-            onMapClick(lat, lng);
-
-            // Update marker position immediately
-            if (markerRef.current) {
-              markerRef.current.setLngLat([lng, lat]);
-            } else if (mapRef.current) {
-              // Create new marker if it doesn't exist
-              markerRef.current = new mapboxgl.Marker({
-                color: "#FF5722",
-                scale: 1.2,
-              })
-                .setLngLat([lng, lat])
-                .addTo(mapRef.current);
-            }
-          });
-        }
-      } catch (error) {
-        console.error("Error initializing map:", error);
-        return;
-      }
-    }
-
-    // Cleanup function
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-        markerRef.current = null;
-      }
-    };
-  }, [validLatitude, validLongitude]); // Depend on valid coordinates
-
-  // Add marker after map is created
-  useEffect(() => {
-    if (!mapRef.current || !validLatitude || !validLongitude) return;
-
-    try {
-      // Create marker if it doesn't exist
-      if (!markerRef.current) {
-        markerRef.current = new mapboxgl.Marker({
-          color: "#0E82FF",
-          scale: 1.2,
-        })
-          .setLngLat([validLongitude, validLatitude])
-          .addTo(mapRef.current);
-
-        // Add popup if org name is provided
-        if (orgName) {
-          const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-            `<h3 class="font-semibold text-sm">${orgName}</h3>`
-          );
-          markerRef.current.setPopup(popup);
-        }
-      } else {
-        // Update existing marker position
-        markerRef.current.setLngLat([validLongitude, validLatitude]);
-      }
-    } catch (error) {
-      console.error("Error updating marker position:", error);
-    }
-  }, [validLatitude, validLongitude, orgName]);
-
-  if (!validLatitude || !validLongitude) {
-    return (
-      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 text-sm">
-          {latitude !== undefined && longitude !== undefined
-            ? "Invalid coordinates - please enter valid latitude (-90 to 90) and longitude (-180 to 180)"
-            : "Location not available"}
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
-      <div
-        key={`${validLatitude}-${validLongitude}`}
-        ref={mapContainerRef}
-        className="w-full h-full"
-      />
-    </div>
-  );
-};
-
-interface EditOrgAddressModalProps {
+export const EditSiteLocationModal = ({
+  isOpen,
+  onClose,
+  onConfirm,
+  currentLocation,
+  siteName,
+  loading,
+}: {
   isOpen: boolean;
   onClose: () => void;
-  loading: boolean;
-  currentAddress: {
-    address1: string;
-    address2: string;
-    city: string;
-    state: string;
-    postal_code: string;
-    country: string;
+  onConfirm: (
+    addressLine1: string,
+    addressLine2: string,
+    city: string,
+    state: string,
+    zipCode: string,
+    country: string,
+    latitude: number,
+    longitude: number
+  ) => Promise<void>;
+  currentLocation: {
+    address?: string;
+    address2?: string;
+    city?: string;
+    state?: string;
+    zip?: string;
+    country?: string;
     latitude?: number;
     longitude?: number;
   };
-  onConfirm: (address: Record<string, string | number>) => Promise<void>;
-  orgName?: string;
-}
-
-const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
-  isOpen,
-  onClose,
-  loading,
-  currentAddress,
-  onConfirm,
-  orgName,
+  siteName?: string;
+  loading: boolean;
 }) => {
   const [message, setMessage] = useState<{
     type: "success" | "error" | "info";
@@ -202,17 +58,16 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setMessage(null);
-      setAddressLine1(currentAddress.address1 || "");
-      setAddressLine2(currentAddress.address2 || "");
-      setCity(currentAddress.city || "");
-      setState(currentAddress.state || "");
-      setZipCode(currentAddress.postal_code || "");
-      setCountry(currentAddress.country || "");
-      setLatitude(currentAddress.latitude?.toString() || "");
-      setLongitude(currentAddress.longitude?.toString() || "");
+      setAddressLine1(currentLocation.address || "");
+      setAddressLine2(currentLocation.address2 || "");
+      setCity(currentLocation.city || "");
+      setState(currentLocation.state || "");
+      setZipCode(currentLocation.zip || "");
+      setCountry(currentLocation.country || "");
+      setLatitude(currentLocation.latitude?.toString() || "");
+      setLongitude(currentLocation.longitude?.toString() || "");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen]); // Removed currentLocation from dependencies
 
   // Handle geocoder selection
   const handleGeocoderSelect = (result: any) => {
@@ -222,9 +77,9 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
       geometry: { coordinates = null } = {},
       properties: {
         context: {
-          country: { name: org_country = "" } = {},
-          place: { name: org_city = "" } = {},
-          region: { name: org_state = "" } = {},
+          country: { name: site_country = "" } = {},
+          place: { name: site_city = "" } = {},
+          region: { name: site_state = "" } = {},
           postcode: { name: post_code = "" } = {},
         } = {},
         zipcode: zip = "",
@@ -238,10 +93,10 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
         setLatitude(coordinates[1].toString());
       }
 
-      setCity(org_city);
-      setState(org_state);
+      setCity(site_city);
+      setState(site_state);
       setZipCode(zip || post_code);
-      setCountry(org_country);
+      setCountry(site_country);
 
       // Clear any existing error messages
       setMessage(null);
@@ -281,67 +136,44 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
     }
   };
 
-  const handleSave = async () => {
+  const handleConfirm = async () => {
     setMessage(null);
 
-    // Validate coordinates if provided
-    if (latitude.trim() || longitude.trim()) {
-      const latValue = parseFloat(latitude.trim());
-      const lngValue = parseFloat(longitude.trim());
+    // Validate coordinates before proceeding
+    const latValue = parseFloat(latitude.trim());
+    const lngValue = parseFloat(longitude.trim());
 
-      if (latitude.trim() && !isValidLatitude(latValue)) {
-        setMessage({
-          type: "error",
-          text: "Please enter a valid latitude between -90 and 90 degrees",
-        });
-        return;
-      }
+    if (!isValidLatitude(latValue)) {
+      setMessage({
+        type: "error",
+        text: "Please enter a valid latitude between -90 and 90 degrees",
+      });
+      return;
+    }
 
-      if (longitude.trim() && !isValidLongitude(lngValue)) {
-        setMessage({
-          type: "error",
-          text: "Please enter a valid longitude between -180 and 180 degrees",
-        });
-        return;
-      }
+    if (!isValidLongitude(lngValue)) {
+      setMessage({
+        type: "error",
+        text: "Please enter a valid longitude between -180 and 180 degrees",
+      });
+      return;
     }
 
     try {
-      const addressData: Record<string, string | number> = {
-        address1: addressLine1.trim(),
-        address2: addressLine2.trim(),
-        city: city.trim(),
-        state: state.trim(),
-        postal_code: zipCode.trim(),
-        country: country.trim(),
-      };
-
-      // Add coordinates - use form values if provided, otherwise preserve existing
-      if (latitude.trim()) {
-        addressData.latitude = parseFloat(latitude.trim());
-      } else if (
-        currentAddress.latitude !== undefined &&
-        currentAddress.latitude !== null
-      ) {
-        // Preserve existing latitude if not changed
-        addressData.latitude = currentAddress.latitude;
-      }
-
-      if (longitude.trim()) {
-        addressData.longitude = parseFloat(longitude.trim());
-      } else if (
-        currentAddress.longitude !== undefined &&
-        currentAddress.longitude !== null
-      ) {
-        // Preserve existing longitude if not changed
-        addressData.longitude = currentAddress.longitude;
-      }
-
-      await onConfirm(addressData);
+      await onConfirm(
+        addressLine1.trim(),
+        addressLine2.trim(),
+        city.trim(),
+        state.trim(),
+        zipCode.trim(),
+        country.trim(),
+        latValue,
+        lngValue
+      );
     } catch (error: any) {
       setMessage({
         type: "error",
-        text: error?.message || "Failed to update address.",
+        text: error?.message || "Failed to update location",
       });
     }
   };
@@ -352,8 +184,10 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
     state.trim() &&
     zipCode.trim() &&
     country.trim() &&
-    (!latitude.trim() || isValidLatitude(parseFloat(latitude.trim()))) &&
-    (!longitude.trim() || isValidLongitude(parseFloat(longitude.trim())));
+    latitude.trim() &&
+    longitude.trim() &&
+    isValidLatitude(parseFloat(latitude.trim())) &&
+    isValidLongitude(parseFloat(longitude.trim()));
 
   if (!isOpen) return null;
 
@@ -365,7 +199,7 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit Organization Address</h2>
+          <h2 className="text-xl font-semibold">Edit Site Location</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -398,18 +232,18 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
           <div className="text-center">
             {/* Current Location Display */}
             <div className="mb-4 p-3 bg-gray-50 rounded border">
-              <p className="text-sm text-gray-600 mb-1">Current address:</p>
+              <p className="text-sm text-gray-600 mb-1">Current location:</p>
               <p className="text-sm font-medium text-gray-800">
                 {[
-                  currentAddress.address1,
-                  currentAddress.address2,
-                  currentAddress.city,
-                  currentAddress.state,
-                  currentAddress.postal_code,
-                  currentAddress.country,
+                  currentLocation.address,
+                  currentLocation.address2,
+                  currentLocation.city,
+                  currentLocation.state,
+                  currentLocation.zip,
+                  currentLocation.country,
                 ]
                   .filter(Boolean)
-                  .join(", ") || "No address data available"}
+                  .join(", ") || "No location data available"}
               </p>
             </div>
 
@@ -516,7 +350,7 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
                     </div>
                   )}
                 </div>
-                {/* Organization Location Map */}
+                {/* Site Location Map */}
                 {latitude &&
                   longitude &&
                   !isNaN(parseFloat(latitude)) &&
@@ -527,10 +361,10 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
                           Click on map to select coordinates
                         </label>
                       </div>
-                      <OrganizationLocationMap
+                      <SiteLocationMap
                         latitude={parseFloat(latitude)}
                         longitude={parseFloat(longitude)}
-                        orgName={orgName}
+                        siteName={siteName}
                         onMapClick={handleMapClick}
                       />
                       <p className="text-xs text-gray-500 mt-1">
@@ -543,7 +377,7 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <TextField
-                      label="Latitude (Optional)"
+                      label="Latitude"
                       placeholder="Click on map or enter manually (-90 to 90)"
                       value={latitude}
                       onChange={handleLatitudeChange}
@@ -553,23 +387,25 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
                       max="90"
                       disabled={loading}
                       className="w-full"
+                      required
                       error={
-                        !!(
-                          latitude.trim() &&
-                          !isValidLatitude(parseFloat(latitude.trim()))
-                        )
+                        (latitude.trim() &&
+                          !isValidLatitude(parseFloat(latitude.trim()))) ||
+                        (!latitude.trim() && message?.type === "error")
                       }
                       helperText={
                         latitude.trim() &&
                         !isValidLatitude(parseFloat(latitude.trim()))
                           ? "Latitude must be between -90 and 90 degrees"
+                          : !latitude.trim() && message?.type === "error"
+                          ? "Latitude is required"
                           : ""
                       }
                     />
                   </div>
                   <div>
                     <TextField
-                      label="Longitude (Optional)"
+                      label="Longitude"
                       placeholder="Click on map or enter manually (-180 to 180)"
                       value={longitude}
                       onChange={handleLongitudeChange}
@@ -579,16 +415,18 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
                       max="180"
                       disabled={loading}
                       className="w-full"
+                      required
                       error={
-                        !!(
-                          longitude.trim() &&
-                          !isValidLongitude(parseFloat(longitude.trim()))
-                        )
+                        (longitude.trim() &&
+                          !isValidLongitude(parseFloat(longitude.trim()))) ||
+                        (!longitude.trim() && message?.type === "error")
                       }
                       helperText={
                         longitude.trim() &&
                         !isValidLongitude(parseFloat(longitude.trim()))
                           ? "Longitude must be between -180 and 180 degrees"
+                          : !longitude.trim() && message?.type === "error"
+                          ? "Longitude is required"
                           : ""
                       }
                     />
@@ -628,6 +466,12 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
                 className="w-full"
               />
             </div>
+
+            {loading && (
+              <div className="text-sm text-blue-600 mb-4">
+                Updating location, please wait...
+              </div>
+            )}
           </div>
         </div>
 
@@ -641,10 +485,10 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
             disabled={loading}
           />
           <Button
-            title="Update Address"
+            title={"Update Site Location"}
             variant="secondary"
             size="large"
-            onClick={handleSave}
+            onClick={handleConfirm}
             disabled={loading || !isFormValid}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
@@ -653,5 +497,3 @@ const EditOrgAddressModal: React.FC<EditOrgAddressModalProps> = ({
     </div>
   );
 };
-
-export default EditOrgAddressModal;

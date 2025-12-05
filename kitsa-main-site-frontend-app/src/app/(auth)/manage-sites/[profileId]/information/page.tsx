@@ -28,14 +28,14 @@ import TextField from "@/components/ui/TextField";
 import Checkbox from "@/components/ui/Checkbox";
 import ChipItems from "@/components/ui/ChipItems";
 
-import { EditSiteNameModal } from "../EditSiteNameModal";
-import { EditSiteLocationModal } from "../EditSiteLocationModal";
-import { EditSiteCoordsModal } from "../EditSiteCoordsModal";
-import SiteInformationModal from "../SiteInformationModal";
-import PrimaryContactModal from "../PrimaryContactModal";
-import SocialProfilesModal from "../SocialProfilesModal";
-import GoogleMapsDataModal from "../GoogleMapsDataModal";
-import QASectionModal from "../QASectionModal";
+import { EditSiteNameModal } from "@/components/ui/manage/site/EditSiteNameModal";
+import { EditSiteLocationModal } from "@/components/ui/manage/site/EditSiteLocationModal";
+import { EditSiteCoordsModal } from "@/components/ui/manage/site/EditSiteCoordsModal";
+import SiteInformationModal from "@/components/ui/manage/site/SiteInformationModal";
+import PrimaryContactModal from "@/components/ui/manage/site/PrimaryContactModal";
+import SocialProfilesModal from "@/components/ui/manage/site/SocialProfilesModal";
+import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
+import QASectionModal from "@/components/ui/manage/site/QASectionModal";
 
 import {
   getSiteDetailInfo,
@@ -56,9 +56,15 @@ import {
   updateSiteCoordinatesImmediate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
-import { normalizeUrl } from "@/utils/index";
+import {
+  normalizeUrl,
+  parseSocialProfileValue,
+  formatSocialProfileValue,
+} from "@/utils/index";
 
-import { SiteLocationMap, SiteImageSlider } from "./components";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
+import ContactInfo from "@/components/ui/ContactInfo";
+import SocialProfiles from "@/components/ui/manage/site/SocialProfiles";
 
 export default function InformationPage() {
   const { profileId } = useParams();
@@ -151,34 +157,6 @@ export default function InformationPage() {
   const fetchQADefList = async () => {
     const responseData = await getQADefinitions({ include_inactive: false });
     setQADefinitions(responseData.data?.groups || []);
-  };
-
-  // Helper function to parse social profile string format: "{'standard': '...'}"
-  const parseSocialProfileValue = (value: any): string => {
-    if (!value) return "";
-    if (typeof value === "string") {
-      // Try to parse the string format: "{'standard': '...'}"
-      try {
-        // Replace single quotes with double quotes for JSON parsing
-        const jsonString = value.replace(/'/g, '"');
-        const parsed = JSON.parse(jsonString);
-        if (parsed.standard) {
-          return parsed.standard;
-        }
-      } catch (e) {
-        // If parsing fails, return the value as-is (might be a plain URL)
-        return value;
-      }
-    } else if (typeof value === "object" && value.standard) {
-      return value.standard;
-    }
-    return value || "";
-  };
-
-  // Helper function to format social profile URL to string format: "{'standard': '...'}"
-  const formatSocialProfileValue = (url: string): string => {
-    if (!url || !url.trim()) return "";
-    return JSON.stringify({ standard: url.trim() }).replace(/"/g, "'");
   };
 
   const fetchSiteQA = async () => {
@@ -398,63 +376,6 @@ export default function InformationPage() {
       });
     });
     return defMap;
-  };
-
-  const buildPayloadFromFormData = () => {
-    const defMap = buildDefinitionMap(qaDefinitions);
-    const payload: Record<string, any> = {};
-
-    Object.entries(formData).forEach(([questionId, value]) => {
-      const def = defMap[questionId];
-      if (!def) return;
-
-      if (def.form_field_type === "multiselect_with_other") {
-        if (
-          value &&
-          typeof value === "object" &&
-          value.standard !== undefined
-        ) {
-          const options = def?.allowed_values?.options || [];
-          const standardValues = (value.standard || []).map((label: string) => {
-            const option = options.find((opt: any) => opt.label === label);
-            return option?.value || label;
-          });
-          payload[questionId] = {
-            standard: standardValues,
-            custom: value.custom || [],
-          };
-        } else if (Array.isArray(value)) {
-          const options = def?.allowed_values?.options || [];
-          const standardSet = new Set(
-            options.map((opt: any) =>
-              opt?.value !== undefined ? opt.value : opt
-            )
-          );
-          const selectedValues: string[] = value as string[];
-          const standard: string[] = [];
-          const custom: string[] = [];
-          selectedValues.forEach((v) => {
-            if (standardSet.has(v)) standard.push(v);
-            else if (typeof v === "string" && v.trim().length > 0)
-              custom.push(v);
-          });
-          payload[questionId] = { standard, custom };
-        } else {
-          payload[questionId] = { standard: [], custom: [] };
-        }
-      } else if (def.form_field_type === "multiselect") {
-        const options = def?.allowed_values?.options || [];
-        const convertedValues = (value || []).map((label: string) => {
-          const option = options.find((opt: any) => opt.label === label);
-          return option?.value || label;
-        });
-        payload[questionId] = convertedValues;
-      } else {
-        payload[questionId] = value;
-      }
-    });
-
-    return payload;
   };
 
   const handleUpdateQA = async (
@@ -1081,240 +1002,6 @@ export default function InformationPage() {
     }
   };
 
-  // Editable field renderer for modals
-  const renderFormField = (question: any) => {
-    const { question_id, label, form_field_type, allowed_values } = question;
-    const value = formData[question_id];
-
-    switch (form_field_type) {
-      case "number":
-        return (
-          <div
-            key={question_id}
-            className="mb-4 w-full md:w-full lg:w-1/3 pr-2"
-          >
-            <TextField
-              label={label}
-              type="number"
-              value={value || ""}
-              onChange={(e) =>
-                handleInputChange(question_id, parseInt(e.target.value) || null)
-              }
-              placeholder={`Enter ${label.toLowerCase()}`}
-              fullWidth
-              showArrow={false}
-            />
-          </div>
-        );
-
-      case "textarea":
-        return (
-          <div key={question_id} className="mb-4 w-full">
-            <TextField
-              label={label}
-              multiple={true}
-              rows={4}
-              value={value || ""}
-              onChange={(e) => handleInputChange(question_id, e.target.value)}
-              placeholder={`Enter ${label.toLowerCase()}`}
-              fullWidth
-            />
-          </div>
-        );
-
-      case "boolean":
-        return (
-          <div key={question_id} className="mb-4 w-full">
-            <Checkbox
-              label={label}
-              checked={value || false}
-              onChange={(e) => handleInputChange(question_id, e.target.checked)}
-            />
-          </div>
-        );
-
-      case "multiselect":
-        const multiselectOptions =
-          allowed_values?.options?.map((option: any) => ({
-            label: option.label || option,
-            value: option.value || option,
-          })) || [];
-
-        return (
-          <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
-            <Autocomplete
-              isMulti={true}
-              options={multiselectOptions}
-              value={
-                value
-                  ? value.map((v: string) => ({
-                      label:
-                        multiselectOptions.find((opt: any) => opt.value === v)
-                          ?.label || v,
-                      value: v,
-                    }))
-                  : []
-              }
-              onChange={(selected) => {
-                const values = selected
-                  ? selected.map((item: any) => item.value)
-                  : [];
-                handleInputChange(question_id, values);
-              }}
-              placeholder={`Select ${label.toLowerCase()}`}
-              fullWidth
-            />
-          </div>
-        );
-
-      case "multiselect_with_other":
-        const standardOptions =
-          allowed_values?.options?.map((option: any) => ({
-            label: option.label || option,
-            value: option.value || option,
-          })) || [];
-
-        let standardValue: Array<{ label: string; value: string }> = [];
-        let customValue: Array<{ label: string; value: string }> = [];
-
-        if (
-          value &&
-          typeof value === "object" &&
-          value.standard !== undefined
-        ) {
-          standardValue = (value.standard || []).map((v: string) => ({
-            label:
-              standardOptions.find((opt: any) => opt.value === v)?.label || v,
-            value: v,
-          }));
-          customValue = (value.custom || []).map((v: string) => ({
-            label: v,
-            value: v,
-          }));
-        } else if (Array.isArray(value)) {
-          const standardSet = new Set(
-            standardOptions.map((opt: any) => opt.value)
-          );
-          const standardValues: string[] = [];
-          const customValues: string[] = [];
-          value.forEach((v: string) => {
-            if (standardSet.has(v)) standardValues.push(v);
-            else customValues.push(v);
-          });
-          standardValue = standardValues.map((v: string) => ({
-            label:
-              standardOptions.find((opt: any) => opt.value === v)?.label || v,
-            value: v,
-          }));
-          customValue = customValues.map((v: string) => ({
-            label: v,
-            value: v,
-          }));
-        }
-
-        const handleStandardChange = (selected: any) => {
-          const standardValues = selected
-            ? selected.map((item: any) => item.value)
-            : [];
-          const currentFormData = formData[question_id];
-          let currentCustom: string[] = [];
-          if (Array.isArray(currentFormData)) {
-            const standardSet = new Set(
-              standardOptions.map((opt: any) => opt.value)
-            );
-            currentCustom = currentFormData.filter(
-              (v: string) => !standardSet.has(v)
-            );
-          } else if (
-            currentFormData &&
-            typeof currentFormData === "object" &&
-            currentFormData.custom
-          ) {
-            currentCustom = currentFormData.custom;
-          }
-          handleInputChange(question_id, {
-            standard: standardValues,
-            custom: currentCustom,
-          });
-        };
-
-        const handleCustomChange = (selected: any) => {
-          const customValues = selected
-            ? selected.map((item: any) => item.value)
-            : [];
-          const currentFormData = formData[question_id];
-          let currentStandard: string[] = [];
-          if (Array.isArray(currentFormData)) {
-            const standardSet = new Set(
-              standardOptions.map((opt: any) => opt.value)
-            );
-            currentStandard = currentFormData.filter((v: string) =>
-              standardSet.has(v)
-            );
-          } else if (
-            currentFormData &&
-            typeof currentFormData === "object" &&
-            currentFormData.standard
-          ) {
-            currentStandard = currentFormData.standard;
-          }
-          handleInputChange(question_id, {
-            standard: currentStandard,
-            custom: customValues,
-          });
-        };
-
-        // Filter out already selected options from the dropdown
-        const selectedStandardValues = standardValue.map((item) => item.value);
-        const availableOptions = standardOptions.filter(
-          (option: any) => !selectedStandardValues.includes(option.value)
-        );
-
-        return (
-          <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
-            <div className="flex gap-3 flex-col xl:flex-row">
-              <div className="flex-1">
-                <Autocomplete
-                  isMulti={true}
-                  options={availableOptions}
-                  value={standardValue}
-                  onChange={handleStandardChange}
-                  placeholder={`Select ${label.toLowerCase()}`}
-                  fullWidth
-                />
-              </div>
-              <div className="flex-1">
-                <CreatableAutocomplete
-                  isMulti={true}
-                  options={[]}
-                  value={customValue}
-                  onChange={handleCustomChange}
-                  placeholder={`Add custom ${label.toLowerCase()}`}
-                  fullWidth
-                />
-              </div>
-            </div>
-          </div>
-        );
-
-      default:
-        return (
-          <div key={question_id} className="mb-4 w-full">
-            <TextField
-              label={label}
-              type="text"
-              value={value || ""}
-              onChange={(e) => handleInputChange(question_id, e.target.value)}
-              placeholder={`Enter ${label.toLowerCase()}`}
-              fullWidth
-            />
-          </div>
-        );
-    }
-  };
-
   const getGroupTitle = (groupName: string) => {
     const titleMap: Record<string, string> = {
       site_info: "Site Info",
@@ -1688,67 +1375,33 @@ export default function InformationPage() {
                   <div className="flex flex-col gap-2 mt-2">
                     <div className="flex flex-col gap-2 md:flex-row justify-between">
                       <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                        <ContactInfo
+                          icon={
                             <MailOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Email
-                            </span>
-                            {siteDetails?.email &&
-                            siteDetails.email !== "N/A" ? (
-                              <a
-                                href={`mailto:${siteDetails.email}`}
-                                className="text-sm text-[#1677FF] hover:underline break-all"
-                              >
-                                {siteDetails.email}
-                              </a>
-                            ) : (
-                              <span className="text-sm text-[#101828] break-all"></span>
-                            )}
-                          </div>
-                        </div>
+                          }
+                          title="Email"
+                          value={siteDetails?.email}
+                          linkType="mailto"
+                        />
                       </div>
                       <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                        <ContactInfo
+                          icon={
                             <GlobalOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Website
-                            </span>
-                            {siteDetails?.website_url &&
-                            siteDetails.website_url !== "N/A" ? (
-                              <a
-                                href={normalizeUrl(siteDetails.website_url)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm text-[#1677FF] hover:underline break-all"
-                              >
-                                {siteDetails.website_url}
-                              </a>
-                            ) : (
-                              <span className="text-sm text-[#101828] break-all"></span>
-                            )}
-                          </div>
-                        </div>
+                          }
+                          title="Website"
+                          value={siteDetails?.website_url}
+                          linkType="url"
+                        />
                       </div>
                       <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                        <ContactInfo
+                          icon={
                             <PhoneOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Phone
-                            </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {siteDetails?.phone || "N/A"}
-                            </span>
-                          </div>
-                        </div>
+                          }
+                          title="Phone"
+                          value={siteDetails?.phone}
+                        />
                       </div>
                     </div>
                   </div>
@@ -1756,316 +1409,15 @@ export default function InformationPage() {
               </MainCard>
 
               <MainCard className="flex flex-col p-6 mt-4" border={true}>
-                <div className="flex items-center gap-2 pb-2">
-                  <h2 className="text-base font-medium text-gray-800">
-                    Social Profiles
-                  </h2>
-                  <button
-                    onClick={() => setIsSocialProfilesModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit social profiles"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
-                </div>
-                <div className="flex flex-col gap-2 mt-2">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {parseSocialProfileValue(formData.facebook_page_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:facebook"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Facebook
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.facebook_page_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.facebook_page_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(
-                      formData.instagram_profile_url
-                    ) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:instagram"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Instagram
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.instagram_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.instagram_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(
-                      formData.yelp_business_page_url
-                    ) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:yelp"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Yelp
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.yelp_business_page_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.yelp_business_page_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.tiktok_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:tiktok"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            TikTok
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.tiktok_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.tiktok_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.snapchat_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:snapchat"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Snapchat
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.snapchat_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.snapchat_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.twitter_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:twitter"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Twitter
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.twitter_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.twitter_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.linkedIn_page_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:linkedin"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            LinkedIn
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.linkedIn_page_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.linkedIn_page_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.gitHub_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:github"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            GitHub
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.gitHub_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.gitHub_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.youtube_channel_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:youtube"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            YouTube
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.youtube_channel_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.youtube_channel_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(
-                      formData.pinterest_profile_url
-                    ) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:pinterest"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Pinterest
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.pinterest_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.pinterest_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  {!parseSocialProfileValue(formData.facebook_page_url) &&
-                    !parseSocialProfileValue(formData.instagram_profile_url) &&
-                    !parseSocialProfileValue(formData.yelp_business_page_url) &&
-                    !parseSocialProfileValue(formData.tiktok_profile_url) &&
-                    !parseSocialProfileValue(formData.snapchat_profile_url) &&
-                    !parseSocialProfileValue(formData.twitter_profile_url) &&
-                    !parseSocialProfileValue(formData.linkedIn_page_url) &&
-                    !parseSocialProfileValue(formData.gitHub_profile_url) &&
-                    !parseSocialProfileValue(formData.youtube_channel_url) &&
-                    !parseSocialProfileValue(
-                      formData.pinterest_profile_url
-                    ) && (
-                      <p className="text-sm text-gray-500">
-                        No social profiles added
-                      </p>
-                    )}
-                </div>
+                <SocialProfiles
+                  socialProfiles={formData}
+                  isEditable={true}
+                  onEditClick={() => setIsSocialProfilesModalOpen(true)}
+                  showHeader={true}
+                  gridCols="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                  labelAsLink={false}
+                  useNormalizeUrl={true}
+                />
               </MainCard>
 
               <MainCard className="flex flex-col p-6 mt-4" border={true}>
@@ -2086,58 +1438,40 @@ export default function InformationPage() {
                 <div className="flex flex-col gap-2 mt-2">
                   <div className="flex flex-col gap-2 md:flex-row justify-between">
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
-                            Contact Person
-                          </span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {siteDetails?.primary_contact_info?.name || "N/A"}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Contact Person"
+                        value={siteDetails?.primary_contact_info?.name}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Role</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {siteDetails?.primary_contact_info?.role || "N/A"}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Role"
+                        value={siteDetails?.primary_contact_info?.role}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <MailOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Email</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {siteDetails?.primary_contact_info?.email || "N/A"}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Email"
+                        value={siteDetails?.primary_contact_info?.email}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Phone</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {siteDetails?.primary_contact_info?.phone || "N/A"}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Phone"
+                        value={siteDetails?.primary_contact_info?.phone}
+                      />
                     </div>
                   </div>
                 </div>

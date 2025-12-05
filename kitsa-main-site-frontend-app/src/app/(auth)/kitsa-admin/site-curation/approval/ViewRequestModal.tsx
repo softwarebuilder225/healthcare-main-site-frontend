@@ -8,90 +8,9 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 
 // Map imports for coordinate display
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
 
 // Simple Map Component for Site Location
-const SiteLocationMap: React.FC<{
-  latitude?: number;
-  longitude?: number;
-  siteName?: string;
-  title?: string;
-}> = ({ latitude, longitude, siteName, title }) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
-
-  useEffect(() => {
-    if (!mapContainerRef.current || !latitude || !longitude) return;
-
-    // Set Mapbox access token
-    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!accessToken) {
-      console.warn("Mapbox access token not found");
-      return;
-    }
-    mapboxgl.accessToken = accessToken;
-
-    // Create map instance
-    mapRef.current = new mapboxgl.Map({
-      container: mapContainerRef.current,
-      style: "mapbox://styles/mapbox/streets-v12",
-      center: [longitude, latitude],
-      zoom: 12,
-      attributionControl: false,
-    });
-
-    // Add navigation control
-    mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
-
-    // Add marker
-    markerRef.current = new mapboxgl.Marker({
-      color: "#0E82FF",
-      scale: 1.2,
-    })
-      .setLngLat([longitude, latitude])
-      .addTo(mapRef.current);
-
-    // Add popup if site name is provided
-    if (siteName) {
-      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-        `<h3 class="font-semibold text-sm">${siteName}</h3>`
-      );
-
-      markerRef.current.setPopup(popup);
-    }
-
-    // Cleanup function
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-    };
-  }, [latitude, longitude, siteName]);
-
-  if (!latitude || !longitude) {
-    return (
-      <div className="w-full h-[200px] bg-gray-100 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 text-sm">Location not available</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full">
-      {title && (
-        <h4 className="font-semibold text-gray-900 mb-2 text-center">
-          {title}
-        </h4>
-      )}
-      <div className="w-full h-[200px] rounded-lg overflow-hidden border border-gray-200">
-        <div ref={mapContainerRef} className="w-full h-full" />
-      </div>
-    </div>
-  );
-};
 
 export const ViewRequestModal = ({
   isOpen,
