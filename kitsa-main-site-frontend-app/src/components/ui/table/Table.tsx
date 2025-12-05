@@ -27,7 +27,7 @@ import Spin from "@/components/ui/Spin";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 import ActionButtons from "@/components/ui/ActionButtons";
 import { MenuItem } from "@/components/ui/ActionButtons";
-import TrialSearchAutocomplete from "@/app/(auth)/manage-sites/[profileId]/TrialSearchAutocomplete";
+import TrialSearchAutocomplete from "@/components/ui/manage/site/TrialSearchAutocomplete";
 
 type Column<T> = {
   label: string;
@@ -155,8 +155,9 @@ export function LeftDrawer({
           {filters.map((filter, idx) => (
             <div
               key={filter.key}
-              className={`flex ${filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
-                }`}
+              className={`flex ${
+                filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
+              }`}
             >
               <div className={`${filter.showNot ? "flex-1" : ""}`}>
                 {filter.type !== "range" && (
@@ -301,8 +302,8 @@ export function LeftDrawer({
                     const newFilters = [...filters];
                     newFilters[idx].value =
                       typeof selected === "object" &&
-                        selected !== null &&
-                        "value" in selected
+                      selected !== null &&
+                      "value" in selected
                         ? selected.value
                         : "";
                     onChange(newFilters);
@@ -321,12 +322,12 @@ export function LeftDrawer({
                         <label className="block font-medium text-sm mb-1">
                           {filter.label} (
                           {Array.isArray(filter.value) &&
-                            filter.value[0] !== null
+                          filter.value[0] !== null
                             ? filter.value[0]
                             : MIN}{" "}
                           -{" "}
                           {Array.isArray(filter.value) &&
-                            filter.value[1] !== null
+                          filter.value[1] !== null
                             ? filter.value[1]
                             : MAX}
                           )
@@ -334,8 +335,8 @@ export function LeftDrawer({
                         <Range
                           values={
                             Array.isArray(filter.value) &&
-                              filter.value[0] !== null &&
-                              filter.value[1] !== null
+                            filter.value[0] !== null &&
+                            filter.value[1] !== null
                               ? filter.value
                               : [MIN, MAX]
                           }
@@ -351,7 +352,7 @@ export function LeftDrawer({
                             // Calculate left and width for the colored track
                             const left =
                               (((Array.isArray(filter.value) &&
-                                filter.value[0] !== null
+                              filter.value[0] !== null
                                 ? filter.value[0]
                                 : MIN) -
                                 MIN) /
@@ -359,7 +360,7 @@ export function LeftDrawer({
                               100;
                             const right =
                               (((Array.isArray(filter.value) &&
-                                filter.value[1] !== null
+                              filter.value[1] !== null
                                 ? filter.value[1]
                                 : MAX) -
                                 MIN) /
@@ -449,8 +450,9 @@ export function LeftDrawer({
                       Start Date & Time
                     </label>
                     <DateTimePicker
-                      key={`${filter.key}-start-${filter.value?.start_date_time || "empty"
-                        }`}
+                      key={`${filter.key}-start-${
+                        filter.value?.start_date_time || "empty"
+                      }`}
                       value={filter.value?.start_date_time || ""}
                       minDate={filter.min_date || ""}
                       maxDate={filter.max_date || ""}
@@ -473,8 +475,9 @@ export function LeftDrawer({
                       End Date & Time
                     </label>
                     <DateTimePicker
-                      key={`${filter.key}-end-${filter.value?.end_date_time || "empty"
-                        }`}
+                      key={`${filter.key}-end-${
+                        filter.value?.end_date_time || "empty"
+                      }`}
                       value={filter.value?.end_date_time || ""}
                       minDate={
                         filter.value?.start_date_time || filter.min_date || ""
@@ -500,10 +503,11 @@ export function LeftDrawer({
                 Array.isArray(filter.options) &&
                 filter.options.length > 0 && (
                   <div
-                    className={`flex ${filter.horizontal
-                      ? "flex-wrap justify-between flex-row gap-4"
-                      : "flex-col gap-2"
-                      } mt-1`}
+                    className={`flex ${
+                      filter.horizontal
+                        ? "flex-wrap justify-between flex-row gap-4"
+                        : "flex-col gap-2"
+                    } mt-1`}
                   >
                     {filter.options.map((opt, optIdx) => (
                       <label
@@ -552,14 +556,16 @@ export function LeftDrawer({
                       }}
                     />
                     <label
-                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${filter.value === true ? "bg-blue-600" : "bg-gray-300"
-                        }`}
+                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${
+                        filter.value === true ? "bg-blue-600" : "bg-gray-300"
+                      }`}
                     >
                       <span
-                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${filter.value === true
-                          ? "translate-x-6"
-                          : "translate-x-1"
-                          }`}
+                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${
+                          filter.value === true
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
                         style={{ marginTop: "2px" }}
                       />
                     </label>
@@ -600,8 +606,9 @@ export function LeftDrawer({
         <button
           onClick={onApply}
           disabled={loading}
-          className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${loading ? "opacity-80 cursor-wait" : ""
-            }`}
+          className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+            loading ? "opacity-80 cursor-wait" : ""
+          }`}
           style={{
             letterSpacing: 0,
           }}
@@ -735,7 +742,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch { }
+        } catch {}
       }
     }
     return getFullVisibilityMap();
@@ -907,18 +914,18 @@ export default function Table<T extends object>({
     searchedAndSortedData.length > 0 &&
     (isMultipleSelectable
       ? searchedAndSortedData.every((row: any, idx) => {
-        const rowKey = row.id ?? row.uuid ?? idx;
-        return selectedRows[rowKey];
-      })
+          const rowKey = row.id ?? row.uuid ?? idx;
+          return selectedRows[rowKey];
+        })
       : Object.keys(selectedRows).length === 1);
   const isIndeterminate =
     !isAllSelected &&
     searchedAndSortedData &&
     (isMultipleSelectable
       ? searchedAndSortedData.some((row: any, idx) => {
-        const rowKey = row.id ?? row.uuid ?? idx;
-        return selectedRows[rowKey];
-      })
+          const rowKey = row.id ?? row.uuid ?? idx;
+          return selectedRows[rowKey];
+        })
       : Object.keys(selectedRows).length > 0);
 
   // Set indeterminate state on select all checkbox
@@ -954,7 +961,9 @@ export default function Table<T extends object>({
   const { start, end } = getCurrentPageRange();
 
   // Drag & drop state
-  const [draggingRowKey, setDraggingRowKey] = useState<string | number | null>(null);
+  const [draggingRowKey, setDraggingRowKey] = useState<string | number | null>(
+    null
+  );
 
   // Utility: is a row currently loading (normalize to string for robust matching)
   const isRowLoading = (rowKey: string | number) =>
@@ -976,16 +985,26 @@ export default function Table<T extends object>({
   };
 
   const handleDrop = (e: React.DragEvent, dropKey: string | number) => {
-    if (!isRowDraggable || draggingRowKey == null || isRowLoading(dropKey) || disableDnDGlobal) return;
+    if (
+      !isRowDraggable ||
+      draggingRowKey == null ||
+      isRowLoading(dropKey) ||
+      disableDnDGlobal
+    )
+      return;
     e.preventDefault();
 
     const currentOrder = searchedAndSortedData.map((row: any, idx: number) => {
-      const key = getRowId?.(row, idx) ?? (row.id ?? row.uuid ?? String(idx));
+      const key = getRowId?.(row, idx) ?? row.id ?? row.uuid ?? String(idx);
       return { id: key, row };
     });
 
-    const fromIdx = currentOrder.findIndex((x) => String(x.id) === String(draggingRowKey));
-    const toIdx = currentOrder.findIndex((x) => String(x.id) === String(dropKey));
+    const fromIdx = currentOrder.findIndex(
+      (x) => String(x.id) === String(draggingRowKey)
+    );
+    const toIdx = currentOrder.findIndex(
+      (x) => String(x.id) === String(dropKey)
+    );
     if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) {
       setDraggingRowKey(null);
       return;
@@ -1067,12 +1086,15 @@ export default function Table<T extends object>({
                               {searchedAndSortedData.length}
                             </span>
                             {" of "}
-                            <span className="font-bold">{pagination.total}</span>
+                            <span className="font-bold">
+                              {pagination.total}
+                            </span>
                             {" results"}
                           </>
                         ) : (
                           <>
-                            Showing <span className="font-semibold">{start}</span>
+                            Showing{" "}
+                            <span className="font-semibold">{start}</span>
                             {" - "}
                             <span className="font-semibold">{end}</span>
                             {" of "}
@@ -1190,32 +1212,33 @@ export default function Table<T extends object>({
                   {visibleColumns.map((col) => (
                     <th
                       key={col.accessor as string}
-                      className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
-                        }`}
+                      className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
+                        col.sortable ? "cursor-pointer group" : ""
+                      }`}
                       style={col.width ? { width: col.width } : undefined}
                       onClick={
                         col.sortable
                           ? () => {
-                            console.log(
-                              "Column clicked:",
-                              col.accessor,
-                              "current sortBy:",
-                              sortBy,
-                              "current direction:",
-                              sortDirection
-                            );
-                            if (sortBy !== col.accessor) {
-                              setSortBy(col.accessor as string);
-                              setSortDirection("asc");
-                            } else if (sortDirection === "asc") {
-                              setSortDirection("desc");
-                            } else if (sortDirection === "desc") {
-                              setSortBy(null);
-                              setSortDirection(null);
-                            } else {
-                              setSortDirection("asc");
+                              console.log(
+                                "Column clicked:",
+                                col.accessor,
+                                "current sortBy:",
+                                sortBy,
+                                "current direction:",
+                                sortDirection
+                              );
+                              if (sortBy !== col.accessor) {
+                                setSortBy(col.accessor as string);
+                                setSortDirection("asc");
+                              } else if (sortDirection === "asc") {
+                                setSortDirection("desc");
+                              } else if (sortDirection === "desc") {
+                                setSortBy(null);
+                                setSortDirection(null);
+                              } else {
+                                setSortDirection("asc");
+                              }
                             }
-                          }
                           : undefined
                       }
                     >
@@ -1224,19 +1247,21 @@ export default function Table<T extends object>({
                         {col.sortable && (
                           <span className="flex flex-col ml-1 gap-[2px]">
                             <CaretUpOutlined
-                              className={`text-xs ${sortBy === col.accessor &&
+                              className={`text-xs ${
+                                sortBy === col.accessor &&
                                 sortDirection === "asc"
-                                ? "text-[#D9D9D9] font-semibold"
-                                : "text-[#8C8C8C]"
-                                }`}
+                                  ? "text-[#D9D9D9] font-semibold"
+                                  : "text-[#8C8C8C]"
+                              }`}
                               style={{ fontSize: "10px" }}
                             />
                             <CaretDownOutlined
-                              className={`text-xs -mt-1 ${sortBy === col.accessor &&
+                              className={`text-xs -mt-1 ${
+                                sortBy === col.accessor &&
                                 sortDirection === "desc"
-                                ? "text-[#D9D9D9] font-semibold"
-                                : "text-[#8C8C8C]"
-                                }`}
+                                  ? "text-[#D9D9D9] font-semibold"
+                                  : "text-[#8C8C8C]"
+                              }`}
                               style={{ fontSize: "10px" }}
                             />
                           </span>
@@ -1278,46 +1303,64 @@ export default function Table<T extends object>({
                 ) : (
                   searchedAndSortedData?.map((row: any, idx: number) => {
                     const rowKey =
-                      getRowId?.(row, idx) ?? (row.id ?? row.uuid ?? idx);
+                      getRowId?.(row, idx) ?? row.id ?? row.uuid ?? idx;
                     const rowIsLoading = isRowLoading(rowKey);
                     const disableDnD = rowIsLoading || disableDnDGlobal;
 
                     return (
                       <React.Fragment key={rowKey}>
                         <tr
-                          className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${expandableRows ? "cursor-pointer" : ""} ${isRowDraggable ? "draggable" : ""} ${rowIsLoading ? "opacity-80" : ""}`}
-                          onClick={expandableRows ? () => handleExpand(rowKey as number) : undefined}
+                          className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
+                            expandableRows ? "cursor-pointer" : ""
+                          } ${isRowDraggable ? "draggable" : ""} ${
+                            rowIsLoading ? "opacity-80" : ""
+                          }`}
+                          onClick={
+                            expandableRows
+                              ? () => handleExpand(rowKey as number)
+                              : undefined
+                          }
                           draggable={isRowDraggable && !disableDnD}
                           onDragStart={
                             isRowDraggable && !disableDnD
                               ? (e) => {
-                                e.stopPropagation();
-                                handleDragStart(rowKey);
-                              }
+                                  e.stopPropagation();
+                                  handleDragStart(rowKey);
+                                }
                               : undefined
                           }
                           onDragOver={
                             isRowDraggable && !disableDnD
                               ? (e) => {
-                                e.stopPropagation();
-                                handleDragOver(e, rowKey);
-                              }
+                                  e.stopPropagation();
+                                  handleDragOver(e, rowKey);
+                                }
                               : undefined
                           }
                           onDrop={
                             isRowDraggable && !disableDnD
                               ? (e) => {
-                                e.stopPropagation();
-                                handleDrop(e, rowKey);
-                              }
+                                  e.stopPropagation();
+                                  handleDrop(e, rowKey);
+                                }
                               : undefined
                           }
                         >
                           {/* Drag handle cell */}
                           {isRowDraggable && (
                             <td
-                              className={`px-2 py-2 select-none ${rowIsLoading || disableDnDGlobal ? "cursor-not-allowed" : "cursor-grab"}`}
-                              title={rowIsLoading ? "Reordering..." : disableDnDGlobal ? "Reorder in progress…" : "Drag to reorder"}
+                              className={`px-2 py-2 select-none ${
+                                rowIsLoading || disableDnDGlobal
+                                  ? "cursor-not-allowed"
+                                  : "cursor-grab"
+                              }`}
+                              title={
+                                rowIsLoading
+                                  ? "Reordering..."
+                                  : disableDnDGlobal
+                                  ? "Reorder in progress…"
+                                  : "Drag to reorder"
+                              }
                               onClick={(e) => e.stopPropagation()}
                             >
                               {rowIsLoading ? (
@@ -1333,7 +1376,9 @@ export default function Table<T extends object>({
                               className="pl-4 border-b border-[#E0E0E0]"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <button onClick={() => handleExpand(rowKey as number)}>
+                              <button
+                                onClick={() => handleExpand(rowKey as number)}
+                              >
                                 {expandedRows[rowKey as number] ? (
                                   <CaretDownOutlined
                                     style={{ fontSize: 12, color: "#0000008a" }}
@@ -1361,7 +1406,13 @@ export default function Table<T extends object>({
                                     {col.renderCell(
                                       row,
                                       row[col.accessor as keyof typeof row],
-                                      (val) => onEditCell(row, col, val, rowKey as number)
+                                      (val) =>
+                                        onEditCell(
+                                          row,
+                                          col,
+                                          val,
+                                          rowKey as number
+                                        )
                                     )}
                                   </div>
                                 ) : (
@@ -1369,7 +1420,7 @@ export default function Table<T extends object>({
                                     className="input input-sm"
                                     value={
                                       row[
-                                      col.accessor as keyof typeof row
+                                        col.accessor as keyof typeof row
                                       ] as any
                                     }
                                     onChange={(e) => {
@@ -1388,7 +1439,7 @@ export default function Table<T extends object>({
                                 col.renderCell(
                                   row,
                                   row[col.accessor as keyof typeof row],
-                                  () => { }
+                                  () => {}
                                 )
                               ) : (
                                 (row[col.accessor as keyof typeof row] as any)

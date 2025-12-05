@@ -84,6 +84,14 @@ const Header: React.FC = () => {
     };
   }, []);
 
+  // Clear active organization when user is not authenticated
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setActiveOrganization(null);
+      setAvailableOrganizations([]);
+    }
+  }, [isAuthenticated]);
+
   useEffect(() => {
     const userData = localStorage.getItem("user-data");
 

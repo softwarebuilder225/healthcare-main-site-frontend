@@ -110,3 +110,46 @@ export const normalizeUrl = (url: string): string => {
   // Otherwise, assume it's a domain and add https://
   return `https://${url}`;
 };
+
+// Coordinate validation functions
+export const isValidCoordinate = (value: any): boolean => {
+  if (typeof value !== "number") return false;
+  return !isNaN(value) && isFinite(value);
+};
+
+export const isValidLatitude = (lat: number): boolean => {
+  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
+};
+
+export const isValidLongitude = (lng: number): boolean => {
+  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
+};
+
+// Social profile parsing functions
+// Helper function to parse social profile string format: "{'standard': '...'}"
+export const parseSocialProfileValue = (value: any): string => {
+  if (!value) return "";
+  if (typeof value === "string") {
+    // Try to parse the string format: "{'standard': '...'}"
+    try {
+      // Replace single quotes with double quotes for JSON parsing
+      const jsonString = value.replace(/'/g, '"');
+      const parsed = JSON.parse(jsonString);
+      if (parsed.standard) {
+        return parsed.standard;
+      }
+    } catch (e) {
+      // If parsing fails, return the value as-is (might be a plain URL)
+      return value;
+    }
+  } else if (typeof value === "object" && value.standard) {
+    return value.standard;
+  }
+  return value || "";
+};
+
+// Helper function to format social profile URL to string format: "{'standard': '...'}"
+export const formatSocialProfileValue = (url: string): string => {
+  if (!url || !url.trim()) return "";
+  return JSON.stringify({ standard: url.trim() }).replace(/"/g, "'");
+};

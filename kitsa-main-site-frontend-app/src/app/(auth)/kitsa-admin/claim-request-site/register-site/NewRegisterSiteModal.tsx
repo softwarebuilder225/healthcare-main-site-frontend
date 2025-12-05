@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -7,35 +7,16 @@ import * as Yup from "yup";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 
 import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
 import { CreateSiteForm } from "@/types/managed_sites/site_register";
-
-// Map imports
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
+import { isValidLatitude, isValidLongitude } from "@/utils";
 
 // Initialize the countries library
 countries.registerLocale(en);
-
-// Helper function to validate coordinates
-const isValidCoordinate = (value: any): boolean => {
-  if (typeof value !== "number") return false;
-  return !isNaN(value) && isFinite(value);
-};
-
-// Helper function to validate latitude
-const isValidLatitude = (lat: number): boolean => {
-  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
-};
-
-// Helper function to validate longitude
-const isValidLongitude = (lng: number): boolean => {
-  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
-};
 
 // Validation schema
 const CreateSiteSchema = Yup.object({
@@ -63,146 +44,6 @@ const CreateSiteSchema = Yup.object({
 });
 
 type CreateSiteFormValues = Yup.InferType<typeof CreateSiteSchema>;
-
-// Simple Map Component for Site Location
-const SiteLocationMap: React.FC<{
-  latitude?: number;
-  longitude?: number;
-  siteName?: string;
-  onMapClick?: (lat: number, lng: number) => void;
-}> = ({ latitude = 0, longitude = 0, siteName, onMapClick }) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
-
-  // Validate coordinates
-  const validLatitude =
-    latitude !== undefined && isValidLatitude(latitude) ? latitude : null;
-  const validLongitude =
-    longitude !== undefined && isValidLongitude(longitude) ? longitude : null;
-
-  // Initialize map when valid coordinates are available
-  useEffect(() => {
-    if (
-      !mapContainerRef.current ||
-      validLatitude === null ||
-      validLongitude === null
-    )
-      return;
-
-    // Set Mapbox access token
-    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!accessToken) {
-      console.warn("Mapbox access token not found");
-      return;
-    }
-    mapboxgl.accessToken = accessToken;
-
-    // Create map instance only if it doesn't exist
-    if (!mapRef.current) {
-      try {
-        mapRef.current = new mapboxgl.Map({
-          container: mapContainerRef.current,
-          style: "mapbox://styles/mapbox/streets-v12",
-          center: [validLongitude, validLatitude],
-          zoom: 12,
-          attributionControl: false,
-        });
-
-        // Add navigation control
-        mapRef.current.addControl(
-          new mapboxgl.NavigationControl(),
-          "top-right"
-        );
-
-        // Handle map clicks to update coordinates
-        if (onMapClick) {
-          mapRef.current.on("click", (e) => {
-            const { lng, lat } = e.lngLat;
-            onMapClick(lat, lng);
-
-            // Update marker position immediately
-            if (markerRef.current) {
-              markerRef.current.setLngLat([lng, lat]);
-            } else if (mapRef.current) {
-              // Create new marker if it doesn't exist
-              markerRef.current = new mapboxgl.Marker({
-                color: "#FF5722",
-                scale: 1.2,
-              })
-                .setLngLat([lng, lat])
-                .addTo(mapRef.current);
-            }
-          });
-        }
-      } catch (error) {
-        console.error("Error initializing map:", error);
-        return;
-      }
-    }
-
-    // Cleanup function
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-        markerRef.current = null;
-      }
-    };
-  }, [validLatitude, validLongitude]); // Depend on valid coordinates
-
-  // Add marker after map is created
-  useEffect(() => {
-    if (!mapRef.current || !validLatitude || !validLongitude) return;
-
-    try {
-      // Create marker if it doesn't exist
-      if (!markerRef.current) {
-        markerRef.current = new mapboxgl.Marker({
-          color: "#0E82FF",
-          scale: 1.2,
-        })
-          .setLngLat([validLongitude, validLatitude])
-          .addTo(mapRef.current);
-
-        // Add popup if site name is provided
-        if (siteName) {
-          const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-            `<h3 class="font-semibold text-sm">${siteName}</h3>`
-          );
-          markerRef.current.setPopup(popup);
-        }
-      } else {
-        // Update existing marker position
-        markerRef.current.setLngLat([validLongitude, validLatitude]);
-      }
-    } catch (error) {
-      console.error("Error updating marker position:", error);
-    }
-  }, [validLatitude, validLongitude, siteName]);
-
-  if (validLatitude === null || validLongitude === null) {
-    return (
-      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 text-sm">
-          {latitude !== undefined && longitude !== undefined
-            ? "Invalid coordinates - please enter valid latitude (-90 to 90) and longitude (-180 to 180)"
-            : "Location not available"}
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
-      <div
-        key={`${validLatitude}-${validLongitude}`}
-        ref={mapContainerRef}
-        className="w-full h-full"
-      />
-    </div>
-  );
-};
 
 // Add/Edit Organization Modal Component
 export default function CreateSiteModal({
