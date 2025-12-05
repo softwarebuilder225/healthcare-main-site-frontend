@@ -22,6 +22,7 @@ import {
   updateTrialDeliverables,
   getAvailableDeliverables,
   updateDeliverable,
+  reorderTrialDeliverables,
 } from "@/app/api/my-trials/apb";
 import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
@@ -128,21 +129,19 @@ export default function MyTrialDeliverablesPage() {
       return ao - bo;
     });
 
-  const fetchDeliverables = async () => {
+  const fetchDeliverables = async (): Promise<DeliverableRow[]> => {
     try {
       const resp = await getTrialDeliverables(numericTrialId);
-      const deliverables: DeliverableRow[] = (resp?.deliverables ||
-        []) as DeliverableRow[];
+      const deliverables: DeliverableRow[] = (resp?.deliverables || []) as DeliverableRow[];
       const sorted = sortByDisplayOrder(deliverables);
+
       setAllDeliverables(sorted);
-      setPagination((p) => ({
-        ...p,
-        total: sorted.length,
-      }));
-      // initialize current page slice
-      setVisibleDeliverables(sorted.slice(0, pagination.pageSize));
+      setVisibleDeliverables(sorted); // show all, no pagination
+
+      return sorted;
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial deliverables");
+      return [];
     }
   };
 
@@ -176,31 +175,12 @@ export default function MyTrialDeliverablesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [numericTrialId]);
 
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize, page: 1 })), // reset page when size changes
-  });
-
-  // client-side paginate the already-fetched list
-  useEffect(() => {
-    if (isInitialLoad) return;
-    const startIdx = (pagination.page - 1) * pagination.pageSize;
-    const endIdx = startIdx + pagination.pageSize;
-    setVisibleDeliverables(allDeliverables.slice(startIdx, endIdx));
-  }, [pagination.page, pagination.pageSize, isInitialLoad, allDeliverables]);
-
   // Refresh helper after mutations: refetch full list, then slice current page
   const refreshCurrentPage = async () => {
     setLoading(true);
     try {
-      await fetchDeliverables();
-      const startIdx = (pagination.page - 1) * pagination.pageSize;
-      const endIdx = startIdx + pagination.pageSize;
-      setVisibleDeliverables((prev) => allDeliverables.slice(startIdx, endIdx));
+      const latest = await fetchDeliverables();
+      setVisibleDeliverables(latest); // ensure we use the latest data
     } finally {
       setLoading(false);
     }
@@ -275,7 +255,9 @@ export default function MyTrialDeliverablesPage() {
       );
       const deliverable_uq_ids = selected.map((d) => d.deliverable_uq_id);
       await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
-      await refreshCurrentPage();
+
+      await refreshCurrentPage(); // table data count updates here
+
       showSuccessToast("Deliverables selection saved.");
       setShowAddDeliverableModal(false);
     } catch (err: any) {
@@ -474,13 +456,13 @@ export default function MyTrialDeliverablesPage() {
 
   const tableButtons = isKitsaAdmin
     ? [
-        {
-          onClick: openAddDeliverableModal,
-          ariaLabel: "add-deliverable",
-          title: "Add Deliverable",
-          variant: "primary" as const,
-        },
-      ]
+      {
+        onClick: openAddDeliverableModal,
+        ariaLabel: "add-deliverable",
+        title: "Add Deliverable",
+        variant: "primary" as const,
+      },
+    ]
     : [];
 
   const breadcrumbLinks = [
@@ -489,6 +471,39 @@ export default function MyTrialDeliverablesPage() {
       title: trialDetails?.trial_id ?? String(trialId),
     },
   ];
+
+  // Persist reordered rows
+  const [reorderingRowIds, setReorderingRowIds] = useState<Array<string | number>>([]);
+  const handleReorderDeliverables = async (
+    nextOrder: { id: string | number; row: DeliverableRow }[],
+    meta?: { draggedId: string | number }
+  ) => {
+    const prev = allDeliverables;
+    const nextIds = nextOrder.map((x) => Number(x.row.id));
+
+    // show spinner on dragged row, and disable DnD globally (Table does this when any loadingRowIds exist)
+    const draggedId = meta?.draggedId ?? nextOrder[0]?.id;
+    setReorderingRowIds([draggedId as any]); // type-agnostic; Table compares as strings
+
+    // optimistic UI
+    const nextVisible = nextOrder.map((x, idx) => ({
+      ...x.row,
+      display_order: idx + 1,
+    }));
+    setAllDeliverables(nextVisible);
+    setVisibleDeliverables(nextVisible);
+
+    try {
+      await reorderTrialDeliverables(numericTrialId, nextIds);
+      await fetchDeliverables();
+    } catch (e) {
+      console.error("Failed to reorder deliverables", e);
+      setAllDeliverables(prev);
+      setVisibleDeliverables(prev);
+    } finally {
+      setReorderingRowIds([]); // re-enable DnD
+    }
+  };
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -502,8 +517,8 @@ export default function MyTrialDeliverablesPage() {
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-              : trialDetails.trial_id
+                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+                : trialDetails.trial_id
           }
           subheading={"KScribe Design Studio"}
         />
@@ -578,11 +593,14 @@ export default function MyTrialDeliverablesPage() {
           loading={loading}
           filters={[]}
           buttons={tableButtons}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
-          pagination={pagination}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
+          isRowDraggable
+          getRowId={(row) => row.id}
+          onReorderRows={handleReorderDeliverables}
+          loadingRowIds={reorderingRowIds} // spinner on dragged row and prevent more DnD
         />
       </MainCard>
 

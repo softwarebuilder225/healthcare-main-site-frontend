@@ -82,6 +82,34 @@ const isValidLongitude = (lng: number): boolean => {
   return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
 };
 
+// Helper function to parse social profile string format: "{'standard': '...'}"
+const parseSocialProfileValue = (value: any): string => {
+  if (!value) return "";
+  if (typeof value === "string") {
+    // Try to parse the string format: "{'standard': '...'}"
+    try {
+      // Replace single quotes with double quotes for JSON parsing
+      const jsonString = value.replace(/'/g, '"');
+      const parsed = JSON.parse(jsonString);
+      if (parsed.standard) {
+        return parsed.standard;
+      }
+    } catch (e) {
+      // If parsing fails, return the value as-is (might be a plain URL)
+      return value;
+    }
+  } else if (typeof value === "object" && value.standard) {
+    return value.standard;
+  }
+  return value || "";
+};
+
+// Helper function to format social profile URL to string format: "{'standard': '...'}"
+const formatSocialProfileValue = (url: string): string => {
+  if (!url || !url.trim()) return "";
+  return JSON.stringify({ standard: url.trim() }).replace(/"/g, "'");
+};
+
 const SiteLocationMap: React.FC<{
   latitude?: number;
   longitude?: number;
@@ -430,12 +458,29 @@ export default function InformationPage() {
       const responseData = await getOrgDetailQA(String(profileId));
       if (responseData.status === "success" && responseData.data?.groups) {
         const formDataFromAPI: Record<string, any> = {};
+        const socialProfileFields = [
+          "facebook_page_url",
+          "instagram_profile_url",
+          "yelp_business_page_url",
+          "tiktok_profile_url",
+          "snapchat_profile_url",
+          "twitter_profile_url",
+          "linkedIn_page_url",
+          "gitHub_profile_url",
+          "youtube_channel_url",
+          "pinterest_profile_url",
+        ];
+
         Object.entries(responseData.data.groups).forEach(
           ([, groupData]: [string, any]) => {
             Object.entries(groupData).forEach(
               ([questionId, value]: [string, any]) => {
                 if (value !== null && value !== undefined) {
-                  if (
+                  // Handle social profile fields - parse the string format
+                  if (socialProfileFields.includes(questionId)) {
+                    formDataFromAPI[questionId] =
+                      parseSocialProfileValue(value);
+                  } else if (
                     typeof value === "object" &&
                     value.standard !== undefined
                   ) {
@@ -695,7 +740,21 @@ export default function InformationPage() {
   const handleUpdateSocialProfiles = async (data: any) => {
     setModalLoading(true);
     try {
-      // Update formData with social profile values
+      // Social profile fields that need to be saved in the special string format
+      const socialProfileFields = [
+        "facebook_page_url",
+        "instagram_profile_url",
+        "yelp_business_page_url",
+        "tiktok_profile_url",
+        "snapchat_profile_url",
+        "twitter_profile_url",
+        "linkedIn_page_url",
+        "gitHub_profile_url",
+        "youtube_channel_url",
+        "pinterest_profile_url",
+      ];
+
+      // Update formData with social profile values (store as plain URLs for display)
       const updatedFormData = {
         ...formData,
         facebook_page_url: data.facebook_page_url?.trim() || "",
@@ -709,9 +768,8 @@ export default function InformationPage() {
         youtube_channel_url: data.youtube_channel_url?.trim() || "",
         pinterest_profile_url: data.pinterest_profile_url?.trim() || "",
       };
-      setFormData(updatedFormData);
 
-      // Build payload with updated formData
+      // Build payload - format social profiles as strings: "{'standard': '...'}"
       const defMap = buildDefinitionMap(qaDefinitions);
       const payload: Record<string, any> = {};
 
@@ -719,7 +777,16 @@ export default function InformationPage() {
         const def = defMap[questionId];
         if (!def) return;
 
-        if (def.form_field_type === "multiselect_with_other") {
+        // Handle social profile fields - format as string: "{'standard': '...'}"
+        if (socialProfileFields.includes(questionId)) {
+          const url = value as string;
+          if (url && url.trim()) {
+            payload[questionId] = formatSocialProfileValue(url);
+          } else {
+            // If empty, send empty string
+            payload[questionId] = "";
+          }
+        } else if (def.form_field_type === "multiselect_with_other") {
           if (
             value &&
             typeof value === "object" &&
@@ -778,15 +845,19 @@ export default function InformationPage() {
       });
 
       if (response.status === "success") {
+        // Only update formData after successful API response
+        setFormData(updatedFormData);
         showSuccessToast(
           response?.message || "Social profiles updated successfully!"
         );
         setIsSocialProfilesModalOpen(false);
       } else {
         showErrorToast(response.message || "Failed to update social profiles");
+        // Don't update formData if API call failed
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to update social profiles.");
+      // Don't update formData if API call failed
     } finally {
       setModalLoading(false);
     }
@@ -1528,7 +1599,7 @@ export default function InformationPage() {
                 </div>
                 <div className="flex flex-col gap-2 mt-2">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {formData.facebook_page_url && (
+                    {parseSocialProfileValue(formData.facebook_page_url) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:facebook"
@@ -1539,17 +1610,25 @@ export default function InformationPage() {
                             Facebook
                           </span>
                           <a
-                            href={normalizeUrl(formData.facebook_page_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.facebook_page_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.facebook_page_url}
+                            {parseSocialProfileValue(
+                              formData.facebook_page_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.instagram_profile_url && (
+                    {parseSocialProfileValue(
+                      formData.instagram_profile_url
+                    ) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:instagram"
@@ -1560,17 +1639,25 @@ export default function InformationPage() {
                             Instagram
                           </span>
                           <a
-                            href={normalizeUrl(formData.instagram_profile_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.instagram_profile_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.instagram_profile_url}
+                            {parseSocialProfileValue(
+                              formData.instagram_profile_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.yelp_business_page_url && (
+                    {parseSocialProfileValue(
+                      formData.yelp_business_page_url
+                    ) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:yelp"
@@ -1581,17 +1668,23 @@ export default function InformationPage() {
                             Yelp
                           </span>
                           <a
-                            href={normalizeUrl(formData.yelp_business_page_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.yelp_business_page_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.yelp_business_page_url}
+                            {parseSocialProfileValue(
+                              formData.yelp_business_page_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.tiktok_profile_url && (
+                    {parseSocialProfileValue(formData.tiktok_profile_url) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:tiktok"
@@ -1602,17 +1695,23 @@ export default function InformationPage() {
                             TikTok
                           </span>
                           <a
-                            href={normalizeUrl(formData.tiktok_profile_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.tiktok_profile_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.tiktok_profile_url}
+                            {parseSocialProfileValue(
+                              formData.tiktok_profile_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.snapchat_profile_url && (
+                    {parseSocialProfileValue(formData.snapchat_profile_url) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:snapchat"
@@ -1623,17 +1722,23 @@ export default function InformationPage() {
                             Snapchat
                           </span>
                           <a
-                            href={normalizeUrl(formData.snapchat_profile_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.snapchat_profile_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.snapchat_profile_url}
+                            {parseSocialProfileValue(
+                              formData.snapchat_profile_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.twitter_profile_url && (
+                    {parseSocialProfileValue(formData.twitter_profile_url) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:twitter"
@@ -1644,17 +1749,23 @@ export default function InformationPage() {
                             Twitter
                           </span>
                           <a
-                            href={normalizeUrl(formData.twitter_profile_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.twitter_profile_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.twitter_profile_url}
+                            {parseSocialProfileValue(
+                              formData.twitter_profile_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.linkedIn_page_url && (
+                    {parseSocialProfileValue(formData.linkedIn_page_url) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:linkedin"
@@ -1665,17 +1776,23 @@ export default function InformationPage() {
                             LinkedIn
                           </span>
                           <a
-                            href={normalizeUrl(formData.linkedIn_page_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.linkedIn_page_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.linkedIn_page_url}
+                            {parseSocialProfileValue(
+                              formData.linkedIn_page_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.gitHub_profile_url && (
+                    {parseSocialProfileValue(formData.gitHub_profile_url) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:github"
@@ -1686,17 +1803,23 @@ export default function InformationPage() {
                             GitHub
                           </span>
                           <a
-                            href={normalizeUrl(formData.gitHub_profile_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.gitHub_profile_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.gitHub_profile_url}
+                            {parseSocialProfileValue(
+                              formData.gitHub_profile_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.youtube_channel_url && (
+                    {parseSocialProfileValue(formData.youtube_channel_url) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:youtube"
@@ -1707,17 +1830,25 @@ export default function InformationPage() {
                             YouTube
                           </span>
                           <a
-                            href={normalizeUrl(formData.youtube_channel_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.youtube_channel_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.youtube_channel_url}
+                            {parseSocialProfileValue(
+                              formData.youtube_channel_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
-                    {formData.pinterest_profile_url && (
+                    {parseSocialProfileValue(
+                      formData.pinterest_profile_url
+                    ) && (
                       <div className="flex items-center gap-3 text-gray-700">
                         <Icon
                           icon="simple-icons:pinterest"
@@ -1728,27 +1859,35 @@ export default function InformationPage() {
                             Pinterest
                           </span>
                           <a
-                            href={normalizeUrl(formData.pinterest_profile_url)}
+                            href={normalizeUrl(
+                              parseSocialProfileValue(
+                                formData.pinterest_profile_url
+                              )
+                            )}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:underline break-all"
                           >
-                            {formData.pinterest_profile_url}
+                            {parseSocialProfileValue(
+                              formData.pinterest_profile_url
+                            )}
                           </a>
                         </div>
                       </div>
                     )}
                   </div>
-                  {!formData.facebook_page_url &&
-                    !formData.instagram_profile_url &&
-                    !formData.yelp_business_page_url &&
-                    !formData.tiktok_profile_url &&
-                    !formData.snapchat_profile_url &&
-                    !formData.twitter_profile_url &&
-                    !formData.linkedIn_page_url &&
-                    !formData.gitHub_profile_url &&
-                    !formData.youtube_channel_url &&
-                    !formData.pinterest_profile_url && (
+                  {!parseSocialProfileValue(formData.facebook_page_url) &&
+                    !parseSocialProfileValue(formData.instagram_profile_url) &&
+                    !parseSocialProfileValue(formData.yelp_business_page_url) &&
+                    !parseSocialProfileValue(formData.tiktok_profile_url) &&
+                    !parseSocialProfileValue(formData.snapchat_profile_url) &&
+                    !parseSocialProfileValue(formData.twitter_profile_url) &&
+                    !parseSocialProfileValue(formData.linkedIn_page_url) &&
+                    !parseSocialProfileValue(formData.gitHub_profile_url) &&
+                    !parseSocialProfileValue(formData.youtube_channel_url) &&
+                    !parseSocialProfileValue(
+                      formData.pinterest_profile_url
+                    ) && (
                       <p className="text-sm text-gray-500">
                         No social profiles added
                       </p>
@@ -2364,16 +2503,26 @@ export default function InformationPage() {
           onClose={() => setIsSocialProfilesModalOpen(false)}
           onConfirm={handleUpdateSocialProfiles}
           currentData={{
-            facebook_page_url: formData.facebook_page_url || "",
-            instagram_profile_url: formData.instagram_profile_url || "",
-            yelp_business_page_url: formData.yelp_business_page_url || "",
-            tiktok_profile_url: formData.tiktok_profile_url || "",
-            snapchat_profile_url: formData.snapchat_profile_url || "",
-            twitter_profile_url: formData.twitter_profile_url || "",
-            linkedIn_page_url: formData.linkedIn_page_url || "",
-            gitHub_profile_url: formData.gitHub_profile_url || "",
-            youtube_channel_url: formData.youtube_channel_url || "",
-            pinterest_profile_url: formData.pinterest_profile_url || "",
+            facebook_page_url:
+              parseSocialProfileValue(formData.facebook_page_url) || "",
+            instagram_profile_url:
+              parseSocialProfileValue(formData.instagram_profile_url) || "",
+            yelp_business_page_url:
+              parseSocialProfileValue(formData.yelp_business_page_url) || "",
+            tiktok_profile_url:
+              parseSocialProfileValue(formData.tiktok_profile_url) || "",
+            snapchat_profile_url:
+              parseSocialProfileValue(formData.snapchat_profile_url) || "",
+            twitter_profile_url:
+              parseSocialProfileValue(formData.twitter_profile_url) || "",
+            linkedIn_page_url:
+              parseSocialProfileValue(formData.linkedIn_page_url) || "",
+            gitHub_profile_url:
+              parseSocialProfileValue(formData.gitHub_profile_url) || "",
+            youtube_channel_url:
+              parseSocialProfileValue(formData.youtube_channel_url) || "",
+            pinterest_profile_url:
+              parseSocialProfileValue(formData.pinterest_profile_url) || "",
           }}
           loading={modalLoading}
         />
