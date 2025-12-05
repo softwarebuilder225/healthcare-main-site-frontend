@@ -316,7 +316,12 @@ const SmartMatchDetailPage = ({
       const { data: { volunteer_id } = {} } = await filterPrescreeningTrials(
         payload
       );
-      router.push(`/prescreening/${trialId}/volunteers/${volunteer_id}`);
+
+      if (!volunteer_id) {
+        console.error("No next volunteer found");
+      } else {
+        router.push(`/prescreening/${trialId}/volunteers/${volunteer_id}`);
+      }
     } catch (error: any) {
       console.error(error.message || "Failed to save and navigate");
     } finally {
