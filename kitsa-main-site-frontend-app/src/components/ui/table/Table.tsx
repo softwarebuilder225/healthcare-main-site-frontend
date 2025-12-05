@@ -116,6 +116,8 @@ type TableProps<T> = {
     meta?: { draggedId: string | number }
   ) => void;
   loadingRowIds?: Array<string | number>;
+  // New: optional "Data Hub" button slot rendered where "Total items" used to be
+  headerButton?: ButtonProps;
 };
 
 type LeftDrawerProps = {
@@ -644,11 +646,11 @@ export default function Table<T extends object>({
   isBasicTable = false,
   trialSearchAutocomplete,
   isColumnVisibilityEnabled = true,
-  // new props
   isRowDraggable = false,
   getRowId,
   onReorderRows,
   loadingRowIds = [],
+  headerButton,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -1082,12 +1084,19 @@ export default function Table<T extends object>({
                       </span>
                     )
                   ) : (
-                    <span className="text-sm text-gray-700 whitespace-nowrap">
-                      Total items:{" "}
-                      <span className="font-semibold">
-                        {searchedAndSortedData.length}
-                      </span>
-                    </span>
+                    // Removed "Total items" text. Optionally render a "Data Hub" button here.
+                    <>
+                      {headerButton && (
+                        <Button
+                          variant={headerButton.variant}
+                          title={headerButton.title || ""}
+                          onClick={headerButton.onClick}
+                          startIcon={headerButton.icon}
+                          disabled={headerButton.disabled}
+                          className="shadow-none"
+                        />
+                      )}
+                    </>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
@@ -1115,7 +1124,6 @@ export default function Table<T extends object>({
                         />
                       )
                     )}
-
                   {trialSearchAutocomplete && (
                     <TrialSearchAutocomplete
                       onTrialSelect={trialSearchAutocomplete.onTrialSelect}
@@ -1126,14 +1134,12 @@ export default function Table<T extends object>({
                       style={trialSearchAutocomplete.style}
                     />
                   )}
-
                   {isColumnVisibilityEnabled && (
                     <ColumnVisibility
                       columns={columns}
                       columnVisibility={columnVisibility}
                       onColumnVisibilityChange={(colKey, visible) => {
                         setColumnVisibility((prev) => {
-                          // Build a new visibility map for all columns
                           const newVisibility = { ...prev, [colKey]: visible };
                           columns.forEach((col) => {
                             const key = String(col.accessor);

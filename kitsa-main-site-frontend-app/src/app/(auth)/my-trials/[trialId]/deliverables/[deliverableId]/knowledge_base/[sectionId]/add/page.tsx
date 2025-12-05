@@ -23,7 +23,7 @@ import {
 } from "@/app/api/my-protocols";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
-import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
+// import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
 import Ctgov from "@/components/ui/protocols/knowledge-base/Ctgov";
 import { AutocompleteOption } from "@/types/pipelines";
 import { showSuccessToast } from "@/components/ui/Toast";
@@ -98,7 +98,7 @@ const KnowledgeBaseAdd = ({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultKBFilters;
@@ -155,30 +155,30 @@ const KnowledgeBaseAdd = ({
     try {
       const payload = isReset
         ? {
-            document_name: "",
-            source_type: "",
-            tags: [],
-            notes: "",
-          }
+          document_name: "",
+          source_type: "",
+          tags: [],
+          notes: "",
+        }
         : {
-            document_name:
-              kbFilters
-                .filter((f) => f.key === "document_name")
-                .map((f) => f.value)[0] || "",
-            source_type:
-              kbFilters
-                .filter((f) => f.key === "source_type")
-                .map((f) => f.value)[0] || "",
-            tags:
-              kbFilters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            notes:
-              kbFilters
-                .filter((f) => f.key === "notes")
-                .map((f) => f.value)[0] || "",
-          };
+          document_name:
+            kbFilters
+              .filter((f) => f.key === "document_name")
+              .map((f) => f.value)[0] || "",
+          source_type:
+            kbFilters
+              .filter((f) => f.key === "source_type")
+              .map((f) => f.value)[0] || "",
+          tags:
+            kbFilters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          notes:
+            kbFilters
+              .filter((f) => f.key === "notes")
+              .map((f) => f.value)[0] || "",
+        };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
         await filterKnowledgeBase({
@@ -248,14 +248,14 @@ const KnowledgeBaseAdd = ({
       prev.map((f: any) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -399,17 +399,16 @@ const KnowledgeBaseAdd = ({
             <nav className="flex space-x-8 overflow-x-auto">
               {[
                 { label: "Research Agent", index: 0 },
-                { label: "Data Sources", index: 1 },
+                // { label: "Data Sources", index: 1 },
                 { label: "Clinicaltrials.gov", index: 2 },
               ].map((tab) => (
                 <button
                   key={tab.index}
                   onClick={(e) => handleTabChange(e, tab.index)}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                    value === tab.index
+                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
                       ? "border-blue-500 text-blue-600"
                       : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                  }`}
+                    }`}
                   {...a11yProps(tab.index)}
                 >
                   {tab.label}
@@ -444,9 +443,9 @@ const KnowledgeBaseAdd = ({
               handleResetFilters={handleKBResetFilters}
             />
           </TabPanel>
-          <TabPanel value={value} index={1}>
+          {/* <TabPanel value={value} index={1}>
             <DataSources />
-          </TabPanel>
+          </TabPanel> */}
           <TabPanel value={value} index={2}>
             <Ctgov />
           </TabPanel>
