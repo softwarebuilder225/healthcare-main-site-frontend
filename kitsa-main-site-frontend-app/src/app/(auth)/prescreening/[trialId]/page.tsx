@@ -464,7 +464,7 @@ export default function PrescreeningDetailsPage({
               minimum_smart_match_score:
                 filters
                   .filter((f) => f.key === "smart_match_score")
-                  .map((f) => f.value[0])[0] || -100,
+                  .map((f) => f.value[0])[0] || 0,
               maximum_smart_match_score:
                 filters
                   .filter((f) => f.key === "smart_match_score")

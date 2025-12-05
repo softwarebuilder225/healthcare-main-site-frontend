@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   CheckCircleOutlined,
   MoreOutlined,
@@ -13,8 +13,6 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 
 export default function ProtocolFeasibilityAnalysisStaticPage() {
-  const router = useRouter();
-
   const params = useParams();
 
   const trialId = params?.id as string;

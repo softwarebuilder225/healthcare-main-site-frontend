@@ -5,22 +5,23 @@ import React, { useState, useEffect, useCallback } from "react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 // Custom Components
 import QueryBuilder from "@/components/ui/advanced-filter/QueryBuilder";
 
 // API Functions
-import { myTrialsCriteriaDashboard } from "@/app/api/my-trials";
 import {
-  kaIELocalQueriesLoad,
-  kaIELocalQueriesSave,
-} from "@/app/api/kitsa-admin";
+  filterEligibilityCriteria,
+  saveEligibilityCriteria,
+} from "@/app/api/pre-screening/criteria";
+import {
+  getCriteriaLocalQuery,
+  saveCriteriaLocalQuery,
+} from "@/app/api/pre-screening/criteria";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
-// Utils
-import { weightOptions } from "@/constants/prescreening";
+import WeightSelector from "@/components/ui/ie/WeightSelector";
 
 // Types
 interface BasicCriteria {
@@ -100,7 +101,6 @@ const TrialEligibilityPage = ({
   const [criteriaLoading, setCriteriaLoading] = useState(true);
 
   // State management
-  const [versionId, setVersionId] = useState(1);
   const [basicCriteria, setBasicCriteria] = useState<BasicCriteria>({});
   const [smartmatchAge, setSmartmatchAge] = useState<string[]>([]);
   const [incriteriaList, setIncriteriaList] = useState<Criteria[]>([]);
@@ -138,34 +138,32 @@ const TrialEligibilityPage = ({
   );
 
   // API Functions
-  const smartmatchCriteriaDashboardApi = async (data: any) => {
+  const fetchSmartMatchCriteria = async () => {
     try {
-      const responseData: CriteriaDashboardResponse =
-        await myTrialsCriteriaDashboard(data);
+      const { data } = await filterEligibilityCriteria(trialId);
 
-      setVersionId(responseData.version_id || 1);
-      setBasicCriteria(responseData.basic_criteria);
+      setBasicCriteria(data.basic_criteria);
 
-      const smartAgeList = [
-        responseData.basic_criteria?.adult === "t" ||
-        responseData.basic_criteria?.adult === "true"
-          ? "Adult"
-          : null,
-        responseData.basic_criteria?.child === "t" ||
-        responseData.basic_criteria?.child === "true"
-          ? "Child"
-          : null,
-        responseData.basic_criteria?.older_adult === "t" ||
-        responseData.basic_criteria?.older_adult === "true"
-          ? "Old Adult"
-          : null,
-      ].filter((element) => element !== null) as string[];
+      // const smartAgeList = [
+      //   responseData.basic_criteria?.adult === "t" ||
+      //   responseData.basic_criteria?.adult === "true"
+      //     ? "Adult"
+      //     : null,
+      //   responseData.basic_criteria?.child === "t" ||
+      //   responseData.basic_criteria?.child === "true"
+      //     ? "Child"
+      //     : null,
+      //   responseData.basic_criteria?.older_adult === "t" ||
+      //   responseData.basic_criteria?.older_adult === "true"
+      //     ? "Old Adult"
+      //     : null,
+      // ].filter((element) => element !== null) as string[];
 
-      setSmartmatchAge(smartAgeList);
-      setIncriteriaList(responseData?.inclusion || []);
-      setExcriteriaList(responseData?.exclusion || []);
-      setUpdatedInCriteriaList(responseData?.inclusion || []);
-      setUpdatedExCriteriaList(responseData?.exclusion || []);
+      // setSmartmatchAge(smartAgeList);
+      setIncriteriaList(data?.inclusion || []);
+      setExcriteriaList(data?.exclusion || []);
+      setUpdatedInCriteriaList(data?.inclusion || []);
+      setUpdatedExCriteriaList(data?.exclusion || []);
     } catch (err: any) {
       console.error(err?.message || "Failed to load criteria dashboard");
     }
@@ -173,15 +171,10 @@ const TrialEligibilityPage = ({
 
   const fetchKitsaAdminIELocalQueries = async () => {
     try {
-      const payload = {
-        trial_id: trialId,
-        version_id: parseInt(versionId.toString(), 10),
-      };
-      const responseData = await kaIELocalQueriesLoad(payload);
+      const responseData = await getCriteriaLocalQuery(trialId);
+      console.log("local query response: ", responseData);
 
-      if (Object.keys(responseData).length > 0) {
-        setQueryData(responseData);
-      }
+      setQueryData(responseData.data);
     } catch (err: any) {
       console.error(err.message || "Failed to load local queries");
     }
@@ -191,12 +184,11 @@ const TrialEligibilityPage = ({
     try {
       const payload = {
         trial_id: trialId,
-        version_id: parseInt(versionId.toString(), 10),
         query_title: queryData?.query_title,
         query: queryData?.query,
         query_display: queryData?.query_display,
       };
-      const responseData = await kaIELocalQueriesSave(payload);
+      const responseData = await saveCriteriaLocalQuery(payload);
       showSuccessToast(responseData?.message || "Query saved successfully");
     } catch (err: any) {
       console.error(err.message || "Failed to save query");
@@ -219,7 +211,7 @@ const TrialEligibilityPage = ({
     setCriteriaLoading(true);
 
     // Load criteria data
-    await smartmatchCriteriaDashboardApi({ nct_id: trialId });
+    await fetchSmartMatchCriteria();
     setCriteriaLoading(false);
 
     // Load query builder data
@@ -239,10 +231,10 @@ const TrialEligibilityPage = ({
   }: QueryData) => {
     const errors: string[] = [];
 
-    if (query_title?.trim() === "") {
-      errors.push("Query Title is required.");
-      return errors;
-    }
+    // if (query_title?.trim() === "") {
+    //   errors.push("Query Title is required.");
+    //   return errors;
+    // }
 
     if (leftBrackets.length !== rightBrackets.length) {
       errors.push("The number of left and right brackets should be equal.");
@@ -410,15 +402,15 @@ const TrialEligibilityPage = ({
     }
   };
 
-  const handleInclusionWeightChange = (selectedOption: any, id: string) => {
-    updateCriteriaWeight(id, selectedOption?.value || "", "in");
+  const handleInclusionWeightChange = (selectedOption: string, id: string) => {
+    updateCriteriaWeight(id, selectedOption, "in");
   };
 
-  const handleExclusionWeightChange = (selectedOption: any, id: string) => {
-    updateCriteriaWeight(id, selectedOption?.value || "", "ex");
+  const handleExclusionWeightChange = (selectedOption: string, id: string) => {
+    updateCriteriaWeight(id, selectedOption, "ex");
   };
 
-  const handleClickSaveWeights = () => {
+  const handleClickSaveWeights = async () => {
     const incriteriaWeights = updatedInCriteriaList.map((item) => ({
       criteria_id: item.criteria_id,
       criteria_weight_category: item.criteria_weight_category,
@@ -427,14 +419,17 @@ const TrialEligibilityPage = ({
       criteria_id: item.criteria_id,
       criteria_weight_category: item.criteria_weight_category,
     }));
-    smartmatchCriteriaDashboardApi({
-      nct_id: trialId,
-      version_id: versionId,
+    const { status } = await saveEligibilityCriteria({
+      trial_id: trialId,
       criteria_weights: {
         inclusion: incriteriaWeights,
         exclusion: excriteriaWeights,
       },
     });
+    if (status === "success") {
+      showSuccessToast("Successfully updated.");
+      fetchSmartMatchCriteria();
+    }
   };
 
   const breadcrumbLinks = [
@@ -450,7 +445,7 @@ const TrialEligibilityPage = ({
         border={true}
       >
         <Breadcrumbs
-          heading={`Trial Eligibility (${trialId}) / Version ID: ${versionId}`}
+          heading={`Trial Eligibility (${trialId})`}
           links={breadcrumbLinks}
         />
         <div className="w-full space-y-6">
@@ -526,28 +521,14 @@ const TrialEligibilityPage = ({
                   <MainCard key={index} className="p-4">
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-1">
-                        <Select
-                          value={
-                            weightOptions?.find(
-                              (option) =>
-                                option.id === criteria?.criteria_weight_category
-                            ) || null
-                          }
-                          onChange={(selectedOption) =>
+                        <WeightSelector
+                          value={criteria.criteria_weight_category || ""}
+                          onChange={(newWeight) =>
                             handleInclusionWeightChange(
-                              selectedOption,
+                              newWeight,
                               criteria?.criteria_id
                             )
                           }
-                          options={[
-                            { value: "", label: "None" },
-                            ...(weightOptions?.map((weight) => ({
-                              value: weight.id,
-                              label: weight.label,
-                            })) || []),
-                          ]}
-                          className="w-28"
-                          placeholder="None"
                         />
                       </div>
 
@@ -622,28 +603,14 @@ const TrialEligibilityPage = ({
                   <MainCard key={index} className="p-4">
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-1">
-                        <Select
-                          value={
-                            weightOptions?.find(
-                              (option) =>
-                                option.id === criteria?.criteria_weight_category
-                            ) || null
-                          }
-                          onChange={(selectedOption) =>
+                        <WeightSelector
+                          value={criteria.criteria_weight_category || ""}
+                          onChange={(newWeight) =>
                             handleExclusionWeightChange(
-                              selectedOption,
+                              newWeight,
                               criteria?.criteria_id
                             )
                           }
-                          options={[
-                            { value: "", label: "None" },
-                            ...(weightOptions?.map((weight) => ({
-                              value: weight.id,
-                              label: weight.label,
-                            })) || []),
-                          ]}
-                          className="w-28"
-                          placeholder="None"
                         />
                       </div>
 
