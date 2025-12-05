@@ -313,9 +313,8 @@ const SmartMatchDetailPage = ({
         get_next_volunteer_id: volunteerId,
       };
 
-      const { data: { volunteer_id } = {} } = await filterPrescreeningTrials(
-        payload
-      );
+      const { data = {} } = await filterPrescreeningTrials(payload);
+      const { volunteer_id } = data as { volunteer_id?: string };
 
       if (!volunteer_id) {
         console.error("No next volunteer found");
