@@ -95,16 +95,6 @@ const kaIEGlobalQueriesSaveSchema = Yup.object().shape({
   version_id: Yup.number().required(),
 });
 
-const kaIELocalQueriesLoadSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
-  version_id: Yup.number().required(),
-});
-
-const kaIELocalQueriesSaveSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-});
-
 const kitsaAdminSmartJobsDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
@@ -256,11 +246,6 @@ interface IECQMGenerateData {
 
 interface IEGlobalQueriesData {
   nct_id: string;
-  version_id: number;
-}
-
-interface IELocalQueriesData {
-  trial_id: number;
   version_id: number;
 }
 
@@ -708,56 +693,6 @@ export const kaIEGlobalQueriesSave = async (data: IEGlobalQueriesData) => {
     } else {
       throw new Error(
         "An unexpected error occurred while saving global queries"
-      );
-    }
-  }
-};
-
-export const kaIELocalQueriesLoad = async (data: IELocalQueriesData) => {
-  try {
-    await kaIELocalQueriesLoadSchema.validate(data);
-    const response = await apiClient.post(
-      "/kitsa_admin/ie/queries/local/dashboard",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to load local queries");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while loading local queries"
-      );
-    }
-  }
-};
-
-export const kaIELocalQueriesSave = async (data: IELocalQueriesData) => {
-  try {
-    await kaIELocalQueriesSaveSchema.validate(data);
-    const response = await apiClient.post(
-      "/kitsa_admin/ie/queries/local/save",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to save local queries");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while saving local queries"
       );
     }
   }

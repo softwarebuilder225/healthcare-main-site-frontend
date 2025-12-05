@@ -37,7 +37,7 @@ import {
   updateSmartMatchDetails,
 } from "@/app/api/pre-screening/smartmatch";
 import { filterPrescreeningTrials } from "@/app/api/pre-screening";
-import { SmartMatchDetails } from "@/types/smartmatch";
+import { SmartMatchDetails, Stage, StageStatus } from "@/types/smartmatch";
 import { weightOptions } from "@/constants/prescreening";
 import Spin from "@/components/ui/Spin";
 import SmartMatchSimpleCriteriaCard from "@/components/ui/prescreening/smartmatch/SmartMatchSimpleCriteriaCard";
@@ -82,8 +82,9 @@ const SmartMatchDetailPage = ({
   );
 
   const [smartMatchScore, setSmartMatchScore] = useState(0);
-  const [currentStageStatus, setCurrentStageStatus] = useState("");
-  const [stageStatuses, setStageStatuses] = useState<any>({});
+  const [currentStageStatus, setCurrentStageStatus] =
+    useState<StageStatus | null>(null);
+  const [stageStatuses, setStageStatuses] = useState<StageStatus[]>([]);
 
   const [verifiedStatus, setVerifiedStatus] = useState<Record<string, string>>(
     {}
@@ -146,7 +147,7 @@ const SmartMatchDetailPage = ({
 
     setLoaded(false);
     let payload: any = {
-      nct_id: trialId,
+      trial_id: trialId,
       volunteer_id: volunteerId,
       stage_id: stageId,
       stage_status_id: stageStatusId,
@@ -157,10 +158,29 @@ const SmartMatchDetailPage = ({
     }
 
     try {
-      const responseData = await updateSmartMatchStageStatus(payload);
-      showSuccessToast(responseData?.message || "Status updated successfully");
+      const { data, message, status } = await updateSmartMatchStageStatus(
+        payload
+      );
+      if (status === "success") {
+        const { current_stage_status_id } = data;
+
+        const found = stageStatuses.find(
+          (item) => item.stage_status_id === current_stage_status_id
+        );
+        if (found) {
+          setCurrentStageStatus(found);
+        }
+        showSuccessToast(message);
+      } else {
+        console.error(
+          "Something went wrong. Check the output: ",
+          data,
+          status,
+          message
+        );
+      }
     } catch (err: any) {
-      console.error(err?.message || "Failed to update status");
+      console.error(err?.message || "Failed to udpate stage status");
     } finally {
       setLoaded(true);
     }
@@ -212,11 +232,6 @@ const SmartMatchDetailPage = ({
   };
 
   const handleChangeSave = async () => {
-    if (!volunteerId) {
-      console.error("Missing required parameters");
-      return;
-    }
-
     setIsSaving(true);
 
     const gender = {
@@ -270,10 +285,10 @@ const SmartMatchDetailPage = ({
     };
 
     try {
-      const responseData = await updateSmartMatchDetails(updatedData);
-      setSmartmatchDetailData(responseData);
-      if ("smart_match_score" in responseData) {
-        setSmartMatchScore(responseData?.smart_match_score);
+      const { data } = await updateSmartMatchDetails(updatedData);
+      setSmartmatchDetailData(data);
+      if ("smart_match_score" in data) {
+        setSmartMatchScore(data?.smart_match_score);
       }
       showSuccessToast("Data saved successfully");
     } catch (err: any) {
@@ -298,10 +313,14 @@ const SmartMatchDetailPage = ({
         get_next_volunteer_id: volunteerId,
       };
 
-      const response = await filterPrescreeningTrials(payload);
-      router.push(
-        `/my-trials/details/${response?.nct_id}/${response?.org_id}/${response?.job_id}/${response?.version_id}/${response?.volunteer_id}`
-      );
+      const { data = {} } = await filterPrescreeningTrials(payload);
+      const { volunteer_id } = data as { volunteer_id?: string };
+
+      if (!volunteer_id) {
+        console.error("No next volunteer found");
+      } else {
+        router.push(`/prescreening/${trialId}/volunteers/${volunteer_id}`);
+      }
     } catch (error: any) {
       console.error(error.message || "Failed to save and navigate");
     } finally {
@@ -345,53 +364,65 @@ const SmartMatchDetailPage = ({
   }, [trialId, volunteerId]);
 
   useEffect(() => {
-    if (smartmatchDetailData) {
-      setSmartMatchScore(smartmatchDetailData?.smart_match_score || 0);
-      setCurrentStageStatus(smartmatchDetailData?.stage_status_id || "");
+    if (!smartmatchDetailData) {
+      return;
+    }
+    setSmartMatchScore(smartmatchDetailData.smart_match_score || 0);
+
+    if (smartmatchDetailData.smart_match_workflow?.smart_match) {
       setStageStatuses(
-        smartmatchDetailData?.smart_match_workflow?.smart_match?.stage_status ||
-          {}
+        smartmatchDetailData.smart_match_workflow.smart_match.stage_status || []
       );
 
-      // Initialize verified data
-      const initVerifiedData: Record<string, string> = {
-        gender: smartmatchDetailData?.gender?.verified || "not-verified",
-        minimum_age:
-          smartmatchDetailData?.minimum_age?.verified || "not-verified",
-        maximum_age:
-          smartmatchDetailData?.maximum_age?.verified || "not-verified",
-      };
+      const found =
+        smartmatchDetailData.smart_match_workflow.smart_match.stage_status.find(
+          (item) =>
+            item.stage_status_id === smartmatchDetailData.stage_status_id
+        );
 
-      const initNotes: Record<string, string> = {
-        gender: smartmatchDetailData?.gender?.notes || "",
-        minimum_age: smartmatchDetailData?.minimum_age?.notes || "",
-        maximum_age: smartmatchDetailData?.maximum_age?.notes || "",
-      };
-
-      const initRatings: Record<string, number> = {};
-      const initFeedbacks: Record<string, string> = {};
-
-      smartmatchDetailData?.inclusion?.forEach((item: any) => {
-        initVerifiedData[`inclusion-${item?.criteria_id}`] =
-          item?.verified || "not-verified";
-        initNotes[`inclusion-${item?.criteria_id}`] = item?.notes || "";
-        initRatings[`inclusion-${item?.criteria_id}`] = item?.rating || 0;
-        initFeedbacks[`inclusion-${item?.criteria_id}`] = item?.feedback || "";
-      });
-
-      smartmatchDetailData?.exclusion?.forEach((item: any) => {
-        initVerifiedData[`exclusion-${item?.criteria_id}`] =
-          item?.verified || "not-verified";
-        initNotes[`exclusion-${item?.criteria_id}`] = item?.notes || "";
-        initRatings[`exclusion-${item?.criteria_id}`] = item?.rating || 0;
-        initFeedbacks[`exclusion-${item?.criteria_id}`] = item?.feedback || "";
-      });
-
-      setVerifiedStatus(initVerifiedData);
-      setNotes(initNotes);
-      setRatings(initRatings);
-      setFeedbacks(initFeedbacks);
+      if (found) {
+        setCurrentStageStatus(found);
+      }
     }
+
+    // Initialize verified data
+    const initVerifiedData: Record<string, string> = {
+      gender: smartmatchDetailData?.gender?.verified || "not-verified",
+      minimum_age:
+        smartmatchDetailData?.minimum_age?.verified || "not-verified",
+      maximum_age:
+        smartmatchDetailData?.maximum_age?.verified || "not-verified",
+    };
+
+    const initNotes: Record<string, string> = {
+      gender: smartmatchDetailData?.gender?.notes || "",
+      minimum_age: smartmatchDetailData?.minimum_age?.notes || "",
+      maximum_age: smartmatchDetailData?.maximum_age?.notes || "",
+    };
+
+    const initRatings: Record<string, number> = {};
+    const initFeedbacks: Record<string, string> = {};
+
+    smartmatchDetailData?.inclusion?.forEach((item: any) => {
+      initVerifiedData[`inclusion-${item?.criteria_id}`] =
+        item?.verified || "not-verified";
+      initNotes[`inclusion-${item?.criteria_id}`] = item?.notes || "";
+      initRatings[`inclusion-${item?.criteria_id}`] = item?.rating || 0;
+      initFeedbacks[`inclusion-${item?.criteria_id}`] = item?.feedback || "";
+    });
+
+    smartmatchDetailData?.exclusion?.forEach((item: any) => {
+      initVerifiedData[`exclusion-${item?.criteria_id}`] =
+        item?.verified || "not-verified";
+      initNotes[`exclusion-${item?.criteria_id}`] = item?.notes || "";
+      initRatings[`exclusion-${item?.criteria_id}`] = item?.rating || 0;
+      initFeedbacks[`exclusion-${item?.criteria_id}`] = item?.feedback || "";
+    });
+
+    setVerifiedStatus(initVerifiedData);
+    setNotes(initNotes);
+    setRatings(initRatings);
+    setFeedbacks(initFeedbacks);
   }, [smartmatchDetailData]);
 
   // Close status dropdown on outside click
@@ -415,13 +446,13 @@ const SmartMatchDetailPage = ({
   }, [statusDropdownOpen]);
 
   const handleStatusSelect = async (newValue: string) => {
-    if (newValue === currentStageStatus) {
+    if (currentStageStatus && newValue === currentStageStatus.stage_status_id) {
       setStatusDropdownOpen(false);
       return;
     }
+
     setStatusSaving(true);
     try {
-      setCurrentStageStatus(newValue);
       await smartmatchStageStatusUpdateApi("smart_match", newValue);
       setStatusDropdownOpen(false);
     } catch (error: any) {
@@ -514,14 +545,12 @@ const SmartMatchDetailPage = ({
                         <span>
                           <Chip
                             status={
-                              stageStatuses[currentStageStatus]
-                                ?.stage_status_type || "not_started"
+                              currentStageStatus?.stage_status_type ||
+                              "not_started"
                             }
                             label={
-                              currentStageStatus
-                                ? stageStatuses[currentStageStatus]
-                                    ?.stage_status_title || "Unknown Status"
-                                : "No Status Assigned"
+                              currentStageStatus?.stage_status_title ||
+                              "No Status Assigned"
                             }
                           />
                         </span>
@@ -542,36 +571,39 @@ const SmartMatchDetailPage = ({
                           <button
                             type="button"
                             className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
-                              currentStageStatus === "" ? "bg-blue-50" : ""
+                              !currentStageStatus ? "bg-blue-50" : ""
                             }`}
                             onClick={() => handleStatusSelect("")}
                             tabIndex={0}
                           >
                             <Chip status="not_started" label="None" />
                           </button>
-                          {Object.entries(stageStatuses).map(
-                            ([key, status]: [string, any]) => (
-                              <button
-                                key={key}
-                                type="button"
-                                className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
-                                  currentStageStatus === key ? "bg-blue-50" : ""
-                                }`}
-                                onClick={() => handleStatusSelect(key)}
-                                tabIndex={0}
-                              >
-                                <Chip
-                                  status={
-                                    status?.stage_status_type || "not_started"
-                                  }
-                                  label={
-                                    status?.stage_status_title ||
-                                    "Unknown Status"
-                                  }
-                                />
-                              </button>
-                            )
-                          )}
+                          {stageStatuses.map((statusItem: StageStatus, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
+                                currentStageStatus?.stage_status_id ===
+                                statusItem.stage_status_id
+                                  ? "bg-blue-50"
+                                  : ""
+                              }`}
+                              onClick={() =>
+                                handleStatusSelect(statusItem.stage_status_id)
+                              }
+                              tabIndex={0}
+                            >
+                              <Chip
+                                status={
+                                  statusItem.stage_status_type || "not_started"
+                                }
+                                label={
+                                  statusItem.stage_status_title ||
+                                  "Unknown Status"
+                                }
+                              />
+                            </button>
+                          ))}
                         </div>
                       )}
                     </div>

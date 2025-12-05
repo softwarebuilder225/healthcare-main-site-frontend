@@ -68,12 +68,6 @@ const MyTrialsRequestSmartmatchSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
 });
 
-const MyTrialsCriteriaDashboardSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number(),
-  criteria_weights: Yup.object(),
-});
-
 // Interface definitions
 interface AgeRange {
   adult?: boolean;
@@ -143,12 +137,6 @@ interface MyTrialsRequestSmartmatchData {
   nct_id: string;
 }
 
-interface MyTrialsCriteriaDashboardData {
-  nct_id: string;
-  version_id?: number;
-  criteria_weights?: Record<string, any>;
-}
-
 interface Coordinates {
   lat: number;
   lng: number;
@@ -195,7 +183,9 @@ export const trialFinderSmartSearch = async (
   try {
     await TrialFinderSmartSearchSchema.validate(data);
     const params = buildSmartSearchParams(data);
-    const response = await apiClient.get("/trial_finder/smart_search", { params });
+    const response = await apiClient.get("/trial_finder/smart_search", {
+      params,
+    });
     return response.data;
   } catch (error) {
     if (error instanceof Error) {
@@ -372,34 +362,6 @@ export const myTrialsRequestSmartmatch = async (
     } else {
       throw new Error(
         "An unexpected error occurred while requesting smart match"
-      );
-    }
-  }
-};
-
-export const myTrialsCriteriaDashboard = async (
-  data: MyTrialsCriteriaDashboardData
-) => {
-  try {
-    await MyTrialsCriteriaDashboardSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_trials/criteria/dashboard",
-      data
-    );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch criteria dashboard"
-      );
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching criteria dashboard"
       );
     }
   }

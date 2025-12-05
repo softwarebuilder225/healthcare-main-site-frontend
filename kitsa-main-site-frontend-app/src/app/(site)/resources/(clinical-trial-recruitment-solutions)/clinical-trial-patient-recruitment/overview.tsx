@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 
 const blogs = [
@@ -20,7 +19,8 @@ const blogs = [
   },
   {
     id: 3,
-    title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
+    title:
+      "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
     image: "/images/Resources/0/blog-3.png",
   },
@@ -29,13 +29,11 @@ const blogs = [
 const sitesCards = [
   {
     imgSrc: "/images/Resources/0/icon-1-1.png",
-    description:
-      "Limited outreach to underrepresented communities",
+    description: "Limited outreach to underrepresented communities",
   },
   {
     imgSrc: "/images/Resources/0/icon-1-2.png",
-    description:
-      "Language and cultural barriers in communication",
+    description: "Language and cultural barriers in communication",
   },
   {
     imgSrc: "/images/Resources/0/icon-1-3.png",
@@ -47,7 +45,8 @@ const sitesCards = [
   },
   {
     imgSrc: "/images/Resources/0/icon-1-5.png",
-    description: "Sponsor pressure to demonstrate stronger diversity and inclusion in clinical trials",
+    description:
+      "Sponsor pressure to demonstrate stronger diversity and inclusion in clinical trials",
   },
 ];
 
@@ -58,7 +57,8 @@ const trialLimitations = [
   },
   {
     icon: "/images/Resources/0/icon-2-2.png",
-    title: "No tools to evaluate across 50+ socio-demographic and medical criteria",
+    title:
+      "No tools to evaluate across 50+ socio-demographic and medical criteria",
   },
   {
     icon: "/images/Resources/0/icon-2-3.png",
@@ -102,25 +102,25 @@ const platformFeatures = [
 ];
 
 const Overview = () => {
-  const router = useRouter();
   // For expertise cards
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 
   // For limitation cards
-  const [hoveredLimitationIndex, setHoveredLimitationIndex] = useState<number | null>(null);
+  const [hoveredLimitationIndex, setHoveredLimitationIndex] = useState<
+    number | null
+  >(null);
 
   return (
     <>
       <section id="seo-pillar-featured-blogs" className="py-8">
         <div className="container mx-auto md:w-[80%] px-6">
-          <div
-            className="text-center mb-4 md:mb-8 mx-auto px-6"
-          >
+          <div className="text-center mb-4 md:mb-8 mx-auto px-6">
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
               Featured Blogs
             </h2>
             <p className="text-base md:text-lg text-center text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto max-w-[70%]">
-              Learn How Clinical Trial Recruitment Strategies Help Unlock New Revenue Channels
+              Learn How Clinical Trial Recruitment Strategies Help Unlock New
+              Revenue Channels
             </p>
           </div>
           <div className="px-4">
@@ -139,8 +139,14 @@ const Overview = () => {
                           style={{ maxHeight: "400px" }}
                         >
                           {/* Image container with fixed height and consistent size */}
-                          <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden" style={{ height: "250px" }}>
-                            <div className="relative w-full h-full" style={{ height: "250px" }}>
+                          <div
+                            className="bg-gray-100 dark:bg-gray-700 overflow-hidden"
+                            style={{ height: "250px" }}
+                          >
+                            <div
+                              className="relative w-full h-full"
+                              style={{ height: "250px" }}
+                            >
                               <Image
                                 src={post.image}
                                 alt={post.title}
@@ -191,11 +197,12 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-site-management-shortcomings" className="py-8 bg-white">
+      <section
+        id="seo-pillar-site-management-shortcomings"
+        className="py-8 bg-white"
+      >
         <div className="mx-auto md:w-[90%] px-6">
-          <div
-            className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[70%] px-6"
-          >
+          <div className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[70%] px-6">
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
               What’s limiting Diversity and Inclusion in Clinical Trials?
             </h2>
@@ -208,14 +215,16 @@ const Overview = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative h-full transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
-                  }`}
+                className={`relative h-full transition-all duration-300 ease-in-out ${
+                  hoveredCard === index ? "z-10" : ""
+                }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
-                    ? "shadow-lg transform scale-105 bg-white"
-                    : "bg-white"
-                    }`}
+                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${
+                    hoveredCard === index
+                      ? "shadow-lg transform scale-105 bg-white"
+                      : "bg-white"
+                  }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}
@@ -239,14 +248,18 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="sub-topics-1-traditional-limitations" className="pb-4 pt-12 sm:py-16 bg-[#EDF6FE]">
+      <section
+        id="sub-topics-1-traditional-limitations"
+        className="pb-4 pt-12 sm:py-16 bg-[#EDF6FE]"
+      >
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
               Why do traditional approaches fail to bridge this gap?
             </h2>
             <p className="text-base md:text-lg text-center text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto max-w-[70%]">
-              Without AI, achieving sustainable diversity in clinical trials remains out of reach.
+              Without AI, achieving sustainable diversity in clinical trials
+              remains out of reach.
             </p>
           </div>
 
@@ -261,14 +274,16 @@ const Overview = () => {
                   onMouseEnter={() => setHoveredLimitationIndex(index)}
                   onMouseLeave={() => setHoveredLimitationIndex(null)}
                   className={`
-              ${isHighlighted
-                      ? "bg-blue-500 text-white"
-                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
-                    }
-              ${index !== 0 && !isHighlighted
-                      ? "lg:border-l lg:border-gray-600"
-                      : ""
-                    }
+              ${
+                isHighlighted
+                  ? "bg-blue-500 text-white"
+                  : "text-gray-700 hover:bg-blue-500 hover:text-white"
+              }
+              ${
+                index !== 0 && !isHighlighted
+                  ? "lg:border-l lg:border-gray-600"
+                  : ""
+              }
               p-4 sm:p-6
               rounded-lg lg:rounded-none
               shadow-sm lg:shadow-none
@@ -280,18 +295,23 @@ const Overview = () => {
               cursor-pointer
             `}
                   style={{
-                    transitionProperty: "background-color, color, box-shadow, border-radius, filter",
+                    transitionProperty:
+                      "background-color, color, box-shadow, border-radius, filter",
                     transitionDuration: "300ms",
                     transitionTimingFunction: "ease-in-out",
                   }}
                 >
-                  <div className={`w-12 h-12 rounded-[10px] flex items-center justify-center overflow-hidden transition-colors duration-300 ease-in-out`}>
+                  <div
+                    className={`w-12 h-12 rounded-[10px] flex items-center justify-center overflow-hidden transition-colors duration-300 ease-in-out`}
+                  >
                     <Image
                       src={item.icon}
                       alt={item.title}
                       width={64}
                       height={64}
-                      className={`transition-all duration-300 ease-in-out ${isHighlighted ? "filter brightness-0 invert" : ""}`}
+                      className={`transition-all duration-300 ease-in-out ${
+                        isHighlighted ? "filter brightness-0 invert" : ""
+                      }`}
                       style={{
                         transitionProperty: "filter",
                         transitionDuration: "300ms",
@@ -300,8 +320,9 @@ const Overview = () => {
                     />
                   </div>
                   <p
-                    className={`text-sm sm:text-base font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
-                      } transition-colors duration-300 ease-in-out`}
+                    className={`text-sm sm:text-base font-normal leading-relaxed mt-auto ${
+                      isHighlighted ? "text-white" : "text-gray-700"
+                    } transition-colors duration-300 ease-in-out`}
                   >
                     {item.title}
                   </p>
@@ -312,7 +333,10 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-kitsa-platform-features" className="pb-4 pt-12 sm:py-16 bg-white">
+      <section
+        id="seo-pillar-kitsa-platform-features"
+        className="pb-4 pt-12 sm:py-16 bg-white"
+      >
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
@@ -320,7 +344,9 @@ const Overview = () => {
               Kitsa: AI Solutions for Inclusive Recruitment
             </h2>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              Kitsa transforms clinical trial patient recruitment with explainable AI and sponsor-ready tools that elevate diversity and inclusion in clinical trials:
+              Kitsa transforms clinical trial patient recruitment with
+              explainable AI and sponsor-ready tools that elevate diversity and
+              inclusion in clinical trials:
             </p>
           </div>
           <div className="px-6 space-y-4 md:space-y-6 lg:space-y-8">
@@ -332,7 +358,12 @@ const Overview = () => {
                   width="20"
                   height="20"
                 />
-                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">{item.bold}</span>{item.text}</h5>
+                <h5 className="text-base md:text-lg text-gray-700 ml-8">
+                  <span className="text-website-100 font-medium">
+                    {item.bold}
+                  </span>
+                  {item.text}
+                </h5>
               </div>
             ))}
           </div>

@@ -76,28 +76,28 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
     if (isExclusion) {
       switch (value) {
         case "met":
-          return "bg-[#FF4D4F] text-white";
+          return "bg-red-500 text-white";
         case "unmet":
-          return "bg-[#52C41A] text-white";
+          return "bg-green-500 text-white";
         case "unprocessed":
-          return "bg-[#1890FF] text-white";
+          return "bg-blue-500 text-white";
         case "undetermined":
-          return "bg-[#FAAD14] text-white";
+          return "bg-amber-500 text-white";
         default:
-          return "bg-[#8C8C8C] text-white";
+          return "bg-gray-500 text-white";
       }
     } else {
       switch (value) {
         case "met":
-          return "bg-[#52C41A] text-white";
+          return "bg-green-500 text-white";
         case "unmet":
-          return "bg-[#FF4D4F] text-white";
+          return "bg-red-500 text-white";
         case "unprocessed":
-          return "bg-[#1890FF] text-white";
+          return "bg-blue-500 text-white";
         case "undetermined":
-          return "bg-[#FAAD14] text-white";
+          return "bg-amber-500 text-white";
         default:
-          return "bg-[#52C41A] text-white";
+          return "bg-green-500 text-white";
       }
     }
   };
@@ -106,28 +106,28 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
     if (isExclusion) {
       switch (value) {
         case "met":
-          return "text-[#FF4D4F]";
+          return "text-red-500";
         case "unmet":
-          return "text-[#52C41A]";
+          return "text-green-500";
         case "unprocessed":
-          return "text-[#1890FF]";
+          return "text-blue-500";
         case "undetermined":
-          return "text-[#FAAD14]";
+          return "text-amber-500";
         default:
-          return "text-[#8C8C8C]";
+          return "text-gray-500";
       }
     } else {
       switch (value) {
         case "met":
-          return "text-[#52C41A]";
+          return "text-green-500";
         case "unmet":
-          return "text-[#FF4D4F]";
+          return "text-red-500";
         case "unprocessed":
-          return "text-[#1890FF]";
+          return "text-blue-500";
         case "undetermined":
-          return "text-[#FAAD14]";
+          return "text-amber-500";
         default:
-          return "text-[#8C8C8C]";
+          return "text-gray-500";
       }
     }
   };
