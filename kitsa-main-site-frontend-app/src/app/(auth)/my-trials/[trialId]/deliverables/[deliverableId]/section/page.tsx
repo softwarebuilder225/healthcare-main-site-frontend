@@ -360,8 +360,8 @@ export default function ProtocolFeasibilityPage() {
             !myTrialDetails
               ? undefined
               : myTrialDetails.trial_title
-              ? `${myTrialDetails.trial_id}: ${myTrialDetails.trial_title}`
-              : myTrialDetails.trial_id
+                ? `${myTrialDetails.trial_id}: ${myTrialDetails.trial_title}`
+                : myTrialDetails.trial_id
           }
           subheading={currentDeliverable?.name || ""}
         />
@@ -375,12 +375,9 @@ export default function ProtocolFeasibilityPage() {
                 {isKitsaAdmin && myTrialDetails?.trial_id && (
                   <Button
                     variant="primary"
-                    title="Generate"
+                    title="Data Hub"
                     onClick={() =>
-                      downloadProtocolFile(
-                        myTrialDetails?.trial_id,
-                        currentDeliverable?.name ?? "Protocol"
-                      )
+                      window.open(`/my-trials/${trialId}/deliverables/${deliverableId}/data-hub`, "_blank")
                     }
                   />
                 )}
@@ -506,10 +503,10 @@ export default function ProtocolFeasibilityPage() {
           data={sections}
           loading={loading}
           filters={[]}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
         />
       </MainCard>
       {selectedSection && (

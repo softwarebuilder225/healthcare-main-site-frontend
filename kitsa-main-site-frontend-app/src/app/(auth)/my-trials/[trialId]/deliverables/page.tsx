@@ -72,8 +72,6 @@ export default function MyTrialDeliverablesPage() {
 
   const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
 
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-
   const userData =
     typeof window !== "undefined" ? localStorage.getItem("user-data") : null;
   const isKitsaAdmin = useMemo(() => {
@@ -168,7 +166,6 @@ export default function MyTrialDeliverablesPage() {
         ]);
       } finally {
         setLoading(false);
-        setIsInitialLoad(false);
       }
     };
     init();
@@ -600,7 +597,14 @@ export default function MyTrialDeliverablesPage() {
           isRowDraggable
           getRowId={(row) => row.id}
           onReorderRows={handleReorderDeliverables}
-          loadingRowIds={reorderingRowIds} // spinner on dragged row and prevent more DnD
+          loadingRowIds={reorderingRowIds}
+          headerButton={{
+            title: "Data Hub",
+            variant: "secondary",
+            onClick: () => {
+              window.open(`/my-trials/${trialId}/deliverables/${undefined}/data-hub`, "_blank");
+            },
+          }}
         />
       </MainCard>
 
