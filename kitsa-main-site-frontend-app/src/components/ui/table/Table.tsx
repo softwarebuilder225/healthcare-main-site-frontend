@@ -84,9 +84,9 @@ type TableProps<T> = {
   onRowExpand?: (row: T, expanded: boolean) => void;
   selectableRows?: boolean;
   isMultipleSelectable?: boolean;
-  selectedRows?: Record<number, boolean>;
-  onRowSelectionChange?: (selectedRows: Record<number, boolean>) => void;
-  onFilteredDataChange?: (filteredData: T[]) => void; // New prop to expose filtered data
+  selectedRows?: Record<number | string, boolean>;
+  onRowSelectionChange?: (selectedRows: Record<number | string, boolean>) => void;
+  onFilteredDataChange?: (filteredData: T[]) => void;
   searchPlaceholder?: string;
   onSearch?: (query: string) => void;
   searchValue?: string;
@@ -107,16 +107,16 @@ type TableProps<T> = {
   };
   isColumnVisibilityEnabled?: boolean;
 
-  // New: drag & drop row reordering
+  // Restored: drag & drop row reordering
   isRowDraggable?: boolean;
   getRowId?: (row: T, idx: number) => string | number;
-  // Add draggedId in meta so the page can show spinner on the dragged row only
   onReorderRows?: (
     nextOrder: { id: string | number; row: T }[],
     meta?: { draggedId: string | number }
   ) => void;
   loadingRowIds?: Array<string | number>;
-  // New: optional "Data Hub" button slot rendered where "Total items" used to be
+
+  // Restored: optional header button slot when no pagination “Total items”
   headerButton?: ButtonProps;
 };
 
@@ -155,9 +155,8 @@ export function LeftDrawer({
           {filters.map((filter, idx) => (
             <div
               key={filter.key}
-              className={`flex ${
-                filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
-              }`}
+              className={`flex ${filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
+                }`}
             >
               <div className={`${filter.showNot ? "flex-1" : ""}`}>
                 {filter.type !== "range" && (
@@ -302,8 +301,8 @@ export function LeftDrawer({
                     const newFilters = [...filters];
                     newFilters[idx].value =
                       typeof selected === "object" &&
-                      selected !== null &&
-                      "value" in selected
+                        selected !== null &&
+                        "value" in selected
                         ? selected.value
                         : "";
                     onChange(newFilters);
@@ -322,12 +321,12 @@ export function LeftDrawer({
                         <label className="block font-medium text-sm mb-1">
                           {filter.label} (
                           {Array.isArray(filter.value) &&
-                          filter.value[0] !== null
+                            filter.value[0] !== null
                             ? filter.value[0]
                             : MIN}{" "}
                           -{" "}
                           {Array.isArray(filter.value) &&
-                          filter.value[1] !== null
+                            filter.value[1] !== null
                             ? filter.value[1]
                             : MAX}
                           )
@@ -335,8 +334,8 @@ export function LeftDrawer({
                         <Range
                           values={
                             Array.isArray(filter.value) &&
-                            filter.value[0] !== null &&
-                            filter.value[1] !== null
+                              filter.value[0] !== null &&
+                              filter.value[1] !== null
                               ? filter.value
                               : [MIN, MAX]
                           }
@@ -352,7 +351,7 @@ export function LeftDrawer({
                             // Calculate left and width for the colored track
                             const left =
                               (((Array.isArray(filter.value) &&
-                              filter.value[0] !== null
+                                filter.value[0] !== null
                                 ? filter.value[0]
                                 : MIN) -
                                 MIN) /
@@ -360,7 +359,7 @@ export function LeftDrawer({
                               100;
                             const right =
                               (((Array.isArray(filter.value) &&
-                              filter.value[1] !== null
+                                filter.value[1] !== null
                                 ? filter.value[1]
                                 : MAX) -
                                 MIN) /
@@ -450,9 +449,8 @@ export function LeftDrawer({
                       Start Date & Time
                     </label>
                     <DateTimePicker
-                      key={`${filter.key}-start-${
-                        filter.value?.start_date_time || "empty"
-                      }`}
+                      key={`${filter.key}-start-${filter.value?.start_date_time || "empty"
+                        }`}
                       value={filter.value?.start_date_time || ""}
                       minDate={filter.min_date || ""}
                       maxDate={filter.max_date || ""}
@@ -475,9 +473,8 @@ export function LeftDrawer({
                       End Date & Time
                     </label>
                     <DateTimePicker
-                      key={`${filter.key}-end-${
-                        filter.value?.end_date_time || "empty"
-                      }`}
+                      key={`${filter.key}-end-${filter.value?.end_date_time || "empty"
+                        }`}
                       value={filter.value?.end_date_time || ""}
                       minDate={
                         filter.value?.start_date_time || filter.min_date || ""
@@ -503,11 +500,10 @@ export function LeftDrawer({
                 Array.isArray(filter.options) &&
                 filter.options.length > 0 && (
                   <div
-                    className={`flex ${
-                      filter.horizontal
+                    className={`flex ${filter.horizontal
                         ? "flex-wrap justify-between flex-row gap-4"
                         : "flex-col gap-2"
-                    } mt-1`}
+                      } mt-1`}
                   >
                     {filter.options.map((opt, optIdx) => (
                       <label
@@ -556,16 +552,14 @@ export function LeftDrawer({
                       }}
                     />
                     <label
-                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${
-                        filter.value === true ? "bg-blue-600" : "bg-gray-300"
-                      }`}
+                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${filter.value === true ? "bg-blue-600" : "bg-gray-300"
+                        }`}
                     >
                       <span
-                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${
-                          filter.value === true
+                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${filter.value === true
                             ? "translate-x-6"
                             : "translate-x-1"
-                        }`}
+                          }`}
                         style={{ marginTop: "2px" }}
                       />
                     </label>
@@ -606,9 +600,8 @@ export function LeftDrawer({
         <button
           onClick={onApply}
           disabled={loading}
-          className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-            loading ? "opacity-80 cursor-wait" : ""
-          }`}
+          className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${loading ? "opacity-80 cursor-wait" : ""
+            }`}
           style={{
             letterSpacing: 0,
           }}
@@ -653,6 +646,8 @@ export default function Table<T extends object>({
   isBasicTable = false,
   trialSearchAutocomplete,
   isColumnVisibilityEnabled = true,
+
+  // Restored props
   isRowDraggable = false,
   getRowId,
   onReorderRows,
@@ -660,68 +655,25 @@ export default function Table<T extends object>({
   headerButton,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
+  const [expandedRows, setExpandedRows] = useState<Record<number | string, boolean>>({});
   const [sortBy, setSortBy] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(
-    null
-  );
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
 
-  // Internal selected rows state (used when no external state is provided)
-  const [internalSelectedRows, setInternalSelectedRows] = useState<
-    Record<number, boolean>
-  >({});
-
-  // Use external or internal selected rows
+  // Internal selected rows (keyed by stable row key)
+  const [internalSelectedRows, setInternalSelectedRows] = useState<Record<number | string, boolean>>({});
   const selectedRows =
-    externalSelectedRows !== undefined
-      ? externalSelectedRows
-      : internalSelectedRows;
+    externalSelectedRows !== undefined ? externalSelectedRows : internalSelectedRows;
   const setSelectedRows = onRowSelectionChange || setInternalSelectedRows;
 
-  // Ref for select all checkbox
   const selectAllCheckboxRef = useRef<HTMLInputElement>(null);
-  // Handle closing drawer on mobile when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (drawerOpen && window.innerWidth < 1024) {
-        // lg breakpoint
-        const target = event.target as Element;
-        const drawer = document.querySelector('[data-drawer="true"]');
-        const filterButton = document.querySelector(
-          '[data-filter-button="true"]'
-        );
 
-        if (
-          drawer &&
-          !drawer.contains(target) &&
-          filterButton &&
-          !filterButton.contains(target)
-        ) {
-          setDrawerOpen(false);
-        }
-      }
-    }
+  // Drag & drop state
+  const [draggingRowKey, setDraggingRowKey] = useState<string | number | null>(null);
+  const isRowLoading = (rowKey: string | number) =>
+    (loadingRowIds || []).some((id) => String(id) === String(rowKey));
+  const disableDnDGlobal = (loadingRowIds || []).length > 0;
 
-    // Wen Zheng: Temporarily commented out (This is somewhat important for table mobile responsive)
-
-    // if (drawerOpen) {
-    //   document.addEventListener("mousedown", handleClickOutside);
-    //   // Prevent body scroll on mobile when drawer is open
-    //   if (window.innerWidth < 1024) {
-    //     document.body.style.overflow = "hidden";
-    //   }
-    // } else {
-    //   document.removeEventListener("mousedown", handleClickOutside);
-    //   document.body.style.overflow = "unset";
-    // }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "unset";
-    };
-  }, [drawerOpen]);
-
-  // Helper to get the full visibility map
+  // Column visibility persisted and normalized
   function getFullVisibilityMap(base: Record<string, boolean> = {}) {
     const map: Record<string, boolean> = {};
     columns
@@ -733,38 +685,29 @@ export default function Table<T extends object>({
     return map;
   }
 
-  // Initialize from localStorage
-  const [columnVisibility, setColumnVisibility] = useState<
-    Record<string, boolean>
-  >(() => {
+  const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(`${id}-column-visibility`);
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch {}
+        } catch { }
       }
     }
     return getFullVisibilityMap();
   });
 
-  // Sync to localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem(
-        `${id}-column-visibility`,
-        JSON.stringify(columnVisibility)
-      );
+      localStorage.setItem(`${id}-column-visibility`, JSON.stringify(columnVisibility));
     }
   }, [columnVisibility, id]);
 
-  // If columns change (e.g., new columns added/removed), update the map
   useEffect(() => {
     setColumnVisibility((prev) => getFullVisibilityMap(prev));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columns.length]);
 
-  // Column visibility
   const visibleColumns = useMemo(
     () =>
       columns.filter((col) =>
@@ -775,223 +718,155 @@ export default function Table<T extends object>({
     [columns, columnVisibility]
   );
 
-  // Search and sorting logic (client-side)
+  // Search + sort (unchanged)
   const searchedAndSortedData = useMemo(() => {
     let filteredData = data;
-
-    // Helper function to get nested object values
-    const getNestedValue = (obj: any, path: string) => {
-      const result = path.split(".").reduce((current, key) => {
-        return current && current.hasOwnProperty(key) ? current[key] : null;
+    const getNestedValue = (obj: any, path: string) =>
+      path.split(".").reduce((current, key) => {
+        return current && Object.prototype.hasOwnProperty.call(current, key) ? current[key] : null;
       }, obj);
-      console.log(
-        `getNestedValue for path "${path}":`,
-        result,
-        "from obj:",
-        obj
-      );
-      return result;
-    };
 
-    // Apply search filter first
     if (searchValue && searchValue.trim() !== "") {
       const searchTerm = searchValue.toLowerCase().trim();
       filteredData = data.filter((row) => {
-        // Check if any column has searchable_columns defined
-        const hasSearchableColumns = visibleColumns.some(
-          (col) => col.searchable_columns
-        );
-
+        const hasSearchableColumns = visibleColumns.some((col) => col.searchable_columns);
         if (hasSearchableColumns) {
-          // Use searchable_columns from visible columns
           return visibleColumns.some((col) => {
-            if (!col.searchable_columns || col.searchable_columns.length === 0)
-              return false;
-
+            if (!col.searchable_columns || col.searchable_columns.length === 0) return false;
             return col.searchable_columns.some((searchPath) => {
               const value = getNestedValue(row, searchPath);
               if (value == null) return false;
               return String(value).toLowerCase().includes(searchTerm);
             });
           });
-        } else {
-          // Fallback to original search behavior - search across all string fields
-          return Object.values(row).some((value) => {
-            if (value == null) return false;
-            return String(value).toLowerCase().includes(searchTerm);
-          });
         }
+        return Object.values(row).some((value) => {
+          if (value == null) return false;
+          return String(value).toLowerCase().includes(searchTerm);
+        });
       });
     }
 
-    // Apply sorting
     if (!sortBy || !sortDirection) return filteredData;
     const col = columns.find((c) => c.accessor === sortBy);
     if (!col) return filteredData;
 
-    const updatedFilteredData = [...filteredData].sort((a, b) => {
-      // Use custom sortValue function if available, otherwise use the accessor
-      const aValue = col.sortValue
-        ? col.sortValue(a)
-        : getNestedValue(a, sortBy);
-      const bValue = col.sortValue
-        ? col.sortValue(b)
-        : getNestedValue(b, sortBy);
-
+    const updated = [...filteredData].sort((a, b) => {
+      const aValue = col.sortValue ? col.sortValue(a) : getNestedValue(a, sortBy);
+      const bValue = col.sortValue ? col.sortValue(b) : getNestedValue(b, sortBy);
       if (aValue == null && bValue == null) return 0;
       if (aValue == null) return 1;
       if (bValue == null) return -1;
       if (typeof aValue === "number" && typeof bValue === "number") {
-        const result =
-          sortDirection === "asc" ? aValue - bValue : bValue - aValue;
-        return result;
+        return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
       }
-      const result =
-        sortDirection === "asc"
-          ? String(aValue).localeCompare(String(bValue))
-          : String(bValue).localeCompare(String(aValue));
-      return result;
+      return sortDirection === "asc"
+        ? String(aValue).localeCompare(String(bValue))
+        : String(bValue).localeCompare(String(aValue));
     });
-    console.log("updatedFilteredData", updatedFilteredData);
-    return updatedFilteredData;
-  }, [data, searchValue, sortBy, sortDirection]);
+    return updated;
+  }, [data, searchValue, sortBy, sortDirection, columns, visibleColumns]);
 
-  // Row expansion
-  const handleExpand = (idx: number) => {
+  // Expand rows uses stable keys
+  const handleExpand = (rowKey: number | string) => {
     setExpandedRows((prev) => {
-      const next = { ...prev, [idx]: !prev[idx] };
-      onRowExpand?.(searchedAndSortedData[idx], next[idx]);
+      const next = { ...prev, [rowKey]: !prev[rowKey] };
+      const rowIdx = searchedAndSortedData.findIndex(
+        (row: any, idx) => String(getRowId?.(row, idx) ?? row.id ?? row.uuid ?? idx) === String(rowKey)
+      );
+      if (rowIdx >= 0) onRowExpand?.(searchedAndSortedData[rowIdx], !!next[rowKey]);
       return next;
     });
   };
 
-  // Row selection handlers
-  const handleRowSelect = (idx: number, selected: boolean) => {
-    let newSelectedRows: Record<number, boolean>;
-
+  // Selection with stable keys
+  const handleRowSelect = (rowKey: number | string, selected: boolean) => {
+    let newSelectedRows: Record<number | string, boolean>;
     if (isMultipleSelectable) {
-      // Multiple selection: allow multiple rows to be selected
-      newSelectedRows = { ...selectedRows, [idx]: selected };
+      newSelectedRows = { ...selectedRows, [rowKey]: selected };
     } else {
-      // Single selection: only one row can be selected at a time
-      if (selected) {
-        // Clear all other selections and select only this row
-        newSelectedRows = { [idx]: true };
-      } else {
-        // Keep current selection (radio buttons shouldn't be unchecked)
-        newSelectedRows = { ...selectedRows };
-      }
+      newSelectedRows = selected ? { [rowKey]: true } : { ...selectedRows };
     }
-
     setSelectedRows(newSelectedRows);
   };
 
   const handleSelectAll = (selected: boolean) => {
     let newSelectedRows: Record<number | string, boolean> = {};
-
     if (isMultipleSelectable) {
-      // Multiple selection: select/deselect all rows
       if (selected) {
         searchedAndSortedData.forEach((row: any, idx) => {
-          const rowKey = row.id ?? row.uuid ?? idx;
-          newSelectedRows[rowKey] = true;
+          const key = getRowId?.(row, idx) ?? row.id ?? row.uuid ?? String(idx);
+          newSelectedRows[key] = true;
         });
       }
     } else {
-      // Single selection: select first row only
       if (selected && searchedAndSortedData.length > 0) {
-        const firstRow: any = searchedAndSortedData[0];
-        const rowKey = firstRow.id ?? firstRow.uuid ?? 0;
-        newSelectedRows[rowKey] = true;
+        const first = searchedAndSortedData[0];
+        const key =
+          getRowId?.(first, 0) ??
+          (typeof (first as any).id !== "undefined"
+            ? (first as any).id
+            : typeof (first as any).uuid !== "undefined"
+              ? (first as any).uuid
+              : 0);
+        newSelectedRows[key] = true;
       }
     }
-
     setSelectedRows(newSelectedRows);
   };
 
   const isAllSelected =
-    searchedAndSortedData &&
     searchedAndSortedData.length > 0 &&
     (isMultipleSelectable
       ? searchedAndSortedData.every((row: any, idx) => {
-          const rowKey = row.id ?? row.uuid ?? idx;
-          return selectedRows[rowKey];
-        })
+        const key = getRowId?.(row, idx) ?? row.id ?? row.uuid ?? String(idx);
+        return selectedRows[key];
+      })
       : Object.keys(selectedRows).length === 1);
+
   const isIndeterminate =
     !isAllSelected &&
-    searchedAndSortedData &&
     (isMultipleSelectable
       ? searchedAndSortedData.some((row: any, idx) => {
-          const rowKey = row.id ?? row.uuid ?? idx;
-          return selectedRows[rowKey];
-        })
+        const key = getRowId?.(row, idx) ?? row.id ?? row.uuid ?? String(idx);
+        return selectedRows[key];
+      })
       : Object.keys(selectedRows).length > 0);
 
-  // Set indeterminate state on select all checkbox
   useEffect(() => {
     if (selectAllCheckboxRef.current) {
       selectAllCheckboxRef.current.indeterminate = isIndeterminate;
     }
   }, [isIndeterminate]);
 
-  // Expose filtered data to parent component
   useEffect(() => {
     onFilteredDataChange?.(searchedAndSortedData);
   }, [searchedAndSortedData, onFilteredDataChange]);
 
-  // Reset expanded rows when data changes (e.g., pagination, filtering)
   useEffect(() => {
     setExpandedRows({});
   }, [pagination?.page]);
 
-  // Calculate current page data range for display
   const getCurrentPageRange = () => {
     if (!pagination) return { start: 0, end: 0 };
-
     const start = (pagination.page - 1) * pagination.pageSize + 1;
-    const end = Math.min(
-      pagination.page * pagination.pageSize,
-      pagination.total
-    );
-
+    const end = Math.min(pagination.page * pagination.pageSize, pagination.total);
     return { start, end };
   };
-
   const { start, end } = getCurrentPageRange();
-
-  // Drag & drop state
-  const [draggingRowKey, setDraggingRowKey] = useState<string | number | null>(
-    null
-  );
-
-  // Utility: is a row currently loading (normalize to string for robust matching)
-  const isRowLoading = (rowKey: string | number) =>
-    (loadingRowIds || []).some((id) => String(id) === String(rowKey));
-
-  // Prevent any new drag while API in-flight
-  const disableDnDGlobal = (loadingRowIds || []).length > 0;
 
   // DnD helpers
   const handleDragStart = (rowKey: string | number) => {
     if (isRowLoading(rowKey) || disableDnDGlobal) return;
     setDraggingRowKey(rowKey);
   };
-
   const handleDragOver = (e: React.DragEvent, overKey: string | number) => {
     if (!isRowDraggable || isRowLoading(overKey) || disableDnDGlobal) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
   };
-
   const handleDrop = (e: React.DragEvent, dropKey: string | number) => {
-    if (
-      !isRowDraggable ||
-      draggingRowKey == null ||
-      isRowLoading(dropKey) ||
-      disableDnDGlobal
-    )
-      return;
+    if (!isRowDraggable || draggingRowKey == null || isRowLoading(dropKey) || disableDnDGlobal) return;
     e.preventDefault();
 
     const currentOrder = searchedAndSortedData.map((row: any, idx: number) => {
@@ -999,12 +874,8 @@ export default function Table<T extends object>({
       return { id: key, row };
     });
 
-    const fromIdx = currentOrder.findIndex(
-      (x) => String(x.id) === String(draggingRowKey)
-    );
-    const toIdx = currentOrder.findIndex(
-      (x) => String(x.id) === String(dropKey)
-    );
+    const fromIdx = currentOrder.findIndex((x) => String(x.id) === String(draggingRowKey));
+    const toIdx = currentOrder.findIndex((x) => String(x.id) === String(dropKey));
     if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) {
       setDraggingRowKey(null);
       return;
@@ -1048,17 +919,9 @@ export default function Table<T extends object>({
                       className="h-[40px] rounded-[48px] px-[20px] font-normal"
                       startIcon={
                         drawerOpen ? (
-                          <MenuOutlined
-                            style={{
-                              color: "#FF5722",
-                              width: "10px",
-                              height: "15px",
-                            }}
-                          />
+                          <MenuOutlined style={{ color: "#FF5722", width: "10px", height: "15px" }} />
                         ) : (
-                          <MenuOutlined
-                            style={{ width: "10px", height: "15px" }}
-                          />
+                          <MenuOutlined style={{ width: "10px", height: "15px" }} />
                         )
                       }
                     />
@@ -1075,38 +938,28 @@ export default function Table<T extends object>({
 
                   {advancedFilter}
 
-                  {/* Updated pagination display with search-aware counts */}
                   {pagination ? (
                     pagination.total > 0 && (
                       <span className="text-sm text-gray-700 whitespace-nowrap">
                         {searchValue && searchValue.trim() !== "" ? (
                           <>
-                            Found{" "}
-                            <span className="font-bold">
-                              {searchedAndSortedData.length}
-                            </span>
+                            Found <span className="font-bold">{searchedAndSortedData.length}</span>
                             {" of "}
-                            <span className="font-bold">
-                              {pagination.total}
-                            </span>
+                            <span className="font-bold">{pagination.total}</span>
                             {" results"}
                           </>
                         ) : (
                           <>
-                            Showing{" "}
-                            <span className="font-semibold">{start}</span>
+                            Showing <span className="font-semibold">{start}</span>
                             {" - "}
                             <span className="font-semibold">{end}</span>
                             {" of "}
-                            <span className="font-semibold">
-                              {pagination.total}
-                            </span>
+                            <span className="font-semibold">{pagination.total}</span>
                           </>
                         )}
                       </span>
                     )
                   ) : (
-                    // Removed "Total items" text. Optionally render a "Data Hub" button here.
                     <>
                       {headerButton && (
                         <Button
@@ -1121,6 +974,7 @@ export default function Table<T extends object>({
                     </>
                   )}
                 </div>
+
                 <div className="flex items-center gap-2">
                   {headerActions}
 
@@ -1146,6 +1000,7 @@ export default function Table<T extends object>({
                         />
                       )
                     )}
+
                   {trialSearchAutocomplete && (
                     <TrialSearchAutocomplete
                       onTrialSelect={trialSearchAutocomplete.onTrialSelect}
@@ -1156,6 +1011,7 @@ export default function Table<T extends object>({
                       style={trialSearchAutocomplete.style}
                     />
                   )}
+
                   {isColumnVisibilityEnabled && (
                     <ColumnVisibility
                       columns={columns}
@@ -1176,6 +1032,7 @@ export default function Table<T extends object>({
                   )}
                 </div>
               </div>
+
               {filters.length > 0 && (
                 <FilterChips
                   filters={filters}
@@ -1212,33 +1069,24 @@ export default function Table<T extends object>({
                   {visibleColumns.map((col) => (
                     <th
                       key={col.accessor as string}
-                      className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
-                        col.sortable ? "cursor-pointer group" : ""
-                      }`}
+                      className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
+                        }`}
                       style={col.width ? { width: col.width } : undefined}
                       onClick={
                         col.sortable
                           ? () => {
-                              console.log(
-                                "Column clicked:",
-                                col.accessor,
-                                "current sortBy:",
-                                sortBy,
-                                "current direction:",
-                                sortDirection
-                              );
-                              if (sortBy !== col.accessor) {
-                                setSortBy(col.accessor as string);
-                                setSortDirection("asc");
-                              } else if (sortDirection === "asc") {
-                                setSortDirection("desc");
-                              } else if (sortDirection === "desc") {
-                                setSortBy(null);
-                                setSortDirection(null);
-                              } else {
-                                setSortDirection("asc");
-                              }
+                            if (sortBy !== col.accessor) {
+                              setSortBy(col.accessor as string);
+                              setSortDirection("asc");
+                            } else if (sortDirection === "asc") {
+                              setSortDirection("desc");
+                            } else if (sortDirection === "desc") {
+                              setSortBy(null);
+                              setSortDirection(null);
+                            } else {
+                              setSortDirection("asc");
                             }
+                          }
                           : undefined
                       }
                     >
@@ -1247,21 +1095,17 @@ export default function Table<T extends object>({
                         {col.sortable && (
                           <span className="flex flex-col ml-1 gap-[2px]">
                             <CaretUpOutlined
-                              className={`text-xs ${
-                                sortBy === col.accessor &&
-                                sortDirection === "asc"
+                              className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
                                   ? "text-[#D9D9D9] font-semibold"
                                   : "text-[#8C8C8C]"
-                              }`}
+                                }`}
                               style={{ fontSize: "10px" }}
                             />
                             <CaretDownOutlined
-                              className={`text-xs -mt-1 ${
-                                sortBy === col.accessor &&
-                                sortDirection === "desc"
+                              className={`text-xs -mt-1 ${sortBy === col.accessor && sortDirection === "desc"
                                   ? "text-[#D9D9D9] font-semibold"
                                   : "text-[#8C8C8C]"
-                              }`}
+                                }`}
                               style={{ fontSize: "10px" }}
                             />
                           </span>
@@ -1271,6 +1115,7 @@ export default function Table<T extends object>({
                   ))}
                 </tr>
               </thead>
+
               <tbody className="font-normal text-sm">
                 {loading ? (
                   <tr>
@@ -1301,85 +1146,105 @@ export default function Table<T extends object>({
                     </td>
                   </tr>
                 ) : (
-                  searchedAndSortedData?.map((row: any, idx: number) => {
+                  searchedAndSortedData.map((row: any, idx: number) => {
                     const rowKey =
-                      getRowId?.(row, idx) ?? row.id ?? row.uuid ?? idx;
+                      getRowId?.(row, idx) ?? row.id ?? row.uuid ?? String(idx);
                     const rowIsLoading = isRowLoading(rowKey);
                     const disableDnD = rowIsLoading || disableDnDGlobal;
 
                     return (
                       <React.Fragment key={rowKey}>
                         <tr
-                          className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
-                            expandableRows ? "cursor-pointer" : ""
-                          } ${isRowDraggable ? "draggable" : ""} ${
-                            rowIsLoading ? "opacity-80" : ""
-                          }`}
+                          className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${expandableRows ? "cursor-pointer" : ""
+                            } ${isRowDraggable ? "draggable" : ""} ${rowIsLoading ? "opacity-80" : ""
+                            }`}
                           onClick={
-                            expandableRows
-                              ? () => handleExpand(rowKey as number)
-                              : undefined
+                            expandableRows ? () => handleExpand(rowKey) : undefined
                           }
                           draggable={isRowDraggable && !disableDnD}
                           onDragStart={
                             isRowDraggable && !disableDnD
                               ? (e) => {
-                                  e.stopPropagation();
-                                  handleDragStart(rowKey);
-                                }
+                                e.stopPropagation();
+                                handleDragStart(rowKey);
+                              }
                               : undefined
                           }
                           onDragOver={
                             isRowDraggable && !disableDnD
                               ? (e) => {
-                                  e.stopPropagation();
-                                  handleDragOver(e, rowKey);
-                                }
+                                e.stopPropagation();
+                                handleDragOver(e, rowKey);
+                              }
                               : undefined
                           }
                           onDrop={
                             isRowDraggable && !disableDnD
                               ? (e) => {
-                                  e.stopPropagation();
-                                  handleDrop(e, rowKey);
-                                }
+                                e.stopPropagation();
+                                handleDrop(e, rowKey);
+                              }
                               : undefined
                           }
                         >
-                          {/* Drag handle cell */}
                           {isRowDraggable && (
                             <td
-                              className={`px-2 py-2 select-none ${
-                                rowIsLoading || disableDnDGlobal
+                              className={`px-2 py-2 select-none ${rowIsLoading || disableDnDGlobal
                                   ? "cursor-not-allowed"
                                   : "cursor-grab"
-                              }`}
+                                }`}
                               title={
                                 rowIsLoading
                                   ? "Reordering..."
                                   : disableDnDGlobal
-                                  ? "Reorder in progress…"
-                                  : "Drag to reorder"
+                                    ? "Reorder in progress…"
+                                    : "Drag to reorder"
                               }
                               onClick={(e) => e.stopPropagation()}
                             >
                               {rowIsLoading ? (
-                                // Use Spin instead of inline SVG; small size fits the cell
                                 <Spin size={16} color="#1677ff" />
                               ) : (
                                 "⋮⋮"
                               )}
                             </td>
                           )}
+
+                          {selectableRows && (
+                            <td
+                              className="px-4 py-2"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {isMultipleSelectable ? (
+                                <Checkbox
+                                  checked={!!selectedRows[rowKey]}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    handleRowSelect(rowKey, e.target.checked);
+                                  }}
+                                />
+                              ) : (
+                                <input
+                                  type="radio"
+                                  name={`${id}-row-selection`}
+                                  checked={!!selectedRows[rowKey]}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    handleRowSelect(rowKey, e.target.checked);
+                                  }}
+                                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                                />
+                              )}
+                            </td>
+                          )}
+
                           {expandableRows && (
                             <td
                               className="pl-4 border-b border-[#E0E0E0]"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <button
-                                onClick={() => handleExpand(rowKey as number)}
-                              >
-                                {expandedRows[rowKey as number] ? (
+                              <button onClick={() => handleExpand(rowKey)}>
+                                {expandedRows[rowKey] ? (
                                   <CaretDownOutlined
                                     style={{ fontSize: 12, color: "#0000008a" }}
                                   />
@@ -1391,15 +1256,13 @@ export default function Table<T extends object>({
                               </button>
                             </td>
                           )}
+
                           {visibleColumns.map((col) => (
                             <td
                               key={col.accessor as string}
                               className="px-4 py-2 border-b border-[#E0E0E0]"
-                              style={
-                                col.width ? { width: col.width } : undefined
-                              }
+                              style={col.width ? { width: col.width } : undefined}
                             >
-                              {/* ...existing cell rendering... */}
                               {col.editable && onEditCell ? (
                                 col.renderCell ? (
                                   <div onClick={(e) => e.stopPropagation()}>
@@ -1411,7 +1274,7 @@ export default function Table<T extends object>({
                                           row,
                                           col,
                                           val,
-                                          rowKey as number
+                                          rowKey as any
                                         )
                                     )}
                                   </div>
@@ -1419,9 +1282,7 @@ export default function Table<T extends object>({
                                   <input
                                     className="input input-sm"
                                     value={
-                                      row[
-                                        col.accessor as keyof typeof row
-                                      ] as any
+                                      row[col.accessor as keyof typeof row] as any
                                     }
                                     onChange={(e) => {
                                       e.stopPropagation();
@@ -1429,7 +1290,7 @@ export default function Table<T extends object>({
                                         row,
                                         col,
                                         e.target.value,
-                                        rowKey as number
+                                        rowKey as any
                                       );
                                     }}
                                     onClick={(e) => e.stopPropagation()}
@@ -1439,7 +1300,7 @@ export default function Table<T extends object>({
                                 col.renderCell(
                                   row,
                                   row[col.accessor as keyof typeof row],
-                                  () => {}
+                                  () => { }
                                 )
                               ) : (
                                 (row[col.accessor as keyof typeof row] as any)
@@ -1447,6 +1308,7 @@ export default function Table<T extends object>({
                             </td>
                           ))}
                         </tr>
+
                         {expandableRows &&
                           expandedRows[rowKey] &&
                           renderExpandedRow && (
@@ -1472,7 +1334,6 @@ export default function Table<T extends object>({
             </table>
           </div>
 
-          {/* Pagination */}
           {!isBasicTable && pagination && (
             <div className="mt-4">
               <TableFooter
