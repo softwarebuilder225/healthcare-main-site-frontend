@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
 import { PlusOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
 import Link from "next/link";
 
@@ -31,7 +30,6 @@ import CriteriaOrganizationsModal from "@/components/ui/ie/CriteriaOrganzationsM
 import CriteriaOrganizationsUpdateModal from "@/components/ui/ie/CriteriaOrganzationsUpdateModal";
 
 export default function ManageIESourceDashboard() {
-  const router = useRouter();
   const FILTERS_STORAGE_KEY = "manage-ie-source-table-filters";
 
   const defaultFilters: FilterField[] = [
