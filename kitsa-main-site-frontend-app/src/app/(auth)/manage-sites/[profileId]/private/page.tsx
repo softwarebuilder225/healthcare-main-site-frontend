@@ -20,9 +20,9 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { LoadingOutlined } from "@ant-design/icons";
 
-import AddTeamMemberModal from "../AddTeamMemberModal";
-import EditTeamMemberModal from "../EditTeamMemberModal";
-import ViewTeamMemberModal from "../ViewTeamMemberModal";
+import AddTeamMemberModal from "@/components/ui/manage/site/AddTeamMemberModal";
+import EditTeamMemberModal from "@/components/ui/manage/site/EditTeamMemberModal";
+import ViewTeamMemberModal from "@/components/ui/manage/site/ViewTeamMemberModal";
 
 import { FilterField } from "@/types";
 
