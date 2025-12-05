@@ -32,6 +32,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const authCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
+  const clearLocalStorage = async () => {
+    localStorage.removeItem("user-data");
+    localStorage.removeItem("session-token");
+    localStorage.removeItem("login-redirect");
+    localStorage.removeItem("active-org");
+    localStorage.removeItem("available-orgs");
+    localStorage.removeItem("all-orgs");
+    localStorage.removeItem("map-bounds");
+    localStorage.removeItem("protocol-feasibility-section-name"); // temporary as per Rohit's need
+    localStorage.removeItem("client-favorites-cache");
+
+    // Clear table filters and column visibility
+    if (typeof window !== "undefined") {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (
+          key?.endsWith("table-filters") ||
+          key?.endsWith("column-visibility")
+        ) {
+          localStorage.removeItem(key);
+          i--;
+        }
+      }
+    }
+  };
+
   const fetchUserOrgData = async (userId: string) => {
     if (!userId) {
       console.warn("⚠️ fetchUserOrgData called without userId");
@@ -91,6 +117,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log("Auth check failed, logging out...");
       setIsAuthenticated(false);
       setUser(null);
+      await clearLocalStorage();
+      // Dispatch event to notify Header component to clear active org state
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+      }
     }
     return response;
   };
@@ -262,29 +293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error("Logout API error:", error);
     } finally {
       // Clear all auth data from localStorage
-      localStorage.removeItem("user-data");
-      localStorage.removeItem("session-token");
-      localStorage.removeItem("login-redirect");
-      localStorage.removeItem("active-org");
-      localStorage.removeItem("available-orgs");
-      localStorage.removeItem("all-orgs");
-      localStorage.removeItem("map-bounds");
-      localStorage.removeItem("protocol-feasibility-section-name"); // temporary as per Rohit's need
-      localStorage.removeItem("client-favorites-cache");
-
-      // Clear table filters and column visibility
-      if (typeof window !== "undefined") {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (
-            key?.endsWith("table-filters") ||
-            key?.endsWith("column-visibility")
-          ) {
-            localStorage.removeItem(key);
-            i--;
-          }
-        }
-      }
+      clearLocalStorage();
 
       // Clear accessible apps cache
       clearAccessibleAppsCache();

@@ -1,0 +1,236 @@
+"use client";
+import React, { useEffect, useRef } from "react";
+import { EditOutlined } from "@ant-design/icons";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import { isValidLatitude, isValidLongitude } from "@/utils";
+
+interface SiteLocationMapProps {
+  latitude?: number;
+  longitude?: number;
+  siteName?: string;
+  title?: string;
+  onEdit?: () => void;
+  onMapClick?: (lat: number, lng: number) => void;
+  useFullHeight?: boolean;
+  height?: string; // Custom height override (e.g., "h-[200px]")
+  className?: string;
+}
+
+export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
+  latitude,
+  longitude,
+  siteName,
+  title,
+  onEdit,
+  onMapClick,
+  useFullHeight = false,
+  height,
+  className = "",
+}) => {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markerRef = useRef<mapboxgl.Marker | null>(null);
+
+  const validLatitude =
+    latitude !== undefined && isValidLatitude(latitude) ? latitude : null;
+  const validLongitude =
+    longitude !== undefined && isValidLongitude(longitude) ? longitude : null;
+
+  // Initialize map
+  useEffect(() => {
+    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
+
+    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+    if (!accessToken) {
+      console.warn("Mapbox access token not found");
+      return;
+    }
+    mapboxgl.accessToken = accessToken;
+
+    // Helper function to check if container has dimensions
+    const hasDimensions = (element: HTMLElement): boolean => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+
+    // Initialize map with retry logic for containers that might not be ready
+    const initializeMap = () => {
+      if (!mapContainerRef.current) return;
+
+      // Check if container has dimensions
+      if (!hasDimensions(mapContainerRef.current)) {
+        // Retry after a short delay
+        setTimeout(initializeMap, 50);
+        return;
+      }
+
+      try {
+        // Create map instance only if it doesn't exist
+        if (!mapRef.current) {
+          mapRef.current = new mapboxgl.Map({
+            container: mapContainerRef.current,
+            style: "mapbox://styles/mapbox/streets-v12",
+            center: [validLongitude, validLatitude],
+            zoom: 12,
+            attributionControl: false,
+          });
+
+          mapRef.current.addControl(
+            new mapboxgl.NavigationControl(),
+            "top-right"
+          );
+
+          // Handle map clicks to update coordinates
+          if (onMapClick) {
+            mapRef.current.on("click", (e) => {
+              const { lng, lat } = e.lngLat;
+              onMapClick(lat, lng);
+
+              // Update marker position immediately
+              if (markerRef.current) {
+                markerRef.current.setLngLat([lng, lat]);
+              } else if (mapRef.current) {
+                // Create new marker if it doesn't exist
+                markerRef.current = new mapboxgl.Marker({
+                  color: "#FF5722",
+                  scale: 1.2,
+                })
+                  .setLngLat([lng, lat])
+                  .addTo(mapRef.current);
+              }
+            });
+          }
+
+          // Resize map after it loads to ensure proper rendering
+          mapRef.current.on("load", () => {
+            if (mapRef.current) {
+              mapRef.current.resize();
+            }
+          });
+
+          // Also resize after delays to ensure container is ready
+          setTimeout(() => {
+            if (mapRef.current) {
+              mapRef.current.resize();
+            }
+          }, 100);
+
+          setTimeout(() => {
+            if (mapRef.current) {
+              mapRef.current.resize();
+            }
+          }, 300);
+        } else {
+          // Update map center if coordinates change
+          mapRef.current.setCenter([validLongitude, validLatitude]);
+          // Resize to ensure proper rendering
+          setTimeout(() => {
+            if (mapRef.current) {
+              mapRef.current.resize();
+            }
+          }, 100);
+        }
+      } catch (error) {
+        console.error("Error initializing map:", error);
+      }
+    };
+
+    // Start initialization
+    initializeMap();
+
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        markerRef.current = null;
+      }
+    };
+  }, [validLatitude, validLongitude, onMapClick]);
+
+  // Add/update marker
+  useEffect(() => {
+    if (!mapRef.current || !validLatitude || !validLongitude) return;
+
+    try {
+      if (!markerRef.current) {
+        markerRef.current = new mapboxgl.Marker({
+          color: onMapClick ? "#FF5722" : "#0E82FF",
+          scale: 1.2,
+        })
+          .setLngLat([validLongitude, validLatitude])
+          .addTo(mapRef.current);
+
+        // Add popup if site name is provided
+        if (siteName) {
+          const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+            `<h3 class="font-semibold text-sm">${siteName}</h3>`
+          );
+          markerRef.current.setPopup(popup);
+        }
+      } else {
+        // Update existing marker position
+        markerRef.current.setLngLat([validLongitude, validLatitude]);
+      }
+    } catch (error) {
+      console.error("Error updating marker position:", error);
+    }
+  }, [validLatitude, validLongitude, siteName, onMapClick]);
+
+  // Determine height class
+  const heightClass = height ? height : useFullHeight ? "h-full" : "h-[250px]";
+
+  // Error state
+  if (!validLatitude || !validLongitude) {
+    return (
+      <div
+        className={`w-full ${heightClass} bg-gray-100 rounded-lg flex items-center justify-center relative group ${className}`}
+      >
+        <p className="text-gray-500 text-sm">
+          {latitude !== undefined && longitude !== undefined
+            ? "Invalid coordinates - please check latitude and longitude values"
+            : "Location not available"}
+        </p>
+        {onEdit && (
+          <button
+            onClick={onEdit}
+            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
+            title="Edit coordinates"
+          >
+            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`w-full ${className}`}>
+      {title && (
+        <h4 className="font-semibold text-gray-900 mb-2 text-center">
+          {title}
+        </h4>
+      )}
+      <div
+        className={`w-full ${heightClass} rounded-lg overflow-hidden border border-gray-200 relative group`}
+      >
+        <div
+          ref={mapContainerRef}
+          className="w-full h-full"
+          style={{ minHeight: "128px", position: "relative" }}
+        />
+        {onEdit && (
+          <button
+            onClick={onEdit}
+            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors z-10"
+            title="Edit coordinates"
+          >
+            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default SiteLocationMap;

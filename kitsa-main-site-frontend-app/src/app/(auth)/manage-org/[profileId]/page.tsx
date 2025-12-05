@@ -6,7 +6,6 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   EditOutlined,
@@ -20,15 +19,6 @@ import {
   PlusOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import {
-  MapPin,
-  UserSearch,
-  HeartHandshake,
-  ReceiptText,
-  Users,
-} from "lucide-react";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
 import { Icon } from "@iconify/react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
@@ -36,15 +26,22 @@ import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ProfileImage from "@/components/ui/ProfileImage";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import TextField from "@/components/ui/TextField";
-import EditOrgNameModal from "./EditOrgNameModal";
-import EditOrgAddressModal from "./EditOrgAddressModal";
-import SocialProfilesModal from "./SocialProfilesModal";
-import PrimaryContactModal from "./PrimaryContactModal";
-import SecondaryContactModal from "./SecondaryContactModal";
-import ContactDetailsModal from "./ContactDetailsModal";
+import EditOrgNameModal from "@/components/ui/manage/org/EditOrgNameModal";
+import EditOrgAddressModal from "@/components/ui/manage/org/EditOrgAddressModal";
+import SocialProfilesModal from "@/components/ui/manage/org/SocialProfilesModal";
+import SocialProfiles from "@/components/ui/manage/org/SocialProfiles";
+import Sites from "@/components/ui/manage/org/Sites";
+import PrimaryContactModal from "@/components/ui/manage/org/PrimaryContactModal";
+import SecondaryContactModal from "@/components/ui/manage/org/SecondaryContactModal";
+import ContactDetailsModal from "@/components/ui/manage/org/ContactDetailsModal";
+import OrgInformationModal from "@/components/ui/manage/org/OrgInformationModal";
+import QASectionModal from "@/components/ui/manage/org/QASectionModal";
+import ContactInfo from "@/components/ui/ContactInfo";
+
 import {
   getOrgDetailInfo,
   getOrgSitesList,
@@ -64,249 +61,14 @@ import {
   uploadOrgProfilePhoto,
   deleteOrgProfilePhoto,
 } from "@/app/api/manage-orgs";
-import OrgInformationModal from "./OrgInformationModal";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
-import QASectionModal from "./QASectionModal";
-import GoogleMapsDataModal from "../../manage-sites/[profileId]/GoogleMapsDataModal";
+import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
 import { getLocationDataGoogleMaps } from "@/app/api/manage-sites";
-import { normalizeUrl } from "@/utils/index";
-
-const isValidCoordinate = (value: any): boolean => {
-  if (typeof value !== "number") return false;
-  return !isNaN(value) && isFinite(value);
-};
-const isValidLatitude = (lat: number): boolean => {
-  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
-};
-const isValidLongitude = (lng: number): boolean => {
-  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
-};
-
-// Helper function to parse social profile string format: "{'standard': '...'}"
-const parseSocialProfileValue = (value: any): string => {
-  if (!value) return "";
-  if (typeof value === "string") {
-    // Try to parse the string format: "{'standard': '...'}"
-    try {
-      // Replace single quotes with double quotes for JSON parsing
-      const jsonString = value.replace(/'/g, '"');
-      const parsed = JSON.parse(jsonString);
-      if (parsed.standard) {
-        return parsed.standard;
-      }
-    } catch (e) {
-      // If parsing fails, return the value as-is (might be a plain URL)
-      return value;
-    }
-  } else if (typeof value === "object" && value.standard) {
-    return value.standard;
-  }
-  return value || "";
-};
-
-// Helper function to format social profile URL to string format: "{'standard': '...'}"
-const formatSocialProfileValue = (url: string): string => {
-  if (!url || !url.trim()) return "";
-  return JSON.stringify({ standard: url.trim() }).replace(/"/g, "'");
-};
-
-const SiteLocationMap: React.FC<{
-  latitude?: number;
-  longitude?: number;
-  siteName?: string;
-  onEdit?: () => void;
-  useFullHeight?: boolean;
-}> = ({ latitude, longitude, siteName, onEdit, useFullHeight = false }) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
-
-  const validLatitude = latitude && isValidLatitude(latitude) ? latitude : null;
-  const validLongitude =
-    longitude && isValidLongitude(longitude) ? longitude : null;
-
-  useEffect(() => {
-    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
-    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!accessToken) {
-      console.warn("Mapbox access token not found");
-      return;
-    }
-    mapboxgl.accessToken = accessToken;
-
-    try {
-      mapRef.current = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        style: "mapbox://styles/mapbox/streets-v12",
-        center: [validLongitude, validLatitude],
-        zoom: 12,
-        attributionControl: false,
-      });
-      mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
-      markerRef.current = new mapboxgl.Marker({ color: "#0E82FF", scale: 1.2 })
-        .setLngLat([validLongitude, validLatitude])
-        .addTo(mapRef.current);
-      if (siteName) {
-        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-          `<h3 class="font-semibold text-sm">${siteName}</h3>`
-        );
-        markerRef.current.setPopup(popup);
-      }
-    } catch (error) {
-      console.error("Error initializing map:", error);
-      return;
-    }
-
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-        markerRef.current = null;
-      }
-    };
-  }, [validLatitude, validLongitude, siteName]);
-
-  const heightClass = useFullHeight ? "h-full" : "h-[250px]";
-
-  if (!validLatitude || !validLongitude) {
-    return (
-      <div
-        className={`w-full ${heightClass} bg-gray-100 rounded-lg flex items-center justify-center relative group`}
-      >
-        <p className="text-gray-500 text-sm">
-          {latitude !== undefined && longitude !== undefined
-            ? "Invalid coordinates - please check latitude and longitude values"
-            : "Location not available"}
-        </p>
-        {onEdit && (
-          <button
-            onClick={onEdit}
-            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
-            title="Edit coordinates"
-          >
-            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-          </button>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={`w-full ${heightClass} rounded-lg overflow-hidden border border-gray-200 relative group`}
-    >
-      <div ref={mapContainerRef} className="w-full h-full" />
-      {onEdit && (
-        <button
-          onClick={onEdit}
-          className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors z-10"
-          title="Edit coordinates"
-        >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-        </button>
-      )}
-    </div>
-  );
-};
-
-const SiteImageSlider: React.FC<{
-  siteName?: string;
-  photos: Array<{ medium_url?: string; title?: string }>;
-}> = ({ siteName, photos }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  const nextSlide = useCallback(() => {
-    setCurrentIndex((prevIndex) =>
-      photos && photos.length > 0
-        ? prevIndex === photos.length - 1
-          ? 0
-          : prevIndex + 1
-        : 0
-    );
-  }, [photos]);
-
-  const prevSlide = useCallback(() => {
-    setCurrentIndex((prevIndex) =>
-      photos && photos.length > 0
-        ? prevIndex === 0
-          ? photos.length - 1
-          : prevIndex - 1
-        : 0
-    );
-  }, [photos]);
-
-  useEffect(() => {
-    if (isAutoPlaying && photos && photos.length > 1) {
-      intervalRef.current = setInterval(nextSlide, 4000);
-    } else if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [isAutoPlaying, nextSlide, photos]);
-
-  if (!photos || photos.length === 0) {
-    return (
-      <div className="relative w-full h-full">
-        <div className="w-full h-full bg-gray-100 rounded-[8px]" />
-      </div>
-    );
-  }
-
-  const active = photos[Math.min(currentIndex, photos.length - 1)];
-
-  return (
-    <div className="relative w-full h-full group">
-      <ProfileImage
-        src={active?.medium_url || ""}
-        alt={active?.title || siteName || "Site image"}
-        fallbackSrc=""
-        className="w-full h-full object-cover rounded-[8px]"
-      />
-
-      {/* Navigation Arrows */}
-      {photos.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={prevSlide}
-            className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Previous image"
-          >
-            <Icon icon="tabler:chevron-left" className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={nextSlide}
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-            aria-label="Next image"
-          >
-            <Icon icon="tabler:chevron-right" className="w-4 h-4" />
-          </button>
-        </>
-      )}
-
-      {/* Play/Pause Button */}
-      {photos.length > 1 && (
-        <button
-          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
-          aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
-        >
-          <Icon
-            icon={isAutoPlaying ? "tabler:player-pause" : "tabler:player-play"}
-            className="w-4 h-4"
-          />
-        </button>
-      )}
-    </div>
-  );
-};
+import {
+  normalizeUrl,
+  parseSocialProfileValue,
+  formatSocialProfileValue,
+} from "@/utils/index";
 
 export default function InformationPage() {
   const { profileId } = useParams();
@@ -1411,14 +1173,11 @@ export default function InformationPage() {
                     )}
                 </div>
               </MainCard>
-              {isValidLatitude(orgDetails?.latitude) &&
-                isValidLongitude(orgDetails?.longitude) && (
-                  <SiteLocationMap
-                    latitude={orgDetails?.latitude}
-                    longitude={orgDetails?.longitude}
-                    siteName={orgDetails?.name}
-                  />
-                )}
+              <SiteLocationMap
+                latitude={orgDetails?.latitude}
+                longitude={orgDetails?.longitude}
+                siteName={orgDetails?.name}
+              />
               {isKitsaAdmin && (
                 <div className="flex flex-row justify-start gap-4 w-full">
                   <div className="text-website-400 flex-1">
@@ -1515,385 +1274,45 @@ export default function InformationPage() {
                   <div className="flex flex-col gap-2 mt-2">
                     <div className="flex flex-col gap-2 md:flex-row justify-between">
                       <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                        <ContactInfo
+                          icon={
                             <MailOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Email
-                            </span>
-                            {contactInfo?.email &&
-                            contactInfo.email !== "N/A" ? (
-                              <a
-                                href={`mailto:${contactInfo.email}`}
-                                className="text-sm text-[#1677FF] hover:underline break-all"
-                              >
-                                {contactInfo.email}
-                              </a>
-                            ) : (
-                              <span className="text-sm text-[#101828] break-all"></span>
-                            )}
-                          </div>
-                        </div>
+                          }
+                          title="Email"
+                          value={contactInfo?.email}
+                          linkType="mailto"
+                        />
                       </div>
                       <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                        <ContactInfo
+                          icon={
                             <GlobalOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Website
-                            </span>
-                            {contactInfo?.website_url &&
-                            contactInfo.website_url !== "N/A" ? (
-                              <a
-                                href={normalizeUrl(contactInfo.website_url)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm text-[#1677FF] hover:underline break-all"
-                              >
-                                {contactInfo.website_url}
-                              </a>
-                            ) : (
-                              <span className="text-sm text-[#101828] break-all"></span>
-                            )}
-                          </div>
-                        </div>
+                          }
+                          title="Website"
+                          value={contactInfo?.website_url}
+                          linkType="url"
+                        />
                       </div>
                       <div className="flex w-full md:w-1/3">
-                        <div className="flex items-center gap-3">
-                          <span className="w-[16px] h-[16px] flex justify-center items-center">
+                        <ContactInfo
+                          icon={
                             <PhoneOutlined className="text-sm text-[#4A5565]" />
-                          </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-sm text-[#3E3E3E]">
-                              Phone
-                            </span>
-                            <span className="text-sm text-[#101828] break-all">
-                              {contactInfo?.phone || ""}
-                            </span>
-                          </div>
-                        </div>
+                          }
+                          title="Phone"
+                          value={contactInfo?.phone}
+                        />
                       </div>
                     </div>
                   </div>
                 </div>
               </MainCard>
 
-              <MainCard className="flex flex-col p-6 mt-4" border={true}>
-                <div className="flex items-center gap-2 pb-2">
-                  <h2 className="text-base font-medium text-gray-800">
-                    Social Profiles
-                  </h2>
-                  <button
-                    onClick={() => setIsSocialProfilesModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit social profiles"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
-                </div>
-                <div className="flex flex-col gap-2 mt-2">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {parseSocialProfileValue(formData.facebook_page_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:facebook"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Facebook
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.facebook_page_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.facebook_page_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(
-                      formData.instagram_profile_url
-                    ) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:instagram"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Instagram
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.instagram_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.instagram_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(
-                      formData.yelp_business_page_url
-                    ) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:yelp"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Yelp
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.yelp_business_page_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.yelp_business_page_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.tiktok_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:tiktok"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            TikTok
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.tiktok_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.tiktok_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.snapchat_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:snapchat"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Snapchat
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.snapchat_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.snapchat_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.twitter_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:twitter"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Twitter
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.twitter_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.twitter_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.linkedIn_page_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:linkedin"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            LinkedIn
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.linkedIn_page_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.linkedIn_page_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.gitHub_profile_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:github"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            GitHub
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.gitHub_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.gitHub_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(formData.youtube_channel_url) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:youtube"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            YouTube
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.youtube_channel_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.youtube_channel_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                    {parseSocialProfileValue(
-                      formData.pinterest_profile_url
-                    ) && (
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Icon
-                          icon="simple-icons:pinterest"
-                          className="w-5 h-5 text-[#4A5565] flex-shrink-0"
-                        />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E] break-all">
-                            Pinterest
-                          </span>
-                          <a
-                            href={normalizeUrl(
-                              parseSocialProfileValue(
-                                formData.pinterest_profile_url
-                              )
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline break-all"
-                          >
-                            {parseSocialProfileValue(
-                              formData.pinterest_profile_url
-                            )}
-                          </a>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  {!parseSocialProfileValue(formData.facebook_page_url) &&
-                    !parseSocialProfileValue(formData.instagram_profile_url) &&
-                    !parseSocialProfileValue(formData.yelp_business_page_url) &&
-                    !parseSocialProfileValue(formData.tiktok_profile_url) &&
-                    !parseSocialProfileValue(formData.snapchat_profile_url) &&
-                    !parseSocialProfileValue(formData.twitter_profile_url) &&
-                    !parseSocialProfileValue(formData.linkedIn_page_url) &&
-                    !parseSocialProfileValue(formData.gitHub_profile_url) &&
-                    !parseSocialProfileValue(formData.youtube_channel_url) &&
-                    !parseSocialProfileValue(
-                      formData.pinterest_profile_url
-                    ) && (
-                      <p className="text-sm text-gray-500">
-                        No social profiles added
-                      </p>
-                    )}
-                </div>
-              </MainCard>
+              <SocialProfiles
+                socialProfiles={formData}
+                isEditable={true}
+                onEditClick={() => setIsSocialProfilesModalOpen(true)}
+                className="mt-4"
+              />
 
               <MainCard className="flex flex-col p-6 mt-4" border={true}>
                 <div className="flex items-center gap-2 pb-2">
@@ -1913,58 +1332,40 @@ export default function InformationPage() {
                 <div className="flex flex-col gap-2 mt-2">
                   <div className="flex flex-col gap-2 md:flex-row justify-between">
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
-                            Contact Person
-                          </span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.name || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Contact Person"
+                        value={primaryContact?.name}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Role</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.role || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Role"
+                        value={primaryContact?.role}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <MailOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Email</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.email || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Email"
+                        value={primaryContact?.email}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Phone</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {primaryContact?.phone || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Phone"
+                        value={primaryContact?.phone}
+                      />
                     </div>
                   </div>
                 </div>
@@ -1988,58 +1389,40 @@ export default function InformationPage() {
                 <div className="flex flex-col gap-2 mt-2">
                   <div className="flex flex-col gap-2 md:flex-row justify-between">
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">
-                            Contact Person
-                          </span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.name || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Contact Person"
+                        value={secondaryContact?.name}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <UserOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Role</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.role || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Role"
+                        value={secondaryContact?.role}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <MailOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Email</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.email || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Email"
+                        value={secondaryContact?.email}
+                      />
                     </div>
                     <div className="flex w-full md:w-1/4">
-                      <div className="flex items-center gap-3">
-                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                      <ContactInfo
+                        icon={
                           <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        </span>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-sm text-[#3E3E3E]">Phone</span>
-                          <span className="text-sm text-[#101828] break-all">
-                            {secondaryContact?.phone || ""}
-                          </span>
-                        </div>
-                      </div>
+                        }
+                        title="Phone"
+                        value={secondaryContact?.phone}
+                      />
                     </div>
                   </div>
                 </div>
@@ -2314,156 +1697,15 @@ export default function InformationPage() {
           )}
 
           {/* Sites grid styled like FeaturedSites cards */}
-          {isLoadingSites ||
-            (orgSites.length > 0 && (
-              <div className="w-full px-2">
-                <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-800">Sites</h2>
-                  <p className="text-sm text-[#3E3E3E]">
-                    {!isLoadingSites && orgSites.length > 0 && (
-                      <>
-                        {orgSites.length} site{orgSites.length !== 1 ? "s" : ""}{" "}
-                        found
-                      </>
-                    )}
-                  </p>
-                </div>
-
-                {isLoadingSites ? (
-                  <div className="flex justify-center py-8">
-                    <Spin size="large" />
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
-                    {orgSites.map((site: any) => {
-                      const addressParts = [
-                        site?.city,
-                        site?.state,
-                        site?.zip,
-                      ].filter(Boolean);
-                      const address = addressParts.join(", ");
-                      const siteName =
-                        site?.name ||
-                        site?.kitsa_id ||
-                        site?.profile_id ||
-                        "Unknown Facility";
-
-                      return (
-                        <Link
-                          key={site.id}
-                          href={`/manage-sites/${site.profile_id}/information`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50"
-                          onClick={(e) => {
-                            // Allow button clicks to work
-                            const target = e.target as HTMLElement;
-                            if (target.closest("button")) {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }
-                          }}
-                        >
-                          {/* Image/Map Header */}
-                          <div className="relative w-full h-32 overflow-hidden rounded-t-2xl">
-                            {site?.primary_photo_url ? (
-                              <div className="w-full h-full">
-                                <ProfileImage
-                                  src={site.primary_photo_url}
-                                  alt={siteName}
-                                  fallbackSrc=""
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                            ) : isValidLatitude(site?.latitude) &&
-                              isValidLongitude(site?.longitude) ? (
-                              <div className="w-full h-full">
-                                <SiteLocationMap
-                                  latitude={site.latitude}
-                                  longitude={site.longitude}
-                                  siteName={siteName}
-                                  useFullHeight={true}
-                                />
-                              </div>
-                            ) : (
-                              <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                                <CameraOutlined className="text-gray-400 text-2xl" />
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Title */}
-                          <h2 className="text-sm font-bold text-secondary mx-3 mt-2 mb-2">
-                            {siteName}
-                          </h2>
-
-                          {/* Address Section */}
-                          {address && (
-                            <div className="flex items-center text-[10px] text-gray-600 gap-2 mx-3 mb-3">
-                              <div className="flex-shrink-0">
-                                <MapPin size={14} color="#6b7280" />
-                              </div>
-                              <span>{address}</span>
-                            </div>
-                          )}
-
-                          {/* Stats Section */}
-                          <div className="flex flex-col gap-2 px-2 pb-4">
-                            <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                              <div className="w-6 flex items-center justify-center mr-3">
-                                <UserSearch size={16} color="#4299e1" />
-                              </div>
-                              <div className="flex-1 text-xs font-medium text-gray-600">
-                                Currently Recruiting
-                              </div>
-                              <div className="text-xs font-medium text-gray-600 text-right">
-                                {site?.statistics?.recruiting_trials_count ?? 0}
-                              </div>
-                            </div>
-
-                            <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                              <div className="w-6 flex items-center justify-center mr-3">
-                                <HeartHandshake size={16} color="#4299e1" />
-                              </div>
-                              <div className="flex-1 text-xs font-medium text-gray-600">
-                                Sponsor Relationships
-                              </div>
-                              <div className="text-xs font-medium text-gray-600 text-right">
-                                {site?.statistics?.unique_sponsors_count ?? 0}
-                              </div>
-                            </div>
-
-                            <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                              <div className="w-6 flex items-center justify-center mr-3">
-                                <ReceiptText size={16} color="#4299e1" />
-                              </div>
-                              <div className="flex-1 text-xs font-medium text-gray-600">
-                                Conditions
-                              </div>
-                              <div className="text-xs font-medium text-gray-600 text-right">
-                                {site?.statistics?.unique_conditions_count ?? 0}
-                              </div>
-                            </div>
-
-                            <div className="flex items-center pb-1.5 border-b border-secondary-50">
-                              <div className="w-6 flex items-center justify-center mr-3">
-                                <Users size={16} color="#4299e1" />
-                              </div>
-                              <div className="flex-1 text-xs font-medium text-gray-600">
-                                Total Trials
-                              </div>
-                              <div className="text-xs font-medium text-gray-600 text-right">
-                                {site?.statistics?.total_trials_count ?? 0}
-                              </div>
-                            </div>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ))}
+          <Sites
+            sites={orgSites}
+            isLoading={isLoadingSites}
+            getSiteHref={(profileId) =>
+              `/manage-sites/${profileId}/information`
+            }
+            linkTarget="_blank"
+            linkRel="noopener noreferrer"
+          />
         </div>
       )}
 

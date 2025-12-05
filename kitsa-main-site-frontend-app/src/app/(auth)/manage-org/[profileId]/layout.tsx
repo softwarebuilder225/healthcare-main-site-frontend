@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { updateOrgProfile } from "@/app/api/manage-orgs";
-import EditOrgProfileIdModal from "./EditOrgProfileIdModal";
+import EditOrgProfileIdModal from "@/components/ui/manage/org/EditOrgProfileIdModal";
 import { getOrgDetailInfo } from "@/app/api/org";
 import { clearAccessibleAppsCache } from "@/utils/appPermissions";
 
