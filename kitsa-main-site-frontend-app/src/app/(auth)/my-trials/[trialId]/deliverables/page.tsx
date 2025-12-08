@@ -598,13 +598,20 @@ export default function MyTrialDeliverablesPage() {
           getRowId={(row) => row.id}
           onReorderRows={handleReorderDeliverables}
           loadingRowIds={reorderingRowIds}
-          headerButton={{
-            title: "Data Hub",
-            variant: "secondary",
-            onClick: () => {
-              window.open(`/my-trials/${trialId}/deliverables/${undefined}/data-hub`, "_blank");
-            },
-          }}
+          headerButton={
+            isKitsaAdmin
+              ? {
+                title: "Data Hub",
+                variant: "secondary",
+                onClick: () => {
+                  window.open(
+                    `/my-trials/${trialId}/deliverables/${undefined}/data-hub`,
+                    "_blank"
+                  );
+                },
+              }
+              : undefined
+          }
         />
       </MainCard>
 
