@@ -145,7 +145,7 @@ interface Coordinates {
 // Helper to build query params expected by the backend (with [] keys for arrays)
 const buildSmartSearchParams = (data: TrialFinderSmartSearchData) => {
   const params: Record<string, any> = {
-    query: data.query,
+    query: data.query || "",
     page: data.page,
     limit: data.limit,
   };
