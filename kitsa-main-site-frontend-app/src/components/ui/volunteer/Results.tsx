@@ -3,7 +3,6 @@ import React, { useEffect, useState, useRef } from "react";
 import { SearchOutlined } from "@ant-design/icons";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
-import { showErrorToast } from "@/components/ui/Toast";
 import ClinicalNotes from "./ClinicalNotes";
 import OtherNotes from "./Other";
 import {
