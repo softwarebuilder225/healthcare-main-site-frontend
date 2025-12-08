@@ -154,14 +154,14 @@ const buildSmartSearchParams = (data: TrialFinderSmartSearchData) => {
     if (arr && arr.length) params[key] = arr;
   };
 
-  pushArray("conditions[]", data.conditions);
-  pushArray("interventions[]", data.interventions);
-  pushArray("sponsors[]", data.sponsors);
-  pushArray("all_keywords[]", data.all_keywords);
-  pushArray("gender[]", data.gender);
-  pushArray("study_phases[]", data.study_phases);
-  pushArray("study_types[]", data.study_types);
-  pushArray("trial_statuses[]", data.trial_statuses);
+  pushArray("conditions", data.conditions);
+  pushArray("interventions", data.interventions);
+  pushArray("sponsors", data.sponsors);
+  pushArray("all_keywords", data.all_keywords);
+  pushArray("gender", data.gender);
+  pushArray("study_phases", data.study_phases);
+  pushArray("study_types", data.study_types);
+  pushArray("trial_statuses", data.trial_statuses);
 
   if (data.study_start_date) params.study_start_date = data.study_start_date;
   if (data.country) params.country = data.country;
