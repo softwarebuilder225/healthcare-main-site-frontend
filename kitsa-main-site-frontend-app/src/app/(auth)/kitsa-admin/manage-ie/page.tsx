@@ -306,7 +306,7 @@ export default function ManageIESourceDashboard() {
 
   const handleSave = async (data: any) => {
     setSaving(true);
-    const mode = setSelectedCriteria === null ? "add" : "edit";
+    const mode = selectedCriteria === null ? "add" : "edit";
 
     try {
       if (mode === "edit") {
