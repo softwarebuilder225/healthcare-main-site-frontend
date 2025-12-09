@@ -38,21 +38,21 @@ export default function CriteriaHeaderWithStages({
       stage_name: "Split",
       is_current: currentStage === "split",
       is_completed: split_yn,
-      route: `/kitsa-admin/manage-ie/${trialId}/split`,
+      route: `/kitsa-admin/manage-ie/source/${trialId}/split`,
     },
     {
       stage_id: "query",
       stage_name: "Query Mapping",
       is_current: currentStage === "map",
       is_completed: query_mapped_yn,
-      route: `/kitsa-admin/manage-ie/${trialId}/map`,
+      route: `/kitsa-admin/manage-ie/source/${trialId}/map`,
     },
     {
       stage_id: "interim",
       stage_name: "Interim Criteria",
       is_current: currentStage === "interim",
       is_completed: false,
-      route: `/kitsa-admin/manage-ie/${trialId}/interim`,
+      route: `/kitsa-admin/manage-ie/source/${trialId}/interim`,
     },
   ];
 

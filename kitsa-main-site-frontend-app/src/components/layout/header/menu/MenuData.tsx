@@ -247,7 +247,7 @@ export const mobileAuthMenu: HeaderItem[] = [
       {
         label: "Manage IE",
         id: "kitsa-admin-manage-ie",
-        href: "/kitsa-admin/manage-ie",
+        href: "/kitsa-admin/manage-ie/source",
       },
       {
         label: "Manage My Trials",
@@ -518,7 +518,7 @@ export const desktopAuthMenu: HeaderItem[] = [
       {
         label: "Manage IE",
         id: "kitsa-admin-manage-ie",
-        href: "/kitsa-admin/manage-ie",
+        href: "/kitsa-admin/manage-ie/source",
       },
       {
         label: "Manage My Trials",
