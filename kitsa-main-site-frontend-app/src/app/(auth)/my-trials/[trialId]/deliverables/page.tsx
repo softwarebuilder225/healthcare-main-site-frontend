@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -32,6 +32,7 @@ import AddDeliverableModal from "./AddDeliverableModal";
 import EditDeliverableModal from "./EditDeliverableModal";
 
 export default function MyTrialDeliverablesPage() {
+  const router = useRouter();
   const params = useParams();
   const trialId = params.trialId as string;
   const numericTrialId = Number(trialId);
@@ -604,9 +605,8 @@ export default function MyTrialDeliverablesPage() {
                 title: "Data Hub",
                 variant: "secondary",
                 onClick: () => {
-                  window.open(
+                  router.push(
                     `/my-trials/${trialId}/deliverables/${undefined}/data-hub`,
-                    "_blank"
                   );
                 },
               }

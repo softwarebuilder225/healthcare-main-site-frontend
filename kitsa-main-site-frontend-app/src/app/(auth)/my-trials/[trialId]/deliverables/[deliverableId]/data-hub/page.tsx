@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { UploadOutlined, DeleteOutlined } from "@ant-design/icons";
+import { DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -13,7 +13,8 @@ import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Spin from "@/components/ui/Spin";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import ChipItems from "@/components/ui/ChipItems";
+import Button from "@/components/ui/Button";
+import Autocomplete from "@/components/ui/Autocomplete";
 
 import { getTrialDetail, getTrialDeliverables } from "@/app/api/my-trials/apb";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
@@ -26,6 +27,8 @@ import UploadDocumentsModal, {
   UploadFormEntry,
 } from "./UploadModal";
 
+type DeliverableOption = { id: number; name: string };
+
 type HubRow = {
   id: number;
   date: string;
@@ -33,6 +36,7 @@ type HubRow = {
   category: string;
   notes: string;
   tags: string[];
+  associatedDeliverables?: Array<{ id: number; name: string; label?: string; value?: any }>;
 };
 
 export default function MyTrialDocumentHubPage() {
@@ -63,6 +67,8 @@ export default function MyTrialDocumentHubPage() {
 
   // Replace mock: start with empty and fetch from API
   const [hubRows, setHubRows] = useState<HubRow[]>([]);
+  // Options for Associated Deliverables selector
+  const [deliverableOptions, setDeliverableOptions] = useState<DeliverableOption[]>([]);
 
   const [rowToDelete, setRowToDelete] = useState<HubRow | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -85,22 +91,97 @@ export default function MyTrialDocumentHubPage() {
     setHubPagination((p) => ({ ...p, total: hubRows.length }));
   }, [hubRows.length]);
 
-  // Fetch deliverables and map to HubRow
+  // Fetch deliverables and map to options; mock uploaded files for Data Hub rows
   const fetchVisibleDeliverables = async () => {
     try {
       const resp = await getTrialDeliverables(numericTrialId);
-      const rows: HubRow[] = (resp?.deliverables || []).map((d: any) => ({
+      const deliverables = resp?.deliverables || [];
+
+      const options: DeliverableOption[] = deliverables.map((d: any) => ({
         id: Number(d.id),
-        date: (d.created_at || "").slice(0, 10),
-        title: d.name || "",
-        category: d.category || "",
-        notes: d.notes || "",
-        tags: Array.isArray(d.tags) ? d.tags : [],
+        name: d.name || `Deliverable #${d.id}`,
       }));
-      setHubRows(rows);
+      setDeliverableOptions(options);
+
+      // helper: get option by id for preselection with react-select shape
+      const pick = (id: number) => {
+        const opt = options.find((o) => o.id === id);
+        return opt ? { ...opt, label: opt.name, value: opt.id } : undefined;
+      };
+
+      // MOCK: Uploaded files data for Data Hub table (not deliverables list)
+      const today = new Date();
+      const fmt = (d: Date) => d.toISOString().slice(0, 10);
+
+      const mockRows: HubRow[] = [
+        {
+          id: 10001,
+          date: fmt(new Date(today.getTime() - 86400000 * 2)),
+          title: "Informed Consent Form v2.pdf",
+          category: "Consent",
+          notes: "Updated version uploaded by CRA.",
+          tags: ["consent", "v2"],
+          // associate with Protocol (119) and Protocol Synopsis (130)
+          associatedDeliverables: [pick(119), pick(130)].filter(Boolean) as any[],
+        },
+        {
+          id: 10002,
+          date: fmt(new Date(today.getTime() - 86400000 * 5)),
+          title: "IB_Amendment_2025-09.docx",
+          category: "IB",
+          notes: "Pending review by Medical Monitor.",
+          tags: ["ib", "amendment"],
+          // associate with Investigator's Brochure (135)
+          associatedDeliverables: [pick(135)].filter(Boolean) as any[],
+        },
+        {
+          id: 10003,
+          date: fmt(new Date(today.getTime() - 86400000 * 1)),
+          title: "SAE_Report_Site03_#5487.xlsx",
+          category: "Safety",
+          notes: "",
+          tags: ["safety", "sae"],
+          // associate with Minutes Reconciliation (147)
+          associatedDeliverables: [pick(147)].filter(Boolean) as any[],
+        },
+        {
+          id: 10004,
+          date: fmt(new Date(today.getTime() - 86400000 * 12)),
+          title: "Protocol_Deviation_Log.csv",
+          category: "Protocol",
+          notes: "Imported from EDC.",
+          tags: ["deviation", "protocol"],
+          // associate with Protocol (119) and IND Content Readiness Map (124)
+          associatedDeliverables: [pick(119), pick(124)].filter(Boolean) as any[],
+        },
+        {
+          id: 10005,
+          date: fmt(new Date(today.getTime() - 86400000 * 7)),
+          title: "DSUR_2025_Summary.pdf",
+          category: "Regulatory",
+          notes: "Submitted to authority.",
+          tags: ["regulatory", "dsur"],
+          // associate with IND Annual Report (118)
+          associatedDeliverables: [pick(118)].filter(Boolean) as any[],
+        },
+      ];
+
+      setHubRows(mockRows);
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial deliverables");
-      setHubRows([]);
+      setDeliverableOptions([]);
+      // Fall back to minimal mock when API fails
+      setHubRows([
+        {
+          id: 10006,
+          date: new Date().toISOString().slice(0, 10),
+          title: "Fallback_File.pdf",
+          category: "General",
+          notes: "",
+          tags: [],
+          associatedDeliverables: [],
+        },
+      ]);
     }
   };
 
@@ -110,17 +191,16 @@ export default function MyTrialDocumentHubPage() {
     return hubRows.slice(start, end);
   }, [hubRows, hubPagination.page, hubPagination.pageSize]);
 
-  // Filter rows for the dynamic deliverable tab
+  // Filter rows for the dynamic deliverable tab (use full rows; no pagination slicing)
   const deliverableRows = useMemo(() => {
     if (deliverableId === undefined || Number.isNaN(deliverableId)) return [];
-    return hubRows.filter((r) => r.id === deliverableId);
+    // Show only uploaded files that are associated with the current deliverableId
+    return hubRows.filter((row) =>
+      (row.associatedDeliverables || []).some(
+        (opt) => Number(opt?.value ?? opt?.id) === deliverableId
+      )
+    );
   }, [hubRows, deliverableId]);
-
-  const pagedDeliverableRows = useMemo(() => {
-    const start = (hubPagination.page - 1) * hubPagination.pageSize;
-    const end = start + hubPagination.pageSize;
-    return deliverableRows.slice(start, end);
-  }, [deliverableRows, hubPagination.page, hubPagination.pageSize]);
 
   // init
   useEffect(() => {
@@ -207,6 +287,7 @@ export default function MyTrialDocumentHubPage() {
       category: entry.category.trim(),
       notes: "",
       tags: [],
+      associatedDeliverables: [],
     }));
     setHubRows((prev) => [...newRows, ...prev]);
   };
@@ -242,6 +323,36 @@ export default function MyTrialDocumentHubPage() {
         >
           {row.title}
         </button>
+      ),
+      width: "320px",
+    },
+    {
+      label: "Associated Deliverables",
+      accessor: "associatedDeliverables",
+      sortable: false,
+      renderCell: (row: HubRow, value: any, onEdit: (val: any) => void) => (
+        <div className="min-w-[280px]">
+          <Autocomplete
+            fullWidth
+            isMulti
+            options={deliverableOptions}
+            value={row.associatedDeliverables || []}
+            placeholder="Select deliverables"
+            onChange={(selected: any) => {
+              const next = Array.isArray(selected) ? selected : selected ? [selected] : [];
+              setHubRows((prev) =>
+                prev.map((r) =>
+                  r.id === row.id ? { ...r, associatedDeliverables: next } : r
+                )
+              );
+              if (onEdit) onEdit(next);
+            }}
+            menuPortalTarget={typeof window !== "undefined" ? document.body : null}
+            styles={{
+              menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
+            }}
+          />
+        </div>
       ),
       width: "320px",
     },
@@ -338,18 +449,6 @@ export default function MyTrialDocumentHubPage() {
     },
   ];
 
-  const tableButtons = [
-    {
-      onClick: () => {
-        setUploadModalOpen(true);
-      },
-      ariaLabel: "upload-file",
-      title: "Upload File",
-      variant: "primary" as const,
-      startIcon: <UploadOutlined />,
-    },
-  ];
-
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
@@ -374,7 +473,7 @@ export default function MyTrialDocumentHubPage() {
       router.push(`/my-trials/${trialId}/deliverables/${deliverableId}/data-hub`);
     }
     if (key === "all") {
-      router.push(`/my-trials/${trialId}/deliverables/${deliverableId}/data-hub`);
+      router.push(`/my-trials/${trialId}/deliverables/${undefined}/data-hub`);
     }
   };
 
@@ -394,10 +493,10 @@ export default function MyTrialDocumentHubPage() {
         />
 
         {/* Tabs header */}
-        <div className="mb-6">
+        <div className="">
           <nav className="flex space-x-8 overflow-x-auto" aria-label="Tabs">
             {tabs.map((t) => {
-              const isActive = activeTab === t.key;
+              const isActive = activeTab === (t.key as "deliverable" | "all");
               return (
                 <button
                   key={t.key}
@@ -429,22 +528,17 @@ export default function MyTrialDocumentHubPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            {trialDetails?.conditions &&
-              Array.isArray(trialDetails.conditions) &&
-              trialDetails.conditions.length > 0 && (
-                <div className="flex items-start gap-2">
-                  <span className="text-sm font-medium text-gray-900 whitespace-nowrap">
-                    Conditions:
-                  </span>
-                  <ChipItems
-                    items={trialDetails.conditions}
-                    chipColor="condition"
-                    size="small"
-                    maxVisible={15}
-                  />
-                </div>
-              )}
-
+            {activeTab === "all" && (
+              <div className="flex justify-end">
+                <Button
+                  variant="secondary"
+                  title="Upload File"
+                  onClick={() =>
+                    setUploadModalOpen(true)
+                  }
+                />
+              </div>
+            )}
             {/* Tab content */}
             <section className="border border-gray-200 rounded-lg p-4">
               {activeTab === "all" && (
@@ -454,7 +548,6 @@ export default function MyTrialDocumentHubPage() {
                   data={pagedHubRows}
                   loading={false}
                   filters={[]}
-                  buttons={tableButtons}
                   onFilterChange={() => { }}
                   onApplyFilters={() => { }}
                   onResetFilters={() => { }}
@@ -476,17 +569,16 @@ export default function MyTrialDocumentHubPage() {
                   <Table
                     id="document-hub-table-deliverable"
                     columns={hubColumns}
-                    data={pagedDeliverableRows} // only current deliverable
+                    data={deliverableRows} // NOT using pagedDeliverableRows
                     loading={false}
                     filters={[]}
-                    // buttons={tableButtons}
                     onFilterChange={() => { }}
                     onApplyFilters={() => { }}
                     onResetFilters={() => { }}
                     onRemoveFilter={() => { }}
                     pagination={{
                       ...hubPagination,
-                      total: deliverableRows.length, // pagination reflects filtered data
+                      total: deliverableRows.length,
                     }}
                   />
                 </div>
