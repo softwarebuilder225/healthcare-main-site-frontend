@@ -185,9 +185,9 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
     <div className="w-full space-y-4">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold text-gray-900">
+        <h3 className="text-base font-medium text-gray-900">
           Patient Filtering Criteria
-        </h2>
+        </h3>
         <div>
           <Button
             variant="primary"
