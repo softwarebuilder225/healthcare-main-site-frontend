@@ -16,7 +16,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import Button from "@/components/ui/Button";
 import Autocomplete from "@/components/ui/Autocomplete";
 
-import { getTrialDetail, getTrialDeliverables } from "@/app/api/my-trials/apb";
+import { getTrialDetail, getTrialDeliverables, listDataHubItems, addDataHubItem, patchDataHubItem, deleteDataHubItem, updateDataHubItem } from "@/app/api/my-trials/apb";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
 
@@ -27,7 +27,8 @@ import UploadDocumentsModal, {
   UploadFormEntry,
 } from "./UploadModal";
 
-type DeliverableOption = { id: number; name: string };
+// Include label/value so Autocomplete and mapping work without type errors
+type DeliverableOption = { id: number; name: string; label: string; value: number };
 
 type HubRow = {
   id: number;
@@ -36,7 +37,28 @@ type HubRow = {
   category: string;
   notes: string;
   tags: string[];
+  file_name?: string;
   associatedDeliverables?: Array<{ id: number; name: string; label?: string; value?: any }>;
+};
+
+// helper: convert API item -> HubRow
+const toHubRow = (item: any, deliverableOptions: DeliverableOption[]): HubRow => {
+  const pick = (id: number) => {
+    const opt = deliverableOptions.find((o) => o.id === id);
+    return opt ? { ...opt, label: opt.name, value: opt.id } : undefined;
+  };
+  return {
+    id: Number(item.id),
+    date: (item.updated_at || item.created_at || new Date().toISOString()).slice(0, 10),
+    title: item.title || item.file_name || `Item #${item.id}`,
+    category: item.category || "General",
+    notes: item.notes || "",
+    tags: Array.isArray(item.tags) ? item.tags : [],
+    file_name: item.file_name || undefined,
+    associatedDeliverables: Array.isArray(item.associated_deliverables)
+      ? item.associated_deliverables.map((dId: number) => pick(Number(dId))).filter(Boolean) as any[]
+      : [],
+  };
 };
 
 export default function MyTrialDocumentHubPage() {
@@ -65,7 +87,6 @@ export default function MyTrialDocumentHubPage() {
   const [activeTab, setActiveTab] = useState<"deliverable" | "all">("all");
   const [deliverableName, setDeliverableName] = useState<string>("");
 
-  // Replace mock: start with empty and fetch from API
   const [hubRows, setHubRows] = useState<HubRow[]>([]);
   // Options for Associated Deliverables selector
   const [deliverableOptions, setDeliverableOptions] = useState<DeliverableOption[]>([]);
@@ -91,97 +112,33 @@ export default function MyTrialDocumentHubPage() {
     setHubPagination((p) => ({ ...p, total: hubRows.length }));
   }, [hubRows.length]);
 
-  // Fetch deliverables and map to options; mock uploaded files for Data Hub rows
+  // Fetch deliverables and map to options; then fetch ALL Data Hub rows
   const fetchVisibleDeliverables = async () => {
     try {
       const resp = await getTrialDeliverables(numericTrialId);
       const deliverables = resp?.deliverables || [];
 
-      const options: DeliverableOption[] = deliverables.map((d: any) => ({
-        id: Number(d.id),
-        name: d.name || `Deliverable #${d.id}`,
-      }));
+      // Map to options with label/value to satisfy Autocomplete typings
+      const options: DeliverableOption[] = deliverables.map((d: any) => {
+        const id = Number(d.id);
+        const name = d.name || `Deliverable #${d.id}`;
+        return { id, name, label: name, value: id };
+      });
       setDeliverableOptions(options);
 
-      // helper: get option by id for preselection with react-select shape
-      const pick = (id: number) => {
-        const opt = options.find((o) => o.id === id);
-        return opt ? { ...opt, label: opt.name, value: opt.id } : undefined;
-      };
+      // Always fetch ALL items (do not filter by associated_deliverable_id here)
+      const hubResp = await listDataHubItems({
+        page: 1,
+        page_size: 10,
+      });
 
-      // MOCK: Uploaded files data for Data Hub table (not deliverables list)
-      const today = new Date();
-      const fmt = (d: Date) => d.toISOString().slice(0, 10);
-
-      const mockRows: HubRow[] = [
-        {
-          id: 10001,
-          date: fmt(new Date(today.getTime() - 86400000 * 2)),
-          title: "Informed Consent Form v2.pdf",
-          category: "Consent",
-          notes: "Updated version uploaded by CRA.",
-          tags: ["consent", "v2"],
-          // associate with Protocol (119) and Protocol Synopsis (130)
-          associatedDeliverables: [pick(119), pick(130)].filter(Boolean) as any[],
-        },
-        {
-          id: 10002,
-          date: fmt(new Date(today.getTime() - 86400000 * 5)),
-          title: "IB_Amendment_2025-09.docx",
-          category: "IB",
-          notes: "Pending review by Medical Monitor.",
-          tags: ["ib", "amendment"],
-          // associate with Investigator's Brochure (135)
-          associatedDeliverables: [pick(135)].filter(Boolean) as any[],
-        },
-        {
-          id: 10003,
-          date: fmt(new Date(today.getTime() - 86400000 * 1)),
-          title: "SAE_Report_Site03_#5487.xlsx",
-          category: "Safety",
-          notes: "",
-          tags: ["safety", "sae"],
-          // associate with Minutes Reconciliation (147)
-          associatedDeliverables: [pick(147)].filter(Boolean) as any[],
-        },
-        {
-          id: 10004,
-          date: fmt(new Date(today.getTime() - 86400000 * 12)),
-          title: "Protocol_Deviation_Log.csv",
-          category: "Protocol",
-          notes: "Imported from EDC.",
-          tags: ["deviation", "protocol"],
-          // associate with Protocol (119) and IND Content Readiness Map (124)
-          associatedDeliverables: [pick(119), pick(124)].filter(Boolean) as any[],
-        },
-        {
-          id: 10005,
-          date: fmt(new Date(today.getTime() - 86400000 * 7)),
-          title: "DSUR_2025_Summary.pdf",
-          category: "Regulatory",
-          notes: "Submitted to authority.",
-          tags: ["regulatory", "dsur"],
-          // associate with IND Annual Report (118)
-          associatedDeliverables: [pick(118)].filter(Boolean) as any[],
-        },
-      ];
-
-      setHubRows(mockRows);
+      const items = Array.isArray(hubResp?.items) ? hubResp.items : [];
+      const rows: HubRow[] = items.map((it: any) => toHubRow(it, options));
+      setHubRows(rows);
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch trial deliverables");
+      console.error(err?.message || "Failed to fetch data hub items");
       setDeliverableOptions([]);
-      // Fall back to minimal mock when API fails
-      setHubRows([
-        {
-          id: 10006,
-          date: new Date().toISOString().slice(0, 10),
-          title: "Fallback_File.pdf",
-          category: "General",
-          notes: "",
-          tags: [],
-          associatedDeliverables: [],
-        },
-      ]);
+      setHubRows([]);
     }
   };
 
@@ -233,6 +190,7 @@ export default function MyTrialDocumentHubPage() {
         }
       })();
     } else {
+      // Keep both tabs available; default to "all"
       setActiveTab("all");
       setDeliverableName("");
     }
@@ -258,38 +216,160 @@ export default function MyTrialDocumentHubPage() {
     }
   };
 
-  const handleUploadModalSave = (entries: UploadFormEntry[]) => {
-    if (uploadModalMode === "edit") {
-      const entry = entries[0];
-      if (!entry) return;
-      // Update hubRows with edited fields (title is readonly)
-      setHubRows((prev) =>
-        prev.map((r) =>
-          r.id === entry.id
-            ? {
-              ...r,
-              category: entry.category,
-              tags: entry.tags || [],
-              notes: entry.notes || "",
-            }
-            : r
-        )
-      );
-      return;
-    }
+  const handleUploadModalSave = async (entries: UploadFormEntry[]) => {
+    try {
+      if (uploadModalMode === "edit") {
+        const entry = entries[0];
+        if (!entry) return;
 
-    // add mode
-    const today = new Date().toISOString().slice(0, 10);
-    const newRows: HubRow[] = entries.map((entry) => ({
-      id: Date.now() + Math.random(),
-      date: today,
-      title: entry.title.trim(),
-      category: entry.category.trim(),
-      notes: "",
-      tags: [],
-      associatedDeliverables: [],
-    }));
-    setHubRows((prev) => [...newRows, ...prev]);
+        const assocDeliverableIds =
+          (editingRow?.associatedDeliverables || []).map((opt) =>
+            Number(opt?.value ?? opt?.id)
+          );
+
+        const payload: {
+          title?: string;
+          category?: string;
+          notes?: string;
+          tags?: string[];
+          associated_deliverable_ids?: number[];
+          file_name?: string;
+          file_type?: string;
+          file_size_bytes?: number;
+        } = {
+          title: entry.title?.trim() || undefined,
+          category: entry.category?.trim() || undefined,
+          notes: entry.notes || "",
+          tags: entry.tags || [],
+          associated_deliverable_ids: assocDeliverableIds.length ? assocDeliverableIds : [],
+        };
+
+        if (entry.file) {
+          payload.file_name = entry.file.name;
+          payload.file_type = entry.file.type?.split("/").pop();
+          payload.file_size_bytes = entry.file.size;
+        }
+
+        const resp = await updateDataHubItem(editingRow!.id, payload);
+
+        // Update local rows with latest values, including file_name if replaced
+        setHubRows((prev) =>
+          prev.map((r) =>
+            r.id === editingRow!.id
+              ? {
+                ...r,
+                title: entry.title,
+                category: entry.category,
+                tags: entry.tags || [],
+                notes: entry.notes || "",
+                // If API returns updated file_name prefer that, otherwise use selected file name, else keep current
+                file_name:
+                  (resp && resp.file_name) ??
+                  (entry.file ? entry.file.name : r.file_name),
+                associatedDeliverables:
+                  (editingRow?.associatedDeliverables || []).length
+                    ? editingRow!.associatedDeliverables
+                    : r.associatedDeliverables,
+              }
+              : r
+          )
+        );
+        return;
+      }
+
+      // add mode: call backend for each entry
+      const today = new Date().toISOString().slice(0, 10);
+      const created: HubRow[] = [];
+
+      for (const entry of entries) {
+        const payload = {
+          my_trials_id: numericTrialId,
+          source_id_hash: `${entry.title}-${entry.id}`,
+          source_content_hash: `${entry.title}-${entry.id}-hash`,
+          title: entry.title.trim(),
+          file_name: entry.file?.name || entry.title.trim(),
+          file_type: entry.file ? entry.file.type.split("/").pop() : undefined,
+          file_size_bytes: entry.file?.size,
+          category: entry.category.trim(),
+          notes: entry.notes || "",
+          tags: entry.tags || [],
+          associated_deliverable_ids:
+            deliverableId !== undefined && !Number.isNaN(deliverableId)
+              ? [Number(deliverableId)]
+              : [],
+        };
+
+        const resp = await addDataHubItem(payload);
+        created.push({
+          id: Number(resp?.id),
+          date: today,
+          title: resp?.title || payload.title,
+          category: resp?.category || payload.category || "General",
+          notes: resp?.notes || payload.notes || "",
+          tags: Array.isArray(resp?.tags) ? resp?.tags : payload.tags || [],
+          associatedDeliverables:
+            Array.isArray(resp?.associated_deliverables)
+              ? resp.associated_deliverables
+                .map((dId: number) => {
+                  const opt = deliverableOptions.find((o) => o.id === Number(dId));
+                  return opt ? { ...opt, label: opt.name, value: opt.id } : undefined;
+                })
+                .filter(Boolean) as any[]
+              : deliverableId
+                ? deliverableOptions
+                  .filter((o) => o.id === Number(deliverableId))
+                  .map((o) => ({ ...o, label: o.name, value: o.id }))
+                : [],
+        });
+      }
+
+      setHubRows((prev) => [...created, ...prev]);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to save uploads");
+    }
+  };
+
+  // Persist tags change via PATCH
+  const handleTagsSave = async (row: HubRow, val: string[]) => {
+    try {
+      await patchDataHubItem(row.id, { tags: val });
+    } catch (err: any) {
+      console.error(err?.message || "Failed to update tags");
+    }
+  };
+
+  // Persist notes change via PATCH
+  const handleNotesSave = async (row: HubRow, notes: string) => {
+    try {
+      await patchDataHubItem(row.id, { notes });
+    } catch (err: any) {
+      console.error(err?.message || "Failed to update notes");
+    }
+  };
+
+  // Add state to control UI during association save
+  const [assocSavingIds, setAssocSavingIds] = useState<Set<number>>(new Set());
+
+  const handleAssocDeliverablesSave = async (row: HubRow, next: any[]) => {
+    try {
+      setAssocSavingIds((prev) => {
+        const s = new Set(prev);
+        s.add(row.id);
+        return s;
+      });
+      const ids = (next || [])
+        .map((opt) => Number(opt?.value ?? opt?.id))
+        .filter((n) => !Number.isNaN(n));
+      await patchDataHubItem(row.id, { associated_deliverable_ids: ids });
+    } catch (err: any) {
+      console.error(err?.message || "Failed to update associations");
+    } finally {
+      setAssocSavingIds((prev) => {
+        const s = new Set(prev);
+        s.delete(row.id);
+        return s;
+      });
+    }
   };
 
   const deleteHubRow = (row: HubRow) => {
@@ -300,7 +380,10 @@ export default function MyTrialDocumentHubPage() {
     if (!rowToDelete) return;
     setIsDeleting(true);
     try {
+      await deleteDataHubItem(rowToDelete.id);
       deleteHubRow(rowToDelete);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to delete data hub item");
     } finally {
       setIsDeleting(false);
       setShowDeleteModal(false);
@@ -338,6 +421,8 @@ export default function MyTrialDocumentHubPage() {
             options={deliverableOptions}
             value={row.associatedDeliverables || []}
             placeholder="Select deliverables"
+            loading={assocSavingIds.has(row.id)} // show spinner while saving
+            isDisabled={assocSavingIds.has(row.id)} // block interactions while saving
             onChange={(selected: any) => {
               const next = Array.isArray(selected) ? selected : selected ? [selected] : [];
               setHubRows((prev) =>
@@ -346,6 +431,7 @@ export default function MyTrialDocumentHubPage() {
                 )
               );
               if (onEdit) onEdit(next);
+              handleAssocDeliverablesSave(row, next);
             }}
             menuPortalTarget={typeof window !== "undefined" ? document.body : null}
             styles={{
@@ -390,6 +476,8 @@ export default function MyTrialDocumentHubPage() {
               prev.map((f) => (f.id === row.id ? { ...f, tags: val } : f))
             );
             onEdit(val);
+            // Persist to backend
+            handleTagsSave(row, val);
           }}
           value={row.tags || []}
         />
@@ -413,6 +501,10 @@ export default function MyTrialDocumentHubPage() {
             );
           }}
           buildPayload={(_row: any, notes: string) => ({ notes })}
+          onSave={(val?: string) => {
+            // Persist to backend
+            handleNotesSave(row, val || "");
+          }}
         />
       ),
       width: "300px",
@@ -425,7 +517,6 @@ export default function MyTrialDocumentHubPage() {
           {
             icon: <Icon icon="bi:pencil-square" color="#1890ff" width="14" height="14" />,
             onClick: () => {
-              // Open edit modal with this row’s data
               setEditingRow(row);
               setUploadModalMode("edit");
               setUploadModalOpen(true);
@@ -459,7 +550,9 @@ export default function MyTrialDocumentHubPage() {
   ];
 
   // Tabs UI
-  const showDeliverableTab = deliverableId !== undefined && !Number.isNaN(deliverableId);
+  const showDeliverableTab =
+    deliverableId !== undefined && !Number.isNaN(deliverableId);
+
   const tabs = showDeliverableTab
     ? [
       { key: "deliverable", label: deliverableName || "Deliverable", count: deliverableRows.length },
@@ -467,14 +560,9 @@ export default function MyTrialDocumentHubPage() {
     ]
     : [{ key: "all", label: "All Data", count: hubRows.length }];
 
+  // Only update local state on tab click; DO NOT navigate (prevents reload and losing deliverableId)
   const handleTabClick = (key: "deliverable" | "all") => {
     setActiveTab(key);
-    if (key === "deliverable" && deliverableId !== undefined && !Number.isNaN(deliverableId)) {
-      router.push(`/my-trials/${trialId}/deliverables/${deliverableId}/data-hub`);
-    }
-    if (key === "all") {
-      router.push(`/my-trials/${trialId}/deliverables/${undefined}/data-hub`);
-    }
   };
 
   return (
@@ -605,10 +693,13 @@ export default function MyTrialDocumentHubPage() {
               category: editingRow.category,
               tags: editingRow.tags || [],
               notes: editingRow.notes || "",
+              file_name: editingRow.file_name || "",
+              associatedDeliverables: editingRow.associatedDeliverables || [],
             }
             : null
         }
         tagOptions={availableTags.map((t) => String(t.value))}
+        deliverableOptions={deliverableOptions}
       />
 
       {rowToDelete && (

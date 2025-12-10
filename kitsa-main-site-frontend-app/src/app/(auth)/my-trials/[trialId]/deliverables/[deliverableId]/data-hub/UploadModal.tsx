@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import Autocomplete from "@/components/ui/Autocomplete";
 
 // Inline file picker to match TextField height
 const InlineFilePicker: React.FC<{
@@ -14,8 +15,10 @@ const InlineFilePicker: React.FC<{
   value: File | null;
   onChange: (file: File) => void;
   disabled?: boolean;
-}> = ({ id, value, onChange, disabled }) => {
+  currentFileName?: string; // NEW: show current file name when no new file selected
+}> = ({ id, value, onChange, disabled, currentFileName }) => {
   const inputId = `inline-file-${id}`;
+  const displayName = value?.name ?? currentFileName ?? "Select file...";
   return (
     <div className="w-full">
       <input
@@ -31,11 +34,11 @@ const InlineFilePicker: React.FC<{
       />
       <label htmlFor={inputId} className="w-full">
         <div
-          className={`flex items-center justify-between border border-gray-300 rounded px-3 h-10 cursor-pointer ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white hover:border-gray-400"}`}
-          title={value ? value.name : "Choose a file"}
+          className={`flex items-center justify-between shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-[10px] px-3 h-10 cursor-pointer ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
+          title={displayName}
         >
-          <span className={`text-sm ${value ? "text-gray-800 truncate" : "text-gray-500"}`}>
-            {value ? value.name : "Select file..."}
+          <span className={`text-sm ${displayName ? "text-gray-800 truncate" : "text-gray-500"}`}>
+            {displayName}
           </span>
           <span className="text-xs text-[#1677ff]">Browse</span>
         </div>
@@ -49,14 +52,16 @@ export type UploadFormEntry = {
   title: string;
   category: string;
   file: File | null;
+  currentFileName?: string; // NEW: keep current filename for display
   tags?: string[];
   notes?: string;
+  associatedDeliverables?: Array<{ id: number; name: string; label?: string; value?: any }>;
 };
 
 type UploadDocumentsModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (entries: UploadFormEntry[]) => void;
+  onSave: (entries: UploadFormEntry[]) => Promise<void> | void;
   mode?: "add" | "edit";
   initialRow?: {
     id: number;
@@ -64,8 +69,11 @@ type UploadDocumentsModalProps = {
     category: string;
     tags: string[];
     notes: string;
+    file_name?: string; // NEW: pass current filename from page
+    associatedDeliverables?: Array<{ id: number; name: string; label?: string; value?: any }>;
   } | null;
   tagOptions?: string[];
+  deliverableOptions?: Array<{ id: number; name: string }>;
 };
 
 const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
@@ -75,8 +83,10 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
   mode = "add",
   initialRow = null,
   tagOptions = [],
+  deliverableOptions = [],
 }) => {
   const [entries, setEntries] = useState<UploadFormEntry[]>([]);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -88,8 +98,10 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
           title: initialRow.title || "",
           category: initialRow.category || "",
           file: null,
+          currentFileName: initialRow.file_name || "", // NEW: set current filename
           tags: Array.isArray(initialRow.tags) ? initialRow.tags : [],
           notes: initialRow.notes || "",
+          associatedDeliverables: initialRow.associatedDeliverables || [],
         },
       ]);
     } else {
@@ -128,6 +140,14 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
     setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, file } : e)));
   };
 
+  const handleAssocDeliverablesChange = (id: number, next: any[]) => {
+    setEntries((prev) =>
+      prev.map((e) =>
+        e.id === id ? { ...e, associatedDeliverables: next } : e
+      )
+    );
+  };
+
   const handleAddEntry = () => {
     if (mode === "edit") return;
     const now = Date.now();
@@ -142,18 +162,34 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
     setEntries((prev) => prev.filter((e) => e.id !== id));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return;
     if (mode === "edit") {
       const entry = entries[0];
       if (!entry) return;
-      onSave([entry]);
-      onClose();
+      try {
+        setSaving(true);
+        await onSave([entry]);
+        onClose(); // close only after successful save
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setSaving(false);
+      }
       return;
     }
+
     const validEntries = entries.filter((e) => e.file && e.title.trim());
     if (validEntries.length === 0) return;
-    onSave(validEntries);
-    onClose();
+    try {
+      setSaving(true);
+      await onSave(validEntries);
+      onClose();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Modal body
@@ -212,7 +248,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                 </div>
               </div>
             ) : (
-              // EDIT MODE: keep existing fields, and allow updating file
+              // EDIT MODE: update title, file, category, tags, notes, and associated deliverables
               <div className="grid grid-cols-12 gap-4">
                 <div className="col-span-12">
                   <label className="block text-sm font-medium text-gray-900 mb-1">
@@ -224,17 +260,17 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                     onChange={(e) => handleTitleChange(entry.id, e.target.value)}
                     variant="primary"
                     className="w-full"
-                    disabled
                   />
                 </div>
 
                 <div className="col-span-12">
                   <label className="block text-sm font-medium text-gray-900 mb-1">
-                    Replace File
+                    Upload File
                   </label>
                   <InlineFilePicker
                     id={entry.id}
                     value={entry.file}
+                    currentFileName={entry.currentFileName}
                     onChange={(file) => handleFileChange(entry.id, file)}
                   />
                   <p className="mt-1 text-xs text-gray-500">
@@ -252,6 +288,27 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                     onChange={(e) => handleCategoryChange(entry.id, e.target.value)}
                     variant="primary"
                     className="w-full"
+                  />
+                </div>
+
+                <div className="col-span-12">
+                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                    Associated Deliverables
+                  </label>
+                  <Autocomplete
+                    fullWidth
+                    isMulti
+                    options={deliverableOptions || []}
+                    value={entry.associatedDeliverables || []}
+                    placeholder="Select deliverables"
+                    onChange={(selected: any) => {
+                      const next = Array.isArray(selected) ? selected : selected ? [selected] : [];
+                      handleAssocDeliverablesChange(entry.id, next);
+                    }}
+                    menuPortalTarget={typeof window !== "undefined" ? document.body : null}
+                    styles={{
+                      menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
+                    }}
                   />
                 </div>
 
@@ -299,7 +356,12 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
   const footer = (
     <div className="flex justify-end items-center gap-2">
       <Button variant="tertiary" title="Cancel" onClick={onClose} />
-      <Button variant="secondary" title="Save" onClick={handleSave} />
+      <Button
+        variant="secondary"
+        title={saving ? "Saving..." : "Save"}
+        onClick={handleSave}
+        disabled={saving}
+      />
     </div>
   );
 
