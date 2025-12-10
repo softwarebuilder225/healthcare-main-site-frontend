@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { EditOutlined, EyeOutlined } from "@ant-design/icons";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
@@ -13,9 +13,15 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { PreScreening } from "@/types/prescreenings";
-import { adminFilterPrescreenings } from "@/app/api/kitsa-admin/ie/prescreening";
-import { updatePrescreeningDetails } from "@/app/api/pre-screening";
+import { AdminOrganization } from "@/types/user";
+import {
+  adminFilterPrescreenings,
+  adminUpdatePrescreeningDetails,
+  adminDeletePrescreenings,
+} from "@/app/api/kitsa-admin/ie/prescreening";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import Spin from "@/components/ui/Spin";
 
 export default function PreScreeningPage() {
   const router = useRouter();
@@ -57,6 +63,7 @@ export default function PreScreeningPage() {
 
   const [availableTags, setAvailableTags] = useState<any[]>([]);
   const [statusOptions, setStatusOptions] = useState<any[]>([]);
+  const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
@@ -71,26 +78,64 @@ export default function PreScreeningPage() {
   });
 
   const [data, setData] = useState<PreScreening[]>([]);
+  const [selectedItem, setSelectedItem] = useState<PreScreening | null>(null);
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
+  const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    if (!selectedItem) return;
+
+    setDeletingRows((prev) => {
+      const newSet = new Set(prev);
+      newSet.add(selectedItem.pre_screening_uq_id);
+      return newSet;
+    });
+    try {
+      await adminDeletePrescreenings({
+        prescreening_id_list: [selectedItem.id],
+        permanently_delete: true,
+      });
+      // Refresh data
+      setData((prev) =>
+        prev.filter(
+          (item) =>
+            item.pre_screening_uq_id !== selectedItem.pre_screening_uq_id
+        )
+      );
+    } catch (error) {
+      console.error("Error deleting pre-screening: " + (error as any)?.message);
+    } finally {
+      setDeletingRows((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(selectedItem.pre_screening_uq_id);
+        return newSet;
+      });
+      setShowDeleteConfirmModal(false);
+      setSelectedItem(null);
+    }
+  };
 
   const columns = [
     {
       label: "Organization",
       accessor: "org_id",
       sortable: true,
-      renderCell: (row: PreScreening) => row.org_id || "N/A",
+      renderCell: (row: any) => {
+        const org = organizations.find((item) => item.org_id === row.org_id);
+        return !!org ? org.name : row.org_id;
+      },
     },
     {
       label: "Trial",
       accessor: "trial_identifier",
-      renderCell: (row: PreScreening) => (
-        <Link
-          href={`/prescreening/${row.id}`}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
-        >
-          {row.trial_identifier}
-        </Link>
-      ),
+      // renderCell: (row: PreScreening) => (
+      //   <Link
+      //     href={`/prescreening/${row.id}`}
+      //     className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+      //   >
+      //     {row.trial_identifier}
+      //   </Link>
+      // ),
       sortable: true,
       width: "150px",
     },
@@ -131,7 +176,7 @@ export default function PreScreeningPage() {
       renderCell: (row: PreScreening) => (
         <StatusCell
           row={row}
-          api={updatePrescreeningDetails}
+          api={adminUpdatePrescreeningDetails}
           buildPayload={(row: PreScreening, status) => ({
             prescreening_id: row.id,
             status,
@@ -149,7 +194,7 @@ export default function PreScreeningPage() {
         <NoteCell
           row={row}
           value={value}
-          api={updatePrescreeningDetails}
+          api={adminUpdatePrescreeningDetails}
           buildPayload={(row: PreScreening, notes) => ({
             prescreening_id: row.id,
             notes,
@@ -170,7 +215,7 @@ export default function PreScreeningPage() {
       ) => (
         <TagCell
           row={row}
-          api={updatePrescreeningDetails}
+          api={adminUpdatePrescreeningDetails}
           buildPayload={(row: PreScreening, tags) => ({
             prescreening_id: row.id,
             tags: tags,
@@ -188,18 +233,31 @@ export default function PreScreeningPage() {
         return (
           <ActionCell
             buttons={[
+              // {
+              //   icon: (
+              //     <div className="group relative">
+              //       <EditOutlined className="text-[#1890ff]" />
+              //       <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              //         Edit Pre-Screening
+              //       </div>
+              //     </div>
+              //   ),
+              //   onClick: () => router.push(`/prescreening/${row.id}`),
+              //   ariaLabel: "edit-prescreening",
+              //   disabled: isDeleting,
+              // },
               {
-                icon: (
-                  <div className="group relative">
-                    <EditOutlined className="text-[#1890ff]" />
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                      Edit Pre-Screening
-                    </div>
-                  </div>
+                icon: isDeleting ? (
+                  <Spin size="small" />
+                ) : (
+                  <DeleteOutlined className="text-[#EF4444]" />
                 ),
-                onClick: () => router.push(`/prescreening/${row.id}`),
-                ariaLabel: "edit-prescreening",
+                ariaLabel: "delete-prescreening",
                 disabled: isDeleting,
+                onClick: () => {
+                  setSelectedItem(row);
+                  setShowDeleteConfirmModal(true);
+                },
               },
             ]}
           />
@@ -220,6 +278,25 @@ export default function PreScreeningPage() {
   });
   const [search, setSearch] = useState("");
 
+  useEffect(() => {
+    setFilters((prev) =>
+      prev.map((f) => {
+        switch (f.key) {
+          case "org_id":
+            return {
+              ...f,
+              options: organizations.map((org) => ({
+                label: org.name,
+                value: org.org_id,
+              })),
+            };
+          default:
+            return f;
+        }
+      })
+    );
+  }, [organizations]);
+
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
@@ -228,6 +305,7 @@ export default function PreScreeningPage() {
         await Promise.all([
           fetchFilterValues(),
           fetchPreScreeningDashboard(false),
+          fetchAllOrganizations(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -288,10 +366,24 @@ export default function PreScreeningPage() {
     }
   };
 
+  const fetchAllOrganizations = async () => {
+    try {
+      const { organizations } = await websiteGeneralFilterValues({
+        module: "all_org_list",
+      });
+      setOrganizations(organizations);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch organizations");
+    }
+  };
+
   const fetchPreScreeningDashboard = async (isReset: boolean) => {
     try {
+      const org_id = filters.find((f) => f.key === "org_id")?.value || "";
+
       const payload = isReset
         ? {
+            org_id: "",
             trial_name: "",
             status: [],
             tags: [],
@@ -311,6 +403,7 @@ export default function PreScreeningPage() {
                 .filter((f) => f.key === "tags")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || [],
+            org_id: org_id || undefined,
           };
 
       const {
@@ -355,6 +448,11 @@ export default function PreScreeningPage() {
             ? statusOptions
             : f.key === "tags"
             ? availableTags
+            : f.key === "org_id"
+            ? organizations.map((org) => ({
+                label: org.name,
+                value: org.org_id,
+              }))
             : [],
       }))
     );
@@ -385,19 +483,32 @@ export default function PreScreeningPage() {
   };
 
   return (
-    <Table
-      id={"pre-screening-table"}
-      columns={columns}
-      data={data}
-      loading={loading}
-      searchValue={search}
-      onSearch={setSearch}
-      pagination={pagination}
-      filters={filters}
-      onFilterChange={handleFilterChange}
-      onApplyFilters={handleApplyFilters}
-      onResetFilters={handleResetFilters}
-      onRemoveFilter={handleRemoveFilter}
-    />
+    <>
+      <Table
+        id={"pre-screening-table"}
+        columns={columns}
+        data={data}
+        loading={loading}
+        searchValue={search}
+        onSearch={setSearch}
+        pagination={pagination}
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onApplyFilters={handleApplyFilters}
+        onResetFilters={handleResetFilters}
+        onRemoveFilter={handleRemoveFilter}
+      />
+      {selectedItem && (
+        <ConfirmModal
+          isOpen={showDeleteConfirmModal}
+          loading={deletingRows.has(selectedItem.pre_screening_uq_id)}
+          onClose={() => setShowDeleteConfirmModal(false)}
+          description={`Are you sure you want to permanently delete the Pre-Screening for ${selectedItem.trial_identifier}? This action cannot be undone.`}
+          onConfirm={handleConfirmDelete}
+          confirmText="Delete"
+          title="Delete Pre-Screening"
+        />
+      )}
+    </>
   );
 }

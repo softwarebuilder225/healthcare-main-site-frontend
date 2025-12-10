@@ -14,7 +14,7 @@ const tabs = [
   },
   {
     name: "PreScreening Management",
-    href: "/kitsa-admin/manage-ie/prescreening",
+    href: "/kitsa-admin/manage-ie/prescreenings",
     icon: <TeamOutlined />,
     shortName: "PreScreenings",
   },

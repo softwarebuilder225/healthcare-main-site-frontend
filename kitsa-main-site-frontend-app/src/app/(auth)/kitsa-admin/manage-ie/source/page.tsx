@@ -47,50 +47,50 @@ export default function ManageIESourceDashboard() {
       type: "text" as const,
       value: "",
     },
-    {
-      key: "split_yn",
-      label: "Split",
-      chipLabel: "Split",
-      type: "checkbox" as const,
-      value: [],
-      horizontal: true,
-      options: [
-        {
-          label: "All",
-          value: "Male",
-        },
-        {
-          label: "Female",
-          value: "Female",
-        },
-        {
-          label: "Other",
-          value: "Other",
-        },
-      ],
-    },
-    {
-      key: "query_mapped_yn",
-      label: "Query Mapped",
-      chipLabel: "Query Mapped",
-      type: "checkbox" as const,
-      value: [],
-      horizontal: true,
-      options: [
-        {
-          label: "All",
-          value: "Male",
-        },
-        {
-          label: "Female",
-          value: "Female",
-        },
-        {
-          label: "Other",
-          value: "Other",
-        },
-      ],
-    },
+    // {
+    //   key: "split_yn",
+    //   label: "Split",
+    //   chipLabel: "Split",
+    //   type: "checkbox" as const,
+    //   value: [],
+    //   horizontal: true,
+    //   options: [
+    //     {
+    //       label: "All",
+    //       value: "Male",
+    //     },
+    //     {
+    //       label: "Female",
+    //       value: "Female",
+    //     },
+    //     {
+    //       label: "Other",
+    //       value: "Other",
+    //     },
+    //   ],
+    // },
+    // {
+    //   key: "query_mapped_yn",
+    //   label: "Query Mapped",
+    //   chipLabel: "Query Mapped",
+    //   type: "checkbox" as const,
+    //   value: [],
+    //   horizontal: true,
+    //   options: [
+    //     {
+    //       label: "All",
+    //       value: "Male",
+    //     },
+    //     {
+    //       label: "Female",
+    //       value: "Female",
+    //     },
+    //     {
+    //       label: "Other",
+    //       value: "Other",
+    //     },
+    //   ],
+    // },
     {
       key: "tags",
       label: "Tags",
