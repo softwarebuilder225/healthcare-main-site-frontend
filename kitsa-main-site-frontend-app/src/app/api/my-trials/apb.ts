@@ -148,6 +148,60 @@ const updateTrialContextsSchema = Yup.object().shape({
     .required(),
 });
 
+const addDataHubItemSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  source_id_hash: Yup.string().required(),
+  source_content_hash: Yup.string().required(),
+  content: Yup.string().optional(),
+  summary: Yup.string().optional(),
+  title: Yup.string().optional(),
+  file_name: Yup.string().optional(),
+  file_type: Yup.string().optional(),
+  file_size_bytes: Yup.number().optional(),
+  category: Yup.string().optional(),
+  source: Yup.string().optional(),
+  additional_metadata: Yup.object().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+});
+
+// List Data Hub items schema
+const listDataHubItemsSchema = Yup.object().shape({
+  category: Yup.string().optional(),
+  source: Yup.string().optional(),
+  file_type: Yup.string().optional(),
+  search: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_id: Yup.number().optional(),
+  page: Yup.number().min(1).default(1),
+  page_size: Yup.number().min(1).max(200).default(25),
+});
+
+// NEW: schema to update a Data Hub item
+const updateDataHubItemSchema = Yup.object().shape({
+  content: Yup.string().optional(),
+  summary: Yup.string().optional(),
+  title: Yup.string().optional(),
+  file_name: Yup.string().optional(),
+  file_type: Yup.string().optional(),
+  file_size_bytes: Yup.number().optional(),
+  category: Yup.string().optional(),
+  source: Yup.string().optional(),
+  additional_metadata: Yup.object().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+});
+
+// Schema: PATCH metadata for a Data Hub item
+const patchDataHubItemSchema = Yup.object().shape({
+  id: Yup.number().required(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+});
+
 // API Functions
 
 // List trials
@@ -682,4 +736,134 @@ export const updateWorkflowStageInstance = async (
   }
 
   return response.data?.data;
+};
+
+// Add a Data Hub item
+export const addDataHubItem = async (data: {
+  my_trials_id: number;
+  source_id_hash: string;
+  source_content_hash: string;
+  content?: string;
+  summary?: string;
+  title?: string;
+  file_name?: string;
+  file_type?: string;
+  file_size_bytes?: number;
+  category?: string;
+  source?: string;
+  additional_metadata?: Record<string, any>;
+  notes?: string;
+  tags?: string[];
+  associated_deliverable_ids?: number[];
+}) => {
+  await addDataHubItemSchema.validate(data);
+
+  const response = await apbApiClient.post("/my-trials/data_hub/add", data);
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add data hub item");
+  }
+
+  return response.data?.data;
+};
+
+// List Data Hub items
+export const listDataHubItems = async (params: {
+  category?: string;
+  source?: string;
+  file_type?: string;
+  search?: string;
+  tags?: string[];
+  associated_deliverable_id?: number;
+  page?: number;
+  page_size?: number;
+}) => {
+  await listDataHubItemsSchema.validate(params);
+
+  // Map tags -> tags[] for FastAPI list handling
+  const queryParams: any = { ...params };
+  if (params.tags && params.tags.length > 0) {
+    delete queryParams.tags;
+    queryParams["tags[]"] = params.tags;
+  }
+
+  const response = await apbApiClient.get("/my-trials/data_hub/list", {
+    params: queryParams,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list data hub items");
+  }
+
+  // data: { org_id, items: [...], page, page_size }
+  return response.data?.data;
+};
+
+// Update Data Hub item (full update)
+export const updateDataHubItem = async (
+  id: number,
+  data: {
+    content?: string;
+    summary?: string;
+    title?: string;
+    file_name?: string;
+    file_type?: string;
+    file_size_bytes?: number;
+    category?: string;
+    source?: string;
+    additional_metadata?: Record<string, any>;
+    notes?: string;
+    tags?: string[];
+    associated_deliverable_ids?: number[];
+  }
+) => {
+  await updateDataHubItemSchema.validate(data);
+
+  const response = await apbApiClient.put(`/my-trials/data_hub/update/${id}`, data);
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update data hub item");
+  }
+
+  return response.data?.data;
+};
+
+// Patch Data Hub item metadata (notes, tags, associations only)
+export const patchDataHubItem = async (
+  id: number,
+  data: {
+    notes?: string;
+    tags?: string[];
+    associated_deliverable_ids?: number[];
+  }
+) => {
+  const payload = { id, ...data };
+  await patchDataHubItemSchema.validate(payload);
+
+  const response = await apbApiClient.patch(
+    `/my-trials/data_hub/edit/${id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to patch data hub item metadata"
+    );
+  }
+
+  // data: full item with notes, tags, associated_deliverables, etc.
+  return response.data?.data;
+};
+
+// Delete a Data Hub item
+export const deleteDataHubItem = async (id: number) => {
+  await Yup.object({ id: Yup.number().required() }).validate({ id });
+
+  const response = await apbApiClient.delete(`/my-trials/data_hub/delete/${id}`);
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete data hub item");
+  }
+
+  return response.data?.data; // { id }
 };
