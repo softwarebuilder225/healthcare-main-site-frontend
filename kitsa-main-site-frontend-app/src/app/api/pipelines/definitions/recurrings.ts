@@ -36,7 +36,7 @@ export const createRecurringRun = async (data: any) => {
 
     const { pipeline_id, ...others } = data;
     const response = await apiClient.post(
-      `/pipelines/recurring-run/create/${pipeline_id}`,
+      `/manage/pipelines/recurring-run/create/${pipeline_id}`,
       others
     );
 
@@ -64,7 +64,7 @@ export const updateRecurringRun = async (data: any) => {
 
     const { id, pipeline_id, ...others } = data;
     const response = await apiClient.put(
-      `/pipelines/recurring-run/update/${pipeline_id}/${id}`,
+      `/manage/pipelines/recurring-run/update/${pipeline_id}/${id}`,
       others
     );
 
@@ -92,7 +92,7 @@ export const deleteRecurringRun = async (
 ) => {
   try {
     const response = await apiClient.delete(
-      `/pipelines/recurring-run/delete/${pipeline_id}/${recurring_run_id}`
+      `/manage/pipelines/recurring-run/delete/${pipeline_id}/${recurring_run_id}`
     );
 
     if (response.status === 200) {

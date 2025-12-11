@@ -89,7 +89,7 @@ export const filterPipelineDefinitions = async (
 ) => {
   try {
     await pipelineDefinitionDashboardSchema.validate(data);
-    const response = await apiClient.get("/pipelines/definitions", {
+    const response = await apiClient.get("/manage/pipelines/definitions", {
       params: data,
     });
 
@@ -116,7 +116,7 @@ export const createPipelineDefinition = async (
 ) => {
   try {
     await pipelineDefinitionCreateSchema.validate(data);
-    const response = await apiClient.post(`/pipelines/definitions`, {
+    const response = await apiClient.post(`/manage/pipelines/definitions`, {
       pipeline_id: data.pipeline_id,
       pipeline_name: data.pipeline_name,
       ecs_params: data.ecs_params,
@@ -146,7 +146,7 @@ export const createPipelineDefinition = async (
 export const retrievePipelineDefinition = async (pipeline_id: string) => {
   try {
     const response = await apiClient.get(
-      `/pipelines/definitions/${pipeline_id}`
+      `/manage/pipelines/definitions/${pipeline_id}`
     );
 
     if (response.status === 200) {
@@ -170,7 +170,7 @@ export const retrievePipelineDefinition = async (pipeline_id: string) => {
 export const retrievePipelineParameters = async (pipeline_id: string) => {
   try {
     const response = await apiClient.get(
-      `/pipelines/definitions/${pipeline_id}/parameters`
+      `/manage/pipelines/definitions/${pipeline_id}/parameters`
     );
 
     if (response.status === 200) {
@@ -197,7 +197,7 @@ export const updatePipelineDefinition = async (
   try {
     await pipelineDefinitionUpdateSchema.validate(data);
     const response = await apiClient.put(
-      `/pipelines/definitions/${data.pipeline_id}`,
+      `/manage/pipelines/definitions/${data.pipeline_id}`,
       {
         pipeline_name: data.pipeline_name,
         resource_config: data.resource_config,
@@ -232,7 +232,7 @@ export const updatePipelineParameters = async (
   try {
     await pipelineParameterSchema.validate(data);
     const response = await apiClient.put(
-      `/pipelines/definitions/${pipeline_id}/parameters`,
+      `/manage/pipelines/definitions/${pipeline_id}/parameters`,
       {
         parameters: data.parameters.map((param) => ({
           ...param,
@@ -262,7 +262,7 @@ export const updatePipelineParameters = async (
 export const deletePipelineDefinition = async (pipeline_id: string) => {
   try {
     const response = await apiClient.delete(
-      `/pipelines/definitions/${pipeline_id}`
+      `/manage/pipelines/definitions/${pipeline_id}`
     );
 
     if (response.status === 200) {
@@ -290,7 +290,7 @@ export const runPipeline = async (
   try {
     await pipelineRunSchema.validate(data);
     const response = await apiClient.put(
-      `/pipelines/definitions/${pipeline_id}/run`,
+      `/manage/pipelines/definitions/${pipeline_id}/run`,
       data
     );
 
