@@ -1,8 +1,6 @@
 "use client";
 import React from "react";
-import { EditOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
-import MainCard from "@/components/ui/MainCard";
 import { normalizeUrl, parseSocialProfileValue } from "@/utils/index";
 
 interface SocialProfilesProps {
@@ -18,9 +16,8 @@ interface SocialProfilesProps {
     youtube_channel_url?: string;
     pinterest_profile_url?: string;
   };
-  isEditable?: boolean;
-  onEditClick?: () => void;
   className?: string;
+  iconOnly?: boolean;
 }
 
 const socialProfileConfig = [
@@ -78,29 +75,46 @@ const socialProfileConfig = [
 
 export default function SocialProfiles({
   socialProfiles,
-  isEditable = false,
-  onEditClick,
   className = "",
+  iconOnly = false,
 }: SocialProfilesProps) {
-  const hasAnyProfile = socialProfileConfig.some((config) => {
-    const value = socialProfiles[config.key as keyof typeof socialProfiles];
-    return parseSocialProfileValue(value);
-  });
+  if (iconOnly) {
+    const iconLinks = socialProfileConfig
+      .map((config) => {
+        const value = socialProfiles[config.key as keyof typeof socialProfiles];
+        const parsedValue = parseSocialProfileValue(value);
+        if (!parsedValue) return null;
+        return {
+          key: config.key,
+          icon: config.icon,
+          url: normalizeUrl(parsedValue),
+        };
+      })
+      .filter((link): link is NonNullable<typeof link> => link !== null);
 
-  return (
-    <MainCard className={`flex flex-col p-6 ${className}`} border={true}>
-      <div className="flex items-center gap-2 pb-2">
-        <h2 className="text-base font-medium text-gray-800">Social Profiles</h2>
-        {isEditable && onEditClick && (
-          <button
-            onClick={onEditClick}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-            title="Edit social profiles"
+    if (iconLinks.length === 0) return null;
+
+    return (
+      <div className={`flex gap-3 items-center ${className}`}>
+        {iconLinks.map((link) => (
+          <a
+            key={link.key}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#007BFF] hover:text-blue-700 transition-colors"
+            title={socialProfileConfig.find((c) => c.key === link.key)?.label}
           >
-            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-          </button>
-        )}
+            <Icon icon={link.icon} className="w-5 h-5" />
+          </a>
+        ))}
       </div>
+    );
+  }
+
+  // Full mode: display with labels
+  const content = (
+    <>
       <div className="flex flex-col gap-2 mt-2">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {socialProfileConfig.map((config) => {
@@ -117,7 +131,7 @@ export default function SocialProfiles({
               >
                 <Icon
                   icon={config.icon}
-                  className="w-5 h-5 text-[#4A5565] flex-shrink-0"
+                  className="w-5 h-5 text-[#007BFF] flex-shrink-0"
                 />
                 <div className="flex flex-col min-w-0 flex-1">
                   <span className="text-sm text-[#3E3E3E] break-all">
@@ -136,10 +150,9 @@ export default function SocialProfiles({
             );
           })}
         </div>
-        {!hasAnyProfile && (
-          <p className="text-sm text-gray-500">No social profiles added</p>
-        )}
       </div>
-    </MainCard>
+    </>
   );
+
+  return <div className={`flex flex-col ${className}`}>{content}</div>;
 }

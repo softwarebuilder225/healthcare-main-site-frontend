@@ -7,38 +7,31 @@ import React, {
   useMemo,
 } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import {
   EditOutlined,
   MailOutlined,
   PhoneOutlined,
-  UserOutlined,
   GlobalOutlined,
   CameraOutlined,
   DeleteOutlined,
   UploadOutlined,
   PlusOutlined,
   LoadingOutlined,
+  ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
-import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ProfileImage from "@/components/ui/ProfileImage";
-import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import TextField from "@/components/ui/TextField";
-import EditOrgNameModal from "@/components/ui/manage/org/EditOrgNameModal";
-import EditOrgAddressModal from "@/components/ui/manage/org/EditOrgAddressModal";
-import SocialProfilesModal from "@/components/ui/manage/org/SocialProfilesModal";
+import ProfileInfoModal from "@/components/ui/manage/org/ProfileInfoModal";
+import KeyContactModal from "@/components/ui/manage/org/KeyContactModal";
 import SocialProfiles from "@/components/ui/manage/org/SocialProfiles";
-import Sites from "@/components/ui/manage/org/Sites";
-import PrimaryContactModal from "@/components/ui/manage/org/PrimaryContactModal";
-import SecondaryContactModal from "@/components/ui/manage/org/SecondaryContactModal";
-import ContactDetailsModal from "@/components/ui/manage/org/ContactDetailsModal";
-import OrgInformationModal from "@/components/ui/manage/org/OrgInformationModal";
+import SitesList from "@/components/ui/manage/org/SitesList";
 import QASectionModal from "@/components/ui/manage/org/QASectionModal";
 import ContactInfo from "@/components/ui/ContactInfo";
 
@@ -50,7 +43,6 @@ import {
 import {
   updateOrgContact,
   updateOrgLocation,
-  updateOrgProfile,
   updateOrgInfo,
   getOrgQADefinitions,
   updateOrgQA,
@@ -65,40 +57,18 @@ import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
 import { getLocationDataGoogleMaps } from "@/app/api/manage-sites";
 import {
-  normalizeUrl,
   parseSocialProfileValue,
   formatSocialProfileValue,
+  getInitials,
 } from "@/utils/index";
 
 export default function InformationPage() {
   const { profileId } = useParams();
-  const { user } = useAuth();
-
-  const userData = localStorage.getItem("user-data");
-
-  const isKitsaAdmin = useMemo(() => {
-    if (!userData) return false;
-    try {
-      return JSON.parse(userData).kitsa_admin;
-    } catch (error) {
-      console.error("Error parsing user data:", error);
-      return false;
-    }
-  }, [userData]);
 
   const [loading, setLoading] = useState(false);
   const [orgDetails, setOrgDetails] = useState<any>(null);
-  const [selectedMember, setSelectedMember] = useState<any | null>(null);
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
-  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
-  const [isPrimaryContactModalOpen, setIsPrimaryContactModalOpen] =
-    useState(false);
-  const [isSecondaryContactModalOpen, setIsSecondaryContactModalOpen] =
-    useState(false);
-  const [isSocialProfilesModalOpen, setIsSocialProfilesModalOpen] =
-    useState(false);
+  const [isProfileInfoModalOpen, setIsProfileInfoModalOpen] = useState(false);
+  const [isKeyContactModalOpen, setIsKeyContactModalOpen] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
   const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
   const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);
@@ -136,7 +106,6 @@ export default function InformationPage() {
     const initialize = async () => {
       try {
         setLoading(true);
-        // Fetch orgDetails first to get org_id
         await fetchOrgDetails();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch organization details.");
@@ -198,7 +167,6 @@ export default function InformationPage() {
 
   const fetchQADefList = async () => {
     if (!orgDetails?.org_id) {
-      // Wait for orgDetails to be available
       return;
     }
     try {
@@ -299,21 +267,17 @@ export default function InformationPage() {
         setOrgPhotos(responseData?.data?.photos || []);
       }
     } catch (error: any) {
-      console.error("Failed to fetch organization photos:", error?.message);
-      showErrorToast(
-        error?.message ||
-          "Failed to fetch organization photos. Please try again."
-      );
-      setOrgPhotos([]);
+      showErrorToast(error?.message || "Failed to fetch organization photos");
     } finally {
       setIsLoadingPhotos(false);
     }
   };
 
-  const handleSaveOrganizationInfo = async (data: {
-    email?: string;
-    website?: string;
-    phone?: string;
+  const handleUpdateProfileInfo = async (updates: {
+    name?: string;
+    address?: Record<string, string | number>;
+    contact?: { website?: string; phone?: string; email?: string };
+    socialProfiles?: Record<string, string>;
   }) => {
     if (!orgDetails?.org_id) {
       showErrorToast("Organization ID is missing. Please refresh the page.");
@@ -321,305 +285,172 @@ export default function InformationPage() {
     }
     try {
       setModalLoading(true);
-      await updateOrgContact({
-        org_id: orgDetails.org_id,
-        email: data.email,
-        website_url: data.website, // website from modal maps to website_url in API
-        phone: data.phone,
-      });
-      // Update local state instead of refetching
-      // Create a completely new contact object to ensure React detects the change
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        const updatedContact = {
-          ...(prev.contact || {}),
-          email: data.email !== undefined ? data.email : prev.contact?.email,
-          website_url:
-            data.website !== undefined
-              ? data.website
-              : prev.contact?.website_url,
-          phone: data.phone !== undefined ? data.phone : prev.contact?.phone,
-        };
-        return {
+
+      // Update name if changed
+      if (updates.name) {
+        await updateOrgInfo({ org_id: orgDetails.org_id, name: updates.name });
+        setOrgDetails((prev: any) => ({
           ...prev,
-          contact: updatedContact,
-        };
-      });
-      showSuccessToast("Organization information updated successfully!");
-      setIsEditModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(
-        error?.message || "Failed to update organization information"
-      );
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleRenameOrg = async (newName: string) => {
-    if (!orgDetails?.org_id) {
-      showErrorToast("Organization ID is missing. Please refresh the page.");
-      return;
-    }
-    try {
-      setModalLoading(true);
-      await updateOrgInfo({ org_id: orgDetails.org_id, name: newName.trim() });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          name: newName.trim(),
-        };
-      });
-      showSuccessToast("Organization name updated!");
-      setIsRenameModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update organization name");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdateAddress = async (
-    addressData: Record<string, string | number>
-  ) => {
-    if (!orgDetails?.org_id) {
-      showErrorToast("Organization ID is missing. Please refresh the page.");
-      return;
-    }
-    try {
-      setModalLoading(true);
-      await updateOrgLocation({
-        org_id: orgDetails.org_id,
-        address1: addressData.address1 as string,
-        address2: addressData.address2 as string,
-        city: addressData.city as string,
-        state: addressData.state as string,
-        postal_code: addressData.postal_code as string,
-        country: addressData.country as string,
-        latitude: addressData.latitude as number,
-        longitude: addressData.longitude as number,
-      });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          address1: addressData.address1 as string,
-          address2: addressData.address2 as string,
-          city: addressData.city as string,
-          state: addressData.state as string,
-          postal_code: addressData.postal_code as string,
-          country: addressData.country as string,
-          latitude: addressData.latitude as number,
-          longitude: addressData.longitude as number,
-        };
-      });
-      showSuccessToast("Organization address updated!");
-      setIsAddressModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update organization address");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdatePrimaryContact = async (data: Record<string, string>) => {
-    if (!orgDetails?.org_id) {
-      showErrorToast("Organization ID is missing. Please refresh the page.");
-      return;
-    }
-    try {
-      setModalLoading(true);
-      const primary_contact_info = {
-        name: data.primary_contact_name?.trim() || "",
-        role: data.primary_contact_role?.trim() || "",
-        email: data.primary_contact_email?.trim() || "",
-        phone: data.primary_contact_phone?.trim() || "",
-      };
-      await updateOrgContact({
-        org_id: orgDetails.org_id,
-        primary_contact_info,
-      });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          contact: {
-            ...prev.contact,
-            primary_contact_info,
-          },
-        };
-      });
-      showSuccessToast("Primary contact updated!");
-      setIsPrimaryContactModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update primary contact");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdateSecondaryContact = async (data: Record<string, string>) => {
-    if (!orgDetails?.org_id) {
-      showErrorToast("Organization ID is missing. Please refresh the page.");
-      return;
-    }
-    try {
-      setModalLoading(true);
-      const secondary_contact_info = {
-        name: data.secondary_contact_name?.trim() || "",
-        role: data.secondary_contact_role?.trim() || "",
-        email: data.secondary_contact_email?.trim() || "",
-        phone: data.secondary_contact_phone?.trim() || "",
-      };
-      await updateOrgContact({
-        org_id: orgDetails.org_id,
-        secondary_contact_info,
-      });
-      // Update local state instead of refetching
-      setOrgDetails((prev: any) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          contact: {
-            ...prev.contact,
-            secondary_contact_info,
-          },
-        };
-      });
-      showSuccessToast("Secondary contact updated!");
-      setIsSecondaryContactModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update secondary contact");
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  const handleUpdateSocialProfiles = async (data: any) => {
-    setModalLoading(true);
-    try {
-      // Social profile fields that need to be saved in the special string format
-      const socialProfileFields = [
-        "facebook_page_url",
-        "instagram_profile_url",
-        "yelp_business_page_url",
-        "tiktok_profile_url",
-        "snapchat_profile_url",
-        "twitter_profile_url",
-        "linkedIn_page_url",
-        "gitHub_profile_url",
-        "youtube_channel_url",
-        "pinterest_profile_url",
-      ];
-
-      // Update formData with social profile values (store as plain URLs for display)
-      const updatedFormData = {
-        ...formData,
-        facebook_page_url: data.facebook_page_url?.trim() || "",
-        instagram_profile_url: data.instagram_profile_url?.trim() || "",
-        yelp_business_page_url: data.yelp_business_page_url?.trim() || "",
-        tiktok_profile_url: data.tiktok_profile_url?.trim() || "",
-        snapchat_profile_url: data.snapchat_profile_url?.trim() || "",
-        twitter_profile_url: data.twitter_profile_url?.trim() || "",
-        linkedIn_page_url: data.linkedIn_page_url?.trim() || "",
-        gitHub_profile_url: data.gitHub_profile_url?.trim() || "",
-        youtube_channel_url: data.youtube_channel_url?.trim() || "",
-        pinterest_profile_url: data.pinterest_profile_url?.trim() || "",
-      };
-
-      // Build payload - format social profiles as strings: "{'standard': '...'}"
-      const defMap = buildDefinitionMap(qaDefinitions);
-      const payload: Record<string, any> = {};
-
-      Object.entries(updatedFormData).forEach(([questionId, value]) => {
-        const def = defMap[questionId];
-        if (!def) return;
-
-        // Handle social profile fields - format as string: "{'standard': '...'}"
-        if (socialProfileFields.includes(questionId)) {
-          const url = value as string;
-          if (url && url.trim()) {
-            payload[questionId] = formatSocialProfileValue(url);
-          } else {
-            // If empty, send empty string
-            payload[questionId] = "";
-          }
-        } else if (def.form_field_type === "multiselect_with_other") {
-          if (
-            value &&
-            typeof value === "object" &&
-            value.standard !== undefined
-          ) {
-            const options = def?.allowed_values?.options || [];
-            const standardValues = (value.standard || []).map(
-              (label: string) => {
-                const option = options.find((opt: any) => opt.label === label);
-                return option?.value || label;
-              }
-            );
-            payload[questionId] = {
-              standard: standardValues,
-              custom: value.custom || [],
-            };
-          } else if (Array.isArray(value)) {
-            const options = def?.allowed_values?.options || [];
-            const standardSet = new Set(
-              options.map((opt: any) =>
-                opt?.value !== undefined ? opt.value : opt
-              )
-            );
-            const selectedValues: string[] = value as string[];
-            const standard: string[] = [];
-            const custom: string[] = [];
-            selectedValues.forEach((v) => {
-              if (standardSet.has(v)) standard.push(v);
-              else if (typeof v === "string" && v.trim().length > 0)
-                custom.push(v);
-            });
-            payload[questionId] = { standard, custom };
-          } else {
-            payload[questionId] = { standard: [], custom: [] };
-          }
-        } else if (def.form_field_type === "multiselect") {
-          const options = def?.allowed_values?.options || [];
-          const convertedValues = (value || []).map((label: string) => {
-            const option = options.find((opt: any) => opt.label === label);
-            return option?.value || label;
-          });
-          payload[questionId] = convertedValues;
-        } else {
-          payload[questionId] = value;
-        }
-      });
-
-      if (!orgDetails?.org_id) {
-        showErrorToast("Organization ID is missing. Please refresh the page.");
-        return;
+          name: updates.name,
+        }));
       }
 
-      const response = await updateOrgQA({
-        org_id: orgDetails.org_id,
-        answers: payload,
-      });
+      // Update address if changed
+      if (updates.address) {
+        await updateOrgLocation({
+          org_id: orgDetails.org_id,
+          address1: updates.address.address1 as string,
+          address2: updates.address.address2 as string,
+          city: updates.address.city as string,
+          state: updates.address.state as string,
+          postal_code: updates.address.postal_code as string,
+          country: updates.address.country as string,
+          latitude: updates.address.latitude as number,
+          longitude: updates.address.longitude as number,
+        });
+        setOrgDetails((prev: any) => ({
+          ...prev,
+          ...updates.address,
+        }));
+      }
 
-      if (response.status === "success") {
-        // Only update formData after successful API response
-        setFormData(updatedFormData);
-        showSuccessToast(
-          response?.message || "Social profiles updated successfully!"
+      // Update contact info if changed
+      if (updates.contact) {
+        await updateOrgContact({
+          org_id: orgDetails.org_id,
+          email: updates.contact.email,
+          website_url: updates.contact.website,
+          phone: updates.contact.phone,
+        });
+        setOrgDetails((prev: any) => ({
+          ...prev,
+          contact: {
+            ...prev.contact,
+            email: updates.contact?.email,
+            website_url: updates.contact?.website,
+            phone: updates.contact?.phone,
+          },
+        }));
+      }
+
+      // Update social profiles if changed
+      if (updates.socialProfiles) {
+        const defMap = buildDefinitionMap(qaDefinitions);
+        const payload: Record<string, any> = {};
+
+        Object.entries(updates.socialProfiles).forEach(
+          ([questionId, value]) => {
+            const def = defMap[questionId];
+            if (!def) return;
+            const url = value as string;
+            if (url && url.trim()) {
+              payload[questionId] = formatSocialProfileValue(url);
+            } else {
+              payload[questionId] = "";
+            }
+          }
         );
-        setIsSocialProfilesModalOpen(false);
-      } else {
-        showErrorToast(response.message || "Failed to update social profiles");
-        // Don't update formData if API call failed
+
+        if (Object.keys(payload).length > 0) {
+          await updateOrgQA({
+            org_id: orgDetails.org_id,
+            answers: payload,
+          });
+
+          setFormData((prev: any) => ({
+            ...prev,
+            ...updates.socialProfiles,
+          }));
+        }
       }
+
+      showSuccessToast("Profile information updated!");
+      setIsProfileInfoModalOpen(false);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update social profiles.");
-      // Don't update formData if API call failed
+      showErrorToast(error?.message || "Failed to update profile information");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  // Combined handler for KeyContactModal
+  const handleUpdateKeyContacts = async (updates: {
+    primary?: {
+      primary_contact_name?: string;
+      primary_contact_role?: string;
+      primary_contact_email?: string;
+      primary_contact_phone?: string;
+    };
+    secondary?: {
+      secondary_contact_name?: string;
+      secondary_contact_role?: string;
+      secondary_contact_email?: string;
+      secondary_contact_phone?: string;
+    };
+  }) => {
+    if (!orgDetails?.org_id) {
+      showErrorToast("Organization ID is missing. Please refresh the page.");
+      return;
+    }
+    try {
+      setModalLoading(true);
+
+      const contactUpdates: {
+        primary_contact_info?: {
+          name: string;
+          role: string;
+          email: string;
+          phone: string;
+        };
+        secondary_contact_info?: {
+          name: string;
+          role: string;
+          email: string;
+          phone: string;
+        };
+      } = {};
+
+      // Prepare primary contact update if changed
+      if (updates.primary) {
+        contactUpdates.primary_contact_info = {
+          name: updates.primary.primary_contact_name?.trim() || "",
+          role: updates.primary.primary_contact_role?.trim() || "",
+          email: updates.primary.primary_contact_email?.trim() || "",
+          phone: updates.primary.primary_contact_phone?.trim() || "",
+        };
+      }
+
+      // Prepare secondary contact update if changed
+      if (updates.secondary) {
+        contactUpdates.secondary_contact_info = {
+          name: updates.secondary.secondary_contact_name?.trim() || "",
+          role: updates.secondary.secondary_contact_role?.trim() || "",
+          email: updates.secondary.secondary_contact_email?.trim() || "",
+          phone: updates.secondary.secondary_contact_phone?.trim() || "",
+        };
+      }
+
+      // Update both contacts in a single API call
+      if (Object.keys(contactUpdates).length > 0) {
+        await updateOrgContact({
+          org_id: orgDetails.org_id,
+          ...contactUpdates,
+        });
+
+        // Update state with both contacts at once
+        setOrgDetails((prev: any) => ({
+          ...prev,
+          contact: {
+            ...prev.contact,
+            ...contactUpdates,
+          },
+        }));
+      }
+
+      showSuccessToast("Contacts updated successfully!");
+      setIsKeyContactModalOpen(false);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update key contacts");
     } finally {
       setModalLoading(false);
     }
@@ -906,11 +737,6 @@ export default function InformationPage() {
         }
       });
 
-      if (!orgDetails?.org_id) {
-        showErrorToast("Organization ID is missing. Please refresh the page.");
-        return;
-      }
-
       const response = await updateOrgQA({
         org_id: orgDetails.org_id,
         answers: payload,
@@ -1034,21 +860,6 @@ export default function InformationPage() {
     [addressDetails.city, addressDetails.state, addressDetails.postal_code]
   );
 
-  const hasAddress = useMemo(
-    () =>
-      Boolean(
-        addressDetails.address1 ||
-          addressDetails.address2 ||
-          addressDetails.city ||
-          addressDetails.state ||
-          addressDetails.postal_code ||
-          addressDetails.country
-      ),
-    [addressDetails]
-  );
-
-  // Contact info is nested in contact object - memoized to recalculate when orgDetails changes
-  // Use JSON.stringify to detect deep changes in the contact object
   const contactInfo = useMemo(
     () => orgDetails?.contact || {},
     [
@@ -1059,6 +870,7 @@ export default function InformationPage() {
       orgDetails?.contact?.secondary_contact_info,
     ]
   );
+
   const primaryContact = useMemo(
     () => contactInfo?.primary_contact_info || {},
     [
@@ -1068,6 +880,7 @@ export default function InformationPage() {
       contactInfo?.primary_contact_info?.phone,
     ]
   );
+
   const secondaryContact = useMemo(
     () => contactInfo?.secondary_contact_info || {},
     [
@@ -1077,6 +890,8 @@ export default function InformationPage() {
       contactInfo?.secondary_contact_info?.phone,
     ]
   );
+
+  const [activeTab, setActiveTab] = useState<"about" | "sites">("about");
 
   if (loading) {
     return (
@@ -1100,348 +915,234 @@ export default function InformationPage() {
   const orgInfoGroups = processGroups(qaDefinitions);
   const orgInfoGroup = orgInfoGroups.length > 0 ? orgInfoGroups[0] : null;
 
+  if (!orgDetails) {
+    return null;
+  }
+
+  const orgInitials = getInitials(orgDetails.name || "");
+
   return (
     <div className="w-full">
-      {orgDetails && (
-        <div className="mb-6 w-full">
-          {/* Original org detail section (restored) */}
-          <div className="flex flex-col lg:flex-row gap-12 px-2 mb-6">
-            <div className="w-full lg:w-[35%] min-h-[250px] flex flex-col gap-4">
-              {/* Organization Logo Section */}
-              <MainCard className="p-6" border={true}>
-                <div className="flex flex-col items-center gap-4">
-                  <div className="relative w-32 h-32 group">
-                    <ProfileImage
-                      src={
-                        shouldDeletePhoto
-                          ? "/images/profile.png"
-                          : logoPreviewUrl ||
-                            orgDetails?.profile_photo_medium_url ||
-                            orgDetails?.profile_photo_thumbnail_url ||
-                            orgDetails?.logo_url ||
-                            "/images/profile.png"
-                      }
-                      fallbackSrc="/images/profile.png"
-                      alt="Organization Logo"
-                      className={`w-32 h-32 rounded-full object-cover border border-gray-200 transition-all duration-200 ${
-                        isUploadingLogo || isDeletingLogo
-                          ? "cursor-not-allowed opacity-50"
-                          : "cursor-pointer"
-                      }`}
-                      onClick={() => {
-                        if (!isUploadingLogo && !isDeletingLogo) {
-                          logoFileInputRef.current?.click();
-                        }
-                      }}
-                    />
-                    <div
-                      className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 rounded-full transition-opacity duration-200 ${
-                        isUploadingLogo || isDeletingLogo
-                          ? "cursor-not-allowed"
-                          : "cursor-pointer"
-                      }`}
-                      onClick={() => {
-                        if (!isUploadingLogo && !isDeletingLogo) {
-                          logoFileInputRef.current?.click();
-                        }
-                      }}
-                    >
-                      <CameraOutlined className="text-white text-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                    <input
-                      ref={logoFileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLogoFileSelect}
-                      className="hidden"
-                      disabled={isUploadingLogo || isDeletingLogo}
-                    />
-                  </div>
-                  {!shouldDeletePhoto &&
-                    (logoPreviewUrl ||
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2  mb-4 transition-colors"
+      >
+        <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />
+        <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
+          Back to Dashboard
+        </span>
+      </Link>
+
+      {/* Profile Header Card */}
+      <MainCard className="p-6 mb-6" border={true}>
+        <div className="flex flex-col md:flex-row gap-6">
+          {/* Left: Avatar */}
+          <div className="flex-shrink-0">
+            <div className="relative w-24 h-24 group">
+              {shouldDeletePhoto ? (
+                <div
+                  className={`w-24 h-24 rounded-lg flex items-center justify-center text-white text-2xl font-semibold bg-green-500`}
+                >
+                  {orgInitials}
+                </div>
+              ) : logoPreviewUrl ||
+                orgDetails?.profile_photo_medium_url ||
+                orgDetails?.profile_photo_thumbnail_url ||
+                orgDetails?.logo_url ? (
+                <div className="w-24 h-24 rounded-lg overflow-hidden relative">
+                  <ProfileImage
+                    src={
+                      logoPreviewUrl ||
                       orgDetails?.profile_photo_medium_url ||
                       orgDetails?.profile_photo_thumbnail_url ||
-                      orgDetails?.logo_url) && (
-                      <Button
-                        title="Delete Logo"
-                        variant="tertiary"
-                        size="small"
-                        type="button"
-                        onClick={() => setIsDeleteLogoModalOpen(true)}
-                        disabled={isUploadingLogo || isDeletingLogo}
-                      />
-                    )}
-                </div>
-              </MainCard>
-              <SiteLocationMap
-                latitude={orgDetails?.latitude}
-                longitude={orgDetails?.longitude}
-                siteName={orgDetails?.name}
-              />
-              {isKitsaAdmin && (
-                <div className="flex flex-row justify-start gap-4 w-full">
-                  <div className="text-website-400 flex-1">
-                    <TextField
-                      label=""
-                      id="google_maps_link"
-                      placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
-                      value={googleMapsLink}
-                      onChange={handleGoogleMapsLinkChange}
-                      error={!!googleMapsLinkError}
-                      helperText={googleMapsLinkError}
-                    />
-                  </div>
-                  <Button
-                    title={
-                      isFetchingGoogleMaps ? "Fetching..." : "Fetch Google Info"
+                      orgDetails?.logo_url ||
+                      "/images/profile.png"
                     }
-                    variant="primary"
-                    type="button"
-                    onClick={handleFetchGoogleInfo}
-                    disabled={isFetchingGoogleMaps}
-                    endIcon={
-                      isFetchingGoogleMaps ? (
-                        <Spin size="small" color="white" />
-                      ) : undefined
-                    }
+                    fallbackSrc="/images/profile.png"
+                    alt={orgDetails?.name || "Organization"}
+                    className={`w-full h-full object-cover transition-all duration-200 ${
+                      isUploadingLogo || isDeletingLogo
+                        ? "cursor-not-allowed opacity-50"
+                        : "cursor-pointer"
+                    }`}
+                    onClick={() => {
+                      if (!isUploadingLogo && !isDeletingLogo) {
+                        logoFileInputRef.current?.click();
+                      }
+                    }}
                   />
+                  <div
+                    className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 ${
+                      isUploadingLogo || isDeletingLogo
+                        ? "cursor-not-allowed"
+                        : "cursor-pointer"
+                    }`}
+                    onClick={() => {
+                      if (!isUploadingLogo && !isDeletingLogo) {
+                        logoFileInputRef.current?.click();
+                      }
+                    }}
+                  >
+                    <CameraOutlined className="text-white text-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                  <input
+                    ref={logoFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoFileSelect}
+                    className="hidden"
+                    disabled={isUploadingLogo || isDeletingLogo}
+                  />
+                </div>
+              ) : (
+                <div
+                  className={`w-24 h-24 rounded-lg flex items-center justify-center text-white text-2xl font-semibold bg-green-500 cursor-pointer`}
+                  onClick={() => {
+                    if (!isUploadingLogo && !isDeletingLogo) {
+                      logoFileInputRef.current?.click();
+                    }
+                  }}
+                >
+                  {orgInitials}
                 </div>
               )}
             </div>
-            <div className="w-full lg:w-[65%] flex flex-col">
-              <MainCard className="flex flex-col p-6" border={true}>
-                <div className="flex flex-col items-start gap-1 mb-4">
-                  <div className="flex items-center gap-2">
-                    <p className="text-xl font-semibold text-gray-800 text-left">
-                      {orgDetails?.name}
-                    </p>
-                    <button
-                      onClick={() => setIsRenameModalOpen(true)}
-                      className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                      title="Edit organization name"
-                    >
-                      <EditOutlined
-                        style={{ fontSize: "16px", color: "#4A5565" }}
-                      />
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {hasAddress ? (
-                      <>
-                        <p className="text-[#3E3E3E] text-left text-sm md:text-center">
-                          {[addressDetails.address1, addressDetails.address2]
-                            .filter(Boolean)
-                            .join(", ")}{" "}
-                          {locationLine && `${locationLine} `}
-                          {addressDetails.country || ""}
-                        </p>
-                        <button
-                          onClick={() => setIsAddressModalOpen(true)}
-                          className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                          title="Edit address"
-                        >
-                          <EditOutlined
-                            style={{ fontSize: "16px", color: "#4A5565" }}
-                          />
-                        </button>
-                      </>
-                    ) : (
-                      <Button
-                        title="Add Address"
-                        variant="tertiary"
-                        size="small"
-                        onClick={() => setIsAddressModalOpen(true)}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h2 className="text-base font-medium text-gray-800">
-                      Organization Information
-                    </h2>
-                    <button
-                      onClick={() => setIsEditModalOpen(true)}
-                      className="p-1 text-gray-400 hover:text-gray-600 transition-colors rounded-md"
-                      aria-label="Edit organization information"
-                    >
-                      <EditOutlined
-                        style={{ fontSize: "16px", color: "#4A5565" }}
-                      />
-                    </button>
-                  </div>
-                  <div className="flex flex-col gap-2 mt-2">
-                    <div className="flex flex-col gap-2 md:flex-row justify-between">
-                      <div className="flex w-full md:w-1/3">
-                        <ContactInfo
-                          icon={
-                            <MailOutlined className="text-sm text-[#4A5565]" />
-                          }
-                          title="Email"
-                          value={contactInfo?.email}
-                          linkType="mailto"
-                        />
-                      </div>
-                      <div className="flex w-full md:w-1/3">
-                        <ContactInfo
-                          icon={
-                            <GlobalOutlined className="text-sm text-[#4A5565]" />
-                          }
-                          title="Website"
-                          value={contactInfo?.website_url}
-                          linkType="url"
-                        />
-                      </div>
-                      <div className="flex w-full md:w-1/3">
-                        <ContactInfo
-                          icon={
-                            <PhoneOutlined className="text-sm text-[#4A5565]" />
-                          }
-                          title="Phone"
-                          value={contactInfo?.phone}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </MainCard>
-
-              <SocialProfiles
-                socialProfiles={formData}
-                isEditable={true}
-                onEditClick={() => setIsSocialProfilesModalOpen(true)}
-                className="mt-4"
-              />
-
-              <MainCard className="flex flex-col p-6 mt-4" border={true}>
-                <div className="flex items-center gap-2 pb-2">
-                  <h2 className="text-base font-medium text-gray-800">
-                    Primary Contact
-                  </h2>
-                  <button
-                    onClick={() => setIsPrimaryContactModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit primary contact"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
-                </div>
-                <div className="flex flex-col gap-2 mt-2">
-                  <div className="flex flex-col gap-2 md:flex-row justify-between">
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Contact Person"
-                        value={primaryContact?.name}
-                      />
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Role"
-                        value={primaryContact?.role}
-                      />
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <MailOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Email"
-                        value={primaryContact?.email}
-                      />
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Phone"
-                        value={primaryContact?.phone}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </MainCard>
-
-              <MainCard className="flex flex-col p-6 mt-4" border={true}>
-                <div className="flex items-center gap-2 pb-2">
-                  <h2 className="text-base font-medium text-gray-800">
-                    Secondary Contact
-                  </h2>
-                  <button
-                    onClick={() => setIsSecondaryContactModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit secondary contact"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
-                </div>
-                <div className="flex flex-col gap-2 mt-2">
-                  <div className="flex flex-col gap-2 md:flex-row justify-between">
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Contact Person"
-                        value={secondaryContact?.name}
-                      />
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <UserOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Role"
-                        value={secondaryContact?.role}
-                      />
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <MailOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Email"
-                        value={secondaryContact?.email}
-                      />
-                    </div>
-                    <div className="flex w-full md:w-1/4">
-                      <ContactInfo
-                        icon={
-                          <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Phone"
-                        value={secondaryContact?.phone}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </MainCard>
-            </div>
           </div>
 
-          {/* Organization Photos */}
-          <div className="mb-6 w-full">
-            <MainCard className="p-6" border={true}>
-              <div className="flex flex-col gap-2 md:flex-row justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-semibold text-gray-800">
-                    Organization Photos
-                  </h2>
-                  <span className="text-sm text-gray-500">
-                    ({orgPhotos.length}/10)
-                  </span>
-                </div>
+          {/* Right: Organization Info */}
+          <div className="flex-1">
+            <div className="flex items-start justify-between mb-2">
+              <div className="flex-1">
+                <h1 className="text-2xl font-semibold text-gray-800">
+                  {orgDetails?.name}
+                </h1>
+                <p className="text-sm text-gray-600 mt-1">
+                  {locationLine && `${locationLine}`}
+                </p>
+              </div>
+              <button
+                onClick={() => setIsProfileInfoModalOpen(true)}
+                className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+                title="Edit profile information"
+              >
+                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+              </button>
+            </div>
+
+            {/* Contact Information */}
+            <div className="flex flex-wrap gap-4 mb-4 items-center">
+              {contactInfo?.phone && (
+                <ContactInfo
+                  icon={<PhoneOutlined className="text-[#4A5565]" />}
+                  value={contactInfo.phone}
+                  linkType="tel"
+                  inline={true}
+                />
+              )}
+              {contactInfo?.email && (
+                <ContactInfo
+                  icon={<MailOutlined className="text-[#4A5565]" />}
+                  value={contactInfo.email}
+                  linkType="mailto"
+                  inline={true}
+                />
+              )}
+              {contactInfo?.website_url && (
+                <ContactInfo
+                  icon={<GlobalOutlined className="text-[#4A5565]" />}
+                  value={contactInfo.website_url}
+                  linkType="url"
+                  inline={true}
+                  stripProtocol={true}
+                />
+              )}
+            </div>
+
+            {/* Social Profiles */}
+            <div className="flex gap-3 items-center">
+              <SocialProfiles
+                socialProfiles={formData}
+                iconOnly={true}
+                className=""
+              />
+            </div>
+          </div>
+        </div>
+      </MainCard>
+
+      {/* Tabs */}
+      <div className="flex gap-0 mb-6 border-b border-gray-200">
+        <button
+          onClick={() => setActiveTab("about")}
+          className={`px-4 py-2 font-medium text-sm transition-colors ${
+            activeTab === "about"
+              ? "text-gray-800 border-b-2 border-gray-800"
+              : "text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          About
+        </button>
+        <button
+          onClick={() => setActiveTab("sites")}
+          className={`px-4 py-2 font-medium text-sm transition-colors ${
+            activeTab === "sites"
+              ? "text-gray-800 border-b-2 border-gray-800"
+              : "text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          Sites
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === "about" && (
+        <div className="space-y-6">
+          {/* Overview Section */}
+          <MainCard className="p-6" border={true}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Icon
+                  icon="tabler:wave-saw-tool"
+                  className="w-5 h-5 text-blue-600"
+                />
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Overview
+                </h2>
+              </div>
+              <button
+                onClick={() => setIsOrgInfoQAModalOpen(true)}
+                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                title="Edit overview"
+              >
+                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+              </button>
+            </div>
+
+            {/* Basic Information */}
+            {orgInfoGroup && formData.site_overview && (
+              <div className="mb-6">
+                <div
+                  className="tiptap-editor"
+                  style={{
+                    fontFamily:
+                      "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+                    lineHeight: "1.6",
+                    fontSize: "16px",
+                    color: "#1f2937",
+                  }}
+                  dangerouslySetInnerHTML={{
+                    __html: formData.site_overview || "",
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Organization Photos Gallery */}
+            <div className="mt-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base font-medium text-gray-800">
+                  Organization Photos ({orgPhotos.length}/10)
+                </h3>
                 <div className="flex gap-2">
                   <input
                     type="file"
@@ -1486,22 +1187,20 @@ export default function InformationPage() {
                 <div className="text-center py-8 text-gray-500">
                   <CameraOutlined className="text-4xl mb-2" />
                   <p>No photos uploaded yet</p>
-                  <p className="text-sm">
-                    Click &quot;Add Photos&quot; to upload organization photos
-                  </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                  {orgPhotos.map((photo: any) => (
-                    <div key={photo.photo_id} className="relative group">
-                      <div className="aspect-square rounded-lg overflow-hidden border border-gray-200">
-                        <ProfileImage
-                          src={photo.medium_url || ""}
-                          alt={photo.title}
-                          fallbackSrc=""
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
+                <div className="flex gap-2 overflow-x-auto pb-2">
+                  {orgPhotos.map((photo: any, index: number) => (
+                    <div
+                      key={photo.photo_id || index}
+                      className="relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden"
+                    >
+                      <ProfileImage
+                        src={photo.medium_url || photo.thumbnail_url || ""}
+                        alt={photo.title || `Photo ${index + 1}`}
+                        fallbackSrc=""
+                        className="w-full h-full object-cover"
+                      />
                       {photo.is_primary && (
                         <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
                           Primary
@@ -1521,274 +1220,215 @@ export default function InformationPage() {
                   ))}
                 </div>
               )}
+            </div>
+          </MainCard>
 
-              {/* Upload Modal */}
-              {showPhotoUpload && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                  <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-                    <h3 className="text-lg font-semibold mb-4">
-                      Upload Photos
-                    </h3>
-                    <div className="mb-4">
-                      <p className="text-sm text-gray-600 mb-2">
-                        Selected {selectedFiles.length} file(s)
+          {/* Key Contacts Section */}
+          <MainCard className="p-6" border={true}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Icon icon="tabler:users" className="w-5 h-5 text-blue-600" />
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Key Contacts
+                </h2>
+              </div>
+              <button
+                onClick={() => setIsKeyContactModalOpen(true)}
+                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                title="Edit key contacts"
+              >
+                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {/* Primary Contact */}
+              {primaryContact?.name && (
+                <div className="flex items-start gap-4">
+                  <div
+                    className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                  >
+                    {getInitials(primaryContact.name)}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-medium text-gray-800">
+                        {primaryContact.name}
+                      </h3>
+                      <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
+                        Primary
+                      </span>
+                    </div>
+                    {primaryContact.role && (
+                      <p className="text-sm text-gray-500">
+                        {primaryContact.role}
                       </p>
-                      <div className="space-y-1">
-                        {selectedFiles.map((file, index) => (
-                          <div key={index} className="text-sm text-gray-700">
-                            {file.name}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Button
-                        title="Cancel"
-                        variant="tertiary"
-                        onClick={() => {
-                          setShowPhotoUpload(false);
-                          setSelectedFiles([]);
-                        }}
-                        className="flex-1"
-                      />
-                      <Button
-                        title={isUploadingPhotos ? "Uploading..." : "Upload"}
-                        variant="secondary"
-                        onClick={handleUploadPhotos}
-                        disabled={isUploadingPhotos}
-                        endIcon={
-                          isUploadingPhotos ? (
-                            <Spin size="small" color="white" />
-                          ) : (
-                            <UploadOutlined />
-                          )
-                        }
-                        className="flex-1"
-                      />
-                    </div>
-                    <p className="text-xs text-gray-500 mt-3">
-                      Uploaded files will be saved to the organization gallery.
-                    </p>
+                    )}
                   </div>
                 </div>
               )}
-            </MainCard>
-          </div>
 
-          {/* Organization Info (QA) */}
-          {orgInfoGroup && (
-            <div className="mb-6 w-full">
-              <MainCard className="p-6" border={true}>
-                <div className="flex items-center gap-2 mb-4">
-                  <h2 className="text-lg font-semibold text-gray-800">
-                    {orgInfoGroup.group_label || "Organization Information"}
-                  </h2>
-                  <button
-                    onClick={() => setIsOrgInfoQAModalOpen(true)}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Edit organization information"
+              {/* Secondary Contact */}
+              {secondaryContact?.name && (
+                <div className="flex items-start gap-4">
+                  <div
+                    className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
                   >
-                    <EditOutlined
-                      style={{ fontSize: "16px", color: "#4A5565" }}
-                    />
-                  </button>
+                    {getInitials(secondaryContact.name)}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-medium text-gray-800 mb-1">
+                      {secondaryContact.name}
+                    </h3>
+                    {secondaryContact.role && (
+                      <p className="text-sm text-gray-500">
+                        {secondaryContact.role}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="mt-4">
-                  {orgInfoGroup.questions &&
-                  orgInfoGroup.questions.length > 0 ? (
-                    <div className="flex flex-col gap-4">
-                      {orgInfoGroup.questions.map((question: any) => {
-                        const value = formData[question.question_id];
-                        if (!value && value !== 0 && value !== false)
-                          return null;
+              )}
 
-                        // Skip "Year Established" field
-                        if (
-                          question.question_id === "year_established" ||
-                          question.label
-                            ?.toLowerCase()
-                            .includes("year established")
-                        ) {
-                          return null;
-                        }
-
-                        // Handle site_overview - render as HTML
-                        if (question.question_id === "site_overview") {
-                          return (
-                            <div
-                              key={question.question_id}
-                              className="flex flex-col gap-1"
-                            >
-                              <div
-                                className="tiptap-editor"
-                                style={{
-                                  fontFamily:
-                                    "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                                  lineHeight: "1.6",
-                                  fontSize: "16px",
-                                  color: "#1f2937",
-                                }}
-                                dangerouslySetInnerHTML={{
-                                  __html: value || "",
-                                }}
-                              />
-                            </div>
-                          );
-                        }
-
-                        // Handle richtext fields - render HTML
-                        if (question.form_field_type === "richtext") {
-                          return (
-                            <div
-                              key={question.question_id}
-                              className="flex flex-col gap-1"
-                            >
-                              <span className="text-sm font-medium text-gray-700">
-                                {question.label}:
-                              </span>
-                              <div
-                                className="tiptap-editor"
-                                style={{
-                                  fontFamily:
-                                    "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                                  lineHeight: "1.6",
-                                  fontSize: "16px",
-                                  color: "#1f2937",
-                                }}
-                                dangerouslySetInnerHTML={{
-                                  __html: value || "",
-                                }}
-                              />
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <div
-                            key={question.question_id}
-                            className="flex flex-col gap-1"
-                          >
-                            <span className="text-sm font-medium text-gray-700">
-                              {question.label}:
-                            </span>
-                            <span className="text-sm text-gray-600">
-                              {Array.isArray(value)
-                                ? value.join(", ")
-                                : typeof value === "object" && value.standard
-                                ? [
-                                    ...(value.standard || []),
-                                    ...(value.custom || []),
-                                  ].join(", ")
-                                : String(value)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-gray-500">
-                      No organization information available. Click "Edit" to add
-                      information.
-                    </p>
-                  )}
-                </div>
-              </MainCard>
+              {!primaryContact?.name && !secondaryContact?.name && (
+                <p className="text-sm text-gray-500">
+                  No contacts added yet. Click "Edit" to add contacts.
+                </p>
+              )}
             </div>
-          )}
+          </MainCard>
+        </div>
+      )}
 
-          {/* Sites grid styled like FeaturedSites cards */}
-          <Sites
+      {activeTab === "sites" && (
+        <div>
+          <SitesList
             sites={orgSites}
             isLoading={isLoadingSites}
-            getSiteHref={(profileId) =>
-              `/manage-sites/${profileId}/information`
-            }
+            getSiteHref={(profileId) => `/manage-sites/${profileId}`}
             linkTarget="_blank"
             linkRel="noopener noreferrer"
+            onToggleVisibility={async (profileId, isVisible) => {
+              // Placeholder API call - to be replaced with actual API
+              // await updateOrgSiteVisibility({ org_id: orgDetails.org_id, profile_id: profileId, is_visible: isVisible });
+              console.log(
+                "Update site visibility - Placeholder:",
+                profileId,
+                isVisible
+              );
+            }}
           />
         </div>
       )}
 
-      {orgDetails && (
-        <EditOrgNameModal
-          isOpen={isRenameModalOpen}
-          onClose={() => setIsRenameModalOpen(false)}
-          currentName={orgDetails?.name || ""}
-          loading={modalLoading}
-          onConfirm={handleRenameOrg}
-        />
+      {/* Upload Modal */}
+      {showPhotoUpload && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-semibold mb-4">Upload Photos</h3>
+            <div className="mb-4">
+              <p className="text-sm text-gray-600 mb-2">
+                Selected {selectedFiles.length} file(s)
+              </p>
+              <div className="space-y-1">
+                {selectedFiles.map((file, index) => (
+                  <div key={index} className="text-sm text-gray-700">
+                    {file.name}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <Button
+                title="Cancel"
+                variant="tertiary"
+                onClick={() => {
+                  setShowPhotoUpload(false);
+                  setSelectedFiles([]);
+                }}
+                className="flex-1"
+              />
+              <Button
+                title={isUploadingPhotos ? "Uploading..." : "Upload"}
+                variant="secondary"
+                onClick={handleUploadPhotos}
+                disabled={isUploadingPhotos}
+                endIcon={
+                  isUploadingPhotos ? (
+                    <Spin size="small" color="white" />
+                  ) : (
+                    <UploadOutlined />
+                  )
+                }
+                className="flex-1"
+              />
+            </div>
+            <p className="text-xs text-gray-500 mt-3">
+              Uploaded files will be saved to the organization gallery.
+            </p>
+          </div>
+        </div>
       )}
 
+      {/* ProfileInfoModal - Combined modal for name, address, contact, and social profiles */}
       {orgDetails && (
-        <EditOrgAddressModal
-          isOpen={isAddressModalOpen}
-          onClose={() => setIsAddressModalOpen(false)}
-          loading={modalLoading}
-          currentAddress={{
-            address1: addressDetails.address1 || "",
-            address2: addressDetails.address2 || "",
-            city: addressDetails.city || "",
-            state: addressDetails.state || "",
-            postal_code: addressDetails.postal_code || "",
-            country: addressDetails.country || "",
-            latitude: addressDetails.latitude,
-            longitude: addressDetails.longitude,
+        <ProfileInfoModal
+          isOpen={isProfileInfoModalOpen}
+          onClose={() => setIsProfileInfoModalOpen(false)}
+          onConfirm={handleUpdateProfileInfo}
+          currentData={{
+            name: orgDetails?.name || "",
+            address: {
+              address1: addressDetails.address1 || "",
+              address2: addressDetails.address2 || "",
+              city: addressDetails.city || "",
+              state: addressDetails.state || "",
+              postal_code: addressDetails.postal_code || "",
+              country: addressDetails.country || "",
+              latitude: addressDetails.latitude,
+              longitude: addressDetails.longitude,
+            },
+            contact: {
+              website: contactInfo?.website_url || "",
+              phone: contactInfo?.phone || "",
+              email: contactInfo?.email || "",
+            },
+            socialProfiles: {
+              facebook_page_url:
+                parseSocialProfileValue(formData.facebook_page_url) || "",
+              instagram_profile_url:
+                parseSocialProfileValue(formData.instagram_profile_url) || "",
+              yelp_business_page_url:
+                parseSocialProfileValue(formData.yelp_business_page_url) || "",
+              tiktok_profile_url:
+                parseSocialProfileValue(formData.tiktok_profile_url) || "",
+              snapchat_profile_url:
+                parseSocialProfileValue(formData.snapchat_profile_url) || "",
+              twitter_profile_url:
+                parseSocialProfileValue(formData.twitter_profile_url) || "",
+              linkedIn_page_url:
+                parseSocialProfileValue(formData.linkedIn_page_url) || "",
+              gitHub_profile_url:
+                parseSocialProfileValue(formData.gitHub_profile_url) || "",
+              youtube_channel_url:
+                parseSocialProfileValue(formData.youtube_channel_url) || "",
+              pinterest_profile_url:
+                parseSocialProfileValue(formData.pinterest_profile_url) || "",
+            },
           }}
-          onConfirm={handleUpdateAddress}
+          loading={modalLoading}
           orgName={orgDetails.name}
         />
       )}
 
+      {/* KeyContactModal - Combined modal for primary and secondary contacts */}
       {orgDetails && (
-        <SocialProfilesModal
-          isOpen={isSocialProfilesModalOpen}
-          onClose={() => setIsSocialProfilesModalOpen(false)}
-          onConfirm={handleUpdateSocialProfiles}
+        <KeyContactModal
+          isOpen={isKeyContactModalOpen}
+          onClose={() => setIsKeyContactModalOpen(false)}
+          onConfirm={handleUpdateKeyContacts}
           currentData={{
-            facebook_page_url:
-              parseSocialProfileValue(formData.facebook_page_url) || "",
-            instagram_profile_url:
-              parseSocialProfileValue(formData.instagram_profile_url) || "",
-            yelp_business_page_url:
-              parseSocialProfileValue(formData.yelp_business_page_url) || "",
-            tiktok_profile_url:
-              parseSocialProfileValue(formData.tiktok_profile_url) || "",
-            snapchat_profile_url:
-              parseSocialProfileValue(formData.snapchat_profile_url) || "",
-            twitter_profile_url:
-              parseSocialProfileValue(formData.twitter_profile_url) || "",
-            linkedIn_page_url:
-              parseSocialProfileValue(formData.linkedIn_page_url) || "",
-            gitHub_profile_url:
-              parseSocialProfileValue(formData.gitHub_profile_url) || "",
-            youtube_channel_url:
-              parseSocialProfileValue(formData.youtube_channel_url) || "",
-            pinterest_profile_url:
-              parseSocialProfileValue(formData.pinterest_profile_url) || "",
-          }}
-          loading={modalLoading}
-        />
-      )}
-
-      {orgDetails && (
-        <PrimaryContactModal
-          isOpen={isPrimaryContactModalOpen}
-          onClose={() => setIsPrimaryContactModalOpen(false)}
-          onConfirm={handleUpdatePrimaryContact}
-          currentData={{
-            primary_contact_info: primaryContact,
-          }}
-          loading={modalLoading}
-        />
-      )}
-
-      {orgDetails && (
-        <SecondaryContactModal
-          isOpen={isSecondaryContactModalOpen}
-          onClose={() => setIsSecondaryContactModalOpen(false)}
-          onConfirm={handleUpdateSecondaryContact}
-          currentData={{
-            secondary_contact_info: secondaryContact,
+            primary_contact_info: contactInfo?.primary_contact_info || {},
+            secondary_contact_info: contactInfo?.secondary_contact_info || {},
           }}
           loading={modalLoading}
         />
@@ -1803,29 +1443,6 @@ export default function InformationPage() {
         confirmText="Delete All"
         loading={isAllPhotosDeleting}
         confirmLoadingEndIcon={<LoadingOutlined />}
-      />
-
-      {/* Contact Details Modal */}
-      <ContactDetailsModal
-        member={selectedMember}
-        isOpen={isContactModalOpen}
-        onClose={() => {
-          setIsContactModalOpen(false);
-          setSelectedMember(null);
-        }}
-      />
-
-      {/* Edit Organization Information Modal */}
-      <OrgInformationModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        currentData={{
-          email: contactInfo?.email || "",
-          website: contactInfo?.website_url || "",
-          phone: contactInfo?.phone || "",
-        }}
-        onConfirm={handleSaveOrganizationInfo}
-        loading={modalLoading}
       />
 
       {/* Logo Crop Modal */}

@@ -4,18 +4,12 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 
-// Email validation function
-const validateEmail = (email: string): boolean => {
-  if (!email.trim()) return false;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  return emailRegex.test(email) && email.length <= 254;
-};
+import { validateEmail } from "@/utils";
 
 // Validation schema for primary contact
 const primaryContactSchema = Yup.object({
@@ -65,11 +59,6 @@ export default function PrimaryContactModal({
   currentData,
   loading,
 }: PrimaryContactModalProps) {
-  const [message, setMessage] = useState<{
-    type: "success" | "error" | "info";
-    text: string;
-  } | null>(null);
-
   // react-hook-form setup
   const {
     register,
@@ -97,36 +86,12 @@ export default function PrimaryContactModal({
         primary_contact_email: currentData.primary_contact_info?.email || "",
         primary_contact_phone: currentData.primary_contact_info?.phone || "",
       });
-      setMessage(null);
       clearErrors();
     }
   }, [isOpen, reset, clearErrors]);
 
-  // Clear messages when user interacts with forms
-  const clearMessage = () => {
-    if (message) {
-      setMessage(null);
-    }
-  };
-
-  // Handle input changes to clear messages
-  const handleInputChange = () => {
-    clearMessage();
-  };
-
   const onSubmit = async (data: PrimaryContactFormValues) => {
-    setMessage(null);
-
-    try {
-      await onConfirm(data);
-    } catch (error: any) {
-      setMessage({
-        type: "error",
-        text:
-          error?.message ||
-          "Failed to update primary contact. Please try again.",
-      });
-    }
+    await onConfirm(data);
   };
 
   const handleClose = () => {
@@ -136,7 +101,6 @@ export default function PrimaryContactModal({
       primary_contact_email: "",
       primary_contact_phone: "",
     });
-    setMessage(null);
     clearErrors();
     onClose();
   };
@@ -160,17 +124,6 @@ export default function PrimaryContactModal({
 
         {/* Modal Content */}
         <div className="p-6">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Primary Contact Information */}
             <div className="space-y-4">
@@ -184,7 +137,6 @@ export default function PrimaryContactModal({
                   helperText={errors.primary_contact_name?.message}
                   {...register("primary_contact_name")}
                   onChange={(e) => {
-                    handleInputChange();
                     register("primary_contact_name").onChange(e);
                   }}
                 />
@@ -198,7 +150,6 @@ export default function PrimaryContactModal({
                   helperText={errors.primary_contact_role?.message}
                   {...register("primary_contact_role")}
                   onChange={(e) => {
-                    handleInputChange();
                     register("primary_contact_role").onChange(e);
                   }}
                 />
@@ -215,7 +166,6 @@ export default function PrimaryContactModal({
                   helperText={errors.primary_contact_email?.message}
                   {...register("primary_contact_email")}
                   onChange={(e) => {
-                    handleInputChange();
                     register("primary_contact_email").onChange(e);
                   }}
                 />
@@ -229,7 +179,6 @@ export default function PrimaryContactModal({
                   helperText={errors.primary_contact_phone?.message}
                   {...register("primary_contact_phone")}
                   onChange={(e) => {
-                    handleInputChange();
                     register("primary_contact_phone").onChange(e);
                   }}
                 />
@@ -248,7 +197,7 @@ export default function PrimaryContactModal({
             disabled={loading}
           />
           <Button
-            title="Update Primary Contact"
+            title="Save"
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}

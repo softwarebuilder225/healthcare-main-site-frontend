@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
@@ -376,12 +375,14 @@ export default function QASectionModal({
           <Button
             title="Cancel"
             variant="tertiary"
+            size="large"
             onClick={handleClose}
             disabled={loading}
           />
           <Button
-            title={loading ? "Saving..." : "Save Changes"}
+            title={"Save"}
             variant="secondary"
+            size="large"
             onClick={handleSubmit}
             disabled={loading}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}

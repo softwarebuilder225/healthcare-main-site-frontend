@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Checkbox from "@/components/ui/Checkbox";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import TiptapEditor from "@/components/ui/protocols/chat/TiptapEditor";
 
 interface QASectionModalProps {
   isOpen: boolean;
@@ -36,11 +36,17 @@ export default function QASectionModal({
   // Initialize local form data only when modal opens (not when formData changes)
   useEffect(() => {
     if (isOpen) {
-      // Extract only the data for questions in this section
+      // Extract only the data for questions in this section (excluding year_established)
       const sectionData: Record<string, any> = {};
-      questions.forEach((question) => {
-        sectionData[question.question_id] = formData[question.question_id];
-      });
+      questions
+        .filter(
+          (question: any) =>
+            question.question_id !== "year_established" &&
+            !question.label?.toLowerCase().includes("year established")
+        )
+        .forEach((question) => {
+          sectionData[question.question_id] = formData[question.question_id];
+        });
       setLocalFormData(sectionData);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -295,6 +301,23 @@ export default function QASectionModal({
           </div>
         );
 
+      case "richtext":
+        return (
+          <div key={question_id} className="mb-4 w-full">
+            <label className="block text-sm text-link-100 mb-2">{label}</label>
+            <TiptapEditor
+              value={value || ""}
+              onChange={(htmlContent) =>
+                handleLocalInputChange(question_id, htmlContent)
+              }
+              readOnly={false}
+              setSelectedText={() => {}}
+              setSelectedRange={() => {}}
+              selectedComment={null}
+            />
+          </div>
+        );
+
       default:
         return (
           <div key={question_id} className="mb-4 w-full">
@@ -339,19 +362,27 @@ export default function QASectionModal({
         </div>
         <div className="flex-1 overflow-y-auto p-6">
           <div className="lg:flex lg:flex-wrap">
-            {questions.map((question: any) => renderFormField(question))}
+            {questions
+              .filter(
+                (question: any) =>
+                  question.question_id !== "year_established" &&
+                  !question.label?.toLowerCase().includes("year established")
+              )
+              .map((question: any) => renderFormField(question))}
           </div>
         </div>
         <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
           <Button
             title="Cancel"
             variant="tertiary"
+            size="large"
             onClick={handleClose}
             disabled={loading}
           />
           <Button
-            title={loading ? "Saving..." : "Save Changes"}
+            title={"Save"}
             variant="secondary"
+            size="large"
             onClick={handleSubmit}
             disabled={loading}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}

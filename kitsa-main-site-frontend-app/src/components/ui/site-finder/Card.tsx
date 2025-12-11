@@ -17,7 +17,7 @@ const Card: React.FC<CardProps> = ({
   icon,
 }) => {
   const baseStyles =
-    "flex flex-col sm:flex-row gap-2 sm:gap-0 py-4 justify-between rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -26,10 +26,10 @@ const Card: React.FC<CardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <h3 className="px-4 text-base font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[25%] flex items-center">
+      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[30%] flex items-center">
         {icon && (
           <div
-            className="mr-2"
+            className="mr-[8px]"
             style={{
               width: "14px",
               height: "14px",
@@ -41,8 +41,10 @@ const Card: React.FC<CardProps> = ({
         )}
         {title}
       </h3>
-      <div className="flex flex-1 items-center text-left px-4 sm:px-0">
-        {children}
+      <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+        <div className="flex flex-1 items-center text-left px-4 sm:px-8">
+          {children}
+        </div>
       </div>
     </div>
   );

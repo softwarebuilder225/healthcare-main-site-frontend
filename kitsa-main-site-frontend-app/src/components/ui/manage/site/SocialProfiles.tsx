@@ -45,6 +45,7 @@ interface SocialProfilesProps {
   gridCols?: string; // e.g., "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
   labelAsLink?: boolean; // If true, label is a link; if false, label is text
   useNormalizeUrl?: boolean; // If true, uses normalizeUrl; if false, uses parsed value directly
+  iconOnly?: boolean; // If true, shows only icons in a row
 }
 
 const socialProfileConfig = [
@@ -111,11 +112,46 @@ export default function SocialProfiles({
   gridCols = "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
   labelAsLink = false,
   useNormalizeUrl = true,
+  iconOnly = false,
 }: SocialProfilesProps) {
   const hasAnyProfile = socialProfileConfig.some((config) => {
     const value = socialProfiles[config.key as keyof typeof socialProfiles];
     return parseSocialProfileValue(value);
   });
+
+  if (iconOnly) {
+    const iconLinks = socialProfileConfig
+      .map((config) => {
+        const value = socialProfiles[config.key as keyof typeof socialProfiles];
+        const parsedValue = parseSocialProfileValue(value);
+        if (!parsedValue) return null;
+        return {
+          key: config.key,
+          icon: config.icon,
+          url: useNormalizeUrl ? normalizeUrl(parsedValue) : parsedValue,
+        };
+      })
+      .filter((link): link is NonNullable<typeof link> => link !== null);
+
+    if (iconLinks.length === 0) return null;
+
+    return (
+      <div className={`flex gap-3 items-center ${className}`}>
+        {iconLinks.map((link) => (
+          <a
+            key={link.key}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#007BFF] hover:text-blue-700 transition-colors"
+            title={socialProfileConfig.find((c) => c.key === link.key)?.label}
+          >
+            <Icon icon={link.icon} className="w-5 h-5" />
+          </a>
+        ))}
+      </div>
+    );
+  }
 
   const renderLabel = (label: string, url: string) => {
     if (labelAsLink) {

@@ -292,7 +292,6 @@ export interface NLQFilterProps {
   isSearchLoading?: boolean;
 }
 
-// SiteCardDetailModal Types
 export interface ModalState {
   isLoading: boolean;
   error: string | null;

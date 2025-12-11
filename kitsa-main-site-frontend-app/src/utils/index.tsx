@@ -66,15 +66,6 @@ export const validateEmail = (email: string): boolean => {
   return emailRegex.test(email) && email.length <= 254;
 };
 
-export const getInitials = (name: string) => {
-  return name
-    .split(" ")
-    .map((part) => part.charAt(0))
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-};
-
 export const formatDate = (dateString: string) => {
   if (!dateString) return "";
   const date = new Date(dateString);
@@ -152,4 +143,13 @@ export const parseSocialProfileValue = (value: any): string => {
 export const formatSocialProfileValue = (url: string): string => {
   if (!url || !url.trim()) return "";
   return JSON.stringify({ standard: url.trim() }).replace(/"/g, "'");
+};
+
+export const getInitials = (name: string): string => {
+  if (!name) return "";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
 };

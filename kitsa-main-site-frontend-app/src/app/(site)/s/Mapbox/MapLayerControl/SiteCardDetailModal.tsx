@@ -19,7 +19,6 @@ import {
   getSiteDetailQA,
   listSitePhotos,
 } from "@/app/api/site/detail";
-import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
@@ -390,7 +389,6 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
               label={item.label}
               value={displayValue}
               colorClass={item.colorClass || "text-[#101828]"}
-              iconName={item.iconName || "tabler:circle-check"}
             />
           );
         })}
@@ -563,7 +561,7 @@ function getCustomPageNumbers(current: number, total: number) {
 }
 
 // Main Component
-const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
+const SiteCardDetailModal: React.FC<any> = ({
   isOpen,
   onClose,
   facilityId,
