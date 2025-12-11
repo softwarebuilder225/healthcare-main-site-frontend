@@ -30,6 +30,14 @@ const GetOrgSitesListSchema = Yup.object().shape({
   sort_dir: Yup.string().optional(),
 });
 
+// Update Organization Profile ID Schema
+const UpdateOrgProfileIdSchema = Yup.object().shape({
+  org_id: Yup.number().required("org_id is required").min(1),
+  profile_id: Yup.string()
+    .required("profile_id is required")
+    .matches(/^[a-zA-Z0-9_-]+$/i, "Only alphanumeric, hyphen (-), underscore (_)"),
+});
+
 // Get Detailed Organization Information
 export const getOrgDetailInfo = async (profile_id: string) => {
   try {
@@ -42,7 +50,7 @@ export const getOrgDetailInfo = async (profile_id: string) => {
     if (response.status !== 200 || responseData?.status === "error") {
       throw new Error(
         responseData?.message ||
-          "Failed to fetch organization detail information"
+        "Failed to fetch organization detail information"
       );
     }
 
@@ -70,7 +78,7 @@ export const getOrgSimplifiedDetail = async (profile_id: string) => {
     if (response.status !== 200 || responseData?.status === "error") {
       throw new Error(
         responseData?.message ||
-          "Failed to fetch simplified organization information"
+        "Failed to fetch simplified organization information"
       );
     }
 
@@ -270,5 +278,29 @@ export const getOrgSitesList = async (data: {
         "An unexpected error occurred while fetching organization sites list"
       );
     }
+  }
+};
+
+// Update Organization Profile ID (URL slug)
+export const updateOrgProfileId = async (data: { org_id: number; profile_id: string }) => {
+  try {
+    await UpdateOrgProfileIdSchema.validate(data);
+
+    const response = await apiClient.put(`/organization/profile/${data.org_id}`, {
+      profile_id: data.profile_id,
+    });
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update organization profile_id"
+      );
+    }
+
+    return responseData; // { status, message, data: { org_id, org_uq_id, old_profile_id, new_profile_id } }
+  } catch (error) {
+    if (error instanceof Error) throw error;
+    throw new Error("An unexpected error occurred while updating organization profile_id");
   }
 };

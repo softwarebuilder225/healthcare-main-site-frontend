@@ -3,13 +3,9 @@ import React, { useEffect, useState } from "react";
 
 import { EditOutlined } from "@ant-design/icons";
 
-import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
-import TagCell from "@/components/ui/table/cell/TagCell";
 import ChipItems from "@/components/ui/ChipItems";
-import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import ConfirmModal from "@/components/ui/ConfirmModal";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 import {
@@ -31,18 +27,12 @@ export default function ManageAppsListPage() {
 
   const defaultFilters: FilterField[] = [
     {
-      key: "app_id",
-      label: "App ID",
-      chipLabel: "App ID",
-      type: "text" as const,
-      value: "",
-    },
-    {
       key: "app_uq_name_id",
       label: "App Unique Name ID",
       chipLabel: "App Unique Name ID",
-      type: "text" as const,
+      type: "select" as const,
       value: "",
+      options: [],
     },
     {
       key: "org_id",
@@ -51,30 +41,6 @@ export default function ManageAppsListPage() {
       type: "select" as const,
       value: "",
       options: [],
-    },
-    {
-      key: "is_active",
-      label: "Active",
-      chipLabel: "Active",
-      type: "select" as const,
-      value: "",
-      options: [
-        {
-          label: "Yes",
-          value: "true",
-        },
-        {
-          label: "No",
-          value: "false",
-        },
-      ],
-    },
-    {
-      key: "access_level",
-      label: "Access Level",
-      chipLabel: "Access Level",
-      type: "text" as const,
-      value: "",
     },
     {
       key: "tags",
@@ -99,7 +65,7 @@ export default function ManageAppsListPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -235,7 +201,27 @@ export default function ManageAppsListPage() {
         module: "all_app_list",
       };
       const response = await websiteGeneralFilterValues(apiParams);
-      setAllApps(response?.apps);
+      const apps = response?.apps || response?.data?.apps || [];
+      setAllApps(apps);
+
+      // Populate select options for App Unique Name ID
+      const appOptions =
+        apps.map((app: any) => ({
+          label: `${app.app_name} (${app.app_uq_name_id})`,
+          value: app.app_uq_name_id,
+        })) || [];
+
+      setFilters((prev) =>
+        prev.map((f) =>
+          f.key === "app_uq_name_id"
+            ? {
+              ...f,
+              type: "select",
+              options: appOptions,
+            }
+            : f
+        )
+      );
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch apps.");
     }
@@ -280,50 +266,29 @@ export default function ManageAppsListPage() {
     try {
       const payload = isReset
         ? {
-            app_id: undefined,
-            app_uq_name_id: undefined,
-            org_id: undefined,
-            is_active: undefined,
-            access_level: "",
-            tags: undefined,
-            notes: undefined,
-          }
+          app_uq_name_id: undefined,
+          org_id: undefined,
+          tags: undefined,
+          notes: undefined,
+        }
         : {
-            app_id:
-              filters
-                .filter((f) => f.key === "app_id")
-                .map((f) => f.value)[0] || undefined,
-            app_uq_name_id:
-              filters
-                .filter((f) => f.key === "app_uq_name_id")
-                .map((f) => f.value)[0] || undefined,
-            org_id:
-              filters
-                .filter((f) => f.key === "org_id")
-                .map((f) => f.value)[0] || undefined,
-            is_active: (() => {
-              const value = filters
-                .filter((f) => f.key === "is_active")
-                .map((f) => f.value)[0];
-              return value === "true"
-                ? true
-                : value === "false"
-                ? false
-                : undefined;
-            })(),
-            access_level:
-              filters
-                .filter((f) => f.key === "access_level")
-                .map((f) => f.value)[0] || undefined,
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            notes:
-              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-              undefined,
-          };
+          app_uq_name_id:
+            filters
+              .filter((f) => f.key === "app_uq_name_id")
+              .map((f) => f.value)[0] || undefined,
+          org_id:
+            filters
+              .filter((f) => f.key === "org_id")
+              .map((f) => f.value)[0] || undefined,
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || undefined,
+          notes:
+            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+            undefined,
+        };
 
       const response = await listOrgAppAccess({
         page: pagination.page - 1,
@@ -371,14 +336,14 @@ export default function ManageAppsListPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "autocomplete" ||
                 f.type === "creatableautocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -420,7 +385,6 @@ export default function ManageAppsListPage() {
 
     setIsSaving(true);
     try {
-      console.log("selectedApps.......", selectedApps);
       const response = await updateOrgAppAccess({
         target_org_id: selectedOrg.org_id,
         target_apps: selectedApps.map((app) => ({
