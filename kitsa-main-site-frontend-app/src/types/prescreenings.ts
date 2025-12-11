@@ -1,5 +1,6 @@
 export interface PreScreening {
   id: number;
+  org_id: number;
   pre_screening_uq_id: string;
   trial_identifier: string;
   protocol_version_name: string;
