@@ -21,6 +21,7 @@ export interface GetOrgsData {
 export type OrganizationData = {
   id: number;
   org_uq_id: string;
+  profile_id: string;
   name: string;
   org_type: string;
   description: string | null;

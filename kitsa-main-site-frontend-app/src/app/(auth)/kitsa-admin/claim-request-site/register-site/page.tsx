@@ -49,13 +49,41 @@ export default function KitsaAdminRegisterSitePage() {
   });
 
   const [isCreatingSite, setIsCreatingSite] = useState(false);
+  const [tagOptions, setTagOptions] = useState<string[]>([]);
+  const [availableStatus, setAvailableStatus] = useState<{ label: string; value: string }[]>([
+    { label: "New Request", value: "new_request" },
+    { label: "In Review", value: "in_review" },
+    { label: "Approved", value: "approved" },
+    { label: "Rejected", value: "rejected" },
+  ]);
 
   const defaultFilters: FilterField[] = [
+    {
+      key: "site_name",
+      label: "Site Name",
+      chipLabel: "Site Name",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "contact_email",
+      label: "Contact Email",
+      chipLabel: "Contact Email",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "contact_name",
+      label: "Contact Name",
+      chipLabel: "Contact Name",
+      type: "text" as const,
+      value: "",
+    },
     {
       key: "status",
       label: "Status",
       chipLabel: "Status",
-      type: "text" as const,
+      type: "select" as const,
       value: "",
       options: [
         { label: "New Request", value: "new_request" },
@@ -65,30 +93,26 @@ export default function KitsaAdminRegisterSitePage() {
       ],
     },
     {
-      key: "search_query",
-      label: "Keyword",
-      chipLabel: "keyword",
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "notes",
+      label: "Notes",
+      chipLabel: "Notes",
       type: "text" as const,
       value: "",
     },
-  ];
-
-  const availableStatus = [
     {
-      label: "New Request",
-      value: "new_request",
-    },
-    {
-      label: "In Review",
-      value: "in_review",
-    },
-    {
-      label: "Approved",
-      value: "approved",
-    },
-    {
-      label: "Rejected",
-      value: "rejected",
+      key: "search_query",
+      label: "Keyword",
+      chipLabel: "Keyword",
+      type: "text" as const,
+      value: "",
     },
   ];
 
@@ -199,8 +223,23 @@ export default function KitsaAdminRegisterSitePage() {
             request_id: row.id,
             tags: tags,
           })}
-          tagOptions={[]}
-          onSave={onEdit}
+          tagOptions={tagOptions} // string[]
+          onSave={(updatedTags: string[]) => {
+            setTagOptions((prev) => {
+              const merged = new Set<string>([...(prev || []), ...(updatedTags || [])]);
+              const next = Array.from<string>(merged);
+              // sync Tags filter dropdown options too
+              setFilters((prevFilters) =>
+                prevFilters.map((f) =>
+                  f.key === "tags"
+                    ? { ...f, options: next.map((t) => ({ label: t, value: t })) }
+                    : f
+                )
+              );
+              return next;
+            });
+            onEdit(updatedTags);
+          }}
           value={row.tags}
         />
       ),
@@ -230,7 +269,6 @@ export default function KitsaAdminRegisterSitePage() {
       renderCell: (row: RegisterSiteRequest) => (
         <ActionCell
           buttons={[
-            // Review button - changed from InfoCircleOutlined to EyeOutlined
             {
               icon: <EyeOutlined className="text-green-500" />,
               onClick: () => {
@@ -240,8 +278,6 @@ export default function KitsaAdminRegisterSitePage() {
               ariaLabel: "request-details",
               title: "Review the request",
             },
-
-            // Delete button
             {
               icon: <DeleteOutlined className="text-red-500" />,
               onClick: () => {
@@ -269,10 +305,51 @@ export default function KitsaAdminRegisterSitePage() {
   };
 
   useEffect(() => {
-    // Fetch organizations for autocomplete filter
-
     fetchOrganizations();
+    fetchFilterOptions();
   }, []);
+
+  const fetchFilterOptions = async () => {
+    try {
+      const resp = await websiteGeneralFilterValues({ module: "site_requests" });
+      const registerSite = resp?.register_site || resp?.data?.register_site || {};
+      const statusList: string[] = registerSite?.status_options || [];
+      const tagsList: string[] = registerSite?.tag_options || [];
+
+      // Status options for filters and StatusCell
+      const statusOptionsForFilters =
+        statusList.map((s) => ({
+          value: s,
+          label:
+            s === "new_request"
+              ? "New Request"
+              : s === "in_review"
+                ? "In Review"
+                : s === "approved"
+                  ? "Approved"
+                  : s === "rejected"
+                    ? "Rejected"
+                    : s,
+        })) || [];
+
+      setAvailableStatus(statusOptionsForFilters);
+
+      setTagOptions((prev) => {
+        const merged = new Set<string>([...(prev || []), ...(tagsList || [])]);
+        const next = Array.from<string>(merged);
+        setFilters((prevFilters) =>
+          prevFilters.map((f) =>
+            f.key === "tags"
+              ? { ...f, options: next.map((t) => ({ label: t, value: t })) }
+              : f
+          )
+        );
+        return next;
+      });
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch filter options");
+    }
+  };
 
   // Handle pagination changes
   useEffect(() => {
@@ -285,33 +362,64 @@ export default function KitsaAdminRegisterSitePage() {
       try {
         const payload = isReset
           ? {
-              status: [],
-              search_query: [],
-            }
+            site_name: undefined,
+            contact_email: undefined,
+            contact_name: undefined,
+            status: undefined,
+            tags: undefined,
+            notes: undefined,
+            search_query: undefined,
+          }
           : {
-              status:
-                filters
-                  .filter((f) => f.key === "status")
-                  .map(({ value }) => value)[0] || "",
-              search_query:
-                filters
-                  .filter((f) => f.key === "search_query")
-                  .map((f) => f.value)[0] || "",
-            };
+            site_name: filters.find((f) => f.key === "site_name")?.value || undefined,
+            contact_email: filters.find((f) => f.key === "contact_email")?.value || undefined,
+            contact_name: filters.find((f) => f.key === "contact_name")?.value || undefined,
+            status: filters.find((f) => f.key === "status")?.value || undefined,
+            tags:
+              (filters.find((f) => f.key === "tags")?.value as any[])
+                ?.map((t: any) => (typeof t === "string" ? t : t.value)) || undefined,
+            notes: filters.find((f) => f.key === "notes")?.value || undefined,
+            search_query: filters.find((f) => f.key === "search_query")?.value || undefined,
+          };
 
         const responseData = await filterSiteRegisterRequests({
           page: pagination.page - 1,
           limit: pagination.pageSize,
           ...payload,
+          sort_by: "created_at",
+          sort_dir: "desc",
         });
 
-        setData(responseData?.items || []);
+        const items = responseData?.items || [];
+        setData(items);
         setPagination((p) => ({
           ...p,
           total: responseData?.pagination?.total_items || 0,
         }));
+
+        // Derive tag options from table data and sync Tags filter dropdown
+        const tagsFromData = Array.from(
+          new Set(
+            (items || [])
+              .flatMap((it: any) => (Array.isArray(it?.tags) ? it.tags : []))
+              .filter((t: any) => typeof t === "string" && t.trim().length > 0)
+          )
+        ) as string[];
+
+        setTagOptions((prev) => {
+          const merged = new Set<string>([...(prev || []), ...tagsFromData]);
+          const next = Array.from<string>(merged);
+          setFilters((prevFilters) =>
+            prevFilters.map((f) =>
+              f.key === "tags"
+                ? { ...f, options: next.map((t) => ({ label: t, value: t })) }
+                : f
+            )
+          );
+          return next;
+        });
       } catch (err: any) {
-        console.log(err?.message || "Failed to fetch claim sites");
+        console.log(err?.message || "Failed to fetch site registration requests");
       } finally {
         setLoading(false);
       }
@@ -336,6 +444,7 @@ export default function KitsaAdminRegisterSitePage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
+    await fetchFilterOptions();           // repopulate status/tags options after reset
     await fetchSiteRegisterRequests(true);
     setLoading(false);
   };
@@ -375,14 +484,14 @@ export default function KitsaAdminRegisterSitePage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
