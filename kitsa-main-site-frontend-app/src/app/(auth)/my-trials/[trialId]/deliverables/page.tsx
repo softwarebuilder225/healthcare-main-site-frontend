@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -32,6 +32,7 @@ import AddDeliverableModal from "./AddDeliverableModal";
 import EditDeliverableModal from "./EditDeliverableModal";
 
 export default function MyTrialDeliverablesPage() {
+  const router = useRouter();
   const params = useParams();
   const trialId = params.trialId as string;
   const numericTrialId = Number(trialId);
@@ -598,13 +599,19 @@ export default function MyTrialDeliverablesPage() {
           getRowId={(row) => row.id}
           onReorderRows={handleReorderDeliverables}
           loadingRowIds={reorderingRowIds}
-          headerButton={{
-            title: "Data Hub",
-            variant: "secondary",
-            onClick: () => {
-              window.open(`/my-trials/${trialId}/deliverables/${undefined}/data-hub`, "_blank");
-            },
-          }}
+          headerButton={
+            isKitsaAdmin
+              ? {
+                title: "Data Hub",
+                variant: "secondary",
+                onClick: () => {
+                  router.push(
+                    `/my-trials/${trialId}/deliverables/${undefined}/data-hub`,
+                  );
+                },
+              }
+              : undefined
+          }
         />
       </MainCard>
 

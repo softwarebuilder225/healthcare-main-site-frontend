@@ -377,7 +377,7 @@ export default function ProtocolFeasibilityPage() {
                     variant="primary"
                     title="Data Hub"
                     onClick={() =>
-                      window.open(`/my-trials/${trialId}/deliverables/${deliverableId}/data-hub`, "_blank")
+                      router.push(`/my-trials/${trialId}/deliverables/${deliverableId}/data-hub`,)
                     }
                   />
                 )}

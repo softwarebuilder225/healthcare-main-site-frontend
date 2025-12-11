@@ -18,7 +18,7 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Chip from "@/components/ui/Chip";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 
 // Modals
 import ProfileModal from "@/components/ui/prescreening/details/modal/Profile";
@@ -31,6 +31,7 @@ import VerifiedDropdown from "@/components/ui/prescreening/details/modal/Verifie
 import Ehr from "@/components/ui/prescreening/details/Ehr";
 
 // API
+import { getPrescreeningDetails } from "@/app/api/pre-screening";
 import {
   getSmartMatchDetail,
   updateSmartMatchStageStatus,
@@ -40,6 +41,7 @@ import { filterPrescreeningTrials } from "@/app/api/pre-screening";
 import { SmartMatchDetails, Stage, StageStatus } from "@/types/smartmatch";
 import { weightOptions } from "@/constants/prescreening";
 import Spin from "@/components/ui/Spin";
+import { PreScreeningDetails } from "@/types/prescreenings";
 import SmartMatchSimpleCriteriaCard from "@/components/ui/prescreening/smartmatch/SmartMatchSimpleCriteriaCard";
 import { getVolunteerDetails } from "@/app/api/volunteer";
 import { VolunteerDetails } from "@/types/volunteers";
@@ -60,6 +62,9 @@ const SmartMatchDetailPage = ({
   const [smartmatchDetailData, setSmartmatchDetailData] =
     useState<SmartMatchDetails | null>(null);
   const [windowHeight, setWindowHeight] = useState(800);
+  const [preScreening, setPreScreening] = useState<PreScreeningDetails | null>(
+    null
+  );
 
   // Modal states
   const [profileOpen, setProfileOpen] = useState(false);
@@ -126,6 +131,21 @@ const SmartMatchDetailPage = ({
       console.error(err?.message || "Failed to fetch SmartMatch details");
     }
   };
+
+  useEffect(() => {
+    const fetchTrialDetails = async () => {
+      try {
+        const { data } = await getPrescreeningDetails(trialId);
+        setPreScreening(data);
+      } catch (err: any) {
+        console.error(err?.message || "Failed to fetch trial details");
+      }
+    };
+
+    if (trialId) {
+      fetchTrialDetails();
+    }
+  }, [trialId]);
 
   const volunteerInfoApi = async () => {
     try {
@@ -470,10 +490,15 @@ const SmartMatchDetailPage = ({
     );
   }
 
-  const breadcrumbLinks = [
-    { title: "Pre Screening", to: "/prescreening" },
-    { title: trialId.toString() },
-  ];
+  const breadcrumbLinks = preScreening
+    ? [
+        { title: "My PreScreenings", to: "/prescreening" },
+        {
+          title: preScreening.trial_identifier,
+          to: `/prescreening/${trialId}`,
+        },
+      ]
+    : [{ title: "My PreScreenings", to: "/prescreening" }];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -481,7 +506,7 @@ const SmartMatchDetailPage = ({
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
+        <Breadcrumbs heading="Volunteer Details" links={breadcrumbLinks} />
         <div className="min-w-[800px]">
           <div className="grid grid-cols-12 gap-4">
             {/* Header Section */}
@@ -489,9 +514,9 @@ const SmartMatchDetailPage = ({
               <div className="flex flex-col">
                 {smartmatchDetailData?.display_name && (
                   <div className="flex flex-row">
-                    <h1 className="text-base font-bold flex items-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    <h3 className="text-base font-medium text-gray-900 flex items-center whitespace-nowrap overflow-hidden text-ellipsis">
                       {smartmatchDetailData?.display_name}
-                    </h1>
+                    </h3>
                   </div>
                 )}
                 {smartmatchDetailData?.volunteer_age &&

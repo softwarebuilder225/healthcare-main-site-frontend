@@ -21,7 +21,7 @@ import {
   updateSmartMatchVolunteerDetails,
   updateSmartMatchStageStatus,
 } from "@/app/api/pre-screening/smartmatch";
-import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
+import { convertSingleOptions } from "@/utils";
 import SmartMatchDetailLinkCell from "@/components/ui/table/cell/SmartMatchDetailLinkCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -284,10 +284,6 @@ export default function PrescreeningDetailsPage({
       sortable: true,
     },
   ];
-
-  const handleGoTrialDetail = (trialId: string) => {
-    window.open(`/trial-finder/details/${trialId}`, "_blank");
-  };
 
   // Fetch trial details
   useEffect(() => {
@@ -589,16 +585,15 @@ export default function PrescreeningDetailsPage({
     [trialId, handleClickRequestSmartMatch, loadingSmartmatchRequest]
   );
 
-  const breadcrumbLinks =
-    preScreening && !loading
-      ? [
-          { title: "My PreScreenings", to: "/prescreening" },
-          { title: preScreening.trial_identifier },
-        ]
-      : [
-          { title: "My PreScreenings", to: "/prescreening" },
-          { title: "Loading..." },
-        ];
+  const breadcrumbLinks = preScreening
+    ? [
+        { title: "My PreScreenings", to: "/prescreening" },
+        { title: preScreening.trial_identifier },
+      ]
+    : [
+        { title: "My PreScreenings", to: "/prescreening" },
+        { title: "Loading..." },
+      ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -606,7 +601,14 @@ export default function PrescreeningDetailsPage({
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
+        <Breadcrumbs
+          heading={
+            preScreening
+              ? preScreening.trial_title || preScreening.trial_identifier
+              : undefined
+          }
+          links={breadcrumbLinks}
+        />
 
         {preScreening && (
           <div className="space-y-4">
@@ -614,12 +616,6 @@ export default function PrescreeningDetailsPage({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2">
                 <div className="space-y-4">
-                  <h1 className="text-2xl font-bold">
-                    {preScreening?.trial_title
-                      ? `${preScreening.trial_title}: ${preScreening.trial_identifier}`
-                      : preScreening.trial_identifier}
-                  </h1>
-
                   <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
                     {/* {preScreening?.trial_source === "ctgov_data" && (
                       <Button

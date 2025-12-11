@@ -538,19 +538,11 @@ export default function TrialFinderCommon({
     try {
       const currentFilters = filtersOverride ?? filtersRef.current;
 
+      const ageFilter = currentFilters.find((f) => f.key === "age_range");
       const ageParam = {
-        adult:
-          currentFilters
-            .find((f) => f.key === "age_range")
-            ?.value?.includes("adult") || false,
-        child:
-          currentFilters
-            .find((f) => f.key === "age_range")
-            ?.value?.includes("child") || false,
-        older_adult:
-          currentFilters
-            .find((f) => f.key === "age_range")
-            ?.value?.includes("old") || false,
+        adult: Array.isArray(ageFilter?.value) ? ageFilter!.value.includes("adult") : false,
+        child: Array.isArray(ageFilter?.value) ? ageFilter!.value.includes("child") : false,
+        older_adult: Array.isArray(ageFilter?.value) ? ageFilter!.value.includes("old") : false,
       };
 
       const payload = buildPayload(
@@ -560,15 +552,19 @@ export default function TrialFinderCommon({
         ageParam
       );
 
-      // Always provide query: use search state if withQuery, else fallback to empty string
-      const queryValue =
-        withQuery && typeof search === "string" ? search : typeof payload?.query === "string" ? payload.query : "";
+      // Only include query if non-empty
+      const queryValue = withQuery
+        ? (typeof search === "string" ? search.trim() : "")
+        : (typeof payload?.query === "string" ? String(payload.query).trim() : "");
 
       const requestPayload: any = {
-        query: queryValue,
         page: pagination.page - 1,
         limit: pagination.pageSize,
       };
+
+      if (queryValue) {
+        requestPayload.query = queryValue;
+      }
 
       // Arrays (only include when present)
       if (Array.isArray(payload?.conditions) && payload.conditions.length)
@@ -588,14 +584,20 @@ export default function TrialFinderCommon({
       if (Array.isArray(payload?.trial_statuses) && payload.trial_statuses.length)
         requestPayload.trial_statuses = payload.trial_statuses;
 
-      // Scalars
+      // Scalars (only include when non-empty)
       if (typeof payload?.study_start_date === "string" && payload.study_start_date)
         requestPayload.study_start_date = payload.study_start_date;
       if (typeof payload?.country === "string" && payload.country)
         requestPayload.country = payload.country;
 
-      // Age range from payload or computed ageParam
-      if (payload?.age_range || ageParam) {
+      // Age range: include only if user selected any age
+      const selectedAnyAge =
+        Array.isArray(ageFilter?.value) && ageFilter!.value.length > 0;
+      const anyAgeTrue =
+        (payload?.age_range?.adult || payload?.age_range?.child || payload?.age_range?.older_adult) ||
+        (ageParam.adult || ageParam.child || ageParam.older_adult);
+
+      if (selectedAnyAge && anyAgeTrue) {
         requestPayload.age_range = payload?.age_range ?? ageParam;
       }
 
