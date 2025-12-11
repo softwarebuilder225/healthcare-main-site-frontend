@@ -322,6 +322,7 @@ export default function OrganizationManagementSection({
         const mappedOrg: OrganizationData = {
           id: orgData.id,
           org_uq_id: orgData.org_uq_id,
+          profile_id: orgData.profile_id || "",
           name: orgData.name,
           org_type: orgData.org_type,
           description: orgData.description || null,
