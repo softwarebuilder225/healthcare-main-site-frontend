@@ -54,7 +54,7 @@ const getAnimationClass = (
   }
 };
 
-export default function SiteFinder({ children }: { children: ReactNode }) {
+export default function SiteFinder() {
   // Core state
   const [open, setOpen] = useState<boolean>(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
@@ -717,7 +717,6 @@ export default function SiteFinder({ children }: { children: ReactNode }) {
             />
           </div>
         )}
-        {children}
       </div>
     </FilterSidebar>
   );
