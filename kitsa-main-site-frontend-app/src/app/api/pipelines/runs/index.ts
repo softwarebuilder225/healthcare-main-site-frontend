@@ -13,7 +13,7 @@ const pipelineRunDashboardSchema = Yup.object().shape({
 export const filterPipelineRuns = async (data: PipelineRunDashboard) => {
   try {
     await pipelineRunDashboardSchema.validate(data);
-    const response = await apiClient.get("/pipelines/runs", {
+    const response = await apiClient.get("/manage/pipelines/runs", {
       params: data,
     });
 
@@ -39,7 +39,7 @@ export const rerunPipeline = async (run_id: number, data: PipelineRunForm) => {
   try {
     await pipelineRunSchema.validate(data);
     const response = await apiClient.put(
-      `/pipelines/runs/${run_id}/rerun`,
+      `/manage/pipelines/runs/${run_id}/rerun`,
       data
     );
 

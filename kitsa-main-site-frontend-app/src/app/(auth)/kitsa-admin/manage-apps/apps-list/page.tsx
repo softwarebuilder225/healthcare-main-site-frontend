@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 
 import {
   DeleteOutlined,
-  LoadingOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
 
@@ -120,7 +119,7 @@ export default function ManageAppsListPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -131,8 +130,18 @@ export default function ManageAppsListPage() {
 
   const columns = [
     {
+      label: "ID",
+      accessor: "id",
+      sortable: true,
+    },
+    {
       label: "Name",
       accessor: "name",
+      sortable: true,
+    },
+    {
+      label: "Unique Name ID",
+      accessor: "app_uq_name_id",
       sortable: true,
     },
     {
@@ -249,68 +258,68 @@ export default function ManageAppsListPage() {
     try {
       const payload = isReset
         ? {
-            name: undefined,
-            description: undefined,
-            category: undefined,
-            type: undefined,
-            vendor: undefined,
-            is_featured: undefined,
-            is_active: undefined,
-            is_verified: undefined,
-          }
+          name: undefined,
+          description: undefined,
+          category: undefined,
+          type: undefined,
+          vendor: undefined,
+          is_featured: undefined,
+          is_active: undefined,
+          is_verified: undefined,
+        }
         : {
-            name:
-              filters.filter((f) => f.key === "name").map((f) => f.value)[0] ||
-              "",
-            description:
-              filters
-                .filter((f) => f.key === "description")
-                .map((f) => f.value)[0] || "",
-            category:
-              filters
-                .filter((f) => f.key === "category")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            type:
-              filters
-                .filter((f) => f.key === "type")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            vendor:
-              filters
-                .filter((f) => f.key === "vendor")
-                .map((f) => f.value)[0] || "",
-            is_featured: (() => {
-              const value = filters
-                .filter((f) => f.key === "is_featured")
-                .map((f) => f.value)[0];
-              return value === "true"
-                ? true
-                : value === "false"
+          name:
+            filters.filter((f) => f.key === "name").map((f) => f.value)[0] ||
+            "",
+          description:
+            filters
+              .filter((f) => f.key === "description")
+              .map((f) => f.value)[0] || "",
+          category:
+            filters
+              .filter((f) => f.key === "category")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || undefined,
+          type:
+            filters
+              .filter((f) => f.key === "type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || undefined,
+          vendor:
+            filters
+              .filter((f) => f.key === "vendor")
+              .map((f) => f.value)[0] || "",
+          is_featured: (() => {
+            const value = filters
+              .filter((f) => f.key === "is_featured")
+              .map((f) => f.value)[0];
+            return value === "true"
+              ? true
+              : value === "false"
                 ? false
                 : undefined;
-            })(),
-            is_active: (() => {
-              const value = filters
-                .filter((f) => f.key === "is_active")
-                .map((f) => f.value)[0];
-              return value === "true"
-                ? true
-                : value === "false"
+          })(),
+          is_active: (() => {
+            const value = filters
+              .filter((f) => f.key === "is_active")
+              .map((f) => f.value)[0];
+            return value === "true"
+              ? true
+              : value === "false"
                 ? false
                 : undefined;
-            })(),
-            is_verified: (() => {
-              const value = filters
-                .filter((f) => f.key === "is_verified")
-                .map((f) => f.value)[0];
-              return value === "true"
-                ? true
-                : value === "false"
+          })(),
+          is_verified: (() => {
+            const value = filters
+              .filter((f) => f.key === "is_verified")
+              .map((f) => f.value)[0];
+            return value === "true"
+              ? true
+              : value === "false"
                 ? false
                 : undefined;
-            })(),
-          };
+          })(),
+        };
 
       const response = await listApps({
         page: pagination.page - 1,
@@ -359,14 +368,14 @@ export default function ManageAppsListPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "autocomplete" ||
                 f.type === "creatableautocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );

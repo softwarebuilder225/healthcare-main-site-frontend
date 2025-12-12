@@ -6,9 +6,9 @@ import { CloseOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, LinkOu
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import Select from "@/components/ui/Select";
-import Spin from "@/components/ui/Spin";
+// import TextField from "@/components/ui/TextField";
+// import Select from "@/components/ui/Select";
+// import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 // Validation schema
@@ -184,20 +184,20 @@ export default function RequestDetailsModal({
               </div>
               <div className="p-6">
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <InfoField 
-                    label="Site Name" 
+                  <InfoField
+                    label="Site Name"
                     value={claimData?.site_info?.locations?.[0]?.name}
                     icon={<HomeOutlined />}
                   />
-                  <InfoField 
-                    label="Kitsa Profile URL" 
+                  <InfoField
+                    label="Kitsa Profile URL"
                     value={kitsaProfileUrl}
                     icon={<LinkOutlined />}
                     isLink={true}
                   />
-                  <InfoField 
-                    label="Address" 
-                    value={fullAddress} 
+                  <InfoField
+                    label="Address"
+                    value={fullAddress}
                     className="md:col-span-2"
                     icon={<EnvironmentOutlined />}
                   />
@@ -214,27 +214,27 @@ export default function RequestDetailsModal({
               </div>
               <div className="p-6">
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <InfoField 
-                    label="Name" 
+                  <InfoField
+                    label="Name"
                     value={claimData?.name}
                     icon={<UserOutlined />}
                   />
-                  <InfoField 
-                    label="Contact Email" 
+                  <InfoField
+                    label="Contact Email"
                     value={claimData?.contact_email}
                     icon={<MailOutlined />}
                   />
-                  <InfoField 
-                    label="Contact Phone" 
+                  <InfoField
+                    label="Contact Phone"
                     value={claimData?.contact_phone}
                     icon={<PhoneOutlined />}
                   />
-                  <InfoField 
-                    label="Role" 
-                    value={claimData?.role} 
+                  <InfoField
+                    label="Role"
+                    value={claimData?.role}
                   />
                 </dl>
-                
+
                 {/* Comment */}
                 {claimData?.comment && (
                   <div>
@@ -248,7 +248,7 @@ export default function RequestDetailsModal({
             </MainCard>
 
             {/* Approval/Rejection Section */}
-            <MainCard className="p-0" border={true}>
+            {/* <MainCard className="p-0" border={true}>
               <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
                 <h3 className="text-lg font-semibold text-gray-900">
                   Approval/Rejection
@@ -256,7 +256,6 @@ export default function RequestDetailsModal({
               </div>
               <div className="p-6">
                 <form onSubmit={handleSubmit(onSubmit)}>
-                  {/* Organization Selection and Admin Contact */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                     <div>
                       <div className="flex mb-1">
@@ -359,7 +358,6 @@ export default function RequestDetailsModal({
                     />
                   </div>
 
-                  {/* Action Buttons */}
                   <div className="flex justify-end gap-3">
                     <Button
                       title="Approve"
@@ -381,7 +379,7 @@ export default function RequestDetailsModal({
                   </div>
                 </form>
               </div>
-            </MainCard>
+            </MainCard> */}
           </div>
         </div>
 

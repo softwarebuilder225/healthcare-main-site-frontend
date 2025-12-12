@@ -1,14 +1,14 @@
 "use client";
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-
+import React, { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 // import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Chip from "@/components/ui/Chip";
-import ActionButtons from "@/components/ui/ActionButtons";
+import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
@@ -39,6 +39,8 @@ export default function PrescreeningDetailsPage({
 }: {
   params: { trialId: number };
 }) {
+  const router = useRouter();
+
   const { trialId } = params;
 
   const [preScreening, setPreScreening] = useState<PreScreeningDetails | null>(
@@ -556,35 +558,6 @@ export default function PrescreeningDetailsPage({
     );
   };
 
-  const menuItems = useMemo(
-    () => [
-      // {
-      //   id: "smartmatchjobs",
-      //   label: "SmartMatch Jobs",
-      //   buttonType: "primary" as const,
-      //   onClick: () => {
-      //     window.location.href = `/prescreening/${trialId}/smart-match-jobs`;
-      //   },
-      // },
-      {
-        id: "trial-eligibility-button",
-        label: "Trial Eligibility",
-        buttonType: "primary" as const,
-        onClick: () => {
-          window.location.href = `/prescreening/${trialId}/trial-eligibility`;
-        },
-      },
-      {
-        id: "request_smartmatch",
-        label: "Request SmartMatch",
-        buttonType: "secondary" as const,
-        onClick: handleClickRequestSmartMatch,
-        disabled: loadingSmartmatchRequest,
-      },
-    ],
-    [trialId, handleClickRequestSmartMatch, loadingSmartmatchRequest]
-  );
-
   const breadcrumbLinks = preScreening
     ? [
         { title: "My PreScreenings", to: "/prescreening" },
@@ -640,11 +613,13 @@ export default function PrescreeningDetailsPage({
               </div>
 
               <div className="flex justify-start lg:justify-end items-center">
-                <ActionButtons
-                  menuItems={menuItems}
-                  defaultSelected="trial-eligibility-button"
-                  isLoading={loadingSmartmatchRequest}
-                  loadingButtonId="request_smartmatch"
+                <Button
+                  variant="secondary"
+                  title="Trial Eligibility"
+                  onClick={() => {
+                    router.push(`/prescreening/${trialId}/trial-eligibility`);
+                  }}
+                  disabled={loadingSmartmatchRequest}
                 />
               </div>
             </div>
