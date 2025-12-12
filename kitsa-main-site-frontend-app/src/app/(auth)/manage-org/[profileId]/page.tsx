@@ -6,8 +6,8 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import { useParams } from "next/navigation";
-import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   EditOutlined,
   MailOutlined,
@@ -30,7 +30,7 @@ import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileInfoModal from "@/components/ui/manage/org/ProfileInfoModal";
 import KeyContactModal from "@/components/ui/manage/org/KeyContactModal";
-import SocialProfiles from "@/components/ui/manage/org/SocialProfiles";
+import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import SitesList from "@/components/ui/manage/org/SitesList";
 import QASectionModal from "@/components/ui/manage/org/QASectionModal";
 import ContactInfo from "@/components/ui/ContactInfo";
@@ -64,6 +64,7 @@ import {
 
 export default function InformationPage() {
   const { profileId } = useParams();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [orgDetails, setOrgDetails] = useState<any>(null);
@@ -71,7 +72,6 @@ export default function InformationPage() {
   const [isKeyContactModalOpen, setIsKeyContactModalOpen] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
   const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
-  const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [showPhotoUpload, setShowPhotoUpload] = useState(false);
   const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
@@ -192,13 +192,9 @@ export default function InformationPage() {
           "facebook_page_url",
           "instagram_profile_url",
           "yelp_business_page_url",
-          "tiktok_profile_url",
-          "snapchat_profile_url",
           "twitter_profile_url",
           "linkedIn_page_url",
-          "gitHub_profile_url",
           "youtube_channel_url",
-          "pinterest_profile_url",
         ];
 
         Object.entries(responseData.data.groups).forEach(
@@ -258,7 +254,6 @@ export default function InformationPage() {
   const fetchOrgPhotos = async () => {
     if (!profileId || !orgDetails?.org_id) return;
     try {
-      setIsLoadingPhotos(true);
       const responseData = await listOrgPhotos({
         org_id: orgDetails.org_id,
         profile_id: String(profileId),
@@ -268,8 +263,6 @@ export default function InformationPage() {
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch organization photos");
-    } finally {
-      setIsLoadingPhotos(false);
     }
   };
 
@@ -923,18 +916,23 @@ export default function InformationPage() {
 
   return (
     <div className="w-full">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2  mb-4 transition-colors"
+      <button
+        onClick={() => router.back()}
+        className="inline-flex items-center gap-2 mb-4 transition-colors hover:opacity-80"
       >
         <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />
         <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
-          Back to Dashboard
+          Back
         </span>
-      </Link>
+      </button>
 
       {/* Profile Header Card */}
-      <MainCard className="p-6 mb-6" border={true}>
+      <MainCard
+        className="p-6 mb-6"
+        border={true}
+        boxShadow={true}
+        rounded="rounded-lg"
+      >
         <div className="flex flex-col md:flex-row gap-6">
           {/* Left: Avatar */}
           <div className="flex-shrink-0">
@@ -1013,9 +1011,20 @@ export default function InformationPage() {
           <div className="flex-1">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
-                <h1 className="text-2xl font-semibold text-gray-800">
-                  {orgDetails?.name}
-                </h1>
+                <div className="flex items-center gap-3 mb-1">
+                  <h1 className="text-2xl font-semibold text-gray-800">
+                    {orgDetails?.name}
+                  </h1>
+                  <Button
+                    variant="quaternary"
+                    size="small"
+                    title="View Profile"
+                    onClick={() => {
+                      window.open(`/o/${profileId}`, "_blank");
+                    }}
+                    className="whitespace-nowrap shadow-none"
+                  />
+                </div>
                 <p className="text-sm text-gray-600 mt-1">
                   {locationLine && `${locationLine}`}
                 </p>
@@ -1071,23 +1080,23 @@ export default function InformationPage() {
       </MainCard>
 
       {/* Tabs */}
-      <div className="flex gap-0 mb-6 border-b border-gray-200">
+      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("about")}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
             activeTab === "about"
-              ? "text-gray-800 border-b-2 border-gray-800"
-              : "text-gray-500 hover:text-gray-700"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
           }`}
         >
           About
         </button>
         <button
           onClick={() => setActiveTab("sites")}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
             activeTab === "sites"
-              ? "text-gray-800 border-b-2 border-gray-800"
-              : "text-gray-500 hover:text-gray-700"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
           }`}
         >
           Sites
@@ -1098,14 +1107,30 @@ export default function InformationPage() {
       {activeTab === "about" && (
         <div className="space-y-6">
           {/* Overview Section */}
-          <MainCard className="p-6" border={true}>
+          <MainCard
+            className="p-4"
+            border={true}
+            boxShadow={true}
+            rounded="rounded-lg"
+          >
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Icon
-                  icon="tabler:wave-saw-tool"
-                  className="w-5 h-5 text-blue-600"
-                />
-                <h2 className="text-lg font-semibold text-gray-800">
+              <div className="flex items-center">
+                <div
+                  className="mr-2"
+                  style={{
+                    width: "14px",
+                    height: "14px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Image
+                    src={"/images/Sites/overview.svg"}
+                    width={14}
+                    height={14}
+                    alt="Overview"
+                  />
+                </div>
+                <h2 className="text-base font-medium text-[#133882] hover:text-[#0056D2]">
                   Overview
                 </h2>
               </div>
@@ -1179,11 +1204,7 @@ export default function InformationPage() {
                 </div>
               </div>
 
-              {isLoadingPhotos ? (
-                <div className="flex justify-center py-8">
-                  <Spin size="large" />
-                </div>
-              ) : orgPhotos.length === 0 ? (
+              {orgPhotos.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
                   <CameraOutlined className="text-4xl mb-2" />
                   <p>No photos uploaded yet</p>
@@ -1198,7 +1219,7 @@ export default function InformationPage() {
                       <ProfileImage
                         src={photo.medium_url || photo.thumbnail_url || ""}
                         alt={photo.title || `Photo ${index + 1}`}
-                        fallbackSrc=""
+                        fallbackSrc="/images/profile.png"
                         className="w-full h-full object-cover"
                       />
                       {photo.is_primary && (
@@ -1224,11 +1245,16 @@ export default function InformationPage() {
           </MainCard>
 
           {/* Key Contacts Section */}
-          <MainCard className="p-6" border={true}>
+          <MainCard
+            className="p-4"
+            border={true}
+            boxShadow={true}
+            rounded="rounded-lg"
+          >
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Icon icon="tabler:users" className="w-5 h-5 text-blue-600" />
-                <h2 className="text-lg font-semibold text-gray-800">
+              <div className="flex items-center gap-2 hover:cursor-pointer">
+                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
+                <h2 className="text-base font-medium text-[#133882]">
                   Key Contacts
                 </h2>
               </div>
@@ -1399,20 +1425,12 @@ export default function InformationPage() {
                 parseSocialProfileValue(formData.instagram_profile_url) || "",
               yelp_business_page_url:
                 parseSocialProfileValue(formData.yelp_business_page_url) || "",
-              tiktok_profile_url:
-                parseSocialProfileValue(formData.tiktok_profile_url) || "",
-              snapchat_profile_url:
-                parseSocialProfileValue(formData.snapchat_profile_url) || "",
               twitter_profile_url:
                 parseSocialProfileValue(formData.twitter_profile_url) || "",
               linkedIn_page_url:
                 parseSocialProfileValue(formData.linkedIn_page_url) || "",
-              gitHub_profile_url:
-                parseSocialProfileValue(formData.gitHub_profile_url) || "",
               youtube_channel_url:
                 parseSocialProfileValue(formData.youtube_channel_url) || "",
-              pinterest_profile_url:
-                parseSocialProfileValue(formData.pinterest_profile_url) || "",
             },
           }}
           loading={modalLoading}
@@ -1473,7 +1491,7 @@ export default function InformationPage() {
           isOpen={isOrgInfoQAModalOpen}
           onClose={() => setIsOrgInfoQAModalOpen(false)}
           onConfirm={(data) => handleUpdateQA(orgInfoGroup.group_name, data)}
-          title={orgInfoGroup.group_label || "Edit Organization Information"}
+          title={"Overview"}
           questions={orgInfoGroup.questions || []}
           formData={formData}
           onInputChange={handleInputChange}

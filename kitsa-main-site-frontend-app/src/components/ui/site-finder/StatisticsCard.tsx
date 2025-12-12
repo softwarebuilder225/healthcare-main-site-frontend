@@ -5,10 +5,12 @@ const StatisticsCard: React.FC<{
   value: string | number;
   colorClass: string;
 }> = ({ label, value, colorClass }) => (
-  <div className="p-3 rounded-xl bg-[#F9FAFC] border border-[#DDDDDD] flex flex-row justify-center">
+  <div className="px-4 py-2 rounded-xl bg-[#F9FAFC] hover:bg-[#F1F1F1] hover:cursor-pointer border border-[#DDDDDD] flex flex-row justify-center">
     <div className="flex flex-col gap-1 items-center">
-      <p className={`text-base font-semibold ${colorClass}`}>{value}</p>
-      <p className="text-sm text-[#3E3E3E]">{label}</p>
+      <span className={`text-base font-semibold leading-none ${colorClass}`}>
+        {value}
+      </span>
+      <span className="text-xs text-[#3E3E3E]">{label}</span>
     </div>
   </div>
 );

@@ -8,13 +8,9 @@ interface SocialProfilesProps {
     facebook_page_url?: string;
     instagram_profile_url?: string;
     yelp_business_page_url?: string;
-    tiktok_profile_url?: string;
-    snapchat_profile_url?: string;
     twitter_profile_url?: string;
     linkedIn_page_url?: string;
-    gitHub_profile_url?: string;
     youtube_channel_url?: string;
-    pinterest_profile_url?: string;
   };
   className?: string;
   iconOnly?: boolean;
@@ -37,16 +33,6 @@ const socialProfileConfig = [
     icon: "simple-icons:yelp",
   },
   {
-    key: "tiktok_profile_url",
-    label: "TikTok",
-    icon: "simple-icons:tiktok",
-  },
-  {
-    key: "snapchat_profile_url",
-    label: "Snapchat",
-    icon: "simple-icons:snapchat",
-  },
-  {
     key: "twitter_profile_url",
     label: "Twitter",
     icon: "simple-icons:twitter",
@@ -57,19 +43,9 @@ const socialProfileConfig = [
     icon: "simple-icons:linkedin",
   },
   {
-    key: "gitHub_profile_url",
-    label: "GitHub",
-    icon: "simple-icons:github",
-  },
-  {
     key: "youtube_channel_url",
     label: "YouTube",
     icon: "simple-icons:youtube",
-  },
-  {
-    key: "pinterest_profile_url",
-    label: "Pinterest",
-    icon: "simple-icons:pinterest",
   },
 ];
 

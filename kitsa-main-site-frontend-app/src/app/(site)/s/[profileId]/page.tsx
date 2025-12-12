@@ -1,19 +1,20 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   MailOutlined,
   PhoneOutlined,
   GlobalOutlined,
   EnvironmentOutlined,
+  ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { showErrorToast } from "@/components/ui/Toast";
-import SocialProfiles from "@/components/ui/manage/site/SocialProfiles";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import ContactInfo from "@/components/ui/ContactInfo";
 import ProfileImage from "@/components/ui/ProfileImage";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
@@ -24,7 +25,6 @@ import AboutCard from "@/components/ui/site-finder/AboutCard";
 import TeamCard from "@/components/ui/site-finder/TeamCard";
 import Card from "@/components/ui/site-finder/Card";
 import ChipItems from "@/components/ui/ChipItems";
-import StatusBadge from "@/components/ui/site-finder/Badge";
 import Trials from "@/components/ui/manage/site/Trials";
 import {
   getSiteDetailInfo,
@@ -32,11 +32,7 @@ import {
   listSitePhotos,
 } from "@/app/api/site/detail";
 import { getQADefinitions } from "@/app/api/manage-sites";
-import {
-  parseSocialProfileValue,
-  formatDate,
-  getInitials,
-} from "@/utils/index";
+import { parseSocialProfileValue, getInitials } from "@/utils/index";
 
 const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
   const statItems = [
@@ -86,7 +82,7 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
   if (validStats.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-6 gap-4 px-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
       {validStats.map((item) => {
         const displayValue = `${item.value}`;
         return (
@@ -104,11 +100,11 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
 
 export default function SiteViewPage() {
   const { profileId } = useParams();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [siteDetails, setSiteDetails] = useState<any>(null);
   const [sitePhotos, setSitePhotos] = useState<any[]>([]);
-  const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);
   const [qaData, setQAData] = useState<any>({});
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
   const [formData, setFormData] = useState<Record<string, any>>({});
@@ -173,13 +169,9 @@ export default function SiteViewPage() {
           "facebook_page_url",
           "instagram_profile_url",
           "yelp_business_page_url",
-          "tiktok_profile_url",
-          "snapchat_profile_url",
           "twitter_profile_url",
           "linkedIn_page_url",
-          "gitHub_profile_url",
           "youtube_channel_url",
-          "pinterest_profile_url",
         ];
 
         Object.entries(responseData.data.groups).forEach(
@@ -219,7 +211,6 @@ export default function SiteViewPage() {
   const fetchSitePhotos = async () => {
     if (!profileId) return;
     try {
-      setIsLoadingPhotos(true);
       const responseData = await listSitePhotos({
         profile_id: String(profileId),
       });
@@ -229,8 +220,6 @@ export default function SiteViewPage() {
     } catch (error: any) {
       console.error("Failed to fetch site photos:", error?.message);
       setSitePhotos([]);
-    } finally {
-      setIsLoadingPhotos(false);
     }
   };
 
@@ -298,13 +287,9 @@ export default function SiteViewPage() {
       "facebook_page_url",
       "instagram_profile_url",
       "yelp_business_page_url",
-      "tiktok_profile_url",
-      "snapchat_profile_url",
       "twitter_profile_url",
       "linkedIn_page_url",
-      "gitHub_profile_url",
       "youtube_channel_url",
-      "pinterest_profile_url",
     ];
     const profiles: Record<string, string> = {};
     socialProfileFields.forEach((field) => {
@@ -327,13 +312,52 @@ export default function SiteViewPage() {
   const primaryPhoto = sitePhotos.find((photo: any) => photo.is_primary);
   const siteName = siteDetails?.locations?.[0]?.name || "Site";
   const siteInitials = getInitials(siteName);
-  const isVerified = true || siteDetails?.is_verified;
-  const isAIEnabled = true || siteDetails?.is_ehr_connected;
+  const isVerified = siteDetails?.is_verified;
+  const isAIEnabled = siteDetails?.is_ehr_connected;
+
+  const handleShare = async () => {
+    if (!profileId) return;
+    const shareUrl = `${window.location.origin}/s/${profileId}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showSuccessToast("Link copied to clipboard");
+    } catch {
+      console.error("Failed to copy link");
+    }
+  };
 
   return (
     <div className="w-full">
+      <div className="flex items-center justify-between mb-4">
+        <button
+          onClick={() => router.back()}
+          className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
+        >
+          <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />
+          <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
+            Back
+          </span>
+        </button>
+        <button
+          onClick={handleShare}
+          className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
+        >
+          <Icon
+            icon="tabler:share"
+            style={{ fontSize: "12px", color: "#4A5565" }}
+          />
+          <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
+            Share
+          </span>
+        </button>
+      </div>
       {/* Profile Header Card */}
-      <MainCard className="p-6 mb-6" border={true}>
+      <MainCard
+        className="p-6 mb-6"
+        border={true}
+        boxShadow={true}
+        rounded="rounded-lg"
+      >
         <div className="flex flex-col md:flex-row gap-6">
           {/* Left: Avatar */}
           <div className="flex-shrink-0">
@@ -351,9 +375,11 @@ export default function SiteViewPage() {
                 />
               ) : (
                 <div
-                  className={`w-24 h-24 rounded-lg flex items-center justify-center text-white text-2xl font-semibold bg-blue-500`}
+                  className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md`}
                 >
-                  {siteInitials}
+                  <span className="text-2xl font-display font-bold text-[#1677FF]">
+                    {siteInitials}
+                  </span>
                 </div>
               )}
             </div>
@@ -409,7 +435,6 @@ export default function SiteViewPage() {
                 <div className="flex gap-3 items-center">
                   <SocialProfiles
                     socialProfiles={socialProfiles}
-                    isEditable={false}
                     iconOnly={true}
                     className=""
                   />
@@ -441,23 +466,23 @@ export default function SiteViewPage() {
       </MainCard>
 
       {/* Tabs */}
-      <div className="flex gap-0 mb-6 border-b border-gray-200">
+      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
             activeTab === "site-details"
-              ? "text-gray-800 border-b-2 border-gray-800"
-              : "text-gray-500 hover:text-gray-700"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
           }`}
         >
           Site Details
         </button>
         <button
           onClick={() => setActiveTab("trials")}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
             activeTab === "trials"
-              ? "text-gray-800 border-b-2 border-gray-800"
-              : "text-gray-500 hover:text-gray-700"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
           }`}
         >
           Trials
@@ -468,140 +493,127 @@ export default function SiteViewPage() {
       {activeTab === "site-details" && (
         <div className="space-y-6">
           {/* Site Overview Section */}
-          <div className="px-2">
-            <OverviewCard
-              title="Overview"
-              icon="/images/Sites/overview.svg"
-              qaData={qaData}
-              sitePhotos={sitePhotos}
-            />
-          </div>
+          <OverviewCard
+            title="Overview"
+            icon="/images/Sites/overview.svg"
+            qaData={qaData}
+            sitePhotos={sitePhotos}
+          />
 
           {/* Statistics Section - Below Site Overview */}
           {siteDetails?.statistics &&
             Object.keys(siteDetails.statistics).length > 0 && (
-              <div className="px-2">
-                <div
-                  className={`flex flex-col gap-4 pb-4 pt-4 rounded-xl bg-white relative border border-solid border-[#DDDDDD]`}
-                >
-                  <StatisticsSection statistics={siteDetails.statistics} />
-                </div>
+              <div
+                className={`flex flex-col gap-4 p-5 rounded-xl bg-white relative border border-solid border-[#DDDDDD]`}
+              >
+                <StatisticsSection statistics={siteDetails.statistics} />
               </div>
             )}
 
           {/* Conditions */}
           {formattedConditions.length > 0 && (
-            <div className="px-2">
-              <Card
-                className="mt-4"
-                title="Conditions"
-                icon="/images/Sites/conditions.svg"
-              >
-                <div className="flex flex-wrap gap-2">
-                  <ChipItems items={formattedConditions} size="medium" />
-                </div>
-              </Card>
-            </div>
+            <Card
+              className="mt-4"
+              title="Conditions"
+              icon="/images/Sites/conditions.svg"
+            >
+              <div className="flex flex-wrap gap-2">
+                <ChipItems items={formattedConditions} size="medium" />
+              </div>
+            </Card>
           )}
 
           {/* Sponsors */}
           {formattedSponsors.length > 0 && (
-            <div className="px-2">
-              <Card
-                className="mt-4"
-                title="Sponsors"
-                icon="/images/Sites/sponsors.svg"
-              >
-                <div className="flex flex-wrap gap-2">
-                  <ChipItems items={formattedSponsors} size="medium" />
-                </div>
-              </Card>
-            </div>
+            <Card
+              className="mt-4"
+              title="Sponsors"
+              icon="/images/Sites/sponsors.svg"
+            >
+              <div className="flex flex-wrap gap-2">
+                <ChipItems items={formattedSponsors} size="medium" />
+              </div>
+            </Card>
           )}
 
           {/* Team & Expertise */}
-          <div className="px-2">
-            <TeamCard
-              title="Team & Expertise"
-              className="mt-4"
-              icon="/images/Sites/team.svg"
-              qaData={qaData}
-            />
-          </div>
+          <TeamCard
+            title="Team & Expertise"
+            className="mt-4"
+            icon="/images/Sites/team.svg"
+            qaData={qaData}
+          />
 
           {/* Capabilities & Experience */}
-          <div className="px-2">
-            <CapabilitiesCard
-              title="Capabilities & Experience"
-              className="mt-4"
-              icon="/images/Sites/capabilities.svg"
-              qaData={qaData}
-            />
-          </div>
+          <CapabilitiesCard
+            title="Capabilities & Experience"
+            className="mt-4"
+            icon="/images/Sites/capabilities.svg"
+            qaData={qaData}
+          />
 
           {/* Infrastructure */}
-          <div className="px-2">
-            <InfrastructureCard
-              title="Infrastructure"
-              className="mt-4"
-              icon="/images/Sites/infrastructure.svg"
-              qaData={qaData}
-            />
-          </div>
+          <InfrastructureCard
+            title="Infrastructure"
+            className="mt-4"
+            icon="/images/Sites/infrastructure.svg"
+            qaData={qaData}
+          />
 
           {/* About */}
-          <div className="px-2">
-            <AboutCard
-              title="About"
-              className="mt-4"
-              icon="/images/Sites/overview.svg"
-              qaData={qaData}
-            />
-          </div>
+          <AboutCard
+            title="About"
+            className="mt-4"
+            icon="/images/Sites/overview.svg"
+            qaData={qaData}
+          />
 
           {/* Key Contacts Section */}
           {(primaryContact?.name ||
             primaryContact?.role ||
             primaryContact?.email ||
             primaryContact?.phone) && (
-            <div className="px-2">
-              <MainCard className="p-6" border={true}>
-                <div className="flex items-center gap-2 mb-4">
-                  <Icon icon="tabler:users" className="w-5 h-5 text-blue-600" />
-                  <h2 className="text-lg font-semibold text-gray-800">
-                    Key Contacts
-                  </h2>
-                </div>
+            <MainCard
+              className="p-4"
+              border={true}
+              boxShadow={true}
+              rounded="rounded-lg"
+            >
+              <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
+                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
+                <h2 className="text-base font-medium text-[#133882]">
+                  Primary Contact
+                </h2>
+              </div>
 
-                <div className="space-y-4">
-                  {/* Primary Contact */}
-                  {primaryContact?.name && (
-                    <div className="flex items-start gap-4">
-                      <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                      >
-                        {getInitials(primaryContact.name)}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-medium text-gray-800">
-                            {primaryContact.name}
-                          </h3>
-                          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                            Primary
-                          </span>
-                        </div>
-                        {primaryContact.role && (
-                          <p className="text-sm text-gray-500">
-                            {primaryContact.role}
-                          </p>
-                        )}
-                      </div>
+              <div className="space-y-4">
+                {/* Primary Contact */}
+                {primaryContact?.name && (
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                    >
+                      {getInitials(primaryContact.name)}
                     </div>
-                  )}
-                </div>
-              </MainCard>
-            </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-medium text-gray-800">
+                          {primaryContact.name}
+                        </h3>
+                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
+                          Primary
+                        </span>
+                      </div>
+                      {primaryContact.role && (
+                        <p className="text-sm text-gray-500">
+                          {primaryContact.role}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </MainCard>
           )}
         </div>
       )}

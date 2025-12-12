@@ -36,13 +36,9 @@ const profileInfoSchema = Yup.object({
   facebook_page_url: Yup.string().optional(),
   instagram_profile_url: Yup.string().optional(),
   yelp_business_page_url: Yup.string().optional(),
-  tiktok_profile_url: Yup.string().optional(),
-  snapchat_profile_url: Yup.string().optional(),
   twitter_profile_url: Yup.string().optional(),
   linkedIn_page_url: Yup.string().optional(),
-  gitHub_profile_url: Yup.string().optional(),
   youtube_channel_url: Yup.string().optional(),
-  pinterest_profile_url: Yup.string().optional(),
 });
 
 type ProfileInfoFormValues = {
@@ -61,13 +57,9 @@ type ProfileInfoFormValues = {
   facebook_page_url?: string;
   instagram_profile_url?: string;
   yelp_business_page_url?: string;
-  tiktok_profile_url?: string;
-  snapchat_profile_url?: string;
   twitter_profile_url?: string;
   linkedIn_page_url?: string;
-  gitHub_profile_url?: string;
   youtube_channel_url?: string;
-  pinterest_profile_url?: string;
 };
 
 interface ProfileInfoModalProps {
@@ -143,13 +135,9 @@ export default function ProfileInfoModal({
       facebook_page_url: "",
       instagram_profile_url: "",
       yelp_business_page_url: "",
-      tiktok_profile_url: "",
-      snapchat_profile_url: "",
       twitter_profile_url: "",
       linkedIn_page_url: "",
-      gitHub_profile_url: "",
       youtube_channel_url: "",
-      pinterest_profile_url: "",
     },
     mode: "onChange",
   });
@@ -176,19 +164,11 @@ export default function ProfileInfoModal({
           currentData.socialProfiles?.instagram_profile_url || "",
         yelp_business_page_url:
           currentData.socialProfiles?.yelp_business_page_url || "",
-        tiktok_profile_url:
-          currentData.socialProfiles?.tiktok_profile_url || "",
-        snapchat_profile_url:
-          currentData.socialProfiles?.snapchat_profile_url || "",
         twitter_profile_url:
           currentData.socialProfiles?.twitter_profile_url || "",
         linkedIn_page_url: currentData.socialProfiles?.linkedIn_page_url || "",
-        gitHub_profile_url:
-          currentData.socialProfiles?.gitHub_profile_url || "",
         youtube_channel_url:
           currentData.socialProfiles?.youtube_channel_url || "",
-        pinterest_profile_url:
-          currentData.socialProfiles?.pinterest_profile_url || "",
       });
       setMessage(null);
       clearErrors();
@@ -258,13 +238,9 @@ export default function ProfileInfoModal({
         "facebook_page_url",
         "instagram_profile_url",
         "yelp_business_page_url",
-        "tiktok_profile_url",
-        "snapchat_profile_url",
         "twitter_profile_url",
         "linkedIn_page_url",
-        "gitHub_profile_url",
         "youtube_channel_url",
-        "pinterest_profile_url",
       ];
 
       const socialChanged = socialFields.some(
@@ -306,13 +282,9 @@ export default function ProfileInfoModal({
     { key: "facebook_page_url", label: "Facebook Page URL" },
     { key: "instagram_profile_url", label: "Instagram Profile URL" },
     { key: "yelp_business_page_url", label: "Yelp Business Page URL" },
-    { key: "tiktok_profile_url", label: "TikTok Profile URL" },
-    { key: "snapchat_profile_url", label: "Snapchat Profile URL" },
     { key: "twitter_profile_url", label: "Twitter Profile URL" },
     { key: "linkedIn_page_url", label: "LinkedIn Page URL" },
-    { key: "gitHub_profile_url", label: "GitHub Profile URL" },
     { key: "youtube_channel_url", label: "YouTube Channel URL" },
-    { key: "pinterest_profile_url", label: "Pinterest Profile URL" },
   ];
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import { useParams } from "next/navigation";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 import {
   EditOutlined,
   MailOutlined,
@@ -12,6 +13,7 @@ import {
   PlusOutlined,
   LoadingOutlined,
   EnvironmentOutlined,
+  ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -24,10 +26,14 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChipItems from "@/components/ui/ChipItems";
 import ProfileInfoModal from "@/components/ui/manage/site/ProfileInfoModal";
 import PrimaryContactModal from "@/components/ui/manage/site/PrimaryContactModal";
-import SocialProfiles from "@/components/ui/manage/site/SocialProfiles";
+import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import ContactInfo from "@/components/ui/ContactInfo";
 import QASectionModal from "@/components/ui/manage/site/QASectionModal";
 import Trials from "@/components/ui/manage/site/Trials";
+import TeamCard from "@/components/ui/site-finder/TeamCard";
+import CapabilitiesCard from "@/components/ui/site-finder/CapabilitiesCard";
+import InfrastructureCard from "@/components/ui/site-finder/InfrastructureCard";
+import AboutCard from "@/components/ui/site-finder/AboutCard";
 
 import {
   getSiteDetailInfo,
@@ -54,6 +60,7 @@ import {
 
 export default function SiteManagePage() {
   const { profileId } = useParams();
+  const router = useRouter();
 
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
@@ -83,6 +90,7 @@ export default function SiteManagePage() {
   // QA form state
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
   const [formData, setFormData] = useState<Record<string, any>>({});
+  const [qaData, setQAData] = useState<any>({});
 
   useEffect(() => {
     if (!profileId) return;
@@ -134,18 +142,17 @@ export default function SiteManagePage() {
         profile_id: String(profileId),
       });
       if (responseData.status === "success" && responseData.data?.groups) {
+        const groupsData = responseData.data.groups || {};
+        setQAData(groupsData);
+
         const formDataFromAPI: Record<string, any> = {};
         const socialProfileFields = [
           "facebook_page_url",
           "instagram_profile_url",
           "yelp_business_page_url",
-          "tiktok_profile_url",
-          "snapchat_profile_url",
           "twitter_profile_url",
           "linkedIn_page_url",
-          "gitHub_profile_url",
           "youtube_channel_url",
-          "pinterest_profile_url",
         ];
 
         Object.entries(responseData.data.groups).forEach(
@@ -555,6 +562,9 @@ export default function SiteManagePage() {
       if (response.status === "success") {
         const updatedFormData = { ...formData, ...updatedData };
         setFormData(updatedFormData);
+
+        // Refetch QA data to ensure qaData is in sync with the API
+        await fetchSiteQA();
 
         showSuccessToast(response?.message || "Section updated successfully!");
         setIsQAModalOpen(false);
@@ -1061,8 +1071,22 @@ export default function SiteManagePage() {
 
   return (
     <div className="w-full">
+      <button
+        onClick={() => router.back()}
+        className="inline-flex items-center gap-2 mb-4 transition-colors hover:opacity-80"
+      >
+        <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />
+        <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
+          Back
+        </span>
+      </button>
       {/* Profile Header Card */}
-      <MainCard className="p-6 mb-6" border={true}>
+      <MainCard
+        className="p-6 mb-6"
+        border={true}
+        boxShadow={true}
+        rounded="rounded-lg"
+      >
         <div className="flex flex-col md:flex-row gap-6">
           {/* Left: Avatar */}
           <div className="flex-shrink-0">
@@ -1080,9 +1104,11 @@ export default function SiteManagePage() {
                 />
               ) : (
                 <div
-                  className={`w-24 h-24 rounded-lg flex items-center justify-center text-white text-2xl font-semibold bg-green-500`}
+                  className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md`}
                 >
-                  {siteInitials}
+                  <span className="text-2xl font-display font-bold text-[#1677FF]">
+                    {siteInitials}
+                  </span>
                 </div>
               )}
             </div>
@@ -1092,9 +1118,20 @@ export default function SiteManagePage() {
           <div className="flex-1">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
-                <h1 className="text-2xl font-semibold text-gray-800">
-                  {siteName}
-                </h1>
+                <div className="flex items-center gap-3 mb-1">
+                  <h1 className="text-2xl font-semibold text-gray-800">
+                    {siteName}
+                  </h1>
+                  <Button
+                    variant="quaternary"
+                    size="small"
+                    title="View Profile"
+                    onClick={() => {
+                      window.open(`/s/${profileId}`, "_blank");
+                    }}
+                    className="whitespace-nowrap shadow-none"
+                  />
+                </div>
                 <p className="text-sm text-gray-600 mt-1">
                   <EnvironmentOutlined className="text-gray-500 pr-2" />
                   {locationLine && `${locationLine}`}
@@ -1142,7 +1179,6 @@ export default function SiteManagePage() {
             <div className="flex gap-3 items-center">
               <SocialProfiles
                 socialProfiles={formData}
-                isEditable={false}
                 iconOnly={true}
                 className=""
               />
@@ -1152,23 +1188,23 @@ export default function SiteManagePage() {
       </MainCard>
 
       {/* Tabs */}
-      <div className="flex gap-0 mb-6 border-b border-gray-200">
+      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
             activeTab === "site-details"
-              ? "text-gray-800 border-b-2 border-gray-800"
-              : "text-gray-500 hover:text-gray-700"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
           }`}
         >
           Site Details
         </button>
         <button
           onClick={() => setActiveTab("trials")}
-          className={`px-4 py-2 font-medium text-sm transition-colors ${
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
             activeTab === "trials"
-              ? "text-gray-800 border-b-2 border-gray-800"
-              : "text-gray-500 hover:text-gray-700"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
           }`}
         >
           Trials
@@ -1179,14 +1215,30 @@ export default function SiteManagePage() {
       {activeTab === "site-details" && (
         <div className="space-y-6">
           {/* Overview Section */}
-          <MainCard className="p-6" border={true}>
+          <MainCard
+            className="p-4"
+            border={true}
+            boxShadow={true}
+            rounded="rounded-lg"
+          >
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Icon
-                  icon="tabler:wave-saw-tool"
-                  className="w-5 h-5 text-blue-600"
-                />
-                <h2 className="text-lg font-semibold text-gray-800">
+              <div className="flex items-center">
+                <div
+                  className="mr-2"
+                  style={{
+                    width: "14px",
+                    height: "14px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Image
+                    src={"/images/Sites/overview.svg"}
+                    width={14}
+                    height={14}
+                    alt="Overview"
+                  />
+                </div>
+                <h2 className="text-base font-medium text-[#133882] hover:text-[#0056D2]">
                   Overview
                 </h2>
               </div>
@@ -1275,7 +1327,7 @@ export default function SiteManagePage() {
                       <ProfileImage
                         src={photo.medium_url || photo.thumbnail_url || ""}
                         alt={photo.title || `Photo ${index + 1}`}
-                        fallbackSrc=""
+                        fallbackSrc="/images/site_placeholder.png"
                         className="w-full h-full object-cover"
                       />
                       {photo.is_primary && (
@@ -1300,19 +1352,61 @@ export default function SiteManagePage() {
             </div>
           </MainCard>
 
-          {/* QA Groups Grid */}
-          <div className="w-full">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {processGroups(qaDefinitions).map((group) => renderGroup(group))}
-            </div>
-          </div>
+          {/* Team & Expertise */}
+          <TeamCard
+            title="Team & Expertise"
+            className="mt-4"
+            icon="/images/Sites/team.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsTeamExpertiseModalOpen(true)}
+          />
+
+          {/* Capabilities & Experience */}
+          <CapabilitiesCard
+            title="Capabilities & Experience"
+            className="mt-4"
+            icon="/images/Sites/capabilities.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsCapabilitiesModalOpen(true)}
+          />
+
+          {/* Infrastructure */}
+          <InfrastructureCard
+            title="Infrastructure"
+            className="mt-4"
+            icon="/images/Sites/infrastructure.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsInfrastructureModalOpen(true)}
+          />
+
+          {/* About */}
+          <AboutCard
+            title="About"
+            className="mt-4"
+            icon="/images/Sites/overview.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsAboutModalOpen(true)}
+          />
 
           {/* Primary Contact Section */}
-          <MainCard className="p-6" border={true}>
+          <MainCard
+            className="p-4"
+            border={true}
+            boxShadow={true}
+            rounded="rounded-lg"
+          >
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Icon icon="tabler:users" className="w-5 h-5 text-blue-600" />
-                <h2 className="text-lg font-semibold text-gray-800">
+              <div className="flex items-center gap-2 hover:cursor-pointer">
+                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
+                <h2 className="text-base font-medium text-[#133882]">
                   Primary Contact
                 </h2>
               </div>
@@ -1442,20 +1536,12 @@ export default function SiteManagePage() {
                 parseSocialProfileValue(formData.instagram_profile_url) || "",
               yelp_business_page_url:
                 parseSocialProfileValue(formData.yelp_business_page_url) || "",
-              tiktok_profile_url:
-                parseSocialProfileValue(formData.tiktok_profile_url) || "",
-              snapchat_profile_url:
-                parseSocialProfileValue(formData.snapchat_profile_url) || "",
               twitter_profile_url:
                 parseSocialProfileValue(formData.twitter_profile_url) || "",
               linkedIn_page_url:
                 parseSocialProfileValue(formData.linkedIn_page_url) || "",
-              gitHub_profile_url:
-                parseSocialProfileValue(formData.gitHub_profile_url) || "",
               youtube_channel_url:
                 parseSocialProfileValue(formData.youtube_channel_url) || "",
-              pinterest_profile_url:
-                parseSocialProfileValue(formData.pinterest_profile_url) || "",
             },
           }}
           loading={modalLoading}

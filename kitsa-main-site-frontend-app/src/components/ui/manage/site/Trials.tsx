@@ -410,7 +410,7 @@ export default function Trials({ profileId }: TrialsProps) {
       {/* <TrialFilterChips filters={filters} onRemoveFilter={handleRemoveFilter} /> */}
 
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 px-2.5">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 px-2">
         <h3 className="text-[#133882] font-semibold text-base">
           Clinical Trials
         </h3>

@@ -8,6 +8,8 @@ interface ProfileImageProps {
   className?: string;
   onClick?: () => void;
   fallbackSrc?: string;
+  onLoadSuccess?: () => void;
+  onLoadError?: () => void;
 }
 
 export default function ProfileImage({
@@ -16,6 +18,8 @@ export default function ProfileImage({
   className = "",
   onClick,
   fallbackSrc = "/images/profile.png",
+  onLoadSuccess,
+  onLoadError,
 }: ProfileImageProps) {
   const [imageSrc, setImageSrc] = useState<string>(fallbackSrc);
   const [loading, setLoading] = useState(true);
@@ -108,6 +112,10 @@ export default function ProfileImage({
       onClick={onClick}
       onLoad={(e) => {
         const img = e.target as HTMLImageElement;
+        // Only call onLoadSuccess if we're not using the fallback image
+        if (imageSrc !== fallbackSrc && onLoadSuccess) {
+          onLoadSuccess();
+        }
       }}
       onError={(e) => {
         const img = e.target as HTMLImageElement;
@@ -115,6 +123,10 @@ export default function ProfileImage({
         if (imageSrc !== fallbackSrc) {
           console.log("[ProfileImage] Falling back to default image");
           setImageSrc(fallbackSrc);
+        }
+        // Call onLoadError when image fails to load
+        if (onLoadError) {
+          onLoadError();
         }
       }}
     />
