@@ -148,10 +148,13 @@ const updateTrialContextsSchema = Yup.object().shape({
     .required(),
 });
 
+// NEW: schema to add a Data Hub item (multipart upload)
 const addDataHubItemSchema = Yup.object().shape({
-  my_trials_id: Yup.number().required(),
+  my_trials_id: Yup.string().required(),
   source_id_hash: Yup.string().required(),
   source_content_hash: Yup.string().required(),
+  upload_file: Yup.mixed().required(),  // require file
+  mime_type: Yup.string().optional(),
   content: Yup.string().optional(),
   summary: Yup.string().optional(),
   title: Yup.string().optional(),
@@ -192,6 +195,9 @@ const updateDataHubItemSchema = Yup.object().shape({
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+  // optional new file to replace existing
+  upload_file: Yup.mixed().optional(),
+  mime_type: Yup.string().optional(),
 });
 
 // Schema: PATCH metadata for a Data Hub item
@@ -740,9 +746,11 @@ export const updateWorkflowStageInstance = async (
 
 // Add a Data Hub item
 export const addDataHubItem = async (data: {
-  my_trials_id: number;
+  my_trials_id: string;
   source_id_hash: string;
   source_content_hash: string;
+  upload_file: File;
+  mime_type?: string;
   content?: string;
   summary?: string;
   title?: string;
@@ -758,7 +766,47 @@ export const addDataHubItem = async (data: {
 }) => {
   await addDataHubItemSchema.validate(data);
 
-  const response = await apbApiClient.post("/my-trials/data_hub/add", data);
+  const form = new FormData();
+  form.append("my_trials_id", String(data.my_trials_id));
+  form.append("source_id_hash", data.source_id_hash);
+  form.append("source_content_hash", data.source_content_hash);
+  form.append("upload_file", data.upload_file, data.upload_file.name);
+
+  const derivedFileName = data.file_name || data.upload_file.name;
+  const derivedMime = data.mime_type || data.upload_file.type || undefined;
+  const derivedType =
+    data.file_type ||
+    (data.upload_file.type && data.upload_file.type.includes("/")
+      ? data.upload_file.type.split("/")[1]
+      : undefined);
+  const derivedSize =
+    typeof data.file_size_bytes === "number" ? data.file_size_bytes : data.upload_file.size;
+
+  if (data.title) form.append("title", data.title);
+  if (derivedFileName) form.append("file_name", derivedFileName);
+  if (derivedType) form.append("file_type", derivedType);
+  if (derivedMime) form.append("mime_type", derivedMime);
+  if (derivedSize) form.append("file_size_bytes", String(derivedSize));
+  if (data.category) form.append("category", data.category);
+  if (data.source) form.append("source", data.source);
+  if (data.content) form.append("content", data.content);
+  if (data.summary) form.append("summary", data.summary);
+  if (data.notes) form.append("notes", data.notes);
+  if (data.additional_metadata) {
+    form.append("additional_metadata", JSON.stringify(data.additional_metadata));
+  }
+  if (Array.isArray(data.tags)) {
+    form.append("tags", JSON.stringify(data.tags));
+  }
+  if (Array.isArray(data.associated_deliverable_ids)) {
+    form.append(
+      "associated_deliverable_ids",
+      JSON.stringify(data.associated_deliverable_ids)
+    );
+  }
+
+  // Do not set Content-Type manually; let axios set multipart boundary
+  const response = await apbApiClient.post("/my-trials/data_hub/add", form);
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to add data hub item");
@@ -815,11 +863,61 @@ export const updateDataHubItem = async (
     notes?: string;
     tags?: string[];
     associated_deliverable_ids?: number[];
+    // optional new file to replace existing
+    upload_file?: File;
+    mime_type?: string;
   }
 ) => {
   await updateDataHubItemSchema.validate(data);
 
-  const response = await apbApiClient.put(`/my-trials/data_hub/update/${id}`, data);
+  const form = new FormData();
+
+  // Basic metadata fields (append only if provided)
+  if (data.content) form.append("content", data.content);
+  if (data.summary) form.append("summary", data.summary);
+  if (data.title) form.append("title", data.title);
+  if (data.file_name) form.append("file_name", data.file_name);
+  if (data.file_type) form.append("file_type", data.file_type);
+  if (typeof data.file_size_bytes === "number") {
+    form.append("file_size_bytes", String(data.file_size_bytes));
+  }
+  if (data.category) form.append("category", data.category);
+  if (data.source) form.append("source", data.source);
+  if (data.notes) form.append("notes", data.notes);
+
+  // Objects/arrays must be JSON strings
+  if (data.additional_metadata) {
+    form.append("additional_metadata", JSON.stringify(data.additional_metadata));
+  }
+  if (Array.isArray(data.tags)) {
+    form.append("tags", JSON.stringify(data.tags));
+  }
+  if (Array.isArray(data.associated_deliverable_ids)) {
+    form.append(
+      "associated_deliverable_ids",
+      JSON.stringify(data.associated_deliverable_ids)
+    );
+  }
+
+  // Optional new file to replace existing
+  if (data.upload_file) {
+    form.append("upload_file", data.upload_file, data.upload_file.name);
+    // Provide mime_type if available; backend will derive otherwise
+    const derivedMime =
+      data.mime_type || data.upload_file.type || undefined;
+    if (derivedMime) form.append("mime_type", derivedMime);
+    // If file_size_bytes not provided, let backend compute; otherwise we already appended above
+    // If file_name not provided, backend will default to upload_file.filename
+  } else if (data.mime_type) {
+    // Allow updating mime_type metadata without file replacement
+    form.append("mime_type", data.mime_type);
+  }
+
+  // Let axios set multipart boundary automatically
+  const response = await apbApiClient.put(
+    `/my-trials/data_hub/update/${id}`,
+    form
+  );
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to update data hub item");
