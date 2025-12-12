@@ -15,6 +15,8 @@ import Spin from "@/components/ui/Spin";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Button from "@/components/ui/Button";
 import Autocomplete from "@/components/ui/Autocomplete";
+import Modal from "@/components/ui/Modal";
+import DocumentViewer from "@/components/ui/DocumentViewer";
 
 import { getTrialDetail, getTrialDeliverables, listDataHubItems, addDataHubItem, patchDataHubItem, deleteDataHubItem, updateDataHubItem } from "@/app/api/my-trials/apb";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
@@ -38,6 +40,7 @@ type HubRow = {
   notes: string;
   tags: string[];
   file_name?: string;
+  s3_url?: string;
   associatedDeliverables?: Array<{ id: number; name: string; label?: string; value?: any }>;
 };
 
@@ -55,6 +58,7 @@ const toHubRow = (item: any, deliverableOptions: DeliverableOption[]): HubRow =>
     notes: item.notes || "",
     tags: Array.isArray(item.tags) ? item.tags : [],
     file_name: item.file_name || undefined,
+    s3_url: item.s3_url || undefined,
     associatedDeliverables: Array.isArray(item.associated_deliverables)
       ? item.associated_deliverables.map((dId: number) => pick(Number(dId))).filter(Boolean) as any[]
       : [],
@@ -216,6 +220,22 @@ export default function MyTrialDocumentHubPage() {
     }
   };
 
+  // Helper: refresh hub rows using list API and current deliverableOptions
+  const refreshHubRows = async (options = deliverableOptions) => {
+    try {
+      const hubResp = await listDataHubItems({
+        page: 1,
+        page_size: 10,
+      });
+      const items = Array.isArray(hubResp?.items) ? hubResp.items : [];
+      const rows: HubRow[] = items.map((it: any) => toHubRow(it, options));
+      setHubRows(rows);
+      setHubPagination((p) => ({ ...p, total: rows.length }));
+    } catch (err: any) {
+      console.error(err?.message || "Failed to refresh data hub items");
+    }
+  };
+
   const handleUploadModalSave = async (entries: UploadFormEntry[]) => {
     try {
       if (uploadModalMode === "edit") {
@@ -227,6 +247,7 @@ export default function MyTrialDocumentHubPage() {
             Number(opt?.value ?? opt?.id)
           );
 
+        // Build payload for update; include file only if replaced
         const payload: {
           title?: string;
           category?: string;
@@ -236,6 +257,8 @@ export default function MyTrialDocumentHubPage() {
           file_name?: string;
           file_type?: string;
           file_size_bytes?: number;
+          upload_file?: File;
+          mime_type?: string;
         } = {
           title: entry.title?.trim() || undefined,
           category: entry.category?.trim() || undefined,
@@ -244,86 +267,100 @@ export default function MyTrialDocumentHubPage() {
           associated_deliverable_ids: assocDeliverableIds.length ? assocDeliverableIds : [],
         };
 
+        // If a new file is selected, send it for replacement (multipart)
         if (entry.file) {
+          payload.upload_file = entry.file;
+          payload.mime_type = entry.file.type || undefined;
+          // Provide filename and size metadata; backend will derive if omitted
           payload.file_name = entry.file.name;
-          payload.file_type = entry.file.type?.split("/").pop();
           payload.file_size_bytes = entry.file.size;
+          // Optional file_type (extension); backend normalizes and stores mime in metadata
+          payload.file_type = entry.file.type ? entry.file.type.split("/").pop() : undefined;
         }
 
-        const resp = await updateDataHubItem(editingRow!.id, payload);
+        await updateDataHubItem(editingRow!.id, payload);
 
-        // Update local rows with latest values, including file_name if replaced
-        setHubRows((prev) =>
-          prev.map((r) =>
-            r.id === editingRow!.id
-              ? {
-                ...r,
-                title: entry.title,
-                category: entry.category,
-                tags: entry.tags || [],
-                notes: entry.notes || "",
-                // If API returns updated file_name prefer that, otherwise use selected file name, else keep current
-                file_name:
-                  (resp && resp.file_name) ??
-                  (entry.file ? entry.file.name : r.file_name),
-                associatedDeliverables:
-                  (editingRow?.associatedDeliverables || []).length
-                    ? editingRow!.associatedDeliverables
-                    : r.associatedDeliverables,
-              }
-              : r
-          )
-        );
+        await refreshHubRows();
+
+        setUploadModalOpen(false);
+        setUploadModalMode("add");
+        setEditingRow(null);
         return;
       }
 
-      // add mode: call backend for each entry
-      const today = new Date().toISOString().slice(0, 10);
-      const created: HubRow[] = [];
-
-      for (const entry of entries) {
-        const payload = {
-          my_trials_id: numericTrialId,
-          source_id_hash: `${entry.title}-${entry.id}`,
-          source_content_hash: `${entry.title}-${entry.id}-hash`,
-          title: entry.title.trim(),
-          file_name: entry.file?.name || entry.title.trim(),
-          file_type: entry.file ? entry.file.type.split("/").pop() : undefined,
-          file_size_bytes: entry.file?.size,
-          category: entry.category.trim(),
-          notes: entry.notes || "",
-          tags: entry.tags || [],
-          associated_deliverable_ids:
+      // ADD MODE: validate and batch save concurrently (multipart)
+      const payloads = entries
+        .filter((e) => {
+          if (!e.file) {
+            console.warn(`[DataHub] Skipping entry without file. id=${e.id}`);
+            return false;
+          }
+          if (!e.title || !e.title.trim()) {
+            console.warn(`[DataHub] Skipping entry without title. id=${e.id}`);
+            return false;
+          }
+          return true;
+        })
+        .map((entry) => {
+          const associatedIds =
             deliverableId !== undefined && !Number.isNaN(deliverableId)
               ? [Number(deliverableId)]
-              : [],
-        };
+              : (entry.associatedDeliverables || [])
+                .map((opt) => Number(opt?.value ?? opt?.id))
+                .filter((n) => !Number.isNaN(n));
 
-        const resp = await addDataHubItem(payload);
-        created.push({
-          id: Number(resp?.id),
-          date: today,
-          title: resp?.title || payload.title,
-          category: resp?.category || payload.category || "General",
-          notes: resp?.notes || payload.notes || "",
-          tags: Array.isArray(resp?.tags) ? resp?.tags : payload.tags || [],
-          associatedDeliverables:
-            Array.isArray(resp?.associated_deliverables)
-              ? resp.associated_deliverables
-                .map((dId: number) => {
-                  const opt = deliverableOptions.find((o) => o.id === Number(dId));
-                  return opt ? { ...opt, label: opt.name, value: opt.id } : undefined;
-                })
-                .filter(Boolean) as any[]
-              : deliverableId
-                ? deliverableOptions
-                  .filter((o) => o.id === Number(deliverableId))
-                  .map((o) => ({ ...o, label: o.name, value: o.id }))
-                : [],
+          return {
+            entry,
+            payload: {
+              my_trials_id: trialDetails?.trial_id ?? String(trialId),
+              source_id_hash: `${entry.title}-${entry.id}`,
+              source_content_hash: `${entry.title}-${entry.id}-hash`,
+              upload_file: entry.file!, // multipart file
+              mime_type: entry.file?.type,
+              title: entry.title.trim(),
+              file_name: entry.file?.name || entry.title.trim(),
+              file_type: entry.file?.type ? entry.file.type.split("/").pop() : undefined,
+              file_size_bytes: entry.file?.size,
+              category: entry.category.trim(),
+              notes: entry.notes || "",
+              tags: entry.tags || [],
+              associated_deliverable_ids: associatedIds,
+            },
+          };
         });
+
+      if (payloads.length === 0) {
+        console.warn("[DataHub] No valid entries to upload.");
+        return;
       }
 
-      setHubRows((prev) => [...created, ...prev]);
+      const results = await Promise.allSettled(
+        payloads.map(({ payload }) => addDataHubItem(payload as any))
+      );
+
+      const failures: { idx: number; error: any }[] = [];
+      results.forEach((res, idx) => {
+        if (res.status !== "fulfilled") {
+          const { entry } = payloads[idx];
+          failures.push({ idx, error: res.reason });
+          console.error(
+            `[DataHub] Failed to add item '${entry.title}' (idx=${idx}):`,
+            res.reason?.message || res.reason
+          );
+        }
+      });
+
+      // Refresh from server after successful uploads
+      await refreshHubRows();
+
+      // Close modal
+      setUploadModalOpen(false);
+      setUploadModalMode("add");
+      setEditingRow(null);
+
+      if (failures.length > 0) {
+        console.warn(`[DataHub] ${failures.length} of ${results.length} uploads failed.`);
+      }
     } catch (err: any) {
       console.error(err?.message || "Failed to save uploads");
     }
@@ -391,6 +428,26 @@ export default function MyTrialDocumentHubPage() {
     }
   };
 
+  // Document viewer state
+  const [showDocumentViewer, setShowDocumentViewer] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<{ src: string; file_name?: string } | null>(null);
+
+  const handleOpenDocument = (row: HubRow) => {
+    const src = row.s3_url;
+    const fileName = row.file_name || row.title || `Item #${row.id}`;
+    if (!src) {
+      console.warn("No document URL available for this row");
+      return;
+    }
+    setSelectedDocument({ src, file_name: fileName });
+    setShowDocumentViewer(true);
+  };
+
+  const handleCloseDocumentViewer = () => {
+    setShowDocumentViewer(false);
+    setSelectedDocument(null);
+  };
+
   const hubColumns = [
     {
       label: "Title",
@@ -400,9 +457,7 @@ export default function MyTrialDocumentHubPage() {
         <button
           type="button"
           className="text-sm text-[#1677ff] hover:underline font-medium"
-          onClick={() => {
-            window.open(`/my-trials/${trialId}/deliverables/${row.id}/section`, "_blank");
-          }}
+          onClick={() => handleOpenDocument(row)} // open viewer
         >
           {row.title}
         </button>
@@ -723,6 +778,39 @@ export default function MyTrialDocumentHubPage() {
           cancelText="Cancel"
         />
       )}
+
+      {/* NEW: Document Viewer Modal */}
+      <Modal
+        isOpen={showDocumentViewer}
+        onClose={handleCloseDocumentViewer}
+        title="Document Viewer"
+        size="xl"
+        footer={
+          <div className="flex justify-end">
+            <Button
+              variant="primary"
+              title="Close"
+              onClick={handleCloseDocumentViewer}
+              className="px-6 py-2"
+            />
+          </div>
+        }
+      >
+        <div className="px-6 py-6">
+          {selectedDocument && (
+            <DocumentViewer
+              src={selectedDocument.src}
+              fileName={selectedDocument.file_name}
+              className="w-full"
+              showPreview={true}
+              compact={true}
+              onDownload={() => {
+                console.log(`📄 [DataHub] Document downloaded: ${selectedDocument.file_name}`);
+              }}
+            />
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }
