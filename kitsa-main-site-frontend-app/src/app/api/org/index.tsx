@@ -32,17 +32,20 @@ const GetOrgSitesListSchema = Yup.object().shape({
 
 // Update Organization Profile ID Schema
 const UpdateOrgProfileIdSchema = Yup.object().shape({
-  org_id: Yup.number().required("org_id is required").min(1),
+  current_profile_id: Yup.string().required("current_profile_id is required"),
   profile_id: Yup.string()
     .required("profile_id is required")
-    .matches(/^[a-zA-Z0-9_-]+$/i, "Only alphanumeric, hyphen (-), underscore (_)"),
+    .matches(
+      /^[a-zA-Z0-9_-]+$/i,
+      "Only alphanumeric, hyphen (-), underscore (_)"
+    ),
 });
 
 // Get Detailed Organization Information
 export const getOrgDetailInfo = async (profile_id: string) => {
   try {
     const response = await apiClient.get(
-      `/organization/detail/${profile_id}/info`
+      `/profile/org/${profile_id}/detail/info`
     );
 
     const responseData = response.data;
@@ -50,7 +53,7 @@ export const getOrgDetailInfo = async (profile_id: string) => {
     if (response.status !== 200 || responseData?.status === "error") {
       throw new Error(
         responseData?.message ||
-        "Failed to fetch organization detail information"
+          "Failed to fetch organization detail information"
       );
     }
 
@@ -70,7 +73,7 @@ export const getOrgDetailInfo = async (profile_id: string) => {
 export const getOrgSimplifiedDetail = async (profile_id: string) => {
   try {
     const response = await apiClient.get(
-      `/organization/detail/${profile_id}/simplified`
+      `/profile/org/${profile_id}/simplified`
     );
 
     const responseData = response.data;
@@ -78,7 +81,7 @@ export const getOrgSimplifiedDetail = async (profile_id: string) => {
     if (response.status !== 200 || responseData?.status === "error") {
       throw new Error(
         responseData?.message ||
-        "Failed to fetch simplified organization information"
+          "Failed to fetch simplified organization information"
       );
     }
 
@@ -97,9 +100,7 @@ export const getOrgSimplifiedDetail = async (profile_id: string) => {
 // List Organization Photos
 export const getOrgPhotos = async (profile_id: string) => {
   try {
-    const response = await apiClient.get(
-      `/organization/detail/${profile_id}/photos`
-    );
+    const response = await apiClient.get(`/profile/org/${profile_id}/photos`);
 
     const responseData = response.data;
 
@@ -125,7 +126,7 @@ export const getOrgPhotos = async (profile_id: string) => {
 export const getOrgTeamMembers = async (profile_id: string) => {
   try {
     const response = await apiClient.get(
-      `/organization/detail/${profile_id}/team_members`
+      `/profile/org/${profile_id}/detail/team_members`
     );
 
     const responseData = response.data;
@@ -152,7 +153,7 @@ export const getOrgTeamMembers = async (profile_id: string) => {
 export const getOrgDetailQA = async (profile_id: string) => {
   try {
     const response = await apiClient.get(
-      `/organization/detail/${profile_id}/qa`
+      `/profile/org/${profile_id}/detail/qa`
     );
 
     const responseData = response.data;
@@ -181,7 +182,7 @@ export const getOrgProfileId = async (data: { org_id: number }) => {
     await GetOrgProfileIdSchema.validate(data);
 
     const response = await apiClient.get(
-      `/organization/profile_id/${data.org_id}`
+      `/profile/org/${data.org_id}/profile_id`
     );
 
     const responseData = response.data;
@@ -254,12 +255,9 @@ export const getOrgSitesList = async (data: {
     if (data.sort_by) params.sort_by = data.sort_by;
     if (data.sort_dir) params.sort_dir = data.sort_dir;
 
-    const response = await apiClient.get(
-      `/organization/detail/${profile_id}/sites`,
-      {
-        params,
-      }
-    );
+    const response = await apiClient.get(`/profile/org/${profile_id}/sites`, {
+      params,
+    });
 
     const responseData = response.data;
 
@@ -282,13 +280,19 @@ export const getOrgSitesList = async (data: {
 };
 
 // Update Organization Profile ID (URL slug)
-export const updateOrgProfileId = async (data: { org_id: number; profile_id: string }) => {
+export const updateOrgProfileId = async (data: {
+  current_profile_id: string;
+  profile_id: string;
+}) => {
   try {
     await UpdateOrgProfileIdSchema.validate(data);
 
-    const response = await apiClient.put(`/organization/profile/${data.org_id}`, {
-      profile_id: data.profile_id,
-    });
+    const response = await apiClient.put(
+      `/profile/org/${data.current_profile_id}/profile-id`,
+      {
+        profile_id: data.profile_id,
+      }
+    );
 
     const responseData = response.data;
 
@@ -301,6 +305,8 @@ export const updateOrgProfileId = async (data: { org_id: number; profile_id: str
     return responseData; // { status, message, data: { org_id, org_uq_id, old_profile_id, new_profile_id } }
   } catch (error) {
     if (error instanceof Error) throw error;
-    throw new Error("An unexpected error occurred while updating organization profile_id");
+    throw new Error(
+      "An unexpected error occurred while updating organization profile_id"
+    );
   }
 };

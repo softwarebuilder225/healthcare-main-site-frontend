@@ -2,6 +2,7 @@ import * as Yup from "yup";
 import apiClient, { createClient } from "../client";
 import { AxiosError } from "axios";
 import { GetOrgsData } from "@/types/org";
+import { getOrgProfileId } from "../org";
 
 const GetOrgsDataSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -122,10 +123,25 @@ export const updateOrgProfile = async (data: {
   profile_id: string;
 }) => {
   try {
-    await UpdateOrgProfileSchema.validate(data);
+    const { org_id, profile_id } = data;
+
+    // Validate new profile_id only (org_id is used to resolve current profile_id)
+    await UpdateOrgProfileSchema.validate({ profile_id });
+
+    // Resolve current profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const currentProfileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!currentProfileId) {
+      throw new Error(
+        "Unable to resolve current organization profile_id from org_id"
+      );
+    }
+
     const response = await apiClient.put(
-      `/manage-orgs/profile/${data.org_id}`,
-      { profile_id: data.profile_id }
+      `/profile/org/${currentProfileId}/profile-id`,
+      { profile_id }
     );
 
     const responseData = response.data;
@@ -163,8 +179,20 @@ export const updateOrgLocation = async (data: {
   try {
     const { org_id, ...locationData } = data;
     await UpdateOrgLocationSchema.validate(locationData);
+
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for location update"
+      );
+    }
+
     const response = await apiClient.put(
-      `/manage-orgs/location/${org_id}`,
+      `/profile/org/${profileId}/location`,
       locationData
     );
 
@@ -200,8 +228,20 @@ export const updateOrgContact = async (data: {
   try {
     const { org_id, ...contactData } = data;
     await UpdateOrgContactSchema.validate(contactData);
+
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for contact update"
+      );
+    }
+
     const response = await apiClient.put(
-      `/manage-orgs/contact/${org_id}`,
+      `/profile/org/${profileId}/contact`,
       contactData
     );
 
@@ -237,8 +277,20 @@ export const updateOrgInfo = async (data: {
   try {
     const { org_id, ...infoData } = data;
     await UpdateOrgInfoSchema.validate(infoData);
+
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for info update"
+      );
+    }
+
     const response = await apiClient.put(
-      `/manage-orgs/info/${org_id}`,
+      `/profile/org/${profileId}/info`,
       infoData
     );
 
@@ -271,12 +323,20 @@ export const getOrgQADefinitions = async (params: {
     const { org_id, ...queryParams } = params;
     await GetOrgQADefinitionsSchema.validate(queryParams);
 
-    const response = await apiClient.get(
-      `/manage-orgs/qa/definitions/${org_id}`,
-      {
-        params: queryParams,
-      }
-    );
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for QA definitions"
+      );
+    }
+
+    const response = await apiClient.get(`/profile/org/${profileId}/qa/def`, {
+      params: queryParams,
+    });
 
     const responseData = response.data;
 
@@ -306,7 +366,22 @@ export const updateOrgQA = async (data: {
   try {
     const { org_id, ...qaData } = data;
     await UpdateOrgQASchema.validate(qaData);
-    const response = await apiClient.put(`/manage-orgs/qa/${org_id}`, qaData);
+
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for QA update"
+      );
+    }
+
+    const response = await apiClient.put(
+      `/profile/org/${profileId}/qa`,
+      qaData
+    );
 
     const responseData = response.data;
 
@@ -376,9 +451,6 @@ export const uploadOrgPhotos = async (data: {
     // Create FormData for file upload
     const formData = new FormData();
 
-    // Add org_id to FormData (required by parser, even though it's also in the path)
-    formData.append("org_id", data.org_id.toString());
-
     // Add photos to FormData
     Object.entries(data.photos).forEach(([photoId, photoInfo]) => {
       formData.append(`photos[${photoId}][file]`, photoInfo.file);
@@ -399,8 +471,19 @@ export const uploadOrgPhotos = async (data: {
       }
     });
 
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id: data.org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for photo upload"
+      );
+    }
+
     const response = await apiClient.post(
-      `/manage-orgs/photos/upload/${data.org_id}`,
+      `/profile/org/${profileId}/photos`,
       formData,
       {
         headers: {
@@ -430,20 +513,14 @@ export const uploadOrgPhotos = async (data: {
 };
 
 // List Organization Photos
-export const listOrgPhotos = async (data: {
-  org_id: number;
-  profile_id: string;
-}) => {
+export const listOrgPhotos = async (data: { profile_id: string }) => {
   try {
-    if (!data.org_id || typeof data.org_id !== "number") {
-      throw new Error("org_id is required and must be a number");
-    }
     if (!data.profile_id) {
       throw new Error("profile_id is required");
     }
 
     const response = await apiClient.get(
-      `/manage-orgs/photos/${data.org_id}/${data.profile_id}`
+      `/profile/org/${data.profile_id}/photos`
     );
 
     const responseData = response.data;
@@ -473,8 +550,20 @@ export const deleteOrgPhoto = async (data: {
 }) => {
   try {
     await OrgPhotoDeleteSchema.validate({ photo_id: data.photo_id });
+
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id: data.org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for photo delete"
+      );
+    }
+
     const response = await apiClient.delete(
-      `/manage-orgs/photos/${data.org_id}/${data.photo_id}`
+      `/profile/org/${profileId}/photos/${data.photo_id}`
     );
 
     const responseData = response.data;
@@ -503,7 +592,19 @@ export const deleteAllOrgPhotos = async (org_id: number) => {
     if (!org_id || typeof org_id !== "number") {
       throw new Error("org_id is required and must be a number");
     }
-    const response = await apiClient.delete(`/manage-orgs/photos/${org_id}`);
+
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for deleting all photos"
+      );
+    }
+
+    const response = await apiClient.delete(`/profile/org/${profileId}/photos`);
 
     const responseData = response.data;
 
@@ -526,20 +627,14 @@ export const deleteAllOrgPhotos = async (org_id: number) => {
 };
 
 // List Organization Profile Photos
-export const listOrgProfilePhotos = async (data: {
-  org_id: number;
-  profile_id: string;
-}) => {
+export const listOrgProfilePhotos = async (data: { profile_id: string }) => {
   try {
-    if (!data.org_id || typeof data.org_id !== "number") {
-      throw new Error("org_id is required and must be a number");
-    }
     if (!data.profile_id || typeof data.profile_id !== "string") {
       throw new Error("profile_id is required and must be a string");
     }
 
     const response = await apiClient.get(
-      `/manage-orgs/profile-photos/${data.org_id}/${data.profile_id}`
+      `/profile/org/${data.profile_id}/profile-photo`
     );
 
     const responseData = response.data;
@@ -580,12 +675,21 @@ export const uploadOrgProfilePhoto = async (data: {
 
     // Create FormData for file upload
     const formData = new FormData();
-    // Add org_id to FormData (required by parser, even though it's also in the path)
-    formData.append("org_id", data.org_id.toString());
     formData.append("profile_photo", data.photo, "org-profile-photo.webp");
 
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id: data.org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for profile photo upload"
+      );
+    }
+
     const response = await customClient.put(
-      `/manage-orgs/photos/profile_photo/upload/${data.org_id}`,
+      `/profile/org/${profileId}/profile-photo`,
       formData
     );
 
@@ -619,8 +723,20 @@ export const deleteOrgProfilePhoto = async (org_id: number) => {
     if (!org_id || typeof org_id !== "number") {
       throw new Error("org_id is required and must be a number");
     }
+
+    // Resolve profile_id from org_id
+    const profileResponse = await getOrgProfileId({ org_id });
+    const profileId =
+      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+
+    if (!profileId) {
+      throw new Error(
+        "Unable to resolve organization profile_id from org_id for profile photo delete"
+      );
+    }
+
     const response = await apiClient.delete(
-      `/manage-orgs/photos/profile_photo/delete/${org_id}`
+      `/profile/org/${profileId}/profile-photo`
     );
 
     const responseData = response.data;

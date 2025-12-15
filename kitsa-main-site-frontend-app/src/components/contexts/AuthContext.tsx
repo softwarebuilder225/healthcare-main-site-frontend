@@ -111,13 +111,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const checkAuthStatus = async (): Promise<boolean> => {
     const response = await authStatus(false);
 
+    console.log(" stil calling checkAuthStatus");
+
     if (response) {
       setIsAuthenticated(true);
     } else {
-      console.log("Auth check failed, logging out...");
-      setIsAuthenticated(false);
-      setUser(null);
-      await clearLocalStorage();
+      await logout();
       // Dispatch event to notify Header component to clear active org state
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
@@ -286,14 +285,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      // Call logout endpoint to clear httpOnly cookies
-      console.log("Logging out...");
       await logoutAPI();
     } catch (error) {
       console.error("Logout API error:", error);
     } finally {
-      // Clear all auth data from localStorage
-      clearLocalStorage();
+      // Also clear cookies via frontend route handler (in case backend didn't clear them)
+      try {
+        await fetch("/api/auth/clear-cookies", { method: "POST" });
+      } catch (error) {
+        console.error("Failed to clear cookies:", error);
+      }
 
       // Clear accessible apps cache
       clearAccessibleAppsCache();
@@ -302,6 +303,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(false);
       setUser(null);
       setIsLoadingUserData(false);
+
+      // Clear all auth data from localStorage
+      await clearLocalStorage();
 
       // Clean up interval
       if (authCheckIntervalRef.current) {

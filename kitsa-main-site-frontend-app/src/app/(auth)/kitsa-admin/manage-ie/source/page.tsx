@@ -196,7 +196,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Split"
-          link={`/kitsa-admin/manage-ie/${row.id}/split`}
+          link={`/kitsa-admin/manage-ie/source/${row.id}/split`}
         />
       ),
       sortable: false,
@@ -208,7 +208,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Map"
-          link={`/kitsa-admin/manage-ie/${row.id}/map`}
+          link={`/kitsa-admin/manage-ie/source/${row.id}/map`}
         />
       ),
       sortable: false,
@@ -220,7 +220,7 @@ export default function ManageIESourceDashboard() {
         <IESourceStatusCell
           value={value}
           label="Interim Criteria"
-          link={`/kitsa-admin/manage-ie/${row.id}/interim`}
+          link={`/kitsa-admin/manage-ie/source/${row.id}/interim`}
         />
       ),
       sortable: false,

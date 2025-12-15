@@ -1,17 +1,20 @@
 "use client";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import Link from "next/link";
-import { EditOutlined, PlusOutlined, DeleteOutlined, SaveOutlined, CloseCircleOutlined } from "@ant-design/icons";
+import {
+  EditOutlined,
+  PlusOutlined,
+  DeleteOutlined,
+  SaveOutlined,
+  CloseCircleOutlined,
+} from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
-import {
-  OrganizationData,
-  OrganizationFormData,
-} from "@/types/org";
+import { OrganizationData, OrganizationFormData } from "@/types/org";
 import {
   getOrgs,
   addOrg,
@@ -76,7 +79,7 @@ export default function OrganizationManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -207,7 +210,10 @@ export default function OrganizationManagementPage() {
       if (!row?.id) return;
       try {
         setSaving(true);
-        const resp = await updateOrgProfileId({ org_id: Number(row.id), profile_id: value.trim() });
+        const resp = await updateOrgProfileId({
+          current_profile_id: row.profile_id,
+          profile_id: value.trim(),
+        });
         const newPid = resp?.data?.new_profile_id ?? value.trim();
         showSuccessToast("Profile ID updated");
         onSaved?.(newPid);
@@ -220,7 +226,10 @@ export default function OrganizationManagementPage() {
     };
 
     return (
-      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="flex items-center gap-2"
+        onClick={(e) => e.stopPropagation()}
+      >
         <TextField
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -330,10 +339,11 @@ export default function OrganizationManagementPage() {
       sortable: true,
       renderCell: (row: OrganizationData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
-            ? "bg-orange-100 text-orange-800"
-            : "bg-blue-100 text-blue-800"
-            }`}
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.org_type === "kitsa"
+              ? "bg-orange-100 text-orange-800"
+              : "bg-blue-100 text-blue-800"
+          }`}
         >
           {row.org_type}
         </span>
@@ -350,11 +360,13 @@ export default function OrganizationManagementPage() {
           onSaved={(nextPid) => {
             // update local table data without refetch
             setData((prev) =>
-              prev.map((o) => (o.id === row.id ? { ...o, profile_id: nextPid } : o))
+              prev.map((o) =>
+                o.id === row.id ? { ...o, profile_id: nextPid } : o
+              )
             );
             // if active org matches, refresh active org data to keep header in sync
             if (activeOrganization?.org_uq_id === row.org_uq_id && user?.id) {
-              fetchUserOrgData(user.id).catch(() => { });
+              fetchUserOrgData(user.id).catch(() => {});
               window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
             }
           }}
@@ -587,15 +599,15 @@ export default function OrganizationManagementPage() {
 
       const payload = isReset
         ? {
-          org_type: undefined,
-          name: undefined,
-          website: undefined,
-        }
+            org_type: undefined,
+            name: undefined,
+            website: undefined,
+          }
         : {
-          org_type: getFilterValue("org_type", undefined),
-          name: getFilterValue("name", undefined),
-          website: getFilterValue("website", undefined),
-        };
+            org_type: getFilterValue("org_type", undefined),
+            name: getFilterValue("name", undefined),
+            website: getFilterValue("website", undefined),
+          };
 
       // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
@@ -668,9 +680,9 @@ export default function OrganizationManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );

@@ -4,11 +4,13 @@ import { AxiosError } from "axios";
 import { GetUserData, UpdateUserData } from "@/types/user";
 
 const GetUserDataSchema = Yup.object().shape({
-  user_id: Yup.string().required(),
+  // user_id is no longer required by the backend; keep it optional for callers
+  user_id: Yup.mixed().optional(),
 });
 
 const UpdateUserDataSchema = Yup.object().shape({
-  user_id: Yup.string().required(),
+  // user_id now comes from auth context on the backend; treat it as optional here
+  user_id: Yup.mixed().optional(),
   email: Yup.string().required(),
   name: Yup.string().required("Name is required"),
   company_name: Yup.string().optional(),
@@ -24,10 +26,9 @@ const UpdateUserDataSchema = Yup.object().shape({
 
 export const getUserProfile = async (data: GetUserData) => {
   try {
-    await GetUserDataSchema.validate(data);
-    const response = await apiClient.get("/user/profile", {
-      params: data,
-    });
+    // Validate but ignore the payload; backend uses auth context only
+    await GetUserDataSchema.validate(data || ({} as GetUserData));
+    const response = await apiClient.get("/profile/user/profile");
 
     if (response.status === 200) {
       if (response.data.status === "success") {
@@ -50,7 +51,12 @@ export const getUserProfile = async (data: GetUserData) => {
 export const updateUserProfile = async (data: UpdateUserData) => {
   try {
     await UpdateUserDataSchema.validate(data);
-    const response = await apiClient.put("/user/profile", data);
+
+    // Strip user_id from payload; backend derives it from auth context
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { user_id, ...payload } = data as any;
+
+    const response = await apiClient.put("/profile/user/profile", payload);
 
     if (response.status === 200) {
       if (response.data.status === "success") {
@@ -80,7 +86,7 @@ export const updateUserPhoto = async (photo: Blob) => {
   formData.append("file", photo, "profile-photo.jpg");
 
   try {
-    const response = await customClient.put("/user/profile/photo", formData);
+    const response = await customClient.put("/profile/user/photo", formData);
     console.log("Uploading profile photo response:", response);
 
     if (response.status === 200) {
