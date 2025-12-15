@@ -112,6 +112,14 @@ export default function SiteViewPage() {
     "site-details"
   );
 
+  const handleBackClick = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/s");
+    }
+  };
+
   useEffect(() => {
     if (!profileId) return;
     const initialize = async () => {
@@ -147,7 +155,9 @@ export default function SiteViewPage() {
 
   const fetchQADefinitions = async () => {
     try {
-      const responseData = await getQADefinitions({ include_inactive: false });
+      const responseData = await getQADefinitions(String(profileId), {
+        include_inactive: false,
+      });
       setQADefinitions(responseData.data?.groups || []);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch QA definitions.");
@@ -330,7 +340,7 @@ export default function SiteViewPage() {
     <div className="w-full">
       <div className="flex items-center justify-between mb-4">
         <button
-          onClick={() => router.back()}
+          onClick={handleBackClick}
           className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
         >
           <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />

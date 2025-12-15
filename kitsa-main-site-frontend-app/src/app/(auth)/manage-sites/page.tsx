@@ -8,30 +8,28 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ChipItems from "@/components/ui/ChipItems";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { filterManagedSites } from "@/app/api/manage-sites";
-import { ManageSite } from "@/types/sites/manage-site";
+import { getManagedSites } from "@/app/api/manage-sites";
 
 const ExpandedRow = ({ row }: { row: any }) => {
-  const { statistics } = row;
+  const { all_conditions, all_sponsors } = row;
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex flex-row gap-4 w-full">
-        {statistics.conditions && statistics.conditions.length > 0 && (
+        {all_conditions && all_conditions.length > 0 && (
           <div className="flex flex-col gap-2 w-1/2">
             <h3 className="text-body-sm font-semibold text-secondary-900">
               Conditions
             </h3>
-            <ChipItems items={statistics.conditions} />
+            <ChipItems items={all_conditions} />
           </div>
         )}
-        {statistics.sponsors && statistics.sponsors.length > 0 && (
+        {all_sponsors && all_sponsors.length > 0 && (
           <div className="flex flex-col gap-2 w-1/3">
             <h3 className="text-body-sm font-semibold text-secondary-900">
               Sponsors
             </h3>
-            <ChipItems items={statistics.sponsors} chipColor="warning" />
+            <ChipItems items={all_sponsors} chipColor="warning" />
           </div>
         )}
         {row.email ||
@@ -140,25 +138,22 @@ export default function ManageSitesPage() {
     return defaultFilters;
   });
 
-  const [data, setData] = useState<ManageSite[]>([]);
+  const [data, setData] = useState<any[]>([]);
 
   const columns = [
     {
       label: "Sites",
-      accessor: "location",
-      renderCell: (row: ManageSite, value: any, onEdit: (val: any) => void) => (
+      accessor: "name",
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <SiteDetailCell
           title="Edit Site Details"
-          name={row.location.name}
+          name={row.name}
           profile_id={row.profile_id}
-          city={row.location.city}
-          state={row.location.state}
-          zip={row.location.zip}
+          city={row.city}
+          state={row.state}
+          zip={row.zip}
           onViewDetails={() => {
-            // setSelectedSiteId(row.profile_id || row.id || null);
-            // setSelectedSiteName(row.name || "");
-            // setIsModalOpen(true);
-            router.push(`/manage-sites/${row.profile_id || row.id}`);
+            router.push(`/manage-sites/${row.profile_id}`);
           }}
         />
       ),
@@ -167,20 +162,20 @@ export default function ManageSitesPage() {
     },
     {
       label: "Total Trials",
-      accessor: "statistics.total_trials_count",
+      accessor: "total_trials_count",
       renderCell: (row: any) => (
         <div className="text-[#262626] text-sm font-semibold">
-          {row?.statistics?.total_trials_count || 0}
+          {row?.total_trials_count || 0}
         </div>
       ),
       sortable: true,
     },
     {
       label: "Active Trials",
-      accessor: "statistics.recruiting_trials_count",
+      accessor: "recruiting_trials_count",
       renderCell: (row: any) => (
         <div className="text-[#262626] text-sm font-semibold">
-          {row?.statistics?.recruiting_trials_count || 0}
+          {row?.recruiting_trials_count || 0}
         </div>
       ),
       sortable: true,
@@ -199,18 +194,11 @@ export default function ManageSitesPage() {
   });
   const [search, setSearch] = useState("");
 
-  // const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  // const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
-  //   null
-  // );
-  // const [selectedSiteName, setSelectedSiteName] = useState<string>("");
-
-  // Initialize data
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchManagedSites(false)]);
+        await fetchManagedSites(false);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -270,18 +258,18 @@ export default function ManageSitesPage() {
               "",
           };
 
-      const responseData = await filterManagedSites({
+      const responseData = await getManagedSites({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
 
-      const { sites } = responseData.data;
+      const { sites, pagination: responsePagination } = responseData?.data;
 
       setData(sites || []);
       setPagination((p) => ({
         ...p,
-        total: responseData.data.pagination?.total_items || 0,
+        total: responsePagination?.total_items || 0,
       }));
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch manage sites.");

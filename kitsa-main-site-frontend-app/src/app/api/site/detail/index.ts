@@ -2,7 +2,6 @@ import * as Yup from "yup";
 import apiClient from "../../client";
 import { GetSiteSimplifiedDetailsData } from "@/types/sites/details";
 
-
 // GET Site Detail Info - Retrieve site details without trials
 const GetSiteDetailInfoSchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
@@ -63,13 +62,9 @@ export const getSiteDetailInfo = async (data: { profile_id: string }) => {
   try {
     await GetSiteDetailInfoSchema.validate(data);
 
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.get("/site/detail/info", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/profile/sites/${data.profile_id}/detail/info`
+    );
 
     if (response.status === 200) {
       return response.data;
@@ -93,13 +88,16 @@ export const getSiteDetailTrials = async (data: any) => {
   try {
     await GetSiteDetailTrialsSchema.validate(data);
 
-    const { ...queryParams } = data;
+    const { profile_id, ...queryParams } = data;
 
-    const response = await apiClient.get("/site/detail/trials", {
-      params: {
-        ...queryParams,
-      },
-    });
+    const response = await apiClient.get(
+      `/profile/sites/${profile_id}/trials`,
+      {
+        params: {
+          ...queryParams,
+        },
+      }
+    );
 
     if (response.status === 200) {
       return response.data;
@@ -126,13 +124,9 @@ export const getSiteSimplifiedDetails = async (
     await GetSiteSimplifiedDetailsSchema.validate(data);
 
     // Build query parameters exactly as the backend expects them
-    const params: Record<string, string | number> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.get("/site/simplified_detail", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/profile/sites/${data.profile_id}/simplified`
+    );
 
     if (response.status === 200) {
       return response.data;
@@ -156,13 +150,9 @@ export const getSiteDetailQA = async (data: { profile_id: string }) => {
   try {
     await GetSiteDetailQASchema.validate(data);
 
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.get("/site/detail/qa", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/profile/sites/${data.profile_id}/detail/qa`
+    );
 
     if (response.status === 200) {
       return response.data;
@@ -189,7 +179,7 @@ export const getSiteDetailTeamMembers = async (data: {
     await GetSiteDetailTeamMembersSchema.validate(data);
 
     const response = await apiClient.get(
-      `/site/detail/team_members/${data.profile_id}`
+      `/profile/sites/${data.profile_id}/detail/team_members`
     );
 
     if (response.status === 200) {
@@ -214,9 +204,9 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
   try {
     await GetSiteProfileIdSchema.validate({ site_id });
 
-    const params: Record<string, number> = { site_id };
-
-    const response = await apiClient.get("/site/profile_id", { params });
+    const response = await apiClient.get(
+      `/profile/sites/${site_id}/profile_id`
+    );
 
     if (response.status === 200) {
       return response.data;
@@ -247,11 +237,15 @@ export const uploadSitePhotos = async (data: {
       throw new Error("Profile ID is required");
     }
 
-    const response = await apiClient.post("/site/photos/upload", data.photos, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    const response = await apiClient.post(
+      `/profile/sites/${data.profile_id}/photos`,
+      data.photos,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
 
     const responseData = response.data;
 
@@ -276,13 +270,9 @@ export const listSitePhotos = async (data: { profile_id: string }) => {
   try {
     await SitePhotosListSchema.validate(data);
 
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.get("/site/photos", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/profile/sites/${data.profile_id}/photos`
+    );
 
     if (response.status === 200) {
       return response.data;
@@ -308,13 +298,9 @@ export const deleteSitePhoto = async (data: {
   try {
     await SitePhotoDeleteSchema.validate(data);
 
-    const params: Record<string, string | number> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.delete(`/site/photos/${data.photo_id}`, {
-      params,
-    });
+    const response = await apiClient.delete(
+      `/profile/sites/${data.profile_id}/photos/${data.photo_id}`
+    );
 
     if (response.status === 200) {
       return response.data;
@@ -335,13 +321,9 @@ export const deleteAllSitePhotos = async (data: { profile_id: string }) => {
   try {
     await SitePhotosDeleteAllSchema.validate(data);
 
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
-
-    const response = await apiClient.delete("/site/photos", {
-      params,
-    });
+    const response = await apiClient.delete(
+      `/profile/sites/${data.profile_id}/photos`
+    );
 
     if (response.status === 200) {
       return response.data;

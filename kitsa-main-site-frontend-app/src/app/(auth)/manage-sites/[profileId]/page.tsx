@@ -127,7 +127,7 @@ export default function SiteManagePage() {
 
   const fetchQADefinitions = async () => {
     try {
-      const responseData: any = await getQADefinitions({
+      const responseData: any = await getQADefinitions(String(profileId), {
         include_inactive: false,
       });
       setQADefinitions(responseData.data?.groups || []);

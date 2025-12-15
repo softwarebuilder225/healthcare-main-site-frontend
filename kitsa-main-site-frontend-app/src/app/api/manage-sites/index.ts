@@ -3,7 +3,7 @@ import apiClient from "../client";
 import { ManageSiteFilter } from "@/types/sites/manage-site";
 
 // GET Managed Sites - Retrieve sites managed by the active organization
-const FilterManagedSiteSchema = Yup.object().shape({
+const GetManagedSiteSchema = Yup.object().shape({
   page: Yup.number().min(0).optional(),
   limit: Yup.number().min(1).max(100).optional(),
 
@@ -56,11 +56,11 @@ const AddSiteTrialSchema = Yup.object().shape({
 
 const DeleteSiteTrialSchema = Yup.object().shape({
   profile_id: Yup.string().required("profile_id is required"),
-  nct_id: Yup.string().required("nct_id is required"),
+  trial_id: Yup.number().required("trial_id is required"),
 });
 
 const ListTrialsFromSiteSchema = Yup.object().shape({
-  site_id: Yup.number().required("site_id is required"),
+  profile_id: Yup.string().required("profile_id is required"),
   page: Yup.number().min(0).optional(),
   limit: Yup.number().min(1).max(100).optional(),
   sort_by: Yup.string().optional(),
@@ -183,9 +183,9 @@ const SyncGoogleMapsDataSchema = Yup.object().shape({
 });
 
 // Sites List
-export const filterManagedSites = async (data: ManageSiteFilter = {}) => {
+export const getManagedSites = async (data: ManageSiteFilter = {}) => {
   try {
-    await FilterManagedSiteSchema.validate(data);
+    await GetManagedSiteSchema.validate(data);
 
     const params: Record<string, string | number | string[]> = {};
 
@@ -193,7 +193,7 @@ export const filterManagedSites = async (data: ManageSiteFilter = {}) => {
     params.limit = data.limit ?? 20;
 
     if (data.search) params.search = data.search;
-    if (data.tags && data.tags.length > 0) params.tags = data.tags;
+    if (data.tags && data.tags.length > 0) params.org_tags = data.tags;
     if (data.city) params.city = data.city;
     if (data.state) params.state = data.state;
     if (data.zip) params.zip = data.zip;
@@ -207,7 +207,7 @@ export const filterManagedSites = async (data: ManageSiteFilter = {}) => {
     if (data.facility_name) params.facility_name = data.facility_name;
     if (data.nct_id) params.nct_id = data.nct_id;
 
-    const response = await apiClient.get("/manage-sites/list", { params });
+    const response = await apiClient.get("/profile/org/sites", { params });
 
     if (response.status === 200) {
       return response.data;
@@ -232,7 +232,7 @@ export const updateSiteContact = async (profile_id: string, data: any) => {
   try {
     await UpdateSiteContactSchema.validate(data);
     const response = await apiClient.put(
-      `/manage-sites/contact/${profile_id}`,
+      `/profile/sites/${profile_id}/contact`,
       data
     );
 
@@ -258,14 +258,18 @@ export const updateSiteContact = async (profile_id: string, data: any) => {
 
 // QA Definitions (list)
 export const getQADefinitions = async (
+  profile_id: string,
   params: { include_inactive?: boolean } = {}
 ) => {
   try {
     await GetQADefinitionsSchema.validate(params);
 
-    const response = await apiClient.get("/manage-sites/qa/definitions", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/profile/sites/${profile_id}/qa/def`,
+      {
+        params,
+      }
+    );
 
     const responseData = response.data;
 
@@ -295,7 +299,7 @@ export const updateSiteQA = async (
   try {
     await UpdateSiteQASchema.validate(data);
     const response = await apiClient.put(
-      `/manage-sites/qa/${profile_id}`,
+      `/profile/sites/${profile_id}/qa`,
       data
     );
 
@@ -328,7 +332,11 @@ export const addSiteTrial = async (data: {
 }) => {
   try {
     await AddSiteTrialSchema.validate(data);
-    const response = await apiClient.post("/manage-sites/trials/add", data);
+    const { profile_id, ...payload } = data;
+    const response = await apiClient.post(
+      `/profile/sites/${profile_id}/trials`,
+      payload
+    );
 
     const responseData = response.data;
 
@@ -351,11 +359,14 @@ export const addSiteTrial = async (data: {
 // Delete/Hide Site Trial
 export const deleteSiteTrial = async (data: {
   profile_id: string;
-  nct_id: string;
+  trial_id: number;
 }) => {
   try {
     await DeleteSiteTrialSchema.validate(data);
-    const response = await apiClient.post("/manage-sites/trials/delete", data);
+    const { profile_id, trial_id } = data;
+    const response = await apiClient.delete(
+      `/profile/sites/${profile_id}/trials/${trial_id}`
+    );
 
     const responseData = response.data;
 
@@ -379,7 +390,7 @@ export const deleteSiteTrial = async (data: {
 
 // List Trials From Site
 export const listTrialsFromSite = async (data: {
-  site_id: number;
+  profile_id: string;
   page?: number;
   limit?: number;
   sort_by?: string;
@@ -387,17 +398,20 @@ export const listTrialsFromSite = async (data: {
 }) => {
   try {
     await ListTrialsFromSiteSchema.validate(data);
+    const { profile_id } = data;
     const params: Record<string, string | number> = {
-      site_id: data.site_id,
       page: data.page ?? 0,
       limit: data.limit ?? 20,
     };
     if (data.sort_by) params.sort_by = data.sort_by;
     if (data.sort_dir) params.sort_dir = data.sort_dir;
 
-    const response = await apiClient.get("/manage-sites/trials/list", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/profile/sites/${profile_id}/trials`,
+      {
+        params,
+      }
+    );
 
     const responseData = response.data;
 
@@ -423,9 +437,10 @@ export const listTrialsFromSite = async (data: {
 export const createSiteTeamMember = async (data: CreateSiteTeamMemberData) => {
   try {
     await CreateSiteMemberSchema.validate(data);
+    const { profile_id, ...payload } = data;
     const response = await apiClient.post(
-      "/manage-sites/team-members/create",
-      data
+      `/profile/sites/${profile_id}/team-members`,
+      payload
     );
 
     const responseData = response.data;
@@ -450,13 +465,14 @@ export const createSiteTeamMember = async (data: CreateSiteTeamMemberData) => {
 
 // Update Site Team Member
 export const updateSiteTeamMember = async (
+  profile_id: string,
   memberId: number,
   data: UpdateSiteTeamMemberData
 ) => {
   try {
     await UpdateSiteMemberSchema.validate(data);
     const response = await apiClient.put(
-      `/manage-sites/team-members/${memberId}`,
+      `/profile/sites/${profile_id}/team-members/${memberId}`,
       data
     );
 
@@ -481,10 +497,13 @@ export const updateSiteTeamMember = async (
 };
 
 // Delete Site Team Member
-export const deleteSiteTeamMember = async (memberId: number) => {
+export const deleteSiteTeamMember = async (
+  profile_id: string,
+  memberId: number
+) => {
   try {
     const response = await apiClient.delete(
-      `/manage-sites/team-members/${memberId}`
+      `/profile/sites/${profile_id}/team-members/${memberId}`
     );
 
     const responseData = response.data;
@@ -522,7 +541,7 @@ export const getLocationDataGoogleMaps = async (data: {
   try {
     await GetLocationDataGoogleMapsSchema.validate(data);
     const response = await apiClient.post(
-      "/manage-sites/google-maps/get-location-data",
+      "/profile/sites/google-maps/fetch",
       data
     );
 
@@ -555,7 +574,7 @@ export const syncSiteDataGoogleMaps = async (data: {
   try {
     await SyncGoogleMapsDataSchema.validate(data);
     const response = await apiClient.post(
-      "/manage-sites/google-maps/sync-site-data",
+      "/profile/sites/google-maps/sync",
       data
     );
 
