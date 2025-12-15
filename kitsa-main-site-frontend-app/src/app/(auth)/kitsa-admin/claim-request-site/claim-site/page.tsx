@@ -112,7 +112,7 @@ export default function KitsaAdminClaimSitePage() {
       renderCell: (row: any) => <>{row?.site_info?.locations[0]?.name || ""}</>,
     },
     {
-      label: "Contact Name",
+      label: "Name",
       accessor: "name",
       sortable: true,
     },
