@@ -1352,50 +1352,6 @@ export default function SiteManagePage() {
             </div>
           </MainCard>
 
-          {/* Team & Expertise */}
-          <TeamCard
-            title="Team & Expertise"
-            className="mt-4"
-            icon="/images/Sites/team.svg"
-            qaData={qaData}
-            showWhenEmpty={true}
-            showEditIcon={true}
-            onEditClick={() => setIsTeamExpertiseModalOpen(true)}
-          />
-
-          {/* Capabilities & Experience */}
-          <CapabilitiesCard
-            title="Capabilities & Experience"
-            className="mt-4"
-            icon="/images/Sites/capabilities.svg"
-            qaData={qaData}
-            showWhenEmpty={true}
-            showEditIcon={true}
-            onEditClick={() => setIsCapabilitiesModalOpen(true)}
-          />
-
-          {/* Infrastructure */}
-          <InfrastructureCard
-            title="Infrastructure"
-            className="mt-4"
-            icon="/images/Sites/infrastructure.svg"
-            qaData={qaData}
-            showWhenEmpty={true}
-            showEditIcon={true}
-            onEditClick={() => setIsInfrastructureModalOpen(true)}
-          />
-
-          {/* About */}
-          <AboutCard
-            title="About"
-            className="mt-4"
-            icon="/images/Sites/overview.svg"
-            qaData={qaData}
-            showWhenEmpty={true}
-            showEditIcon={true}
-            onEditClick={() => setIsAboutModalOpen(true)}
-          />
-
           {/* Primary Contact Section */}
           <MainCard
             className="p-4"
@@ -1452,6 +1408,50 @@ export default function SiteManagePage() {
               )}
             </div>
           </MainCard>
+
+          {/* Team & Expertise */}
+          <TeamCard
+            title="Team & Expertise"
+            className="mt-4"
+            icon="/images/Sites/team.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsTeamExpertiseModalOpen(true)}
+          />
+
+          {/* Capabilities & Experience */}
+          <CapabilitiesCard
+            title="Capabilities & Experience"
+            className="mt-4"
+            icon="/images/Sites/capabilities.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsCapabilitiesModalOpen(true)}
+          />
+
+          {/* Infrastructure */}
+          <InfrastructureCard
+            title="Infrastructure"
+            className="mt-4"
+            icon="/images/Sites/infrastructure.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsInfrastructureModalOpen(true)}
+          />
+
+          {/* About */}
+          <AboutCard
+            title="About"
+            className="mt-4"
+            icon="/images/Sites/overview.svg"
+            qaData={qaData}
+            showWhenEmpty={true}
+            showEditIcon={true}
+            onEditClick={() => setIsAboutModalOpen(true)}
+          />
         </div>
       )}
 

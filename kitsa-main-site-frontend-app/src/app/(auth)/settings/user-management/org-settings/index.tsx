@@ -1,22 +1,13 @@
-// Updated OrganizationManagementPage.tsx - Complete with inline message handling
 "use client";
-import React, { useEffect, useState, useRef } from "react";
-import { EditOutlined } from "@ant-design/icons";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import Table from "@/components/ui/table/Table";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
-import EditOrganizationModal from "./EditOrgModal";
-import { OrganizationData, OrganizationFormData } from "@/types/org";
-import {
-  updateOrgInfo,
-  updateOrgContact,
-  updateOrgLocation,
-  uploadOrgProfilePhoto,
-  deleteOrgProfilePhoto,
-} from "@/app/api/manage-orgs";
+import { OrganizationData } from "@/types/org";
 import { getOrgInfo } from "@/app/api/org";
 
 import ProfileImage from "@/components/ui/ProfileImage";
+import Button from "@/components/ui/Button";
 
 export default function OrganizationManagementSection({
   activeOrganization,
@@ -30,113 +21,16 @@ export default function OrganizationManagementSection({
     } | null>
   >;
 }) {
-  // Modal state
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [selectedOrganization, setSelectedOrganization] =
-    useState<OrganizationData | null>(null);
-
-  const handleEditOrganization = (orgId: number) => {
-    const organization = data.find((org) => org.id === orgId);
-    if (organization) {
-      setSelectedOrganization(organization);
-      setIsEditModalOpen(true);
-    }
-  };
-
-  const handleSaveOrganization = async (formData: OrganizationFormData) => {
-    try {
-      if (!selectedOrganization?.id) {
-        throw new Error("Organization ID is required");
-      }
-
-      const orgId = selectedOrganization.id;
-
-      // Handle photo operations first (upload or delete)
-      if (formData.shouldDeletePhoto) {
-        try {
-          await deleteOrgProfilePhoto(orgId);
-        } catch (error: any) {
-          setPageNotification({
-            type: "error",
-            text: error?.message || "Failed to delete profile photo",
-          });
-          throw error;
-        }
-      } else if (formData.croppedPhotoBlob) {
-        try {
-          await uploadOrgProfilePhoto({
-            org_id: orgId,
-            photo: formData.croppedPhotoBlob,
-          });
-        } catch (error: any) {
-          setPageNotification({
-            type: "error",
-            text: error?.message || "Failed to upload profile photo",
-          });
-          throw error;
-        }
-      }
-
-      // Update organization info (name, description)
-      const infoPromise = updateOrgInfo({
-        org_id: orgId,
-        name: formData.name,
-        description: formData.description || undefined,
-      });
-
-      // Update organization contact (website_url, phone, email)
-      const contactPromise = updateOrgContact({
-        org_id: orgId,
-        website_url: formData.website || undefined,
-        phone: formData.phone || undefined,
-        email: formData.email || undefined,
-      });
-
-      // Update organization location (address fields)
-      const locationPromise = updateOrgLocation({
-        org_id: orgId,
-        address1: formData.address1 || undefined,
-        address2: formData.address2 || undefined,
-        city: formData.city || undefined,
-        state: formData.state || undefined,
-        postal_code: formData.postal_code || undefined,
-        country: formData.country || undefined,
-      });
-
-      // Execute all updates in parallel
-      await Promise.all([infoPromise, contactPromise, locationPromise]);
-
-      setPageNotification({
-        type: "success",
-        text: "Organization updated successfully!",
-      });
-
-      setIsEditModalOpen(false);
-
-      // Refresh the data
-      if (activeOrganization?.id) {
-        await fetchOrganizationData(Number(activeOrganization.id));
-      }
-    } catch (error: any) {
-      setPageNotification({
-        type: "error",
-        text: error?.message || "Failed to update organization",
-      });
-      throw error;
-    }
-  };
+  const router = useRouter();
 
   const [data, setData] = useState<OrganizationData[]>([]);
 
-  // Helper function to determine if editing should be disabled for an org
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization?.id) return true;
 
     if (activeOrganization.org_uq_id === "kitsa") {
       return !["admin", "superadmin"].includes(activeOrganization.role);
     } else {
-      // For other organizations, user can only edit within their own organization
-      // and only if they are admin or superadmin
       return (
         row.org_uq_id !== activeOrganization.org_uq_id ||
         !["admin", "superadmin"].includes(activeOrganization.role)
@@ -144,7 +38,6 @@ export default function OrganizationManagementSection({
     }
   };
 
-  // Updated columns to match the organization data structure
   const columns = [
     {
       label: "",
@@ -256,59 +149,39 @@ export default function OrganizationManagementSection({
       },
     },
     {
-      label: "Description",
-      accessor: "description",
-      sortable: false,
-      renderCell: (row: OrganizationData) =>
-        row.description ? (
-          <span className="text-sm" title={row.description}>
-            {row.description.length > 50
-              ? `${row.description.substring(0, 50)}...`
-              : row.description}
-          </span>
-        ) : (
-          <span className="text-gray-400">No description</span>
-        ),
-    },
-    {
-      label: "Actions",
+      label: "",
       accessor: "action",
       renderCell: (row: OrganizationData) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: <EditOutlined className="text-blue-500" />,
-              onClick: () => handleEditOrganization(row.id),
-              ariaLabel: "edit-organization",
-              disabled: isEditingDisabled(row),
-            },
-          ]}
+        <Button
+          variant="quaternary"
+          size="small"
+          title={"Edit Profile"}
+          className="whitespace-nowrap shadow-none"
+          disabled={isEditingDisabled(row)}
+          onClick={(e) => {
+            router.push(`/manage-org/${row.profile_id}`);
+          }}
         />
       ),
     },
   ];
 
   const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
 
-  // Use refs to track the previous values to prevent unnecessary API calls
-  const isInitialLoadRef = useRef(true);
-
-  // Single useEffect to handle both initial load and pagination changes
   useEffect(() => {
-    // Check if this is initial load or if page/pageSize actually changed
-    const shouldFetch = isInitialLoadRef.current;
-
-    if (shouldFetch) {
-      if (activeOrganization?.id) {
-        // Fetch organization data only if org_id is available
-        fetchOrganizationData(Number(activeOrganization?.id));
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await fetchOrganizationData(Number(activeOrganization?.id));
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+        setIsInitialLoad(false);
       }
-
-      // Mark initial load as complete
-      if (isInitialLoadRef.current) {
-        isInitialLoadRef.current = false;
-      }
-    }
+    };
+    initializeData();
   }, []);
 
   const fetchOrganizationData = async (orgId: number) => {
@@ -378,14 +251,6 @@ export default function OrganizationManagementSection({
           />
         </div>
       </div>
-
-      {/* Edit Modal */}
-      <EditOrganizationModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        organization={selectedOrganization}
-        onSave={handleSaveOrganization}
-      />
     </div>
   );
 }

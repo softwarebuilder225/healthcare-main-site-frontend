@@ -520,6 +520,54 @@ export default function SiteViewPage() {
               </div>
             )}
 
+          {/* Primary Contact Section */}
+          {(primaryContact?.name ||
+            primaryContact?.role ||
+            primaryContact?.email ||
+            primaryContact?.phone) && (
+            <MainCard
+              className="p-4"
+              border={true}
+              boxShadow={true}
+              rounded="rounded-lg"
+            >
+              <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
+                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
+                <h2 className="text-base font-medium text-[#133882]">
+                  Primary Contact
+                </h2>
+              </div>
+
+              <div className="space-y-4">
+                {/* Primary Contact */}
+                {primaryContact?.name && (
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                    >
+                      {getInitials(primaryContact.name)}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-medium text-gray-800">
+                          {primaryContact.name}
+                        </h3>
+                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
+                          Primary
+                        </span>
+                      </div>
+                      {primaryContact.role && (
+                        <p className="text-sm text-gray-500">
+                          {primaryContact.role}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </MainCard>
+          )}
+
           {/* Conditions */}
           {formattedConditions.length > 0 && (
             <Card
@@ -577,54 +625,6 @@ export default function SiteViewPage() {
             icon="/images/Sites/overview.svg"
             qaData={qaData}
           />
-
-          {/* Key Contacts Section */}
-          {(primaryContact?.name ||
-            primaryContact?.role ||
-            primaryContact?.email ||
-            primaryContact?.phone) && (
-            <MainCard
-              className="p-4"
-              border={true}
-              boxShadow={true}
-              rounded="rounded-lg"
-            >
-              <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
-                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
-                <h2 className="text-base font-medium text-[#133882]">
-                  Primary Contact
-                </h2>
-              </div>
-
-              <div className="space-y-4">
-                {/* Primary Contact */}
-                {primaryContact?.name && (
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                    >
-                      {getInitials(primaryContact.name)}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-gray-800">
-                          {primaryContact.name}
-                        </h3>
-                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                          Primary
-                        </span>
-                      </div>
-                      {primaryContact.role && (
-                        <p className="text-sm text-gray-500">
-                          {primaryContact.role}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </MainCard>
-          )}
         </div>
       )}
 

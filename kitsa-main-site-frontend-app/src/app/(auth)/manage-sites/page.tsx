@@ -146,7 +146,7 @@ export default function ManageSitesPage() {
       accessor: "name",
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <SiteDetailCell
-          title="Edit Site Details"
+          title="Edit Profile"
           name={row.name}
           profile_id={row.profile_id}
           city={row.city}
