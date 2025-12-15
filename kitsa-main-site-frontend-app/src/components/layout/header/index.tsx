@@ -159,34 +159,9 @@ const Header: React.FC = () => {
     setTcChoice(
       tcAccepted === true ? "accept" : tcAccepted === false ? "decline" : ""
     );
-
-    // Resolve orgId for selected org
-    const orgIdCandidate =
-      selectedOrgUqId && availableOrganizations
-        ? availableOrganizations.find((org) => org.org_uq_id === selectedOrgUqId)?.id
-        : undefined;
-    const orgId: number = Number(orgIdCandidate);
-
-    const userId = user?.id ? Number(user.id) : undefined;
-    const version = tcDef?.version;
-
-    const readKey = getTcReadKey(userId, orgId, version);
-    if (readKey) {
-      const persisted = localStorage.getItem(readKey);
-      setHasReachedBottom(persisted === "true");
-    } else {
-      // Fallback: if we can’t build a key, don’t block on scroll
-      setHasReachedBottom(false);
-    }
-  }, [
-    isTcUnknownModalOpen,
-    isTcRequiredModalOpen,
-    tcAccepted,
-    selectedOrgUqId,
-    availableOrganizations,
-    tcDef?.version,
-    user?.id
-  ]);
+    // Reset bottom detection when opening either modal
+    setHasReachedBottom(false);
+  }, [isTcUnknownModalOpen, isTcRequiredModalOpen, tcAccepted]);
 
   // Get filtered menus based on app permissions
   useEffect(() => {
@@ -324,7 +299,7 @@ const Header: React.FC = () => {
         // open modal when not accepted; otherwise proceed to switch
         if (nextVal !== true) {
           setIsTcRequiredModalOpen(true);
-          // stop loading because we’re not switching yet
+          // stop loading because we're not switching yet
           setUpdatingActiveOrg(false);
           return;
         }
@@ -411,46 +386,6 @@ const Header: React.FC = () => {
     }
   }, [user?.id, activeOrganization?.id]);
 
-  // Fetch latest Terms & Conditions definition on load
-  useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    (async () => {
-      setLoadingTcDef(true);
-      try {
-        const orgIdCandidate =
-          selectedOrgUqId && availableOrganizations
-            ? availableOrganizations.find((org) => org.org_uq_id === selectedOrgUqId)?.id
-            : undefined;
-        const orgId: number = Number(orgIdCandidate);
-
-        const def: any = await getLatestTermsConditionsDef(true, orgId);
-        if (cancelled) return;
-        setTcDef(def);
-        if (typeof def.tc_accept !== "undefined") {
-          const nextVal =
-            def.tc_accept === true
-              ? true
-              : def.tc_accept === false
-                ? false
-                : null;
-          setTcAccepted(nextVal);
-          localStorage.setItem(
-            `user-${user.id}-${orgId}-tc-accepted`,
-            nextVal === null ? "null" : String(nextVal)
-          );
-        }
-      } catch (error) {
-        console.error("Failed to fetch latest Terms & Conditions definition:", error);
-      } finally {
-        if (!cancelled) setLoadingTcDef(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id, selectedOrgUqId, availableOrganizations]);
-
   const handleUpdateTcAccepted = async (value: boolean | null) => {
     if (!user) return;
 
@@ -536,11 +471,12 @@ const Header: React.FC = () => {
     loading: boolean;
     def: TcDef;
     className?: string;
-    onReachedBottomChange?: (atBottom: boolean) => void;
+    onReachedBottomChange?: (atBottom: boolean) => void; // NEW
   }> = ({ loading, def, className, onReachedBottomChange }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
 
+    // Use IntersectionObserver to detect reaching the bottom, and latch once reached
     useEffect(() => {
       const container = containerRef.current;
       const sentinel = bottomSentinelRef.current;
@@ -550,10 +486,14 @@ const Header: React.FC = () => {
         (entries) => {
           const entry = entries[0];
           if (entry.isIntersecting) {
+            // Latch true once bottom is reached; do not unset to avoid flicker
             onReachedBottomChange(true);
           }
         },
-        { root: container, threshold: 1.0 }
+        {
+          root: container,
+          threshold: 1.0,
+        }
       );
 
       observer.observe(sentinel);
@@ -642,7 +582,7 @@ const Header: React.FC = () => {
     );
   };
 
-  // Persist the “read to bottom” latch whenever it becomes true.
+  // Persist the "read to bottom" latch whenever it becomes true.
   useEffect(() => {
     if (!hasReachedBottom) return;
 
@@ -904,12 +844,11 @@ const Header: React.FC = () => {
                     onClick={() => setTcChoice("accept")}
                     startIcon={
                       tcChoice === "accept" ? (
-                        <CheckboxChecked className="mr-1" />
+                        <CheckboxChecked className="w-4 h-4" />
                       ) : (
-                        <CheckboxUnchecked className="mr-1" />
+                        <CheckboxUnchecked className="w-4 h-4" />
                       )
                     }
-                    aria-pressed={tcChoice === "accept"}
                   />
                   <Button
                     variant="secondary"
@@ -918,12 +857,11 @@ const Header: React.FC = () => {
                     onClick={() => setIsDeclineConfirmOpen(true)}
                     startIcon={
                       tcChoice === "decline" ? (
-                        <CheckboxChecked className="mr-1" />
+                        <CheckboxChecked className="w-4 h-4" />
                       ) : (
-                        <CheckboxUnchecked className="mr-1" />
+                        <CheckboxUnchecked className="w-4 h-4" />
                       )
                     }
-                    aria-pressed={tcChoice === "decline"}
                   />
                 </div>
               )}
@@ -983,12 +921,11 @@ const Header: React.FC = () => {
                     onClick={() => setTcChoice("accept")}
                     startIcon={
                       tcChoice === "accept" ? (
-                        <CheckboxChecked className="mr-1" />
+                        <CheckboxChecked className="w-4 h-4" />
                       ) : (
-                        <CheckboxUnchecked className="mr-1" />
+                        <CheckboxUnchecked className="w-4 h-4" />
                       )
                     }
-                    aria-pressed={tcChoice === "accept"}
                   />
                   <Button
                     variant="secondary"
@@ -997,12 +934,11 @@ const Header: React.FC = () => {
                     onClick={() => setIsDeclineConfirmOpen(true)}
                     startIcon={
                       tcChoice === "decline" ? (
-                        <CheckboxChecked className="mr-1" />
+                        <CheckboxChecked className="w-4 h-4" />
                       ) : (
-                        <CheckboxUnchecked className="mr-1" />
+                        <CheckboxUnchecked className="w-4 h-4" />
                       )
                     }
-                    aria-pressed={tcChoice === "decline"}
                   />
                 </div>
               )}
