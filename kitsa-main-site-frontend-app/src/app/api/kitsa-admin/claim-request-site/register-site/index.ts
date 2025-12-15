@@ -7,14 +7,13 @@ const filterSiteRegisterRequestsSchema = Yup.object().shape({
   limit: Yup.number().required(),
   status: Yup.string().optional(),
   site_name: Yup.string().optional(),
-  contact_email: Yup.string().optional(),   // added
+  contact_email: Yup.string().optional(),
   contact_name: Yup.string().optional(),
   site_city: Yup.string().optional(),
   site_state: Yup.string().optional(),
   site_country: Yup.string().optional(),
-  search_query: Yup.string().optional(),    // fixed typo
-  tags: Yup.array().of(Yup.string()).optional(), // added
-  notes: Yup.string().optional(),                 // added
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
 });
 
 const createSiteRegisterRequestSchema = Yup.object().shape({
