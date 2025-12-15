@@ -255,7 +255,6 @@ export default function InformationPage() {
     if (!profileId || !orgDetails?.org_id) return;
     try {
       const responseData = await listOrgPhotos({
-        org_id: orgDetails.org_id,
         profile_id: String(profileId),
       });
       if (responseData?.status === "success") {
