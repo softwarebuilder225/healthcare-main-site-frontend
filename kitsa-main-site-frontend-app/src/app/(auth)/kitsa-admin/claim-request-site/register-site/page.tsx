@@ -107,13 +107,6 @@ export default function KitsaAdminRegisterSitePage() {
       type: "text" as const,
       value: "",
     },
-    {
-      key: "search_query",
-      label: "Keyword",
-      chipLabel: "Keyword",
-      type: "text" as const,
-      value: "",
-    },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -368,7 +361,6 @@ export default function KitsaAdminRegisterSitePage() {
             status: undefined,
             tags: undefined,
             notes: undefined,
-            search_query: undefined,
           }
           : {
             site_name: filters.find((f) => f.key === "site_name")?.value || undefined,
@@ -379,7 +371,6 @@ export default function KitsaAdminRegisterSitePage() {
               (filters.find((f) => f.key === "tags")?.value as any[])
                 ?.map((t: any) => (typeof t === "string" ? t : t.value)) || undefined,
             notes: filters.find((f) => f.key === "notes")?.value || undefined,
-            search_query: filters.find((f) => f.key === "search_query")?.value || undefined,
           };
 
         const responseData = await filterSiteRegisterRequests({
