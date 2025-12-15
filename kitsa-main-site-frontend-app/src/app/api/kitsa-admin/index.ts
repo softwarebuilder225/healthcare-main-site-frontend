@@ -59,11 +59,6 @@ const kitsaAdminUserDeleteSchema = Yup.object().shape({
   org_id: Yup.string().required(),
 });
 
-const kitsaAdminIEDashboardSchema = Yup.object().shape({
-  page: Yup.number().required(),
-  limit: Yup.number().required(),
-});
-
 const kitsaAdminIEPreProcessDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   version_id: Yup.number().required(),
@@ -72,24 +67,6 @@ const kitsaAdminIEPreProcessDetailSchema = Yup.object().shape({
 
 const kitsaAdminIEPreProcessNextSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
-});
-
-const kitsaAdminIESplitDetailSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-});
-
-const kitsaAdminIESplitEditSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-  criteria: Yup.array().optional(),
-});
-
-const kitsaAdminIESplitGenerateSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-  source_criteria: Yup.string().optional(),
-  confirm: Yup.boolean().required(),
 });
 
 const kitsaAdminIECQMDetailSchema = Yup.object().shape({
@@ -114,16 +91,6 @@ const kaIEGlobalQueriesLoadSchema = Yup.object().shape({
 });
 
 const kaIEGlobalQueriesSaveSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number().required(),
-});
-
-const kaIELocalQueriesLoadSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
-  version_id: Yup.number().required(),
-});
-
-const kaIELocalQueriesSaveSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   version_id: Yup.number().required(),
 });
@@ -261,24 +228,6 @@ interface IEPreProcessNextData {
   nct_id: string;
 }
 
-interface IESplitDetailData {
-  nct_id: string;
-  version_id: number;
-}
-
-interface IESplitEditData {
-  nct_id: string;
-  version_id: number;
-  criteria?: any[];
-}
-
-interface IESplitGenerateData {
-  nct_id: string;
-  version_id: number;
-  source_criteria?: string;
-  confirm: boolean;
-}
-
 interface IECQMDetailData {
   nct_id: string;
   version_id: number;
@@ -297,11 +246,6 @@ interface IECQMGenerateData {
 
 interface IEGlobalQueriesData {
   nct_id: string;
-  version_id: number;
-}
-
-interface IELocalQueriesData {
-  trial_id: number;
   version_id: number;
 }
 
@@ -581,28 +525,6 @@ export const kitsaAdminUserDelete = async (data: UserDeleteData) => {
   }
 };
 
-export const kitsaAdminIEDashboard = async (data: DashboardData) => {
-  try {
-    await kitsaAdminIEDashboardSchema.validate(data);
-    const response = await apiClient.post("/kitsa_admin/ie/dashboard", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch IE dashboard");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching IE dashboard"
-      );
-    }
-  }
-};
-
 export const kitsaAdminIEPreProcessDetail = async (
   data: IEPreProcessDetailData
 ) => {
@@ -653,71 +575,6 @@ export const kitsaAdminIEPreProcessNext = async (
       throw error;
     } else {
       throw new Error("An unexpected error occurred while processing next");
-    }
-  }
-};
-
-export const kitsaAdminIESplitDetail = async (data: IESplitDetailData) => {
-  try {
-    await kitsaAdminIESplitDetailSchema.validate(data);
-    const response = await apiClient.post("/kitsa_admin/ie/split/detail", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch split detail");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching split detail"
-      );
-    }
-  }
-};
-
-export const kitsaAdminIESplitEdit = async (data: IESplitEditData) => {
-  try {
-    await kitsaAdminIESplitEditSchema.validate(data);
-    const response = await apiClient.post("/kitsa_admin/ie/split/edit", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to edit split");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while editing split");
-    }
-  }
-};
-
-export const kitsaAdminIESplitGenerate = async (data: IESplitGenerateData) => {
-  try {
-    await kitsaAdminIESplitGenerateSchema.validate(data);
-    const response = await apiClient.post(
-      "/kitsa_admin/ie/split/generate",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to generate split");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while generating split");
     }
   }
 };
@@ -836,56 +693,6 @@ export const kaIEGlobalQueriesSave = async (data: IEGlobalQueriesData) => {
     } else {
       throw new Error(
         "An unexpected error occurred while saving global queries"
-      );
-    }
-  }
-};
-
-export const kaIELocalQueriesLoad = async (data: IELocalQueriesData) => {
-  try {
-    await kaIELocalQueriesLoadSchema.validate(data);
-    const response = await apiClient.post(
-      "/kitsa_admin/ie/queries/local/dashboard",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to load local queries");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while loading local queries"
-      );
-    }
-  }
-};
-
-export const kaIELocalQueriesSave = async (data: IELocalQueriesData) => {
-  try {
-    await kaIELocalQueriesSaveSchema.validate(data);
-    const response = await apiClient.post(
-      "/kitsa_admin/ie/queries/local/save",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to save local queries");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while saving local queries"
       );
     }
   }

@@ -10,6 +10,8 @@ interface FileUploaderProps {
   multiple?: boolean;
   maxSize?: number; // in MB
   children?: React.ReactNode;
+  /** Use tighter padding / smaller height */
+  compact?: boolean;
 }
 
 const FileUploader: React.FC<FileUploaderProps> = ({
@@ -21,6 +23,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
   multiple = false,
   maxSize = 10, // 10MB default
   children,
+  compact = false,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -88,8 +91,11 @@ const FileUploader: React.FC<FileUploaderProps> = ({
     }
   };
 
+  const basePadding = compact ? "p-3" : "p-6";
+
   const dropZoneClasses = twMerge(
-    "border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer transition-colors duration-200",
+    "border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer transition-colors duration-200",
+    basePadding,
     "hover:border-blue-400 hover:bg-blue-50",
     "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
     isDragOver && "border-blue-400 bg-blue-50",
@@ -99,10 +105,10 @@ const FileUploader: React.FC<FileUploaderProps> = ({
   );
 
   const defaultChildren = (
-    <div className="space-y-2">
+    <div className="space-y-2 text-sm">
       <div className="text-gray-400">
         <svg
-          className="mx-auto h-12 w-12"
+          className="mx-auto h-8 w-8"
           stroke="currentColor"
           fill="none"
           viewBox="0 0 48 48"
@@ -116,7 +122,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
           />
         </svg>
       </div>
-      <div className="text-sm text-gray-600">
+      <div className="text-gray-600">
         <span className="font-medium text-blue-600 hover:text-blue-500">
           Click to upload
         </span>{" "}

@@ -21,6 +21,7 @@ export interface GetOrgsData {
 export type OrganizationData = {
   id: number;
   org_uq_id: string;
+  profile_id: string;
   name: string;
   org_type: string;
   description: string | null;
@@ -91,6 +92,9 @@ export type OrganizationFormData = {
   org_type: string;
   // Optional organization profile photo to upload
   profile_photo?: File | null;
+  // Photo upload/delete data
+  croppedPhotoBlob?: Blob | null;
+  shouldDeletePhoto?: boolean;
 };
 
 export type OrgUserData = {

@@ -6,7 +6,7 @@ import {
   getColorForValue,
   determineOptimalScalingMethod,
   applyScaling,
-} from "@/app/(site)/ss/Mapbox/MapLayerControl/scaling";
+} from "@/app/(site)/s/Mapbox/MapLayerControl/scaling";
 import {
   InfoPanelProps,
   DataField,

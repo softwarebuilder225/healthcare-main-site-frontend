@@ -33,3 +33,26 @@ export interface VolunteerQueryRecord {
   query_display: string;
   query: VolunteerQuery;
 }
+
+export interface QueryData {
+  query_title?: string;
+  query: {
+    conditions: QueryCondition[];
+    leftBrackets: number[];
+    rightBrackets: number[];
+    operators: string[];
+  };
+  query_display?: string;
+}
+
+export interface TableDefinitions {
+  [key: string]: {
+    display: string;
+    columns: {
+      [key: string]: {
+        type: string;
+        display: string;
+      };
+    };
+  };
+}

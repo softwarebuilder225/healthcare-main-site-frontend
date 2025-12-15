@@ -21,7 +21,7 @@ const filterPrescreeningTrialsSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
-  job_id: Yup.string().optional(),
+  get_next_volunteer_id: Yup.number().optional(),
 });
 
 export const filterPrescreenings = async (data: any) => {
@@ -123,9 +123,10 @@ export const requestPrescreeningSmartMatch = async (trialId: number) => {
 export const filterPrescreeningTrials = async (data: any) => {
   try {
     await filterPrescreeningTrialsSchema.validate(data);
-    const { trial_id, page = 0, limit = 25 } = data;
+    const { trial_id, ...others } = data;
     const response = await apiClient.get(
-      `/prescreening/${trial_id}/smartmatch/list?page=${page}&limit=${limit}`
+      `/prescreening/${trial_id}/smartmatch/list`,
+      { params: others }
     );
     return response.data;
   } catch (error) {

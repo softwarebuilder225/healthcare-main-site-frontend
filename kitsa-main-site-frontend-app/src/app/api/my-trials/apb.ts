@@ -19,7 +19,6 @@ const trialDetailSchema = Yup.object().shape({
 
 const editTrialSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
-  // Add other fields as needed for EditMyTrialsForm
 });
 
 const updateTrialSchema = Yup.object().shape({
@@ -48,6 +47,167 @@ const deleteTeamMembersSchema = Yup.object().shape({
   user_ids: Yup.array().of(Yup.number().required()).required(),
 });
 
+// NEW: schemas for the deliverables & sections APIs
+const trialDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+});
+
+const updateTrialDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  deliverable_uq_ids: Yup.array().of(Yup.string().required()).required(),
+});
+
+const sectionIdSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+});
+
+const sectionDetailIdSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+});
+
+const updateSectionSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+});
+
+// Add (or update) schema if missing
+const editSectionSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  title: Yup.string().optional(),
+  status: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  additional_background: Yup.string().optional(),
+});
+
+const deleteSectionSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+});
+
+const updateSectionMembersSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  stage_updates: Yup.array()
+    .of(
+      Yup.object().shape({
+        stage_id: Yup.number().required(),
+        member_ids: Yup.array().of(Yup.number().required()).required(),
+      })
+    )
+    .required(),
+});
+
+const updateWorkflowStageInstanceSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  workflow_stage_id: Yup.number().required(),
+  is_editable: Yup.boolean().required(),
+});
+
+const availableDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+});
+
+const updateDeliverableSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  description: Yup.string().optional(),
+  stage: Yup.string().optional(),
+  category: Yup.string().optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const reorderDeliverablesSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  deliverable_ids: Yup.array().of(Yup.number().required()).required(),
+});
+
+const trialContextListSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+});
+
+const updateTrialContextsSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  trial_contexts: Yup.array()
+    .of(
+      Yup.object().shape({
+        context_type: Yup.string().optional(),
+        trial_info: Yup.string().required(),
+        source: Yup.string().optional(),
+        notes: Yup.string().optional(),
+        tags: Yup.array().of(Yup.string()).optional(),
+      })
+    )
+    .required(),
+});
+
+// NEW: schema to add a Data Hub item (multipart upload)
+const addDataHubItemSchema = Yup.object().shape({
+  my_trials_id: Yup.string().required(),
+  source_id_hash: Yup.string().required(),
+  source_content_hash: Yup.string().required(),
+  upload_file: Yup.mixed().required(),  // require file
+  mime_type: Yup.string().optional(),
+  content: Yup.string().optional(),
+  summary: Yup.string().optional(),
+  title: Yup.string().optional(),
+  file_name: Yup.string().optional(),
+  file_type: Yup.string().optional(),
+  file_size_bytes: Yup.number().optional(),
+  category: Yup.string().optional(),
+  source: Yup.string().optional(),
+  additional_metadata: Yup.object().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+});
+
+// List Data Hub items schema
+const listDataHubItemsSchema = Yup.object().shape({
+  category: Yup.string().optional(),
+  source: Yup.string().optional(),
+  file_type: Yup.string().optional(),
+  search: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_id: Yup.number().optional(),
+  page: Yup.number().min(1).default(1),
+  page_size: Yup.number().min(1).max(200).default(25),
+});
+
+// NEW: schema to update a Data Hub item
+const updateDataHubItemSchema = Yup.object().shape({
+  content: Yup.string().optional(),
+  summary: Yup.string().optional(),
+  title: Yup.string().optional(),
+  file_name: Yup.string().optional(),
+  file_type: Yup.string().optional(),
+  file_size_bytes: Yup.number().optional(),
+  category: Yup.string().optional(),
+  source: Yup.string().optional(),
+  additional_metadata: Yup.object().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+  // optional new file to replace existing
+  upload_file: Yup.mixed().optional(),
+  mime_type: Yup.string().optional(),
+});
+
+// Schema: PATCH metadata for a Data Hub item
+const patchDataHubItemSchema = Yup.object().shape({
+  id: Yup.number().required(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+});
+
 // API Functions
 
 // List trials
@@ -71,7 +231,9 @@ export const getTrials = async (params: {
     delete queryParams.tags;
     queryParams["tags[]"] = params.tags;
   }
-  const response = await apbApiClient.get("/my-trials/list", { params: queryParams });
+  const response = await apbApiClient.get("/my-trials/list", {
+    params: queryParams,
+  });
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to fetch trials");
   }
@@ -104,7 +266,10 @@ export const editTrial = async (
   }
 ) => {
   await editTrialSchema.validate({ my_trials_id, ...data });
-  const response = await apbApiClient.put(`/my-trials/edit/${my_trials_id}`, data);
+  const response = await apbApiClient.put(
+    `/my-trials/edit/${my_trials_id}`,
+    data
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to edit trial");
   }
@@ -125,7 +290,10 @@ export const updateTrial = async (
   // Ensure my_trials_id is included in the payload
   const payload = { my_trials_id, ...data };
   await updateTrialSchema.validate(payload);
-  const response = await apbApiClient.put(`/my-trials/update/${my_trials_id}`, payload);
+  const response = await apbApiClient.put(
+    `/my-trials/update/${my_trials_id}`,
+    payload
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to update trial");
   }
@@ -143,9 +311,15 @@ export const getTeamMembers = async (my_trials_id: number) => {
 };
 
 // Add team members
-export const addTeamMembers = async (my_trials_id: number, team_members: any[]) => {
+export const addTeamMembers = async (
+  my_trials_id: number,
+  team_members: any[]
+) => {
   await teamMembersSchema.validate({ my_trials_id, team_members });
-  const response = await apbApiClient.post(`/my-trials/team/${my_trials_id}`, { my_trials_id, team_members });
+  const response = await apbApiClient.post(
+    `/my-trials/team/${my_trials_id}/add`,
+    { my_trials_id, team_members }
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to add team members");
   }
@@ -153,9 +327,15 @@ export const addTeamMembers = async (my_trials_id: number, team_members: any[]) 
 };
 
 // Update team members
-export const updateTeamMembers = async (my_trials_id: number, team_members: any[]) => {
+export const updateTeamMembers = async (
+  my_trials_id: number,
+  team_members: any[]
+) => {
   await teamMembersSchema.validate({ my_trials_id, team_members });
-  const response = await apbApiClient.put(`/my-trials/team/${my_trials_id}`, { my_trials_id, team_members });
+  const response = await apbApiClient.put(`/my-trials/team/${my_trials_id}`, {
+    my_trials_id,
+    team_members,
+  });
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to update team members");
   }
@@ -163,13 +343,625 @@ export const updateTeamMembers = async (my_trials_id: number, team_members: any[
 };
 
 // Delete team members
-export const deleteTeamMembers = async (my_trials_id: number, user_ids: number[]) => {
+export const deleteTeamMembers = async (
+  my_trials_id: number,
+  user_ids: number[]
+) => {
   await deleteTeamMembersSchema.validate({ my_trials_id, user_ids });
-  const response = await apbApiClient.delete(`/my-trials/team/${my_trials_id}`, {
-    data: { my_trials_id, user_ids },
-  });
+  const response = await apbApiClient.delete(
+    `/my-trials/team/${my_trials_id}`,
+    {
+      data: { my_trials_id, user_ids },
+    }
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete team members");
   }
   return response.data?.data;
+};
+
+// Get trial deliverables
+export const getTrialDeliverables = async (my_trials_id: number) => {
+  await trialDeliverablesSchema.validate({ my_trials_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/deliverables/${my_trials_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch trial deliverables"
+    );
+  }
+
+  // data: { my_trials_id, trial_id, deliverables: [...] }
+  return response.data?.data;
+};
+
+// NEW: Get available deliverables (with is_added flag) for a trial
+export const getAvailableDeliverables = async (my_trials_id: number) => {
+  await availableDeliverablesSchema.validate({ my_trials_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/deliverables/${my_trials_id}/available`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message ||
+      "Failed to fetch available deliverables for trial"
+    );
+  }
+
+  // {
+  //   my_trials_id,
+  //   trial_id,
+  //   deliverables: AvailableDeliverableResponse[],
+  //   summary: { total_available, total_added, total_not_added }
+  // }
+  return response.data?.data;
+};
+
+// Update trial deliverables (add/remove by deliverable_uq_ids)
+export const updateTrialDeliverables = async (
+  my_trials_id: number,
+  deliverable_uq_ids: string[]
+) => {
+  const payload = {
+    my_trials_id,
+    deliverable_uq_ids,
+  };
+
+  // validate input
+  await updateTrialDeliverablesSchema.validate(payload);
+
+  // backend expects body: { deliverable_uq_ids }
+  const response = await apbApiClient.put(
+    `/my-trials/deliverables/${my_trials_id}`,
+    { deliverable_uq_ids }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update trial deliverables"
+    );
+  }
+
+  // data: {
+  //   my_trials_id,
+  //   deliverables: [...],
+  //   summary: { total, added, removed, unchanged }
+  // }
+  return response.data?.data;
+};
+
+// Update a single deliverable (description, stage, category, status, notes, tags)
+export const updateDeliverable = async (
+  deliverable_id: number,
+  data: {
+    description?: string;
+    stage?: string;
+    category?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+  }
+) => {
+  const payload = { deliverable_id, ...data };
+  await updateDeliverableSchema.validate(payload);
+
+  // user_id and org_id are filled from CurrentUserContext on the backend
+  const response = await apbApiClient.put(
+    `/my-trials/deliverable/${deliverable_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update deliverable");
+  }
+
+  // data: {
+  //   deliverable_id,
+  //   deliverable_uq_id,
+  //   name,
+  //   description,
+  //   stage,
+  //   category,
+  //   status,
+  //   notes,
+  //   tags,
+  //   updated_at
+  // }
+  return response.data?.data;
+};
+
+// Reorder deliverables for a trial (admin-only backend)
+export const reorderTrialDeliverables = async (
+  my_trials_id: number,
+  deliverable_ids: number[]
+) => {
+  const payload = { my_trials_id, deliverable_ids };
+  await reorderDeliverablesSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/deliverables/${my_trials_id}/reorder`,
+    { deliverable_ids }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to reorder trial deliverables"
+    );
+  }
+
+  // data: { my_trials_id, deliverables: [{ id, deliverable_uq_id, name, display_order, category, stage }] }
+  return response.data?.data;
+};
+
+// Get trial contexts for a deliverable
+export const getTrialContexts = async (deliverable_id: number) => {
+  await trialContextListSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/deliverable/${deliverable_id}/trial-contexts`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to fetch trial contexts");
+  }
+
+  // data: {
+  //   deliverable_id,
+  //   deliverable_name,
+  //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, updated_at }]
+  // }
+  return response.data?.data;
+};
+
+// Update trial contexts for a deliverable
+export const updateTrialContexts = async (
+  deliverable_id: number,
+  trial_contexts: Array<{
+    context_type?: string;
+    trial_info: string;
+    source?: string;
+    notes?: string;
+    tags?: string[];
+  }>
+) => {
+  const payload = { deliverable_id, trial_contexts };
+  await updateTrialContextsSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/deliverable/${deliverable_id}/trial-contexts`,
+    { trial_contexts }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update trial contexts"
+    );
+  }
+
+  // data: {
+  //   deliverable_id,
+  //   deliverable_name,
+  //   deleted_count,
+  //   created_count,
+  //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, created_at, updated_at }]
+  // }
+  return response.data?.data;
+};
+
+// Create a new section for a deliverable
+export const addSection = async (data: {
+  deliverable_id: number;
+  section_type: string; // backend expects SectionType enum value
+  tags?: string[];
+  notes?: string;
+  additional_background?: string;
+}) => {
+  const response = await apbApiClient.post("/my-trials/section/add", data);
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create section");
+  }
+
+  // data: SectionInitResponse
+  return response.data?.data;
+};
+
+// Get sections for a deliverable (content + virtual)
+export const getSectionsForDeliverable = async (deliverable_id: number) => {
+  await sectionIdSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/section/list/${deliverable_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch deliverable sections"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get detailed info for a specific section of a deliverable
+export const getSectionDetail = async (
+  deliverable_id: number,
+  section_id: number
+) => {
+  await sectionDetailIdSchema.validate({ deliverable_id, section_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/section/detail/${deliverable_id}/${section_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch deliverable section details"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update a section's tags, status, and/or notes
+export const updateSection = async (
+  deliverable_id: number,
+  section_id: number,
+  data: {
+    tags?: string[];
+    status?: string;
+    notes?: string;
+  }
+) => {
+  const payload = { deliverable_id, section_id, ...data };
+  await updateSectionSchema.validate(payload);
+
+  // Backend validates body as UpdateSectionForm (needs deliverable_id & section_id)
+  const response = await apbApiClient.put(
+    `/my-trials/section/update/${deliverable_id}/${section_id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update deliverable section"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Edit a section (title, status, tags, notes, additional_background)
+export const editSection = async (
+  deliverable_id: number,
+  section_id: number,
+  data: {
+    title?: string;
+    status?: string;
+    tags?: string[];
+    notes?: string;
+    additional_background?: string;
+  }
+) => {
+  const payload = { deliverable_id, section_id, ...data };
+  await editSectionSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/section/edit/${deliverable_id}/${section_id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to edit section");
+  }
+
+  return response.data?.data;
+};
+
+// Delete a section from a deliverable
+export const deleteSection = async (
+  deliverable_id: number,
+  section_id: number
+) => {
+  await deleteSectionSchema.validate({ deliverable_id, section_id });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/section/delete/${deliverable_id}/${section_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to delete deliverable section"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update workflow stage members for a section
+export const updateSectionMembers = async (
+  deliverable_id: number,
+  section_id: number,
+  stage_updates: { stage_id: number; member_ids: number[] }[]
+) => {
+  const payload = {
+    deliverable_id,
+    section_id,
+    stage_updates,
+  };
+
+  await updateSectionMembersSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/section/update-members/${deliverable_id}/${section_id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update workflow stage members"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update workflow stage instance properties (e.g. is_editable)
+export const updateWorkflowStageInstance = async (
+  deliverable_id: number,
+  section_id: number,
+  workflow_stage_id: number,
+  data: {
+    is_editable: boolean;
+  }
+) => {
+  const payload = {
+    deliverable_id,
+    section_id,
+    workflow_stage_id,
+    ...data,
+  };
+
+  await updateWorkflowStageInstanceSchema.validate(payload);
+
+  const response = await apbApiClient.put(
+    `/my-trials/section/update-workflow-stage-instance/${deliverable_id}/${section_id}/${workflow_stage_id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message ||
+      "Failed to update workflow stage instance editability"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Add a Data Hub item
+export const addDataHubItem = async (data: {
+  my_trials_id: string;
+  source_id_hash: string;
+  source_content_hash: string;
+  upload_file: File;
+  mime_type?: string;
+  content?: string;
+  summary?: string;
+  title?: string;
+  file_name?: string;
+  file_type?: string;
+  file_size_bytes?: number;
+  category?: string;
+  source?: string;
+  additional_metadata?: Record<string, any>;
+  notes?: string;
+  tags?: string[];
+  associated_deliverable_ids?: number[];
+}) => {
+  await addDataHubItemSchema.validate(data);
+
+  const form = new FormData();
+  form.append("my_trials_id", String(data.my_trials_id));
+  form.append("source_id_hash", data.source_id_hash);
+  form.append("source_content_hash", data.source_content_hash);
+  form.append("upload_file", data.upload_file, data.upload_file.name);
+
+  const derivedFileName = data.file_name || data.upload_file.name;
+  const derivedMime = data.mime_type || data.upload_file.type || undefined;
+  const derivedType =
+    data.file_type ||
+    (data.upload_file.type && data.upload_file.type.includes("/")
+      ? data.upload_file.type.split("/")[1]
+      : undefined);
+  const derivedSize =
+    typeof data.file_size_bytes === "number" ? data.file_size_bytes : data.upload_file.size;
+
+  if (data.title) form.append("title", data.title);
+  if (derivedFileName) form.append("file_name", derivedFileName);
+  if (derivedType) form.append("file_type", derivedType);
+  if (derivedMime) form.append("mime_type", derivedMime);
+  if (derivedSize) form.append("file_size_bytes", String(derivedSize));
+  if (data.category) form.append("category", data.category);
+  if (data.source) form.append("source", data.source);
+  if (data.content) form.append("content", data.content);
+  if (data.summary) form.append("summary", data.summary);
+  if (data.notes) form.append("notes", data.notes);
+  if (data.additional_metadata) {
+    form.append("additional_metadata", JSON.stringify(data.additional_metadata));
+  }
+  if (Array.isArray(data.tags)) {
+    form.append("tags", JSON.stringify(data.tags));
+  }
+  if (Array.isArray(data.associated_deliverable_ids)) {
+    form.append(
+      "associated_deliverable_ids",
+      JSON.stringify(data.associated_deliverable_ids)
+    );
+  }
+
+  // Do not set Content-Type manually; let axios set multipart boundary
+  const response = await apbApiClient.post("/my-trials/data_hub/add", form);
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add data hub item");
+  }
+
+  return response.data?.data;
+};
+
+// List Data Hub items
+export const listDataHubItems = async (params: {
+  category?: string;
+  source?: string;
+  file_type?: string;
+  search?: string;
+  tags?: string[];
+  associated_deliverable_id?: number;
+  page?: number;
+  page_size?: number;
+}) => {
+  await listDataHubItemsSchema.validate(params);
+
+  // Map tags -> tags[] for FastAPI list handling
+  const queryParams: any = { ...params };
+  if (params.tags && params.tags.length > 0) {
+    delete queryParams.tags;
+    queryParams["tags[]"] = params.tags;
+  }
+
+  const response = await apbApiClient.get("/my-trials/data_hub/list", {
+    params: queryParams,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list data hub items");
+  }
+
+  // data: { org_id, items: [...], page, page_size }
+  return response.data?.data;
+};
+
+// Update Data Hub item (full update)
+export const updateDataHubItem = async (
+  id: number,
+  data: {
+    content?: string;
+    summary?: string;
+    title?: string;
+    file_name?: string;
+    file_type?: string;
+    file_size_bytes?: number;
+    category?: string;
+    source?: string;
+    additional_metadata?: Record<string, any>;
+    notes?: string;
+    tags?: string[];
+    associated_deliverable_ids?: number[];
+    // optional new file to replace existing
+    upload_file?: File;
+    mime_type?: string;
+  }
+) => {
+  await updateDataHubItemSchema.validate(data);
+
+  const form = new FormData();
+
+  // Basic metadata fields (append only if provided)
+  if (data.content) form.append("content", data.content);
+  if (data.summary) form.append("summary", data.summary);
+  if (data.title) form.append("title", data.title);
+  if (data.file_name) form.append("file_name", data.file_name);
+  if (data.file_type) form.append("file_type", data.file_type);
+  if (typeof data.file_size_bytes === "number") {
+    form.append("file_size_bytes", String(data.file_size_bytes));
+  }
+  if (data.category) form.append("category", data.category);
+  if (data.source) form.append("source", data.source);
+  if (data.notes) form.append("notes", data.notes);
+
+  // Objects/arrays must be JSON strings
+  if (data.additional_metadata) {
+    form.append("additional_metadata", JSON.stringify(data.additional_metadata));
+  }
+  if (Array.isArray(data.tags)) {
+    form.append("tags", JSON.stringify(data.tags));
+  }
+  if (Array.isArray(data.associated_deliverable_ids)) {
+    form.append(
+      "associated_deliverable_ids",
+      JSON.stringify(data.associated_deliverable_ids)
+    );
+  }
+
+  // Optional new file to replace existing
+  if (data.upload_file) {
+    form.append("upload_file", data.upload_file, data.upload_file.name);
+    // Provide mime_type if available; backend will derive otherwise
+    const derivedMime =
+      data.mime_type || data.upload_file.type || undefined;
+    if (derivedMime) form.append("mime_type", derivedMime);
+    // If file_size_bytes not provided, let backend compute; otherwise we already appended above
+    // If file_name not provided, backend will default to upload_file.filename
+  } else if (data.mime_type) {
+    // Allow updating mime_type metadata without file replacement
+    form.append("mime_type", data.mime_type);
+  }
+
+  // Let axios set multipart boundary automatically
+  const response = await apbApiClient.put(
+    `/my-trials/data_hub/update/${id}`,
+    form
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update data hub item");
+  }
+
+  return response.data?.data;
+};
+
+// Patch Data Hub item metadata (notes, tags, associations only)
+export const patchDataHubItem = async (
+  id: number,
+  data: {
+    notes?: string;
+    tags?: string[];
+    associated_deliverable_ids?: number[];
+  }
+) => {
+  const payload = { id, ...data };
+  await patchDataHubItemSchema.validate(payload);
+
+  const response = await apbApiClient.patch(
+    `/my-trials/data_hub/edit/${id}`,
+    payload
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to patch data hub item metadata"
+    );
+  }
+
+  // data: full item with notes, tags, associated_deliverables, etc.
+  return response.data?.data;
+};
+
+// Delete a Data Hub item
+export const deleteDataHubItem = async (id: number) => {
+  await Yup.object({ id: Yup.number().required() }).validate({ id });
+
+  const response = await apbApiClient.delete(`/my-trials/data_hub/delete/${id}`);
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete data hub item");
+  }
+
+  return response.data?.data; // { id }
 };

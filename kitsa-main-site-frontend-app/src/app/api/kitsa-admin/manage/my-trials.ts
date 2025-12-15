@@ -50,6 +50,25 @@ const updateTrialSchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
+const teamMembersSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  team_members: Yup.array()
+    .of(
+      Yup.object().shape({
+        user_id: Yup.number().required(),
+        role: Yup.string().required(),
+        can_edit: Yup.boolean().required(),
+        can_manage_team: Yup.boolean().required(),
+      })
+    )
+    .required(),
+});
+
+const deleteTeamMembersSchema = Yup.object().shape({
+  my_trials_id: Yup.number().required(),
+  user_ids: Yup.array().of(Yup.number().required()).required(),
+});
+
 // Add a new my-trial
 export const adminAddMyTrial = async (data: {
   org_id: number;
@@ -81,14 +100,11 @@ export const adminAddMyTrial = async (data: {
 };
 
 // Delete a my-trial by ID
-export const adminDeleteMyTrial = async (
-  orgId: number,
-  trialId: number,
-) => {
+export const adminDeleteMyTrial = async (orgId: number, trialId: number) => {
   try {
     await deleteMyTrialSchema.validate({ org_id: orgId, trial_id: trialId });
     const response = await apbApiClient.delete(
-      `/manage/my-trials/delete/${orgId}/${trialId}`,
+      `/manage/my-trials/delete/${orgId}/${trialId}`
     );
     const responseData = response.data;
 
@@ -155,7 +171,9 @@ export const adminListMyTrials = async (params: {
 // Get trial detail
 export const adminGetTrialDetail = async (my_trials_id: number) => {
   await trialDetailSchema.validate({ my_trials_id });
-  const response = await apbApiClient.get(`/manage/my-trials/detail/${my_trials_id}`);
+  const response = await apbApiClient.get(
+    `/manage/my-trials/detail/${my_trials_id}`
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to fetch trial detail");
   }
@@ -178,7 +196,10 @@ export const adminEditTrial = async (
   }
 ) => {
   await editTrialSchema.validate({ my_trials_id, ...data });
-  const response = await apbApiClient.put(`/manage/my-trials/edit/${my_trials_id}`, data);
+  const response = await apbApiClient.put(
+    `/manage/my-trials/edit/${my_trials_id}`,
+    data
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to edit trial");
   }
@@ -199,9 +220,83 @@ export const adminUpdateTrial = async (
   // Ensure my_trials_id is included in the payload
   const payload = { my_trials_id, ...data };
   await updateTrialSchema.validate(payload);
-  const response = await apbApiClient.put(`/manage/my-trials/update/${my_trials_id}`, payload);
+  const response = await apbApiClient.put(
+    `/manage/my-trials/update/${my_trials_id}`,
+    payload
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to update trial");
+  }
+  return response.data?.data;
+};
+
+export const adminGetTeamMembers = async (
+  org_id: number,
+  my_trials_id: number
+) => {
+  await trialDetailSchema.validate({ my_trials_id });
+  const response = await apbApiClient.get(
+    `/manage/my-trials/team/${org_id}/${my_trials_id}`
+  );
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to fetch team members");
+  }
+  return response.data?.data;
+};
+
+// Add team members
+export const adminAddTeamMembers = async (
+  org_id: number,
+  my_trials_id: number,
+  team_members: any[]
+) => {
+  await teamMembersSchema.validate({ my_trials_id, team_members });
+  const response = await apbApiClient.post(
+    `/manage/my-trials/team/${org_id}/${my_trials_id}/add`,
+    { my_trials_id, team_members }
+  );
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add team members");
+  }
+  return response.data?.data;
+};
+
+// Update team members
+export const adminUpdateTeamMembers = async (
+  org_id: number,
+  my_trials_id: number,
+  team_members: any[]
+) => {
+  await teamMembersSchema.validate({ my_trials_id, team_members });
+  const response = await apbApiClient.put(
+    `/manage/my-trials/team/${org_id}/${my_trials_id}/update`,
+    {
+      my_trials_id,
+      team_members,
+    }
+  );
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update team members");
+  }
+  return response.data?.data;
+};
+
+// Delete team members
+export const adminDeleteTeamMembers = async (
+  org_id: number,
+  my_trials_id: number,
+  user_ids: number[]
+) => {
+  await deleteTeamMembersSchema.validate({ my_trials_id, user_ids });
+  const response = await apbApiClient.put(
+    `/manage/my-trials/team/${org_id}/${my_trials_id}/delete`,
+    {
+      my_trials_id,
+      user_ids,
+    }
+  );
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete team members");
   }
   return response.data?.data;
 };

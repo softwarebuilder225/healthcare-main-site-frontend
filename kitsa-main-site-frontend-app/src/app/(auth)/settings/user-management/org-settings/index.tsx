@@ -7,8 +7,14 @@ import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import EditOrganizationModal from "./EditOrgModal";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { updateOrg } from "@/app/api/settings/orgs";
-import { getUserActiveOrg } from "@/app/api/user/orgs";
+import {
+  updateOrgInfo,
+  updateOrgContact,
+  updateOrgLocation,
+  uploadOrgProfilePhoto,
+  deleteOrgProfilePhoto,
+} from "@/app/api/manage-orgs";
+import { getOrgInfo } from "@/app/api/org";
 
 import ProfileImage from "@/components/ui/ProfileImage";
 
@@ -43,12 +49,62 @@ export default function OrganizationManagementSection({
         throw new Error("Organization ID is required");
       }
 
-      const response = await updateOrg({
-        ...formData,
-        org_id: selectedOrganization?.id,
-        user_id: activeOrganization?.user_id,
+      const orgId = selectedOrganization.id;
+
+      // Handle photo operations first (upload or delete)
+      if (formData.shouldDeletePhoto) {
+        try {
+          await deleteOrgProfilePhoto(orgId);
+        } catch (error: any) {
+          setPageNotification({
+            type: "error",
+            text: error?.message || "Failed to delete profile photo",
+          });
+          throw error;
+        }
+      } else if (formData.croppedPhotoBlob) {
+        try {
+          await uploadOrgProfilePhoto({
+            org_id: orgId,
+            photo: formData.croppedPhotoBlob,
+          });
+        } catch (error: any) {
+          setPageNotification({
+            type: "error",
+            text: error?.message || "Failed to upload profile photo",
+          });
+          throw error;
+        }
+      }
+
+      // Update organization info (name, description)
+      const infoPromise = updateOrgInfo({
+        org_id: orgId,
+        name: formData.name,
+        description: formData.description || undefined,
       });
-      setData([response.data]);
+
+      // Update organization contact (website_url, phone, email)
+      const contactPromise = updateOrgContact({
+        org_id: orgId,
+        website_url: formData.website || undefined,
+        phone: formData.phone || undefined,
+        email: formData.email || undefined,
+      });
+
+      // Update organization location (address fields)
+      const locationPromise = updateOrgLocation({
+        org_id: orgId,
+        address1: formData.address1 || undefined,
+        address2: formData.address2 || undefined,
+        city: formData.city || undefined,
+        state: formData.state || undefined,
+        postal_code: formData.postal_code || undefined,
+        country: formData.country || undefined,
+      });
+
+      // Execute all updates in parallel
+      await Promise.all([infoPromise, contactPromise, locationPromise]);
 
       setPageNotification({
         type: "success",
@@ -58,7 +114,9 @@ export default function OrganizationManagementSection({
       setIsEditModalOpen(false);
 
       // Refresh the data
-      await fetchOrganizationData(activeOrganization?.user_id);
+      if (activeOrganization?.id) {
+        await fetchOrganizationData(Number(activeOrganization.id));
+      }
     } catch (error: any) {
       setPageNotification({
         type: "error",
@@ -241,9 +299,9 @@ export default function OrganizationManagementSection({
     const shouldFetch = isInitialLoadRef.current;
 
     if (shouldFetch) {
-      if (activeOrganization?.user_id) {
-        // Fetch organization data only if user_id is available
-        fetchOrganizationData(Number(activeOrganization?.user_id));
+      if (activeOrganization?.id) {
+        // Fetch organization data only if org_id is available
+        fetchOrganizationData(Number(activeOrganization?.id));
       }
 
       // Mark initial load as complete
@@ -253,12 +311,38 @@ export default function OrganizationManagementSection({
     }
   }, []);
 
-  const fetchOrganizationData = async (userId: number) => {
+  const fetchOrganizationData = async (orgId: number) => {
     setLoading(true);
     try {
-      const responseData = await getUserActiveOrg({ user_id: userId });
+      const responseData = await getOrgInfo({ org_id: orgId });
 
-      setData([responseData?.active_org]);
+      if (responseData?.status === "success" && responseData?.data) {
+        const orgData = responseData.data;
+        // Map the response to match OrganizationData structure
+        const mappedOrg: OrganizationData = {
+          id: orgData.id,
+          org_uq_id: orgData.org_uq_id,
+          profile_id: orgData.profile_id || "",
+          name: orgData.name,
+          org_type: orgData.org_type,
+          description: orgData.description || null,
+          website: orgData.website || null,
+          logo_url: orgData.logo_url || null,
+          address: orgData.address || {
+            address1: null,
+            address2: null,
+            city: null,
+            state: null,
+            postal_code: null,
+            country: null,
+          },
+          contact: {
+            phone: orgData.phone || null,
+            email: orgData.email || null,
+          },
+        };
+        setData([mappedOrg]);
+      }
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
       setPageNotification({

@@ -1,5 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Helper function to handle 401 unauthorized errors
+function handleUnauthorizedResponse(errorData: any): NextResponse {
+  const errorResponse = NextResponse.json(
+    {
+      error: "Unauthorized",
+      message: "Authentication required",
+      details: errorData,
+      unauthorized: true, // Flag for client to detect 401
+    },
+    { status: 401 }
+  );
+
+  // Clear authentication cookies
+  errorResponse.cookies.delete("kitsa_access_token");
+  errorResponse.cookies.delete("kitsa_refresh_token");
+  errorResponse.cookies.set("kitsa_access_token", "", {
+    expires: new Date(0),
+    path: "/",
+  });
+  errorResponse.cookies.set("kitsa_refresh_token", "", {
+    expires: new Date(0),
+    path: "/",
+  });
+
+  return errorResponse;
+}
+
 export async function GET(request: NextRequest) {
   try {
     // Get the path from the URL
@@ -19,8 +46,9 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-      }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Create headers for the backend request
     const headers = new Headers({
@@ -75,6 +103,12 @@ export async function GET(request: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        return handleUnauthorizedResponse(errorData);
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
@@ -166,7 +200,9 @@ export async function POST(request: NextRequest) {
       cache: "no-cache",
     };
 
-    console.log(`Proxying ${isFormData ? 'FormData' : 'JSON'} request to: ${backendPath}`);
+    console.log(
+      `Proxying ${isFormData ? "FormData" : "JSON"} request to: ${backendPath}`
+    );
 
     const response = await fetch(backendPath, fetchOptions);
 
@@ -261,7 +297,9 @@ export async function PUT(request: NextRequest) {
       cache: "no-cache",
     };
 
-    console.log(`Proxying ${isFormData ? 'FormData' : 'JSON'} request to: ${backendPath}`);
+    console.log(
+      `Proxying ${isFormData ? "FormData" : "JSON"} request to: ${backendPath}`
+    );
 
     const response = await fetch(backendPath, fetchOptions);
 
@@ -305,8 +343,9 @@ export async function DELETE(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-      }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Create headers for the backend request
     const headers = new Headers({
@@ -361,6 +400,12 @@ export async function DELETE(request: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        return handleUnauthorizedResponse(errorData);
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
@@ -401,8 +446,9 @@ export async function PATCH(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-      }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Get the request body
     const body = await request.json();
@@ -462,6 +508,12 @@ export async function PATCH(request: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        return handleUnauthorizedResponse(errorData);
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
@@ -480,4 +532,4 @@ export async function PATCH(request: NextRequest) {
       { status: 500 }
     );
   }
-};
+}

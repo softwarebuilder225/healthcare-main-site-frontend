@@ -1,19 +1,16 @@
-import React, { ReactNode } from "react";
-import { Icon } from "@iconify/react";
+import React from "react";
 
 const StatisticsCard: React.FC<{
   label: string;
   value: string | number;
   colorClass: string;
-  iconName: string;
-}> = ({ label, value, colorClass, iconName }) => (
-  <div className="p-3 rounded-[12px] border border-[#DDDDDD] flex flex-row justify-between items-start">
-    <div className="flex flex-col gap-1">
-      <p className={`text-base font-semibold ${colorClass}`}>{value}</p>
-      <p className="text-sm text-[#3E3E3E] font-medium">{label}</p>
-    </div>
-    <div className="bg-[#DBEAFE] rounded-[6px] p-[6px]">
-      <Icon icon={iconName} width="14" height="14" className="text-[#133882]" />
+}> = ({ label, value, colorClass }) => (
+  <div className="px-4 py-2 rounded-xl bg-[#F9FAFC] hover:bg-[#F1F1F1] hover:cursor-pointer border border-[#DDDDDD] flex flex-row justify-center">
+    <div className="flex flex-col gap-1 items-center">
+      <span className={`text-base font-semibold leading-none ${colorClass}`}>
+        {value}
+      </span>
+      <span className="text-xs text-[#3E3E3E]">{label}</span>
     </div>
   </div>
 );

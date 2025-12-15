@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 
 import {
   LoadingOutlined,
@@ -11,7 +11,7 @@ import {
 import { Message } from "@/types/protocol-agent";
 import MessageItem from "./MessageItem";
 
-type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+type LayoutMode = "both" | "chatOnly" | "approvalOnly" | "resultsOnly";
 
 interface ChatBoxProps {
   setMobileMenuOpen: (value: boolean) => void;
@@ -29,6 +29,8 @@ interface ChatBoxProps {
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
+  inputDisabled?: boolean;
+  inputPlaceholder?: string;
 }
 
 export default function ChatBox({
@@ -47,9 +49,19 @@ export default function ChatBox({
   onExpand,
   onShowBoth,
   layoutMode,
+  inputDisabled,
+  inputPlaceholder,
 }: ChatBoxProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  // Memoize the follow-up click handler to prevent unnecessary re-renders
+  const handleFollowUpClick = useCallback(
+    (question: string) => {
+      setQuery(question);
+    },
+    [setQuery]
+  );
 
   const scrollToBottom = () => {
     if (messagesEndRef.current) {
@@ -72,7 +84,7 @@ export default function ChatBox({
 
   // Initial scroll to bottom when component mounts with messages
   useEffect(() => {
-    if (messages.length > 0) {
+    if (messages?.length > 0) {
       // Use a longer delay for initial load to ensure everything is rendered
       const timeoutId = setTimeout(() => {
         if (messagesEndRef.current) {
@@ -120,9 +132,7 @@ export default function ChatBox({
                 </div>
               </div>
             </div>
-
             <div className="flex items-center gap-2">
-              {/* Layout controls */}
               <div className="hidden lg:flex items-center gap-1">
                 {layoutMode === "both" && (
                   <button
@@ -137,7 +147,7 @@ export default function ChatBox({
                   <button
                     onClick={onShowBoth}
                     className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
-                    title={"Show approval content"}
+                    title="Show other content"
                   >
                     <svg
                       width="16"
@@ -151,6 +161,24 @@ export default function ChatBox({
                     </svg>
                   </button>
                 )}
+                {(layoutMode === "approvalOnly" || layoutMode === "resultsOnly") && (
+                  <button
+                    onClick={onShowBoth}
+                    className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                    title="Restore split view"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                    >
+                      <path d="M7 4l6 6-6 6" />
+                    </svg>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -161,7 +189,7 @@ export default function ChatBox({
           ref={messagesContainerRef}
           className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-white"
         >
-          {messages.length === 0 ? (
+          {messages?.length === 0 ? (
             <div className="text-center py-8">
               <RobotOutlined className="text-3xl text-gray-300 mb-3" />
               <p className="text-sm text-gray-500 mb-1">No messages yet</p>
@@ -171,15 +199,15 @@ export default function ChatBox({
             </div>
           ) : (
             <>
-              {messages.map((msg: Message, index) => (
+              {messages?.map((msg: Message) => (
                 <MessageItem
-                  key={index}
+                  key={msg.id}
                   message={msg}
                   isAuthenticated={isAuthenticated}
                   user={user}
                   compact={true}
                   // When a follow-up question is clicked, prefill the input
-                  onFollowUpClick={(q) => setQuery(q)}
+                  onFollowUpClick={handleFollowUpClick}
                 />
               ))}
               <div ref={messagesEndRef} />
@@ -195,13 +223,18 @@ export default function ChatBox({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                disabled={sending || loading}
+                disabled={
+                  inputDisabled !== undefined
+                    ? inputDisabled
+                    : sending || loading
+                }
                 placeholder={
-                  loading
+                  inputPlaceholder ??
+                  (loading
                     ? "Loading..."
                     : sending
                     ? "Waiting for reply..."
-                    : "Ask anything..."
+                    : "Ask anything...")
                 }
                 className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
                 onKeyDown={(e) => {
@@ -213,7 +246,12 @@ export default function ChatBox({
               />
               <button
                 type="submit"
-                disabled={!query.trim() || sending || loading}
+                disabled={
+                  !query.trim() ||
+                  (inputDisabled !== undefined
+                    ? inputDisabled
+                    : sending || loading)
+                }
                 className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-300 disabled:cursor-not-allowed"
               >
                 {sending ? (

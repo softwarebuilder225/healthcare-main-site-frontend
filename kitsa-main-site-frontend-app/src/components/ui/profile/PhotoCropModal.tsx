@@ -47,7 +47,7 @@ const getCroppedImg = async (
   return new Promise((resolve, reject) => {
     image.onload = () => {
       const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { willReadFrequently: false });
 
       if (!ctx) {
         reject(new Error("No 2d context"));
@@ -59,7 +59,16 @@ const getCroppedImg = async (
       canvas.width = outputSize;
       canvas.height = outputSize;
 
-      // Draw cropped image
+      // Fill canvas with white background
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, outputSize, outputSize);
+
+      // Create circular clipping path
+      ctx.beginPath();
+      ctx.arc(outputSize / 2, outputSize / 2, outputSize / 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Draw cropped image within the circular clip
       ctx.drawImage(
         image,
         pixelCrop.x,
@@ -72,6 +81,7 @@ const getCroppedImg = async (
         outputSize
       );
 
+      // Use WebP format with white background
       canvas.toBlob(
         (blob) => {
           if (blob) {
@@ -80,7 +90,7 @@ const getCroppedImg = async (
             reject(new Error("Canvas toBlob failed"));
           }
         },
-        "image/jpeg",
+        "image/webp",
         0.95 // Quality
       );
     };
@@ -98,6 +108,7 @@ export default function PhotoCropModal({
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [imageSrc, setImageSrc] = useState<string>("");
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
   // Initialize image source
   React.useEffect(() => {
@@ -125,7 +136,10 @@ export default function PhotoCropModal({
 
   const handleSave = useCallback(async () => {
     try {
-      if (!croppedAreaPixels || !imageSrc) return;
+      if (!croppedAreaPixels || !imageSrc) {
+        alert("Please wait for the image to load and adjust the crop area.");
+        return;
+      }
 
       const croppedImageBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
       await onCropComplete(croppedImageBlob);
@@ -149,71 +163,102 @@ export default function PhotoCropModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold">Crop Profile Photo</h3>
-          <p className="text-sm text-gray-600">
-            Drag to reposition and use the slider to zoom
-          </p>
-        </div>
-
-        {/* Crop Area */}
-        <div className="relative flex-1 min-h-[300px] bg-gray-100">
-          <Cropper
-            image={imageSrc}
-            crop={crop}
-            zoom={zoom}
-            aspect={1} // Square aspect ratio for profile photos
-            onCropChange={onCropChange}
-            onZoomChange={onZoomChange}
-            onCropComplete={onCropAreaChange}
-            cropShape="round" // Circular crop shape
-            showGrid={false}
-          />
-        </div>
-
-        {/* Controls */}
-        <div className="p-4 border-t border-gray-200">
-          {/* Zoom Slider */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Zoom
-            </label>
-            <input
-              type="range"
-              min={1}
-              max={3}
-              step={0.1}
-              value={zoom}
-              onChange={(e) => setZoom(Number(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
-            />
+    <>
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        /* Ensure container is exactly 400x400px */
+        .crop-container-wrapper > div[style*="400px"] {
+          width: 400px !important;
+          height: 400px !important;
+        }
+      `,
+        }}
+      />
+      <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] flex flex-col">
+          {/* Header */}
+          <div className="p-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold">Crop Profile Photo</h3>
+            <p className="text-sm text-gray-600">
+              Drag to reposition and use the slider to zoom
+            </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-3 justify-end">
-            <Button
-              type="button"
-              title="Cancel"
-              variant="tertiary"
-              size="large"
-              onClick={onCancel}
-              disabled={isUploading}
-            />
-            <Button
-              type="button"
-              title={isUploading ? "Uploading..." : "Save Photo"}
-              variant="secondary"
-              size="large"
-              onClick={handleSave}
-              disabled={isUploading}
-              startIcon={isUploading ? <LoadingOutlined /> : undefined}
-            />
+          {/* Crop Area */}
+          <div
+            className="relative bg-gray-100 overflow-hidden crop-container-wrapper"
+            style={{
+              height: "400px",
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <div
+              ref={containerRef}
+              style={{
+                width: "400px",
+                height: "400px",
+                position: "relative",
+              }}
+            >
+              <Cropper
+                image={imageSrc}
+                crop={crop}
+                zoom={zoom}
+                aspect={1} // Square aspect ratio for profile photos
+                onCropChange={onCropChange}
+                onZoomChange={onZoomChange}
+                onCropComplete={onCropAreaChange}
+                cropShape="round" // Circular crop shape
+                showGrid={false}
+              />
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="p-4 border-t border-gray-200">
+            {/* Zoom Slider */}
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Zoom
+              </label>
+              <input
+                type="range"
+                min={1}
+                max={3}
+                step={0.1}
+                value={zoom}
+                onChange={(e) => setZoom(Number(e.target.value))}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+              />
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-3 justify-end">
+              <Button
+                type="button"
+                title="Cancel"
+                variant="tertiary"
+                size="large"
+                onClick={onCancel}
+                disabled={isUploading}
+              />
+              <Button
+                type="button"
+                title={isUploading ? "Uploading..." : "Save Photo"}
+                variant="secondary"
+                size="large"
+                onClick={handleSave}
+                disabled={isUploading}
+                startIcon={isUploading ? <LoadingOutlined /> : undefined}
+              />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

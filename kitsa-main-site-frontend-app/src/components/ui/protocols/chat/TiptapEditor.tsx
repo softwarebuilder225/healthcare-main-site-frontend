@@ -1,9 +1,9 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import ImageResize from "tiptap-extension-resize-image";
 import Highlight from "@tiptap/extension-highlight";
 import { TableKit } from "@tiptap/extension-table";
-import { useEffect, useState, useRef } from "react";
+import Link from "@tiptap/extension-link";
+import { useEffect, useState } from "react";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
@@ -27,7 +27,6 @@ interface TiptapEditorProps {
   title?: string;
   headerIcon?: React.ReactNode;
   selectedComment: SectionComment | null;
-  onImageUpload?: (file: File) => Promise<string>;
 }
 
 // --- Extensions ---
@@ -68,220 +67,6 @@ const CommentHighlight = Extension.create({
     ];
   },
 });
-
-const ImageUpload = Extension.create<{
-  onImageUpload: (file: File) => Promise<string>;
-}>({
-  name: "imageUpload",
-
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        key: new PluginKey("imageUpload"),
-        props: {
-          handleDOMEvents: {
-            drop: (view, event) => {
-              const files = Array.from(event.dataTransfer?.files || []);
-              const imageFiles = files.filter((file) =>
-                file.type.startsWith("image/")
-              );
-
-              if (!imageFiles.length) return false;
-
-              event.preventDefault();
-              const pos =
-                view.posAtCoords({ left: event.clientX, top: event.clientY })
-                  ?.pos ?? view.state.selection.from;
-
-              imageFiles.forEach(async (file) => {
-                try {
-                  const url = await ImageUpload.options.onImageUpload?.(file);
-                  view.dispatch(
-                    view.state.tr.insert(
-                      pos,
-                      view.state.schema.nodes.image.create({
-                        src: url,
-                        // Add these attributes to make images resizable from the start
-                        width: null,
-                        height: null,
-                      })
-                    )
-                  );
-                } catch (e) {
-                  console.error("Image upload failed:", e);
-                }
-              });
-
-              return true;
-            },
-
-            paste: (view, event) => {
-              const items = Array.from(event.clipboardData?.items || []);
-              const imageItems = items.filter((item) =>
-                item.type.startsWith("image/")
-              );
-
-              if (!imageItems.length) return false;
-
-              event.preventDefault();
-
-              imageItems.forEach(async (item) => {
-                const file = item.getAsFile();
-                if (file) {
-                  try {
-                    const url = await ImageUpload.options.onImageUpload?.(file);
-                    const { from } = view.state.selection;
-                    view.dispatch(
-                      view.state.tr.insert(
-                        from,
-                        view.state.schema.nodes.image.create({
-                          src: url,
-                          width: null,
-                          height: null,
-                        })
-                      )
-                    );
-                  } catch (e) {
-                    console.error("Image upload failed:", e);
-                  }
-                }
-              });
-
-              return true;
-            },
-          },
-        },
-      }),
-    ];
-  },
-});
-
-// Add this extension following the same pattern as CommentHighlight and ImageUpload
-const InitializeImages = Extension.create({
-  name: "initializeImages",
-
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        key: new PluginKey("initializeImages"),
-        state: {
-          init() {
-            return { initialized: false };
-          },
-          apply(tr, value) {
-            // Check if we need to initialize images
-            const meta = tr.getMeta("initializeImages");
-            if (meta === "trigger") {
-              return { initialized: false };
-            }
-            return value;
-          },
-        },
-        view(editorView) {
-          return {
-            update: (view, prevState) => {
-              const pluginState = this.getState(view.state);
-
-              if (!pluginState.initialized) {
-                // Small delay to ensure the DOM is ready
-                setTimeout(() => {
-                  let hasChanges = false;
-                  const tr = view.state.tr;
-
-                  view.state.doc.descendants((node, pos) => {
-                    if (node.type.name === "image") {
-                      const { containerStyle, wrapperStyle, width, height } =
-                        node.attrs;
-
-                      // Check if the node needs initialization for the resize extension
-                      if (!containerStyle || !wrapperStyle) {
-                        const newAttrs = {
-                          ...node.attrs,
-                          containerStyle:
-                            containerStyle ||
-                            "width: 100%; height: auto; cursor: pointer; display: inline-block;",
-                          wrapperStyle:
-                            wrapperStyle ||
-                            "display: inline-block; float: left; padding-right: 8px;",
-                        };
-
-                        tr.setNodeMarkup(pos, undefined, newAttrs);
-                        hasChanges = true;
-                      }
-                    }
-                  });
-
-                  if (hasChanges) {
-                    // Mark as initialized
-                    tr.setMeta("initializeImages", "initialized");
-                    view.dispatch(tr);
-                  }
-
-                  // Update the plugin state
-                  const newTr = view.state.tr;
-                  newTr.setMeta("initializeImagesState", { initialized: true });
-                  view.dispatch(newTr);
-                }, 100);
-              }
-            },
-          };
-        },
-      }),
-    ];
-  },
-});
-
-const resizeImage = (
-  file: File,
-  maxWidth = 1024,
-  maxHeight = 768
-): Promise<File> => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      if (!e.target?.result) return reject("Invalid image file");
-      img.src = e.target.result as string;
-    };
-
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      let { width, height } = img;
-
-      if (width > maxWidth || height > maxHeight) {
-        const ratio = Math.min(maxWidth / width, maxHeight / height);
-        width = width * ratio;
-        height = height * ratio;
-      }
-
-      canvas.width = width;
-      canvas.height = height;
-
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return reject("Failed to get canvas context");
-
-      ctx.drawImage(img, 0, 0, width, height);
-
-      canvas.toBlob((blob) => {
-        if (!blob) return reject("Canvas blob creation failed");
-        resolve(new File([blob], file.name, { type: file.type }));
-      }, file.type);
-    };
-
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-};
-
-const convertToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-};
 
 // --- Toolbar Components ---
 const ToolbarButton = ({
@@ -345,6 +130,37 @@ const FontSize = Extension.create({
   },
 });
 
+// Text alignment extension
+const TextAlign = Extension.create({
+  name: "textAlign",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["heading", "paragraph"],
+        attributes: {
+          textAlign: {
+            default: null,
+            parseHTML: (element) => {
+              const align =
+                (element as HTMLElement).style?.textAlign ||
+                (element as HTMLElement).getAttribute("data-text-align") ||
+                "";
+              return align || null;
+            },
+            renderHTML: (attributes) => {
+              if (!attributes.textAlign) return {};
+              return {
+                style: `text-align: ${attributes.textAlign}`,
+                "data-text-align": attributes.textAlign,
+              };
+            },
+          },
+        },
+      },
+    ];
+  },
+});
+
 // --- Main Component ---
 export default function TiptapEditor({
   value,
@@ -355,43 +171,24 @@ export default function TiptapEditor({
   selectedComment,
   title,
   headerIcon,
-  onImageUpload,
 }: TiptapEditorProps) {
   const [currentSelection, setCurrentSelection] =
     useState<SelectionRange | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<Error | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const defaultImageUpload = async (file: File): Promise<string> => {
-    setIsUploading(true);
-    try {
-      const resized = await resizeImage(file);
-      return await convertToBase64(resized);
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const handleImageUpload = onImageUpload || defaultImageUpload;
 
   const editor = useEditor({
     extensions: [
       StarterKit,
       TextStyle,
       FontSize,
+      TextAlign,
       TableKit,
-      ImageResize.configure({
-        inline: true,
-        allowBase64: true,
-        // Improved configuration for better resize handling
+      Link.configure({
+        openOnClick: false,
         HTMLAttributes: {
-          class: "editor-image",
-          style: "max-width: 100%; height: auto;",
+          class: "text-blue-600 underline cursor-pointer",
         },
       }),
       Highlight.configure({ HTMLAttributes: { class: "highlight" } }),
-      ImageUpload.configure({ onImageUpload: handleImageUpload }),
       CommentHighlight,
     ],
     content: value,
@@ -399,7 +196,6 @@ export default function TiptapEditor({
     immediatelyRender: false,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
-      if (uploadError) setUploadError(null);
     },
     onSelectionUpdate: ({ editor }) => {
       const { from, to } = editor.state.selection;
@@ -429,74 +225,9 @@ export default function TiptapEditor({
     }
   }, [editor, readOnly]);
 
-  // Replace your current useEffect with this enhanced version
   useEffect(() => {
     if (editor && value !== editor.getHTML()) {
       editor.commands.setContent(value);
-
-      // Wait for the DOM to update, then initialize images for resize
-      setTimeout(() => {
-        const tr = editor.state.tr;
-        let hasUpdates = false;
-
-        editor.state.doc.descendants((node, pos) => {
-          if (node.type.name === "imageResize") {
-            const { width, height, src, containerStyle, wrapperStyle } =
-              node.attrs;
-
-            // Prepare new attributes
-            const newAttrs = { ...node.attrs };
-            let needsUpdate = false;
-
-            // Add dimensions if missing
-            if (!width || !height) {
-              const img = new Image();
-              img.onload = () => {
-                const updateTr = editor.state.tr.setNodeMarkup(pos, undefined, {
-                  ...newAttrs,
-                  width: img.naturalWidth,
-                  height: img.naturalHeight,
-                  containerStyle:
-                    containerStyle ||
-                    `width: ${img.naturalWidth}px; height: auto; cursor: pointer; display: inline-block;`,
-                  wrapperStyle:
-                    wrapperStyle ||
-                    "display: inline-block; float: left; padding-right: 8px;",
-                });
-                editor.view.dispatch(updateTr);
-              };
-              img.src = src;
-            }
-
-            // Add resize extension attributes if missing
-            if (!containerStyle || !wrapperStyle) {
-              newAttrs.containerStyle =
-                containerStyle ||
-                `width: ${
-                  width || "100%"
-                }px; height: auto; cursor: pointer; display: inline-block;`;
-              newAttrs.wrapperStyle =
-                wrapperStyle ||
-                "display: inline-block; float: left; padding-right: 8px;";
-              needsUpdate = true;
-            }
-
-            if (needsUpdate) {
-              tr.setNodeMarkup(pos, undefined, newAttrs);
-              hasUpdates = true;
-            }
-          }
-        });
-
-        if (hasUpdates) {
-          editor.view.dispatch(tr);
-
-          // Force a re-render to make sure the resize extension recognizes the changes
-          setTimeout(() => {
-            editor.view.updateState(editor.view.state);
-          }, 50);
-        }
-      }, 200); // Increased delay to ensure content is fully loaded
     }
   }, [editor, value]);
 
@@ -508,43 +239,58 @@ export default function TiptapEditor({
     }
   }, [editor, selectedComment]);
 
-  const handleFileSelect = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = event.target.files;
-    if (!files || !editor) return;
+  const normalizeUrl = (url: string): string => {
+    if (!url) return url;
 
-    for (const file of Array.from(files)) {
-      if (file.type.startsWith("image/")) {
-        try {
-          const url = await handleImageUpload(file);
-          editor
-            .chain()
-            .focus()
-            .setImage({
-              src: url,
-            })
-            .run();
-        } catch (e) {
-          console.error("Upload failed", e);
-        }
-      }
+    // Trim whitespace
+    url = url.trim();
+
+    // If URL already has a protocol (http://, https://, mailto:, tel:, etc.), return as-is
+    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(url)) {
+      return url;
     }
 
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    // If it starts with //, it's a protocol-relative URL, add https:
+    if (url.startsWith("//")) {
+      return `https:${url}`;
+    }
+
+    // If it starts with /, it's a relative URL, return as-is (for internal links)
+    if (url.startsWith("/")) {
+      return url;
+    }
+
+    // Otherwise, assume it's a domain and add https://
+    return `https://${url}`;
   };
 
-  const insertImageFromUrl = () => {
-    const url = prompt("Enter image URL:");
-    if (url && editor) {
-      editor
-        .chain()
-        .focus()
-        .setImage({
-          src: url,
-        })
-        .run();
+  const setLink = () => {
+    if (!editor) return;
+
+    const previousUrl = editor.getAttributes("link").href;
+    const url = window.prompt("URL", previousUrl);
+
+    // cancelled
+    if (url === null) {
+      return;
     }
+
+    // empty
+    if (url === "") {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      return;
+    }
+
+    // Normalize URL to ensure it has a protocol (unless it's a relative path)
+    const normalizedUrl = normalizeUrl(url);
+
+    // update link
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange("link")
+      .setLink({ href: normalizedUrl })
+      .run();
   };
 
   if (!editor) {
@@ -569,17 +315,70 @@ export default function TiptapEditor({
     }
   };
 
+  const setTextAlignment = (
+    alignment: "left" | "center" | "right" | "justify"
+  ) => {
+    if (!editor) return;
+
+    const { state, dispatch } = editor.view;
+    const { $from } = state.selection;
+
+    // Find the paragraph or heading node containing the cursor
+    const parentNode = $from.parent;
+
+    if (
+      parentNode.type.name === "paragraph" ||
+      parentNode.type.name === "heading"
+    ) {
+      // Use $from.before() to get the position right before the node
+      const pos = $from.before($from.depth);
+
+      // Create transaction to update the node attributes
+      const newAttrs = {
+        ...parentNode.attrs,
+        textAlign: alignment,
+      };
+
+      const tr = state.tr.setNodeMarkup(pos, undefined, newAttrs);
+      dispatch(tr);
+
+      // Log for debugging
+      console.log(
+        "Setting alignment:",
+        alignment,
+        "at pos:",
+        pos,
+        "attrs:",
+        newAttrs
+      );
+    } else {
+      // Search up the tree for paragraph or heading
+      for (let depth = $from.depth; depth > 0; depth--) {
+        const node = $from.node(depth);
+        if (node.type.name === "paragraph" || node.type.name === "heading") {
+          const pos = $from.before(depth);
+          const newAttrs = {
+            ...node.attrs,
+            textAlign: alignment,
+          };
+          const tr = state.tr.setNodeMarkup(pos, undefined, newAttrs);
+          dispatch(tr);
+          console.log(
+            "Setting alignment:",
+            alignment,
+            "at pos:",
+            pos,
+            "attrs:",
+            newAttrs
+          );
+          break;
+        }
+      }
+    }
+  };
+
   return (
     <div className="w-full relative">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        onChange={handleFileSelect}
-        className="hidden"
-      />
-
       {title && (
         <div className="flex items-center justify-between p-4 border-b bg-gradient-to-r from-white to-gray-50 rounded-t-lg shadow-sm">
           <div className="flex items-center space-x-4">
@@ -689,12 +488,66 @@ export default function TiptapEditor({
           </ToolbarButton>
           <Separator />
           <ToolbarButton
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
+            onClick={() => {
+              setTextAlignment("left");
+              // Force a re-render
+              editor.view.dispatch(editor.view.state.tr);
+            }}
+            isActive={
+              editor.getAttributes("paragraph").textAlign === "left" ||
+              editor.getAttributes("heading").textAlign === "left"
+            }
+            title="Align left"
           >
-            {isUploading ? "⏳" : "📷"}
+            ⬅
           </ToolbarButton>
-          <ToolbarButton onClick={insertImageFromUrl}>🌐</ToolbarButton>
+          <ToolbarButton
+            onClick={() => {
+              setTextAlignment("center");
+              editor.view.dispatch(editor.view.state.tr);
+            }}
+            isActive={
+              editor.getAttributes("paragraph").textAlign === "center" ||
+              editor.getAttributes("heading").textAlign === "center"
+            }
+            title="Align center"
+          >
+            ⬌
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => {
+              setTextAlignment("right");
+              editor.view.dispatch(editor.view.state.tr);
+            }}
+            isActive={
+              editor.getAttributes("paragraph").textAlign === "right" ||
+              editor.getAttributes("heading").textAlign === "right"
+            }
+            title="Align right"
+          >
+            ➡
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => {
+              setTextAlignment("justify");
+              editor.view.dispatch(editor.view.state.tr);
+            }}
+            isActive={
+              editor.getAttributes("paragraph").textAlign === "justify" ||
+              editor.getAttributes("heading").textAlign === "justify"
+            }
+            title="Justify"
+          >
+            ⬌⬌
+          </ToolbarButton>
+          <Separator />
+          <ToolbarButton
+            onClick={setLink}
+            isActive={editor.isActive("link")}
+            title="Insert/edit link"
+          >
+            🔗
+          </ToolbarButton>
           <Separator />
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleHighlight().run()}
@@ -713,15 +566,6 @@ export default function TiptapEditor({
       <div className="bg-white border border-t-0 border-gray-200 shadow-lg overflow-hidden relative rounded-b-lg">
         <EditorContent editor={editor} className="tiptap-editor" />
       </div>
-
-      {isUploading && (
-        <div className="absolute inset-0 bg-black bg-opacity-10 flex items-center justify-center rounded-lg">
-          <div className="bg-white p-4 rounded-lg shadow-lg flex items-center space-x-2">
-            <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full" />
-            <span>Uploading image...</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -250,7 +250,7 @@ export default function SiteSelectionPage() {
       setAvailableTags(convertSingleOptions(responseData?.tags || []));
       setStatusOptions(convertStatusFilterOptions(responseData?.status || []));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 

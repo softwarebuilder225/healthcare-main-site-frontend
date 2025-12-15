@@ -11,18 +11,22 @@ import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { Protocol } from "@/types/protocol-agent";
+import type { MyTrial } from "@/types/my-trials";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  adminListMyTrials,
-} from "@/app/api/kitsa-admin/manage/my-trials";
-import {
+  getTrials,
   updateTrial,
   getTeamMembers,
 } from "@/app/api/my-trials/apb";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
+
+// Infer the list item shape used in this page from the API response and usages here
+type MyTrialsListItem = MyTrial & {
+  id: number; // backend list item identifier
+  // trial_info can be a string or an object with trial_title depending on backend
+  trial_info?: string | { trial_title?: string } | null;
+};
 
 // TODO: Replace with actual user id from context/auth
 const USER_ID = 1;
@@ -65,13 +69,13 @@ export default function MyTrialsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
   });
 
-  const [data, setData] = useState<Protocol[]>([]);
+  const [data, setData] = useState<MyTrialsListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
@@ -89,9 +93,9 @@ export default function MyTrialsPage() {
     {
       label: "Trial ID",
       accessor: "trial_id",
-      renderCell: (row: Protocol) => (
+      renderCell: (row: MyTrialsListItem) => (
         <Link
-          href={`/my-trials/${row.id}/dashboard`}
+          href={`/my-trials/${row.id}/deliverables`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_id}
@@ -104,12 +108,16 @@ export default function MyTrialsPage() {
       label: "Trial Title",
       accessor: "trial_info",
       sortable: true,
-      renderCell: (row: Protocol) => row.trial_info?.trial_title || "",
+      renderCell: (row: MyTrialsListItem) => {
+        if (row.trial_title) return row.trial_title;
+        if (typeof row.trial_info === "string") return row.trial_info || "";
+        return (row.trial_info as any)?.trial_title || "";
+      },
     },
     {
       label: "Status",
       accessor: "status",
-      renderCell: (row: any) => (
+      renderCell: (row: MyTrialsListItem) => (
         <StatusCell
           row={row}
           api={async (payload: any) => {
@@ -131,7 +139,11 @@ export default function MyTrialsPage() {
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (row: Protocol, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: MyTrialsListItem,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <NoteCell
           row={row}
           value={value}
@@ -150,25 +162,30 @@ export default function MyTrialsPage() {
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: MyTrialsListItem,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <TagCell
           row={row}
           api={async (payload: any) => {
             await updateTrial(row.id, { tags: payload.tags });
           }}
-          buildPayload={(row: any, tags: any) => ({
+          buildPayload={(row: MyTrialsListItem, tags: any) => ({
+            id: row.id,
             tags,
           })}
-          tagOptions={availableTags}
+          tagOptions={[]}
           onSave={onEdit}
-          value={row.tags}
+          value={row.tags || []}
         />
       ),
     },
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: any) => {
+      renderCell: (row: MyTrialsListItem) => {
         return (
           <ActionCell
             buttons={[
@@ -177,7 +194,7 @@ export default function MyTrialsPage() {
                   <div className="group relative">
                     <EditOutlined className="text-[#1890ff]" />
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                      Edit Protocol
+                      Edit Trial
                     </div>
                   </div>
                 ),
@@ -189,16 +206,16 @@ export default function MyTrialsPage() {
                   <div className="group relative">
                     <TeamOutlined className="text-[#1890ff]" />
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                      Manage Protocol Members
+                      Manage Trial Members
                     </div>
                   </div>
                 ),
                 onClick: async () => {
                   // Optionally fetch team members before navigating
-                  await getTeamMembers(row.id);
+                  // await getTeamMembers(row.id);
                   router.push(`/my-trials/${row.id}/members`);
                 },
-                ariaLabel: "protocol-members",
+                ariaLabel: "trial-members",
               },
             ]}
           />
@@ -211,7 +228,7 @@ export default function MyTrialsPage() {
   const fetchFilterValues = async () => {
     try {
       const responseData = await agenticPlatformGeneralFilterValues({
-        module: "my_protocol_dashboard",
+        module: "my_trials_dashboard",
       });
 
       setFilters((prev) =>
@@ -235,7 +252,7 @@ export default function MyTrialsPage() {
       setAvailableTags(convertSingleOptions(responseData?.tags || []));
       setStatusOptions(convertStatusFilterOptions(responseData?.status || []));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -273,7 +290,7 @@ export default function MyTrialsPage() {
             user_id: USER_ID,
           };
 
-      const responseData = await adminListMyTrials(payload);
+      const responseData = await getTrials(payload);
 
       setData(responseData?.trials || []);
       setPagination((p) => ({
@@ -281,7 +298,7 @@ export default function MyTrialsPage() {
         total: responseData?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch my trials");
+      console.error(err?.message || "Failed to fetch my trials");
     }
   };
 

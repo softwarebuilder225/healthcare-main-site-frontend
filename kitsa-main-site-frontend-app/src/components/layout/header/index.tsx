@@ -47,9 +47,13 @@ const usePageDetection = (pathname: string | null) => {
 // Main Header Component
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
-  const activeOrganization = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
+  const [activeOrganization, setActiveOrganization] = useState(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("active-org");
+      return stored ? JSON.parse(stored) : null;
+    }
+    return null;
+  });
   const [availableOrganizations, setAvailableOrganizations] = useState<
     UserOrg[]
   >([]);
@@ -65,6 +69,30 @@ const Header: React.FC = () => {
     HeaderItem[]
   >([]);
   const [isLoadingMenus, setIsLoadingMenus] = useState(true);
+
+  // Listen for active-org updates from localStorage
+  useEffect(() => {
+    const handleActiveOrgUpdate = () => {
+      const stored = localStorage.getItem("active-org");
+      const newActiveOrg = stored ? JSON.parse(stored) : null;
+      setActiveOrganization(newActiveOrg);
+    };
+
+    // Listen for custom event when active-org is updated
+    window.addEventListener("activeOrgUpdated", handleActiveOrgUpdate);
+
+    return () => {
+      window.removeEventListener("activeOrgUpdated", handleActiveOrgUpdate);
+    };
+  }, []);
+
+  // Clear active organization when user is not authenticated
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setActiveOrganization(null);
+      setAvailableOrganizations([]);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const userData = localStorage.getItem("user-data");
@@ -194,8 +222,9 @@ const Header: React.FC = () => {
       });
       setUpdatingActiveOrg(false);
 
-      // Update local state with the result
-      localStorage.setItem("active-org", JSON.stringify(response));
+        // Update local state with the result
+        localStorage.setItem("active-org", JSON.stringify(response));
+        setActiveOrganization(response); // Update state immediately
 
       // Clear accessible apps cache since permissions may have changed
       clearAccessibleAppsCache();

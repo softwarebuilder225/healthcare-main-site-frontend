@@ -3,6 +3,35 @@ import { HeaderItem } from "@/types/header-menu";
 // Apps that are always accessible regardless of organization type
 const ALWAYS_ACCESSIBLE_APPS = ["site-finder", "saved-sites", "settings"];
 
+// Non-authenticated routes that are always accessible
+export const NON_AUTH_ROUTES = [
+  "/",
+  "/for-sites",
+  "/for-sponsors",
+  "/about-us",
+  "/contact",
+  "/blogs",
+  "/resources",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  "/data-deletion",
+  "/register-site",
+  "/claim",
+  "/s", // Site Finder
+  "/l", // Site List
+  "/ss", // Site Search,
+  "/o", // Organization
+];
+
+/**
+ * Check if a route is a public/non-authenticated route
+ */
+export const isPublicRoute = (pathname: string): boolean => {
+  return NON_AUTH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+};
+
 // Cache for accessible apps
 interface AccessibleAppsCache {
   apps: string[];
@@ -83,6 +112,36 @@ export const getActiveOrgType = (): string | undefined => {
 };
 
 /**
+ * Get the active organization type from localStorage
+ */
+export const getActiveOrgRole = (): string | undefined => {
+  if (typeof window === "undefined") return undefined;
+
+  try {
+    const activeOrg = localStorage.getItem("active-org");
+    return activeOrg ? JSON.parse(activeOrg)?.role : undefined;
+  } catch (error) {
+    console.error("Error parsing active-org from localStorage:", error);
+    return undefined;
+  }
+};
+
+/**
+ * Get the active organization type from localStorage
+ */
+export const getActiveOrgProfileId = (): string | undefined => {
+  if (typeof window === "undefined") return undefined;
+
+  try {
+    const activeOrg = localStorage.getItem("active-org");
+    return activeOrg ? JSON.parse(activeOrg)?.profile_id : undefined;
+  } catch (error) {
+    console.error("Error parsing active-org from localStorage:", error);
+    return undefined;
+  }
+};
+
+/**
  * Check if a route is accessible based on app permissions
  */
 export const isRouteAccessible = async (
@@ -90,57 +149,53 @@ export const isRouteAccessible = async (
   orgType?: string,
   accessibleApps?: string[]
 ): Promise<boolean> => {
-  // Non-authenticated routes are always accessible
-  const nonAuthRoutes = [
-    "/",
-    "/for-sites",
-    "/for-sponsors",
-    "/about-us",
-    "/contact",
-    "/blogs",
-    "/resources",
-    "/privacy-policy",
-    "/terms-and-conditions",
-    "/data-deletion",
-    "/register-site",
-    "/claim",
-    "/prescreening",
-    "/s", // Site Finder
-    "/l", // Site List
-    "/ss", // Site Search
-  ];
-
   // Check if it's a non-auth route
-  if (
-    nonAuthRoutes.some(
-      (route) => pathname === route || pathname.startsWith(`${route}/`)
-    )
-  ) {
+  if (isPublicRoute(pathname)) {
     return true;
   }
 
-  // Check if it's a resource route
-  if (pathname.startsWith("/resources/")) {
-    return true;
-  }
+  // Special handling for /manage-org/{profile_id}/ routes
+  // Only admin/superadmin of the org with matching profile_id can access
+  // Kitsa admin/superadmin can access everything
+  const manageOrgMatch = pathname.match(/^\/manage-org\/([^\/]+)/);
+  if (manageOrgMatch) {
+    const routeProfileId = manageOrgMatch[1];
 
-  // Check if it's a blog route
-  if (pathname.startsWith("/blogs/")) {
-    return true;
+    // Kitsa orgs can access everything
+    if (orgType === "kitsa") {
+      // No need to check app accessibility
+      return true;
+    } else {
+      // For non-kitsa orgs, check if user is admin/superadmin of the matching org
+      const activeOrgProfileId = getActiveOrgProfileId();
+      const activeOrgRole = getActiveOrgRole();
+
+      // Must match profile_id and be admin or superadmin
+      if (
+        routeProfileId !== activeOrgProfileId ||
+        (activeOrgRole !== "admin" && activeOrgRole !== "superadmin")
+      ) {
+        return false;
+      } else {
+        return true;
+      }
+    }
   }
 
   // Map paths to app IDs
   const pathToAppId: Record<string, string> = {
     "/manage-sites": "masi",
+    "/manage-org": "maor",
     "/site-agent": "site-agent",
     "/my-protocols": "mypr",
-    "/my-trials": "mytr",
+    "/my-trials": "myt",
     "/my-volunteers": "myvo",
     "/trial-finder": "trfi",
     "/kitsa-admin": "ksad",
     "/site-selection": "sise",
     "/settings": "settings",
     "/saved-sites": "saved-sites",
+    "/prescreening": "myps",
   };
 
   // Find the app ID for this path

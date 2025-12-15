@@ -24,6 +24,7 @@ interface GeneralFilterValuesData {
   module: string;
   org_id?: number;
   protocol_id?: number;
+  deliverable_id?: number;
   selected_org_ids?: string[];
   active_org_id?: number;
   active_org_type?: string;

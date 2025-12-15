@@ -5,6 +5,8 @@ type MainCardProps = {
   className?: string;
   border?: boolean;
   boxShadow?: boolean;
+  bgColor?: string;
+  rounded?: string;
 };
 
 export default function MainCard({
@@ -12,14 +14,14 @@ export default function MainCard({
   className = "",
   border = false,
   boxShadow = false,
+  bgColor = "bg-white",
+  rounded = "rounded-[20px]",
 }: MainCardProps) {
   return (
     <div
-      className={`relative bg-white rounded-[20px] ${
+      className={`relative ${bgColor} ${rounded} ${
         border ? "border border-[#DDDDDD]" : ""
-      } ${
-        boxShadow ? "shadow-[0px_1px_4px_rgba(0,0,0,0.08)]" : ""
-      } ${className}`}
+      } ${boxShadow ? "shadow-md" : ""} ${className}`}
     >
       {children}
     </div>

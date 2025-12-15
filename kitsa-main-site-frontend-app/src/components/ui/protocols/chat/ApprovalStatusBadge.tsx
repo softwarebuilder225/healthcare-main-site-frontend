@@ -57,12 +57,12 @@ export default function ApprovalStatusBadge({
 
   const handleEditClick = () => {
     if (!currentStage.is_editable) {
-      showErrorToast("Nobody can edit this content.");
+      console.error("Nobody can edit this content.");
       return;
     }
 
     if (currentStage.member_ids.includes(parseInt(user.id)) === false) {
-      showErrorToast("You are not allowed to edit this content.");
+      console.error("You are not allowed to edit this content.");
       return;
     }
 
@@ -71,7 +71,7 @@ export default function ApprovalStatusBadge({
         // Already locked by current user and no need to change the lock status
         setIsEditing(true);
       } else {
-        showErrorToast("This content is already locked by someone else.");
+        console.error("This content is already locked by someone else.");
       }
     } else {
       updateLockStatus("lock");
@@ -80,12 +80,12 @@ export default function ApprovalStatusBadge({
 
   const handleFinishUpdate = () => {
     if (!currentStage.is_editable) {
-      showErrorToast("No one can edit this content.");
+      console.error("No one can edit this content.");
       return;
     }
 
     if (currentStage.member_ids.includes(parseInt(user.id)) === false) {
-      showErrorToast("You are not allowed to edit this content.");
+      console.error("You are not allowed to edit this content.");
       return;
     }
 
@@ -93,10 +93,10 @@ export default function ApprovalStatusBadge({
       if (sectionContent.locked_by === parseInt(user.id)) {
         updateLockStatus("unlock");
       } else {
-        showErrorToast("You can't unlock this content.");
+        console.error("You can't unlock this content.");
       }
     } else {
-      showErrorToast("This content is not locked yet.");
+      console.error("This content is not locked yet.");
     }
     setIsEditing(false);
   };

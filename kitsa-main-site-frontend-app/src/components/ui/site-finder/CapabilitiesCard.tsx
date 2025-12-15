@@ -1,5 +1,6 @@
 import React, { ReactNode } from "react";
 import Image from "next/image";
+import { EditOutlined } from "@ant-design/icons";
 
 import ChipItems from "@/components/ui/ChipItems";
 
@@ -9,6 +10,9 @@ interface CapabilitiesCardProps {
   onClick?: () => void;
   icon?: string;
   qaData?: any;
+  showWhenEmpty?: boolean;
+  onEditClick?: () => void;
+  showEditIcon?: boolean;
 }
 
 const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
@@ -17,9 +21,12 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
   title,
   icon,
   qaData,
+  showWhenEmpty = false,
+  onEditClick,
+  showEditIcon = false,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -28,15 +35,15 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
   const additionalCapabilitiesData = qaData?.additional_capabilities;
   const essentialCapabilitiesData = qaData?.essential_capabilities;
 
-  // Don't render if all capabilities data is empty
-  if (
-    (!phaseCapabilitiesData ||
-      Object.keys(phaseCapabilitiesData).length === 0) &&
-    (!additionalCapabilitiesData ||
-      Object.keys(additionalCapabilitiesData).length === 0) &&
-    (!essentialCapabilitiesData ||
-      Object.keys(essentialCapabilitiesData).length === 0)
-  ) {
+  const hasData =
+    (phaseCapabilitiesData && Object.keys(phaseCapabilitiesData).length > 0) ||
+    (additionalCapabilitiesData &&
+      Object.keys(additionalCapabilitiesData).length > 0) ||
+    (essentialCapabilitiesData &&
+      Object.keys(essentialCapabilitiesData).length > 0);
+
+  // Don't render if all capabilities data is empty (unless showWhenEmpty is true)
+  if (!showWhenEmpty && !hasData) {
     return null;
   }
 
@@ -69,7 +76,19 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[30%] flex items-center">
+      {showEditIcon && onEditClick && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditClick();
+          }}
+          className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
+          title={`Edit ${title}`}
+        >
+          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+        </button>
+      )}
+      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] hover:cursor-pointer w-full sm:w-[30%] flex items-center">
         {icon && (
           <div
             className="mr-[8px]"
@@ -84,6 +103,11 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
         )}
         {title}
       </h3>
+      {!hasData && (
+        <div className="px-4 text-sm text-gray-500">
+          No data added yet. Click Edit to add data.
+        </div>
+      )}
       {phaseCapabilities && phaseCapabilities.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
           <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">

@@ -4,7 +4,6 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
 
-import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/ListViewTable";
@@ -30,8 +29,6 @@ import {
   hasUrlFilters,
   updateUrlWithFilters,
 } from "@/utils/urlFilters";
-import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
-import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 
 const ExpandedRow = ({ row }: { row: any }) => {
   return (
@@ -348,11 +345,6 @@ export default function ListViewPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
   const [search, setSearch] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
-    null
-  );
-  const [selectedSiteName, setSelectedSiteName] = useState<string>("");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Update loading state
@@ -380,9 +372,7 @@ export default function ListViewPage() {
           state={row.state}
           zip={row.zip}
           onViewDetails={() => {
-            setSelectedSiteId(row.profile_id || row.id || null);
-            setSelectedSiteName(row.name || "");
-            setIsModalOpen(true);
+            router.push(`/s/${row.profile_id}`);
           }}
         />
       ),
@@ -439,7 +429,7 @@ export default function ListViewPage() {
 
   const toggleFavorite = async (row: any, isSaved: boolean) => {
     if (!isAuthenticated || !user) {
-      showErrorToast("Please log in to save favourites");
+      console.error("Please log in to save favourites");
       return;
     }
 
@@ -473,7 +463,7 @@ export default function ListViewPage() {
         isSaved ? "Site removed from saved sites" : "Site saved successfully"
       );
     } catch (error) {
-      showErrorToast(
+      console.error(
         isSaved
           ? "Failed to remove site from saved sites"
           : "Failed to save site"
@@ -573,7 +563,7 @@ export default function ListViewPage() {
       });
 
       if (responseData.status === "error") {
-        showErrorToast(responseData.message || "Failed to fetch sites.");
+        console.error(responseData.message || "Failed to fetch sites.");
         return;
       }
 
@@ -584,7 +574,7 @@ export default function ListViewPage() {
         total: responseData.data?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch saved sites.");
+      console.error(err?.message || "Failed to fetch saved sites.");
     }
   };
 
@@ -774,13 +764,6 @@ export default function ListViewPage() {
           />
         </MainCard>
       </div>
-
-      <SiteCardDetailModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        facilityId={selectedSiteId || undefined}
-        facilityName={selectedSiteName}
-      />
     </div>
   );
 }

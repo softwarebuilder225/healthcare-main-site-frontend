@@ -7,11 +7,13 @@ const filterSiteRegisterRequestsSchema = Yup.object().shape({
   limit: Yup.number().required(),
   status: Yup.string().optional(),
   site_name: Yup.string().optional(),
+  contact_email: Yup.string().optional(),
   contact_name: Yup.string().optional(),
   site_city: Yup.string().optional(),
   site_state: Yup.string().optional(),
   site_country: Yup.string().optional(),
-  searcH_query: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
 });
 
 const createSiteRegisterRequestSchema = Yup.object().shape({
@@ -63,14 +65,29 @@ const createSiteSchema = Yup.object().shape({
 export const filterSiteRegisterRequests = async (data: any) => {
   try {
     await filterSiteRegisterRequestsSchema.validate(data);
-    // Need to update the following line to send get request with query params
+
+    // Serialize arrays as repeated params (tags=a&tags=b)
+    const paramsSerializer = (p: Record<string, any>) => {
+      const usp = new URLSearchParams();
+      Object.entries(p).forEach(([key, val]) => {
+        if (val === undefined || val === null || val === "") return;
+        if (Array.isArray(val)) {
+          val.forEach((v) => usp.append(key, String(v)));
+        } else {
+          usp.append(key, String(val));
+        }
+      });
+      return usp.toString();
+    };
+
     const response = await apiClient.get("/manage/register-site/list", {
       params: data,
+      paramsSerializer,
     });
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to add claim site");
+      throw new Error(responseData?.message || "Failed to filter site register requests");
     }
 
     return responseData?.data;
@@ -78,7 +95,7 @@ export const filterSiteRegisterRequests = async (data: any) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while adding claim site");
+      throw new Error("An unexpected error occurred while filtering site register requests");
     }
   }
 };

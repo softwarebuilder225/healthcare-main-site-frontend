@@ -186,7 +186,7 @@ export default function PipelineDefinitionModal({
         template.pipeline_id
       );
       setStages(templateStages);
-      setValue("stages", templateStages);
+      setValue("stages", templateStages, { shouldDirty: true });
 
       // Clear any existing errors
       clearErrors();
@@ -394,7 +394,7 @@ export default function PipelineDefinitionModal({
       (stage) => stage.stage_id !== row.stage_id
     );
     setStages(updatedStages);
-    setValue("stages", updatedStages);
+    setValue("stages", updatedStages, { shouldDirty: true });
   };
 
   // const onStageAddClick = () => {
@@ -470,11 +470,11 @@ export default function PipelineDefinitionModal({
         stage.stage_id === data.stage_id ? { ...data } : stage
       );
       setStages(updatedStages);
-      setValue("stages", updatedStages);
+      setValue("stages", updatedStages, { shouldDirty: true });
     } else {
       const newStages = [...stages, data];
       setStages(newStages);
-      setValue("stages", newStages);
+      setValue("stages", newStages, { shouldDirty: true });
     }
   };
 

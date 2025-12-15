@@ -1,11 +1,3 @@
-export interface SiteCardDetailModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  facilityId?: string | number;
-  facilityName?: string;
-  onFavoriteToggle?: (siteId: number, isFavorite: boolean) => void;
-}
-
 export interface GetSiteDetailsData {
   profile_id: string;
   trials_page?: number;

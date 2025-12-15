@@ -1,14 +1,14 @@
 "use client";
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-
+import React, { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 // import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Chip from "@/components/ui/Chip";
-import ActionButtons from "@/components/ui/ActionButtons";
+import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
@@ -21,7 +21,7 @@ import {
   updateSmartMatchVolunteerDetails,
   updateSmartMatchStageStatus,
 } from "@/app/api/pre-screening/smartmatch";
-import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
+import { convertSingleOptions } from "@/utils";
 import SmartMatchDetailLinkCell from "@/components/ui/table/cell/SmartMatchDetailLinkCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -39,6 +39,8 @@ export default function PrescreeningDetailsPage({
 }: {
   params: { trialId: number };
 }) {
+  const router = useRouter();
+
   const { trialId } = params;
 
   const [preScreening, setPreScreening] = useState<PreScreeningDetails | null>(
@@ -285,10 +287,6 @@ export default function PrescreeningDetailsPage({
     },
   ];
 
-  const handleGoTrialDetail = (trialId: string) => {
-    window.open(`/trial-finder/details/${trialId}`, "_blank");
-  };
-
   // Fetch trial details
   useEffect(() => {
     const fetchTrialDetails = async () => {
@@ -297,7 +295,7 @@ export default function PrescreeningDetailsPage({
         setPreScreening(data);
         setNotes(data?.notes || "");
       } catch (err: any) {
-        showErrorToast(err?.message || "Failed to fetch trial details");
+        console.error(err?.message || "Failed to fetch trial details");
       }
     };
 
@@ -378,7 +376,7 @@ export default function PrescreeningDetailsPage({
         })
       );
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -464,7 +462,7 @@ export default function PrescreeningDetailsPage({
               minimum_smart_match_score:
                 filters
                   .filter((f) => f.key === "smart_match_score")
-                  .map((f) => f.value[0])[0] || -100,
+                  .map((f) => f.value[0])[0] || 0,
               maximum_smart_match_score:
                 filters
                   .filter((f) => f.key === "smart_match_score")
@@ -483,7 +481,7 @@ export default function PrescreeningDetailsPage({
       setVolunteers(volunteers);
       setPagination((p) => ({ ...p, total: total_count }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch smart match data");
+      console.error(err?.message || "Failed to fetch smart match data");
     }
   };
 
@@ -494,7 +492,7 @@ export default function PrescreeningDetailsPage({
         note: notes,
       });
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to update notes");
+      console.error(err?.message || "Failed to update notes");
     }
   };
 
@@ -508,7 +506,7 @@ export default function PrescreeningDetailsPage({
       const resp = await requestPrescreeningSmartMatch(trialId);
       showSuccessToast(resp?.message || "SmartMatch request sent successfully");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to request SmartMatch");
+      console.error(err?.message || "Failed to request SmartMatch");
     } finally {
       setLoadingSmartmatchRequest(false);
     }
@@ -560,45 +558,15 @@ export default function PrescreeningDetailsPage({
     );
   };
 
-  const menuItems = useMemo(
-    () => [
-      // {
-      //   id: "smartmatchjobs",
-      //   label: "SmartMatch Jobs",
-      //   buttonType: "primary" as const,
-      //   onClick: () => {
-      //     window.location.href = `/prescreening/${trialId}/smart-match-jobs`;
-      //   },
-      // },
-      {
-        id: "trial-eligibility-button",
-        label: "Trial Eligibility",
-        buttonType: "primary" as const,
-        onClick: () => {
-          window.location.href = `/prescreening/${trialId}/trial-eligibility`;
-        },
-      },
-      {
-        id: "request_smartmatch",
-        label: "Request SmartMatch",
-        buttonType: "secondary" as const,
-        onClick: handleClickRequestSmartMatch,
-        disabled: loadingSmartmatchRequest,
-      },
-    ],
-    [trialId, handleClickRequestSmartMatch, loadingSmartmatchRequest]
-  );
-
-  const breadcrumbLinks =
-    preScreening && !loading
-      ? [
-          { title: "My PreScreenings", to: "/prescreening" },
-          { title: preScreening.trial_identifier },
-        ]
-      : [
-          { title: "My PreScreenings", to: "/prescreening" },
-          { title: "Loading..." },
-        ];
+  const breadcrumbLinks = preScreening
+    ? [
+        { title: "My PreScreenings", to: "/prescreening" },
+        { title: preScreening.trial_identifier },
+      ]
+    : [
+        { title: "My PreScreenings", to: "/prescreening" },
+        { title: "Loading..." },
+      ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -606,7 +574,14 @@ export default function PrescreeningDetailsPage({
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
+        <Breadcrumbs
+          heading={
+            preScreening
+              ? preScreening.trial_title || preScreening.trial_identifier
+              : undefined
+          }
+          links={breadcrumbLinks}
+        />
 
         {preScreening && (
           <div className="space-y-4">
@@ -614,12 +589,6 @@ export default function PrescreeningDetailsPage({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2">
                 <div className="space-y-4">
-                  <h1 className="text-2xl font-bold">
-                    {preScreening?.trial_title
-                      ? `${preScreening.trial_title}: ${preScreening.trial_identifier}`
-                      : preScreening.trial_identifier}
-                  </h1>
-
                   <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
                     {/* {preScreening?.trial_source === "ctgov_data" && (
                       <Button
@@ -644,11 +613,13 @@ export default function PrescreeningDetailsPage({
               </div>
 
               <div className="flex justify-start lg:justify-end items-center">
-                <ActionButtons
-                  menuItems={menuItems}
-                  defaultSelected="trial-eligibility-button"
-                  isLoading={loadingSmartmatchRequest}
-                  loadingButtonId="request_smartmatch"
+                <Button
+                  variant="secondary"
+                  title="Trial Eligibility"
+                  onClick={() => {
+                    router.push(`/prescreening/${trialId}/trial-eligibility`);
+                  }}
+                  disabled={loadingSmartmatchRequest}
                 />
               </div>
             </div>

@@ -9,26 +9,35 @@ import SiteSolutions from "./site-solutions";
 // import PreScreeningPatientRecruitment from "./prescreening/PatientRecruitment";
 // import PreScreeningDayZero from "./prescreening/DayZero";
 
-export const metadata: Metadata = generateMetadata({
-  title: "Clinical Trial Solutions for Research Sites | Kitsa Health",
-  description: "Comprehensive clinical trial solutions and services for research sites. Patient recruitment, trial management, and clinical research support from leading organizations.",
-  keywords: [
-    "clinical trial solutions",
-    "clinical trial services",
-    "clinical trial recruitment",
-    "clinical research organizations",
-    "clinical trial management",
-    "clinical trial sites",
-    "patient recruitment",
-    "EHR integration",
-    "pre-screening platform",
-    "trial site solutions",
-    "patient identification",
-    "clinical trial enrollment",
-    "site startup"
-  ],
-  canonical: "https://kitsa.com/for-sites",
-});
+export const metadata: Metadata = {
+  ...generateMetadata({
+    title: "Clinical Trial Solutions for Research Sites | Kitsa Health",
+    description: "Comprehensive clinical trial solutions and services for research sites. Patient recruitment, trial management, and clinical research support from leading organizations.",
+    keywords: [
+      "clinical trial solutions",
+      "clinical trial services",
+      "clinical trial recruitment",
+      "clinical research organizations",
+      "clinical trial management",
+      "clinical trial sites",
+      "patient recruitment",
+      "EHR integration",
+      "pre-screening platform",
+      "trial site solutions",
+      "patient identification",
+      "clinical trial enrollment",
+      "site startup"
+    ],
+    canonical: "https://kitsa.com/for-sites",
+  }),
+  alternates: { canonical: "https://kitsa.com/for-sites" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    url: "https://kitsa.com/for-sites",
+    title: "Clinical Trial Solutions for Research Sites | Kitsa Health",
+    description: "Comprehensive clinical trial solutions and services for research sites.",
+  },
+};
 
 function Sites() {
   const jsonLd = {

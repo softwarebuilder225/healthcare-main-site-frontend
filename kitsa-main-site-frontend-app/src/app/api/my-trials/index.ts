@@ -3,12 +3,24 @@ import apiClient from "../client";
 
 // Schema definitions
 const TrialFinderSmartSearchSchema = Yup.object().shape({
-  all_keywords: Yup.array().default([]),
-  gender: Yup.array().default([]),
-  age_range: Yup.object().default({}),
+  query: Yup.string().optional(),
+  conditions: Yup.array().of(Yup.string()).default([]),
+  interventions: Yup.array().of(Yup.string()).default([]),
+  sponsors: Yup.array().of(Yup.string()).default([]),
+  all_keywords: Yup.array().of(Yup.string()).default([]),
+  gender: Yup.array().of(Yup.string()).default([]),
+  age_range: Yup.object({
+    adult: Yup.boolean(),
+    child: Yup.boolean(),
+    older_adult: Yup.boolean(),
+  }).default({}),
+  study_phases: Yup.array().of(Yup.string()).default([]),
+  study_types: Yup.array().of(Yup.string()).default([]),
+  trial_statuses: Yup.array().of(Yup.string()).default([]),
+  study_start_date: Yup.string(),
+  country: Yup.string(),
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
-  query: Yup.string().default(""),
 });
 
 const MyTrialsDetailsSchema = Yup.object().shape({
@@ -56,20 +68,28 @@ const MyTrialsRequestSmartmatchSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
 });
 
-const MyTrialsCriteriaDashboardSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  version_id: Yup.number(),
-  criteria_weights: Yup.object(),
-});
-
 // Interface definitions
+interface AgeRange {
+  adult?: boolean;
+  child?: boolean;
+  older_adult?: boolean;
+}
+
 interface TrialFinderSmartSearchData {
+  query: string;
+  conditions?: string[];
+  interventions?: string[];
+  sponsors?: string[];
   all_keywords?: string[];
   gender?: string[];
-  age_range?: Record<string, any>;
+  age_range?: AgeRange;
+  study_phases?: string[];
+  study_types?: string[];
+  trial_statuses?: string[];
+  study_start_date?: string;
+  country?: string;
   page: number;
   limit: number;
-  query?: string;
 }
 
 interface MyTrialsDetailsData {
@@ -117,16 +137,44 @@ interface MyTrialsRequestSmartmatchData {
   nct_id: string;
 }
 
-interface MyTrialsCriteriaDashboardData {
-  nct_id: string;
-  version_id?: number;
-  criteria_weights?: Record<string, any>;
-}
-
 interface Coordinates {
   lat: number;
   lng: number;
 }
+
+// Helper to build query params expected by the backend (with [] keys for arrays)
+const buildSmartSearchParams = (data: TrialFinderSmartSearchData) => {
+  const params: Record<string, any> = {
+    query: data.query || "",
+    page: data.page,
+    limit: data.limit,
+  };
+
+  const pushArray = (key: string, arr?: string[]) => {
+    if (arr && arr.length) params[key] = arr;
+  };
+
+  pushArray("conditions", data.conditions);
+  pushArray("interventions", data.interventions);
+  pushArray("sponsors", data.sponsors);
+  pushArray("all_keywords", data.all_keywords);
+  pushArray("gender", data.gender);
+  pushArray("study_phases", data.study_phases);
+  pushArray("study_types", data.study_types);
+  pushArray("trial_statuses", data.trial_statuses);
+
+  if (data.study_start_date) params.study_start_date = data.study_start_date;
+  if (data.country) params.country = data.country;
+
+  if (data.age_range) {
+    const { adult, child, older_adult } = data.age_range;
+    if (typeof adult === "boolean") params.adult = adult;
+    if (typeof child === "boolean") params.child = child;
+    if (typeof older_adult === "boolean") params.older_adult = older_adult;
+  }
+
+  return params;
+};
 
 // API functions
 export const trialFinderSmartSearch = async (
@@ -134,7 +182,10 @@ export const trialFinderSmartSearch = async (
 ) => {
   try {
     await TrialFinderSmartSearchSchema.validate(data);
-    const response = await apiClient.post("/trial_finder/smart_search", data);
+    const params = buildSmartSearchParams(data);
+    const response = await apiClient.get("/trial_finder/smart_search", {
+      params,
+    });
     return response.data;
   } catch (error) {
     if (error instanceof Error) {
@@ -311,34 +362,6 @@ export const myTrialsRequestSmartmatch = async (
     } else {
       throw new Error(
         "An unexpected error occurred while requesting smart match"
-      );
-    }
-  }
-};
-
-export const myTrialsCriteriaDashboard = async (
-  data: MyTrialsCriteriaDashboardData
-) => {
-  try {
-    await MyTrialsCriteriaDashboardSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_trials/criteria/dashboard",
-      data
-    );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch criteria dashboard"
-      );
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching criteria dashboard"
       );
     }
   }

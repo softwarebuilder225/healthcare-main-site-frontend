@@ -17,9 +17,7 @@ import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-si
 import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
 import { getUserProfile } from "@/app/api/user/profile";
 
-// Map imports
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -73,80 +71,6 @@ type ClaimSiteFormValues = {
   role: string;
   comment: string;
   captcha: string;
-};
-
-// Simple Map Component for Site Location
-const SiteLocationMap: React.FC<{
-  latitude?: number;
-  longitude?: number;
-  siteName?: string;
-}> = ({ latitude, longitude, siteName }) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
-
-  useEffect(() => {
-    if (!mapContainerRef.current || !latitude || !longitude) return;
-
-    // Set Mapbox access token
-    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!accessToken) {
-      console.warn("Mapbox access token not found");
-      return;
-    }
-    mapboxgl.accessToken = accessToken;
-
-    // Create map instance
-    mapRef.current = new mapboxgl.Map({
-      container: mapContainerRef.current,
-      style: "mapbox://styles/mapbox/streets-v12",
-      center: [longitude, latitude],
-      zoom: 12,
-      attributionControl: false,
-    });
-
-    // Add navigation control
-    mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
-
-    // Add marker
-    markerRef.current = new mapboxgl.Marker({
-      color: "#0E82FF",
-      scale: 1.2,
-    })
-      .setLngLat([longitude, latitude])
-      .addTo(mapRef.current);
-
-    // Add popup if site name is provided
-    if (siteName) {
-      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-        `<h3 class="font-semibold text-sm">${siteName}</h3>`
-      );
-
-      markerRef.current.setPopup(popup);
-    }
-
-    // Cleanup function
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-    };
-  }, [latitude, longitude, siteName]);
-
-  if (!latitude || !longitude) {
-    return (
-      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 text-sm">Location not available</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
-      <div ref={mapContainerRef} className="w-full h-full" />
-    </div>
-  );
 };
 
 const ClaimSite = () => {
@@ -260,7 +184,7 @@ const ClaimSite = () => {
       showSuccessToast("Site Claim submitted");
       router.push("/s");
     } catch (error: any) {
-      showErrorToast(error?.message || "Error claiming site");
+      console.error(error?.message || "Error claiming site");
     } finally {
       setIsClaming(false);
     }
@@ -269,7 +193,7 @@ const ClaimSite = () => {
   const onSubmit = async (data: ClaimSiteFormValues) => {
     // Validate CAPTCHA
     if (data.captcha !== captchaData.answer.toString()) {
-      showErrorToast("Incorrect CAPTCHA answer. Please try again.");
+      console.error("Incorrect CAPTCHA answer. Please try again.");
       refreshCaptcha();
       return;
     }

@@ -32,6 +32,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const authCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
+  const clearLocalStorage = async () => {
+    localStorage.removeItem("user-data");
+    localStorage.removeItem("session-token");
+    localStorage.removeItem("login-redirect");
+    localStorage.removeItem("active-org");
+    localStorage.removeItem("available-orgs");
+    localStorage.removeItem("all-orgs");
+    localStorage.removeItem("map-bounds");
+    localStorage.removeItem("protocol-feasibility-section-name"); // temporary as per Rohit's need
+    localStorage.removeItem("client-favorites-cache");
+
+    // Clear table filters and column visibility
+    if (typeof window !== "undefined") {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (
+          key?.endsWith("table-filters") ||
+          key?.endsWith("column-visibility")
+        ) {
+          localStorage.removeItem(key);
+          i--;
+        }
+      }
+    }
+  };
+
   const fetchUserOrgData = async (userId: string) => {
     if (!userId) {
       console.warn("⚠️ fetchUserOrgData called without userId");
@@ -69,11 +95,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }))
         )
       );
+      // Dispatch event to notify Header component to update
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+      }
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
-      localStorage.removeItem("active-org");
-      localStorage.removeItem("available-orgs");
-      localStorage.removeItem("all-orgs");
+      await logout();
     } finally {
       setIsLoadingUserData(false);
     }
@@ -81,39 +109,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Check authentication status with backend
   const checkAuthStatus = async (): Promise<boolean> => {
-    try {
-      const response = await authStatus(false);
+    const response = await authStatus(false);
 
-      if (response) {
-        setIsAuthenticated(true);
-
-        return true;
-      }
-
-      // Only clear state if we get a definitive "not authenticated" response
-      // Don't clear on network errors
-      console.log("Backend returned no user data");
-      localStorage.removeItem("user-data");
-      localStorage.removeItem("active-org");
-      localStorage.removeItem("available-orgs");
-      localStorage.removeItem("all-orgs");
+    if (response) {
+      setIsAuthenticated(true);
+    } else {
+      console.log("Auth check failed, logging out...");
       setIsAuthenticated(false);
       setUser(null);
-      return false;
-    } catch (error: any) {
-      // Don't automatically clear auth state on network errors
-      // Only clear if it's a clear authentication failure (401, 403)
-      if (error.status === 401 || error.status === 403) {
-        localStorage.removeItem("user-data");
-        localStorage.removeItem("active-org");
-        localStorage.removeItem("available-orgs");
-        localStorage.removeItem("all-orgs");
-        setIsAuthenticated(false);
-        setUser(null);
+      await clearLocalStorage();
+      // Dispatch event to notify Header component to clear active org state
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
       }
-
-      return false;
     }
+    return response;
   };
 
   // Initialize authentication state
@@ -121,43 +131,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initializeAuth = async () => {
       setLoading(true);
 
-      // Try to get user from localStorage first (for faster UI)
-      const userData = localStorage.getItem("user-data");
-      let hasLocalUser = false;
+      await checkAuthStatus();
 
-      if (userData) {
-        try {
-          const parsedUserData = JSON.parse(userData);
-          setUser(parsedUserData);
-          setIsAuthenticated(true);
-          hasLocalUser = true;
-          console.log("✅ Restored user from localStorage");
-        } catch (error) {
-          console.error("Error parsing user data:", error);
-          localStorage.removeItem("user-data");
-        }
-      }
-
-      // Then verify with backend (cookies might be expired)
-      try {
-        const isValidAuth = await checkAuthStatus();
-
-        // If backend auth fails but we had local data, it might be a network issue
-        // Don't immediately log out the user, give them a chance
-        if (!isValidAuth && hasLocalUser) {
-          console.warn(
-            "⚠️ Backend auth check failed but user data exists locally"
-          );
-          // You might want to show a warning instead of logging out immediately
-          // For now, we'll trust the backend, but you can modify this behavior
-        }
-      } catch (error) {
-        console.error("Backend auth check error:", error);
-        // Network error - if we have local data, keep user logged in temporarily
-        if (!hasLocalUser) {
-          setIsAuthenticated(false);
-          setUser(null);
-        }
+      const userDataString = localStorage.getItem("user-data");
+      if (userDataString) {
+        const userData: User = JSON.parse(userDataString);
+        setUser(userData);
       }
 
       setLoading(false);
@@ -185,6 +164,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
   }, [isAuthenticated]);
+
+  // Listen for 401 unauthorized events from API interceptors
+  useEffect(() => {
+    const handleUnauthorized = async (event: Event) => {
+      const customEvent = event as CustomEvent;
+      console.warn(
+        "Unauthorized access detected, logging out...",
+        customEvent.detail
+      );
+      // Automatically logout when 401 is detected
+      await logout();
+    };
+
+    window.addEventListener("unauthorized", handleUnauthorized);
+
+    return () => {
+      window.removeEventListener("unauthorized", handleUnauthorized);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // logout is stable, no need to include in deps
 
   // Login function
   const login = async (loginData: LoginData): Promise<boolean> => {
@@ -288,34 +287,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     try {
       // Call logout endpoint to clear httpOnly cookies
+      console.log("Logging out...");
       await logoutAPI();
     } catch (error) {
       console.error("Logout API error:", error);
     } finally {
       // Clear all auth data from localStorage
-      localStorage.removeItem("user-data");
-      localStorage.removeItem("session-token");
-      localStorage.removeItem("login-redirect");
-      localStorage.removeItem("active-org");
-      localStorage.removeItem("available-orgs");
-      localStorage.removeItem("all-orgs");
-      localStorage.removeItem("map-bounds");
-      localStorage.removeItem("protocol-feasibility-section-name"); // temporary as per Rohit's need
-      localStorage.removeItem("client-favorites-cache");
-
-      // Clear table filters and column visibility
-      if (typeof window !== "undefined") {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (
-            key?.endsWith("table-filters") ||
-            key?.endsWith("column-visibility")
-          ) {
-            localStorage.removeItem(key);
-            i--;
-          }
-        }
-      }
+      clearLocalStorage();
 
       // Clear accessible apps cache
       clearAccessibleAppsCache();

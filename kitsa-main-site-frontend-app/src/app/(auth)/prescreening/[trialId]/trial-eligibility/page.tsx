@@ -1,27 +1,28 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams } from "next/navigation";
 
 // UI Components
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 
 // Custom Components
 import QueryBuilder from "@/components/ui/advanced-filter/QueryBuilder";
 
 // API Functions
-import { myTrialsCriteriaDashboard } from "@/app/api/my-trials";
+import { getPrescreeningDetails } from "@/app/api/pre-screening";
 import {
-  kaIELocalQueriesLoad,
-  kaIELocalQueriesSave,
-} from "@/app/api/kitsa-admin";
+  filterEligibilityCriteria,
+  saveEligibilityCriteria,
+} from "@/app/api/pre-screening/criteria";
+import {
+  getCriteriaLocalQuery,
+  saveCriteriaLocalQuery,
+} from "@/app/api/pre-screening/criteria";
 import { websiteGeneralFilterValues } from "@/app/api/common";
-
-// Utils
-import { weightOptions } from "@/constants/prescreening";
+import { PreScreeningDetails } from "@/types/prescreenings";
+import WeightSelector from "@/components/ui/ie/WeightSelector";
 
 // Types
 interface BasicCriteria {
@@ -96,12 +97,10 @@ const TrialEligibilityPage = ({
 }) => {
   const { trialId } = params;
 
-  // Loading states
-  const [queryBuilderLoading, setQueryBuilderLoading] = useState(true);
-  const [criteriaLoading, setCriteriaLoading] = useState(true);
+  // Single loading state
+  const [isLoading, setIsLoading] = useState(true);
 
   // State management
-  const [versionId, setVersionId] = useState(1);
   const [basicCriteria, setBasicCriteria] = useState<BasicCriteria>({});
   const [smartmatchAge, setSmartmatchAge] = useState<string[]>([]);
   const [incriteriaList, setIncriteriaList] = useState<Criteria[]>([]);
@@ -113,6 +112,9 @@ const TrialEligibilityPage = ({
     Criteria[]
   >([]);
   const [weightChanged, setWeightChanged] = useState(false);
+  const [preScreening, setPreScreening] = useState<PreScreeningDetails | null>(
+    null
+  );
 
   // Query builder state
   const [isSaving, setIsSaving] = useState(false);
@@ -139,99 +141,72 @@ const TrialEligibilityPage = ({
   );
 
   // API Functions
-  const smartmatchCriteriaDashboardApi = async (data: any) => {
-    try {
-      const responseData: CriteriaDashboardResponse =
-        await myTrialsCriteriaDashboard(data);
+  const fetchSmartMatchCriteria = async () => {
+    const { data } = await filterEligibilityCriteria(trialId);
 
-      setVersionId(responseData.version_id || 1);
-      setBasicCriteria(responseData.basic_criteria);
-
-      const smartAgeList = [
-        responseData.basic_criteria?.adult === "t" ||
-        responseData.basic_criteria?.adult === "true"
-          ? "Adult"
-          : null,
-        responseData.basic_criteria?.child === "t" ||
-        responseData.basic_criteria?.child === "true"
-          ? "Child"
-          : null,
-        responseData.basic_criteria?.older_adult === "t" ||
-        responseData.basic_criteria?.older_adult === "true"
-          ? "Old Adult"
-          : null,
-      ].filter((element) => element !== null) as string[];
-
-      setSmartmatchAge(smartAgeList);
-      setIncriteriaList(responseData?.inclusion || []);
-      setExcriteriaList(responseData?.exclusion || []);
-      setUpdatedInCriteriaList(responseData?.inclusion || []);
-      setUpdatedExCriteriaList(responseData?.exclusion || []);
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load criteria dashboard");
-    }
+    setBasicCriteria(data.basic_criteria);
+    setIncriteriaList(data?.inclusion || []);
+    setExcriteriaList(data?.exclusion || []);
+    setUpdatedInCriteriaList(data?.inclusion || []);
+    setUpdatedExCriteriaList(data?.exclusion || []);
   };
 
   const fetchKitsaAdminIELocalQueries = async () => {
-    try {
-      const payload = {
-        trial_id: trialId,
-        version_id: parseInt(versionId.toString(), 10),
-      };
-      const responseData = await kaIELocalQueriesLoad(payload);
+    const responseData = await getCriteriaLocalQuery(trialId);
+    console.log("local query response: ", responseData);
+    setQueryData(responseData.data);
+  };
 
-      if (Object.keys(responseData).length > 0) {
-        setQueryData(responseData);
-      }
+  const fetchVolunteersTable = async () => {
+    const { tables = {} } = await websiteGeneralFilterValues({
+      module: "volunteers_dashboard",
+    });
+    setTableDefinitions(tables);
+  };
+
+  const fetchTrialDetails = async () => {
+    const { data } = await getPrescreeningDetails(trialId);
+    setPreScreening(data);
+  };
+
+  // Fetch all data in parallel
+  const fetchData = async () => {
+    setIsLoading(true);
+
+    try {
+      await Promise.all([
+        fetchSmartMatchCriteria(),
+        fetchVolunteersTable(),
+        fetchKitsaAdminIELocalQueries(),
+        fetchTrialDetails(),
+      ]);
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to load local queries");
+      console.error(err?.message || "Failed to load data");
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (trialId) {
+      fetchData();
+    }
+  }, [trialId]);
 
   const saveKitsaAdminIELocalQueries = async () => {
     try {
       const payload = {
         trial_id: trialId,
-        version_id: parseInt(versionId.toString(), 10),
         query_title: queryData?.query_title,
         query: queryData?.query,
         query_display: queryData?.query_display,
       };
-      const responseData = await kaIELocalQueriesSave(payload);
+      const responseData = await saveCriteriaLocalQuery(payload);
       showSuccessToast(responseData?.message || "Query saved successfully");
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to save query");
+      console.error(err.message || "Failed to save query");
     }
   };
-
-  const fetchVolunteersTable = async () => {
-    try {
-      const { tables = {} } = await websiteGeneralFilterValues({
-        module: "volunteers_dashboard",
-      });
-      setTableDefinitions(tables);
-    } catch (err: any) {
-      showErrorToast(err.message || "Failed to load volunteer table structure");
-    }
-  };
-
-  const fetchData = async () => {
-    setQueryBuilderLoading(true);
-    setCriteriaLoading(true);
-
-    // Load criteria data
-    await smartmatchCriteriaDashboardApi({ nct_id: trialId });
-    setCriteriaLoading(false);
-
-    // Load query builder data
-    await fetchVolunteersTable();
-    await fetchKitsaAdminIELocalQueries();
-    setQueryBuilderLoading(false);
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   // Validation
   const validateQuery = ({
@@ -239,11 +214,6 @@ const TrialEligibilityPage = ({
     query: { conditions, leftBrackets, rightBrackets, operators },
   }: QueryData) => {
     const errors: string[] = [];
-
-    if (query_title?.trim() === "") {
-      errors.push("Query Title is required.");
-      return errors;
-    }
 
     if (leftBrackets.length !== rightBrackets.length) {
       errors.push("The number of left and right brackets should be equal.");
@@ -290,7 +260,7 @@ const TrialEligibilityPage = ({
     const errors = validateQuery(queryData);
 
     if (errors.length > 0) {
-      showErrorToast(errors.join("\n"));
+      console.error(errors.join("\n"));
       return;
     }
 
@@ -411,15 +381,15 @@ const TrialEligibilityPage = ({
     }
   };
 
-  const handleInclusionWeightChange = (selectedOption: any, id: string) => {
-    updateCriteriaWeight(id, selectedOption?.value || "", "in");
+  const handleInclusionWeightChange = (selectedOption: string, id: string) => {
+    updateCriteriaWeight(id, selectedOption, "in");
   };
 
-  const handleExclusionWeightChange = (selectedOption: any, id: string) => {
-    updateCriteriaWeight(id, selectedOption?.value || "", "ex");
+  const handleExclusionWeightChange = (selectedOption: string, id: string) => {
+    updateCriteriaWeight(id, selectedOption, "ex");
   };
 
-  const handleClickSaveWeights = () => {
+  const handleClickSaveWeights = async () => {
     const incriteriaWeights = updatedInCriteriaList.map((item) => ({
       criteria_id: item.criteria_id,
       criteria_weight_category: item.criteria_weight_category,
@@ -428,21 +398,44 @@ const TrialEligibilityPage = ({
       criteria_id: item.criteria_id,
       criteria_weight_category: item.criteria_weight_category,
     }));
-    smartmatchCriteriaDashboardApi({
-      nct_id: trialId,
-      version_id: versionId,
+    const { status } = await saveEligibilityCriteria({
+      trial_id: trialId,
       criteria_weights: {
         inclusion: incriteriaWeights,
         exclusion: excriteriaWeights,
       },
     });
+    if (status === "success") {
+      showSuccessToast("Successfully updated.");
+      fetchSmartMatchCriteria();
+    }
   };
 
-  const breadcrumbLinks = [
-    { title: "My Trials", to: "/" },
-    { title: trialId.toString(), to: `/my-trials/details/${trialId}` },
-    { title: "Trial Eligibility" },
-  ];
+  const breadcrumbLinks = preScreening
+    ? [
+        { title: "My PreScreenings", to: "/prescreening" },
+        {
+          title: preScreening.trial_identifier,
+          to: `/prescreening/${trialId}`,
+        },
+      ]
+    : [{ title: "My PreScreenings", to: "/prescreening" }];
+
+  // Show single loading state
+  if (isLoading) {
+    return (
+      <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+        <MainCard
+          className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+          border={true}
+        >
+          <div className="flex justify-center items-center w-full py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          </div>
+        </MainCard>
+      </div>
+    );
+  }
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -451,312 +444,198 @@ const TrialEligibilityPage = ({
         border={true}
       >
         <Breadcrumbs
-          heading={`Trial Eligibility (${trialId}) / Version ID: ${versionId}`}
+          heading={
+            preScreening
+              ? `${preScreening.trial_identifier}: Trial Eligibility`
+              : `Trial Eligibility`
+          }
           links={breadcrumbLinks}
         />
         <div className="w-full space-y-6">
           {/* QueryBuilder section */}
           <div className="space-y-4">
-            {queryBuilderLoading ? (
-              <div className="flex justify-center items-center w-full py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              </div>
-            ) : (
-              <QueryBuilder
-                tableDefinitions={tableDefinitions}
-                queryData={queryData}
-                setQueryData={setQueryData}
-                handleSaveFilter={handleSaveFilter}
-                generateQueryString={generateAdvancedQueryString}
-                isSaving={isSaving}
-              />
-            )}
+            <QueryBuilder
+              tableDefinitions={tableDefinitions}
+              queryData={queryData}
+              setQueryData={setQueryData}
+              handleSaveFilter={handleSaveFilter}
+              generateQueryString={generateAdvancedQueryString}
+              isSaving={isSaving}
+            />
           </div>
 
           {/* Criteria sections */}
-          {criteriaLoading ? (
-            <div className="flex justify-center items-center w-full py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div className="space-y-6">
+            {/* Save Weights Button */}
+            <div className="flex justify-end">
+              <Button
+                variant="primary"
+                title="Save Weights"
+                onClick={handleClickSaveWeights}
+                disabled={!weightChanged}
+              >
+                Save Weights
+              </Button>
             </div>
-          ) : (
-            <div className="space-y-6">
-              {/* Save Weights Button */}
-              <div className="flex justify-end">
-                <Button
-                  variant="primary"
-                  title="Save Weights"
-                  onClick={handleClickSaveWeights}
-                  disabled={!weightChanged}
-                >
-                  Save Weights
-                </Button>
+
+            {/* Inclusion Criteria */}
+            <div className="space-y-4">
+              <h3 className="text-base font-medium text-gray-900">
+                Inclusion Criteria
+              </h3>
+
+              {/* Header Row */}
+              <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
+                <div className="col-span-1">
+                  <h4 className="text-sm font-medium text-gray-900">Weights</h4>
+                </div>
+                <div className="col-span-4">
+                  <h4 className="text-sm font-medium text-gray-900">
+                    Criteria Text
+                  </h4>
+                </div>
+                <div className="col-span-2">
+                  <h4 className="text-sm font-medium text-gray-900">
+                    Query Mapping Relation
+                  </h4>
+                </div>
+                <div className="col-span-5">
+                  <h4 className="text-sm font-medium text-gray-900 text-center">
+                    Queries
+                  </h4>
+                </div>
               </div>
 
-              {/* Inclusion Criteria */}
-              <div className="space-y-4">
-                <h3 className="text-base font-medium text-gray-900">
-                  Inclusion Criteria
-                </h3>
-
-                {/* Header Row */}
-                <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
-                  <div className="col-span-1">
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Weights
-                    </h4>
-                  </div>
-                  <div className="col-span-4">
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Criteria Text
-                    </h4>
-                  </div>
-                  <div className="col-span-2">
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Query Mapping Relation
-                    </h4>
-                  </div>
-                  <div className="col-span-5">
-                    <h4 className="text-sm font-medium text-gray-900 text-center">
-                      Queries
-                    </h4>
-                  </div>
-                </div>
-
-                {/* Criteria Items */}
-                {updatedInCriteriaList?.map((criteria, index) => (
-                  <MainCard key={index} className="p-4">
-                    <div className="grid grid-cols-12 gap-4">
-                      <div className="col-span-1">
-                        <Select
-                          value={
-                            weightOptions?.find(
-                              (option) =>
-                                option.id === criteria?.criteria_weight_category
-                            ) || null
-                          }
-                          onChange={(selectedOption) =>
-                            handleInclusionWeightChange(
-                              selectedOption,
-                              criteria?.criteria_id
-                            )
-                          }
-                          options={[
-                            { value: "", label: "None" },
-                            ...(weightOptions?.map((weight) => ({
-                              value: weight.id,
-                              label: weight.label,
-                            })) || []),
-                          ]}
-                          className="w-28"
-                          placeholder="None"
-                        />
-                      </div>
-
-                      <div className="col-span-4">
-                        <p className="text-sm text-gray-700 pr-5">
-                          {criteria?.criteria_text}
-                        </p>
-                      </div>
-
-                      <div className="col-span-2">
-                        <p className="text-sm text-gray-700 pr-5 line-clamp-3">
-                          {criteria?.query_map}
-                        </p>
-                      </div>
-
-                      <div className="col-span-5">
-                        <div className="space-y-2">
-                          {criteria?.queries.map((query, idx) => (
-                            <div key={idx}>
-                              <p className="text-sm text-gray-700">
-                                {query.query_display_id && (
-                                  <span className="font-semibold">
-                                    {query.query_display_id}.
-                                  </span>
-                                )}{" "}
-                                {query.query_text}
-                              </p>
-                              {idx < criteria.queries.length - 1 && (
-                                <hr className="my-2 border-gray-200" />
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+              {/* Criteria Items */}
+              {updatedInCriteriaList?.map((criteria, index) => (
+                <MainCard key={index} className="p-4">
+                  <div className="grid grid-cols-12 gap-4">
+                    <div className="col-span-1">
+                      <WeightSelector
+                        value={criteria.criteria_weight_category || ""}
+                        onChange={(newWeight) =>
+                          handleInclusionWeightChange(
+                            newWeight,
+                            criteria?.criteria_id
+                          )
+                        }
+                      />
                     </div>
-                  </MainCard>
-                ))}
-              </div>
 
-              {/* Exclusion Criteria */}
-              <div className="space-y-4">
-                <h3 className="text-base font-medium text-gray-900">
-                  Exclusion Criteria
-                </h3>
+                    <div className="col-span-4">
+                      <p className="text-sm text-gray-700 pr-5">
+                        {criteria?.criteria_text}
+                      </p>
+                    </div>
 
-                {/* Header Row */}
-                <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
-                  <div className="col-span-1">
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Weights
-                    </h4>
-                  </div>
-                  <div className="col-span-4">
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Criteria Text
-                    </h4>
-                  </div>
-                  <div className="col-span-2">
-                    <h4 className="text-sm font-medium text-gray-900">
-                      Query Mapping Relation
-                    </h4>
-                  </div>
-                  <div className="col-span-5">
-                    <h4 className="text-sm font-medium text-gray-900 text-center">
-                      Queries
-                    </h4>
-                  </div>
-                </div>
+                    <div className="col-span-2">
+                      <p className="text-sm text-gray-700 pr-5 line-clamp-3">
+                        {criteria?.query_map}
+                      </p>
+                    </div>
 
-                {/* Criteria Items */}
-                {updatedExCriteriaList?.map((criteria, index) => (
-                  <MainCard key={index} className="p-4">
-                    <div className="grid grid-cols-12 gap-4">
-                      <div className="col-span-1">
-                        <Select
-                          value={
-                            weightOptions?.find(
-                              (option) =>
-                                option.id === criteria?.criteria_weight_category
-                            ) || null
-                          }
-                          onChange={(selectedOption) =>
-                            handleExclusionWeightChange(
-                              selectedOption,
-                              criteria?.criteria_id
-                            )
-                          }
-                          options={[
-                            { value: "", label: "None" },
-                            ...(weightOptions?.map((weight) => ({
-                              value: weight.id,
-                              label: weight.label,
-                            })) || []),
-                          ]}
-                          className="w-28"
-                          placeholder="None"
-                        />
-                      </div>
-
-                      <div className="col-span-4">
-                        <p className="text-sm text-gray-700 pr-5">
-                          {criteria?.criteria_text}
-                        </p>
-                      </div>
-
-                      <div className="col-span-2">
-                        <p className="text-sm text-gray-700 pr-5 line-clamp-3">
-                          {criteria?.query_map}
-                        </p>
-                      </div>
-
-                      <div className="col-span-5">
-                        <div className="space-y-2">
-                          {criteria?.queries.map((query, idx) => (
-                            <div key={idx}>
-                              <p className="text-sm text-gray-700">
+                    <div className="col-span-5">
+                      <div className="space-y-2">
+                        {criteria?.queries.map((query, idx) => (
+                          <div key={idx}>
+                            <p className="text-sm text-gray-700">
+                              {query.query_display_id && (
                                 <span className="font-semibold">
-                                  {query.query_display_id}
+                                  {query.query_display_id}.
                                 </span>
-                                . {query.query_text}
-                              </p>
-                              {idx < criteria.queries.length - 1 && (
-                                <hr className="my-2 border-gray-200" />
-                              )}
-                            </div>
-                          ))}
-                        </div>
+                              )}{" "}
+                              {query.query_text}
+                            </p>
+                            {idx < criteria.queries.length - 1 && (
+                              <hr className="my-2 border-gray-200" />
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  </MainCard>
-                ))}
-              </div>
-
-              {/* Basic Criteria */}
-              <div className="space-y-4">
-                <hr className="border-gray-200" />
-                <h3 className="text-base font-medium text-gray-900">
-                  Basic Criteria
-                </h3>
-
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-gray-900">
-                        Ages Eligible for Study:
-                      </span>
-                      {basicCriteria?.minimum_age &&
-                        basicCriteria?.maximum_age && (
-                          <span className="text-sm text-gray-700">
-                            {typeof basicCriteria?.maximum_age === "number"
-                              ? `${basicCriteria?.minimum_age} to ${basicCriteria?.maximum_age}`
-                              : `${
-                                  basicCriteria?.minimum_age
-                                } and older (${smartmatchAge.join(", ")})`}
-                          </span>
-                        )}
-                    </div>
-
-                    {basicCriteria?.healthy_volunteers && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-900">
-                          Accepts Healthy Volunteers:
-                        </span>
-                        <span className="text-sm text-gray-700">
-                          {basicCriteria?.healthy_volunteers}
-                        </span>
-                      </div>
-                    )}
                   </div>
+                </MainCard>
+              ))}
+            </div>
 
-                  <div className="flex flex-wrap gap-4">
-                    {basicCriteria?.population && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-900">
-                          Study Population:
-                        </span>
-                        <span className="text-sm text-gray-700">
-                          {basicCriteria?.population}
-                        </span>
-                      </div>
-                    )}
+            {/* Exclusion Criteria */}
+            <div className="space-y-4">
+              <h3 className="text-base font-medium text-gray-900">
+                Exclusion Criteria
+              </h3>
 
-                    {basicCriteria?.gender && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-900">
-                          Sexes Eligible Study:
-                        </span>
-                        <span className="text-sm text-gray-700">
-                          {basicCriteria?.gender}
-                        </span>
-                      </div>
-                    )}
-
-                    {basicCriteria?.gender_description && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-900">
-                          Gender Description:
-                        </span>
-                        <span className="text-sm text-gray-700">
-                          {basicCriteria?.gender_description}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+              {/* Header Row */}
+              <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
+                <div className="col-span-1">
+                  <h4 className="text-sm font-medium text-gray-900">Weights</h4>
+                </div>
+                <div className="col-span-4">
+                  <h4 className="text-sm font-medium text-gray-900">
+                    Criteria Text
+                  </h4>
+                </div>
+                <div className="col-span-2">
+                  <h4 className="text-sm font-medium text-gray-900">
+                    Query Mapping Relation
+                  </h4>
+                </div>
+                <div className="col-span-5">
+                  <h4 className="text-sm font-medium text-gray-900 text-center">
+                    Queries
+                  </h4>
                 </div>
               </div>
+
+              {/* Criteria Items */}
+              {updatedExCriteriaList?.map((criteria, index) => (
+                <MainCard key={index} className="p-4">
+                  <div className="grid grid-cols-12 gap-4">
+                    <div className="col-span-1">
+                      <WeightSelector
+                        value={criteria.criteria_weight_category || ""}
+                        onChange={(newWeight) =>
+                          handleExclusionWeightChange(
+                            newWeight,
+                            criteria?.criteria_id
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="col-span-4">
+                      <p className="text-sm text-gray-700 pr-5">
+                        {criteria?.criteria_text}
+                      </p>
+                    </div>
+
+                    <div className="col-span-2">
+                      <p className="text-sm text-gray-700 pr-5 line-clamp-3">
+                        {criteria?.query_map}
+                      </p>
+                    </div>
+
+                    <div className="col-span-5">
+                      <div className="space-y-2">
+                        {criteria?.queries.map((query, idx) => (
+                          <div key={idx}>
+                            <p className="text-sm text-gray-700">
+                              <span className="font-semibold">
+                                {query.query_display_id}
+                              </span>
+                              . {query.query_text}
+                            </p>
+                            {idx < criteria.queries.length - 1 && (
+                              <hr className="my-2 border-gray-200" />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </MainCard>
+              ))}
             </div>
-          )}
+          </div>
         </div>
       </MainCard>
     </div>

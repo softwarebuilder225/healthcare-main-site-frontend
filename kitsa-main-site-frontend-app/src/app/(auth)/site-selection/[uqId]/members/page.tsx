@@ -205,7 +205,7 @@ export default function SiteSelectionMembersPage() {
         );
       })
       .catch((err) => {
-        showErrorToast(err?.message || "Failed to delete user.");
+        console.error(err?.message || "Failed to delete user.");
       })
       .finally(() => {
         setShowDeleteModal(false);
@@ -237,17 +237,9 @@ export default function SiteSelectionMembersPage() {
   ];
 
   useEffect(() => {
-    const activeOrganization: UserOrg | null = localStorage.getItem(
-      "active-org"
-    )
-      ? JSON.parse(localStorage.getItem("active-org") || "{}")
-      : null;
-
     getCustomerOrgUsers({
       page: 0,
       limit: 100,
-      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
-      kitsa_admin: true,
     })
       .then(({ data }) => {
         const { users = [] } = data;
@@ -260,7 +252,7 @@ export default function SiteSelectionMembersPage() {
       })
       .catch((err) => {
         console.error(err);
-        showErrorToast(err?.message || "Failed to fetch organization users");
+        console.error(err?.message || "Failed to fetch organization users");
       });
   }, []);
 
@@ -280,7 +272,7 @@ export default function SiteSelectionMembersPage() {
       })
       .catch((err) => {
         console.error(err);
-        showErrorToast(
+        console.error(
           err?.message || "Failed to fetch site selection team members"
         );
       })
@@ -411,9 +403,7 @@ export default function SiteSelectionMembersPage() {
         retrieveProtocolDetails();
       })
       .catch((err) => {
-        showErrorToast(
-          err?.message || "Failed to create site-selection member"
-        );
+        console.error(err?.message || "Failed to create site-selection member");
         throw err; // Re-throw to let modal handle it
       })
       .finally(() => {
@@ -465,7 +455,7 @@ export default function SiteSelectionMembersPage() {
         setCurMember(null);
       })
       .catch((err) => {
-        showErrorToast(
+        console.error(
           err?.message || "Failed to update site-selection member."
         );
         throw err;

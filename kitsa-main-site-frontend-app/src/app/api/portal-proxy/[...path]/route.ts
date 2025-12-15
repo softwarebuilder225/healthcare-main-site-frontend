@@ -1,5 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Helper function to handle 401 unauthorized errors
+function handleUnauthorizedResponse(errorData: any): NextResponse {
+  const errorResponse = NextResponse.json(
+    {
+      error: "Unauthorized",
+      message: "Authentication required",
+      details: errorData,
+      unauthorized: true, // Flag for client to detect 401
+    },
+    { status: 401 }
+  );
+
+  // Clear authentication cookies
+  errorResponse.cookies.delete("kitsa_access_token");
+  errorResponse.cookies.delete("kitsa_refresh_token");
+  errorResponse.cookies.set("kitsa_access_token", "", {
+    expires: new Date(0),
+    path: "/",
+  });
+  errorResponse.cookies.set("kitsa_refresh_token", "", {
+    expires: new Date(0),
+    path: "/",
+  });
+
+  return errorResponse;
+}
+
 export async function GET(request: NextRequest) {
   try {
     // Get the path from the URL
@@ -45,6 +72,12 @@ export async function GET(request: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        return handleUnauthorizedResponse(errorData);
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
@@ -116,6 +149,12 @@ export async function POST(request: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        return handleUnauthorizedResponse(errorData);
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
@@ -187,6 +226,12 @@ export async function PUT(request: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        return handleUnauthorizedResponse(errorData);
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
@@ -253,6 +298,12 @@ export async function DELETE(request: NextRequest) {
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
       console.error(`Backend error (${response.status}):`, errorData);
+
+      // Handle 401 Unauthorized - clear auth cookies
+      if (response.status === 401) {
+        return handleUnauthorizedResponse(errorData);
+      }
+
       return NextResponse.json(
         { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }

@@ -1,21 +1,16 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
 import { BlogPost, sortedBlogPosts } from "../data";
 
-// Create a slug generator function
-const createSlug = (title: string): string => {
-  return title
+// Utility kept (can stay server-side)
+const createSlug = (title: string): string =>
+  title
     .toLowerCase()
-    .replace(/[^\w\s-]/g, "") // Remove special characters
-    .replace(/\s+/g, "-") // Replace spaces with hyphens
-    .replace(/-+/g, "-"); // Remove consecutive hyphens
-};
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
 
-// Helper function to parse text with both bold and links
+// Bold & link parsing helpers can remain (pure functions)
 const parseTextWithBoldAndLinks = (text: string): JSX.Element => {
   // First, handle markdown links [text](url)
   const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
@@ -475,111 +470,45 @@ const ReferencesContent = ({ referencesSection }: { referencesSection: any }) =>
   );
 };
 
-const BlogDetailPage = () => {
-  const params = useParams();
-  const router = useRouter();
-  const [post, setPost] = useState<BlogPost | null>(null);
-  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+// NEW: Synchronous post resolution
+interface PageProps {
+  params: { slug: string };
+}
 
-  useEffect(() => {
-    const findPost = () => {
-      // Check if blogPosts exists and has data
-      if (!sortedBlogPosts || sortedBlogPosts.length === 0) {
-        console.error("Blog posts data is empty or undefined");
-        setLoading(false);
-        return;
-      }
+// Pre-generate static params for all posts
+export function generateStaticParams() {
+  return sortedBlogPosts.map(p => ({ slug: p.slug || createSlug(p.title) }));
+}
 
-      console.log("Available blog posts:", sortedBlogPosts.length);
-      console.log("URL params:", params);
+// (Optional) generateMetadata for better SEO & image preload
+export function generateMetadata({ params }: PageProps) {
+  const post =
+    sortedBlogPosts.find(p => p.slug === params.slug) ||
+    sortedBlogPosts.find(p => createSlug(p.title) === params.slug);
+  if (!post) return {};
+  return {
+    title: post.title + " | Kitsa",
+    description: post.summary,
+    openGraph: {
+      title: post.title,
+      description: post.summary,
+      images: [{ url: post.image }],
+    },
+  };
+}
 
-      // Find the blog post that matches the URL slug
-      const slug = params?.slug;
-      if (!slug || typeof slug !== "string") {
-        console.error("No slug parameter found");
-        setLoading(false);
-        return;
-      }
+export default function BlogDetailPage({ params }: PageProps) {
+  const slug = params.slug;
+  const post =
+    sortedBlogPosts.find(p => p.slug === slug) ||
+    sortedBlogPosts.find(p => createSlug(p.title) === slug);
 
-      console.log("Looking for post with slug:", slug);
-
-      // Try multiple ways to find the post
-      let foundPost: BlogPost | undefined;
-
-      // 1. First try: Find by exact slug property match
-      foundPost = sortedBlogPosts.find((p) => p.slug === slug);
-      if (foundPost) {
-        console.log("Found post by exact slug match");
-      }
-
-      // 2. Second try: Find by ID if the slug is a number
-      if (!foundPost) {
-        const postId = parseInt(slug);
-        if (!isNaN(postId)) {
-          foundPost = sortedBlogPosts.find((p) => p.id === postId);
-          if (foundPost) {
-            console.log("Found post by ID match");
-          }
-        }
-      }
-
-      // 3. Third try: Find by title match (exact or processed)
-      if (!foundPost) {
-        foundPost = sortedBlogPosts.find(
-          (p) => p.title === slug || createSlug(p.title) === slug
-        );
-        if (foundPost) {
-          console.log("Found post by title match");
-        }
-      }
-
-      if (foundPost) {
-        console.log("Post found:", foundPost.title);
-        setPost(foundPost);
-
-        // Find related posts (posts with matching tags)
-        const related = sortedBlogPosts
-          .filter(
-            (p) =>
-              p.id !== foundPost.id &&
-              p.tags.some((tag) => foundPost.tags.includes(tag))
-          )
-          .slice(0, 3);
-
-        console.log("Related posts found:", related.length);
-        setRelatedPosts(related);
-      } else {
-        console.error("No matching post found for slug:", slug);
-      }
-
-      setLoading(false);
-    };
-
-    findPost();
-  }, [params]);
-
-  // Show loading state
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <h1 className="text-2xl font-bold mb-4">Loading...</h1>
-        </div>
-      </div>
-    );
-  }
-
-  // Show not found state
   if (!post) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Post not found</h1>
-          <p className="mb-6">
-            The blog post you're looking for could not be found.
-          </p>
+          <p className="mb-6">The blog post you're looking for could not be found.</p>
           <Link href="/blogs" className="text-[#0057c2] hover:underline">
             Return to Blog
           </Link>
@@ -588,71 +517,33 @@ const BlogDetailPage = () => {
     );
   }
 
+  // Find related posts server-side (fast + static)
+  const relatedPosts: BlogPost[] = sortedBlogPosts
+    .filter(p => p.id !== post.id && p.tags.some(t => post.tags.includes(t)))
+    .slice(0, 3);
+
   return (
     <>
-      {/* <Head>
-        <title>{post.title} | Kitsa</title>
-        <meta name="description" content={post.summary} />
-        <meta property="og:title" content={post.title} />
-        <meta property="og:description" content={post.summary} />
-        <meta property="og:image" content={post.image} />
-        {/* Preload hero image */}
-      {/* <link rel="preload" as="image" href={post.image} />
-      </Head> */}
-
-      {/* Hero Section */}
       <section className="relative bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center mb-4">
-              <Link
-                href="/blogs"
-                className="text-website-400 hover:underline flex items-center"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4 mr-1"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                  />
+              <Link href="/blogs" className="text-website-400 hover:underline flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
                 Back to Blogs
               </Link>
             </div>
-
             <div className="flex items-center mb-4">
-              <span className="text-sm font-medium text-website-400">
-                {post.date}
-              </span>
-              {/* <span className="mx-2 text-gray-400">•</span>
-              <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
+              <span className="text-sm font-medium text-website-400">{post.date}</span>
             </div>
-
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-website-100 dark:text-white mb-6">
               {post.title}
             </h1>
-
-            {/* <div className="flex items-center mb-8">
-              <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
-              <div>
-                <p className="font-medium text-[#030405] dark:text-white">{post.author}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{post.authorRole || 'Contributor'}</p>
-              </div>
-            </div> */}
-
             <div className="flex flex-wrap gap-2 mb-8">
-              {post.tags.map((tag, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 bg-blue-50 dark:bg-gray-700 text-website-400 dark:text-blue-300 text-sm rounded-full"
-                >
+              {post.tags.map((tag, i) => (
+                <span key={i} className="px-3 py-1 bg-blue-50 dark:bg-gray-700 text-website-400 dark:text-blue-300 text-sm rounded-full">
                   {tag}
                 </span>
               ))}
@@ -661,7 +552,6 @@ const BlogDetailPage = () => {
         </div>
       </section>
 
-      {/* Featured Image */}
       <section className="relative -mt-8 p-0">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
@@ -673,8 +563,8 @@ const BlogDetailPage = () => {
                 style={{ objectFit: "cover" }}
                 className="transition-opacity duration-300"
                 sizes="(max-width: 768px) 100vw, 800px"
-                priority // Load hero image immediately
-                quality={90} // Higher quality for hero
+                priority
+                quality={90}
               />
               <div className="absolute inset-0 bg-brand opacity-10"></div>
             </div>
@@ -824,7 +714,7 @@ const BlogDetailPage = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 bg-white dark:bg-gray-700 rounded-xl shadow-sm">
-              <div className="w-24 h-24 rounded-full bg-gray-200 flex-shrink-0"></div>
+              <div className="w-24 h-24 rounded-full bg-gray-200 mr-4"></div>
               <div>
                 <h3 className="text-xl font-bold text-[#030405] dark:text-white mb-2">{post.author}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{post.authorRole || 'Contributor'}</p>
@@ -853,34 +743,28 @@ const BlogDetailPage = () => {
                 Related Articles
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedPosts.map((relatedPost, index) => (
-                  <Link
-                    href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)}`}
-                    key={relatedPost.id}
-                  >
+                {relatedPosts.map(rp => (
+                  <Link key={rp.id} href={`/blogs/${rp.slug || createSlug(rp.title)}`}>
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
                       <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden">
                         <div className="relative h-48">
                           <Image
-                            src={relatedPost.image}
-                            alt={relatedPost.title}
+                            src={rp.image}
+                            alt={rp.title}
                             fill
-                            className="transition-opacity duration-500"
                             style={{ objectFit: "cover" }}
                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            loading="lazy" // Lazy load related posts
+                            loading="lazy"
                             quality={75}
-                            placeholder="blur"
-                            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="
                           />
                         </div>
                       </div>
                       <div className="p-5">
                         <h3 className="text-lg font-bold text-gray-700 dark:text-white mb-2 line-clamp-2">
-                          {relatedPost.title}
+                          {rp.title}
                         </h3>
                         <p className="text-medium text-gray-700 dark:text-gray-300 mb-4 text-sm line-clamp-2">
-                          {relatedPost.summary}
+                          {rp.summary}
                         </p>
                         <span className="text-gray-700 font-medium text-sm hover:text-[#0057c2] transition-colors duration-200">
                           Read More →
@@ -896,6 +780,4 @@ const BlogDetailPage = () => {
       )}
     </>
   );
-};
-
-export default BlogDetailPage;
+}

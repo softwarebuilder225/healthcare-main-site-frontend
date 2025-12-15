@@ -21,3 +21,87 @@ export interface MyTrialFormProps {
   onRemoveDocFile: (id: number) => void;
   onChangeConditions: (values: string[]) => void;
 }
+
+export type DeliverableRow = {
+  id: number;
+  deliverable_uq_id: string;
+  name: string;
+  description?: string;
+  stage?: string;
+  category?: string;
+  notes?: string | null;
+  tags?: string[];
+  status?: string;
+  created_at?: string;
+  updated_at?: string;
+  display_order?: number;
+};
+
+export interface DeliverableSection {
+  id: number;
+  deliverable_id: number;
+  section_type: string;
+  section_number: string;
+  title: string;
+  status: string;
+  tags: string[];
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+
+export interface SectionInfo {
+  id: number;
+  info_content: string;
+  info_type: string;
+}
+
+export interface WorkflowInstance {
+  stage_name: string;
+  stage_type: string;
+  status: string;
+  member_ids: number[];
+}
+
+export interface SectionDetailResponse {
+  additional_background: string;
+  notes?: string;
+  section_type: string;
+  status: string;
+  section_info: SectionInfo;
+  workflow_instances: WorkflowInstance[];
+}
+
+export interface AddDeliverablesModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  allDeliverables: DeliverableRow[];
+  selectedDeliverables: number[];
+  onToggleSelect: (deliverableId: number) => void;
+  onRemoveSelected: (deliverableId: number) => void;
+  searchValue: string;
+  onSearchChange: (value: string) => void;
+  onSave: () => void;
+  isSaving: boolean;
+  isLoading: boolean;
+  totalCount?: number;
+  selectedCount?: number;
+}
+
+export interface EditDeliverableModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  deliverable: DeliverableRow | null;
+  isSaving: boolean;
+  statusOptions: { value: string; label: string }[];
+  availableTags: { value: string; label: string }[];
+  onSave: (payload: {
+    description?: string;
+    stage?: string;
+    category?: string;
+    notes?: string;
+    status?: string;
+    tags?: string[];
+  }) => Promise<void> | void;
+}

@@ -574,7 +574,7 @@ export default function SiteCurationMainPage() {
       accessor: "kitsa_id",
       renderCell: (row: any) => (
         <Link
-          href={`/manage-sites/${row?.profile_id}/information`}
+          href={`/manage-sites/${row?.profile_id}`}
           className="text-[#1677FF] hover:underline cursor-pointer"
           target="_blank"
         >
@@ -1383,8 +1383,8 @@ export default function SiteCurationMainPage() {
     if (selectedSiteIds.length === 0) return;
 
     // Get the actual site objects for all selected sites
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSiteToDelete({
@@ -1438,7 +1438,9 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length === 0) return;
 
-    const site = filteredData[Number(selectedSiteIds[0])];
+    const site = filteredData.find(
+      (site) => site.id === Number(selectedSiteIds[0])
+    );
 
     setSiteToRename({
       siteName: site.site_name,
@@ -1498,7 +1500,9 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length === 0) return;
 
-    const site = filteredData[Number(selectedSiteIds[0])];
+    const site = filteredData.find(
+      (site) => site.id === Number(selectedSiteIds[0])
+    );
 
     setSiteToUpdateCoords({
       latitude: site.latitude,
@@ -1564,7 +1568,9 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length === 0) return;
 
-    const site = filteredData[Number(selectedSiteIds[0])];
+    const site = filteredData.find(
+      (site) => site.id === Number(selectedSiteIds[0])
+    );
 
     setSiteToUpdateLocation({
       address: site.address,
@@ -1655,8 +1661,8 @@ export default function SiteCurationMainPage() {
     if (selectedSiteIds.length < 2) return;
 
     // Get the actual site objects instead of just IDs
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToMerge({
@@ -1707,8 +1713,8 @@ export default function SiteCurationMainPage() {
     if (selectedSiteIds.length < 2) return;
 
     // Get the actual site objects instead of just IDs
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToAddToOrg({
@@ -1724,8 +1730,8 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length < 2) return;
 
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToAddBulkTeamMembers({
@@ -1741,8 +1747,8 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length < 2) return;
 
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToRemoveFromOrg({
@@ -1758,8 +1764,8 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length < 2) return;
 
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToRemoveBulkTeamMembers({
@@ -1880,8 +1886,8 @@ export default function SiteCurationMainPage() {
     if (selectedSiteIds.length < 2) return;
 
     // Get the actual site objects instead of just IDs
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToAddBulkTags({
@@ -1897,8 +1903,8 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length < 2) return;
 
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToAddBulkSiteGroups({
@@ -1980,8 +1986,8 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length < 2) return;
 
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToRemoveBulkTags({
@@ -1997,8 +2003,8 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length < 2) return;
 
-    const selectedSites = selectedSiteIds.map(
-      (key) => filteredData[Number(key)]
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
     );
 
     setSitesToRemoveBulkSiteGroups({

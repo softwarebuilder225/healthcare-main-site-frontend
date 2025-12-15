@@ -330,7 +330,7 @@ export default function MyVolunteersPage() {
         })
       );
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -428,7 +428,7 @@ export default function MyVolunteersPage() {
       setData(volunteers);
       setPagination((p) => ({ ...p, total: total_items }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch my volunteers");
+      console.error(err?.message || "Failed to fetch my volunteers");
     }
   };
 
@@ -664,7 +664,7 @@ export default function MyVolunteersPage() {
           }
         )
         .catch((err: any) => {
-          showErrorToast(err?.message || "Failed to query volunteers");
+          console.error(err?.message || "Failed to query volunteers");
         })
         .finally(() => {
           setFilterTableLoaded(true);
@@ -680,7 +680,7 @@ export default function MyVolunteersPage() {
     const errors = validateQuery(queryDataToApply, noTitle);
 
     if (errors.length > 0) {
-      showErrorToast(errors.join("\n"));
+      console.error(errors.join("\n"));
       return;
     }
 
@@ -704,7 +704,7 @@ export default function MyVolunteersPage() {
     const errors = validateQuery(newQueryData);
 
     if (errors.length > 0) {
-      showErrorToast(errors.join("\n"));
+      console.error(errors.join("\n"));
       return;
     }
 
@@ -784,7 +784,7 @@ export default function MyVolunteersPage() {
         setSavedQueries(queries);
       })
       .catch((err: any) => {
-        showErrorToast(err?.message || "Failed to load saved queries");
+        console.error(err?.message || "Failed to load saved queries");
       });
   };
 
@@ -799,7 +799,7 @@ export default function MyVolunteersPage() {
         );
       })
       .catch((err: any) => {
-        showErrorToast(err?.message || "Failed to delete query");
+        console.error(err?.message || "Failed to delete query");
       })
       .finally(() => {
         setIsDeleting(false);

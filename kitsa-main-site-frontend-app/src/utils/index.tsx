@@ -66,15 +66,6 @@ export const validateEmail = (email: string): boolean => {
   return emailRegex.test(email) && email.length <= 254;
 };
 
-export const getInitials = (name: string) => {
-  return name
-    .split(" ")
-    .map((part) => part.charAt(0))
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-};
-
 export const formatDate = (dateString: string) => {
   if (!dateString) return "";
   const date = new Date(dateString);
@@ -84,4 +75,81 @@ export const formatDate = (dateString: string) => {
     day: "numeric",
   };
   return date.toLocaleDateString("en-US", options);
+};
+
+export const normalizeUrl = (url: string): string => {
+  if (!url) return url;
+
+  // Trim whitespace
+  url = url.trim();
+
+  // If URL already has a protocol (http://, https://, mailto:, tel:, etc.), return as-is
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(url)) {
+    return url;
+  }
+
+  // If it starts with //, it's a protocol-relative URL, add https:
+  if (url.startsWith("//")) {
+    return `https:${url}`;
+  }
+
+  // If it starts with /, it's a relative URL, return as-is (for internal links)
+  if (url.startsWith("/")) {
+    return url;
+  }
+
+  // Otherwise, assume it's a domain and add https://
+  return `https://${url}`;
+};
+
+// Coordinate validation functions
+export const isValidCoordinate = (value: any): boolean => {
+  if (typeof value !== "number") return false;
+  return !isNaN(value) && isFinite(value);
+};
+
+export const isValidLatitude = (lat: number): boolean => {
+  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
+};
+
+export const isValidLongitude = (lng: number): boolean => {
+  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
+};
+
+// Social profile parsing functions
+// Helper function to parse social profile string format: "{'standard': '...'}"
+export const parseSocialProfileValue = (value: any): string => {
+  if (!value) return "";
+  if (typeof value === "string") {
+    // Try to parse the string format: "{'standard': '...'}"
+    try {
+      // Replace single quotes with double quotes for JSON parsing
+      const jsonString = value.replace(/'/g, '"');
+      const parsed = JSON.parse(jsonString);
+      if (parsed.standard) {
+        return parsed.standard;
+      }
+    } catch (e) {
+      // If parsing fails, return the value as-is (might be a plain URL)
+      return value;
+    }
+  } else if (typeof value === "object" && value.standard) {
+    return value.standard;
+  }
+  return value || "";
+};
+
+// Helper function to format social profile URL to string format: "{'standard': '...'}"
+export const formatSocialProfileValue = (url: string): string => {
+  if (!url || !url.trim()) return "";
+  return JSON.stringify({ standard: url.trim() }).replace(/"/g, "'");
+};
+
+export const getInitials = (name: string): string => {
+  if (!name) return "";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
 };

@@ -39,7 +39,10 @@ export interface TrialInfo {
 export interface Protocol {
   id: number;
   org_id: number;
+  deliverable_id: number;
+  deliverable_uq_id: string;
   trial_id: string;
+  trial_nct_id: string;
   trial_info?: TrialInfo;
   protocol_uq_id: string;
   protocol_version_name: string;
@@ -210,12 +213,26 @@ export interface SectionEvent {
 export interface KnowledgeBase {
   id: number;
   protocol_id: number;
-  title: string;
-  source_type: string;
-  source_url: string;
+  type: string;
+  scope: string;
+  // Title may be absent for some entries
+  title?: string | null;
+  // Unified URL (could be source_url or s3_url)
+  url?: string | null;
+  is_active: boolean;
   tags?: string[] | null;
   notes?: string | null;
-  is_active: boolean;
+
+  // Content-specific optional fields
+  content_id?: number | null;
+  nct_id?: string | null;
+  file_name?: string | null;
+
+  // Deprecated legacy fields (kept for backward compatibility)
+  /** @deprecated Use type */
+  source_type?: string | null;
+  /** @deprecated Use url */
+  source_url?: string | null;
 }
 
 export interface Message {
@@ -235,6 +252,7 @@ export interface Conversation {
   is_new: boolean;
   has_more: boolean;
   status: string;
+  chat_status?: string;
   title?: string;
   messages: Message[];
   message_count: number;

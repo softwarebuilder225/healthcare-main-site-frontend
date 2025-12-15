@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { EditOutlined } from "@ant-design/icons";
 
 import ChipItems from "@/components/ui/ChipItems";
 
@@ -9,6 +10,9 @@ interface AboutCardProps {
   onClick?: () => void;
   icon?: string;
   qaData?: any;
+  showWhenEmpty?: boolean;
+  onEditClick?: () => void;
+  showEditIcon?: boolean;
 }
 
 const AboutCard: React.FC<AboutCardProps> = ({
@@ -17,9 +21,12 @@ const AboutCard: React.FC<AboutCardProps> = ({
   title,
   icon,
   qaData,
+  showWhenEmpty = false,
+  onEditClick,
+  showEditIcon = false,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD]";
+    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -27,11 +34,12 @@ const AboutCard: React.FC<AboutCardProps> = ({
   const amenitiesData = qaData?.amenities;
   const accessibilityData = qaData?.accessibility;
 
-  // Don't render if all data is empty
-  if (
-    (!amenitiesData || Object.keys(amenitiesData).length === 0) &&
-    (!accessibilityData || Object.keys(accessibilityData).length === 0)
-  ) {
+  const hasData =
+    (amenitiesData && Object.keys(amenitiesData).length > 0) ||
+    (accessibilityData && Object.keys(accessibilityData).length > 0);
+
+  // Don't render if all data is empty (unless showWhenEmpty is true)
+  if (!showWhenEmpty && !hasData) {
     return null;
   }
 
@@ -71,7 +79,19 @@ const AboutCard: React.FC<AboutCardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[30%] flex items-center">
+      {showEditIcon && onEditClick && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditClick();
+          }}
+          className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
+          title={`Edit ${title}`}
+        >
+          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+        </button>
+      )}
+      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] hover:cursor-pointer w-full sm:w-[30%] flex items-center">
         {icon && (
           <div
             className="mr-[8px]"
@@ -86,7 +106,12 @@ const AboutCard: React.FC<AboutCardProps> = ({
         )}
         {title}
       </h3>
-      {amenitiesArray.length > 0 && (
+      {!hasData && (
+        <div className="px-4 text-sm text-gray-500">
+          No data added yet. Click Edit to add data.
+        </div>
+      )}
+      {hasData && amenitiesArray.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
           <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
             <div className="pl-0 sm:pl-[22px]">Amenities</div>
@@ -96,7 +121,7 @@ const AboutCard: React.FC<AboutCardProps> = ({
           </div>
         </div>
       )}
-      {accessibilityFeaturesArray.length > 0 && (
+      {hasData && accessibilityFeaturesArray.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
           <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
             <div className="pl-0 sm:pl-[22px]">Accessibility Features</div>
@@ -106,7 +131,7 @@ const AboutCard: React.FC<AboutCardProps> = ({
           </div>
         </div>
       )}
-      {parkingOptionsArray.length > 0 && (
+      {hasData && parkingOptionsArray.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
           <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
             <div className="pl-0 sm:pl-[22px]">Parking Options</div>

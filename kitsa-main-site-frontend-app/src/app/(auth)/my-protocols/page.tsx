@@ -11,14 +11,11 @@ import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { Protocol } from "@/types/protocol-agent";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import {
-  myProtocolsDashboard,
-  myProtocolsUpdate,
-} from "@/app/api/my-protocols";
+import { myProtocolsDashboard } from "@/app/api/my-protocols";
+import { updateTrial } from "@/app/api/my-trials/apb";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 
 export default function MyProtocolsPage() {
@@ -66,22 +63,18 @@ export default function MyProtocolsPage() {
     return defaultFilters;
   });
 
-  const handleEditProtocol = async (protocolId: number) => {
-    router.push(`/my-protocols/${protocolId}`);
-  };
-
   const [data, setData] = useState<Protocol[]>([]);
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
   const columns = [
     {
       label: "Trial ID",
-      accessor: "trial_id",
+      accessor: "trial_nct_id",
       renderCell: (row: Protocol) => (
         <Link
-          href={`/my-protocols/${row.id}/section`}
+          href={`/my-trials/${row.trial_id}/deliverables/${row.deliverable_id}/section`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
-          {row.trial_id}
+          {row.trial_nct_id}
         </Link>
       ),
       sortable: true,
@@ -99,9 +92,10 @@ export default function MyProtocolsPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={myProtocolsUpdate}
+          api={async (payload: any) => {
+            await updateTrial(row.trial_id, { status: payload.status });
+          }}
           buildPayload={(row, status) => ({
-            protocol_id: row.id,
             status,
           })}
           availableStatus={
@@ -117,13 +111,14 @@ export default function MyProtocolsPage() {
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (row: Protocol, value: any, onEdit: (val: any) => void) => (
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <NoteCell
           row={row}
           value={value}
-          api={myProtocolsUpdate}
+          api={async (payload: any) => {
+            await updateTrial(row.trial_id, { notes: payload.notes });
+          }}
           buildPayload={(row, notes) => ({
-            protocol_id: row.id,
             notes,
           })}
         />
@@ -138,14 +133,16 @@ export default function MyProtocolsPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={myProtocolsUpdate}
-          buildPayload={(row: any, tags: any) => ({
-            protocol_id: row.id,
-            tags: tags,
+          api={async (payload: any) => {
+            await updateTrial(row.trial_id, { tags: payload.tags });
+          }}
+          buildPayload={(row: Protocol, tags: any) => ({
+            id: row.id,
+            tags,
           })}
           tagOptions={[]}
           onSave={onEdit}
-          value={row.tags}
+          value={row.tags || []}
         />
       ),
     },
@@ -166,7 +163,9 @@ export default function MyProtocolsPage() {
                     </div>
                   </div>
                 ),
-                onClick: () => handleEditProtocol(row.id),
+                onClick: () => {
+                  router.push(`/my-protocols/${row.trial_id}`);
+                },
                 ariaLabel: "protocol-edit",
                 disabled: isDeleting,
               },
@@ -180,7 +179,7 @@ export default function MyProtocolsPage() {
                   </div>
                 ),
                 onClick: () => {
-                  router.push(`/my-protocols/${row.id}/members`);
+                  router.push(`/my-protocols/${row.trial_id}/members`);
                 },
                 ariaLabel: "protocol-members",
               },
@@ -260,7 +259,7 @@ export default function MyProtocolsPage() {
       setAvailableTags(convertSingleOptions(responseData?.tags || []));
       setStatusOptions(convertStatusFilterOptions(responseData?.status || []));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
+      console.error(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -301,7 +300,7 @@ export default function MyProtocolsPage() {
         total: responseData?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      // showErrorToast(err?.message || "Failed to fetch my protocols");
+      // console.error(err?.message || "Failed to fetch my protocols");
       console.log(err?.message || "Failed to fetch my protocols");
     }
   };

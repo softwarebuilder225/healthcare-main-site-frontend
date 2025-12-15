@@ -52,19 +52,19 @@ const updateFeedbackSchema = Yup.object().shape({
 });
 
 export const getComments = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number,
   contentVersionId: number
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/comments/detail/${protocolId}/${sectionId}/${contentVersionId}`
+      `/my-trials/comments/detail/${deliverableId}/${sectionId}/${contentVersionId}`
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocol comments details");
+      throw new Error("Failed to fetch my trials comments details");
     }
 
     return responseData?.data;
@@ -73,14 +73,14 @@ export const getComments = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching protocol comments details"
+        "An unexpected error occurred while fetching my trials comments details"
       );
     }
   }
 };
 
 export const addComment = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number,
   contentVersionId: number,
   data: any
@@ -88,9 +88,9 @@ export const addComment = async (
   try {
     await addCommentSchema.validate(data);
     const response = await apbApiClient.post(
-      `/protocol/comments/add/${protocolId}/${sectionId}/${contentVersionId}`,
+      `/my-trials/comments/add/${deliverableId}/${sectionId}/${contentVersionId}`,
       {
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         content_version_id: contentVersionId,
         ...data,
@@ -100,7 +100,7 @@ export const addComment = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to add comment");
+      throw new Error("Failed to add my trials comment");
     }
 
     return responseData?.data;
@@ -108,13 +108,15 @@ export const addComment = async (
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while adding comment");
+      throw new Error(
+        "An unexpected error occurred while adding my trials comment"
+      );
     }
   }
 };
 
 export const replyComment = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number,
   parentCommentId: number,
   data: any
@@ -122,9 +124,9 @@ export const replyComment = async (
   try {
     await replyCommentSchema.validate(data);
     const response = await apbApiClient.post(
-      `/protocol/comments/reply/${protocolId}/${sectionId}/${parentCommentId}`,
+      `/my-trials/comments/reply/${deliverableId}/${sectionId}/${parentCommentId}`,
       {
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         parent_comment_id: parentCommentId,
         ...data,
@@ -134,7 +136,7 @@ export const replyComment = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to add comment reply");
+      throw new Error("Failed to add my trials comment reply");
     }
 
     return responseData?.data;
@@ -143,14 +145,14 @@ export const replyComment = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while adding comment reply"
+        "An unexpected error occurred while adding my trials comment reply"
       );
     }
   }
 };
 
 export const editComment = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number,
   contentVersionId: number,
   commentId: number,
@@ -159,9 +161,9 @@ export const editComment = async (
   try {
     await editCommentSchema.validate(data);
     const response = await apbApiClient.put(
-      `/protocol/comments/edit/${protocolId}/${sectionId}/${contentVersionId}/${commentId}`,
+      `/my-trials/comments/edit/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
       {
-        protocol_id: protocolId,
+        deliverable_id: deliverableId,
         section_id: sectionId,
         content_version_id: contentVersionId,
         comment_id: commentId,
@@ -172,56 +174,7 @@ export const editComment = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to edit comment");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while editing comment");
-    }
-  }
-};
-
-export const deleteComment = async (
-  protocolId: number,
-  sectionId: number,
-  contentVersionId: number,
-  commentId: number
-) => {
-  try {
-    const response = await apbApiClient.delete(
-      `/protocol/comments/delete/${protocolId}/${sectionId}/${contentVersionId}/${commentId}`
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to delete comment");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting comment");
-    }
-  }
-};
-
-export const getFeedbacks = async (protocolId: number, sectionId: number) => {
-  try {
-    const response = await apbApiClient.get(
-      `/protocol/feedback/detail/${protocolId}/${sectionId}`
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocol feedback details");
+      throw new Error("Failed to edit my trials comment");
     }
 
     return responseData?.data;
@@ -230,14 +183,70 @@ export const getFeedbacks = async (protocolId: number, sectionId: number) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching protocol feedback details"
+        "An unexpected error occurred while editing my trials comment"
+      );
+    }
+  }
+};
+
+export const deleteComment = async (
+  deliverableId: number,
+  sectionId: number,
+  contentVersionId: number,
+  commentId: number
+) => {
+  try {
+    const response = await apbApiClient.delete(
+      `/my-trials/comments/delete/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete my trials comment");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting my trials comment"
+      );
+    }
+  }
+};
+
+export const getFeedbacks = async (
+  deliverableId: number,
+  sectionId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/my-trials/feedback/detail/${deliverableId}/${sectionId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch my trials feedback details");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching my trials feedback details"
       );
     }
   }
 };
 
 export const updateFeedback = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number,
   feedbackId: number,
   data: any
@@ -245,14 +254,14 @@ export const updateFeedback = async (
   try {
     await updateFeedbackSchema.validate(data);
     const response = await apbApiClient.patch(
-      `/protocol/feedback/update/${protocolId}/${sectionId}/${feedbackId}`,
+      `/my-trials/feedback/update/${deliverableId}/${sectionId}/${feedbackId}`,
       data
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to edit feedback");
+      throw new Error("Failed to edit my trials feedback");
     }
 
     return responseData?.data;
@@ -260,25 +269,27 @@ export const updateFeedback = async (
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while editing feedback");
+      throw new Error(
+        "An unexpected error occurred while editing my trials feedback"
+      );
     }
   }
 };
 
 export const deleteFeedback = async (
-  protocolId: number,
+  deliverableId: number,
   sectionId: number,
   feedbackId: number
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/protocol/feedback/delete/${protocolId}/${sectionId}/${feedbackId}`
+      `/my-trials/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete feedback");
+      throw new Error("Failed to delete my trials feedback");
     }
 
     return responseData?.data;
@@ -286,7 +297,9 @@ export const deleteFeedback = async (
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while deleting feedback");
+      throw new Error(
+        "An unexpected error occurred while deleting my trials feedback"
+      );
     }
   }
 };

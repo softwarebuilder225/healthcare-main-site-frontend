@@ -16,7 +16,9 @@ import {
 import { addOrg } from "@/app/api/kitsa-admin/org";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { EyeOutlined } from "@ant-design/icons";
+import NoteCell from "@/components/ui/table/cell/NoteCell";
+import { EyeOutlined, DeleteOutlined } from "@ant-design/icons";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 import RequestDetailsModal from "../modal/RequestDetailsModal";
 
 import { formatDate } from "@/utils";
@@ -36,6 +38,34 @@ export default function KitsaAdminClaimSitePage() {
       type: "text" as const,
       value: "",
     },
+    {
+      key: "status",
+      label: "Status",
+      chipLabel: "Status",
+      type: "select" as const,
+      value: "",
+      options: [
+        { label: "New Request", value: "new_request" },
+        { label: "In Review", value: "in_review" },
+        { label: "Approved", value: "approved" },
+        { label: "Rejected", value: "rejected" },
+      ],
+    },
+    {
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "notes",
+      label: "Notes",
+      chipLabel: "Notes",
+      type: "text" as const,
+      value: "",
+    },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -44,30 +74,21 @@ export default function KitsaAdminClaimSitePage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
   });
 
-  const [availableStatus, setAvailableStatus] = useState<any[]>([
-    {
-      label: "New Request",
-      value: "new_request",
-    },
-    {
-      label: "In Review",
-      value: "in_review",
-    },
-    {
-      label: "Approved",
-      value: "approved",
-    },
-    {
-      label: "Rejected",
-      value: "rejected",
-    },
+  // StatusCell expects { value: string; label: string }[]
+  const [availableStatus, setAvailableStatus] = useState<{ value: string; label: string }[]>([
+    { value: "new_request", label: "New Request" },
+    { value: "in_review", label: "In Review" },
+    { value: "approved", label: "Approved" },
+    { value: "rejected", label: "Rejected" },
   ]);
+  // Change to string[] so TagCell receives the expected type
+  const [tagOptions, setTagOptions] = useState<string[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
   const [data, setData] = useState<any[]>([]);
   const columns = [
@@ -91,7 +112,7 @@ export default function KitsaAdminClaimSitePage() {
       renderCell: (row: any) => <>{row?.site_info?.locations[0]?.name || ""}</>,
     },
     {
-      label: "Contact Name",
+      label: "Name",
       accessor: "name",
       sortable: true,
     },
@@ -128,31 +149,51 @@ export default function KitsaAdminClaimSitePage() {
             claim_site_id: row.id,
             tags: tags,
           })}
-          tagOptions={[]}
-          onSave={onEdit}
+          tagOptions={tagOptions} // string[]
+          // Update local tagOptions when user adds new tags
+          onSave={(updatedTags: string[]) => {
+            setTagOptions((prev) => {
+              const merged = new Set([...(prev || []), ...(updatedTags || [])]);
+              const next = Array.from(merged);
+              // sync the Tags filter dropdown with the latest tagOptions
+              setFilters((prevFilters) =>
+                prevFilters.map((f) =>
+                  f.key === "tags"
+                    ? {
+                      ...f,
+                      options: next.map((t) => ({ label: t, value: t })),
+                    }
+                    : f
+                )
+              );
+              return next;
+            });
+            // propagate inline edit result if needed
+            onEdit(updatedTags);
+          }}
           value={row.tags}
         />
       ),
       width: "300px",
     },
-    // {
-    //   label: "Notes",
-    //   accessor: "notes",
-    //   editable: true,
-    //   renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-    //     <NoteCell
-    //       row={row}
-    //       value={value}
-    //       api={claimSitesUpdate}
-    //       buildPayload={(row, notes) => ({
-    //         claim_site_id: row.id,
-    //         notes: notes,
-    //       })}
-    //     />
-    //   ),
-    //   sortable: true,
-    //   width: "300px",
-    // },
+    {
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+        <NoteCell
+          row={row}
+          value={value}
+          api={claimSitesUpdate}
+          buildPayload={(row, notes) => ({
+            claim_site_id: row.id,
+            notes: notes,
+          })}
+        />
+      ),
+      sortable: true,
+      width: "300px",
+    },
     {
       label: "Action",
       accessor: "action",
@@ -168,6 +209,15 @@ export default function KitsaAdminClaimSitePage() {
                 },
                 ariaLabel: "Request Details",
                 title: "Request Details",
+              },
+              {
+                icon: <DeleteOutlined className="text-red-500" />,
+                onClick: () => {
+                  setSelectedClaimData(row);
+                  setShowDeleteModal(true);
+                },
+                ariaLabel: "delete-claim",
+                title: "Delete the claim",
               },
             ]}
           />
@@ -188,13 +238,14 @@ export default function KitsaAdminClaimSitePage() {
 
   const [showRequestDetailModal, setShowRequestDetailModal] = useState(false);
   const [selectedClaimData, setSelectedClaimData] = useState<any>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchClaimSites(false), fetchOrgData()]);
+        await Promise.all([fetchClaimSites(false), fetchOrgData(), fetchFilterOptions()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -205,6 +256,72 @@ export default function KitsaAdminClaimSitePage() {
 
     initializeData();
   }, []);
+
+  // Fetch available options for Status and Tags from backend
+  const fetchFilterOptions = async () => {
+    try {
+      const apiParams = { module: "site_requests" };
+      const response = await websiteGeneralFilterValues(apiParams);
+
+      const claimSite = response?.claim_site || response?.data?.claim_site || {};
+      const statusList: string[] = claimSite?.status_options || [];
+      const tagsList: string[] = claimSite?.tag_options || [];
+
+      const statusOptionsForFilters =
+        statusList.map((s) => ({
+          label:
+            s === "new_request"
+              ? "New Request"
+              : s === "in_review"
+                ? "In Review"
+                : s === "approved"
+                  ? "Approved"
+                  : s === "rejected"
+                    ? "Rejected"
+                    : s,
+          value: s,
+        })) || [];
+
+      const tagsDropdown =
+        tagsList.map((t) => ({
+          label: t,
+          value: t,
+        })) || [];
+
+      // Update the StatusCell options
+      setAvailableStatus(statusOptionsForFilters);
+
+      // Keep TagCell options as string[]; merge backend-provided tags
+      setTagOptions((prev) => {
+        const merged = new Set([...(prev || []), ...(tagsList || [])]);
+        const next = Array.from(merged);
+        // sync Tags filter dropdown options too
+        setFilters((prevFilters) =>
+          prevFilters.map((f) =>
+            f.key === "tags"
+              ? {
+                ...f,
+                options: next.map((t) => ({ label: t, value: t })),
+              }
+              : f
+          )
+        );
+        return next;
+      });
+
+      // Update filters options for Status
+      setFilters((prev) =>
+        prev.map((f) => {
+          if (f.key === "status") {
+            return { ...f, type: "select", options: statusOptionsForFilters };
+          }
+          return f;
+        })
+      );
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch filter options.");
+    }
+  };
 
   // Handle pagination changes
   useEffect(() => {
@@ -223,26 +340,62 @@ export default function KitsaAdminClaimSitePage() {
     try {
       const payload = isReset
         ? {
-            status: [],
-            tags: [],
-          }
+          name: undefined,
+          status: undefined,
+          tags: undefined,
+          notes: undefined,
+        }
         : {
-            name:
-              filters.filter((f) => f.key === "name").map((f) => f.value)[0] ||
-              "",
-          };
+          name: filters.find((f) => f.key === "name")?.value || undefined,
+          status: filters.find((f) => f.key === "status")?.value || undefined,
+          tags:
+            (filters.find((f) => f.key === "tags")?.value as any[])
+              ?.map((t: any) => (typeof t === "string" ? t : t.value)) || undefined,
+          notes: filters.find((f) => f.key === "notes")?.value || undefined,
+        };
 
       const responseData = await claimSitesDashboard({
-        page: pagination.page - 1,
+        page: pagination.page,
         limit: pagination.pageSize,
         ...payload,
+        sort_by: "created_at",
+        sort_dir: "desc",
       });
 
-      setData(responseData?.items || []);
+      const items = responseData?.items || [];
+      setData(items);
       setPagination((p) => ({
         ...p,
         total: responseData?.pagination?.total_items || 0,
       }));
+
+      // Derive tag options from current data and merge into tagOptions
+      const tagsFromData = Array.from(
+        new Set(
+          (items || [])
+            .flatMap((it: any) => (Array.isArray(it?.tags) ? it.tags : []))
+            .filter((t: any) => typeof t === "string" && t.trim().length > 0)
+        )
+      ) as string[];
+
+      if (tagsFromData.length > 0) {
+        setTagOptions((prev) => {
+          const merged = new Set<string>([...(prev || []), ...tagsFromData]);
+          const next = Array.from<string>(merged);
+          // sync the Tags filter dropdown with the latest tagOptions
+          setFilters((prevFilters) =>
+            prevFilters.map((f) =>
+              f.key === "tags"
+                ? {
+                  ...f,
+                  options: next.map((t) => ({ label: t, value: t })),
+                }
+                : f
+            )
+          );
+          return next;
+        });
+      }
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch claim sites");
     }
@@ -289,6 +442,8 @@ export default function KitsaAdminClaimSitePage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
+    // Re-fetch filter options to repopulate Status & Tags dropdowns
+    await fetchFilterOptions();
     await fetchClaimSites(true);
     setLoading(false);
   };
@@ -298,14 +453,12 @@ export default function KitsaAdminClaimSitePage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+            ...f,
+            value:
+              f.type === "checkbox" || f.type === "autocomplete"
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -363,6 +516,24 @@ export default function KitsaAdminClaimSitePage() {
     }
   };
 
+  const handleDeleteClaim = async () => {
+    if (!selectedClaimData) return;
+    setLoading(true);
+    try {
+      // Pass the expected object payload
+      await claimSitesDelete({ claim_site_id: String(selectedClaimData.id) });
+      setSelectedClaimData(null);
+      await fetchClaimSites(false);
+      setShowDeleteModal(false);
+      showSuccessToast("Claim request deleted successfully");
+    } catch (err: any) {
+      console.error(err?.message || "Failed to delete claim request");
+      showErrorToast(err?.message || "Failed to delete claim request");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex-1 min-h-0">
       <Table
@@ -390,6 +561,29 @@ export default function KitsaAdminClaimSitePage() {
         allOrgs={allOrgs}
         onApprove={handleApprove}
       />
+
+      {/* Delete Confirmation Modal */}
+      {selectedClaimData && (
+        <ConfirmModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={handleDeleteClaim}
+          title="Delete Claim Request"
+          description={
+            <span>
+              Are you sure you want to delete the claim request for site{" "}
+              <strong>
+                {selectedClaimData?.site_info?.locations?.[0]?.name ||
+                  selectedClaimData?.site_info?.site_id ||
+                  "this site"}
+              </strong>
+              ? This action cannot be undone.
+            </span>
+          }
+          confirmText={loading ? "Deleting.." : "Delete"}
+          loading={loading}
+        />
+      )}
     </div>
   );
 }

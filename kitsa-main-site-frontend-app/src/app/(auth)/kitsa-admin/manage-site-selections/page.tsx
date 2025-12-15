@@ -74,7 +74,7 @@ export default function AdminSiteSelectionsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -100,8 +100,8 @@ export default function AdminSiteSelectionsPage() {
         status: isReset
           ? undefined
           : filters.find((f) => f.key === "status")?.value
-          ? [filters.find((f) => f.key === "status")?.value as string]
-          : undefined,
+            ? [filters.find((f) => f.key === "status")?.value as string]
+            : undefined,
         page: page - 1, // API uses 0-based pagination
         limit: pageSize,
       });
@@ -155,9 +155,9 @@ export default function AdminSiteSelectionsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );
@@ -232,7 +232,7 @@ export default function AdminSiteSelectionsPage() {
     setLoading(true);
 
     try {
-      await adminDeleteSiteSelection(selectedSite.org_id, selectedSite.id);
+      await adminDeleteSiteSelection(selectedSite.id);
       setShowDeleteModal(false);
       await fetchSites(false);
     } catch (error) {

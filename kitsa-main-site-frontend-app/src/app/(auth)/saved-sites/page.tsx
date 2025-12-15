@@ -1,9 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
-import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -69,6 +69,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
 
 export default function SavedSitesPage() {
   const { user, isAuthenticated } = useAuth();
+  const router = useRouter();
 
   const FILTERS_STORAGE_KEY = "saved-sites-table-filters";
   const defaultFilters: FilterField[] = [
@@ -138,9 +139,7 @@ export default function SavedSitesPage() {
           state={row.site.location.state}
           zip={row.site.location.zip}
           onViewDetails={() => {
-            setSelectedSiteId(row.site.profile_id || row.site.id || null);
-            setSelectedSiteName(row.site.name || "");
-            setIsModalOpen(true);
+            router.push(`/s/${row.site.profile_id}`);
           }}
         />
       ),
@@ -213,15 +212,9 @@ export default function SavedSitesPage() {
   });
   const [search, setSearch] = useState("");
 
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
-    null
-  );
-  const [selectedSiteName, setSelectedSiteName] = useState<string>("");
-
   const toggleFavorite = async (row: any) => {
     if (!isAuthenticated || !user) {
-      showErrorToast("Please log in to save favourites");
+      console.error("Please log in to save favourites");
       return;
     }
 
@@ -255,7 +248,7 @@ export default function SavedSitesPage() {
 
       showSuccessToast("Site removed from saved sites");
     } catch (error) {
-      showErrorToast("Failed to remove site from saved sites");
+      console.error("Failed to remove site from saved sites");
     } finally {
       setLoadingRowId(null);
     }
@@ -350,7 +343,7 @@ export default function SavedSitesPage() {
         console.warn("Error updating favorites cache:", e);
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch saved sites.");
+      console.error(err?.message || "Failed to fetch saved sites.");
     }
   };
 
@@ -418,23 +411,6 @@ export default function SavedSitesPage() {
           renderExpandedRow={(row) => <ExpandedRow row={row} />}
         />
       </MainCard>
-      <SiteCardDetailModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        facilityId={selectedSiteId || undefined}
-        facilityName={selectedSiteName}
-        onFavoriteToggle={(siteId, isFavorite) => {
-          // If the site was unfavorited in the modal, remove it from the table
-          if (!isFavorite) {
-            setData((prev) => prev.filter((item) => item.site.id !== siteId));
-            setPagination((p) => ({
-              ...p,
-              total: totalCount - 1,
-            }));
-            setTotalCount(totalCount - 1);
-          }
-        }}
-      />
     </div>
   );
 }

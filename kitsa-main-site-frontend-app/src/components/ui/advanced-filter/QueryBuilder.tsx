@@ -4,37 +4,11 @@ import { LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 import ConditionRow from "./ConditionRow";
 import LogicOperator from "./LogicOperator";
 import Button from "@/components/ui/Button";
-
-interface Condition {
-  table: string;
-  column: string;
-  columnType: string;
-  comparator: string;
-  value: string | string[];
-}
-
-interface QueryData {
-  query_title?: string;
-  query: {
-    conditions: Condition[];
-    leftBrackets: number[];
-    rightBrackets: number[];
-    operators: string[];
-  };
-  query_display?: string;
-}
-
-interface TableDefinitions {
-  [key: string]: {
-    display: string;
-    columns: {
-      [key: string]: {
-        type: string;
-        display: string;
-      };
-    };
-  };
-}
+import {
+  TableDefinitions,
+  QueryData,
+  QueryCondition,
+} from "@/types/volunteer-query";
 
 interface QueryBuilderProps {
   tableDefinitions: TableDefinitions;
@@ -42,7 +16,7 @@ interface QueryBuilderProps {
   setQueryData: (data: QueryData) => void;
   handleSaveFilter: () => void;
   generateQueryString: (
-    conditions: Condition[],
+    conditions: QueryCondition[],
     leftBrackets: number[],
     rightBrackets: number[],
     operators: string[]
@@ -61,7 +35,7 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
   const { conditions, operators, leftBrackets, rightBrackets } =
     queryData.query;
 
-  const getInitialCondition = (): Condition => {
+  const getInitialCondition = (): QueryCondition => {
     return {
       table: "",
       column: "",
@@ -117,7 +91,7 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
   };
 
   // Update a condition
-  const updateCondition = (index: number, updatedCondition: Condition) => {
+  const updateCondition = (index: number, updatedCondition: QueryCondition) => {
     const newConditions = [...conditions];
     newConditions[index] = updatedCondition;
     setQueryData({
@@ -211,9 +185,9 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
     <div className="w-full space-y-4">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold text-gray-900">
+        <h3 className="text-base font-medium text-gray-900">
           Patient Filtering Criteria
-        </h2>
+        </h3>
         <div>
           <Button
             variant="primary"

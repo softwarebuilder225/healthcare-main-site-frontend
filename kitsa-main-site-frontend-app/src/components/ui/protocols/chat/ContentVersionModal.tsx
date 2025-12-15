@@ -44,7 +44,7 @@ export default function ContentVersionModal({
       tabIndex={-1}
     >
       <div
-        className="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-hidden shadow-2xl transform transition-all duration-200 scale-100 flex flex-col"
+        className="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden shadow-2xl transform transition-all duration-200 scale-100 flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-labelledby="content-version-title"
@@ -82,10 +82,10 @@ export default function ContentVersionModal({
             ) : (
               <TiptapEditor
                 value={contentVersion.content}
-                onChange={(value) => { }}
+                onChange={(value) => {}}
                 readOnly={true}
-                setSelectedRange={() => { }}
-                setSelectedText={() => { }}
+                setSelectedRange={() => {}}
+                setSelectedText={() => {}}
                 selectedComment={null}
               />
             )}

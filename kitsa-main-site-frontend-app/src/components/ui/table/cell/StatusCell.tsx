@@ -93,7 +93,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
       setOpen(false);
       onSave && onSave(newValue);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to update");
+      console.error(err?.message || "Failed to update");
     } finally {
       setSaving(false);
     }
