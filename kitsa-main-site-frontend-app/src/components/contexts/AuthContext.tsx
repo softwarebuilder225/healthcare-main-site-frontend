@@ -116,7 +116,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (response) {
       setIsAuthenticated(true);
     } else {
-      await logout();
+      try {
+        await fetch("/api/auth/clear-cookies", { method: "POST" });
+      } catch (error) {
+        console.error("Failed to clear cookies:", error);
+      }
+
+      setIsAuthenticated(false);
+      setUser(null);
+      setIsLoadingUserData(false);
+      await clearLocalStorage();
+
       // Dispatch event to notify Header component to clear active org state
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("activeOrgUpdated"));

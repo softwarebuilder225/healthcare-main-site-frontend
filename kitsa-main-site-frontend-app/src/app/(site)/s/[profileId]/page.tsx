@@ -338,8 +338,8 @@ export default function SiteViewPage() {
 
   return (
     <div className="w-full">
-      <div className="flex items-center justify-between mb-4">
-        <button
+      <div className="flex items-center justify-end mb-4">
+        {/* <button
           onClick={handleBackClick}
           className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
         >
@@ -347,7 +347,7 @@ export default function SiteViewPage() {
           <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
             Back
           </span>
-        </button>
+        </button> */}
         <button
           onClick={handleShare}
           className="inline-flex items-center gap-2 transition-colors hover:opacity-80"

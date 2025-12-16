@@ -5,11 +5,9 @@ import { Icon } from "@iconify/react";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
 import TrialCard from "@/components/ui/site-finder/TrialCard";
-import DebouncedInput from "@/components/ui/DebouncedInput";
 import { getSiteDetailTrials } from "@/app/api/site/detail";
 import { formatDate } from "@/utils/index";
-import TrialFilters, { TrialFiltersState } from "./TrialFilters";
-import TrialFilterChips from "./TrialFilterChips";
+import { TrialFiltersState } from "./TrialFilters";
 import MainCard from "../../MainCard";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 25, 50, 100];

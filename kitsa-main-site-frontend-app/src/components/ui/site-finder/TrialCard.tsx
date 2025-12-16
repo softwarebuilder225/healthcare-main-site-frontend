@@ -84,7 +84,7 @@ const TrialCard: React.FC<{
                 : trial.central_contacts[0].name || "Unknown Contact"}
             </span>
           ) : (
-            "N/A"
+            ""
           )}
         </span>
       </div>
@@ -112,7 +112,7 @@ const TrialCard: React.FC<{
               size="small"
             />
           ) : (
-            "N/A"
+            ""
           )}
         </span>
       </div>

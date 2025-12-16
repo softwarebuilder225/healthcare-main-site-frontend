@@ -52,9 +52,20 @@ export const updateUserProfile = async (data: UpdateUserData) => {
   try {
     await UpdateUserDataSchema.validate(data);
 
-    // Strip user_id from payload; backend derives it from auth context
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { user_id, ...payload } = data as any;
+    const payload = {
+      user_id: data.user_id,
+      name: data.name,
+      email: data.email,
+      company_name: data.company_name || null,
+      date_of_birth: data.date_of_birth || null,
+      phone_primary: data.phone_primary || null,
+      address_line1: data.address_line1 || null,
+      address_line2: data.address_line2 || null,
+      city: data.city || null,
+      state: data.state || null,
+      postal_code: data.postal_code || null,
+      country: data.country || null,
+    };
 
     const response = await apiClient.put("/profile/user/profile", payload);
 
@@ -68,15 +79,8 @@ export const updateUserProfile = async (data: UpdateUserData) => {
       throw new Error(response.data.exception || "Failed to update user");
     }
   } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details?.detail || "Invalid registration data"
-      );
-    } else {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error occurred";
-      throw new Error(errorMessage);
-    }
+    if (error instanceof Error) throw error;
+    throw new Error("An unexpected error occurred while updating user profile");
   }
 };
 
@@ -101,12 +105,9 @@ export const updateUserPhoto = async (photo: Blob) => {
       throw new Error(response.data.message || "Failed to update user profile");
     }
   } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details?.detail || "Invalid data");
-    } else {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error occurred";
-      throw new Error(errorMessage);
-    }
+    if (error instanceof Error) throw error;
+    throw new Error(
+      "An unexpected error occurred while updating user profile photo"
+    );
   }
 };

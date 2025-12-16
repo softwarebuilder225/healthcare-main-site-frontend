@@ -19,17 +19,26 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Kitsa | Clinical Research Network",
-  description: "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform. Connect patients with researchers for better health outcomes.",
+  description:
+    "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform. Connect patients with researchers for better health outcomes.",
   metadataBase: new URL("https://kitsa.com"),
   applicationName: "Kitsa | Clinical Research Network",
-  keywords: ["clinical trials", "medical research", "patient recruitment", "clinical studies", "healthcare", "AI", "trial finder"],
+  keywords: [
+    "clinical trials",
+    "medical research",
+    "patient recruitment",
+    "clinical studies",
+    "healthcare",
+    "AI",
+    "trial finder",
+  ],
   authors: [{ name: "Kitsa" }],
   creator: "Kitsa",
   publisher: "Kitsa",
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
-    apple: "/images/Logo/logo-twitter-linkedIn.png",
+    apple: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
   },
   alternates: {
     canonical: "https://kitsa.com",
@@ -38,7 +47,8 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://kitsa.com",
     title: "Kitsa | Clinical Research Network",
-    description: "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform.",
+    description:
+      "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform.",
     siteName: "Kitsa",
     images: [
       {

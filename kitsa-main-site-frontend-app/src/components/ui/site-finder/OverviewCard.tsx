@@ -69,10 +69,6 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
     ? loadedPhotos.size + failedPhotos.size >= sitePhotos.length
     : true; // If no photos from API, consider it "processed"
 
-  console.log("hasSuccessfullyLoadedPhotos", hasSuccessfullyLoadedPhotos);
-  console.log("hasPhotosFromAPI", hasPhotosFromAPI);
-  console.log("allPhotosProcessed", allPhotosProcessed);
-  console.log("siteOverview", siteOverview);
   // Hide the entire card if:
   // - No overview text AND
   // - (No photos from API OR all photos failed to load)
