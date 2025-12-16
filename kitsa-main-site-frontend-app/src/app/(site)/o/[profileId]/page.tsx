@@ -130,6 +130,7 @@ export default function OrganizationViewPage() {
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch organization sites.");
+      setOrgSites([]);
     } finally {
       setIsLoadingSites(false);
     }
@@ -211,6 +212,39 @@ export default function OrganizationViewPage() {
   const socialProfiles = useMemo(() => {
     return qaData?.social_profiles || {};
   }, [qaData]);
+
+  // Check if there's any about content to show
+  const hasAboutContent = useMemo(() => {
+    // Check if there's overview text (same logic as OverviewCard)
+    const hasOverviewText =
+      qaData?.basic_information?.site_overview ||
+      qaData?.site_info?.site_overview ||
+      qaData?.site_overview?.site_overview ||
+      qaData?.site_information?.site_overview;
+
+    // Check if there are photos
+    const hasPhotos = orgPhotos && orgPhotos.length > 0;
+
+    // Check if there are key contacts
+    const hasKeyContacts =
+      primaryContact?.name ||
+      primaryContact?.role ||
+      primaryContact?.email ||
+      primaryContact?.phone ||
+      secondaryContact?.name ||
+      secondaryContact?.role ||
+      secondaryContact?.email ||
+      secondaryContact?.phone;
+
+    return hasOverviewText || hasPhotos || hasKeyContacts;
+  }, [qaData, orgPhotos, primaryContact, secondaryContact]);
+
+  // Update active tab if about content is not available but sites are
+  useEffect(() => {
+    if (!hasAboutContent && orgSites.length > 0 && activeTab === "about") {
+      setActiveTab("sites");
+    }
+  }, [hasAboutContent, orgSites.length, activeTab]);
 
   if (loading) {
     return (
@@ -344,31 +378,37 @@ export default function OrganizationViewPage() {
       </MainCard>
 
       {/* Tabs */}
-      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
-        <button
-          onClick={() => setActiveTab("about")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "about"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
-          }`}
-        >
-          About
-        </button>
-        <button
-          onClick={() => setActiveTab("sites")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "sites"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
-          }`}
-        >
-          Sites
-        </button>
-      </div>
+      {(hasAboutContent || orgSites.length > 0) && (
+        <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
+          {hasAboutContent && (
+            <button
+              onClick={() => setActiveTab("about")}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                activeTab === "about"
+                  ? "text-gray-900 bg-gray-100"
+                  : "text-gray-500"
+              }`}
+            >
+              About
+            </button>
+          )}
+          {orgSites.length > 0 && (
+            <button
+              onClick={() => setActiveTab("sites")}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                activeTab === "sites"
+                  ? "text-gray-900 bg-gray-100"
+                  : "text-gray-500"
+              }`}
+            >
+              Sites
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Tab Content */}
-      {activeTab === "about" && (
+      {hasAboutContent && activeTab === "about" && (
         <div className="space-y-6">
           {/* Overview Section */}
           <OverviewCard
@@ -453,7 +493,7 @@ export default function OrganizationViewPage() {
         </div>
       )}
 
-      {activeTab === "sites" && (
+      {orgSites.length > 0 && activeTab === "sites" && (
         <div>
           <SitesList
             sites={orgSites}
