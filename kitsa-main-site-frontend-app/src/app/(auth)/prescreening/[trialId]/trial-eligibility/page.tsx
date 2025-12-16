@@ -152,9 +152,26 @@ const TrialEligibilityPage = ({
   };
 
   const fetchKitsaAdminIELocalQueries = async () => {
-    const responseData = await getCriteriaLocalQuery(trialId);
-    console.log("local query response: ", responseData);
-    setQueryData(responseData.data);
+    const { data } = await getCriteriaLocalQuery(trialId);
+    const { query_title = "", query, query_display = "" } = data;
+    setQueryData({
+      query_title,
+      query_display,
+      query: query || {
+        conditions: [
+          {
+            table: "",
+            column: "",
+            columnType: "",
+            comparator: "",
+            value: "",
+          },
+        ],
+        leftBrackets: [],
+        rightBrackets: [],
+        operators: [],
+      },
+    });
   };
 
   const fetchVolunteersTable = async () => {
