@@ -173,12 +173,6 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/site-agent",
   },
   {
-    label: "My Protocols",
-    href: "/my-protocols",
-    id: "mypr",
-    path: "/my-protocols",
-  },
-  {
     label: "My Trials",
     href: "/my-trials",
     id: "myt",
@@ -437,12 +431,6 @@ export const desktopAuthMenu: HeaderItem[] = [
     href: "/site-agent",
     id: "site-agent",
     path: "/site-agent",
-  },
-  {
-    label: "My Protocols",
-    href: "/my-protocols",
-    id: "mypr",
-    path: "/my-protocols",
   },
   {
     label: "My Trials",
