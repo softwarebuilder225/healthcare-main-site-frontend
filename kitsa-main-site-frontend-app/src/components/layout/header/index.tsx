@@ -13,15 +13,13 @@ import AuthModalEventHandler from "@/components/contexts/AuthModalEventHandler";
 import { AccountDropdown } from "./menu/AccountDropdown";
 import { MobileMenu } from "./menu/MobileMenu";
 import { updateUserActiveOrg } from "@/app/api/user/orgs";
-import { getLatestTermsConditionsDef, acceptLatestTermsConditions } from "@/app/api/auth/terms_conditions";
 
 import { desktopAuthMenu, desktopNonAuthMenu } from "./menu/MenuData";
-import { useModalState, Modal as AuthModal } from "./menu/ModalLayout";
+import { useModalState, Modal } from "./menu/ModalLayout";
 import Logo from "./logo";
 import HeaderLink from "./navigation/HeaderLink";
 import { useAuth } from "@/components/contexts/AuthContext";
 import Button from "@/components/ui/Button";
-import UiModal from "@/components/ui/Modal";
 import { FILTERS_STORAGE_KEY } from "@/constants/sites";
 import {
   filterMenuByApps,
@@ -29,8 +27,6 @@ import {
   getAccessibleApps,
   clearAccessibleAppsCache,
 } from "@/utils/appPermissions";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 interface ModalMessage {
   message: string;
@@ -45,13 +41,6 @@ const usePageDetection = (pathname: string | null) => {
     [pathname]
   );
 };
-
-// Helper: build a stable key for "read to bottom" per user/org/version
-const getTcReadKey = (
-  userId?: number | string,
-  orgId?: number | string,
-  version?: string | number
-) => (userId && orgId && version ? `tc-read-${userId}-${orgId}-${version}` : "");
 
 // Main Header Component
 const Header: React.FC = () => {
@@ -127,42 +116,6 @@ const Header: React.FC = () => {
     });
   }, [activeOrganization?.org_type, activeOrganization?.role]);
 
-
-  const [tcAccepted, setTcAccepted] = useState<boolean | null>(null);
-
-  const [tcDef, setTcDef] = useState<{
-    id?: number;
-    version?: string;
-    description?: string | null;
-    content?: string;
-    active?: boolean;
-    tc_accept?: boolean | null;
-  }>({});
-  const [loadingTcDef, setLoadingTcDef] = useState(false);
-  const [updatingTc, setUpdatingTc] = useState(false);
-
-  const [isTcRequiredModalOpen, setIsTcRequiredModalOpen] = useState(false);
-  const [isTcUnknownModalOpen, setIsTcUnknownModalOpen] = useState(false);
-
-  const [tcChoice, setTcChoice] = useState<"accept" | "decline" | "">("");
-  const [hasReachedBottom, setHasReachedBottom] = useState(false);
-  const [isDeclineConfirmOpen, setIsDeclineConfirmOpen] = useState(false);
-
-  // MOVE THIS STATE UP BEFORE ANY EFFECTS THAT USE IT
-  const [selectedOrgUqId, setSelectedOrgUqId] = useState<string | null>(null);
-
-  // When either T&C modal opens, initialize hasReachedBottom from localStorage for this user/org/version.
-  useEffect(() => {
-    if (!(isTcUnknownModalOpen || isTcRequiredModalOpen)) return;
-
-    // Preselect choice based on saved acceptance
-    setTcChoice(
-      tcAccepted === true ? "accept" : tcAccepted === false ? "decline" : ""
-    );
-    // Reset bottom detection when opening either modal
-    setHasReachedBottom(false);
-  }, [isTcUnknownModalOpen, isTcRequiredModalOpen, tcAccepted]);
-
   // Get filtered menus based on app permissions
   useEffect(() => {
     const loadFilteredMenus = async () => {
@@ -220,102 +173,46 @@ const Header: React.FC = () => {
     }
   }, [accountNavbarOpen]);
 
-  const switchActiveOrg = async (orgUqId: string) => {
-    try {
-      // Find the organization by unique ID to get the numeric ID
-      const organization: UserOrg | undefined = availableOrganizations.find(
-        (org: UserOrg) => org.org_uq_id === orgUqId
-      );
-
-      if (!organization && orgUqId !== "no-org") {
-        throw new Error("Organization not found");
-      }
-
-      setUpdatingActiveOrg(true);
-      // Call the API with the numeric org_id
-      const response = await updateUserActiveOrg({
-        org_id: organization?.id ? Number(organization.id) : null,
-        user_id: Number(user?.id || 0),
-      });
-      setUpdatingActiveOrg(false);
-
-      // Update local state with the result
-      localStorage.setItem("active-org", JSON.stringify(response));
-      setActiveOrganization(response); // Update state immediately
-
-      // Clear accessible apps cache since permissions may have changed
-      clearAccessibleAppsCache();
-
-      setShowOrgSwitcher(false); // Go back to main view after selection
-
-      // Add this to reload main content
-      location.reload();
-    } catch (error) {
-      console.error("Failed to update active organization:", error);
-    }
-  };
-
   // Handlers
   const handleOrganizationSelect = useCallback(
     async (orgUqId: string) => {
-      // resolve orgId for the selected org
-      const org = availableOrganizations.find((o) => o.org_uq_id === orgUqId);
-      const orgId = Number(org?.id);
-      if (!org || !orgId || Number.isNaN(orgId)) {
-        console.error("Organization not found or invalid orgId");
-        return;
-      }
-
-      // remember selection for follow-up (accept, switch)
-      setSelectedOrgUqId(orgUqId);
-
-      // show loading on the selected org item while fetching T&C
-      setUpdatingActiveOrg(true);
-
-      // fetch latest T&C for this org before deciding
       try {
-        setLoadingTcDef(true);
-        const def: any = await getLatestTermsConditionsDef(true, orgId);
-        setTcDef(def);
-
-        const nextVal: boolean | null =
-          typeof def?.tc_accept === "undefined"
-            ? null
-            : def.tc_accept === true
-              ? true
-              : def.tc_accept === false
-                ? false
-                : null;
-
-        setTcAccepted(nextVal);
-        localStorage.setItem(
-          `user-${user?.id}-${orgId}-tc-accepted`,
-          nextVal === null ? "null" : String(nextVal)
+        // Find the organization by unique ID to get the numeric ID
+        const organization: UserOrg | undefined = availableOrganizations.find(
+          (org: UserOrg) => org.org_uq_id === orgUqId
         );
 
-        // preselect radio in the modal
-        setTcChoice(nextVal === true ? "accept" : nextVal === false ? "decline" : "");
-
-        // open modal when not accepted; otherwise proceed to switch
-        if (nextVal !== true) {
-          setIsTcRequiredModalOpen(true);
-          // stop loading because we're not switching yet
-          setUpdatingActiveOrg(false);
-          return;
+        if (!organization && orgUqId !== "no-org") {
+          throw new Error("Organization not found");
         }
 
-        // switchActiveOrg will manage updatingActiveOrg during the switch
-        await switchActiveOrg(orgUqId);
-      } catch (error) {
-        console.error("Failed to fetch latest T&C for selected org:", error);
-        // safe fallback: require user decision
-        setIsTcRequiredModalOpen(true);
+        setUpdatingActiveOrg(true);
+        // Call the API with the numeric org_id
+        const response = await updateUserActiveOrg({
+          org_id: organization?.id ? Number(organization.id) : null,
+          user_id: Number(user?.id || 0),
+        });
         setUpdatingActiveOrg(false);
-      } finally {
-        setLoadingTcDef(false);
+
+        // Update local state with the result
+        localStorage.setItem("active-org", JSON.stringify(response));
+        setActiveOrganization(response); // Update state immediately
+
+        // Clear accessible apps cache since permissions may have changed
+        clearAccessibleAppsCache();
+
+        setShowOrgSwitcher(false); // Go back to main view after selection
+
+        // Dispatch event to notify other components
+        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+
+        // Navigate to home page and reload
+        window.location.href = "/";
+      } catch (error) {
+        console.error("Failed to update active organization:", error);
       }
     },
-    [availableOrganizations, user] // keep dependencies minimal
+    [availableOrganizations, user?.id]
   );
 
   const handleClickSiteFinder = useCallback(() => {
@@ -373,238 +270,6 @@ const Header: React.FC = () => {
       observer.disconnect();
     };
   }, []);
-
-  // Initial localStorage fallback (unchanged)
-  useEffect(() => {
-    if (user && user.id) {
-      const accepted = localStorage.getItem(
-        `user-${user.id}-${activeOrganization.id}-tc-accepted`
-      );
-      setTcAccepted(
-        accepted === "true" ? true : accepted === "false" ? false : null
-      );
-    }
-  }, [user?.id, activeOrganization?.id]);
-
-  const handleUpdateTcAccepted = async (value: boolean | null) => {
-    if (!user) return;
-
-    const userId = Number(user.id);
-
-    // Get the org ID from selectedOrgUqId and availableOrganizations
-    const orgIdCandidate =
-      selectedOrgUqId && availableOrganizations
-        ? availableOrganizations.find((org) => org.org_uq_id === selectedOrgUqId)?.id
-        : undefined;
-    const orgId: number = Number(orgIdCandidate);
-
-    if (!userId || !orgId || Number.isNaN(userId) || Number.isNaN(orgId)) {
-      console.error("Missing user_id or org_id for T&C acceptance");
-      return;
-    }
-
-    setUpdatingTc(true);
-    try {
-      await acceptLatestTermsConditions({
-        tc_accept: value,
-        user_id: userId,
-        org_id: orgId,
-      });
-      setTcAccepted(value);
-      localStorage.setItem(
-        `user-${user.id}-${orgId}-tc-accepted`,
-        value === null ? "null" : String(value)
-      );
-
-      if (value === true && selectedOrgUqId) {
-        await switchActiveOrg(selectedOrgUqId);
-      }
-      setIsTcUnknownModalOpen(false);
-      setIsTcRequiredModalOpen(false);
-    } catch (e) {
-      console.error("Failed updating tc acceptance", e);
-    } finally {
-      setUpdatingTc(false);
-    }
-  };
-
-  // Helper types reused locally
-  type TcDef = {
-    id?: number;
-    version?: string;
-    description?: string | null;
-    content?: string;
-    active?: boolean;
-    tc_accept?: boolean | null;
-  };
-
-  // Simple checkbox icons (checked/unchecked)
-  const CheckboxChecked: React.FC<{ className?: string }> = ({ className }) => (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="#007BFF" strokeWidth="2" fill="#E6F2FF" />
-      <path d="M6 10.5l2.5 2.5L14 7.5" stroke="#007BFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-
-  const CheckboxUnchecked: React.FC<{ className?: string }> = ({ className }) => (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="#9CA3AF" strokeWidth="2" fill="white" />
-    </svg>
-  );
-
-  // Compact, reusable T&C preview
-  const TermsPreview: React.FC<{
-    loading: boolean;
-    def: TcDef;
-    className?: string;
-    onReachedBottomChange?: (atBottom: boolean) => void; // NEW
-  }> = ({ loading, def, className, onReachedBottomChange }) => {
-    const containerRef = useRef<HTMLDivElement | null>(null);
-    const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
-
-    // Use IntersectionObserver to detect reaching the bottom, and latch once reached
-    useEffect(() => {
-      const container = containerRef.current;
-      const sentinel = bottomSentinelRef.current;
-      if (!container || !sentinel || !onReachedBottomChange) return;
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          if (entry.isIntersecting) {
-            // Latch true once bottom is reached; do not unset to avoid flicker
-            onReachedBottomChange(true);
-          }
-        },
-        {
-          root: container,
-          threshold: 1.0,
-        }
-      );
-
-      observer.observe(sentinel);
-      return () => observer.disconnect();
-    }, [onReachedBottomChange]);
-
-    if (loading) {
-      return (
-        <div
-          ref={containerRef}
-          className={`rounded-lg border border-gray-200 bg-white flex flex-col max-h-[60vh] min-h-0 overflow-y-auto ${className || ""}`}
-        >
-          <div className="px-4 py-3">
-            <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
-            <div className="mt-2 h-3 w-72 bg-gray-200 rounded animate-pulse" />
-          </div>
-          <div className="px-4 pb-4 flex-1">
-            <div className="space-y-2">
-              <div className="h-3 w-full bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-11/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-10/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-9/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-full bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-11/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-10/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-9/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-9/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-full bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-11/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-10/12 bg-gray-200 rounded animate-pulse" />
-              <div className="h-3 w-9/12 bg-gray-200 rounded animate-pulse" />
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    const content = (def?.content || "").trim();
-    const hasContent = content.length > 0;
-    const isProbablyHtml = /<\/?[a-z][\s\S]*>/i.test(content);
-
-    return (
-      <div
-        ref={containerRef}
-        className={`rounded-lg border border-gray-200 bg-white flex flex-col max-h-[60vh] min-h-0 overflow-y-auto ${className || ""}`}
-      >
-        <div className="px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-              Version {def?.version || "-"}
-            </span>
-            {def?.active && (
-              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-                Active
-              </span>
-            )}
-          </div>
-          {def?.description && (
-            <p className="mt-2 text-xs text-gray-600">{def.description}</p>
-          )}
-        </div>
-
-        {/* Content (Markdown or HTML) */}
-        {hasContent ? (
-          isProbablyHtml ? (
-            <div
-              className="px-4 pb-4 prose prose-sm max-w-none text-gray-700"
-              dangerouslySetInnerHTML={{ __html: content }}
-            />
-          ) : (
-            <div className="px-4 pb-4 prose prose-sm max-w-none text-gray-700">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {content}
-              </ReactMarkdown>
-            </div>
-          )
-        ) : (
-          <div className="px-4 pb-4 prose prose-sm max-w-none text-gray-700">
-            <p className="text-gray-500 text-sm">No terms available.</p>
-          </div>
-        )}
-
-        {/* Bottom sentinel for intersection detection */}
-        <div ref={bottomSentinelRef} className="h-1" />
-      </div>
-    );
-  };
-
-  // Persist the "read to bottom" latch whenever it becomes true.
-  useEffect(() => {
-    if (!hasReachedBottom) return;
-
-    const orgIdCandidate =
-      selectedOrgUqId && availableOrganizations
-        ? availableOrganizations.find((org) => org.org_uq_id === selectedOrgUqId)?.id
-        : undefined;
-    const orgId: number = Number(orgIdCandidate);
-    const userId = user?.id ? Number(user.id) : undefined;
-    const version = tcDef?.version;
-
-    const readKey = getTcReadKey(userId, orgId, version);
-    if (readKey) {
-      localStorage.setItem(readKey, "true");
-    }
-  }, [
-    hasReachedBottom,
-    selectedOrgUqId,
-    availableOrganizations,
-    tcDef?.version,
-    user?.id
-  ]);
 
   return (
     <AuthModalEventHandler
@@ -752,7 +417,7 @@ const Header: React.FC = () => {
           setShowOrgSwitcher={setShowOrgSwitcher}
         />
 
-        <AuthModal
+        <Modal
           isOpen={modalState.modals.signIn}
           onClose={() => modalState.closeModal("signIn")}
           ariaLabel="Close Sign In Modal"
@@ -762,25 +427,25 @@ const Header: React.FC = () => {
             initialMessageType={signInMessage?.messageType}
             onMessageClear={() => setSignInMessage(null)}
           />
-        </AuthModal>
+        </Modal>
 
-        <AuthModal
+        <Modal
           isOpen={modalState.modals.signUp}
           onClose={() => modalState.closeModal("signUp")}
           ariaLabel="Close Sign Up Modal"
         >
           <SignUp />
-        </AuthModal>
+        </Modal>
 
-        <AuthModal
+        <Modal
           isOpen={modalState.modals.forgotPassword}
           onClose={() => modalState.closeModal("forgotPassword")}
           ariaLabel="Close Forgot Password Modal"
         >
           <ForgotPassword />
-        </AuthModal>
+        </Modal>
 
-        <AuthModal
+        <Modal
           isOpen={modalState.modals.resetPassword}
           onClose={() => modalState.closeModal("resetPassword")}
           ariaLabel="Close Reset Password Modal"
@@ -790,196 +455,7 @@ const Header: React.FC = () => {
             token={modalState.resetPasswordData.token}
             email={modalState.resetPasswordData.email}
           />
-        </AuthModal>
-
-        {/* Terms not accepted modal (UI Modal) */}
-        <UiModal
-          isOpen={isTcRequiredModalOpen}
-          onClose={() => setIsTcRequiredModalOpen(false)}
-          title="Accept Terms and Conditions"
-          size="xl"
-          className="z-[60]"
-          footer={
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="tertiary"
-                title="Close"
-                onClick={() => setIsTcRequiredModalOpen(false)}
-              />
-              <Button
-                variant="primary"
-                title="Continue"
-                disabled={updatingTc}
-                onClick={async () => {
-                  const value =
-                    tcChoice === "accept" ? true : tcChoice === "decline" ? false : null;
-                  await handleUpdateTcAccepted(value);
-                }}
-              />
-            </div>
-          }
-        >
-          <div className="px-6 py-4 space-y-4">
-            {/* Styled T&C preview */}
-            <TermsPreview
-              loading={loadingTcDef}
-              def={tcDef as TcDef}
-              className="h-[340px]"
-              onReachedBottomChange={setHasReachedBottom}
-            />
-
-            {/* Sticky decision section */}
-            <div className="sticky bottom-0 z-10 bg-white dark:bg-gray-700 border-t border-gray-200 py-3">
-              {!hasReachedBottom && (
-                <p className="text-xs text-gray-500">
-                  Scroll to the bottom to enable Accept/Decline.
-                </p>
-              )}
-              {hasReachedBottom && (
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="primary"
-                    title="Accept"
-                    disabled={updatingTc}
-                    onClick={() => setTcChoice("accept")}
-                    startIcon={
-                      tcChoice === "accept" ? (
-                        <CheckboxChecked className="w-4 h-4" />
-                      ) : (
-                        <CheckboxUnchecked className="w-4 h-4" />
-                      )
-                    }
-                  />
-                  <Button
-                    variant="secondary"
-                    title="Decline"
-                    disabled={updatingTc}
-                    onClick={() => setIsDeclineConfirmOpen(true)}
-                    startIcon={
-                      tcChoice === "decline" ? (
-                        <CheckboxChecked className="w-4 h-4" />
-                      ) : (
-                        <CheckboxUnchecked className="w-4 h-4" />
-                      )
-                    }
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </UiModal>
-
-        {/* Terms status unknown modal (UI Modal) */}
-        <UiModal
-          isOpen={isTcUnknownModalOpen}
-          onClose={() => setIsTcUnknownModalOpen(false)}
-          title="Action Required"
-          size="xl"
-          className="z-[60]"
-          footer={
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="tertiary"
-                title="Close"
-                onClick={() => setIsTcUnknownModalOpen(false)}
-              />
-              <Button
-                variant="primary"
-                title="Continue"
-                disabled={updatingTc}
-                onClick={async () => {
-                  const value =
-                    tcChoice === "accept" ? true : tcChoice === "decline" ? false : null;
-                  await handleUpdateTcAccepted(value);
-                }}
-              />
-            </div>
-          }
-        >
-          <div className="px-6 py-4 space-y-4">
-            {/* New styled T&C preview */}
-            <TermsPreview
-              loading={loadingTcDef}
-              def={tcDef as TcDef}
-              className="h-[340px]"
-              onReachedBottomChange={setHasReachedBottom}
-            />
-
-            {/* Sticky decision section */}
-            <div className="sticky bottom-0 z-10 bg-white dark:bg-gray-700 border-t border-gray-200 py-3">
-              {!hasReachedBottom && (
-                <p className="text-xs text-gray-500">
-                  Scroll to the bottom to enable Accept/Decline.
-                </p>
-              )}
-              {hasReachedBottom && (
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="primary"
-                    title="Accept"
-                    disabled={updatingTc}
-                    onClick={() => setTcChoice("accept")}
-                    startIcon={
-                      tcChoice === "accept" ? (
-                        <CheckboxChecked className="w-4 h-4" />
-                      ) : (
-                        <CheckboxUnchecked className="w-4 h-4" />
-                      )
-                    }
-                  />
-                  <Button
-                    variant="secondary"
-                    title="Decline"
-                    disabled={updatingTc}
-                    onClick={() => setIsDeclineConfirmOpen(true)}
-                    startIcon={
-                      tcChoice === "decline" ? (
-                        <CheckboxChecked className="w-4 h-4" />
-                      ) : (
-                        <CheckboxUnchecked className="w-4 h-4" />
-                      )
-                    }
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </UiModal>
-
-        {/* Decline confirmation modal */}
-        <UiModal
-          isOpen={isDeclineConfirmOpen}
-          onClose={() => setIsDeclineConfirmOpen(false)}
-          title="Confirm Decline"
-          size="md"
-          className="z-[70]"
-          footer={
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="tertiary"
-                title="Cancel"
-                onClick={() => setIsDeclineConfirmOpen(false)}
-              />
-              <Button
-                variant="secondary"
-                title="Confirm Decline"
-                onClick={() => {
-                  setTcChoice("decline");
-                  setIsDeclineConfirmOpen(false);
-                }}
-              />
-            </div>
-          }
-        >
-          <div className="px-6 py-4">
-            <p className="text-sm text-gray-800">
-              Are you sure you want to decline the Terms & Conditions?
-            </p>
-            <p className="mt-2 text-xs text-gray-600">
-              You can still change your decision by clicking Continue afterward.
-            </p>
-          </div>
-        </UiModal>
+        </Modal>
       </header>
     </AuthModalEventHandler>
   );
