@@ -65,7 +65,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (isLoadingUserData) {
-      console.log("🔄 fetchUserOrgData already in progress, skipping");
       return;
     }
 
@@ -110,8 +109,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Check authentication status with backend
   const checkAuthStatus = async (): Promise<boolean> => {
     const response = await authStatus(false);
-
-    console.log(" stil calling checkAuthStatus");
 
     if (response) {
       setIsAuthenticated(true);
@@ -277,9 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Fetch user organization data
       if (userData.id) {
-        console.log("🔄 Fetching user org data for ID:", userData.id);
         await fetchUserOrgData(userData.id);
-        console.log("✅ User org data fetched successfully");
       }
 
       // Close all Signin modals

@@ -20,8 +20,8 @@ const profileInfoSchema = Yup.object({
   state: Yup.string().optional(),
   postal_code: Yup.string().optional(),
   country: Yup.string().optional(),
-  latitude: Yup.number().optional(),
-  longitude: Yup.number().optional(),
+  latitude: Yup.number().nullable().optional(),
+  longitude: Yup.number().nullable().optional(),
   website: Yup.string()
     .max(512, "Website URL must not exceed 512 characters")
     .optional(),
@@ -114,10 +114,11 @@ export default function ProfileInfoModal({
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, isValid },
     clearErrors,
     setValue,
     watch,
+    trigger,
   } = useForm<ProfileInfoFormValues>({
     resolver: yupResolver(profileInfoSchema) as any,
     defaultValues: {
@@ -153,8 +154,8 @@ export default function ProfileInfoModal({
         state: currentData.address?.state || "",
         postal_code: currentData.address?.postal_code || "",
         country: currentData.address?.country || "",
-        latitude: currentData.address?.latitude,
-        longitude: currentData.address?.longitude,
+        latitude: currentData.address?.latitude ?? undefined,
+        longitude: currentData.address?.longitude ?? undefined,
         website: currentData.contact?.website || "",
         phone: currentData.contact?.phone || "",
         email: currentData.contact?.email || "",
@@ -177,6 +178,7 @@ export default function ProfileInfoModal({
   }, [isOpen, reset, clearErrors, currentData]);
 
   const onSubmit = async (data: ProfileInfoFormValues) => {
+    console.log("onSubmit called with data:", data);
     setMessage(null);
 
     try {
@@ -255,7 +257,6 @@ export default function ProfileInfoModal({
           updates.socialProfiles![field] = value?.trim() || "";
         });
       }
-
       await onConfirm(updates);
     } catch (error: any) {
       setMessage({
@@ -320,11 +321,15 @@ export default function ProfileInfoModal({
                 Basic Information
               </h3>
               <TextField
+                {...register("name")}
                 label="Organization Name"
                 fullWidth
                 value={watch("name")}
                 onChange={(e) =>
-                  setValue("name", e.target.value, { shouldDirty: true })
+                  setValue("name", e.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
                 }
                 disabled={loading}
                 error={!!errors.name}
@@ -574,6 +579,7 @@ export default function ProfileInfoModal({
           </form>
         </div>
 
+        {/* Modal Footer */}
         <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
           <Button
             title="Cancel"
@@ -586,7 +592,9 @@ export default function ProfileInfoModal({
             title="Save"
             variant="secondary"
             size="large"
-            onClick={handleSubmit(onSubmit)}
+            onClick={handleSubmit(onSubmit, (errors) => {
+              console.log("Validation errors:", errors);
+            })}
             disabled={loading || !isDirty}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />

@@ -21,8 +21,8 @@ const profileInfoSchema = Yup.object({
   state: Yup.string().optional(),
   zip: Yup.string().optional(),
   country: Yup.string().optional(),
-  latitude: Yup.number().optional(),
-  longitude: Yup.number().optional(),
+  latitude: Yup.number().nullable().optional(),
+  longitude: Yup.number().nullable().optional(),
   website_url: Yup.string()
     .max(512, "Website URL must not exceed 512 characters")
     .optional(),
