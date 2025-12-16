@@ -1071,7 +1071,7 @@ export default function SiteManagePage() {
 
   return (
     <div className="w-full">
-      <button
+      {/* <button
         onClick={() => router.back()}
         className="inline-flex items-center gap-2 mb-4 transition-colors hover:opacity-80"
       >
@@ -1079,7 +1079,7 @@ export default function SiteManagePage() {
         <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
           Back
         </span>
-      </button>
+      </button> */}
       {/* Profile Header Card */}
       <MainCard
         className="p-6 mb-6"
