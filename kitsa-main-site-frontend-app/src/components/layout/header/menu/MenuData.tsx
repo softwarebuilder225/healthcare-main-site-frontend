@@ -240,11 +240,6 @@ export const mobileAuthMenu: HeaderItem[] = [
         href: "/kitsa-admin/manage-layers/group-centric",
       },
       {
-        label: "Manage Protocols",
-        id: "kitsa-admin-manage-protocols",
-        href: "/kitsa-admin/manage-protocols/protocols",
-      },
-      {
         label: "Manage IE",
         id: "kitsa-admin-manage-ie",
         href: "/kitsa-admin/manage-ie/source",
@@ -509,11 +504,6 @@ export const desktopAuthMenu: HeaderItem[] = [
         label: "Manage Layers",
         id: "kitsa-admin-manage-layers",
         href: "/kitsa-admin/manage-layers/group-centric",
-      },
-      {
-        label: "Manage Protocols",
-        id: "kitsa-admin-manage-protocols",
-        href: "/kitsa-admin/manage-protocols/protocols",
       },
       {
         label: "Manage IE",
