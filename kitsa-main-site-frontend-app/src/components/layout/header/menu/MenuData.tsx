@@ -173,12 +173,6 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/site-agent",
   },
   {
-    label: "My Protocols",
-    href: "/my-protocols",
-    id: "mypr",
-    path: "/my-protocols",
-  },
-  {
     label: "My Trials",
     href: "/my-trials",
     id: "myt",
@@ -238,11 +232,6 @@ export const mobileAuthMenu: HeaderItem[] = [
         label: "Manage Layers",
         id: "kitsa-admin-manage-layers",
         href: "/kitsa-admin/manage-layers/group-centric",
-      },
-      {
-        label: "Manage Protocols",
-        id: "kitsa-admin-manage-protocols",
-        href: "/kitsa-admin/manage-protocols/protocols",
       },
       {
         label: "Manage IE",
@@ -444,12 +433,6 @@ export const desktopAuthMenu: HeaderItem[] = [
     path: "/site-agent",
   },
   {
-    label: "My Protocols",
-    href: "/my-protocols",
-    id: "mypr",
-    path: "/my-protocols",
-  },
-  {
     label: "My Trials",
     href: "/my-trials",
     id: "myt",
@@ -509,11 +492,6 @@ export const desktopAuthMenu: HeaderItem[] = [
         label: "Manage Layers",
         id: "kitsa-admin-manage-layers",
         href: "/kitsa-admin/manage-layers/group-centric",
-      },
-      {
-        label: "Manage Protocols",
-        id: "kitsa-admin-manage-protocols",
-        href: "/kitsa-admin/manage-protocols/protocols",
       },
       {
         label: "Manage IE",
