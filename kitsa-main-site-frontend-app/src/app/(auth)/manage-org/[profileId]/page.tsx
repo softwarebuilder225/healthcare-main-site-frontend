@@ -938,9 +938,11 @@ export default function InformationPage() {
             <div className="relative w-24 h-24 group">
               {shouldDeletePhoto ? (
                 <div
-                  className={`w-24 h-24 rounded-lg flex items-center justify-center text-white text-2xl font-semibold bg-green-500`}
+                  className={`relative w-24 h-24 rounded-lg bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md`}
                 >
-                  {orgInitials}
+                  <span className="text-2xl font-display font-bold text-[#1677FF]">
+                    {orgInitials}
+                  </span>
                 </div>
               ) : logoPreviewUrl ||
                 orgDetails?.profile_photo_medium_url ||
@@ -982,27 +984,49 @@ export default function InformationPage() {
                   >
                     <CameraOutlined className="text-white text-xl opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
-                  <input
-                    ref={logoFileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoFileSelect}
-                    className="hidden"
-                    disabled={isUploadingLogo || isDeletingLogo}
-                  />
                 </div>
               ) : (
-                <div
-                  className={`w-24 h-24 rounded-lg flex items-center justify-center text-white text-2xl font-semibold bg-green-500 cursor-pointer`}
-                  onClick={() => {
-                    if (!isUploadingLogo && !isDeletingLogo) {
-                      logoFileInputRef.current?.click();
-                    }
-                  }}
-                >
-                  {orgInitials}
+                <div className="w-24 h-24 rounded-lg relative">
+                  <div
+                    className={`w-full h-full rounded-lg bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md transition-all duration-200 ${
+                      isUploadingLogo || isDeletingLogo
+                        ? "cursor-not-allowed opacity-50"
+                        : "cursor-pointer"
+                    }`}
+                    onClick={() => {
+                      if (!isUploadingLogo && !isDeletingLogo) {
+                        logoFileInputRef.current?.click();
+                      }
+                    }}
+                  >
+                    <span className="text-2xl font-display font-bold text-[#1677FF]">
+                      {orgInitials}
+                    </span>
+                  </div>
+                  <div
+                    className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 rounded-lg ${
+                      isUploadingLogo || isDeletingLogo
+                        ? "cursor-not-allowed"
+                        : "cursor-pointer"
+                    }`}
+                    onClick={() => {
+                      if (!isUploadingLogo && !isDeletingLogo) {
+                        logoFileInputRef.current?.click();
+                      }
+                    }}
+                  >
+                    <CameraOutlined className="text-white text-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
                 </div>
               )}
+              <input
+                ref={logoFileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleLogoFileSelect}
+                className="hidden"
+                disabled={isUploadingLogo || isDeletingLogo}
+              />
             </div>
           </div>
 
@@ -1090,16 +1114,18 @@ export default function InformationPage() {
         >
           About
         </button>
-        <button
-          onClick={() => setActiveTab("sites")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "sites"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
-          }`}
-        >
-          Sites
-        </button>
+        {orgSites.length > 0 && (
+          <button
+            onClick={() => setActiveTab("sites")}
+            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+              activeTab === "sites"
+                ? "text-gray-900 bg-gray-100"
+                : "text-gray-500"
+            }`}
+          >
+            Sites
+          </button>
+        )}
       </div>
 
       {/* Tab Content */}
@@ -1324,7 +1350,7 @@ export default function InformationPage() {
         </div>
       )}
 
-      {activeTab === "sites" && (
+      {orgSites.length > 0 && activeTab === "sites" && (
         <div>
           <SitesList
             sites={orgSites}
