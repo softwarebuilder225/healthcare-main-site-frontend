@@ -26,14 +26,14 @@ export default function ManageAppsListPage() {
     : null;
 
   const defaultFilters: FilterField[] = [
-    {
-      key: "app_uq_name_id",
-      label: "App Unique Name ID",
-      chipLabel: "App Unique Name ID",
-      type: "select" as const,
-      value: "",
-      options: [],
-    },
+    // {
+    //   key: "app_uq_name_id",
+    //   label: "App Unique Name ID",
+    //   chipLabel: "App Unique Name ID",
+    //   type: "select" as const,
+    //   value: "",
+    //   options: [],
+    // },
     {
       key: "org_id",
       label: "Organization",
@@ -65,7 +65,7 @@ export default function ManageAppsListPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -215,10 +215,10 @@ export default function ManageAppsListPage() {
         prev.map((f) =>
           f.key === "app_uq_name_id"
             ? {
-              ...f,
-              type: "select",
-              options: appOptions,
-            }
+                ...f,
+                type: "select",
+                options: appOptions,
+              }
             : f
         )
       );
@@ -266,29 +266,29 @@ export default function ManageAppsListPage() {
     try {
       const payload = isReset
         ? {
-          app_uq_name_id: undefined,
-          org_id: undefined,
-          tags: undefined,
-          notes: undefined,
-        }
+            // app_uq_name_id: undefined,
+            org_id: undefined,
+            tags: undefined,
+            notes: undefined,
+          }
         : {
-          app_uq_name_id:
-            filters
-              .filter((f) => f.key === "app_uq_name_id")
-              .map((f) => f.value)[0] || undefined,
-          org_id:
-            filters
-              .filter((f) => f.key === "org_id")
-              .map((f) => f.value)[0] || undefined,
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || undefined,
-          notes:
-            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-            undefined,
-        };
+            // app_uq_name_id:
+            //   filters
+            //     .filter((f) => f.key === "app_uq_name_id")
+            //     .map((f) => f.value)[0] || undefined,
+            org_id:
+              filters
+                .filter((f) => f.key === "org_id")
+                .map((f) => f.value)[0] || undefined,
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
+            notes:
+              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+              undefined,
+          };
 
       const response = await listOrgAppAccess({
         page: pagination.page - 1,
@@ -336,14 +336,14 @@ export default function ManageAppsListPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "autocomplete" ||
                 f.type === "creatableautocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );
