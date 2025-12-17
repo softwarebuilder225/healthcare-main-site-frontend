@@ -448,7 +448,7 @@ export default function MyTrialDocumentHubPage() {
     setSelectedDocument(null);
   };
 
-  const hubColumns = [
+  const hubColumnsAll = [
     {
       label: "Title",
       accessor: "title",
@@ -595,6 +595,11 @@ export default function MyTrialDocumentHubPage() {
     },
   ];
 
+  // Same as hubColumnsAll but without Associated Deliverables column
+  const hubColumnsDeliverable = hubColumnsAll.filter(
+    (col) => col.accessor !== "associatedDeliverables"
+  );
+
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
     {
@@ -687,7 +692,7 @@ export default function MyTrialDocumentHubPage() {
               {activeTab === "all" && (
                 <Table
                   id="document-hub-table-all"
-                  columns={hubColumns}
+                  columns={hubColumnsAll}
                   data={pagedHubRows}
                   loading={false}
                   filters={[]}
@@ -711,7 +716,7 @@ export default function MyTrialDocumentHubPage() {
                 <div className="space-y-2">
                   <Table
                     id="document-hub-table-deliverable"
-                    columns={hubColumns}
+                    columns={hubColumnsDeliverable}
                     data={deliverableRows} // NOT using pagedDeliverableRows
                     loading={false}
                     filters={[]}
