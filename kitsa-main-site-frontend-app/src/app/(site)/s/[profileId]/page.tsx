@@ -6,7 +6,6 @@ import {
   MailOutlined,
   PhoneOutlined,
   GlobalOutlined,
-  EnvironmentOutlined,
   ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
@@ -14,8 +13,6 @@ import { Icon } from "@iconify/react";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
-import ContactInfo from "@/components/ui/ContactInfo";
 import ProfileImage from "@/components/ui/ProfileImage";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
 import OverviewCard from "@/components/ui/site-finder/OverviewCard";
@@ -26,6 +23,7 @@ import TeamCard from "@/components/ui/site-finder/TeamCard";
 import Card from "@/components/ui/site-finder/Card";
 import ChipItems from "@/components/ui/ChipItems";
 import Trials from "@/components/ui/manage/site/Trials";
+import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
 import {
   getSiteDetailInfo,
   getSiteDetailQA,
@@ -396,82 +394,17 @@ export default function SiteViewPage() {
           </div>
 
           {/* Right: Site Info */}
-          <div className="flex-1">
-            <div className="mb-2">
-              <h1 className="text-2xl font-semibold text-gray-800 mb-2">
-                {siteName}
-              </h1>
-            </div>
-
-            {/* Location, Contact, Social Profiles with Badges on Right */}
-            <div className="flex items-center justify-between gap-4 pr-8">
-              <div className="flex-1">
-                {/* Location */}
-                <p className="text-sm text-gray-600 mb-2">
-                  <EnvironmentOutlined className="text-gray-500 pr-2" />
-                  {locationLine && `${locationLine}`}
-                </p>
-
-                {/* Contact Information */}
-                <div className="flex flex-wrap gap-4 mb-2">
-                  {siteDetails?.phone && (
-                    <ContactInfo
-                      icon={<PhoneOutlined className="text-[#4A5565]" />}
-                      value={siteDetails.phone}
-                      linkType="tel"
-                      inline={true}
-                    />
-                  )}
-                  {siteDetails?.email && (
-                    <ContactInfo
-                      icon={<MailOutlined className="text-[#4A5565]" />}
-                      value={siteDetails.email}
-                      linkType="mailto"
-                      inline={true}
-                    />
-                  )}
-                  {siteDetails?.website_url && (
-                    <ContactInfo
-                      icon={<GlobalOutlined className="text-[#4A5565]" />}
-                      value={siteDetails.website_url}
-                      linkType="url"
-                      inline={true}
-                      stripProtocol={true}
-                    />
-                  )}
-                </div>
-
-                {/* Social Profiles */}
-                <div className="flex gap-3 items-center">
-                  <SocialProfiles
-                    socialProfiles={socialProfiles}
-                    iconOnly={true}
-                    className=""
-                  />
-                </div>
-              </div>
-
-              {/* Badges - Vertically Centered */}
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {isVerified && (
-                  <Image
-                    src="/images/Sites/verified_badge.svg"
-                    alt="Verified"
-                    width={73}
-                    height={73}
-                  />
-                )}
-                {isAIEnabled && (
-                  <Image
-                    src="/images/Sites/ai_enabled_badge.svg"
-                    alt="AI Enabled"
-                    width={73}
-                    height={73}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
+          <SiteInfoHeader
+            siteName={siteName}
+            locationLine={locationLine}
+            phone={siteDetails?.phone}
+            email={siteDetails?.email}
+            websiteUrl={siteDetails?.website_url}
+            socialProfiles={socialProfiles}
+            showBadges={true}
+            isVerified={isVerified}
+            isAIEnabled={isAIEnabled}
+          />
         </div>
       </MainCard>
 
@@ -504,10 +437,12 @@ export default function SiteViewPage() {
         <div className="space-y-6">
           {/* Site Overview Section */}
           <OverviewCard
-            title="Overview"
-            icon="/images/Sites/overview.svg"
+            title="Site Overview"
             qaData={qaData}
             sitePhotos={sitePhotos}
+            latitude={addressDetails.latitude}
+            longitude={addressDetails.longitude}
+            siteName={siteName}
           />
 
           {/* Statistics Section - Below Site Overview */}

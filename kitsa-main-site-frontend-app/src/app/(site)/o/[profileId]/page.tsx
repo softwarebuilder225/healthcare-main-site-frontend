@@ -1,21 +1,14 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-  MailOutlined,
-  PhoneOutlined,
-  GlobalOutlined,
-  EnvironmentOutlined,
-  ArrowLeftOutlined,
-} from "@ant-design/icons";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import SitesList from "@/components/ui/manage/org/SitesList";
-import ContactInfo from "@/components/ui/ContactInfo";
 import ProfileImage from "@/components/ui/ProfileImage";
+import SiteInfoHeader from "@/components/ui/manage/org/SiteInfoHeader";
 import Spin from "@/components/ui/Spin";
 import OverviewCard from "@/components/ui/site-finder/OverviewCard";
 import {
@@ -329,51 +322,14 @@ export default function OrganizationViewPage() {
             )}
           </div>
 
-          <div className="flex-1">
-            <div className="mb-2">
-              <h1 className="text-2xl font-semibold text-gray-800">
-                {orgDetails?.name}
-              </h1>
-              <p className="text-sm text-gray-600 mt-1">
-                <EnvironmentOutlined className="text-gray-500 pr-2" />{" "}
-                {locationLine && `${locationLine}`}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-4 mb-4">
-              {contactInfo?.phone && (
-                <ContactInfo
-                  icon={<PhoneOutlined className="text-[#4A5565]" />}
-                  value={contactInfo.phone}
-                  linkType="mailto"
-                  inline={true}
-                />
-              )}
-              {contactInfo?.email && (
-                <ContactInfo
-                  icon={<MailOutlined className="text-[#4A5565]" />}
-                  value={contactInfo.email}
-                  linkType="mailto"
-                  inline={true}
-                />
-              )}
-              {contactInfo?.website_url && (
-                <ContactInfo
-                  icon={<GlobalOutlined className="text-[#4A5565]" />}
-                  value={contactInfo.website_url}
-                  linkType="url"
-                  inline={true}
-                  stripProtocol={true}
-                />
-              )}
-            </div>
-
-            <SocialProfiles
-              socialProfiles={socialProfiles}
-              iconOnly={true}
-              className=""
-            />
-          </div>
+          <SiteInfoHeader
+            orgName={orgDetails?.name || ""}
+            locationLine={locationLine}
+            phone={contactInfo?.phone}
+            email={contactInfo?.email}
+            websiteUrl={contactInfo?.website_url}
+            socialProfiles={socialProfiles}
+          />
         </div>
       </MainCard>
 
@@ -413,9 +369,11 @@ export default function OrganizationViewPage() {
           {/* Overview Section */}
           <OverviewCard
             title="Overview"
-            icon="/images/Sites/overview.svg"
             qaData={qaData}
             sitePhotos={orgPhotos}
+            latitude={addressDetails.latitude}
+            longitude={addressDetails.longitude}
+            siteName={orgDetails?.name}
           />
 
           {/* Key Contacts Section */}

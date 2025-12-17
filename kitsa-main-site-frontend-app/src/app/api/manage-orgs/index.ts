@@ -15,14 +15,6 @@ const GetOrgsDataSchema = Yup.object().shape({
     .oneOf(["organization_management", "add_user"], "Invalid module specified"),
 });
 
-// Update Organization Profile ID Schema
-const UpdateOrgProfileSchema = Yup.object().shape({
-  profile_id: Yup.string()
-    .required("profile_id is required")
-    .min(1, "profile_id cannot be empty")
-    .max(255, "profile_id must not exceed 255 characters"),
-});
-
 // Update Organization Location Schema
 const UpdateOrgLocationSchema = Yup.object().shape({
   address1: Yup.string()
@@ -89,6 +81,25 @@ const OrgPhotoDeleteSchema = Yup.object().shape({
     .min(1, "photo_id must be at least 1"),
 });
 
+// Google Maps schemas
+const GetLocationDataGoogleMapsSchema = Yup.object().shape({
+  profile_id: Yup.string().required("profile_id is required"),
+  place_url: Yup.string().optional(),
+  limit: Yup.number().min(1).optional(),
+  lat: Yup.number().optional(),
+  lng: Yup.number().optional(),
+  zoom: Yup.number().min(1).max(20).optional(),
+  language: Yup.string().optional(),
+  region: Yup.string().optional(),
+  extract_emails_and_contacts: Yup.boolean().optional(),
+});
+
+const SyncGoogleMapsDataSchema = Yup.object().shape({
+  place_id: Yup.string().required("place_id is required"),
+  profile_id: Yup.string().required("profile_id is required"),
+  photo_ids: Yup.array().of(Yup.string()).optional(),
+});
+
 export const getOrgs = async (data: GetOrgsData) => {
   try {
     await GetOrgsDataSchema.validate(data);
@@ -112,53 +123,6 @@ export const getOrgs = async (data: GetOrgsData) => {
         error instanceof Error
           ? error.message
           : "An unexpected error occurred while fetching user orgs"
-      );
-    }
-  }
-};
-
-// Update Organization Profile ID
-export const updateOrgProfile = async (data: {
-  org_id: number;
-  profile_id: string;
-}) => {
-  try {
-    const { org_id, profile_id } = data;
-
-    // Validate new profile_id only (org_id is used to resolve current profile_id)
-    await UpdateOrgProfileSchema.validate({ profile_id });
-
-    // Resolve current profile_id from org_id
-    const profileResponse = await getOrgProfileId({ org_id });
-    const currentProfileId =
-      profileResponse?.data?.profile_id || profileResponse?.profile_id;
-
-    if (!currentProfileId) {
-      throw new Error(
-        "Unable to resolve current organization profile_id from org_id"
-      );
-    }
-
-    const response = await apiClient.put(
-      `/profile/org/${currentProfileId}/profile-id`,
-      { profile_id }
-    );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update organization profile ID"
-      );
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating organization profile ID"
       );
     }
   }
@@ -754,6 +718,78 @@ export const deleteOrgProfilePhoto = async (org_id: number) => {
     } else {
       throw new Error(
         "An unexpected error occurred while deleting organization profile photo"
+      );
+    }
+  }
+};
+
+// Get Location Data from Google Maps
+export const getLocationDataGoogleMaps = async (data: {
+  profile_id: string;
+  place_url?: string;
+  limit?: number;
+  lat?: number;
+  lng?: number;
+  zoom?: number;
+  language?: string;
+  region?: string;
+  extract_emails_and_contacts?: boolean;
+}) => {
+  try {
+    await GetLocationDataGoogleMapsSchema.validate(data);
+    const response = await apiClient.post(
+      "/profile/sites/google-maps/fetch",
+      data
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to get location data from Google Maps"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while getting location data from Google Maps"
+      );
+    }
+  }
+};
+
+// Sync Site Data with Google Maps
+export const syncSiteDataGoogleMaps = async (data: {
+  place_id: string;
+  profile_id: string;
+  photo_ids?: string[];
+}) => {
+  try {
+    await SyncGoogleMapsDataSchema.validate(data);
+    const response = await apiClient.post(
+      "/profile/sites/google-maps/sync",
+      data
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to sync site data with Google Maps"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while syncing site data with Google Maps"
       );
     }
   }
