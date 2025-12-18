@@ -913,28 +913,17 @@ const Header: React.FC = () => {
                       <span className="font-medium">Action required:</span>{" "}
                       You previously declined the Terms &amp; Conditions for this organization.{" "}
                       <span className="text-gray-600">
-                        To continue, please review the terms and confirm by selecting Agree.
+                        Review the terms and select Agree to continue using this organization.
                       </span>
-                      {!hasReachedBottom && (
-                        <span className="ml-1 text-gray-500">
-                          Scroll to the end to enable Agree.
-                        </span>
-                      )}
                     </div>
-                  </>
-                ) : hasReachedBottom ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5" />
-                    <span className="text-xs sm:text-sm">
-                      You’ve reached the end. Select Agree to continue.
-                    </span>
                   </>
                 ) : (
                   <>
                     <ScrollText className="h-4 w-4 text-gray-500 mt-0.5" />
-                    <span className="text-xs sm:text-sm">
-                      Please review the terms and scroll to the end to enable actions.
-                    </span>
+                    <div className="text-xs sm:text-sm">
+                      <span className="font-medium">Review required:</span>{" "}
+                      Please read the Terms &amp; Conditions and choose Agree or Decline to proceed.
+                    </div>
                   </>
                 )}
               </div>
