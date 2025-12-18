@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import SiteImageSlider from "@/components/ui/SiteImageSlider";
+import Spin from "@/components/ui/Spin";
 import { syncSiteDataGoogleMaps } from "@/app/api/manage-sites";
 
 interface GoogleMapsDataModalProps {
@@ -542,16 +543,19 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
         {/* Modal Footer */}
         <div className="sticky bottom-0 bg-white flex justify-end p-4 border-t border-gray-200 gap-2">
           <Button
-            title={isSyncing ? "Syncing..." : "Sync"}
-            variant="secondary"
-            onClick={handleConfirm}
-            disabled={isSyncing}
-          />
-          <Button
             title="Close"
             variant="primary"
             onClick={onClose}
             disabled={isSyncing}
+          />
+          <Button
+            title={"Sync"}
+            variant="secondary"
+            onClick={handleConfirm}
+            disabled={isSyncing}
+            endIcon={
+              isSyncing ? <Spin size="small" color="white" /> : undefined
+            }
           />
         </div>
       </div>

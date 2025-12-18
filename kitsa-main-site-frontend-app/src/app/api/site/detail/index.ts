@@ -26,6 +26,22 @@ const GetSiteProfileIdSchema = Yup.object().shape({
   site_id: Yup.number().required("Site ID is required"),
 });
 
+// Update Site Profile ID schema
+const UpdateSiteProfileIdSchema = Yup.object().shape({
+  current_profile_id: Yup.string()
+    .required("Current profile ID is required")
+    .min(1, "Current profile ID cannot be empty")
+    .max(255, "Current profile ID cannot exceed 255 characters"),
+  new_profile_id: Yup.string()
+    .required("New profile ID is required")
+    .min(1, "New profile ID cannot be empty")
+    .max(255, "New profile ID cannot exceed 255 characters")
+    .matches(
+      /^[a-zA-Z0-9_-]+$/,
+      "Profile ID can only contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-), and underscores (_)"
+    ),
+});
+
 // GET Site Detail Q&A - Retrieve site Q&A data organized by groups
 const GetSiteDetailQASchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
@@ -221,6 +237,38 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site profile ID"
+      );
+    }
+  }
+};
+
+export const updateSiteProfileId = async (data: {
+  current_profile_id: string;
+  new_profile_id: string;
+}): Promise<any> => {
+  try {
+    await UpdateSiteProfileIdSchema.validate(data);
+
+    const response = await apiClient.put(
+      `/profile/sites/${data.current_profile_id}/profile-id`,
+      {
+        profile_id: data.new_profile_id,
+      }
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.message || "Failed to update site profile ID"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating site profile ID"
       );
     }
   }

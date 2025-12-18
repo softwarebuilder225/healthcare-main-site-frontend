@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -10,11 +10,21 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { CountrySelect } from "@/components/ui/CountrySelect";
+import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import { isValidLatitude, isValidLongitude, validateEmail } from "@/utils";
 
 // Validation schema
 const profileInfoSchema = Yup.object({
   name: Yup.string().required("Site name is required"),
+  profile_id: Yup.string()
+    .required("Profile ID is required")
+    .min(1, "Profile ID cannot be empty")
+    .max(255, "Profile ID cannot exceed 255 characters")
+    .matches(
+      /^[a-zA-Z0-9_-]+$/,
+      "Profile ID can only contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-), and underscores (_)"
+    ),
   address: Yup.string().optional(),
   address2: Yup.string().optional(),
   city: Yup.string().optional(),
@@ -43,6 +53,7 @@ const profileInfoSchema = Yup.object({
 
 type ProfileInfoFormValues = {
   name: string;
+  profile_id?: string;
   address?: string;
   address2?: string;
   city?: string;
@@ -67,12 +78,14 @@ interface ProfileInfoModalProps {
   onClose: () => void;
   onConfirm: (data: {
     name?: string;
+    profile_id?: string;
     address?: Record<string, string | number>;
     contact?: { website_url?: string; phone?: string; email?: string };
     socialProfiles?: Record<string, string>;
   }) => Promise<void>;
   currentData: {
     name?: string;
+    profile_id?: string;
     address?: {
       address?: string;
       address2?: string;
@@ -119,10 +132,12 @@ export default function ProfileInfoModal({
     clearErrors,
     setValue,
     watch,
+    trigger,
   } = useForm<ProfileInfoFormValues>({
     resolver: yupResolver(profileInfoSchema) as any,
     defaultValues: {
       name: "",
+      profile_id: "",
       address: "",
       address2: "",
       city: "",
@@ -142,12 +157,67 @@ export default function ProfileInfoModal({
     mode: "onChange",
   });
 
+  // Handle geocoder selection
+  const handleGeocoderSelect = (result: any) => {
+    console.log("Selected geocoder result:", result);
+
+    const {
+      geometry: { coordinates = null } = {},
+      properties: {
+        context: {
+          country: { name: site_country = "" } = {},
+          place: { name: site_city = "" } = {},
+          region: { name: site_state = "" } = {},
+          postcode: { name: post_code = "" } = {},
+        } = {},
+        zipcode: zip_code = "",
+      } = {},
+    } = result;
+
+    try {
+      // Extract coordinates from center [lng, lat]
+      if (coordinates && Array.isArray(coordinates)) {
+        setValue("longitude", coordinates[0], { shouldDirty: true });
+        setValue("latitude", coordinates[1], { shouldDirty: true });
+        trigger("longitude");
+        trigger("latitude");
+      }
+
+      setValue("city", site_city, { shouldDirty: true });
+      setValue("state", site_state, { shouldDirty: true });
+      setValue("zip", zip_code || post_code, { shouldDirty: true });
+      setValue("country", site_country, { shouldDirty: true });
+
+      // Clear any existing error messages and form errors
+      setMessage(null);
+      clearErrors(["city", "state", "zip", "country", "latitude", "longitude"]);
+    } catch (error) {
+      console.error("Error parsing geocoder result:", error);
+      setMessage({
+        type: "error",
+        text: "Error parsing address. Please fill in the fields manually.",
+      });
+    }
+  };
+
+  // Handle map click to update coordinates
+  const handleMapClick = useCallback(
+    (lat: number, lng: number) => {
+      setValue("latitude", lat, { shouldDirty: true, shouldValidate: true });
+      setValue("longitude", lng, { shouldDirty: true, shouldValidate: true });
+      trigger("latitude");
+      trigger("longitude");
+    },
+    [setValue, trigger]
+  );
+
   // Reset form only when modal first opens (not when currentData changes while open)
   useEffect(() => {
     // Only reset when modal transitions from closed to open
     if (isOpen && !prevIsOpenRef.current) {
       reset({
         name: currentData.name || "",
+        profile_id: currentData.profile_id || "",
         address: currentData.address?.address || "",
         address2: currentData.address?.address2 || "",
         city: currentData.address?.city || "",
@@ -183,6 +253,7 @@ export default function ProfileInfoModal({
     try {
       const updates: {
         name?: string;
+        profile_id?: string;
         address?: Record<string, string | number>;
         contact?: { website_url?: string; phone?: string; email?: string };
         socialProfiles?: Record<string, string>;
@@ -191,6 +262,14 @@ export default function ProfileInfoModal({
       // Name
       if (data.name && data.name.trim() !== currentData.name) {
         updates.name = data.name.trim();
+      }
+
+      // Profile ID
+      if (
+        data.profile_id &&
+        data.profile_id.trim() !== currentData.profile_id
+      ) {
+        updates.profile_id = data.profile_id.trim();
       }
 
       // Address
@@ -321,12 +400,34 @@ export default function ProfileInfoModal({
                 Basic Information
               </h3>
               <TextField
+                label="Profile ID"
+                fullWidth
+                placeholder="Enter profile ID (alphanumeric, hyphens, underscores only)"
+                value={watch("profile_id")}
+                onChange={(e) => {
+                  setValue("profile_id", e.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  trigger("profile_id");
+                }}
+                disabled={loading}
+                error={!!errors.profile_id}
+                helperText={errors.profile_id?.message}
+                required
+              />
+
+              <TextField
                 label="Site Name"
                 fullWidth
                 value={watch("name")}
-                onChange={(e) =>
-                  setValue("name", e.target.value, { shouldDirty: true })
-                }
+                onChange={(e) => {
+                  setValue("name", e.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  trigger("name");
+                }}
                 disabled={loading}
                 error={!!errors.name}
                 helperText={errors.name?.message}
@@ -339,162 +440,245 @@ export default function ProfileInfoModal({
               <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
                 Address
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <TextField
-                    label="Address Line 1"
-                    fullWidth
-                    placeholder="Street address, P.O. box, company name"
-                    value={watch("address")}
-                    onChange={(e) =>
-                      setValue("address", e.target.value, {
-                        shouldDirty: true,
-                      })
-                    }
-                    disabled={loading}
-                  />
-                </div>
 
-                <div className="md:col-span-2">
-                  <TextField
-                    label="Address Line 2"
-                    fullWidth
-                    placeholder="Apartment, suite, unit, building, floor, etc."
-                    value={watch("address2")}
-                    onChange={(e) =>
-                      setValue("address2", e.target.value, {
-                        shouldDirty: true,
-                      })
-                    }
-                    disabled={loading}
+              {/* Geocoder Search - Show after name is entered or if address fields already have values */}
+              {(watch("name") ||
+                watch("city") ||
+                watch("state") ||
+                watch("zip")) && (
+                <div className="mb-4">
+                  <div className="flex items-center mb-1 h-6">
+                    <label className="block text-sm text-link-100">
+                      Site Address
+                    </label>
+                    <span className="text-red-600 ml-1" aria-label="required">
+                      *
+                    </span>
+                  </div>
+                  <GeocoderSearchbox
+                    className="w-full"
+                    placeholder="Search by address, city, or Zip Code"
+                    style={{
+                      height: 40,
+                      borderRadius: 32,
+                      paddingRight: 28,
+                      paddingLeft: 12,
+                      gap: 12,
+                      fontSize: 14,
+                      position: "relative",
+                      zIndex: 10,
+                    }}
+                    onSelect={handleGeocoderSelect}
+                    closeOnSelect={true}
                   />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Start typing your address to auto-fill the location fields
+                    below
+                  </p>
                 </div>
+              )}
 
+              {/* Address Details and Map - Only show after address is selected or if fields already have values */}
+              {(watch("city") || watch("state") || watch("zip")) && (
+                <div className="flex flex-col gap-4">
+                  {/* Address Fields */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <TextField
+                        label="Address (Line 1)"
+                        fullWidth
+                        placeholder="Street address, P.O. box, company name"
+                        value={watch("address") || ""}
+                        onChange={(e) =>
+                          setValue("address", e.target.value, {
+                            shouldDirty: true,
+                          })
+                        }
+                        disabled={loading}
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="Address (Line 2)"
+                        fullWidth
+                        placeholder="Apartment, suite, unit, building, floor, etc. (optional)"
+                        value={watch("address2") || ""}
+                        onChange={(e) =>
+                          setValue("address2", e.target.value, {
+                            shouldDirty: true,
+                          })
+                        }
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    {/* Address Display - Only show when city, state, zip are available */}
+                    {watch("city") && watch("state") && watch("zip") && (
+                      <div className="bg-green-50 p-3 rounded">
+                        <div className="flex flex-col gap-1">
+                          <span className="text-sm text-green-800 dark:text-white">
+                            Please Verify Complete Address:
+                          </span>
+                          <span className="text-base font-medium text-green-700 dark:text-white">
+                            {[
+                              watch("address"),
+                              watch("city"),
+                              watch("state"),
+                              watch("zip"),
+                              watch("country"),
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Map and Coordinates */}
+              <div className="flex flex-col gap-4">
+                <div>
+                  <div className="flex items-center mb-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Click on map to select coordinates
+                    </label>
+                  </div>
+                  <SiteLocationMap
+                    latitude={watch("latitude") ?? 0}
+                    longitude={watch("longitude") ?? 0}
+                    siteName={watch("name") || ""}
+                    onMapClick={handleMapClick}
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Click anywhere on the map to set new coordinates, or enter
+                    them manually below
+                  </p>
+                </div>
+                {/* Coordinates Fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Latitude"
+                      placeholder="Click on map or enter manually (-90 to 90)"
+                      value={watch("latitude")?.toString() || ""}
+                      onChange={(e) => {
+                        const value = parseFloat(e.target.value) || 0;
+                        setValue("latitude", value, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        });
+                        trigger("latitude");
+                      }}
+                      type="number"
+                      step="any"
+                      min="-90"
+                      max="90"
+                      disabled={loading}
+                      className="w-full"
+                      error={(() => {
+                        const lat = watch("latitude");
+                        return (
+                          (lat !== undefined &&
+                            lat !== null &&
+                            !isNaN(lat) &&
+                            !isValidLatitude(lat)) ||
+                          (errors.latitude && !!errors.latitude)
+                        );
+                      })()}
+                      helperText={(() => {
+                        const lat = watch("latitude");
+                        if (lat === undefined || lat === null || isNaN(lat)) {
+                          return errors.latitude?.message || "";
+                        }
+                        return !isValidLatitude(lat)
+                          ? "Latitude must be between -90 and 90 degrees"
+                          : errors.latitude?.message || "";
+                      })()}
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Longitude"
+                      placeholder="Click on map or enter manually (-180 to 180)"
+                      value={watch("longitude")?.toString() || ""}
+                      onChange={(e) => {
+                        const value = parseFloat(e.target.value) || 0;
+                        setValue("longitude", value, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        });
+                        trigger("longitude");
+                      }}
+                      type="number"
+                      step="any"
+                      min="-180"
+                      max="180"
+                      disabled={loading}
+                      className="w-full"
+                      error={(() => {
+                        const lng = watch("longitude");
+                        return (
+                          (lng !== undefined &&
+                            lng !== null &&
+                            !isNaN(lng) &&
+                            !isValidLongitude(lng)) ||
+                          (errors.longitude && !!errors.longitude)
+                        );
+                      })()}
+                      helperText={(() => {
+                        const lng = watch("longitude");
+                        if (lng === undefined || lng === null || isNaN(lng)) {
+                          return errors.longitude?.message || "";
+                        }
+                        return !isValidLongitude(lng)
+                          ? "Longitude must be between -180 and 180 degrees"
+                          : errors.longitude?.message || "";
+                      })()}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Hidden fields for city, state, zip, country */}
+              <div className="hidden">
                 <TextField
                   label="City"
-                  fullWidth
-                  placeholder="City"
-                  value={watch("city")}
+                  value={watch("city") || ""}
                   onChange={(e) =>
                     setValue("city", e.target.value, { shouldDirty: true })
                   }
-                  disabled={loading}
+                  disabled={true}
+                  className="w-full"
                 />
-
                 <TextField
                   label="State"
-                  fullWidth
-                  placeholder="State or Province"
-                  value={watch("state")}
+                  value={watch("state") || ""}
                   onChange={(e) =>
                     setValue("state", e.target.value, { shouldDirty: true })
                   }
-                  disabled={loading}
+                  disabled={true}
+                  className="w-full"
                 />
-
                 <TextField
-                  label="Postal Code"
-                  fullWidth
-                  placeholder="ZIP or Postal Code"
-                  value={watch("zip")}
+                  label="Zip Code"
+                  value={watch("zip") || ""}
                   onChange={(e) =>
                     setValue("zip", e.target.value, { shouldDirty: true })
                   }
-                  disabled={loading}
+                  disabled={true}
+                  className="w-full"
                 />
-
-                <div style={{ position: "relative", zIndex: 2 }}>
-                  <CountrySelect
-                    label="Country"
-                    openDirection="top"
-                    value={watch("country") || ""}
-                    onChange={(selectedValue) =>
-                      setValue("country", selectedValue, {
-                        shouldDirty: true,
-                      })
-                    }
-                    disabled={loading}
-                  />
-                </div>
-
                 <TextField
-                  label="Latitude (Optional)"
-                  fullWidth
-                  placeholder="Enter latitude (-90 to 90)"
-                  type="number"
-                  step="any"
-                  min="-90"
-                  max="90"
-                  value={watch("latitude") ?? ""}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setValue(
-                      "latitude",
-                      val === "" ? undefined : parseFloat(val),
-                      {
-                        shouldDirty: true,
-                      }
-                    );
-                  }}
-                  disabled={loading}
-                  error={(() => {
-                    const lat = watch("latitude");
-                    return !!(
-                      lat !== undefined &&
-                      lat !== null &&
-                      !isNaN(lat) &&
-                      !isValidLatitude(lat)
-                    );
-                  })()}
-                  helperText={(() => {
-                    const lat = watch("latitude");
-                    if (lat === undefined || lat === null || isNaN(lat)) {
-                      return "";
-                    }
-                    return !isValidLatitude(lat)
-                      ? "Latitude must be between -90 and 90 degrees"
-                      : "";
-                  })()}
-                />
-
-                <TextField
-                  label="Longitude (Optional)"
-                  fullWidth
-                  placeholder="Enter longitude (-180 to 180)"
-                  type="number"
-                  step="any"
-                  min="-180"
-                  max="180"
-                  value={watch("longitude") ?? ""}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setValue(
-                      "longitude",
-                      val === "" ? undefined : parseFloat(val),
-                      {
-                        shouldDirty: true,
-                      }
-                    );
-                  }}
-                  disabled={loading}
-                  error={(() => {
-                    const lng = watch("longitude");
-                    return !!(
-                      lng !== undefined &&
-                      lng !== null &&
-                      !isNaN(lng) &&
-                      !isValidLongitude(lng)
-                    );
-                  })()}
-                  helperText={(() => {
-                    const lng = watch("longitude");
-                    if (lng === undefined || lng === null || isNaN(lng)) {
-                      return "";
-                    }
-                    return !isValidLongitude(lng)
-                      ? "Longitude must be between -180 and 180 degrees"
-                      : "";
-                  })()}
+                  label="Country"
+                  value={watch("country") || ""}
+                  onChange={(e) =>
+                    setValue("country", e.target.value, { shouldDirty: true })
+                  }
+                  disabled={true}
+                  className="w-full"
                 />
               </div>
             </div>
@@ -510,9 +694,13 @@ export default function ProfileInfoModal({
                 fullWidth
                 placeholder="Enter email address"
                 value={watch("email")}
-                onChange={(e) =>
-                  setValue("email", e.target.value, { shouldDirty: true })
-                }
+                onChange={(e) => {
+                  setValue("email", e.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  trigger("email");
+                }}
                 disabled={loading}
                 error={!!errors.email}
                 helperText={errors.email?.message}
@@ -522,9 +710,13 @@ export default function ProfileInfoModal({
                 fullWidth
                 placeholder="Enter website URL"
                 value={watch("website_url")}
-                onChange={(e) =>
-                  setValue("website_url", e.target.value, { shouldDirty: true })
-                }
+                onChange={(e) => {
+                  setValue("website_url", e.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  trigger("website_url");
+                }}
                 disabled={loading}
                 error={!!errors.website_url}
                 helperText={errors.website_url?.message}
@@ -534,9 +726,13 @@ export default function ProfileInfoModal({
                 fullWidth
                 placeholder="Enter phone number"
                 value={watch("phone")}
-                onChange={(e) =>
-                  setValue("phone", e.target.value, { shouldDirty: true })
-                }
+                onChange={(e) => {
+                  setValue("phone", e.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  trigger("phone");
+                }}
                 disabled={loading}
                 error={!!errors.phone}
                 helperText={errors.phone?.message}
@@ -557,13 +753,14 @@ export default function ProfileInfoModal({
                   value={
                     watch(field.key as keyof ProfileInfoFormValues) as string
                   }
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setValue(
                       field.key as keyof ProfileInfoFormValues,
                       e.target.value,
-                      { shouldDirty: true }
-                    )
-                  }
+                      { shouldDirty: true, shouldValidate: true }
+                    );
+                    trigger(field.key as keyof ProfileInfoFormValues);
+                  }}
                   disabled={loading}
                   error={!!(errors as any)[field.key]}
                   helperText={(errors as any)[field.key]?.message}

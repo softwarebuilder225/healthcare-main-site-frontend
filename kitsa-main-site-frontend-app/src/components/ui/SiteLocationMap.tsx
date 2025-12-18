@@ -15,6 +15,8 @@ interface SiteLocationMapProps {
   useFullHeight?: boolean;
   height?: string; // Custom height override (e.g., "h-[200px]")
   className?: string;
+  disableZoom?: boolean; // If true, disable all zoom functionality
+  removeButtons?: boolean; // If true, remove all buttons (NavigationControl and Edit button) except marker
 }
 
 export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
@@ -27,6 +29,8 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
   useFullHeight = false,
   height,
   className = "",
+  disableZoom = false,
+  removeButtons = false,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -74,12 +78,21 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
             center: [validLongitude, validLatitude],
             zoom: 12,
             attributionControl: false,
+            // Disable zoom interactions if disableZoom is true
+            scrollZoom: !disableZoom,
+            doubleClickZoom: !disableZoom,
+            touchZoomRotate: !disableZoom,
+            boxZoom: !disableZoom,
+            keyboard: !disableZoom,
           });
 
-          mapRef.current.addControl(
-            new mapboxgl.NavigationControl(),
-            "top-right"
-          );
+          // Only add NavigationControl if removeButtons is false
+          if (!removeButtons) {
+            mapRef.current.addControl(
+              new mapboxgl.NavigationControl(),
+              "top-right"
+            );
+          }
 
           // Handle map clicks to update coordinates
           if (onMapClick) {
@@ -146,7 +159,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
         markerRef.current = null;
       }
     };
-  }, [validLatitude, validLongitude, onMapClick]);
+  }, [validLatitude, validLongitude, onMapClick, disableZoom, removeButtons]);
 
   // Add/update marker
   useEffect(() => {
@@ -191,7 +204,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
             ? "Invalid coordinates - please check latitude and longitude values"
             : "Location not available"}
         </p>
-        {onEdit && (
+        {onEdit && !removeButtons && (
           <button
             onClick={onEdit}
             className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
@@ -212,14 +225,14 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
         </h4>
       )}
       <div
-        className={`w-full ${heightClass} rounded-lg overflow-hidden border border-gray-200 relative group`}
+        className={`w-full ${heightClass} rounded-lg overflow-hidden relative group`}
       >
         <div
           ref={mapContainerRef}
           className="w-full h-full"
           style={{ minHeight: "128px", position: "relative" }}
         />
-        {onEdit && (
+        {onEdit && !removeButtons && (
           <button
             onClick={onEdit}
             className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors z-10"

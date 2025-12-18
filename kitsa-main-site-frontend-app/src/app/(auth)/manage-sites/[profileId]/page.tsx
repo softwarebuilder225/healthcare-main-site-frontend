@@ -1,20 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import {
-  EditOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  GlobalOutlined,
-  CameraOutlined,
-  DeleteOutlined,
-  UploadOutlined,
-  PlusOutlined,
-  LoadingOutlined,
-  EnvironmentOutlined,
-  ArrowLeftOutlined,
-} from "@ant-design/icons";
+import { EditOutlined, LoadingOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -26,14 +13,20 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChipItems from "@/components/ui/ChipItems";
 import ProfileInfoModal from "@/components/ui/manage/site/ProfileInfoModal";
 import PrimaryContactModal from "@/components/ui/manage/site/PrimaryContactModal";
-import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
-import ContactInfo from "@/components/ui/ContactInfo";
 import QASectionModal from "@/components/ui/manage/site/QASectionModal";
-import Trials from "@/components/ui/manage/site/Trials";
+import OverviewCard from "@/components/ui/manage/site/OverviewCard";
+import OverviewEditModal from "@/components/ui/manage/site/EditOverviewModal";
+import Photos from "@/components/ui/manage/site/Photos";
+import EditPhotosModal from "@/components/ui/manage/site/EditPhotosModal";
+import TrialsList from "@/components/ui/manage/site/TrialsList";
+import { getSiteDetailTrials } from "@/app/api/site/detail";
 import TeamCard from "@/components/ui/site-finder/TeamCard";
 import CapabilitiesCard from "@/components/ui/site-finder/CapabilitiesCard";
 import InfrastructureCard from "@/components/ui/site-finder/InfrastructureCard";
 import AboutCard from "@/components/ui/site-finder/AboutCard";
+import TextField from "@/components/ui/TextField";
+import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
+import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
 
 import {
   getSiteDetailInfo,
@@ -42,11 +35,14 @@ import {
   uploadSitePhotos,
   deleteSitePhoto,
   deleteAllSitePhotos,
+  updateSiteProfileId,
 } from "@/app/api/site/detail";
 import {
   getQADefinitions,
   updateSiteQA,
   updateSiteContact,
+  getLocationDataGoogleMaps,
+  addSiteTrial,
 } from "@/app/api/manage-sites";
 import {
   renameSitesImmediate,
@@ -80,17 +76,27 @@ export default function SiteManagePage() {
     useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
   const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
   const [isDeleteAllPhotosModalOpen, setIsDeleteAllPhotosModalOpen] =
     useState(false);
   const [isAllPhotosDeleting, setIsAllPhotosDeleting] = useState(false);
+  const [isEditPhotosModalOpen, setIsEditPhotosModalOpen] = useState(false);
 
   // QA form state
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [qaData, setQAData] = useState<any>({});
+
+  // Google Maps integration state
+  const [googleMapsLink, setGoogleMapsLink] = useState("");
+  const [googleMapsLinkError, setGoogleMapsLinkError] = useState("");
+  const [googleMapsData, setGoogleMapsData] = useState<any>({});
+  const [isFetchingGoogleMaps, setIsFetchingGoogleMaps] = useState(false);
+  const [isGoogleMapsModalOpen, setIsGoogleMapsModalOpen] = useState(false);
+
+  // Trials state
+  const [siteTrials, setSiteTrials] = useState<any[]>([]);
+  const [isLoadingTrials, setIsLoadingTrials] = useState(false);
 
   useEffect(() => {
     if (!profileId) return;
@@ -103,6 +109,7 @@ export default function SiteManagePage() {
           fetchQADefinitions(),
         ]);
         await fetchSiteQA();
+        await fetchSiteTrials();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch site details.");
       } finally {
@@ -202,8 +209,132 @@ export default function SiteManagePage() {
     }
   };
 
+  const fetchSiteTrials = async () => {
+    if (!profileId) return;
+    try {
+      setIsLoadingTrials(true);
+      const responseData = await getSiteDetailTrials({
+        profile_id: String(profileId),
+        show_visible: true,
+        page: 0,
+        limit: 100,
+      });
+      if (responseData.status === "success") {
+        setSiteTrials(responseData.data.trials || []);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch site trials.");
+      setSiteTrials([]);
+    } finally {
+      setIsLoadingTrials(false);
+    }
+  };
+
+  const handleAddTrial = async (nctId: string) => {
+    if (!profileId) {
+      showErrorToast("Profile ID is missing. Please refresh the page.");
+      return;
+    }
+
+    try {
+      await addSiteTrial({
+        profile_id: String(profileId),
+        nct_id: nctId,
+        is_visible: true,
+      });
+      showSuccessToast(`Trial ${nctId} added successfully!`);
+      await fetchSiteTrials();
+    } catch (error: any) {
+      showErrorToast(
+        error?.message || `Failed to add trial ${nctId}. Please try again.`
+      );
+      throw error;
+    }
+  };
+
+  const handleToggleTrialVisibility = async (trial: any) => {
+    if (!profileId) {
+      showErrorToast("Profile ID is missing. Please refresh the page.");
+      return;
+    }
+
+    const newVisibility = !trial.is_visible;
+
+    try {
+      // TODO: Replace with actual API call when available
+      // await updateSiteTrialVisibility({
+      //   profile_id: String(profileId),
+      //   trial_id: trial.trial_id,
+      //   is_visible: newVisibility,
+      // });
+
+      // Optimistic update
+      setSiteTrials((prev) =>
+        prev.map((t) =>
+          t.nct_id === trial.nct_id ? { ...t, is_visible: newVisibility } : t
+        )
+      );
+
+      showSuccessToast(
+        `Trial visibility ${
+          newVisibility ? "enabled" : "disabled"
+        } successfully!`
+      );
+
+      // Refresh to ensure sync with backend
+      // await fetchSiteTrials();
+    } catch (error: any) {
+      showErrorToast(
+        error?.message || "Failed to update trial visibility. Please try again."
+      );
+      // Revert on error
+      await fetchSiteTrials();
+    }
+  };
+
+  const handleUpdateTrialRecruitmentStatus = async (
+    trial: any,
+    recruitmentStatus: string
+  ) => {
+    if (!profileId) {
+      showErrorToast("Profile ID is missing. Please refresh the page.");
+      return;
+    }
+
+    try {
+      // TODO: Replace with actual API call when available
+      // await updateSiteTrialRecruitmentStatus({
+      //   profile_id: String(profileId),
+      //   trial_id: trial.trial_id,
+      //   recruitment_status: recruitmentStatus,
+      // });
+
+      // Optimistic update
+      setSiteTrials((prev) =>
+        prev.map((t) =>
+          t.nct_id === trial.nct_id
+            ? { ...t, recruitment_status: recruitmentStatus }
+            : t
+        )
+      );
+
+      showSuccessToast("Recruitment status updated successfully!");
+
+      // Refresh to ensure sync with backend
+      // await fetchSiteTrials();
+    } catch (error: any) {
+      showErrorToast(
+        error?.message ||
+          "Failed to update recruitment status. Please try again."
+      );
+      // Revert on error
+      await fetchSiteTrials();
+    }
+  };
+
   const handleUpdateProfileInfo = async (updates: {
     name?: string;
+    profile_id?: string;
     address?: Record<string, string | number>;
     contact?: { website_url?: string; phone?: string; email?: string };
     socialProfiles?: Record<string, string>;
@@ -318,7 +449,19 @@ export default function SiteManagePage() {
         }
       }
 
-      showSuccessToast("Profile information updated!");
+      // Update profile ID if changed (must be last since it redirects)
+      if (updates.profile_id && updates.profile_id !== String(profileId)) {
+        await updateSiteProfileId({
+          current_profile_id: String(profileId),
+          new_profile_id: updates.profile_id,
+        });
+        showSuccessToast("Profile information updated");
+        setIsProfileInfoModalOpen(false);
+        router.push(`/manage-sites/${updates.profile_id}`);
+        return;
+      }
+
+      showSuccessToast("Profile information updated");
       setIsProfileInfoModalOpen(false);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to update profile information");
@@ -361,85 +504,6 @@ export default function SiteManagePage() {
       showErrorToast(error?.message || "Failed to update primary contact.");
     } finally {
       setModalLoading(false);
-    }
-  };
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-
-    const totalPhotos = orgPhotos.length + files.length;
-    if (totalPhotos > 10) {
-      showErrorToast(
-        `You can upload a maximum of 10 photos. You currently have ${orgPhotos.length}.`
-      );
-      return;
-    }
-
-    setSelectedFiles(files);
-    setShowPhotoUpload(true);
-  };
-
-  const handleUploadPhotos = async () => {
-    if (!selectedFiles.length) return;
-
-    try {
-      setIsUploadingPhotos(true);
-
-      const existingPhotoIds = new Set(
-        orgPhotos
-          .map((photo: any) => Number(photo.photo_id))
-          .filter((value) => Number.isFinite(value))
-      );
-      const availableIds: number[] = [];
-      for (let i = 1; i <= 10; i++) {
-        if (!existingPhotoIds.has(i)) {
-          availableIds.push(i);
-        }
-      }
-
-      if (availableIds.length < selectedFiles.length) {
-        showErrorToast(
-          `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
-        );
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("profile_id", String(profileId));
-
-      selectedFiles.forEach((file, index) => {
-        const photoId = availableIds[index];
-        formData.append(`photos[${photoId}][file]`, file);
-        formData.append(`photos[${photoId}][title]`, `Site photo ${photoId}`);
-        formData.append(
-          `photos[${photoId}][description]`,
-          `Uploaded site photo ${photoId}`
-        );
-        formData.append(
-          `photos[${photoId}][is_primary]`,
-          orgPhotos.length === 0 && index === 0 ? "true" : "false"
-        );
-      });
-
-      const response = await uploadSitePhotos({
-        profile_id: String(profileId),
-        photos: formData,
-      });
-
-      if (response?.status === "success") {
-        showSuccessToast(response?.message || "Photos uploaded successfully!");
-      } else {
-        showSuccessToast("Photos uploaded successfully!");
-      }
-
-      setSelectedFiles([]);
-      setShowPhotoUpload(false);
-      await fetchSitePhotos();
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to upload site photos.");
-    } finally {
-      setIsUploadingPhotos(false);
     }
   };
 
@@ -613,6 +677,74 @@ export default function SiteManagePage() {
         .join(", "),
     [addressDetails.city, addressDetails.state, addressDetails.zip]
   );
+
+  const validateGoogleMapsLink = (link: string): boolean => {
+    if (!link.trim()) {
+      return true; // Empty is valid (will use profile_id)
+    }
+    return link.trim().startsWith("https://maps.app.goo.gl/");
+  };
+
+  const handleGoogleMapsLinkChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const value = e.target.value;
+    setGoogleMapsLink(value);
+
+    // Validate on change
+    if (value.trim() && !validateGoogleMapsLink(value)) {
+      setGoogleMapsLinkError(
+        "Google Maps link must begin with https://maps.app.goo.gl/"
+      );
+    } else {
+      setGoogleMapsLinkError("");
+    }
+  };
+
+  const handleFetchGoogleInfo = async () => {
+    // Validate if link is provided
+    if (googleMapsLink.trim() && !validateGoogleMapsLink(googleMapsLink)) {
+      setGoogleMapsLinkError(
+        "Google Maps link must begin with https://maps.app.goo.gl/"
+      );
+      return;
+    }
+
+    try {
+      setIsFetchingGoogleMaps(true);
+      setGoogleMapsLinkError("");
+
+      const requestData: {
+        profile_id: string;
+        place_url?: string;
+      } = {
+        profile_id: String(profileId),
+      };
+
+      if (googleMapsLink.trim()) {
+        requestData.place_url = googleMapsLink.trim();
+      }
+
+      const response = await getLocationDataGoogleMaps(requestData);
+
+      if (response.status === "success") {
+        const data = Array.isArray(response?.google_maps_data?.data)
+          ? response.google_maps_data.data[0]
+          : response?.google_maps_data?.data ||
+            response?.google_maps_data ||
+            {};
+        setGoogleMapsData(data);
+        setIsGoogleMapsModalOpen(true);
+        showSuccessToast("Google Maps data fetched successfully!");
+      } else {
+        showErrorToast(response.message || "Failed to fetch Google Maps data");
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch Google Maps data");
+    } finally {
+      setIsFetchingGoogleMaps(false);
+    }
+  };
 
   const primaryContact = useMemo(
     () => siteDetails?.primary_contact_info || {},
@@ -1082,108 +1214,81 @@ export default function SiteManagePage() {
       </button> */}
       {/* Profile Header Card */}
       <MainCard
+        className="p-6 pr-4 mb-6"
+        border={true}
+        boxShadow={true}
+        rounded="rounded-lg"
+      >
+        <div className="flex flex-col sm:flex-row gap-6">
+          {/* Left: Photos/Map */}
+          <div className="w-full sm:w-[45%]">
+            <Photos
+              photos={orgPhotos}
+              latitude={addressDetails.latitude}
+              longitude={addressDetails.longitude}
+              siteName={siteName}
+              onEdit={() => setIsEditPhotosModalOpen(true)}
+            />
+          </div>
+
+          {/* Right: Site Info */}
+          <div className="w-full sm:w-[55%] flex flex-col">
+            <SiteInfoHeader
+              siteName={siteName}
+              profileId={profileId}
+              locationLine={locationLine}
+              address={addressDetails.address}
+              city={addressDetails.city}
+              state={addressDetails.state}
+              zip={addressDetails.zip}
+              country={addressDetails.country}
+              phone={siteDetails?.phone}
+              email={siteDetails?.email}
+              websiteUrl={siteDetails?.website_url}
+              socialProfiles={formData}
+              primaryContactInfo={primaryContact}
+              showViewProfile={true}
+              onViewProfile={() => {
+                window.open(`/s/${profileId}`, "_blank");
+              }}
+              showEdit={true}
+              onEdit={() => setIsProfileInfoModalOpen(true)}
+            />
+          </div>
+        </div>
+      </MainCard>
+
+      {/* Google Maps Fetch Section */}
+      <MainCard
         className="p-6 mb-6"
         border={true}
         boxShadow={true}
         rounded="rounded-lg"
       >
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Left: Avatar */}
-          <div className="flex-shrink-0">
-            <div className="w-24 h-24 rounded-lg overflow-hidden">
-              {primaryPhoto ? (
-                <ProfileImage
-                  src={
-                    primaryPhoto.medium_url ||
-                    primaryPhoto.thumbnail_url ||
-                    "/images/profile.png"
-                  }
-                  fallbackSrc="/images/profile.png"
-                  alt={siteName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div
-                  className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md`}
-                >
-                  <span className="text-2xl font-display font-bold text-[#1677FF]">
-                    {siteInitials}
-                  </span>
-                </div>
-              )}
-            </div>
+        <div className="flex flex-row justify-start gap-4 w-full">
+          <div className="text-website-400 flex-1">
+            <TextField
+              label=""
+              id="google_maps_link"
+              placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
+              value={googleMapsLink}
+              onChange={handleGoogleMapsLinkChange}
+              error={!!googleMapsLinkError}
+              helperText={googleMapsLinkError}
+            />
           </div>
-
-          {/* Right: Site Info */}
-          <div className="flex-1">
-            <div className="flex items-start justify-between mb-2">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-1">
-                  <h1 className="text-2xl font-semibold text-gray-800">
-                    {siteName}
-                  </h1>
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    title="View Profile"
-                    onClick={() => {
-                      window.open(`/s/${profileId}`, "_blank");
-                    }}
-                    className="whitespace-nowrap shadow-none"
-                  />
-                </div>
-                <p className="text-sm text-gray-600 mt-1">
-                  <EnvironmentOutlined className="text-gray-500 pr-2" />
-                  {locationLine && `${locationLine}`}
-                </p>
-              </div>
-              <button
-                onClick={() => setIsProfileInfoModalOpen(true)}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-                title="Edit profile information"
-              >
-                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-              </button>
-            </div>
-
-            {/* Contact Information */}
-            <div className="flex flex-wrap gap-4 mb-4 items-center">
-              {siteDetails?.phone && (
-                <ContactInfo
-                  icon={<PhoneOutlined className="text-[#4A5565]" />}
-                  value={siteDetails.phone}
-                  linkType="tel"
-                  inline={true}
-                />
-              )}
-              {siteDetails?.email && (
-                <ContactInfo
-                  icon={<MailOutlined className="text-[#4A5565]" />}
-                  value={siteDetails.email}
-                  linkType="mailto"
-                  inline={true}
-                />
-              )}
-              {siteDetails?.website_url && (
-                <ContactInfo
-                  icon={<GlobalOutlined className="text-[#4A5565]" />}
-                  value={siteDetails.website_url}
-                  linkType="url"
-                  inline={true}
-                  stripProtocol={true}
-                />
-              )}
-            </div>
-
-            {/* Social Profiles */}
-            <div className="flex gap-3 items-center">
-              <SocialProfiles
-                socialProfiles={formData}
-                iconOnly={true}
-                className=""
-              />
-            </div>
-          </div>
+          <Button
+            title={"Fetch Google Info"}
+            variant="secondary"
+            type="button"
+            onClick={handleFetchGoogleInfo}
+            disabled={isFetchingGoogleMaps}
+            endIcon={
+              isFetchingGoogleMaps ? (
+                <Spin size="small" color="white" />
+              ) : undefined
+            }
+          />
         </div>
       </MainCard>
 
@@ -1215,142 +1320,11 @@ export default function SiteManagePage() {
       {activeTab === "site-details" && (
         <div className="space-y-6">
           {/* Overview Section */}
-          <MainCard
-            className="p-4"
-            border={true}
-            boxShadow={true}
-            rounded="rounded-lg"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center">
-                <div
-                  className="mr-2"
-                  style={{
-                    width: "14px",
-                    height: "14px",
-                    flexShrink: 0,
-                  }}
-                >
-                  <Image
-                    src={"/images/Sites/overview.svg"}
-                    width={14}
-                    height={14}
-                    alt="Overview"
-                  />
-                </div>
-                <h2 className="text-base font-medium text-[#133882] hover:text-[#0056D2]">
-                  Overview
-                </h2>
-              </div>
-              <button
-                onClick={() => setIsQAModalOpen(true)}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                title="Edit overview"
-              >
-                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-              </button>
-            </div>
-
-            {/* Basic Information */}
-            {formData.site_overview && (
-              <div className="mb-6">
-                <div
-                  className="tiptap-editor"
-                  style={{
-                    fontFamily:
-                      "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                    lineHeight: "1.6",
-                    fontSize: "16px",
-                    color: "#1f2937",
-                  }}
-                  dangerouslySetInnerHTML={{
-                    __html: formData.site_overview || "",
-                  }}
-                />
-              </div>
-            )}
-
-            {/* Site Photos Gallery */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base font-medium text-gray-800">
-                  Site Photos ({orgPhotos.length}/10)
-                </h3>
-                <div className="flex gap-2">
-                  <input
-                    type="file"
-                    id="site-photo-upload"
-                    multiple
-                    accept="image/*"
-                    onChange={handleFileSelect}
-                    disabled={orgPhotos.length >= 10}
-                    className="hidden"
-                  />
-                  <label
-                    htmlFor="site-photo-upload"
-                    className={`flex items-center gap-2 px-4 py-2 text-white shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] text-sm ${
-                      orgPhotos.length >= 10
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-[#007BFF] hover:bg-[#1677ff] cursor-pointer"
-                    }`}
-                  >
-                    <PlusOutlined />
-                    {orgPhotos.length >= 10
-                      ? "Max Photos (10/10)"
-                      : "Add Photos"}
-                  </label>
-                  {orgPhotos.length > 0 && (
-                    <Button
-                      title="Delete All"
-                      variant="tertiary"
-                      size="medium"
-                      onClick={() => setIsDeleteAllPhotosModalOpen(true)}
-                      startIcon={<DeleteOutlined />}
-                      className="text-red-600 hover:text-red-700"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {orgPhotos.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <CameraOutlined className="text-4xl mb-2" />
-                  <p>No photos uploaded yet</p>
-                </div>
-              ) : (
-                <div className="flex gap-2 overflow-x-auto pb-2">
-                  {orgPhotos.map((photo: any, index: number) => (
-                    <div
-                      key={photo.photo_id || index}
-                      className="relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden"
-                    >
-                      <ProfileImage
-                        src={photo.medium_url || photo.thumbnail_url || ""}
-                        alt={photo.title || `Photo ${index + 1}`}
-                        fallbackSrc="/images/site_placeholder.png"
-                        className="w-full h-full object-cover"
-                      />
-                      {photo.is_primary && (
-                        <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
-                          Primary
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                        <Button
-                          title="Delete"
-                          variant="tertiary"
-                          size="small"
-                          onClick={() => handleDeletePhoto(photo.photo_id)}
-                          startIcon={<DeleteOutlined />}
-                          className="bg-red-600 text-white hover:bg-red-700"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </MainCard>
+          <OverviewCard
+            title="Site Overview"
+            qaData={formData}
+            onEdit={() => setIsQAModalOpen(true)}
+          />
 
           {/* Primary Contact Section */}
           <MainCard
@@ -1455,55 +1429,17 @@ export default function SiteManagePage() {
         </div>
       )}
 
-      {activeTab === "trials" && <Trials profileId={profileId} />}
-
-      {/* Upload Modal */}
-      {showPhotoUpload && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold mb-4">Upload Photos</h3>
-            <div className="mb-4">
-              <p className="text-sm text-gray-600 mb-2">
-                Selected {selectedFiles.length} file(s)
-              </p>
-              <div className="space-y-1">
-                {selectedFiles.map((file, index) => (
-                  <div key={index} className="text-sm text-gray-700">
-                    {file.name}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                title="Cancel"
-                variant="tertiary"
-                onClick={() => {
-                  setShowPhotoUpload(false);
-                  setSelectedFiles([]);
-                }}
-                className="flex-1"
-              />
-              <Button
-                title={isUploadingPhotos ? "Uploading..." : "Upload"}
-                variant="secondary"
-                onClick={handleUploadPhotos}
-                disabled={isUploadingPhotos}
-                endIcon={
-                  isUploadingPhotos ? (
-                    <Spin size="small" color="white" />
-                  ) : (
-                    <UploadOutlined />
-                  )
-                }
-                className="flex-1"
-              />
-            </div>
-            <p className="text-xs text-gray-500 mt-3">
-              Uploaded files will be saved to the site gallery.
-            </p>
-          </div>
-        </div>
+      {activeTab === "trials" && (
+        <TrialsList
+          trials={siteTrials}
+          isLoading={isLoadingTrials}
+          profileId={profileId}
+          linkTarget="_blank"
+          linkRel="noopener noreferrer"
+          onAddTrial={handleAddTrial}
+          onToggleVisibility={handleToggleTrialVisibility}
+          onUpdateRecruitmentStatus={handleUpdateTrialRecruitmentStatus}
+        />
       )}
 
       {/* ProfileInfoModal - Combined modal for name, address, contact, and social profiles */}
@@ -1514,6 +1450,7 @@ export default function SiteManagePage() {
           onConfirm={handleUpdateProfileInfo}
           currentData={{
             name: siteDetails?.locations?.[0]?.name || "",
+            profile_id: String(profileId),
             address: {
               address: addressDetails.address || "",
               address2: addressDetails.address2 || "",
@@ -1586,8 +1523,6 @@ export default function SiteManagePage() {
             (g.group_label && g.group_label.toLowerCase().includes("site info"))
         );
 
-        console.log("processedGroups", processedGroups);
-
         const teamExpertiseGroup = processedGroups.find(
           (g) => g.group_name === "team_expertise"
         );
@@ -1604,13 +1539,13 @@ export default function SiteManagePage() {
         return (
           <>
             {siteInfoGroup && (
-              <QASectionModal
+              <OverviewEditModal
                 isOpen={isQAModalOpen}
                 onClose={() => setIsQAModalOpen(false)}
                 onConfirm={(data) =>
                   handleUpdateQA(siteInfoGroup.group_name, data)
                 }
-                title="Edit Overview"
+                title="Site Overview"
                 questions={siteInfoGroup.questions || []}
                 formData={formData}
                 onInputChange={handleInputChange}
@@ -1670,6 +1605,113 @@ export default function SiteManagePage() {
           </>
         );
       })()}
+
+      <GoogleMapsDataModal
+        isOpen={isGoogleMapsModalOpen}
+        onClose={() => setIsGoogleMapsModalOpen(false)}
+        data={googleMapsData}
+        profileId={String(profileId)}
+        onSyncComplete={async () => {
+          await Promise.all([fetchSiteDetails(), fetchSitePhotos()]);
+        }}
+      />
+
+      {/* Edit Photos Modal */}
+      <EditPhotosModal
+        isOpen={isEditPhotosModalOpen}
+        onClose={() => setIsEditPhotosModalOpen(false)}
+        photos={orgPhotos}
+        maxPhotos={10}
+        onUploadPhotos={async (files: File[]) => {
+          if (!profileId) {
+            showErrorToast("Profile ID is missing. Please refresh the page.");
+            return;
+          }
+
+          try {
+            setIsUploadingPhotos(true);
+
+            const existingPhotoIds = new Set(
+              orgPhotos
+                .map((photo: any) => Number(photo.photo_id))
+                .filter((value) => Number.isFinite(value))
+            );
+            const availableIds: number[] = [];
+            for (let i = 1; i <= 10; i++) {
+              if (!existingPhotoIds.has(i)) {
+                availableIds.push(i);
+              }
+            }
+
+            if (availableIds.length < files.length) {
+              showErrorToast(
+                `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
+              );
+              return;
+            }
+
+            const formDataObj = new FormData();
+            formDataObj.append("profile_id", String(profileId));
+
+            files.forEach((file, index) => {
+              const photoId = availableIds[index];
+              formDataObj.append(`photos[${photoId}][file]`, file);
+              formDataObj.append(
+                `photos[${photoId}][title]`,
+                `Site photo ${photoId}`
+              );
+              formDataObj.append(
+                `photos[${photoId}][description]`,
+                `Uploaded site photo ${photoId}`
+              );
+              formDataObj.append(
+                `photos[${photoId}][is_primary]`,
+                orgPhotos.length === 0 && index === 0 ? "true" : "false"
+              );
+            });
+
+            const response = await uploadSitePhotos({
+              profile_id: String(profileId),
+              photos: formDataObj,
+            });
+
+            if (response?.status === "success") {
+              showSuccessToast(
+                response?.message || "Photos uploaded successfully!"
+              );
+            } else {
+              showSuccessToast("Photos uploaded successfully!");
+            }
+
+            await fetchSitePhotos();
+          } catch (error: any) {
+            showErrorToast(error?.message || "Failed to upload site photos.");
+          } finally {
+            setIsUploadingPhotos(false);
+          }
+        }}
+        onDeletePhoto={handleDeletePhoto}
+        onDeleteAllPhotos={async () => {
+          if (!profileId) {
+            showErrorToast("Profile ID is missing. Please refresh the page.");
+            return;
+          }
+          try {
+            setIsAllPhotosDeleting(true);
+            await deleteAllSitePhotos({
+              profile_id: String(profileId),
+            });
+            showSuccessToast("All site photos deleted successfully!");
+            await fetchSitePhotos();
+          } catch (error: any) {
+            showErrorToast(error?.message || "Failed to delete site photos.");
+          } finally {
+            setIsAllPhotosDeleting(false);
+          }
+        }}
+        isUploadingPhotos={isUploadingPhotos}
+        isDeletingPhotos={isAllPhotosDeleting}
+      />
     </div>
   );
 }

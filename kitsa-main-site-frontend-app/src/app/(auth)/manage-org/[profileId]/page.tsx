@@ -1,24 +1,10 @@
 "use client";
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-  useMemo,
-} from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
 import {
   EditOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  GlobalOutlined,
   CameraOutlined,
-  DeleteOutlined,
-  UploadOutlined,
-  PlusOutlined,
   LoadingOutlined,
-  ArrowLeftOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -30,16 +16,19 @@ import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileInfoModal from "@/components/ui/manage/org/ProfileInfoModal";
 import KeyContactModal from "@/components/ui/manage/org/KeyContactModal";
-import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import SitesList from "@/components/ui/manage/org/SitesList";
-import QASectionModal from "@/components/ui/manage/org/QASectionModal";
-import ContactInfo from "@/components/ui/ContactInfo";
+import OverviewCard from "@/components/ui/manage/org/OverviewCard";
+import OverviewEditModal from "@/components/ui/manage/org/EditOverviewModal";
+import TextField from "@/components/ui/TextField";
+import SiteInfoHeader from "@/components/ui/manage/org/SiteInfoHeader";
 
 import {
   getOrgDetailInfo,
   getOrgSitesList,
   getOrgDetailQA,
+  updateOrgProfileId,
 } from "@/app/api/org";
+
 import {
   updateOrgContact,
   updateOrgLocation,
@@ -72,8 +61,6 @@ export default function InformationPage() {
   const [isKeyContactModalOpen, setIsKeyContactModalOpen] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
   const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
   const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
   const [isDeleteAllPhotosModalOpen, setIsDeleteAllPhotosModalOpen] =
     useState(false);
@@ -267,6 +254,7 @@ export default function InformationPage() {
 
   const handleUpdateProfileInfo = async (updates: {
     name?: string;
+    profile_id?: string;
     address?: Record<string, string | number>;
     contact?: { website?: string; phone?: string; email?: string };
     socialProfiles?: Record<string, string>;
@@ -356,7 +344,33 @@ export default function InformationPage() {
         }
       }
 
-      showSuccessToast("Profile information updated!");
+      // Update profile ID if changed (must be last since it redirects)
+      if (updates.profile_id && updates.profile_id !== String(profileId)) {
+        await updateOrgProfileId({
+          current_profile_id: String(profileId),
+          profile_id: updates.profile_id,
+        });
+
+        // This is temporary, once we implement permission in the backend, we can remove this code
+        // Update active-org in localStorage with new profile_id
+        try {
+          const activeOrg = localStorage.getItem("active-org");
+          if (activeOrg) {
+            const orgData = JSON.parse(activeOrg);
+            orgData.profile_id = updates.profile_id;
+            localStorage.setItem("active-org", JSON.stringify(orgData));
+          }
+        } catch (error) {
+          console.error("Error updating active-org in localStorage:", error);
+        }
+
+        showSuccessToast("Profile information updated");
+        setIsProfileInfoModalOpen(false);
+        router.push(`/manage-org/${updates.profile_id}`);
+        return;
+      }
+
+      showSuccessToast("Profile information updated");
       setIsProfileInfoModalOpen(false);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to update profile information");
@@ -527,93 +541,6 @@ export default function InformationPage() {
       showErrorToast(error?.message || "Failed to delete profile photo");
     } finally {
       setIsDeletingLogo(false);
-    }
-  };
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-
-    const totalPhotos = orgPhotos.length + files.length;
-    if (totalPhotos > 10) {
-      showErrorToast(
-        `You can upload a maximum of 10 photos. You currently have ${orgPhotos.length}.`
-      );
-      return;
-    }
-
-    setSelectedFiles(files);
-    setShowPhotoUpload(true);
-  };
-
-  const handleUploadPhotos = async () => {
-    if (!selectedFiles.length) return;
-
-    try {
-      setIsUploadingPhotos(true);
-
-      const existingPhotoIds = new Set(
-        orgPhotos
-          .map((photo: any) => Number(photo.photo_id))
-          .filter((value) => Number.isFinite(value))
-      );
-      const availableIds: number[] = [];
-      for (let i = 1; i <= 10; i++) {
-        if (!existingPhotoIds.has(i)) {
-          availableIds.push(i);
-        }
-      }
-
-      if (availableIds.length < selectedFiles.length) {
-        showErrorToast(
-          `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
-        );
-        return;
-      }
-
-      const photosData: Record<
-        number,
-        {
-          file: File;
-          title?: string;
-          description?: string;
-          is_primary?: boolean;
-        }
-      > = {};
-
-      selectedFiles.forEach((file, index) => {
-        const photoId = availableIds[index];
-        photosData[photoId] = {
-          file,
-          title: file.name || `Organization photo ${photoId}`,
-          description: `Uploaded organization photo ${photoId}`,
-          is_primary: orgPhotos.length === 0 && index === 0,
-        };
-      });
-
-      if (!orgDetails?.org_id) {
-        showErrorToast("Organization ID is missing. Please refresh the page.");
-        return;
-      }
-
-      const response = await uploadOrgPhotos({
-        org_id: orgDetails.org_id,
-        photos: photosData,
-      });
-
-      if (response?.status === "success") {
-        showSuccessToast(response?.message || "Photos uploaded successfully!");
-      } else {
-        showSuccessToast("Photos uploaded successfully!");
-      }
-
-      setSelectedFiles([]);
-      setShowPhotoUpload(false);
-      await fetchOrgPhotos();
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to upload organization photos.");
-    } finally {
-      setIsUploadingPhotos(false);
     }
   };
 
@@ -927,7 +854,7 @@ export default function InformationPage() {
 
       {/* Profile Header Card */}
       <MainCard
-        className="p-6 mb-6"
+        className="p-6 pr-4 mb-6"
         border={true}
         boxShadow={true}
         rounded="rounded-lg"
@@ -1031,74 +958,54 @@ export default function InformationPage() {
           </div>
 
           {/* Right: Organization Info */}
-          <div className="flex-1">
-            <div className="flex items-start justify-between mb-2">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-1">
-                  <h1 className="text-2xl font-semibold text-gray-800">
-                    {orgDetails?.name}
-                  </h1>
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    title="View Profile"
-                    onClick={() => {
-                      window.open(`/o/${profileId}`, "_blank");
-                    }}
-                    className="whitespace-nowrap shadow-none"
-                  />
-                </div>
-                <p className="text-sm text-gray-600 mt-1">
-                  {locationLine && `${locationLine}`}
-                </p>
-              </div>
-              <button
-                onClick={() => setIsProfileInfoModalOpen(true)}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-                title="Edit profile information"
-              >
-                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-              </button>
-            </div>
+          <SiteInfoHeader
+            orgName={orgDetails?.name || ""}
+            locationLine={locationLine}
+            phone={contactInfo?.phone}
+            email={contactInfo?.email}
+            websiteUrl={contactInfo?.website_url}
+            socialProfiles={formData}
+            showViewProfile={true}
+            onViewProfile={() => {
+              window.open(`/o/${profileId}`, "_blank");
+            }}
+            showEdit={true}
+            onEdit={() => setIsProfileInfoModalOpen(true)}
+          />
+        </div>
+      </MainCard>
 
-            {/* Contact Information */}
-            <div className="flex flex-wrap gap-4 mb-4 items-center">
-              {contactInfo?.phone && (
-                <ContactInfo
-                  icon={<PhoneOutlined className="text-[#4A5565]" />}
-                  value={contactInfo.phone}
-                  linkType="tel"
-                  inline={true}
-                />
-              )}
-              {contactInfo?.email && (
-                <ContactInfo
-                  icon={<MailOutlined className="text-[#4A5565]" />}
-                  value={contactInfo.email}
-                  linkType="mailto"
-                  inline={true}
-                />
-              )}
-              {contactInfo?.website_url && (
-                <ContactInfo
-                  icon={<GlobalOutlined className="text-[#4A5565]" />}
-                  value={contactInfo.website_url}
-                  linkType="url"
-                  inline={true}
-                  stripProtocol={true}
-                />
-              )}
-            </div>
-
-            {/* Social Profiles */}
-            <div className="flex gap-3 items-center">
-              <SocialProfiles
-                socialProfiles={formData}
-                iconOnly={true}
-                className=""
-              />
-            </div>
+      {/* Google Maps Fetch Section */}
+      <MainCard
+        className="p-6 mb-6"
+        border={true}
+        boxShadow={true}
+        rounded="rounded-lg"
+      >
+        <div className="flex flex-row justify-start gap-4 w-full">
+          <div className="text-website-400 flex-1">
+            <TextField
+              label=""
+              id="google_maps_link"
+              placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
+              value={googleMapsLink}
+              onChange={handleGoogleMapsLinkChange}
+              error={!!googleMapsLinkError}
+              helperText={googleMapsLinkError}
+            />
           </div>
+          <Button
+            title={"Fetch Google Info"}
+            variant="secondary"
+            type="button"
+            onClick={handleFetchGoogleInfo}
+            disabled={isFetchingGoogleMaps}
+            endIcon={
+              isFetchingGoogleMaps ? (
+                <Spin size="small" color="white" />
+              ) : undefined
+            }
+          />
         </div>
       </MainCard>
 
@@ -1132,142 +1039,15 @@ export default function InformationPage() {
       {activeTab === "about" && (
         <div className="space-y-6">
           {/* Overview Section */}
-          <MainCard
-            className="p-4"
-            border={true}
-            boxShadow={true}
-            rounded="rounded-lg"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center">
-                <div
-                  className="mr-2"
-                  style={{
-                    width: "14px",
-                    height: "14px",
-                    flexShrink: 0,
-                  }}
-                >
-                  <Image
-                    src={"/images/Sites/overview.svg"}
-                    width={14}
-                    height={14}
-                    alt="Overview"
-                  />
-                </div>
-                <h2 className="text-base font-medium text-[#133882] hover:text-[#0056D2]">
-                  Overview
-                </h2>
-              </div>
-              <button
-                onClick={() => setIsOrgInfoQAModalOpen(true)}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                title="Edit overview"
-              >
-                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-              </button>
-            </div>
-
-            {/* Basic Information */}
-            {orgInfoGroup && formData.site_overview && (
-              <div className="mb-6">
-                <div
-                  className="tiptap-editor"
-                  style={{
-                    fontFamily:
-                      "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-                    lineHeight: "1.6",
-                    fontSize: "16px",
-                    color: "#1f2937",
-                  }}
-                  dangerouslySetInnerHTML={{
-                    __html: formData.site_overview || "",
-                  }}
-                />
-              </div>
-            )}
-
-            {/* Organization Photos Gallery */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base font-medium text-gray-800">
-                  Organization Photos ({orgPhotos.length}/10)
-                </h3>
-                <div className="flex gap-2">
-                  <input
-                    type="file"
-                    id="org-photo-upload"
-                    multiple
-                    accept="image/*"
-                    onChange={handleFileSelect}
-                    disabled={orgPhotos.length >= 10}
-                    className="hidden"
-                  />
-                  <label
-                    htmlFor="org-photo-upload"
-                    className={`flex items-center gap-2 px-4 py-2 text-white shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] text-sm ${
-                      orgPhotos.length >= 10
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-[#007BFF] hover:bg-[#1677ff] cursor-pointer"
-                    }`}
-                  >
-                    <PlusOutlined />
-                    {orgPhotos.length >= 10
-                      ? "Max Photos (10/10)"
-                      : "Add Photos"}
-                  </label>
-                  {orgPhotos.length > 0 && (
-                    <Button
-                      title="Delete All"
-                      variant="tertiary"
-                      size="medium"
-                      onClick={() => setIsDeleteAllPhotosModalOpen(true)}
-                      startIcon={<DeleteOutlined />}
-                      className="text-red-600 hover:text-red-700"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {orgPhotos.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <CameraOutlined className="text-4xl mb-2" />
-                  <p>No photos uploaded yet</p>
-                </div>
-              ) : (
-                <div className="flex gap-2 overflow-x-auto pb-2">
-                  {orgPhotos.map((photo: any, index: number) => (
-                    <div
-                      key={photo.photo_id || index}
-                      className="relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden"
-                    >
-                      <ProfileImage
-                        src={photo.medium_url || photo.thumbnail_url || ""}
-                        alt={photo.title || `Photo ${index + 1}`}
-                        fallbackSrc="/images/profile.png"
-                        className="w-full h-full object-cover"
-                      />
-                      {photo.is_primary && (
-                        <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
-                          Primary
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                        <Button
-                          title="Delete"
-                          variant="tertiary"
-                          size="small"
-                          onClick={() => handleDeletePhoto(photo.photo_id)}
-                          startIcon={<DeleteOutlined />}
-                          className="bg-red-600 text-white hover:bg-red-700"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </MainCard>
+          <OverviewCard
+            title="Overview"
+            qaData={formData}
+            sitePhotos={orgPhotos}
+            latitude={addressDetails.latitude}
+            longitude={addressDetails.longitude}
+            siteName={orgDetails?.name}
+            onEdit={() => setIsOrgInfoQAModalOpen(true)}
+          />
 
           {/* Key Contacts Section */}
           <MainCard
@@ -1371,55 +1151,6 @@ export default function InformationPage() {
         </div>
       )}
 
-      {/* Upload Modal */}
-      {showPhotoUpload && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold mb-4">Upload Photos</h3>
-            <div className="mb-4">
-              <p className="text-sm text-gray-600 mb-2">
-                Selected {selectedFiles.length} file(s)
-              </p>
-              <div className="space-y-1">
-                {selectedFiles.map((file, index) => (
-                  <div key={index} className="text-sm text-gray-700">
-                    {file.name}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                title="Cancel"
-                variant="tertiary"
-                onClick={() => {
-                  setShowPhotoUpload(false);
-                  setSelectedFiles([]);
-                }}
-                className="flex-1"
-              />
-              <Button
-                title={isUploadingPhotos ? "Uploading..." : "Upload"}
-                variant="secondary"
-                onClick={handleUploadPhotos}
-                disabled={isUploadingPhotos}
-                endIcon={
-                  isUploadingPhotos ? (
-                    <Spin size="small" color="white" />
-                  ) : (
-                    <UploadOutlined />
-                  )
-                }
-                className="flex-1"
-              />
-            </div>
-            <p className="text-xs text-gray-500 mt-3">
-              Uploaded files will be saved to the organization gallery.
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* ProfileInfoModal - Combined modal for name, address, contact, and social profiles */}
       {orgDetails && (
         <ProfileInfoModal
@@ -1428,6 +1159,7 @@ export default function InformationPage() {
           onConfirm={handleUpdateProfileInfo}
           currentData={{
             name: orgDetails?.name || "",
+            profile_id: String(profileId),
             address: {
               address1: addressDetails.address1 || "",
               address2: addressDetails.address2 || "",
@@ -1510,9 +1242,9 @@ export default function InformationPage() {
         confirmLoadingEndIcon={<LoadingOutlined />}
       />
 
-      {/* QA Section Modal for Organization Info */}
+      {/* Overview Edit Modal with Photo Management */}
       {orgInfoGroup && (
-        <QASectionModal
+        <OverviewEditModal
           isOpen={isOrgInfoQAModalOpen}
           onClose={() => setIsOrgInfoQAModalOpen(false)}
           onConfirm={(data) => handleUpdateQA(orgInfoGroup.group_name, data)}
@@ -1521,6 +1253,103 @@ export default function InformationPage() {
           formData={formData}
           onInputChange={handleInputChange}
           loading={modalLoading}
+          photos={orgPhotos}
+          maxPhotos={10}
+          onUploadPhotos={async (files: File[]) => {
+            if (!orgDetails?.org_id) {
+              showErrorToast(
+                "Organization ID is missing. Please refresh the page."
+              );
+              return;
+            }
+
+            try {
+              setIsUploadingPhotos(true);
+
+              const existingPhotoIds = new Set(
+                orgPhotos
+                  .map((photo: any) => Number(photo.photo_id))
+                  .filter((value) => Number.isFinite(value))
+              );
+              const availableIds: number[] = [];
+              for (let i = 1; i <= 10; i++) {
+                if (!existingPhotoIds.has(i)) {
+                  availableIds.push(i);
+                }
+              }
+
+              if (availableIds.length < files.length) {
+                showErrorToast(
+                  `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
+                );
+                return;
+              }
+
+              const photosData: Record<
+                number,
+                {
+                  file: File;
+                  title?: string;
+                  description?: string;
+                  is_primary?: boolean;
+                }
+              > = {};
+
+              files.forEach((file, index) => {
+                const photoId = availableIds[index];
+                photosData[photoId] = {
+                  file,
+                  title: file.name || `Organization photo ${photoId}`,
+                  description: `Uploaded organization photo ${photoId}`,
+                  is_primary: orgPhotos.length === 0 && index === 0,
+                };
+              });
+
+              const response = await uploadOrgPhotos({
+                org_id: orgDetails.org_id,
+                photos: photosData,
+              });
+
+              if (response?.status === "success") {
+                showSuccessToast(
+                  response?.message || "Photos uploaded successfully!"
+                );
+              } else {
+                showSuccessToast("Photos uploaded successfully!");
+              }
+
+              await fetchOrgPhotos();
+            } catch (error: any) {
+              showErrorToast(
+                error?.message || "Failed to upload organization photos."
+              );
+            } finally {
+              setIsUploadingPhotos(false);
+            }
+          }}
+          onDeletePhoto={handleDeletePhoto}
+          onDeleteAllPhotos={async () => {
+            if (!orgDetails?.org_id) {
+              showErrorToast(
+                "Organization ID is missing. Please refresh the page."
+              );
+              return;
+            }
+            try {
+              setIsAllPhotosDeleting(true);
+              await deleteAllOrgPhotos(orgDetails.org_id);
+              showSuccessToast("All organization photos deleted successfully!");
+              await fetchOrgPhotos();
+            } catch (error: any) {
+              showErrorToast(
+                error?.message || "Failed to delete organization photos."
+              );
+            } finally {
+              setIsAllPhotosDeleting(false);
+            }
+          }}
+          isUploadingPhotos={isUploadingPhotos}
+          isDeletingPhotos={isAllPhotosDeleting}
         />
       )}
 
@@ -1529,6 +1358,9 @@ export default function InformationPage() {
         onClose={() => setIsGoogleMapsModalOpen(false)}
         data={googleMapsData}
         profileId={String(profileId)}
+        onSyncComplete={async () => {
+          await Promise.all([fetchOrgDetails(), fetchOrgPhotos()]);
+        }}
       />
     </div>
   );

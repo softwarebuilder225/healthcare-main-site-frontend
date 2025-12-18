@@ -9,6 +9,7 @@ interface ChipItemsProps {
   onChipClick?: (item: string, index: number) => void; // Optional click handler
   maxVisible?: number; // Add option to control max visible items
   showCloseIcon?: boolean; // Add option to show close icon on chips
+  className?: string; // Add option to override/add custom classes
 }
 
 const ChipItems = ({
@@ -19,6 +20,7 @@ const ChipItems = ({
   onChipClick, // Optional click handler
   maxVisible = 8, // Default to showing 8 items
   showCloseIcon = false, // Default to not showing close icon
+  className = "", // Default to empty string
 }: ChipItemsProps) => {
   const [expanded, setExpanded] = useState(false);
 
@@ -93,7 +95,7 @@ const ChipItems = ({
   const isClickable = !!onChipClick;
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className={`flex flex-wrap gap-1.5`}>
       {visibleItems.map((item, index) => (
         <div
           key={index}
@@ -120,7 +122,7 @@ const ChipItems = ({
                        isClickable || showCloseIcon
                          ? `${hoverBgColor} cursor-pointer transition-colors duration-150 select-none`
                          : ""
-                     }`}
+                     } ${className}`}
         >
           <span className={truncate ? "truncate" : ""}>{item}</span>
           {showCloseIcon && (

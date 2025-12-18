@@ -298,7 +298,7 @@ export const updateOrgProfileId = async (data: {
 
     if (response.status !== 200 || responseData?.status === "error") {
       throw new Error(
-        responseData?.message || "Failed to update organization profile_id"
+        responseData?.message || "Failed to update organization profile ID"
       );
     }
 
@@ -306,7 +306,7 @@ export const updateOrgProfileId = async (data: {
   } catch (error) {
     if (error instanceof Error) throw error;
     throw new Error(
-      "An unexpected error occurred while updating organization profile_id"
+      "An unexpected error occurred while updating organization profile ID"
     );
   }
 };
