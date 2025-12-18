@@ -106,7 +106,9 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
 
       {/* Profile ID */}
       {profileId && (
-        <p className="text-[#3E3E3E] text-sm mb-2">{String(profileId)}</p>
+        <p className="text-[#3E3E3E] text-sm mb-2">
+          Profile ID: {String(profileId)}
+        </p>
       )}
 
       {/* Badges or Claim Site */}
