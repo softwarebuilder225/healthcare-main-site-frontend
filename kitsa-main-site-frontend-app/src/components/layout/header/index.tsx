@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useCallback, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { AlertCircle, ScrollText, CheckCircle2 } from "lucide-react";
 
 import { HeaderItem } from "@/types/header-menu";
 import { UserOrg } from "@/types/auth";
@@ -137,7 +138,6 @@ const Header: React.FC = () => {
   const [updatingTc, setUpdatingTc] = useState(false);
 
   const [isTcRequiredModalOpen, setIsTcRequiredModalOpen] = useState(false);
-  const [isTcUnknownModalOpen, setIsTcUnknownModalOpen] = useState(false);
 
   const [isDeclineConfirmOpen, setIsDeclineConfirmOpen] = useState(false);
   const [hasReachedBottom, setHasReachedBottom] = useState(false);
@@ -370,7 +370,6 @@ const Header: React.FC = () => {
       if (value === true && selectedOrgUqId) {
         await switchActiveOrg(selectedOrgUqId);
       }
-      setIsTcUnknownModalOpen(false);
       setIsTcRequiredModalOpen(false);
     } catch (e) {
       console.error("Failed updating tc acceptance", e);
@@ -468,7 +467,7 @@ const Header: React.FC = () => {
 
     if (loading) {
       return (
-        <MainCard border className="p-2">
+        <MainCard className="p-2">
           <div className="px-4 py-3 border-b border-[#DDDDDD] bg-gray-50 dark:bg-gray-700/40">
             <div className="h-4 w-40 bg-gray-200 rounded animate-pulse" />
           </div>
@@ -508,7 +507,7 @@ const Header: React.FC = () => {
     const isProbablyHtml = /<\/?[a-z][\s\S]*>/i.test(content);
 
     return (
-      <MainCard border className="p-2">
+      <MainCard className="p-2">
         <div className="relative">
           <div
             ref={scrollRef}
@@ -705,7 +704,7 @@ const Header: React.FC = () => {
   });
 
   // Before the JSX, derive a single open flag and a dynamic title
-  const isAnyTcModalOpen = isTcRequiredModalOpen || isTcUnknownModalOpen;
+  const isAnyTcModalOpen = isTcRequiredModalOpen;
   const tcModalTitle = isTcRequiredModalOpen ? "Terms and Conditions" : "Action Required";
 
   return (
@@ -899,27 +898,65 @@ const Header: React.FC = () => {
           isOpen={isAnyTcModalOpen}
           onClose={() => {
             setIsTcRequiredModalOpen(false);
-            setIsTcUnknownModalOpen(false);
+            setHasReachedBottom(false);
           }}
           title={tcModalTitle}
           size="xl"
           className="z-[60]"
           footer={
-            <div className="flex justify-end gap-2">
-              <Button
-                variant={tcAccepted === false ? "primary" : "tertiary"}
-                title={tcAccepted === false ? "Declined" : "Decline"}
-                disabled={tcAccepted === false || updatingTc || !hasReachedBottom}
-                onClick={() => setIsDeclineConfirmOpen(true)}
-              />
-              <Button
-                variant="secondary"
-                title="Agree"
-                disabled={updatingTc || !hasReachedBottom}
-                onClick={async () => {
-                  await handleUpdateTcAccepted(true);
-                }}
-              />
+            <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-start gap-2 bg-gray-50 px-3 py-2 text-gray-700">
+                {tcAccepted === false ? (
+                  <>
+                    <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5" />
+                    <div className="text-xs sm:text-sm">
+                      <span className="font-medium">Action required:</span>{" "}
+                      You previously declined the Terms &amp; Conditions for this organization.{" "}
+                      <span className="text-gray-600">
+                        To continue, please review the terms and confirm by selecting Agree.
+                      </span>
+                      {!hasReachedBottom && (
+                        <span className="ml-1 text-gray-500">
+                          Scroll to the end to enable Agree.
+                        </span>
+                      )}
+                    </div>
+                  </>
+                ) : hasReachedBottom ? (
+                  <>
+                    <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5" />
+                    <span className="text-xs sm:text-sm">
+                      You’ve reached the end. Select Agree to continue.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <ScrollText className="h-4 w-4 text-gray-500 mt-0.5" />
+                    <span className="text-xs sm:text-sm">
+                      Please review the terms and scroll to the end to enable actions.
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                {tcAccepted !== false && (
+                  <Button
+                    variant="tertiary"
+                    title="Decline"
+                    disabled={updatingTc || !hasReachedBottom}
+                    onClick={() => setIsDeclineConfirmOpen(true)}
+                  />
+                )}
+                <Button
+                  variant="secondary"
+                  title="Agree"
+                  disabled={updatingTc || !hasReachedBottom}
+                  onClick={async () => {
+                    await handleUpdateTcAccepted(true);
+                  }}
+                />
+              </div>
             </div>
           }
         >
