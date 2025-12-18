@@ -332,9 +332,15 @@ export const addSiteTrial = async (data: {
 }) => {
   try {
     await AddSiteTrialSchema.validate(data);
-    const { profile_id, ...payload } = data;
+    // Backend Pydantic model requires profile_id in the body
+    const payload = {
+      profile_id: data.profile_id,
+      nct_id: data.nct_id,
+      is_visible: data.is_visible,
+      recruitment_status: data.recruitment_status,
+    };
     const response = await apiClient.post(
-      `/profile/sites/${profile_id}/trials`,
+      `/profile/sites/${data.profile_id}/trials`,
       payload
     );
 
