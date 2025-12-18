@@ -18,13 +18,13 @@ const ConditionsTable: React.FC<ConditionsTableProps> = ({
       highlight: true,
     },
     {
-      accessor: "condition_code",
+      accessor: "condition_name",
       name: "Condition",
       highlight: true,
     },
     {
       accessor: "condition_category",
-      name: "Categirt",
+      name: "Category",
       highlight: true,
     },
     {
