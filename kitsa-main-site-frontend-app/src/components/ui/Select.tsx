@@ -91,7 +91,8 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
           return { ...baseMenuStyles, ...userMenuStyles };
         },
         menuList: (provided: any, state: any) => {
-          const baseMenuListStyles = baseStyles.menuList?.(provided, state) || {};
+          const baseMenuListStyles =
+            baseStyles.menuList?.(provided, state) || {};
           const userMenuListStyles = styles.menuList?.(provided, state) || {};
           return { ...baseMenuListStyles, ...userMenuListStyles };
         },

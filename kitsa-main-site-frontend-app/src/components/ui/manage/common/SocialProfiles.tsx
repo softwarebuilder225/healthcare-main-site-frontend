@@ -132,3 +132,24 @@ export default function SocialProfiles({
 
   return <div className={`flex flex-col ${className}`}>{content}</div>;
 }
+
+// Helper function to check if any social profile exists
+export const hasAnySocialProfile = (
+  socialProfiles: Record<string, any>
+): boolean => {
+  if (!socialProfiles) return false;
+  const socialProfileKeys = [
+    "facebook_page_url",
+    "instagram_profile_url",
+    "yelp_business_page_url",
+    "twitter_profile_url",
+    "linkedIn_page_url",
+    "youtube_channel_url",
+  ];
+  return socialProfileKeys.some((key) => {
+    const value = socialProfiles[key];
+    if (!value) return false;
+    const parsed = parseSocialProfileValue(value);
+    return parsed && parsed.trim().length > 0;
+  });
+};

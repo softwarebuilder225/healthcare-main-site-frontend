@@ -1,21 +1,12 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
-import {
-  MailOutlined,
-  PhoneOutlined,
-  GlobalOutlined,
-  ArrowLeftOutlined,
-} from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import ProfileImage from "@/components/ui/ProfileImage";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
-import OverviewCard from "@/components/ui/site-finder/OverviewCard";
 import CapabilitiesCard from "@/components/ui/site-finder/CapabilitiesCard";
 import InfrastructureCard from "@/components/ui/site-finder/InfrastructureCard";
 import AboutCard from "@/components/ui/site-finder/AboutCard";
@@ -23,6 +14,8 @@ import TeamCard from "@/components/ui/site-finder/TeamCard";
 import Card from "@/components/ui/site-finder/Card";
 import ChipItems from "@/components/ui/ChipItems";
 import Trials from "@/components/ui/manage/site/Trials";
+import OverviewCard from "@/components/ui/manage/site/OverviewCard";
+import Photos from "@/components/ui/manage/site/Photos";
 import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
 import {
   getSiteDetailInfo,
@@ -316,10 +309,7 @@ export default function SiteViewPage() {
     );
   }
 
-  // Get primary photo or use initials
-  const primaryPhoto = sitePhotos.find((photo: any) => photo.is_primary);
   const siteName = siteDetails?.locations?.[0]?.name || "Site";
-  const siteInitials = getInitials(siteName);
   const isVerified = siteDetails?.is_verified;
   const isAIEnabled = siteDetails?.is_ehr_connected;
 
@@ -366,45 +356,38 @@ export default function SiteViewPage() {
         boxShadow={true}
         rounded="rounded-lg"
       >
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Left: Avatar */}
-          <div className="flex-shrink-0">
-            <div className="w-24 h-24 rounded-lg overflow-hidden">
-              {primaryPhoto ? (
-                <ProfileImage
-                  src={
-                    primaryPhoto.medium_url ||
-                    primaryPhoto.thumbnail_url ||
-                    "/images/profile.png"
-                  }
-                  fallbackSrc="/images/profile.png"
-                  alt={siteName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div
-                  className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md`}
-                >
-                  <span className="text-2xl font-display font-bold text-[#1677FF]">
-                    {siteInitials}
-                  </span>
-                </div>
-              )}
-            </div>
+        <div className="flex flex-col sm:flex-row gap-6">
+          {/* Left: Photos/Map */}
+          <div className="w-full sm:w-[45%]">
+            <Photos
+              photos={sitePhotos}
+              latitude={addressDetails.latitude}
+              longitude={addressDetails.longitude}
+              siteName={siteName}
+            />
           </div>
 
           {/* Right: Site Info */}
-          <SiteInfoHeader
-            siteName={siteName}
-            locationLine={locationLine}
-            phone={siteDetails?.phone}
-            email={siteDetails?.email}
-            websiteUrl={siteDetails?.website_url}
-            socialProfiles={socialProfiles}
-            showBadges={true}
-            isVerified={isVerified}
-            isAIEnabled={isAIEnabled}
-          />
+          <div className="w-full sm:w-[55%] flex flex-col">
+            <SiteInfoHeader
+              siteName={siteName}
+              profileId={profileId}
+              locationLine={locationLine}
+              address={addressDetails.address}
+              city={addressDetails.city}
+              state={addressDetails.state}
+              zip={addressDetails.zip}
+              country={addressDetails.country}
+              phone={siteDetails?.phone}
+              email={siteDetails?.email}
+              websiteUrl={siteDetails?.website_url}
+              socialProfiles={socialProfiles}
+              primaryContactInfo={primaryContact}
+              showBadges={true}
+              isVerified={isVerified}
+              isAIEnabled={isAIEnabled}
+            />
+          </div>
         </div>
       </MainCard>
 
@@ -436,14 +419,7 @@ export default function SiteViewPage() {
       {activeTab === "site-details" && (
         <div className="space-y-6">
           {/* Site Overview Section */}
-          <OverviewCard
-            title="Site Overview"
-            qaData={qaData}
-            sitePhotos={sitePhotos}
-            latitude={addressDetails.latitude}
-            longitude={addressDetails.longitude}
-            siteName={siteName}
-          />
+          <OverviewCard title="Site Overview" qaData={qaData} />
 
           {/* Statistics Section - Below Site Overview */}
           {siteDetails?.statistics &&

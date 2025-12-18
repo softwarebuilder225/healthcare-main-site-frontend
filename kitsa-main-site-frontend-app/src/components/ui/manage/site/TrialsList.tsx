@@ -1,0 +1,213 @@
+"use client";
+import React from "react";
+import Link from "next/link";
+import { FileText } from "lucide-react";
+
+import MainCard from "@/components/ui/MainCard";
+import ToggleSwitch from "@/components/ui/ToggleSwitch";
+import Spin from "@/components/ui/Spin";
+import Select from "@/components/ui/Select";
+import TrialSearchAutocomplete from "@/components/ui/manage/site/TrialSearchAutocomplete";
+
+interface Trial {
+  id?: string | number;
+  trial_id?: number;
+  nct_id: string;
+  brief_title?: string;
+  recruitment_status?: string;
+  is_visible?: boolean;
+  conditions?: any[];
+  sponsors?: any[];
+  phase?: string;
+  start_date?: string;
+  completion_date?: string;
+  study_type?: string;
+}
+
+interface TrialsListProps {
+  trials: Trial[];
+  isLoading: boolean;
+  profileId?: string | string[];
+  getTrialHref?: (nctId: string) => string;
+  linkTarget?: "_blank" | "_self";
+  linkRel?: string;
+  onToggleVisibility?: (trial: Trial) => Promise<void>;
+  onUpdateRecruitmentStatus?: (
+    trial: Trial,
+    recruitmentStatus: string
+  ) => Promise<void>;
+  onAddTrial?: (nctId: string) => Promise<void>;
+  className?: string;
+  showVisibilityToggle?: boolean;
+}
+
+// Common recruitment status options
+const RECRUITMENT_STATUS_OPTIONS = [
+  { value: "Recruiting", label: "Recruiting" },
+  { value: "Not yet recruiting", label: "Not yet recruiting" },
+  { value: "Active, not recruiting", label: "Active, not recruiting" },
+  { value: "Enrolling by invitation", label: "Enrolling by invitation" },
+  { value: "Suspended", label: "Suspended" },
+  { value: "Terminated", label: "Terminated" },
+  { value: "Completed", label: "Completed" },
+  { value: "Withdrawn", label: "Withdrawn" },
+  { value: "Unknown status", label: "Unknown status" },
+];
+
+export default function TrialsList({
+  trials,
+  isLoading,
+  profileId,
+  getTrialHref,
+  linkTarget = "_blank",
+  linkRel,
+  onToggleVisibility,
+  onUpdateRecruitmentStatus,
+  onAddTrial,
+  className = "",
+  showVisibilityToggle = true,
+}: TrialsListProps) {
+  const handleStatusChange = (trial: Trial, selected: any) => {
+    if (!onUpdateRecruitmentStatus || !selected?.value) return;
+    onUpdateRecruitmentStatus(trial, selected.value);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (trials.length === 0) {
+    return (
+      <MainCard className="p-6" border={true}>
+        <p className="text-sm text-gray-500 text-center py-8">
+          No trials found
+        </p>
+      </MainCard>
+    );
+  }
+
+  return (
+    <MainCard className={`p-6 ${className}`} border={true}>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-medium text-[#212121]">
+            Clinical Trials
+          </h2>
+          <p className="text-sm text-gray-500 mt-1">
+            {trials.length} trial{trials.length !== 1 ? "s" : ""} associated
+          </p>
+        </div>
+        {profileId && onAddTrial && (
+          <div className="flex-shrink-0">
+            <TrialSearchAutocomplete
+              onTrialSelect={onAddTrial}
+              placeholder="Add Trial"
+              className="w-[380px]"
+              minSearchLength={3}
+              debounceMs={300}
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-0">
+        {trials.map((trial) => {
+          const trialTitle = trial.brief_title || "No title available";
+          const currentStatus = trial.recruitment_status || "";
+
+          const trialHref = getTrialHref
+            ? getTrialHref(trial.nct_id)
+            : `https://clinicaltrials.gov/study/${trial.nct_id}`;
+
+          return (
+            <div
+              key={trial.nct_id}
+              className="flex items-center gap-4 py-4 px-2 hover:bg-gray-50 transition-colors rounded-xl"
+            >
+              <div className="flex-shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+                  <FileText size={20} className="text-blue-600" />
+                </div>
+              </div>
+
+              {/* Trial ID and Title */}
+              <div className="flex-1 min-w-0">
+                {getTrialHref ? (
+                  <Link
+                    href={trialHref}
+                    target={linkTarget}
+                    rel={linkRel}
+                    className="text-base font-medium text-gray-800 hover:text-blue-600 hover:underline"
+                  >
+                    {trial.nct_id}
+                  </Link>
+                ) : (
+                  <a
+                    href={trialHref}
+                    target={linkTarget}
+                    rel={linkRel}
+                    className="text-base font-medium text-gray-800 hover:text-blue-600 hover:underline"
+                  >
+                    {trial.nct_id}
+                  </a>
+                )}
+                {/* Trial Title */}
+                <div className="flex-1 min-w-0 mt-1">
+                  <p className="text-sm text-gray-500 line-clamp-2">
+                    {trialTitle}
+                  </p>
+                </div>
+              </div>
+
+              {/* Recruitment Status Dropdown */}
+              <div className="flex-shrink-0 w-48">
+                <Select
+                  value={
+                    currentStatus
+                      ? RECRUITMENT_STATUS_OPTIONS.find(
+                          (opt) => opt.value === currentStatus
+                        ) || { value: currentStatus, label: currentStatus }
+                      : null
+                  }
+                  onChange={(selected: any) =>
+                    handleStatusChange(trial, selected)
+                  }
+                  options={RECRUITMENT_STATUS_OPTIONS}
+                  placeholder="Select status"
+                  isDisabled={!onUpdateRecruitmentStatus}
+                  isSearchable={false}
+                  styles={{
+                    control: (provided: any, state: any) => ({
+                      ...provided,
+                      minHeight: "36px",
+                      fontSize: "14px",
+                    }),
+                  }}
+                  menuPortalTarget={
+                    typeof document !== "undefined" ? document.body : undefined
+                  }
+                  menuPosition="fixed"
+                />
+              </div>
+
+              {/* Visibility Toggle */}
+              {showVisibilityToggle && (
+                <div className="flex-shrink-0">
+                  <ToggleSwitch
+                    checked={trial.is_visible !== false}
+                    onChange={() => onToggleVisibility?.(trial)}
+                    disabled={!onToggleVisibility}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </MainCard>
+  );
+}

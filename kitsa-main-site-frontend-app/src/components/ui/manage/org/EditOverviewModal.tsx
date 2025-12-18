@@ -10,7 +10,7 @@ import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import TiptapEditor from "@/components/ui/protocols/chat/TiptapEditor";
 
-interface OverviewEditModalProps {
+interface EditOverviewModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (data: Record<string, any>) => void;
@@ -29,7 +29,7 @@ interface OverviewEditModalProps {
   isDeletingPhotos?: boolean;
 }
 
-export default function OverviewEditModal({
+export default function EditOverviewModal({
   isOpen,
   onClose,
   onConfirm,
@@ -45,7 +45,7 @@ export default function OverviewEditModal({
   onDeleteAllPhotos,
   isUploadingPhotos = false,
   isDeletingPhotos = false,
-}: OverviewEditModalProps) {
+}: EditOverviewModalProps) {
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
 
   // Initialize local form data only when modal opens

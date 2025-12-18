@@ -1,11 +1,5 @@
 "use client";
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-  useMemo,
-} from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   EditOutlined,
@@ -23,8 +17,8 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileInfoModal from "@/components/ui/manage/org/ProfileInfoModal";
 import KeyContactModal from "@/components/ui/manage/org/KeyContactModal";
 import SitesList from "@/components/ui/manage/org/SitesList";
-import OverviewCard from "@/components/ui/site-finder/OverviewCard";
-import OverviewEditModal from "@/components/ui/site-finder/OverviewEditModal";
+import OverviewCard from "@/components/ui/manage/org/OverviewCard";
+import OverviewEditModal from "@/components/ui/manage/org/EditOverviewModal";
 import TextField from "@/components/ui/TextField";
 import SiteInfoHeader from "@/components/ui/manage/org/SiteInfoHeader";
 

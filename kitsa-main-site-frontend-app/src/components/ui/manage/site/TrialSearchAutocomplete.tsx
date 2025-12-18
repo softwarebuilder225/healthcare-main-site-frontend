@@ -236,7 +236,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
     <div
       ref={containerRef}
       className={`relative trial-search-container ${
-        className ? ` ${className}` : "w-[300px]"
+        className ? ` ${className}` : "w-[380px]"
       }`}
     >
       {/* Search Input */}
@@ -251,14 +251,14 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
           placeholder={`Add Trial (Type at least ${minSearchLength} characters to search)`}
           className="w-full focus:outline-none focus:border-transparent [&::placeholder]:text-[0.875rem]"
           style={{
-            height: 58,
+            height: 38,
             borderRadius: 32,
             paddingRight: 28,
             paddingLeft: 24,
             gap: 12,
             fontSize: "0.875rem",
             position: "relative",
-            zIndex: 10,
+            zIndex: 0,
             border: "1px solid #DDDDDD",
             fontFamily: "Inter",
             fontWeight: 400,
@@ -271,7 +271,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
         />
 
         {/* Icons */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-10 top-[1px]">
+        <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-50 top-[1px]">
           {isLoading && (
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#4B679F] border-t-transparent mr-2" />
           )}
@@ -305,7 +305,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
         results.length === 0 &&
         !isLoading &&
         !error && (
-          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-white border border-gray-200 rounded-lg shadow-lg text-gray-500 text-sm z-50">
+          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-white border border-gray-200 rounded-lg shadow-lg text-gray-500 text-sm z-0">
             No trials found for "{query}"
           </div>
         )}

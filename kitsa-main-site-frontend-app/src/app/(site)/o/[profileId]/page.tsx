@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { useParams } from "next/navigation";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -9,8 +8,8 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import SitesList from "@/components/ui/manage/org/SitesList";
 import ProfileImage from "@/components/ui/ProfileImage";
 import SiteInfoHeader from "@/components/ui/manage/org/SiteInfoHeader";
+import OverviewCard from "@/components/ui/manage/org/OverviewCard";
 import Spin from "@/components/ui/Spin";
-import OverviewCard from "@/components/ui/site-finder/OverviewCard";
 import {
   getOrgDetailInfo,
   getOrgSitesList,
@@ -21,7 +20,6 @@ import { parseSocialProfileValue, getInitials } from "@/utils/index";
 
 export default function OrganizationViewPage() {
   const { profileId } = useParams();
-  const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [orgDetails, setOrgDetails] = useState<any>(null);
@@ -265,15 +263,6 @@ export default function OrganizationViewPage() {
   return (
     <div className="w-full">
       <div className="flex items-center justify-end mb-4">
-        {/* <button
-          onClick={() => router.back()}
-          className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
-        >
-          <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />
-          <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
-            Back
-          </span>
-        </button> */}
         <button
           onClick={handleShare}
           className="inline-flex items-center gap-2 transition-colors hover:opacity-80"

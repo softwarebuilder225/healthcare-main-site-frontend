@@ -14,9 +14,12 @@ import ChipItems from "@/components/ui/ChipItems";
 import ProfileInfoModal from "@/components/ui/manage/site/ProfileInfoModal";
 import PrimaryContactModal from "@/components/ui/manage/site/PrimaryContactModal";
 import QASectionModal from "@/components/ui/manage/site/QASectionModal";
-import OverviewCard from "@/components/ui/site-finder/OverviewCard";
-import OverviewEditModal from "@/components/ui/site-finder/OverviewEditModal";
-import Trials from "@/components/ui/manage/site/Trials";
+import OverviewCard from "@/components/ui/manage/site/OverviewCard";
+import OverviewEditModal from "@/components/ui/manage/site/EditOverviewModal";
+import Photos from "@/components/ui/manage/site/Photos";
+import EditPhotosModal from "@/components/ui/manage/site/EditPhotosModal";
+import TrialsList from "@/components/ui/manage/site/TrialsList";
+import { getSiteDetailTrials } from "@/app/api/site/detail";
 import TeamCard from "@/components/ui/site-finder/TeamCard";
 import CapabilitiesCard from "@/components/ui/site-finder/CapabilitiesCard";
 import InfrastructureCard from "@/components/ui/site-finder/InfrastructureCard";
@@ -39,6 +42,7 @@ import {
   updateSiteQA,
   updateSiteContact,
   getLocationDataGoogleMaps,
+  addSiteTrial,
 } from "@/app/api/manage-sites";
 import {
   renameSitesImmediate,
@@ -76,6 +80,7 @@ export default function SiteManagePage() {
   const [isDeleteAllPhotosModalOpen, setIsDeleteAllPhotosModalOpen] =
     useState(false);
   const [isAllPhotosDeleting, setIsAllPhotosDeleting] = useState(false);
+  const [isEditPhotosModalOpen, setIsEditPhotosModalOpen] = useState(false);
 
   // QA form state
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
@@ -89,6 +94,10 @@ export default function SiteManagePage() {
   const [isFetchingGoogleMaps, setIsFetchingGoogleMaps] = useState(false);
   const [isGoogleMapsModalOpen, setIsGoogleMapsModalOpen] = useState(false);
 
+  // Trials state
+  const [siteTrials, setSiteTrials] = useState<any[]>([]);
+  const [isLoadingTrials, setIsLoadingTrials] = useState(false);
+
   useEffect(() => {
     if (!profileId) return;
     const initialize = async () => {
@@ -100,6 +109,7 @@ export default function SiteManagePage() {
           fetchQADefinitions(),
         ]);
         await fetchSiteQA();
+        await fetchSiteTrials();
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch site details.");
       } finally {
@@ -196,6 +206,129 @@ export default function SiteManagePage() {
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch site photos.");
+    }
+  };
+
+  const fetchSiteTrials = async () => {
+    if (!profileId) return;
+    try {
+      setIsLoadingTrials(true);
+      const responseData = await getSiteDetailTrials({
+        profile_id: String(profileId),
+        show_visible: true,
+        page: 0,
+        limit: 100,
+      });
+      if (responseData.status === "success") {
+        setSiteTrials(responseData.data.trials || []);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch site trials.");
+      setSiteTrials([]);
+    } finally {
+      setIsLoadingTrials(false);
+    }
+  };
+
+  const handleAddTrial = async (nctId: string) => {
+    if (!profileId) {
+      showErrorToast("Profile ID is missing. Please refresh the page.");
+      return;
+    }
+
+    try {
+      await addSiteTrial({
+        profile_id: String(profileId),
+        nct_id: nctId,
+        is_visible: true,
+      });
+      showSuccessToast(`Trial ${nctId} added successfully!`);
+      await fetchSiteTrials();
+    } catch (error: any) {
+      showErrorToast(
+        error?.message || `Failed to add trial ${nctId}. Please try again.`
+      );
+      throw error;
+    }
+  };
+
+  const handleToggleTrialVisibility = async (trial: any) => {
+    if (!profileId) {
+      showErrorToast("Profile ID is missing. Please refresh the page.");
+      return;
+    }
+
+    const newVisibility = !trial.is_visible;
+
+    try {
+      // TODO: Replace with actual API call when available
+      // await updateSiteTrialVisibility({
+      //   profile_id: String(profileId),
+      //   trial_id: trial.trial_id,
+      //   is_visible: newVisibility,
+      // });
+
+      // Optimistic update
+      setSiteTrials((prev) =>
+        prev.map((t) =>
+          t.nct_id === trial.nct_id ? { ...t, is_visible: newVisibility } : t
+        )
+      );
+
+      showSuccessToast(
+        `Trial visibility ${
+          newVisibility ? "enabled" : "disabled"
+        } successfully!`
+      );
+
+      // Refresh to ensure sync with backend
+      // await fetchSiteTrials();
+    } catch (error: any) {
+      showErrorToast(
+        error?.message || "Failed to update trial visibility. Please try again."
+      );
+      // Revert on error
+      await fetchSiteTrials();
+    }
+  };
+
+  const handleUpdateTrialRecruitmentStatus = async (
+    trial: any,
+    recruitmentStatus: string
+  ) => {
+    if (!profileId) {
+      showErrorToast("Profile ID is missing. Please refresh the page.");
+      return;
+    }
+
+    try {
+      // TODO: Replace with actual API call when available
+      // await updateSiteTrialRecruitmentStatus({
+      //   profile_id: String(profileId),
+      //   trial_id: trial.trial_id,
+      //   recruitment_status: recruitmentStatus,
+      // });
+
+      // Optimistic update
+      setSiteTrials((prev) =>
+        prev.map((t) =>
+          t.nct_id === trial.nct_id
+            ? { ...t, recruitment_status: recruitmentStatus }
+            : t
+        )
+      );
+
+      showSuccessToast("Recruitment status updated successfully!");
+
+      // Refresh to ensure sync with backend
+      // await fetchSiteTrials();
+    } catch (error: any) {
+      showErrorToast(
+        error?.message ||
+          "Failed to update recruitment status. Please try again."
+      );
+      // Revert on error
+      await fetchSiteTrials();
     }
   };
 
@@ -1086,48 +1219,42 @@ export default function SiteManagePage() {
         boxShadow={true}
         rounded="rounded-lg"
       >
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Left: Avatar */}
-          <div className="flex-shrink-0">
-            <div className="w-24 h-24 rounded-lg overflow-hidden">
-              {primaryPhoto ? (
-                <ProfileImage
-                  src={
-                    primaryPhoto.medium_url ||
-                    primaryPhoto.thumbnail_url ||
-                    "/images/profile.png"
-                  }
-                  fallbackSrc="/images/profile.png"
-                  alt={siteName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div
-                  className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md`}
-                >
-                  <span className="text-2xl font-display font-bold text-[#1677FF]">
-                    {siteInitials}
-                  </span>
-                </div>
-              )}
-            </div>
+        <div className="flex flex-col sm:flex-row gap-6">
+          {/* Left: Photos/Map */}
+          <div className="w-full sm:w-[45%]">
+            <Photos
+              photos={orgPhotos}
+              latitude={addressDetails.latitude}
+              longitude={addressDetails.longitude}
+              siteName={siteName}
+              onEdit={() => setIsEditPhotosModalOpen(true)}
+            />
           </div>
 
           {/* Right: Site Info */}
-          <SiteInfoHeader
-            siteName={siteName}
-            locationLine={locationLine}
-            phone={siteDetails?.phone}
-            email={siteDetails?.email}
-            websiteUrl={siteDetails?.website_url}
-            socialProfiles={formData}
-            showViewProfile={true}
-            onViewProfile={() => {
-              window.open(`/s/${profileId}`, "_blank");
-            }}
-            showEdit={true}
-            onEdit={() => setIsProfileInfoModalOpen(true)}
-          />
+          <div className="w-full sm:w-[55%] flex flex-col">
+            <SiteInfoHeader
+              siteName={siteName}
+              profileId={profileId}
+              locationLine={locationLine}
+              address={addressDetails.address}
+              city={addressDetails.city}
+              state={addressDetails.state}
+              zip={addressDetails.zip}
+              country={addressDetails.country}
+              phone={siteDetails?.phone}
+              email={siteDetails?.email}
+              websiteUrl={siteDetails?.website_url}
+              socialProfiles={formData}
+              primaryContactInfo={primaryContact}
+              showViewProfile={true}
+              onViewProfile={() => {
+                window.open(`/s/${profileId}`, "_blank");
+              }}
+              showEdit={true}
+              onEdit={() => setIsProfileInfoModalOpen(true)}
+            />
+          </div>
         </div>
       </MainCard>
 
@@ -1196,10 +1323,6 @@ export default function SiteManagePage() {
           <OverviewCard
             title="Site Overview"
             qaData={formData}
-            sitePhotos={orgPhotos}
-            latitude={addressDetails.latitude}
-            longitude={addressDetails.longitude}
-            siteName={siteName}
             onEdit={() => setIsQAModalOpen(true)}
           />
 
@@ -1306,7 +1429,18 @@ export default function SiteManagePage() {
         </div>
       )}
 
-      {activeTab === "trials" && <Trials profileId={profileId} />}
+      {activeTab === "trials" && (
+        <TrialsList
+          trials={siteTrials}
+          isLoading={isLoadingTrials}
+          profileId={profileId}
+          linkTarget="_blank"
+          linkRel="noopener noreferrer"
+          onAddTrial={handleAddTrial}
+          onToggleVisibility={handleToggleTrialVisibility}
+          onUpdateRecruitmentStatus={handleUpdateTrialRecruitmentStatus}
+        />
+      )}
 
       {/* ProfileInfoModal - Combined modal for name, address, contact, and social profiles */}
       {siteDetails && (
@@ -1389,8 +1523,6 @@ export default function SiteManagePage() {
             (g.group_label && g.group_label.toLowerCase().includes("site info"))
         );
 
-        console.log("processedGroups", processedGroups);
-
         const teamExpertiseGroup = processedGroups.find(
           (g) => g.group_name === "team_expertise"
         );
@@ -1418,105 +1550,6 @@ export default function SiteManagePage() {
                 formData={formData}
                 onInputChange={handleInputChange}
                 loading={modalLoading}
-                photos={orgPhotos}
-                maxPhotos={10}
-                onUploadPhotos={async (files: File[]) => {
-                  if (!profileId) {
-                    showErrorToast(
-                      "Profile ID is missing. Please refresh the page."
-                    );
-                    return;
-                  }
-
-                  try {
-                    setIsUploadingPhotos(true);
-
-                    const existingPhotoIds = new Set(
-                      orgPhotos
-                        .map((photo: any) => Number(photo.photo_id))
-                        .filter((value) => Number.isFinite(value))
-                    );
-                    const availableIds: number[] = [];
-                    for (let i = 1; i <= 10; i++) {
-                      if (!existingPhotoIds.has(i)) {
-                        availableIds.push(i);
-                      }
-                    }
-
-                    if (availableIds.length < files.length) {
-                      showErrorToast(
-                        `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
-                      );
-                      return;
-                    }
-
-                    const formDataObj = new FormData();
-                    formDataObj.append("profile_id", String(profileId));
-
-                    files.forEach((file, index) => {
-                      const photoId = availableIds[index];
-                      formDataObj.append(`photos[${photoId}][file]`, file);
-                      formDataObj.append(
-                        `photos[${photoId}][title]`,
-                        `Site photo ${photoId}`
-                      );
-                      formDataObj.append(
-                        `photos[${photoId}][description]`,
-                        `Uploaded site photo ${photoId}`
-                      );
-                      formDataObj.append(
-                        `photos[${photoId}][is_primary]`,
-                        orgPhotos.length === 0 && index === 0 ? "true" : "false"
-                      );
-                    });
-
-                    const response = await uploadSitePhotos({
-                      profile_id: String(profileId),
-                      photos: formDataObj,
-                    });
-
-                    if (response?.status === "success") {
-                      showSuccessToast(
-                        response?.message || "Photos uploaded successfully!"
-                      );
-                    } else {
-                      showSuccessToast("Photos uploaded successfully!");
-                    }
-
-                    await fetchSitePhotos();
-                  } catch (error: any) {
-                    showErrorToast(
-                      error?.message || "Failed to upload site photos."
-                    );
-                  } finally {
-                    setIsUploadingPhotos(false);
-                  }
-                }}
-                onDeletePhoto={handleDeletePhoto}
-                onDeleteAllPhotos={async () => {
-                  if (!profileId) {
-                    showErrorToast(
-                      "Profile ID is missing. Please refresh the page."
-                    );
-                    return;
-                  }
-                  try {
-                    setIsAllPhotosDeleting(true);
-                    await deleteAllSitePhotos({
-                      profile_id: String(profileId),
-                    });
-                    showSuccessToast("All site photos deleted successfully!");
-                    await fetchSitePhotos();
-                  } catch (error: any) {
-                    showErrorToast(
-                      error?.message || "Failed to delete site photos."
-                    );
-                  } finally {
-                    setIsAllPhotosDeleting(false);
-                  }
-                }}
-                isUploadingPhotos={isUploadingPhotos}
-                isDeletingPhotos={isAllPhotosDeleting}
               />
             )}
             {teamExpertiseGroup && (
@@ -1581,6 +1614,103 @@ export default function SiteManagePage() {
         onSyncComplete={async () => {
           await Promise.all([fetchSiteDetails(), fetchSitePhotos()]);
         }}
+      />
+
+      {/* Edit Photos Modal */}
+      <EditPhotosModal
+        isOpen={isEditPhotosModalOpen}
+        onClose={() => setIsEditPhotosModalOpen(false)}
+        photos={orgPhotos}
+        maxPhotos={10}
+        onUploadPhotos={async (files: File[]) => {
+          if (!profileId) {
+            showErrorToast("Profile ID is missing. Please refresh the page.");
+            return;
+          }
+
+          try {
+            setIsUploadingPhotos(true);
+
+            const existingPhotoIds = new Set(
+              orgPhotos
+                .map((photo: any) => Number(photo.photo_id))
+                .filter((value) => Number.isFinite(value))
+            );
+            const availableIds: number[] = [];
+            for (let i = 1; i <= 10; i++) {
+              if (!existingPhotoIds.has(i)) {
+                availableIds.push(i);
+              }
+            }
+
+            if (availableIds.length < files.length) {
+              showErrorToast(
+                `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
+              );
+              return;
+            }
+
+            const formDataObj = new FormData();
+            formDataObj.append("profile_id", String(profileId));
+
+            files.forEach((file, index) => {
+              const photoId = availableIds[index];
+              formDataObj.append(`photos[${photoId}][file]`, file);
+              formDataObj.append(
+                `photos[${photoId}][title]`,
+                `Site photo ${photoId}`
+              );
+              formDataObj.append(
+                `photos[${photoId}][description]`,
+                `Uploaded site photo ${photoId}`
+              );
+              formDataObj.append(
+                `photos[${photoId}][is_primary]`,
+                orgPhotos.length === 0 && index === 0 ? "true" : "false"
+              );
+            });
+
+            const response = await uploadSitePhotos({
+              profile_id: String(profileId),
+              photos: formDataObj,
+            });
+
+            if (response?.status === "success") {
+              showSuccessToast(
+                response?.message || "Photos uploaded successfully!"
+              );
+            } else {
+              showSuccessToast("Photos uploaded successfully!");
+            }
+
+            await fetchSitePhotos();
+          } catch (error: any) {
+            showErrorToast(error?.message || "Failed to upload site photos.");
+          } finally {
+            setIsUploadingPhotos(false);
+          }
+        }}
+        onDeletePhoto={handleDeletePhoto}
+        onDeleteAllPhotos={async () => {
+          if (!profileId) {
+            showErrorToast("Profile ID is missing. Please refresh the page.");
+            return;
+          }
+          try {
+            setIsAllPhotosDeleting(true);
+            await deleteAllSitePhotos({
+              profile_id: String(profileId),
+            });
+            showSuccessToast("All site photos deleted successfully!");
+            await fetchSitePhotos();
+          } catch (error: any) {
+            showErrorToast(error?.message || "Failed to delete site photos.");
+          } finally {
+            setIsAllPhotosDeleting(false);
+          }
+        }}
+        isUploadingPhotos={isUploadingPhotos}
+        isDeletingPhotos={isAllPhotosDeleting}
       />
     </div>
   );
