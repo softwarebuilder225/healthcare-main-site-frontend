@@ -26,90 +26,7 @@ export default function DocumentViewer({
   const [error, setError] = useState<string | null>(null);
   const [fileType, setFileType] = useState<string>('');
   const [fileSize, setFileSize] = useState<number>(0);
-  const [wordDocumentHtml, setWordDocumentHtml] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!src) {
-      setError('No document URL provided');
-      setLoading(false);
-      return;
-    }
-
-    // Check if this is a CloudFront authenticated URL
-    if (src.includes('cloudfront.net') && (src.includes('/authenticated/') || src.includes('/org/'))) {
-      console.log('📄 [DocumentViewer] Loading authenticated document:', src);
-
-      const proxyUrl = `/api/document-proxy?url=${encodeURIComponent(src)}`;
-
-      fetch(proxyUrl, {
-        credentials: 'include',
-      })
-        .then(response => {
-          const contentType = response.headers.get('content-type');
-          const contentLength = response.headers.get('content-length');
-
-          console.log(`📄 [DocumentViewer] Proxy response:`, {
-            status: response.status,
-            contentType,
-            contentLength,
-          });
-
-          if (response.ok) {
-            setFileType(contentType || 'application/octet-stream');
-            setFileSize(parseInt(contentLength || '0', 10));
-            return response.blob();
-          }
-          throw new Error(`Failed to load document: ${response.status} ${response.statusText}`);
-        })
-        .then(async blob => {
-          console.log(`📄 [DocumentViewer] Blob created:`, {
-            size: blob.size,
-            type: blob.type,
-          });
-
-          if (blob.size === 0) {
-            throw new Error('Document is empty');
-          }
-
-          const blobUrl = URL.createObjectURL(blob);
-          setDocumentUrl(blobUrl);
-
-          // Check if it's a Word document and convert to HTML
-          const ext = getFileExtension(src);
-          if (['doc', 'docx'].includes(ext)) {
-            console.log('📄 [DocumentViewer] Converting Word document to HTML');
-            try {
-              const arrayBuffer = await blob.arrayBuffer();
-              const result = await mammoth.convertToHtml({ arrayBuffer });
-              setWordDocumentHtml(result.value);
-              console.log('✅ [DocumentViewer] Word document converted successfully');
-            } catch (err) {
-              console.error('❌ [DocumentViewer] Failed to convert Word document:', err);
-            }
-          }
-
-          setError(null);
-        })
-        .catch(err => {
-          console.error('📄 [DocumentViewer] Failed to load document:', err);
-          setError(err.message || 'Failed to load document');
-          setDocumentUrl(null);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    } else {
-      console.log('📄 [DocumentViewer] Using direct URL:', src);
-      setDocumentUrl(src);
-      setLoading(false);
-    }
-
-    return () => {
-      if (documentUrl && documentUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(documentUrl);
-      }
-    };
-  }, [src]);
+  const [wordHtmlUrl, setWordHtmlUrl] = useState<string | null>(null);
 
   const getFileExtension = (url: string): string => {
     const pathname = new URL(url, window.location.origin).pathname;
@@ -117,31 +34,148 @@ export default function DocumentViewer({
     return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : '';
   };
 
-  const getFileTypeIcon = (type: string, url: string): React.ReactNode => {
-    const ext = getFileExtension(url);
-
-    if (type.includes('pdf') || ext === 'pdf') {
-      return <FileText className="w-12 h-12 text-red-500" />;
-    }
-
-    if (type.includes('word') || type.includes('msword') || ['doc', 'docx'].includes(ext)) {
-      return <FileText className="w-12 h-12 text-blue-500" />;
-    }
-
-    if (type.includes('excel') || type.includes('spreadsheet') || ['xls', 'xlsx'].includes(ext)) {
-      return <FileText className="w-12 h-12 text-green-500" />;
-    }
-
-    if (type.includes('powerpoint') || type.includes('presentation') || ['ppt', 'pptx'].includes(ext)) {
-      return <FileText className="w-12 h-12 text-orange-500" />;
-    }
-
-    if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) {
-      return <FileText className="w-12 h-12 text-purple-500" />;
-    }
-
-    return <FileText className="w-12 h-12 text-gray-500" />;
+  const buildHtmlDocument = (bodyHtml: string): string => {
+    // Simple, self-contained HTML to host the Mammoth output inside iframe
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${(fileName || 'Document').replace(/</g, '&lt;')}</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji"; color: #111827; }
+  .container { box-sizing: border-box; padding: 24px; max-width: 920px; margin: 0 auto; }
+  p { margin: 0 0 1em; line-height: 1.6; }
+  h1, h2, h3, h4, h5, h6 { margin: 1.2em 0 0.6em; line-height: 1.25; }
+  table { border-collapse: collapse; max-width: 100%; }
+  td, th { border: 1px solid #e5e7eb; padding: 6px 8px; vertical-align: top; }
+  img { max-width: 100%; height: auto; }
+  ul, ol { padding-left: 1.5em; }
+</style>
+</head>
+<body>
+  <div class="container">
+    ${bodyHtml}
+  </div>
+</body>
+</html>`;
   };
+
+  useEffect(() => {
+    let revokedDocUrl: string | null = null;
+    let revokedWordUrl: string | null = null;
+
+    const convertWordBlobToHtmlUrl = async (blob: Blob) => {
+      try {
+        const arrayBuffer = await blob.arrayBuffer();
+        const result = await mammoth.convertToHtml({ arrayBuffer });
+        const html = buildHtmlDocument(result.value);
+        const htmlBlob = new Blob([html], { type: 'text/html' });
+        const htmlUrl = URL.createObjectURL(htmlBlob);
+        setWordHtmlUrl(prev => {
+          if (prev && prev.startsWith('blob:')) {
+            URL.revokeObjectURL(prev);
+          }
+          return htmlUrl;
+        });
+      } catch (err) {
+        console.error('❌ [DocumentViewer] Failed to convert Word document:', err);
+        // Keep going; user can download
+      }
+    };
+
+    const run = async () => {
+      setLoading(true);
+      setError(null);
+      setWordHtmlUrl(prev => {
+        if (prev && prev.startsWith('blob:')) {
+          URL.revokeObjectURL(prev);
+          revokedWordUrl = prev;
+        }
+        return null;
+      });
+      setDocumentUrl(prev => {
+        if (prev && prev.startsWith('blob:')) {
+          URL.revokeObjectURL(prev);
+          revokedDocUrl = prev;
+        }
+        return null;
+      });
+
+      if (!src) {
+        setError('No document URL provided');
+        setLoading(false);
+        return;
+      }
+
+      const isAuthenticated = src.includes('cloudfront.net') && (src.includes('/authenticated/') || src.includes('/org/'));
+      const ext = getFileExtension(src);
+
+      if (isAuthenticated) {
+        try {
+          const proxyUrl = `/api/document-proxy?url=${encodeURIComponent(src)}`;
+          const response = await fetch(proxyUrl, { credentials: 'include' });
+          const contentType = response.headers.get('content-type') || '';
+          const contentLength = response.headers.get('content-length') || '0';
+
+          if (!response.ok) {
+            throw new Error(`Failed to load document: ${response.status} ${response.statusText}`);
+          }
+
+          setFileType(contentType || 'application/octet-stream');
+          setFileSize(parseInt(contentLength || '0', 10));
+
+          const blob = await response.blob();
+          if (blob.size === 0) throw new Error('Document is empty');
+
+          const blobUrl = URL.createObjectURL(blob);
+          setDocumentUrl(blobUrl);
+
+          if (['doc', 'docx'].includes(ext)) {
+            await convertWordBlobToHtmlUrl(blob);
+          }
+        } catch (err: any) {
+          console.error('📄 [DocumentViewer] Failed to load document:', err);
+          setError(err.message || 'Failed to load document');
+          setDocumentUrl(null);
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        // Direct URL case: set for download/view; optionally try to convert Word via CORS fetch.
+        setDocumentUrl(src);
+        if (['doc', 'docx'].includes(ext)) {
+          try {
+            const resp = await fetch(src);
+            if (resp.ok) {
+              const blob = await resp.blob();
+              await convertWordBlobToHtmlUrl(blob);
+            }
+          } catch {
+            // Ignore CORS errors; user can still download
+          }
+        }
+        setLoading(false);
+      }
+    };
+
+    run();
+
+    return () => {
+      if (revokedDocUrl && revokedDocUrl.startsWith('blob:')) URL.revokeObjectURL(revokedDocUrl);
+      if (revokedWordUrl && revokedWordUrl.startsWith('blob:')) URL.revokeObjectURL(revokedWordUrl);
+    };
+  }, [src]);
+
+  useEffect(() => {
+    // Cleanup Word HTML URL on unmount
+    return () => {
+      if (wordHtmlUrl && wordHtmlUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(wordHtmlUrl);
+      }
+    };
+  }, [wordHtmlUrl]);
 
   const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return '0 Bytes';
@@ -167,6 +201,10 @@ export default function DocumentViewer({
   };
 
   const handleView = () => {
+    if (isWordDocument() && wordHtmlUrl) {
+      window.open(wordHtmlUrl, '_blank');
+      return;
+    }
     if (documentUrl) {
       window.open(documentUrl, '_blank');
     }
@@ -189,6 +227,11 @@ export default function DocumentViewer({
     // Word docs can be previewed via mammoth, others via native browser
     const previewableTypes = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'doc', 'docx'];
     return previewableTypes.includes(ext) || fileType.includes('pdf') || fileType.includes('image');
+  };
+
+  const getFileTypeIcon = (_contentType: string, _url: string): JSX.Element => {
+    // Minimal icon; extend to map by extension if needed
+    return <FileText className="w-10 h-10 text-gray-400" aria-hidden="true" />;
   };
 
   if (loading) {
@@ -248,20 +291,21 @@ export default function DocumentViewer({
         <div className="w-full bg-white flex items-center justify-center border border-gray-200 rounded-lg overflow-hidden" style={{ minHeight: '600px' }}>
           {fileType.includes('pdf') ? (
             <iframe
-              src={documentUrl}
+              src={documentUrl || undefined}
               className="w-full h-full"
               style={{ minHeight: '600px' }}
               title={fileName}
             />
-          ) : isWordDocument() && wordDocumentHtml ? (
-            <div
-              className="w-full h-full overflow-auto p-8 prose prose-sm max-w-none"
+          ) : isWordDocument() && wordHtmlUrl ? (
+            <iframe
+              src={wordHtmlUrl}
+              className="w-full h-full"
               style={{ minHeight: '600px' }}
-              dangerouslySetInnerHTML={{ __html: wordDocumentHtml }}
+              title={fileName}
             />
           ) : fileType.includes('image') ? (
             <img
-              src={documentUrl}
+              src={documentUrl || ''}
               alt={fileName}
               className="max-w-full max-h-full object-contain"
             />
@@ -317,25 +361,26 @@ export default function DocumentViewer({
     );
   }
 
-  // Full card mode (original) - similar updates
+  // Full card mode
   return (
     <div className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}>
       {canPreview() && (
         <div className="aspect-video bg-gray-50 flex items-center justify-center border-b border-gray-200">
           {fileType.includes('pdf') ? (
             <iframe
-              src={documentUrl}
+              src={documentUrl || undefined}
               className="w-full h-full"
               title={fileName}
             />
-          ) : isWordDocument() && wordDocumentHtml ? (
-            <div
-              className="w-full h-full overflow-auto p-8 prose prose-sm max-w-none"
-              dangerouslySetInnerHTML={{ __html: wordDocumentHtml }}
+          ) : isWordDocument() && wordHtmlUrl ? (
+            <iframe
+              src={wordHtmlUrl}
+              className="w-full h-full"
+              title={fileName}
             />
           ) : fileType.includes('image') ? (
             <img
-              src={documentUrl}
+              src={documentUrl || ''}
               alt={fileName}
               className="max-w-full max-h-full object-contain"
             />
