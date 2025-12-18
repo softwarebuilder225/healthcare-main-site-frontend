@@ -178,18 +178,6 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
           </div>
         )}
 
-        {/* Website */}
-        {websiteUrl && (
-          <div className="flex w-1/2 mb-2">
-            <ContactInfo
-              icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
-              title="Website"
-              value={websiteUrl}
-              linkType="url"
-            />
-          </div>
-        )}
-
         {/* Phone */}
         {phone && (
           <div className="flex w-1/2 mb-2">
@@ -198,6 +186,18 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
               title="Phone"
               value={phone}
               linkType="tel"
+            />
+          </div>
+        )}
+
+        {/* Website */}
+        {websiteUrl && (
+          <div className="flex w-1/2 mb-2">
+            <ContactInfo
+              icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
+              title="Website"
+              value={websiteUrl}
+              linkType="url"
             />
           </div>
         )}
