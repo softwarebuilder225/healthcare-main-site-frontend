@@ -94,22 +94,39 @@ export default function Modal({
 
   // Get modal size classes
   const getSizeClasses = () => {
+    let sizeClass;
+    let borderRadiusClass = "rounded-lg"; // Default
+
     switch (size) {
       case "sm":
-        return "max-w-sm";
+        sizeClass = "max-w-sm";
+        borderRadiusClass = "rounded-[12px]";
+        break;
       case "md":
-        return "max-w-md";
+        sizeClass = "max-w-md";
+        borderRadiusClass = "rounded-[14px]";
+        break;
       case "lg":
-        return "max-w-2xl";
+        sizeClass = "max-w-2xl";
+        borderRadiusClass = "rounded-[16px]";
+        break;
       case "xl":
-        return "max-w-4xl";
+        sizeClass = "max-w-4xl";
+        borderRadiusClass = "rounded-[20px]"; // 20px for xl
+        break;
       case "2xl":
-        return "max-w-6xl";
+        sizeClass = "max-w-6xl";
+        borderRadiusClass = "rounded-[20px]"; // 20px for 2xl
+        break;
       case "full":
-        return "max-w-full mx-4 my-4";
+        sizeClass = "max-w-full mx-4 my-4";
+        borderRadiusClass = "rounded-[20px]"; // 20px for full
+        break;
       default:
-        return "max-w-md";
+        sizeClass = "max-w-md";
     }
+
+    return `${sizeClass} ${borderRadiusClass}`;
   };
 
   // Don't render if not open
@@ -125,7 +142,7 @@ export default function Modal({
     >
       <div
         className={`
-          bg-white rounded-lg overflow-hidden w-full shadow-xl
+          bg-white overflow-hidden w-full shadow-xl
           transform transition-all duration-200 ease-out
           flex flex-col
           ${getSizeClasses()}
