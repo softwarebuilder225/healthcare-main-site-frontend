@@ -208,6 +208,18 @@ export default function StartModal({
                         className="border border-gray-300 rounded px-3 py-1 w-full"
                       />
                     )}
+                    {param.param_type === "organization" && (
+                      <input
+                        type="number"
+                        value={param.parameter_value}
+                        onChange={(e) =>
+                          handleInputChange(index, e.target.value)
+                        }
+                        readOnly
+                        disabled={loading}
+                        className="border border-gray-300 rounded px-3 py-1 w-full"
+                      />
+                    )}
                     {param.param_type === "select" && (
                       <select
                         value={param.parameter_value}

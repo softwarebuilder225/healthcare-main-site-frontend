@@ -61,6 +61,7 @@ export const ParameterFormModal = ({
     register,
     handleSubmit,
     reset,
+    setValue,
     watch,
     control,
     formState: { errors },
@@ -71,6 +72,12 @@ export const ParameterFormModal = ({
   });
 
   const watchedType = watch("param_type");
+
+  useEffect(() => {
+    if (watchedType === "organization") {
+      setValue("default", "", { shouldDirty: true });
+    }
+  }, [watchedType]);
 
   const onFormError: SubmitErrorHandler<ParameterForm> = (errors: any) => {
     console.log("Form validation errors:", errors);
@@ -195,6 +202,7 @@ export const ParameterFormModal = ({
                 <option value="text">Text</option>
                 <option value="number">Number</option>
                 <option value="select">Select</option>
+                <option value="organization">Organization</option>
               </select>
               {errors.param_type && (
                 <p className="mt-1 text-sm text-red-600">
@@ -204,14 +212,18 @@ export const ParameterFormModal = ({
             </div>
 
             <TextField
-              label="Default Value"
+              label={
+                watchedType === "organization" ? "Helper text" : "Default Value"
+              }
               fullWidth
-              required
+              required={watchedType !== "organization"}
               type={watchedType === "number" ? "number" : "text"}
               error={!!errors.default}
               helperText={errors.default?.message}
               placeholder={
-                watchedType === "number"
+                watchedType === "organization"
+                  ? "Hint which organization should be chosen here."
+                  : watchedType === "number"
                   ? "e.g., 32, 0.001"
                   : watchedType === "select"
                   ? "Must be one of the choices below"
