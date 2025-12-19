@@ -249,6 +249,9 @@ export default function OrganizationViewPage() {
     return null;
   }
 
+  const isVerified = orgDetails?.is_verified;
+  const isAIEnabled = orgDetails?.is_ehr_connected;
+
   const handleShare = async () => {
     if (!profileId) return;
     const shareUrl = `${window.location.origin}/o/${profileId}`;
@@ -313,11 +316,15 @@ export default function OrganizationViewPage() {
 
           <SiteInfoHeader
             orgName={orgDetails?.name || ""}
+            orgUqId={orgDetails?.org_uq_id || ""}
+            qrCodeUrl={orgDetails?.qr_code_url}
             locationLine={locationLine}
             phone={contactInfo?.phone}
             email={contactInfo?.email}
             websiteUrl={contactInfo?.website_url}
             socialProfiles={socialProfiles}
+            isVerified={isVerified}
+            isAIEnabled={isAIEnabled}
           />
         </div>
       </MainCard>

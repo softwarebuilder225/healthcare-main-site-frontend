@@ -960,6 +960,8 @@ export default function InformationPage() {
           {/* Right: Organization Info */}
           <SiteInfoHeader
             orgName={orgDetails?.name || ""}
+            orgUqId={orgDetails?.org_uq_id || ""}
+            qrCodeUrl={orgDetails?.qr_code_url || ""}
             locationLine={locationLine}
             phone={contactInfo?.phone}
             email={contactInfo?.email}

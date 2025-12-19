@@ -1,4 +1,6 @@
 import React from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   EditOutlined,
   MailOutlined,
@@ -22,6 +24,10 @@ interface SiteInfoHeaderProps {
   onViewProfile?: () => void;
   showEdit?: boolean;
   onEdit?: () => void;
+  isVerified?: boolean;
+  isAIEnabled?: boolean;
+  qrCodeUrl?: string;
+  orgUqId?: string;
 }
 
 const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
@@ -35,7 +41,12 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   onViewProfile,
   showEdit = false,
   onEdit,
+  isVerified = false,
+  isAIEnabled = false,
+  qrCodeUrl,
+  orgUqId,
 }) => {
+  const router = useRouter();
   return (
     <div className="flex-1">
       {/* Organization Name with View Profile and Edit buttons */}
@@ -63,13 +74,14 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
         )}
       </div>
 
-      {/* Location, Contact, Social Profiles */}
+      {/* Location, Contact, Social Profiles and Badges/QR Code */}
       <div className="flex items-start gap-4 pr-8">
+        {/* Left: Location, Contact, Social Profiles */}
         <div className="flex-1">
           {/* Location */}
           {locationLine && (
-            <p className="text-sm text-gray-600 mb-1">
-              <EnvironmentOutlined className="text-gray-500 pr-2" />
+            <p className="text-sm text-[#3E3E3E] mb-1">
+              <EnvironmentOutlined className="text-[#3E3E3E] pr-2" />
               {locationLine}
             </p>
           )}
@@ -86,7 +98,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             return (
               <>
                 {/* First line: phone and email if 3 items, otherwise all items */}
-                <div className="flex gap-1 mb-1">
+                <div className="flex gap-2 mb-1">
                   {phone && (
                     <ContactInfo
                       icon={<PhoneOutlined className="text-[#4A5565]" />}
@@ -138,6 +150,51 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             />
           </div>
         </div>
+
+        {/* Right: Badges and QR Code */}
+        {(isVerified || isAIEnabled || qrCodeUrl) && (
+          <div className="flex flex-row gap-2 items-end flex-shrink-0">
+            {isVerified && (
+              <Image
+                src="/images/Sites/verified_badge.svg"
+                alt="Verified"
+                width={73}
+                height={73}
+              />
+            )}
+            {isAIEnabled && (
+              <Image
+                src="/images/Sites/ai_enabled_badge.svg"
+                alt="AI Enabled"
+                width={73}
+                height={73}
+              />
+            )}
+            {qrCodeUrl && (
+              <div
+                onClick={() => {
+                  if (orgUqId) {
+                    router.push(`/qro/${orgUqId}`);
+                  }
+                }}
+                className={
+                  orgUqId
+                    ? "cursor-pointer hover:opacity-80 transition-opacity"
+                    : ""
+                }
+                title={orgUqId ? "Click to view QR code redirect" : undefined}
+              >
+                <Image
+                  src={qrCodeUrl}
+                  alt="QR Code"
+                  width={73}
+                  height={73}
+                  className="rounded"
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

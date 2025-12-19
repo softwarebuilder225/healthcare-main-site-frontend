@@ -1,8 +1,14 @@
 "use client";
-import React, { useState, useMemo } from "react";
+import React, {
+  useState,
+  useMemo,
+  useRef,
+  useEffect,
+  useCallback,
+} from "react";
 import { Icon } from "@iconify/react";
 import { EditOutlined } from "@ant-design/icons";
-import SiteImageSlider from "@/components/ui/SiteImageSlider";
+import ProfileImage from "@/components/ui/ProfileImage";
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import { isValidLatitude, isValidLongitude } from "@/utils";
 
@@ -33,90 +39,204 @@ const Photos: React.FC<PhotosProps> = ({
     );
   }, [latitude, longitude]);
 
-  // Determine initial tab: if coordinates exist, show map first; otherwise show gallery
-  const [showMap, setShowMap] = useState(hasValidCoordinates);
-  const hasPhotos = photos && photos.length > 0;
+  // Prepare slider items: photos first, then map (if coordinates exist)
+  const sliderItems = useMemo(() => {
+    const items: any[] = [];
+
+    // Add photos first
+    if (photos && photos.length > 0) {
+      photos.forEach((photo: any) => {
+        items.push({
+          type: "photo",
+          medium_url: photo.medium_url,
+          photo_url: photo.photo_url,
+          photo_url_large: photo.photo_url_large,
+          thumbnail_url: photo.thumbnail_url,
+          title: photo.title,
+        });
+      });
+    }
+
+    // Add map as last item if coordinates exist
+    if (hasValidCoordinates) {
+      items.push({
+        type: "map",
+        latitude,
+        longitude,
+        siteName,
+      });
+    }
+
+    return items;
+  }, [hasValidCoordinates, latitude, longitude, siteName, photos]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const nextSlide = useCallback(() => {
+    setCurrentIndex((prevIndex) =>
+      sliderItems && sliderItems.length > 0
+        ? prevIndex === sliderItems.length - 1
+          ? 0
+          : prevIndex + 1
+        : 0
+    );
+  }, [sliderItems.length]);
+
+  const prevSlide = useCallback(() => {
+    setCurrentIndex((prevIndex) =>
+      sliderItems && sliderItems.length > 0
+        ? prevIndex === 0
+          ? sliderItems.length - 1
+          : prevIndex - 1
+        : 0
+    );
+  }, [sliderItems.length]);
+
+  const goToSlide = useCallback((index: number) => {
+    setCurrentIndex(index);
+  }, []);
+
+  // Auto-play functionality
+  useEffect(() => {
+    if (isAutoPlaying && sliderItems && sliderItems.length > 1) {
+      intervalRef.current = setInterval(nextSlide, 4000);
+    } else if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [isAutoPlaying, nextSlide, sliderItems.length]);
+
+  const handleMouseEnter = () => {
+    setIsAutoPlaying(false);
+  };
+
+  const handleMouseLeave = () => {
+    setIsAutoPlaying(true);
+  };
+
+  // Check if current slide is a photo (not map)
+  const currentItem = sliderItems[currentIndex];
+  const isPhotoSlide = currentItem?.type === "photo";
+
+  // If no items, show empty state
+  if (!sliderItems || sliderItems.length === 0) {
+    return (
+      <div className={`w-full h-[250px] relative ${className}`}>
+        <div className="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center">
+          <p className="text-gray-500 text-sm">No photos or map available</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`w-full h-[350px] relative ${className}`}>
-      {/* Toggle Buttons */}
-      <div className="flex gap-2 mb-3">
-        {hasPhotos && (
-          <button
-            onClick={() => setShowMap(false)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-              !showMap
-                ? "bg-blue-100 text-blue-700 border border-blue-200"
-                : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
-            }`}
-          >
-            <Icon icon="tabler:photo" className="w-3 h-3 mr-1 inline" />
-            Gallery
-          </button>
-        )}
-        {hasValidCoordinates && (
-          <button
-            onClick={() => setShowMap(true)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-              showMap
-                ? "bg-blue-100 text-blue-700 border border-blue-200"
-                : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
-            }`}
-          >
-            <Icon icon="tabler:map-pin" className="w-3 h-3 mr-1 inline" />
-            Map
-          </button>
-        )}
-      </div>
-
-      {/* Edit Icon - Only show on Gallery tab */}
-      {!showMap && hasPhotos && onEdit && (
+    <div
+      className={`w-full h-[250px] relative group ${className}`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Edit Icon - Only show on photo slides */}
+      {isPhotoSlide && onEdit && (
         <button
           onClick={onEdit}
-          className="absolute top-12 right-0 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10 bg-white/80 rounded-md"
+          className="absolute top-0 right-0 p-1 text-gray-400 hover:text-gray-600 transition-colors z-20 bg-white/80 rounded-md"
           title="Edit photos"
         >
           <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
         </button>
       )}
 
-      {/* Conditional Rendering */}
-      {hasPhotos ? (
-        <>
-          {showMap && hasValidCoordinates ? (
-            <SiteLocationMap
-              latitude={latitude}
-              longitude={longitude}
-              siteName={siteName}
-              height="h-[250px]"
-              disableZoom={true}
-              removeButtons={true}
-            />
-          ) : (
-            <SiteImageSlider
-              siteName={siteName}
-              photos={photos}
-              showOverlay={true}
-              showDots={true}
-              showCounter={true}
-              pauseOnHover={true}
-            />
-          )}
-        </>
-      ) : hasValidCoordinates ? (
-        <SiteLocationMap
-          latitude={latitude}
-          longitude={longitude}
-          siteName={siteName}
-          height="h-[250px]"
-          disableZoom={true}
-          removeButtons={true}
-        />
-      ) : (
-        <div className="w-full h-[360px] bg-gray-100 rounded-lg flex items-center justify-center">
-          <p className="text-gray-500 text-sm">No photos or map available</p>
+      {/* Slider Container */}
+      <div className="relative w-full h-full rounded-lg overflow-hidden border border-gray-200">
+        {/* Slides */}
+        <div className="relative w-full h-full">
+          {sliderItems.map((item, index) => (
+            <div
+              key={index}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${
+                index === currentIndex ? "opacity-100 z-10" : "opacity-0 z-0"
+              }`}
+            >
+              {item.type === "photo" ? (
+                <ProfileImage
+                  src={
+                    item.photo_url_large ||
+                    item.medium_url ||
+                    item.photo_url ||
+                    ""
+                  }
+                  alt={item.title || siteName || "Site image"}
+                  fallbackSrc=""
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <SiteLocationMap
+                  latitude={item.latitude}
+                  longitude={item.longitude}
+                  siteName={item.siteName}
+                  useFullHeight={true}
+                  className="absolute inset-0 h-full w-full"
+                  disableZoom={true}
+                  removeButtons={true}
+                />
+              )}
+            </div>
+          ))}
         </div>
-      )}
+
+        {/* Navigation Arrows */}
+        {sliderItems.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={prevSlide}
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-200 shadow-lg z-20"
+              aria-label="Previous slide"
+            >
+              <Icon icon="tabler:chevron-left" className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-200 shadow-lg z-20"
+              aria-label="Next slide"
+            >
+              <Icon icon="tabler:chevron-right" className="w-4 h-4" />
+            </button>
+          </>
+        )}
+
+        {/* Dots Indicator */}
+        {sliderItems.length > 1 && (
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-2 z-20">
+            {sliderItems.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => goToSlide(index)}
+                className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                  index === currentIndex
+                    ? "bg-white scale-125"
+                    : "bg-white/50 hover:bg-white/75"
+                }`}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Image Counter */}
+        {sliderItems.length > 1 && (
+          <div className="absolute top-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded z-20">
+            {currentIndex + 1} / {sliderItems.length}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

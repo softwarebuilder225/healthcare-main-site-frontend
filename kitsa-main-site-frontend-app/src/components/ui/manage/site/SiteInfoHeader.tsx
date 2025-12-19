@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -12,7 +12,6 @@ import {
 import Button from "@/components/ui/Button";
 import ContactInfo from "@/components/ui/ContactInfo";
 import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
-import { hasAnySocialProfile } from "@/components/ui/manage/common/SocialProfiles";
 
 interface SiteInfoHeaderProps {
   siteName: string;
@@ -27,21 +26,15 @@ interface SiteInfoHeaderProps {
   email?: string;
   websiteUrl?: string;
   socialProfiles?: Record<string, string>;
-  primaryContactInfo?: {
-    name?: string;
-    role?: string;
-    email?: string;
-    phone?: string;
-  };
   // Optional props for manage version
-  showViewProfile?: boolean;
+  isManagePage?: boolean;
   onViewProfile?: () => void;
-  showEdit?: boolean;
   onEdit?: () => void;
-  // Optional props for public view
-  showBadges?: boolean;
+  onEditProfileId?: () => void;
   isVerified?: boolean;
   isAIEnabled?: boolean;
+  qrCodeUrl?: string;
+  kitsaId?: string;
 }
 
 const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
@@ -57,16 +50,17 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   email,
   websiteUrl,
   socialProfiles = {},
-  primaryContactInfo,
-  showViewProfile = false,
+  isManagePage = false,
   onViewProfile,
-  showEdit = false,
   onEdit,
-  showBadges = false,
+  onEditProfileId,
   isVerified = false,
   isAIEnabled = false,
+  qrCodeUrl,
+  kitsaId,
 }) => {
   const router = useRouter();
+  const [isAddressExpanded, setIsAddressExpanded] = useState(false);
 
   // Build full address
   const fullAddress = [
@@ -82,8 +76,8 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
       {/* Site Name with View Profile and Edit buttons */}
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold text-[#133882]">{siteName}</h1>
-          {showViewProfile && onViewProfile && (
+          <h1 className="text-xl font-semibold text-gray-800">{siteName}</h1>
+          {isManagePage && onViewProfile && (
             <Button
               variant="quaternary"
               size="small"
@@ -93,7 +87,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             />
           )}
         </div>
-        {showEdit && onEdit && (
+        {isManagePage && onEdit && (
           <button
             onClick={onEdit}
             className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
@@ -106,14 +100,56 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
 
       {/* Profile ID */}
       {profileId && (
-        <p className="text-[#3E3E3E] text-sm mb-2">
-          Profile ID: {String(profileId)}
-        </p>
+        <div className="flex items-center gap-2 mb-2">
+          <p className="text-[#3E3E3E] text-sm">
+            {isManagePage
+              ? `Profile ID: ${String(profileId)}`
+              : `${String(profileId)}`}
+          </p>
+          {isManagePage && onEditProfileId && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditProfileId();
+              }}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+              title="Edit profile ID"
+            >
+              <EditOutlined style={{ fontSize: "14px", color: "#4A5565" }} />
+            </button>
+          )}
+        </div>
       )}
 
-      {/* Badges or Claim Site */}
-      {(isVerified || isAIEnabled) && (
-        <div className="flex gap-2 mb-2">
+      {/* Address */}
+      {(fullAddress || locationLine) && (
+        <div className="text-[#3E3E3E] text-sm mb-2 flex items-start gap-2">
+          <EnvironmentOutlined className="text-[#3E3E3E] mt-0.5 flex-shrink-0" />
+          <div className="flex-1 min-w-0">
+            <span
+              className={`break-words leading-relaxed ${
+                !isAddressExpanded ? "line-clamp-1" : ""
+              } ${fullAddress || locationLine ? "cursor-pointer" : ""}`}
+              onClick={() => {
+                if (fullAddress || locationLine) {
+                  setIsAddressExpanded(!isAddressExpanded);
+                }
+              }}
+              title={
+                isAddressExpanded
+                  ? "Click to collapse"
+                  : "Click to see full address"
+              }
+            >
+              {fullAddress || locationLine}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Badges and QR Code - Show in one line */}
+      {(isVerified || isAIEnabled || qrCodeUrl) && (
+        <div className="flex gap-2 mb-2 items-center">
           {isVerified && (
             <Image
               src="/images/Sites/verified_badge.svg"
@@ -130,9 +166,99 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
               height={73}
             />
           )}
+          {qrCodeUrl && (
+            <div
+              onClick={() => {
+                if (kitsaId) {
+                  router.push(`/qrs/${kitsaId}`);
+                }
+              }}
+              className={
+                kitsaId
+                  ? "cursor-pointer hover:opacity-80 transition-opacity"
+                  : ""
+              }
+              title={kitsaId ? "Click to view QR code redirect" : undefined}
+            >
+              <Image
+                src={qrCodeUrl}
+                alt="QR Code"
+                width={73}
+                height={73}
+                className="rounded"
+              />
+            </div>
+          )}
         </div>
       )}
-      {!isVerified && !isAIEnabled && !showEdit && (
+
+      {/* Contact Information */}
+      {(() => {
+        const contactItems = [
+          phone && { type: "phone", value: phone },
+          email && { type: "email", value: email },
+          websiteUrl && { type: "website", value: websiteUrl },
+        ].filter(Boolean);
+        const hasThreeItems = contactItems.length === 3;
+
+        return (
+          <div className="mb-2">
+            {/* First line: phone and email if 3 items, otherwise all items */}
+            <div className="flex gap-3 mb-2">
+              {phone && (
+                <ContactInfo
+                  icon={<PhoneOutlined className="text-sm text-[#4A5565]" />}
+                  title="Phone"
+                  value={phone}
+                  linkType="tel"
+                  showTitle={false}
+                />
+              )}
+              {email && (
+                <ContactInfo
+                  icon={<MailOutlined className="text-sm text-[#4A5565]" />}
+                  title="Email"
+                  value={email}
+                  linkType="mailto"
+                  showTitle={false}
+                />
+              )}
+              {websiteUrl && !hasThreeItems && (
+                <ContactInfo
+                  icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
+                  title="Website"
+                  value={websiteUrl}
+                  linkType="url"
+                  showTitle={false}
+                />
+              )}
+            </div>
+            {/* Second line: website only if 3 items */}
+            {hasThreeItems && websiteUrl && (
+              <div className="flex gap-3 mb-2">
+                <ContactInfo
+                  icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
+                  title="Website"
+                  value={websiteUrl}
+                  linkType="url"
+                  showTitle={false}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Social Profiles */}
+      <div className="flex gap-3 items-center mb-2">
+        <SocialProfiles
+          socialProfiles={socialProfiles}
+          iconOnly={true}
+          className=""
+        />
+      </div>
+
+      {!isVerified && !isAIEnabled && !isManagePage && (
         <div className="flex gap-2 mb-2">
           <div className="flex flex-col md:flex-row gap-2 justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
             <div className="flex flex-col">
@@ -157,62 +283,6 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
           </div>
         </div>
       )}
-
-      {/* Address */}
-      {(fullAddress || locationLine) && (
-        <p className="text-[#3E3E3E] text-sm mb-2">
-          <EnvironmentOutlined className="text-gray-500 mr-2" />
-          {fullAddress || locationLine}
-        </p>
-      )}
-
-      {/* Contact Information */}
-      <div className="flex flex-wrap mt-2 mb-2">
-        {/* Email */}
-        {email && (
-          <div className="flex w-1/2 mb-2">
-            <ContactInfo
-              icon={<MailOutlined className="text-sm text-[#4A5565]" />}
-              title="Email"
-              value={email}
-              linkType="mailto"
-            />
-          </div>
-        )}
-
-        {/* Phone */}
-        {phone && (
-          <div className="flex w-1/2 mb-2">
-            <ContactInfo
-              icon={<PhoneOutlined className="text-sm text-[#4A5565]" />}
-              title="Phone"
-              value={phone}
-              linkType="tel"
-            />
-          </div>
-        )}
-
-        {/* Website */}
-        {websiteUrl && (
-          <div className="flex w-1/2 mb-2">
-            <ContactInfo
-              icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
-              title="Website"
-              value={websiteUrl}
-              linkType="url"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Social Profiles */}
-      <div className="flex gap-3 items-center">
-        <SocialProfiles
-          socialProfiles={socialProfiles}
-          iconOnly={true}
-          className=""
-        />
-      </div>
     </div>
   );
 };

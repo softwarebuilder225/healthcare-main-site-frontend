@@ -382,10 +382,10 @@ export default function SiteViewPage() {
               email={siteDetails?.email}
               websiteUrl={siteDetails?.website_url}
               socialProfiles={socialProfiles}
-              primaryContactInfo={primaryContact}
-              showBadges={true}
               isVerified={isVerified}
               isAIEnabled={isAIEnabled}
+              qrCodeUrl={siteDetails?.qr_code_url}
+              kitsaId={siteDetails?.kitsa_id}
             />
           </div>
         </div>

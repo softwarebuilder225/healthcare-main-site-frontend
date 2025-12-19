@@ -182,6 +182,11 @@ const SyncGoogleMapsDataSchema = Yup.object().shape({
   photo_ids: Yup.array().of(Yup.string()).optional(),
 });
 
+// QR Code Redirect schema
+const GetSiteQRRedirectSchema = Yup.object().shape({
+  kitsa_id: Yup.string().required("kitsa_id is required"),
+});
+
 // Sites List
 export const getManagedSites = async (data: ManageSiteFilter = {}) => {
   try {
@@ -599,6 +604,59 @@ export const syncSiteDataGoogleMaps = async (data: {
     } else {
       throw new Error(
         "An unexpected error occurred while syncing site data with Google Maps"
+      );
+    }
+  }
+};
+
+// Get Site QR Code Redirect URL
+export const getSiteQRRedirect = async (data: { kitsa_id: string }) => {
+  try {
+    await GetSiteQRRedirectSchema.validate(data);
+
+    // Make request with maxRedirects: 0 to intercept the redirect
+    // This allows us to get the Location header without following the redirect
+    const response = await apiClient.get(
+      `/profile/sites/qrs/${data.kitsa_id}`,
+      {
+        maxRedirects: 0,
+        validateStatus: (status) =>
+          status === 301 || status === 302 || status === 200,
+      }
+    );
+
+    // Extract redirect URL from Location header
+    const redirectUrl =
+      response.headers?.location ||
+      response.headers?.["location"] ||
+      response.headers?.["Location"];
+
+    if (!redirectUrl) {
+      // If no redirect header, the request might have been followed
+      // In that case, check if we got a successful response
+      if (response.status === 200) {
+        throw new Error(
+          "Redirect was followed automatically. Unable to extract redirect URL."
+        );
+      }
+      throw new Error("No redirect URL found in response");
+    }
+
+    return {
+      status: "success",
+      redirect_url: redirectUrl,
+      kitsa_id: data.kitsa_id,
+    };
+  } catch (error: any) {
+    // Handle 404 errors
+    if (error?.response?.status === 404) {
+      throw new Error("Site not found for the given kitsa_id");
+    }
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while getting site QR redirect"
       );
     }
   }

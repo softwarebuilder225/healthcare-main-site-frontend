@@ -5,6 +5,7 @@ import { normalizeUrl } from "@/utils";
 interface ContactInfoProps {
   icon: React.ReactNode;
   title?: string;
+  showTitle?: boolean;
   value?: string | null;
   href?: string;
   linkType?: "mailto" | "url" | "tel" | null;
@@ -17,6 +18,7 @@ interface ContactInfoProps {
 const ContactInfo: React.FC<ContactInfoProps> = ({
   icon,
   title,
+  showTitle = true,
   value,
   href,
   linkType,
@@ -82,7 +84,9 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
         {icon}
       </span>
       <div className="flex flex-col min-w-0 flex-1">
-        {title && <span className="text-sm text-[#3E3E3E]">{title}</span>}
+        {showTitle && title && (
+          <span className="text-sm text-[#3E3E3E]">{title}</span>
+        )}
         {shouldShowAsLink && finalHref ? (
           <a
             href={finalHref}

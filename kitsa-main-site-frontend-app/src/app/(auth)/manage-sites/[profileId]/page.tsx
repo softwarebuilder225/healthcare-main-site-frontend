@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChipItems from "@/components/ui/ChipItems";
 import ProfileInfoModal from "@/components/ui/manage/site/ProfileInfoModal";
+import ProfileIdModal from "@/components/ui/manage/site/ProfileIdModal";
 import PrimaryContactModal from "@/components/ui/manage/site/PrimaryContactModal";
 import QASectionModal from "@/components/ui/manage/site/QASectionModal";
 import OverviewCard from "@/components/ui/manage/site/OverviewCard";
@@ -66,6 +67,7 @@ export default function SiteManagePage() {
   const [siteDetails, setSiteDetails] = useState<any>(null);
   const [modalLoading, setModalLoading] = useState(false);
   const [isProfileInfoModalOpen, setIsProfileInfoModalOpen] = useState(false);
+  const [isProfileIdModalOpen, setIsProfileIdModalOpen] = useState(false);
   const [isPrimaryContactModalOpen, setIsPrimaryContactModalOpen] =
     useState(false);
   const [isQAModalOpen, setIsQAModalOpen] = useState(false);
@@ -332,9 +334,35 @@ export default function SiteManagePage() {
     }
   };
 
+  const handleUpdateProfileId = async (newProfileId: string) => {
+    if (!siteDetails?.site_id) {
+      showErrorToast("Site ID is missing. Please refresh the page.");
+      return;
+    }
+
+    if (newProfileId === String(profileId)) {
+      showErrorToast("Profile ID is the same as the current one.");
+      return;
+    }
+
+    try {
+      setModalLoading(true);
+      await updateSiteProfileId({
+        current_profile_id: String(profileId),
+        new_profile_id: newProfileId,
+      });
+      showSuccessToast("Profile ID updated successfully");
+      setIsProfileIdModalOpen(false);
+      router.push(`/manage-sites/${newProfileId}`);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update profile ID");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
   const handleUpdateProfileInfo = async (updates: {
     name?: string;
-    profile_id?: string;
     address?: Record<string, string | number>;
     contact?: { website_url?: string; phone?: string; email?: string };
     socialProfiles?: Record<string, string>;
@@ -447,18 +475,6 @@ export default function SiteManagePage() {
             ...updates.socialProfiles,
           }));
         }
-      }
-
-      // Update profile ID if changed (must be last since it redirects)
-      if (updates.profile_id && updates.profile_id !== String(profileId)) {
-        await updateSiteProfileId({
-          current_profile_id: String(profileId),
-          new_profile_id: updates.profile_id,
-        });
-        showSuccessToast("Profile information updated");
-        setIsProfileInfoModalOpen(false);
-        router.push(`/manage-sites/${updates.profile_id}`);
-        return;
       }
 
       showSuccessToast("Profile information updated");
@@ -728,14 +744,19 @@ export default function SiteManagePage() {
       const response = await getLocationDataGoogleMaps(requestData);
 
       if (response.status === "success") {
-        const data = Array.isArray(response?.google_maps_data?.data)
-          ? response.google_maps_data.data[0]
-          : response?.google_maps_data?.data ||
-            response?.google_maps_data ||
-            {};
-        setGoogleMapsData(data);
-        setIsGoogleMapsModalOpen(true);
-        showSuccessToast("Google Maps data fetched successfully!");
+        // Extract data from nested structure: response.data.google_maps_data.data[0]
+        const googleMapsData = response?.data?.google_maps_data;
+        const data = Array.isArray(googleMapsData?.data)
+          ? googleMapsData.data[0]
+          : googleMapsData?.data || googleMapsData || response?.data || {};
+
+        if (data && Object.keys(data).length > 0) {
+          setGoogleMapsData(data);
+          setIsGoogleMapsModalOpen(true);
+          showSuccessToast("Google Maps data fetched successfully!");
+        } else {
+          showErrorToast("No data found in Google Maps response");
+        }
       } else {
         showErrorToast(response.message || "Failed to fetch Google Maps data");
       }
@@ -1246,13 +1267,14 @@ export default function SiteManagePage() {
               email={siteDetails?.email}
               websiteUrl={siteDetails?.website_url}
               socialProfiles={formData}
-              primaryContactInfo={primaryContact}
-              showViewProfile={true}
+              isManagePage={true}
               onViewProfile={() => {
                 window.open(`/s/${profileId}`, "_blank");
               }}
-              showEdit={true}
               onEdit={() => setIsProfileInfoModalOpen(true)}
+              onEditProfileId={() => setIsProfileIdModalOpen(true)}
+              qrCodeUrl={siteDetails?.qr_code_url}
+              kitsaId={siteDetails?.kitsa_id}
             />
           </div>
         </div>
@@ -1442,6 +1464,15 @@ export default function SiteManagePage() {
         />
       )}
 
+      {/* ProfileIdModal - Modal for editing profile ID */}
+      <ProfileIdModal
+        isOpen={isProfileIdModalOpen}
+        onClose={() => setIsProfileIdModalOpen(false)}
+        onConfirm={handleUpdateProfileId}
+        currentProfileId={String(profileId)}
+        loading={modalLoading}
+      />
+
       {/* ProfileInfoModal - Combined modal for name, address, contact, and social profiles */}
       {siteDetails && (
         <ProfileInfoModal
@@ -1450,7 +1481,6 @@ export default function SiteManagePage() {
           onConfirm={handleUpdateProfileInfo}
           currentData={{
             name: siteDetails?.locations?.[0]?.name || "",
-            profile_id: String(profileId),
             address: {
               address: addressDetails.address || "",
               address2: addressDetails.address2 || "",

@@ -100,6 +100,11 @@ const SyncGoogleMapsDataSchema = Yup.object().shape({
   photo_ids: Yup.array().of(Yup.string()).optional(),
 });
 
+// QR Code Redirect schema
+const GetOrgQRRedirectSchema = Yup.object().shape({
+  org_uq_id: Yup.string().required("org_uq_id is required"),
+});
+
 export const getOrgs = async (data: GetOrgsData) => {
   try {
     await GetOrgsDataSchema.validate(data);
@@ -790,6 +795,56 @@ export const syncSiteDataGoogleMaps = async (data: {
     } else {
       throw new Error(
         "An unexpected error occurred while syncing site data with Google Maps"
+      );
+    }
+  }
+};
+
+// Get Organization QR Code Redirect URL
+export const getOrgQRRedirect = async (data: { org_uq_id: string }) => {
+  try {
+    await GetOrgQRRedirectSchema.validate(data);
+
+    // Make request with maxRedirects: 0 to intercept the redirect
+    // This allows us to get the Location header without following the redirect
+    const response = await apiClient.get(`/profile/org/qro/${data.org_uq_id}`, {
+      maxRedirects: 0,
+      validateStatus: (status) =>
+        status === 301 || status === 302 || status === 200,
+    });
+
+    // Extract redirect URL from Location header
+    const redirectUrl =
+      response.headers?.location ||
+      response.headers?.["location"] ||
+      response.headers?.["Location"];
+
+    if (!redirectUrl) {
+      // If no redirect header, the request might have been followed
+      // In that case, check if we got a successful response
+      if (response.status === 200) {
+        throw new Error(
+          "Redirect was followed automatically. Unable to extract redirect URL."
+        );
+      }
+      throw new Error("No redirect URL found in response");
+    }
+
+    return {
+      status: "success",
+      redirect_url: redirectUrl,
+      org_uq_id: data.org_uq_id,
+    };
+  } catch (error: any) {
+    // Handle 404 errors
+    if (error?.response?.status === 404) {
+      throw new Error("Organization not found for the given org_uq_id");
+    }
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while getting organization QR redirect"
       );
     }
   }
