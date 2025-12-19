@@ -171,7 +171,8 @@ const ExpandedRow = ({
               row={updatedRow}
               api={updateSiteBadges}
               buildPayload={(row, status) => ({
-                site_id: row.site_id,
+                // use profile_id per updated API
+                profile_id: row.profile_id,
                 is_verified: status === "verified" ? true : false,
               })}
               availableStatus={verifiedStatus}
@@ -194,7 +195,8 @@ const ExpandedRow = ({
               row={updatedRow}
               api={updateSiteBadges}
               buildPayload={(row, status) => ({
-                site_id: row.site_id,
+                // use profile_id per updated API
+                profile_id: row.profile_id,
                 is_ehr_connected: status === "yes" ? true : false,
               })}
               availableStatus={[
@@ -552,7 +554,8 @@ export default function SiteCurationMainPage() {
         site.site_id === siteId
           ? {
               ...site,
-              is_verified: updatedStatus === "yes" ? true : false,
+              // corrected to match "verified"/"unverified" values
+              is_verified: updatedStatus === "verified" ? true : false,
             }
           : site
       )

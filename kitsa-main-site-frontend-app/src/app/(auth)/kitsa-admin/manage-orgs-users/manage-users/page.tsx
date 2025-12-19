@@ -31,7 +31,6 @@ import {
   updateOrgUserRole,
   updateOrgUserProfile,
   deleteUser,
-  checkUserEmail,
 } from "@/app/api/kitsa-admin/users";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { SelectOption } from "@/types/sites/site-finder";
@@ -96,7 +95,7 @@ export default function UserManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -145,7 +144,7 @@ export default function UserManagementPage() {
     if (!activeOrganization?.id) return true;
     if (row.org_name === "No Organization") return true; // Cannot edit users without organization
 
-    if (row.org_uq_id === "kitsa") {
+    if ((row.org_name || "").toLowerCase() === "kitsa") {
       if (row.role === "superadmin") return true;
       if (row.role === "admin") return activeOrganization.role !== "superadmin"; // Only allow editing if the current user is not an admin or superadmin
       return !["admin", "superadmin"].includes(activeOrganization.role);
@@ -186,7 +185,7 @@ export default function UserManagementPage() {
 
   useEffect(() => {
     setSelectedRows({});
-  }, filteredData);
+  }, [filteredData]);
 
   // Auto-dismiss page messages after 5 seconds
   useEffect(() => {
@@ -372,7 +371,7 @@ export default function UserManagementPage() {
         );
         showSuccessToast(
           response?.message ||
-            "User has been completely removed from the system"
+          "User has been completely removed from the system"
         );
         handleCloseDeleteUserModal();
         setSelectedRows({});
@@ -557,11 +556,10 @@ export default function UserManagementPage() {
       sortable: true,
       renderCell: (row: OrgUserData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.is_email_verified
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
               ? "bg-green-100 text-green-800"
               : "bg-red-100 text-red-800"
-          }`}
+            }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
@@ -724,17 +722,17 @@ export default function UserManagementPage() {
 
       const payload = isReset
         ? {
-            role: undefined,
-            email: undefined,
-            name: undefined,
-            org_id: undefined,
-          }
+          role: undefined,
+          email: undefined,
+          name: undefined,
+          org_id: undefined,
+        }
         : {
-            role: getFilterValue("role"),
-            email: getFilterValue("email"),
-            name: getFilterValue("name"),
-            org_id: getFilterValue("org_id"),
-          };
+          role: getFilterValue("role"),
+          email: getFilterValue("email"),
+          name: getFilterValue("name"),
+          org_id: getFilterValue("org_id"),
+        };
 
       const cleanPayload = Object.fromEntries(
         Object.entries(payload).filter(
@@ -800,9 +798,9 @@ export default function UserManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );
