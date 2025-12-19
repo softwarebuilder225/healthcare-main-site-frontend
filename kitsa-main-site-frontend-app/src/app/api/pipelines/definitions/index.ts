@@ -25,7 +25,9 @@ const pipelineDefinitionCreateSchema = Yup.object().shape({
     .of(
       Yup.object().shape({
         name: Yup.string().required(),
-        param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
+        param_type: Yup.string()
+          .oneOf(["text", "number", "select", "organization"])
+          .required(),
         default: Yup.string().required(),
         choices: Yup.array(Yup.string()).notRequired(),
       })
@@ -45,7 +47,9 @@ const pipelineDefinitionUpdateSchema = Yup.object().shape({
       Yup.object().shape({
         id: Yup.number().nullable(),
         name: Yup.string().required(),
-        param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
+        param_type: Yup.string()
+          .oneOf(["text", "number", "select", "organization"])
+          .required(),
         default: Yup.string().required(),
         choices: Yup.array(Yup.string()).notRequired(),
       })
@@ -57,7 +61,9 @@ const pipelineParameterSchema = Yup.object().shape({
   parameters: Yup.array(
     Yup.object().shape({
       name: Yup.string().required(),
-      param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
+      param_type: Yup.string()
+        .oneOf(["text", "number", "select", "organization"])
+        .required(),
       default: Yup.string().required(),
       choices: Yup.array(Yup.string()).notRequired(),
       stages: Yup.array(
