@@ -475,6 +475,3 @@ body {
     margin: 0.5rem 0;
   }
 }
-
-/* e.g., in globals.css */
-html { scrollbar-gutter: stable both-edges; }

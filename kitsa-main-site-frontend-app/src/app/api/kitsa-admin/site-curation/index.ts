@@ -209,11 +209,21 @@ const UpdateSiteTagsNotesSchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
-const UpdateSiteBadgesSchema = Yup.object().shape({
-  site_id: Yup.number().required(),
-  is_verified: Yup.boolean().optional(),
-  is_ehr_connected: Yup.boolean().optional(),
-});
+const UpdateSiteBadgesSchema = Yup.object()
+  .shape({
+    profile_id: Yup.string().required("Profile ID is required"),
+    is_verified: Yup.boolean().optional(),
+    is_ehr_connected: Yup.boolean().optional(),
+  })
+  .test(
+    "at-least-one",
+    "At least one of is_verified or is_ehr_connected must be provided",
+    (value) =>
+      value !== undefined &&
+      value !== null &&
+      (typeof value.is_verified === "boolean" ||
+        typeof value.is_ehr_connected === "boolean")
+  );
 
 const UpdateOrgSiteAssociationSchema = Yup.object().shape({
   site_id: Yup.number().required(),
@@ -537,7 +547,11 @@ export const updateSiteTagsNotes = async (data: any) => {
   }
 };
 
-export const updateSiteBadges = async (data: any) => {
+export const updateSiteBadges = async (data: {
+  profile_id: string;
+  is_verified?: boolean;
+  is_ehr_connected?: boolean;
+}) => {
   try {
     await UpdateSiteBadgesSchema.validate(data);
     const response = await apiClient.post(`/curation/update/badges`, data);
