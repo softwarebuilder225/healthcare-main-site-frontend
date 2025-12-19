@@ -43,6 +43,7 @@ import { DeletePipelineConfirmModal } from "./DeleteModal";
 import PipelineParameterModal from "./ParameterModal";
 import StartModal from "./StartModal";
 import { PipelineTemplate } from "@/types/pipeline_templates";
+import { AdminOrganization } from "@/types/user";
 import { formatDate } from "@/utils/datetime";
 import RecurringRunModal from "./RecurringRunModal";
 
@@ -71,6 +72,7 @@ export default function PipelineDefinitionsPage() {
     },
   ];
   const [templates, setTemplates] = useState<PipelineTemplate[]>([]);
+  const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
@@ -179,17 +181,49 @@ export default function PipelineDefinitionsPage() {
     setShowStartModal(true);
   };
 
+  // ✅ Refactored: Initial load with Promise.all
   useEffect(() => {
-    websiteGeneralFilterValues({ module: "kitsa_admin_manage_pipelines" })
-      .then(({ pipelines }) => {
-        setTemplates(pipelines);
-      })
-      .catch((error: any) => {
-        console.error(error?.message || "Failed to fetch pipeline templates");
-      });
-  }, []);
+    const fetchInitialData = async () => {
+      setLoading(true);
+      try {
+        const [templatesResponse, orgsResponse, pipelinesResponse] =
+          await Promise.all([
+            websiteGeneralFilterValues({
+              module: "kitsa_admin_manage_pipelines",
+            }),
+            websiteGeneralFilterValues({ module: "all_org_list" }),
+            filterPipelineDefinitions({
+              keyword: filters.find((f) => f.key === "keyword")?.value || "",
+              page: pagination.page - 1,
+              limit: pagination.pageSize,
+            }),
+          ]);
 
+        const { organizations = [] } = orgsResponse;
+
+        setTemplates(templatesResponse.pipelines);
+        setOrganizations(organizations);
+        setData(pipelinesResponse.data.pipelines);
+        setPagination((p) => ({
+          ...p,
+          total: pipelinesResponse.data.pagination.total_items,
+        }));
+      } catch (error) {
+        console.error("Failed to fetch initial data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInitialData();
+  }, []); // Run only on mount
+
+  // ✅ Separate effect for pagination changes
   useEffect(() => {
+    // Skip on initial mount (already handled by fetchInitialData)
+    if (pagination.page === 1 && pagination.pageSize === 25) {
+      return;
+    }
     fetchPipelines(false);
   }, [pagination.page, pagination.pageSize]);
 
@@ -439,6 +473,7 @@ export default function PipelineDefinitionsPage() {
         onSave={onSave}
         mode={editMode ? "edit" : "add"}
         templates={templates}
+        organizations={organizations}
       />
       <DeletePipelineConfirmModal
         isOpen={showDeleteModal}

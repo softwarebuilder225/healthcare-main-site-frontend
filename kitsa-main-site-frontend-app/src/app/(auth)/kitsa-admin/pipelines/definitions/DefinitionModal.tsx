@@ -24,6 +24,7 @@ import {
   PipelineStageTemplate,
   PipelineTemplate,
 } from "@/types/pipeline_templates";
+import { AdminOrganization } from "@/types/user";
 import Autocomplete from "@/components/ui/Autocomplete";
 import PipelineParameter from "@/components/ui/kitsa-admin/pipelines/PipelineParamter";
 
@@ -77,6 +78,7 @@ export default function PipelineDefinitionModal({
   onSave,
   mode = "edit",
   templates,
+  organizations,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -84,6 +86,7 @@ export default function PipelineDefinitionModal({
   onSave: (data: any) => Promise<void>;
   mode?: "add" | "edit";
   templates: PipelineTemplate[];
+  organizations: AdminOrganization[];
 }) {
   const [loading, setLoading] = useState(false);
   const [selectedStage, setSelectedStage] =
@@ -303,7 +306,8 @@ export default function PipelineDefinitionModal({
       setParameters(
         template.parameters.map((item) => ({
           ...item,
-          default: item.default.toString(),
+          default:
+            item.param_type === "organization" ? "" : item.default.toString(),
         }))
       );
     }
@@ -609,7 +613,8 @@ export default function PipelineDefinitionModal({
                     <PipelineParameter
                       parameter={param}
                       value={param.default}
-                      readonly={param.readonly || mode === "edit"}
+                      readonly={param.readonly}
+                      organizations={organizations}
                       onChange={(newValue) => {
                         const updatedParameters = parameters.map((param, idx) =>
                           idx === index
