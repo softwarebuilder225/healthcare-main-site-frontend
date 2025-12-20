@@ -128,6 +128,8 @@ export default function SiteManagePage() {
       });
       if (responseData.status === "success") {
         setSiteDetails(responseData.data);
+      } else {
+        showErrorToast(responseData.message || "Failed to fetch site details.");
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch site details.");
@@ -205,6 +207,8 @@ export default function SiteManagePage() {
       });
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
+      } else {
+        showErrorToast(responseData.message || "Failed to fetch site photos.");
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch site photos.");

@@ -316,6 +316,7 @@ export default function OrganizationViewPage() {
 
           <SiteInfoHeader
             orgName={orgDetails?.name || ""}
+            profileId={String(profileId)}
             orgUqId={orgDetails?.org_uq_id || ""}
             qrCodeUrl={orgDetails?.qr_code_url}
             locationLine={locationLine}

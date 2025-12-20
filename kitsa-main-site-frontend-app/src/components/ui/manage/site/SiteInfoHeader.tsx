@@ -99,12 +99,10 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
       </div>
 
       {/* Profile ID */}
-      {profileId && (
+      {isManagePage && profileId && (
         <div className="flex items-center gap-2 mb-2">
           <p className="text-[#3E3E3E] text-sm">
-            {isManagePage
-              ? `Profile ID: ${String(profileId)}`
-              : `${String(profileId)}`}
+            Profile ID: {String(profileId)}
           </p>
           {isManagePage && onEditProfileId && (
             <button

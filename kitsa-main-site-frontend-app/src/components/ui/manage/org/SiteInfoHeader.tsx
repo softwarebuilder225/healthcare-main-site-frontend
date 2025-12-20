@@ -14,15 +14,15 @@ import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 
 interface SiteInfoHeaderProps {
   orgName: string;
+  profileId?: string;
   locationLine?: string;
   phone?: string;
   email?: string;
   websiteUrl?: string;
   socialProfiles?: Record<string, string>;
   // Optional props for manage version
-  showViewProfile?: boolean;
+  isManagePage?: boolean;
   onViewProfile?: () => void;
-  showEdit?: boolean;
   onEdit?: () => void;
   isVerified?: boolean;
   isAIEnabled?: boolean;
@@ -32,14 +32,14 @@ interface SiteInfoHeaderProps {
 
 const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   orgName,
+  profileId,
   locationLine,
   phone,
   email,
   websiteUrl,
   socialProfiles = {},
-  showViewProfile = false,
+  isManagePage = false,
   onViewProfile,
-  showEdit = false,
   onEdit,
   isVerified = false,
   isAIEnabled = false,
@@ -53,7 +53,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-bold text-gray-800">{orgName}</h1>
-          {showViewProfile && onViewProfile && (
+          {isManagePage && onViewProfile && (
             <Button
               variant="quaternary"
               size="small"
@@ -63,7 +63,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             />
           )}
         </div>
-        {showEdit && onEdit && (
+        {isManagePage && onEdit && (
           <button
             onClick={onEdit}
             className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
@@ -73,6 +73,14 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
           </button>
         )}
       </div>
+
+      {isManagePage && profileId && (
+        <div className="flex items-center gap-2 mb-2">
+          <p className="text-[#3E3E3E] text-sm">
+            Profile ID: {String(profileId)}
+          </p>
+        </div>
+      )}
 
       {/* Location, Contact, Social Profiles and Badges/QR Code */}
       <div className="flex items-start gap-4 pr-8">

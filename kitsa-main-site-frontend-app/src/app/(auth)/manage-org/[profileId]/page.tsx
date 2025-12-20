@@ -961,17 +961,17 @@ export default function InformationPage() {
           <SiteInfoHeader
             orgName={orgDetails?.name || ""}
             orgUqId={orgDetails?.org_uq_id || ""}
+            profileId={String(profileId)}
             qrCodeUrl={orgDetails?.qr_code_url || ""}
             locationLine={locationLine}
             phone={contactInfo?.phone}
             email={contactInfo?.email}
             websiteUrl={contactInfo?.website_url}
             socialProfiles={formData}
-            showViewProfile={true}
+            isManagePage={true}
             onViewProfile={() => {
               window.open(`/o/${profileId}`, "_blank");
             }}
-            showEdit={true}
             onEdit={() => setIsProfileInfoModalOpen(true)}
           />
         </div>
