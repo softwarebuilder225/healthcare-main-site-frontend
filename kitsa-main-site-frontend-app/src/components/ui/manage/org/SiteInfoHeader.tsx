@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -11,6 +11,7 @@ import {
 import Button from "@/components/ui/Button";
 import ContactInfo from "@/components/ui/ContactInfo";
 import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
+import QRCodeModal from "@/components/ui/manage/common/QRCodeModal";
 
 interface SiteInfoHeaderProps {
   orgName: string;
@@ -24,6 +25,7 @@ interface SiteInfoHeaderProps {
   isManagePage?: boolean;
   onViewProfile?: () => void;
   onEdit?: () => void;
+  onEditProfileId?: () => void;
   isVerified?: boolean;
   isAIEnabled?: boolean;
   qrCodeUrl?: string;
@@ -41,12 +43,14 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   isManagePage = false,
   onViewProfile,
   onEdit,
+  onEditProfileId,
   isVerified = false,
   isAIEnabled = false,
   qrCodeUrl,
   orgUqId,
 }) => {
   const router = useRouter();
+  const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
   return (
     <div className="flex-1">
       {/* Organization Name with View Profile and Edit buttons */}
@@ -79,6 +83,18 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
           <p className="text-[#3E3E3E] text-sm">
             Profile ID: {String(profileId)}
           </p>
+          {isManagePage && onEditProfileId && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditProfileId();
+              }}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+              title="Edit profile ID"
+            >
+              <EditOutlined style={{ fontSize: "14px", color: "#4A5565" }} />
+            </button>
+          )}
         </div>
       )}
 
@@ -180,17 +196,13 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             )}
             {qrCodeUrl && (
               <div
-                onClick={() => {
-                  if (orgUqId) {
-                    router.push(`/qro/${orgUqId}`);
-                  }
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsQRCodeModalOpen(true);
                 }}
-                className={
-                  orgUqId
-                    ? "cursor-pointer hover:opacity-80 transition-opacity"
-                    : ""
-                }
-                title={orgUqId ? "Click to view QR code redirect" : undefined}
+                className="cursor-pointer hover:opacity-80 transition-opacity"
+                title="Click to view enlarged QR code"
               >
                 <Image
                   src={qrCodeUrl}
@@ -204,6 +216,16 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
           </div>
         )}
       </div>
+
+      {/* QR Code Modal */}
+      {qrCodeUrl && (
+        <QRCodeModal
+          isOpen={isQRCodeModalOpen}
+          onClose={() => setIsQRCodeModalOpen(false)}
+          qrCodeUrl={qrCodeUrl}
+          alt="Organization QR Code"
+        />
+      )}
     </div>
   );
 };

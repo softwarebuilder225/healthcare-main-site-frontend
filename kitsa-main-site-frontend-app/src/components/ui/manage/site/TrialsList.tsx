@@ -39,20 +39,48 @@ interface TrialsListProps {
   onAddTrial?: (nctId: string) => Promise<void>;
   className?: string;
   showVisibilityToggle?: boolean;
+  updatingTrialStatus?: string | null; // nct_id of the trial being updated
 }
 
-// Common recruitment status options
+// Recruitment status enum values (backend expects these)
+// Display labels match StatusDisplayManager mappings
 const RECRUITMENT_STATUS_OPTIONS = [
-  { value: "Recruiting", label: "Recruiting" },
-  { value: "Not yet recruiting", label: "Not yet recruiting" },
-  { value: "Active, not recruiting", label: "Active, not recruiting" },
-  { value: "Enrolling by invitation", label: "Enrolling by invitation" },
-  { value: "Suspended", label: "Suspended" },
-  { value: "Terminated", label: "Terminated" },
-  { value: "Completed", label: "Completed" },
-  { value: "Withdrawn", label: "Withdrawn" },
-  { value: "Unknown status", label: "Unknown status" },
+  { value: "RECRUITING", label: "Recruiting" },
+  { value: "NOT_YET_RECRUITING", label: "Not Yet Recruiting" },
+  { value: "ACTIVE_NOT_RECRUITING", label: "Active, Not Recruiting" },
+  { value: "ENROLLING_BY_INVITATION", label: "Enrolling by Invitation" },
+  { value: "SUSPENDED", label: "Suspended" },
+  { value: "TERMINATED", label: "Terminated" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "WITHDRAWN", label: "Withdrawn" },
+  { value: "AVAILABLE", label: "Available" },
 ];
+
+// Helper function to convert display text to enum value
+const getStatusEnumFromDisplay = (displayText: string): string | null => {
+  const option = RECRUITMENT_STATUS_OPTIONS.find(
+    (opt) => opt.label === displayText
+  );
+  return option ? option.value : null;
+};
+
+// Helper function to convert enum value to display text
+const getDisplayFromStatusEnum = (enumValue: string): string => {
+  const option = RECRUITMENT_STATUS_OPTIONS.find(
+    (opt) => opt.value === enumValue
+  );
+  if (option) return option.label;
+
+  // Fallback: try to convert enum format to display (e.g., "NOT_YET_RECRUITING" -> "Not Yet Recruiting")
+  if (enumValue && typeof enumValue === "string") {
+    return enumValue
+      .split("_")
+      .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
+      .join(" ");
+  }
+
+  return enumValue || "";
+};
 
 export default function TrialsList({
   trials,
@@ -66,6 +94,7 @@ export default function TrialsList({
   onAddTrial,
   className = "",
   showVisibilityToggle = true,
+  updatingTrialStatus = null,
 }: TrialsListProps) {
   const handleStatusChange = (trial: Trial, selected: any) => {
     if (!onUpdateRecruitmentStatus || !selected?.value) return;
@@ -164,13 +193,38 @@ export default function TrialsList({
               </div>
 
               {/* Recruitment Status Dropdown */}
-              <div className="flex-shrink-0 w-48">
+              <div className="flex-shrink-0 w-48 relative">
+                {updatingTrialStatus === trial.nct_id && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-white rounded z-10">
+                    <Spin size="small" />
+                  </div>
+                )}
                 <Select
                   value={
                     currentStatus
-                      ? RECRUITMENT_STATUS_OPTIONS.find(
-                          (opt) => opt.value === currentStatus
-                        ) || { value: currentStatus, label: currentStatus }
+                      ? (() => {
+                          // Try to find by enum value first
+                          let option = RECRUITMENT_STATUS_OPTIONS.find(
+                            (opt) => opt.value === currentStatus
+                          );
+                          // If not found, try to find by display text (for backward compatibility)
+                          if (!option) {
+                            const enumValue =
+                              getStatusEnumFromDisplay(currentStatus);
+                            if (enumValue) {
+                              option = RECRUITMENT_STATUS_OPTIONS.find(
+                                (opt) => opt.value === enumValue
+                              );
+                            }
+                          }
+                          // Fallback: create option from current status
+                          return (
+                            option || {
+                              value: currentStatus,
+                              label: getDisplayFromStatusEnum(currentStatus),
+                            }
+                          );
+                        })()
                       : null
                   }
                   onChange={(selected: any) =>
@@ -178,7 +232,6 @@ export default function TrialsList({
                   }
                   options={RECRUITMENT_STATUS_OPTIONS}
                   placeholder="Select status"
-                  isDisabled={!onUpdateRecruitmentStatus}
                   isSearchable={false}
                   styles={{
                     control: (provided: any, state: any) => ({

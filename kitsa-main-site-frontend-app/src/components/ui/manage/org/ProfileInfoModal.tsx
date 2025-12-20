@@ -16,14 +16,6 @@ import { isValidLatitude, isValidLongitude, validateEmail } from "@/utils";
 // Validation schema
 const profileInfoSchema = Yup.object({
   name: Yup.string().required("Organization name is required"),
-  profile_id: Yup.string()
-    .required("Profile ID is required")
-    .min(1, "Profile ID cannot be empty")
-    .max(255, "Profile ID cannot exceed 255 characters")
-    .matches(
-      /^[a-zA-Z0-9_-]+$/,
-      "Profile ID can only contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-), and underscores (_)"
-    ),
   address1: Yup.string().optional(),
   address2: Yup.string().optional(),
   city: Yup.string().optional(),
@@ -52,7 +44,6 @@ const profileInfoSchema = Yup.object({
 
 type ProfileInfoFormValues = {
   name: string;
-  profile_id?: string;
   address1?: string;
   address2?: string;
   city?: string;
@@ -77,14 +68,12 @@ interface ProfileInfoModalProps {
   onClose: () => void;
   onConfirm: (data: {
     name?: string;
-    profile_id?: string;
     address?: Record<string, string | number>;
     contact?: { website?: string; phone?: string; email?: string };
     socialProfiles?: Record<string, string>;
   }) => Promise<void>;
   currentData: {
     name?: string;
-    profile_id?: string;
     address?: {
       address1?: string;
       address2?: string;
@@ -136,7 +125,6 @@ export default function ProfileInfoModal({
     resolver: yupResolver(profileInfoSchema) as any,
     defaultValues: {
       name: "",
-      profile_id: "",
       address1: "",
       address2: "",
       city: "",
@@ -223,7 +211,6 @@ export default function ProfileInfoModal({
     if (isOpen && !prevIsOpenRef.current) {
       reset({
         name: currentData.name || "",
-        profile_id: currentData.profile_id || "",
         address1: currentData.address?.address1 || "",
         address2: currentData.address?.address2 || "",
         city: currentData.address?.city || "",
@@ -260,7 +247,6 @@ export default function ProfileInfoModal({
     try {
       const updates: {
         name?: string;
-        profile_id?: string;
         address?: Record<string, string | number>;
         contact?: { website?: string; phone?: string; email?: string };
         socialProfiles?: Record<string, string>;
@@ -269,14 +255,6 @@ export default function ProfileInfoModal({
       // Name
       if (data.name && data.name.trim() !== currentData.name) {
         updates.name = data.name.trim();
-      }
-
-      // Profile ID
-      if (
-        data.profile_id &&
-        data.profile_id.trim() !== currentData.profile_id
-      ) {
-        updates.profile_id = data.profile_id.trim();
       }
 
       // Address
@@ -405,23 +383,6 @@ export default function ProfileInfoModal({
               <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
                 Basic Information
               </h3>
-              <TextField
-                label="Profile ID"
-                fullWidth
-                placeholder="Enter profile ID (alphanumeric, hyphens, underscores only)"
-                value={watch("profile_id")}
-                onChange={(e) => {
-                  setValue("profile_id", e.target.value, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  trigger("profile_id");
-                }}
-                disabled={loading}
-                error={!!errors.profile_id}
-                helperText={errors.profile_id?.message}
-                required
-              />
               <TextField
                 {...register("name")}
                 label="Organization Name"

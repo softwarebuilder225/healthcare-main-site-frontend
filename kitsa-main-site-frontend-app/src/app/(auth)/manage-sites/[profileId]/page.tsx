@@ -99,6 +99,9 @@ export default function SiteManagePage() {
   // Trials state
   const [siteTrials, setSiteTrials] = useState<any[]>([]);
   const [isLoadingTrials, setIsLoadingTrials] = useState(false);
+  const [updatingTrialStatus, setUpdatingTrialStatus] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     if (!profileId) return;
@@ -259,82 +262,145 @@ export default function SiteManagePage() {
   };
 
   const handleToggleTrialVisibility = async (trial: any) => {
-    if (!profileId) {
-      showErrorToast("Profile ID is missing. Please refresh the page.");
+    if (!trial.nct_id) {
+      showErrorToast("NCT ID is missing for this trial.");
       return;
     }
 
     const newVisibility = !trial.is_visible;
 
     try {
-      // TODO: Replace with actual API call when available
-      // await updateSiteTrialVisibility({
-      //   profile_id: String(profileId),
-      //   trial_id: trial.trial_id,
-      //   is_visible: newVisibility,
-      // });
+      // Use addSiteTrial for upsert - it will update existing trial
+      const response = await addSiteTrial({
+        profile_id: String(profileId),
+        nct_id: trial.nct_id,
+        is_visible: newVisibility,
+        // Preserve existing recruitment_status if it exists (not null/undefined)
+        recruitment_status:
+          trial.recruitment_status &&
+          typeof trial.recruitment_status === "string"
+            ? trial.recruitment_status
+            : undefined,
+      });
 
-      // Optimistic update
-      setSiteTrials((prev) =>
-        prev.map((t) =>
-          t.nct_id === trial.nct_id ? { ...t, is_visible: newVisibility } : t
-        )
-      );
+      // Update state with actual backend response to ensure sync
+      if (response?.status === "success" && response?.data) {
+        setSiteTrials((prev) =>
+          prev.map((t) =>
+            t.nct_id === trial.nct_id
+              ? {
+                  ...t,
+                  is_visible: response.data.is_visible ?? newVisibility,
+                  recruitment_status:
+                    response.data.recruitment_status ?? t.recruitment_status,
+                }
+              : t
+          )
+        );
+      }
 
       showSuccessToast(
         `Trial visibility ${
           newVisibility ? "enabled" : "disabled"
         } successfully!`
       );
-
-      // Refresh to ensure sync with backend
-      // await fetchSiteTrials();
     } catch (error: any) {
       showErrorToast(
         error?.message || "Failed to update trial visibility. Please try again."
       );
-      // Revert on error
-      await fetchSiteTrials();
     }
+  };
+
+  // Helper function to convert display text to enum value
+  const convertStatusToEnum = (status: string): string => {
+    // Mapping from display text to enum values
+    const displayToEnum: Record<string, string> = {
+      Recruiting: "RECRUITING",
+      "Not Yet Recruiting": "NOT_YET_RECRUITING",
+      "Not yet recruiting": "NOT_YET_RECRUITING",
+      "Active, Not Recruiting": "ACTIVE_NOT_RECRUITING",
+      "Active, not recruiting": "ACTIVE_NOT_RECRUITING",
+      "Enrolling by Invitation": "ENROLLING_BY_INVITATION",
+      "Enrolling by invitation": "ENROLLING_BY_INVITATION",
+      Suspended: "SUSPENDED",
+      Terminated: "TERMINATED",
+      Completed: "COMPLETED",
+      Withdrawn: "WITHDRAWN",
+      Available: "AVAILABLE",
+    };
+
+    // If already an enum value, return as-is
+    if (
+      [
+        "RECRUITING",
+        "NOT_YET_RECRUITING",
+        "ACTIVE_NOT_RECRUITING",
+        "ENROLLING_BY_INVITATION",
+        "SUSPENDED",
+        "TERMINATED",
+        "COMPLETED",
+        "WITHDRAWN",
+        "AVAILABLE",
+      ].includes(status)
+    ) {
+      return status;
+    }
+
+    // Try to convert from display text
+    return displayToEnum[status] || status;
   };
 
   const handleUpdateTrialRecruitmentStatus = async (
     trial: any,
     recruitmentStatus: string
   ) => {
-    if (!profileId) {
-      showErrorToast("Profile ID is missing. Please refresh the page.");
+    if (!trial.nct_id) {
+      showErrorToast("NCT ID is missing for this trial.");
       return;
     }
 
-    try {
-      // TODO: Replace with actual API call when available
-      // await updateSiteTrialRecruitmentStatus({
-      //   profile_id: String(profileId),
-      //   trial_id: trial.trial_id,
-      //   recruitment_status: recruitmentStatus,
-      // });
+    // Convert display text to enum value if needed
+    const enumStatus = convertStatusToEnum(recruitmentStatus);
 
-      // Optimistic update
-      setSiteTrials((prev) =>
-        prev.map((t) =>
-          t.nct_id === trial.nct_id
-            ? { ...t, recruitment_status: recruitmentStatus }
-            : t
-        )
-      );
+    try {
+      // Set loading state for this specific trial
+      setUpdatingTrialStatus(trial.nct_id);
+
+      // Use addSiteTrial for upsert - it will update existing trial
+      const response = await addSiteTrial({
+        profile_id: String(profileId),
+        nct_id: trial.nct_id,
+        recruitment_status: enumStatus,
+        // Only include is_visible if it's explicitly a boolean (not null or undefined)
+        is_visible:
+          typeof trial.is_visible === "boolean" ? trial.is_visible : undefined,
+      });
+
+      // Update state with actual backend response to ensure sync
+      if (response?.status === "success" && response?.data) {
+        setSiteTrials((prev) =>
+          prev.map((t) =>
+            t.nct_id === trial.nct_id
+              ? {
+                  ...t,
+                  recruitment_status:
+                    response.data.recruitment_status ?? enumStatus,
+                  is_visible: response.data.is_visible ?? t.is_visible,
+                }
+              : t
+          )
+        );
+      }
 
       showSuccessToast("Recruitment status updated successfully!");
-
-      // Refresh to ensure sync with backend
-      // await fetchSiteTrials();
     } catch (error: any) {
       showErrorToast(
         error?.message ||
           "Failed to update recruitment status. Please try again."
       );
-      // Revert on error
-      await fetchSiteTrials();
+    } finally {
+      // Clear loading state
+      setUpdatingTrialStatus(null);
     }
   };
 
@@ -1465,6 +1531,7 @@ export default function SiteManagePage() {
           onAddTrial={handleAddTrial}
           onToggleVisibility={handleToggleTrialVisibility}
           onUpdateRecruitmentStatus={handleUpdateTrialRecruitmentStatus}
+          updatingTrialStatus={updatingTrialStatus}
         />
       )}
 

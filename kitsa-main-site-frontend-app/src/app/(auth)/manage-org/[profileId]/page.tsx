@@ -15,6 +15,7 @@ import ProfileImage from "@/components/ui/ProfileImage";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileInfoModal from "@/components/ui/manage/org/ProfileInfoModal";
+import ProfileIdModal from "@/components/ui/manage/org/ProfileIdModal";
 import KeyContactModal from "@/components/ui/manage/org/KeyContactModal";
 import SitesList from "@/components/ui/manage/org/SitesList";
 import OverviewCard from "@/components/ui/manage/org/OverviewCard";
@@ -58,6 +59,7 @@ export default function InformationPage() {
   const [loading, setLoading] = useState(false);
   const [orgDetails, setOrgDetails] = useState<any>(null);
   const [isProfileInfoModalOpen, setIsProfileInfoModalOpen] = useState(false);
+  const [isProfileIdModalOpen, setIsProfileIdModalOpen] = useState(false);
   const [isKeyContactModalOpen, setIsKeyContactModalOpen] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
   const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
@@ -252,9 +254,44 @@ export default function InformationPage() {
     }
   };
 
+  const handleUpdateProfileId = async (newProfileId: string) => {
+    if (newProfileId === String(profileId)) {
+      showErrorToast("Profile ID is the same as the current one.");
+      return;
+    }
+
+    try {
+      setModalLoading(true);
+      await updateOrgProfileId({
+        current_profile_id: String(profileId),
+        profile_id: newProfileId,
+      });
+
+      // This is temporary, once we implement permission in the backend, we can remove this code
+      // Update active-org in localStorage with new profile_id
+      try {
+        const activeOrg = localStorage.getItem("active-org");
+        if (activeOrg) {
+          const orgData = JSON.parse(activeOrg);
+          orgData.profile_id = newProfileId;
+          localStorage.setItem("active-org", JSON.stringify(orgData));
+        }
+      } catch (error) {
+        console.error("Error updating active-org in localStorage:", error);
+      }
+
+      showSuccessToast("Profile ID updated successfully");
+      setIsProfileIdModalOpen(false);
+      router.push(`/manage-org/${newProfileId}`);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update profile ID");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
   const handleUpdateProfileInfo = async (updates: {
     name?: string;
-    profile_id?: string;
     address?: Record<string, string | number>;
     contact?: { website?: string; phone?: string; email?: string };
     socialProfiles?: Record<string, string>;
@@ -342,32 +379,6 @@ export default function InformationPage() {
             ...updates.socialProfiles,
           }));
         }
-      }
-
-      // Update profile ID if changed (must be last since it redirects)
-      if (updates.profile_id && updates.profile_id !== String(profileId)) {
-        await updateOrgProfileId({
-          current_profile_id: String(profileId),
-          profile_id: updates.profile_id,
-        });
-
-        // This is temporary, once we implement permission in the backend, we can remove this code
-        // Update active-org in localStorage with new profile_id
-        try {
-          const activeOrg = localStorage.getItem("active-org");
-          if (activeOrg) {
-            const orgData = JSON.parse(activeOrg);
-            orgData.profile_id = updates.profile_id;
-            localStorage.setItem("active-org", JSON.stringify(orgData));
-          }
-        } catch (error) {
-          console.error("Error updating active-org in localStorage:", error);
-        }
-
-        showSuccessToast("Profile information updated");
-        setIsProfileInfoModalOpen(false);
-        router.push(`/manage-org/${updates.profile_id}`);
-        return;
       }
 
       showSuccessToast("Profile information updated");
@@ -973,6 +984,7 @@ export default function InformationPage() {
               window.open(`/o/${profileId}`, "_blank");
             }}
             onEdit={() => setIsProfileInfoModalOpen(true)}
+            onEditProfileId={() => setIsProfileIdModalOpen(true)}
           />
         </div>
       </MainCard>
@@ -1153,6 +1165,15 @@ export default function InformationPage() {
         </div>
       )}
 
+      {/* ProfileIdModal - Modal for editing profile ID */}
+      <ProfileIdModal
+        isOpen={isProfileIdModalOpen}
+        onClose={() => setIsProfileIdModalOpen(false)}
+        onConfirm={handleUpdateProfileId}
+        currentProfileId={String(profileId)}
+        loading={modalLoading}
+      />
+
       {/* ProfileInfoModal - Combined modal for name, address, contact, and social profiles */}
       {orgDetails && (
         <ProfileInfoModal
@@ -1161,7 +1182,6 @@ export default function InformationPage() {
           onConfirm={handleUpdateProfileInfo}
           currentData={{
             name: orgDetails?.name || "",
-            profile_id: String(profileId),
             address: {
               address1: addressDetails.address1 || "",
               address2: addressDetails.address2 || "",

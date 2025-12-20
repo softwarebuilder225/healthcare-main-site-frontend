@@ -12,6 +12,7 @@ import {
 import Button from "@/components/ui/Button";
 import ContactInfo from "@/components/ui/ContactInfo";
 import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
+import QRCodeModal from "@/components/ui/manage/common/QRCodeModal";
 
 interface SiteInfoHeaderProps {
   siteName: string;
@@ -61,6 +62,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
 }) => {
   const router = useRouter();
   const [isAddressExpanded, setIsAddressExpanded] = useState(false);
+  const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
 
   // Build full address
   const fullAddress = [
@@ -166,17 +168,13 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
           )}
           {qrCodeUrl && (
             <div
-              onClick={() => {
-                if (kitsaId) {
-                  router.push(`/qrs/${kitsaId}`);
-                }
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsQRCodeModalOpen(true);
               }}
-              className={
-                kitsaId
-                  ? "cursor-pointer hover:opacity-80 transition-opacity"
-                  : ""
-              }
-              title={kitsaId ? "Click to view QR code redirect" : undefined}
+              className="cursor-pointer hover:opacity-80 transition-opacity"
+              title="Click to view enlarged QR code"
             >
               <Image
                 src={qrCodeUrl}
@@ -280,6 +278,16 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* QR Code Modal */}
+      {qrCodeUrl && (
+        <QRCodeModal
+          isOpen={isQRCodeModalOpen}
+          onClose={() => setIsQRCodeModalOpen(false)}
+          qrCodeUrl={qrCodeUrl}
+          alt="Site QR Code"
+        />
       )}
     </div>
   );
