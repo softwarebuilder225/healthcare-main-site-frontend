@@ -145,6 +145,13 @@ async function proxyRequest(
       cache: "no-cache",
     };
 
+    // For QR redirect endpoints, don't follow redirects so we can extract the Location header
+    const isQRRedirectEndpoint =
+      backendPath.includes("/qrs/") || backendPath.includes("/qro/");
+    if (isQRRedirectEndpoint) {
+      fetchOptions.redirect = "manual";
+    }
+
     // Add body for methods that support it
     if (method !== "GET" && method !== "DELETE") {
       fetchOptions.body = await prepareRequestBody(request, headers);
@@ -153,6 +160,29 @@ async function proxyRequest(
     console.log(`Proxying ${method} request to: ${backendPath}`);
 
     const response = await fetch(backendPath, fetchOptions);
+
+    // Handle redirect responses for QR redirect endpoints
+    if (
+      isQRRedirectEndpoint &&
+      (response.status === 301 || response.status === 302)
+    ) {
+      const location = response.headers.get("location");
+      if (location) {
+        return NextResponse.json(
+          {
+            status: "success",
+            redirect_url: location,
+            kitsa_id: backendPath.includes("/qrs/")
+              ? backendPath.split("/qrs/")[1]
+              : undefined,
+            org_uq_id: backendPath.includes("/qro/")
+              ? backendPath.split("/qro/")[1]
+              : undefined,
+          },
+          { status: 200 }
+        );
+      }
+    }
 
     if (!response.ok) {
       let errorData: any = null;

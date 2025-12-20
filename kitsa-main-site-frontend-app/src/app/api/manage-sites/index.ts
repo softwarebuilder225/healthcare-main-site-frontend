@@ -614,39 +614,23 @@ export const getSiteQRRedirect = async (data: { kitsa_id: string }) => {
   try {
     await GetSiteQRRedirectSchema.validate(data);
 
-    // Make request with maxRedirects: 0 to intercept the redirect
-    // This allows us to get the Location header without following the redirect
-    const response = await apiClient.get(
-      `/profile/sites/qrs/${data.kitsa_id}`,
-      {
-        maxRedirects: 0,
-        validateStatus: (status) =>
-          status === 301 || status === 302 || status === 200,
-      }
-    );
+    const response = await apiClient.get(`/profile/sites/qrs/${data.kitsa_id}`);
 
-    // Extract redirect URL from Location header
-    const redirectUrl =
-      response.headers?.location ||
-      response.headers?.["location"] ||
-      response.headers?.["Location"];
-
-    if (!redirectUrl) {
-      // If no redirect header, the request might have been followed
-      // In that case, check if we got a successful response
-      if (response.status === 200) {
-        throw new Error(
-          "Redirect was followed automatically. Unable to extract redirect URL."
-        );
-      }
-      throw new Error("No redirect URL found in response");
+    // The proxy now handles redirects and returns JSON with redirect_url
+    if (response.data?.redirect_url) {
+      return {
+        status: "success",
+        redirect_url: response.data.redirect_url,
+        kitsa_id: data.kitsa_id,
+      };
     }
 
-    return {
-      status: "success",
-      redirect_url: redirectUrl,
-      kitsa_id: data.kitsa_id,
-    };
+    // Fallback: try to extract from response data if structure is different
+    if (response.data?.status === "success" && response.data?.redirect_url) {
+      return response.data;
+    }
+
+    throw new Error("No redirect URL found in response");
   } catch (error: any) {
     // Handle 404 errors
     if (error?.response?.status === 404) {

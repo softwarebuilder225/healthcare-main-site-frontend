@@ -24,6 +24,8 @@ export default function SiteQRRedirectPage() {
           kitsa_id: String(id),
         });
 
+        console.log(response);
+
         if (response.redirect_url) {
           // Redirect to the profile page
           window.location.href = response.redirect_url;
