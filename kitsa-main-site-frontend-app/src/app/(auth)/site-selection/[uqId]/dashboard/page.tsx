@@ -429,33 +429,45 @@ export default function SiteSelectionDashboardPage() {
         total: responseData?.pagination?.total_items || 0,
       }));
 
-      // Calculate statistics from the data
-      const sitesData = responseData?.sites || [];
-      const stats = sitesData.reduce(
-        (acc: any, site: any) => {
-          acc.totalSites++;
-          switch (site.status) {
-            case "in_progress":
-              acc.inProgress++;
-              break;
-            case "qualified":
-              acc.qualified++;
-              break;
-            case "disqualified":
-              acc.disqualified++;
-              break;
-          }
-          return acc;
-        },
-        {
-          totalSites: 0,
-          inProgress: 0,
-          qualified: 0,
-          disqualified: 0,
-        }
-      );
+      // Use API-provided global statistics (not per-page computed values)
+      const apiStats = responseData?.statistics;
 
-      setStatistics(stats);
+      if (apiStats) {
+        setStatistics({
+          totalSites: apiStats.total_sites ?? 0,
+          inProgress: apiStats.inprogress_sites ?? 0,
+          qualified: apiStats.qualified_sites ?? 0,
+          disqualified: apiStats.disqualified_sites ?? 0,
+        });
+      } else {
+        // Fallback: compute from current page if backend doesn't provide statistics
+        const sitesData = responseData?.sites || [];
+        const stats = sitesData.reduce(
+          (acc: any, site: any) => {
+            acc.totalSites++;
+            switch (site.status) {
+              case "in_progress":
+                acc.inProgress++;
+                break;
+              case "qualified":
+                acc.qualified++;
+                break;
+              case "disqualified":
+                acc.disqualified++;
+                break;
+            }
+            return acc;
+          },
+          {
+            totalSites: 0,
+            inProgress: 0,
+            qualified: 0,
+            disqualified: 0,
+          }
+        );
+
+        setStatistics(stats);
+      }
     } catch (err: any) {
       console.error(err?.message || "Failed to load site selection sites");
     }
