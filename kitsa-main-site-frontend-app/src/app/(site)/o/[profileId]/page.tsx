@@ -207,11 +207,7 @@ export default function OrganizationViewPage() {
   // Check if there's any about content to show
   const hasAboutContent = useMemo(() => {
     // Check if there's overview text (same logic as OverviewCard)
-    const hasOverviewText =
-      qaData?.basic_information?.site_overview ||
-      qaData?.site_info?.site_overview ||
-      qaData?.site_overview?.site_overview ||
-      qaData?.site_information?.site_overview;
+    const hasOverviewText = qaData?.basic_information?.org_overview;
 
     // Check if there are photos
     const hasPhotos = orgPhotos && orgPhotos.length > 0;
