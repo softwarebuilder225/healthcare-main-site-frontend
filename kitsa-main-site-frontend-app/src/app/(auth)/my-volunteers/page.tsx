@@ -656,11 +656,11 @@ export default function MyVolunteersPage() {
           ({
             data: {
               volunteers = {},
-              pagination: { total_pages = 0 },
+              pagination: { total_items = 0 },
             },
           }) => {
             setData(volunteers);
-            setPagination((prev) => ({ ...prev, total: total_pages }));
+            setPagination((prev) => ({ ...prev, total: total_items }));
           }
         )
         .catch((err: any) => {
