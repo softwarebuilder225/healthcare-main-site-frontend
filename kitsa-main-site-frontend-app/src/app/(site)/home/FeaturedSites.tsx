@@ -110,7 +110,7 @@ const FeaturedSites = () => {
       name: "Arizona Kidney Disease & Hypertension Centers",
       address: "Phoenix, Arizona, 85012, United States",
       imgSrc: "/images/FeaturedSites/arizona.png",
-      link: "/s/arizona-kidney-phoenix-arizona-384e3b",
+      link: "/s/akdhc-phoenix-arizona-a65892",
       stats: {
         currentlyRecruiting: 3,
         sponsorRelationships: 25,

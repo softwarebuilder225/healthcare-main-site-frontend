@@ -27,6 +27,7 @@ interface TiptapEditorProps {
   title?: string;
   headerIcon?: React.ReactNode;
   selectedComment: SectionComment | null;
+  removeToolbars?: boolean;
 }
 
 // --- Extensions ---
@@ -171,6 +172,7 @@ export default function TiptapEditor({
   selectedComment,
   title,
   headerIcon,
+  removeToolbars = false,
 }: TiptapEditorProps) {
   const [currentSelection, setCurrentSelection] =
     useState<SelectionRange | null>(null);
@@ -390,7 +392,7 @@ export default function TiptapEditor({
         </div>
       )}
 
-      {!readOnly && (
+      {!readOnly && !removeToolbars && (
         <div className="flex items-center flex-wrap gap-1 p-3 bg-gray-50 border-b border-gray-200">
           <ToolbarButton
             onClick={() => editor.chain().focus().undo().run()}
@@ -563,7 +565,7 @@ export default function TiptapEditor({
         </div>
       )}
 
-      <div className="bg-white border border-t-0 border-gray-200 shadow-lg overflow-hidden relative rounded-b-lg">
+      <div className="bg-white border border-gray-200 shadow-lg overflow-hidden relative rounded-b-lg">
         <EditorContent editor={editor} className="tiptap-editor" />
       </div>
     </div>

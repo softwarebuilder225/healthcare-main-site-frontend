@@ -131,7 +131,8 @@ export default function MyTrialDeliverablesPage() {
   const fetchDeliverables = async (): Promise<DeliverableRow[]> => {
     try {
       const resp = await getTrialDeliverables(numericTrialId);
-      const deliverables: DeliverableRow[] = (resp?.deliverables || []) as DeliverableRow[];
+      const deliverables: DeliverableRow[] = (resp?.deliverables ||
+        []) as DeliverableRow[];
       const sorted = sortByDisplayOrder(deliverables);
 
       setAllDeliverables(sorted);
@@ -307,7 +308,8 @@ export default function MyTrialDeliverablesPage() {
         const displayTitle = row.name;
         return (
           <Button
-            variant="primary"
+            variant="quaternary"
+            size="small"
             title={displayTitle}
             onClick={() => {
               window.open(
@@ -315,7 +317,7 @@ export default function MyTrialDeliverablesPage() {
                 "_blank"
               );
             }}
-            className="text-black text-[0.75rem] py-[0.25rem] w-full"
+            className="whitespace-nowrap shadow-md"
           />
         );
       },
@@ -454,13 +456,13 @@ export default function MyTrialDeliverablesPage() {
 
   const tableButtons = isKitsaAdmin
     ? [
-      {
-        onClick: openAddDeliverableModal,
-        ariaLabel: "add-deliverable",
-        title: "Add Deliverable",
-        variant: "primary" as const,
-      },
-    ]
+        {
+          onClick: openAddDeliverableModal,
+          ariaLabel: "add-deliverable",
+          title: "Add Deliverable",
+          variant: "primary" as const,
+        },
+      ]
     : [];
 
   const breadcrumbLinks = [
@@ -471,7 +473,9 @@ export default function MyTrialDeliverablesPage() {
   ];
 
   // Persist reordered rows
-  const [reorderingRowIds, setReorderingRowIds] = useState<Array<string | number>>([]);
+  const [reorderingRowIds, setReorderingRowIds] = useState<
+    Array<string | number>
+  >([]);
   const handleReorderDeliverables = async (
     nextOrder: { id: string | number; row: DeliverableRow }[],
     meta?: { draggedId: string | number }
@@ -515,8 +519,8 @@ export default function MyTrialDeliverablesPage() {
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id
+              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id
           }
           subheading={"KScribe Design Studio"}
         />
@@ -591,10 +595,10 @@ export default function MyTrialDeliverablesPage() {
           loading={loading}
           filters={[]}
           buttons={tableButtons}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
           isRowDraggable
           getRowId={(row) => row.id}
           onReorderRows={handleReorderDeliverables}
@@ -602,14 +606,14 @@ export default function MyTrialDeliverablesPage() {
           headerButton={
             isKitsaAdmin
               ? {
-                title: "Data Hub",
-                variant: "secondary",
-                onClick: () => {
-                  router.push(
-                    `/my-trials/${trialId}/deliverables/${undefined}/data-hub`,
-                  );
-                },
-              }
+                  title: "Data Hub",
+                  variant: "secondary",
+                  onClick: () => {
+                    router.push(
+                      `/my-trials/${trialId}/deliverables/${undefined}/data-hub`
+                    );
+                  },
+                }
               : undefined
           }
         />

@@ -483,6 +483,7 @@ export default function ProfileInfoModal({
                           <span className="text-base font-medium text-green-700 dark:text-white">
                             {[
                               watch("address"),
+                              watch("address2"),
                               watch("city"),
                               watch("state"),
                               watch("zip"),

@@ -1,7 +1,19 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, MobileOutlined } from "@ant-design/icons";
+import {
+  EnvironmentOutlined,
+  DeleteOutlined,
+  EyeOutlined,
+  EditOutlined,
+  LoadingOutlined,
+  FileOutlined,
+  CloseOutlined,
+  UserOutlined,
+  MailOutlined,
+  PhoneOutlined,
+  MobileOutlined,
+} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -23,11 +35,10 @@ import {
   updateSiteSelectionActivity,
   updateSiteSelectionSite,
   listMySiteTeamMembers,
-  deleteSingleSiteTeamMember
+  deleteSingleSiteTeamMember,
 } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getSiteDetailTeamMembers } from "@/app/api/site/detail";
-
 
 export default function SiteFeasibilityPage() {
   const router = useRouter();
@@ -73,12 +84,15 @@ export default function SiteFeasibilityPage() {
             if (filter.type === "select" && Array.isArray(filter.value)) {
               return { ...filter, value: "" };
             }
-            if ((filter.type === "checkbox" || filter.type === "autocomplete") && typeof filter.value === "string") {
+            if (
+              (filter.type === "checkbox" || filter.type === "autocomplete") &&
+              typeof filter.value === "string"
+            ) {
               return { ...filter, value: [] };
             }
             return filter;
           });
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -100,7 +114,9 @@ export default function SiteFeasibilityPage() {
 
   // Modal States - Unified
   const [showActivityModal, setShowActivityModal] = useState(false);
-  const [activityModalMode, setActivityModalMode] = useState<"add" | "edit" | "detail">("add");
+  const [activityModalMode, setActivityModalMode] = useState<
+    "add" | "edit" | "detail"
+  >("add");
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<any>(null);
@@ -111,20 +127,28 @@ export default function SiteFeasibilityPage() {
   const [selectedDocument, setSelectedDocument] = useState<any>(null);
 
   // Filter options from API
-  const [activityTypeOptions, setActivityTypeOptions] = useState<Array<{ label: string; value: string }>>([]);
-  const [priorityOptions, setPriorityOptions] = useState<Array<{ label: string; value: string }>>([]);
+  const [activityTypeOptions, setActivityTypeOptions] = useState<
+    Array<{ label: string; value: string }>
+  >([]);
+  const [priorityOptions, setPriorityOptions] = useState<
+    Array<{ label: string; value: string }>
+  >([]);
 
   // contacts state
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [loadingTeamMembers, setLoadingTeamMembers] = useState(false);
   const [showTeamMemberModal, setShowTeamMemberModal] = useState(false);
   const [selectedTeamMember, setSelectedTeamMember] = useState<any>(null);
-  const [teamMemberModalMode, setTeamMemberModalMode] = useState<"add" | "edit" | "detail">("detail");
+  const [teamMemberModalMode, setTeamMemberModalMode] = useState<
+    "add" | "edit" | "detail"
+  >("detail");
 
   // Private contacts state
   const [mySiteTeamMembers, setMySiteTeamMembers] = useState<any[]>([]);
-  const [loadingMySiteTeamMembers, setLoadingMySiteTeamMembers] = useState(false);
-  const [showDeletePrivateMemberModal, setShowDeletePrivateMemberModal] = useState(false);
+  const [loadingMySiteTeamMembers, setLoadingMySiteTeamMembers] =
+    useState(false);
+  const [showDeletePrivateMemberModal, setShowDeletePrivateMemberModal] =
+    useState(false);
   const [privateMemberToDelete, setPrivateMemberToDelete] = useState<any>(null);
   const [isDeletingPrivateMember, setIsDeletingPrivateMember] = useState(false);
 
@@ -159,132 +183,142 @@ export default function SiteFeasibilityPage() {
     setSelectedDocument(null);
   };
 
-  const columns = useMemo(() => [
-    {
-      label: "Created Date",
-      accessor: "created_at",
-      sortable: true,
-      width: "12%",
-      renderCell: (row: any, value: any) => {
-        const date = new Date(value);
-        return (
-          <span className="text-sm font-semibold text-gray-700">
-            {date.toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })}
-          </span>
-        );
+  const columns = useMemo(
+    () => [
+      {
+        label: "Created Date",
+        accessor: "created_at",
+        sortable: true,
+        width: "12%",
+        renderCell: (row: any, value: any) => {
+          const date = new Date(value);
+          return (
+            <span className="text-sm font-semibold text-gray-700">
+              {date.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              })}
+            </span>
+          );
+        },
       },
-    },
-    {
-      label: "Activity Type",
-      accessor: "activity_type",
-      sortable: true,
-      width: "20%",
-      renderCell: (row: any, value: any) => {
-        // Use the value as-is without formatting
-        return <Chip label={value} status={value} />;
+      {
+        label: "Activity Type",
+        accessor: "activity_type",
+        sortable: true,
+        width: "20%",
+        renderCell: (row: any, value: any) => {
+          // Use the value as-is without formatting
+          return <Chip label={value} status={value} />;
+        },
       },
-    },
-    {
-      label: "Activity Detail",
-      accessor: "activity_detail",
-      sortable: true,
-      width: "53%",
-      renderCell: (row: any, value: any) => {
-        const documents = row.documents || [];
-        const activityDate = row.activity_info?.date;
+      {
+        label: "Activity Detail",
+        accessor: "activity_detail",
+        sortable: true,
+        width: "53%",
+        renderCell: (row: any, value: any) => {
+          const documents = row.documents || [];
+          const activityDate = row.activity_info?.date;
 
-        return (
-          <div className="flex flex-col gap-2">
-            {activityDate && (
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-medium text-gray-500">Activity Date:</span>
-                <Chip
-                  label={new Date(activityDate).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                  status="primary"
-                  className="!text-[10px] !px-2 !py-0.5 !h-auto !min-h-0"
-                />
+          return (
+            <div className="flex flex-col gap-2">
+              {activityDate && (
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-xs font-medium text-gray-500">
+                    Activity Date:
+                  </span>
+                  <Chip
+                    label={new Date(activityDate).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                    status="primary"
+                    className="!text-[10px] !px-2 !py-0.5 !h-auto !min-h-0"
+                  />
+                </div>
+              )}
+              <div className="text-sm text-gray-900 whitespace-pre-wrap break-words">
+                {value}
               </div>
-            )}
-            <div className="text-sm text-gray-900 whitespace-pre-wrap break-words">
-              {value}
+              {documents.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {documents.map((doc: any, index: number) => (
+                    <button
+                      key={doc.document_id || index}
+                      onClick={() => handleDocumentClick(doc)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md text-xs font-medium transition-colors"
+                      title={doc.file_name}
+                    >
+                      <FileOutlined className="text-xs" />
+                      <span className="max-w-[150px] truncate">
+                        {doc.file_name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-            {documents.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                {documents.map((doc: any, index: number) => (
-                  <button
-                    key={doc.document_id || index}
-                    onClick={() => handleDocumentClick(doc)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md text-xs font-medium transition-colors"
-                    title={doc.file_name}
-                  >
-                    <FileOutlined className="text-xs" />
-                    <span className="max-w-[150px] truncate">{doc.file_name}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        );
+          );
+        },
       },
-    },
-    {
-      label: "Priority",
-      accessor: "priority",
-      sortable: true,
-      width: "15%",
-      renderCell: (row: any, value: any) => {
-        return (
-          <StatusCell
-            availableStatus={priorityOptions}
-            row={row}
-            valueKey="priority"
-            api={updateSiteSelectionActivity}
-            buildPayload={(row, priority) => ({
-              site_selection_site_id: parseInt(siteId as string),
-              activity_id: row.id,
-              priority,
-            })}
-            className={"min-w-[120px]"}
-          />
-        );
+      {
+        label: "Priority",
+        accessor: "priority",
+        sortable: true,
+        width: "15%",
+        renderCell: (row: any, value: any) => {
+          return (
+            <StatusCell
+              availableStatus={priorityOptions}
+              row={row}
+              valueKey="priority"
+              api={updateSiteSelectionActivity}
+              buildPayload={(row, priority) => ({
+                site_selection_site_id: parseInt(siteId as string),
+                activity_id: row.id,
+                priority,
+              })}
+              className={"min-w-[120px]"}
+            />
+          );
+        },
       },
-    },
-    {
-      label: "Action",
-      accessor: "action",
-      width: "10%",
-      renderCell: (row: any) => {
-        return (
-          <ActionCell
-            buttons={[
-              {
-                icon: <EditOutlined className="text-blue-500" />,
-                onClick: () => handleEditActivity(row),
-                ariaLabel: "activity-edit",
-              },
-              {
-                icon: <DeleteOutlined className="text-red-500" />,
-                onClick: () => handleDeleteIconClick(row),
-                ariaLabel: "activity-delete",
-              },
-            ]}
-          />
-        );
+      {
+        label: "Action",
+        accessor: "action",
+        width: "10%",
+        renderCell: (row: any) => {
+          return (
+            <ActionCell
+              buttons={[
+                {
+                  icon: <EditOutlined className="text-blue-500" />,
+                  onClick: () => handleEditActivity(row),
+                  ariaLabel: "activity-edit",
+                },
+                {
+                  icon: <DeleteOutlined className="text-red-500" />,
+                  onClick: () => handleDeleteIconClick(row),
+                  ariaLabel: "activity-delete",
+                },
+              ]}
+            />
+          );
+        },
       },
-    },
-  ], [activities, activityTypeOptions]);
+    ],
+    [activities, activityTypeOptions]
+  );
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
-    { title: `${siteFeasibilityData?.trialId}`, to: `/site-selection/${uqId}/dashboard` },
+    {
+      title: `${siteFeasibilityData?.trialId}`,
+      to: `/site-selection/${uqId}/dashboard`,
+    },
     {
       title: `Site Feasibility (${siteFeasibilityData?.kitsaId || "N/A"})`,
     },
@@ -293,7 +327,10 @@ export default function SiteFeasibilityPage() {
   const subheadingComponent = (
     <div className="flex items-center text-sm text-secondary">
       <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-      <span className="truncate" title={siteFeasibilityData?.address || "No Address"}>
+      <span
+        className="truncate"
+        title={siteFeasibilityData?.address || "No Address"}
+      >
         {siteFeasibilityData?.address || "No Address"}
       </span>
     </div>
@@ -305,8 +342,10 @@ export default function SiteFeasibilityPage() {
         <StatusCell
           availableStatus={siteFeasibilityData.availableStatus || []}
           row={{
-            id: siteFeasibilityData.siteSelectionSiteId || parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
-            status: siteFeasibilityData.status || "shortlisted"
+            id:
+              siteFeasibilityData.siteSelectionSiteId ||
+              parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
+            status: siteFeasibilityData.status || "shortlisted",
           }}
           valueKey="status"
           api={updateSiteSelectionSite}
@@ -320,9 +359,12 @@ export default function SiteFeasibilityPage() {
             // Update local storage with new status
             const updatedData = {
               ...siteFeasibilityData,
-              status: newStatus
+              status: newStatus,
             };
-            localStorage.setItem(`site-feasibility-data-${siteId}`, JSON.stringify(updatedData));
+            localStorage.setItem(
+              `site-feasibility-data-${siteId}`,
+              JSON.stringify(updatedData)
+            );
             setSiteFeasibilityData(updatedData);
           }}
         />
@@ -334,12 +376,9 @@ export default function SiteFeasibilityPage() {
         size="small"
         title="View Site Details"
         onClick={() => {
-          window.open(
-            `/s/${siteFeasibilityData.profileId}`,
-            '_blank'
-          );
+          window.open(`/s/${siteFeasibilityData.profileId}`, "_blank");
         }}
-        className="whitespace-nowrap shadow-none"
+        className="whitespace-nowrap shadow-md"
       />
     </div>
   ) : null;
@@ -349,10 +388,7 @@ export default function SiteFeasibilityPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([
-          fetchFilterValues(),
-          fetchActivities(),
-        ]);
+        await Promise.all([fetchFilterValues(), fetchActivities()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -397,7 +433,7 @@ export default function SiteFeasibilityPage() {
       // Use activity_type values as-is without any formatting
       const activityTypeOptions = activity_type.map((type: string) => ({
         value: type,
-        label: type
+        label: type,
       }));
 
       setActivityTypeOptions(activityTypeOptions);
@@ -470,30 +506,38 @@ export default function SiteFeasibilityPage() {
 
   const fetchActivities = async (isReset: boolean = false) => {
     try {
-      const activityTypeValue = filters.find((f) => f.key === "activity_type")?.value || "";
-      const priorityValue = filters.find((f) => f.key === "priority")?.value || "";
-      const activityDetailValue = filters.find((f) => f.key === "activity_detail")?.value || "";
+      const activityTypeValue =
+        filters.find((f) => f.key === "activity_type")?.value || "";
+      const priorityValue =
+        filters.find((f) => f.key === "priority")?.value || "";
+      const activityDetailValue =
+        filters.find((f) => f.key === "activity_detail")?.value || "";
 
-      const cleanActivityType = typeof activityTypeValue === "string" ? activityTypeValue : "";
-      const cleanPriority = typeof priorityValue === "string" ? priorityValue : "";
-      const cleanActivityDetail = typeof activityDetailValue === "string" ? activityDetailValue : "";
+      const cleanActivityType =
+        typeof activityTypeValue === "string" ? activityTypeValue : "";
+      const cleanPriority =
+        typeof priorityValue === "string" ? priorityValue : "";
+      const cleanActivityDetail =
+        typeof activityDetailValue === "string" ? activityDetailValue : "";
 
       const payload = isReset
         ? {
-          activity_type: "",
-          priority: "",
-          activity_detail: "",
-          search: "",
-        }
+            activity_type: "",
+            priority: "",
+            activity_detail: "",
+            search: "",
+          }
         : {
-          activity_type: cleanActivityType,
-          priority: cleanPriority,
-          activity_detail: cleanActivityDetail,
-          search: search || "",
-        };
+            activity_type: cleanActivityType,
+            priority: cleanPriority,
+            activity_detail: cleanActivityDetail,
+            search: search || "",
+          };
 
       const response = await getSiteSelectionActivities({
-        site_selection_site_id: parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
+        site_selection_site_id: parseInt(
+          Array.isArray(siteId) ? siteId[0] : siteId
+        ),
         page: pagination.page - 1,
         page_size: pagination.pageSize,
         ...payload,
@@ -542,7 +586,9 @@ export default function SiteFeasibilityPage() {
     setIsDeleting(true);
     try {
       await deleteSiteSelectionActivity({
-        site_selection_site_id: parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
+        site_selection_site_id: parseInt(
+          Array.isArray(siteId) ? siteId[0] : siteId
+        ),
         activity_id: activityToDelete.id,
       });
 
@@ -598,7 +644,10 @@ export default function SiteFeasibilityPage() {
   const handleResetFilters = async () => {
     const resetFilters = defaultFilters.map((defaultFilter) => ({
       ...defaultFilter,
-      options: filters.find((f) => f.key === defaultFilter.key)?.options || defaultFilter.options || [],
+      options:
+        filters.find((f) => f.key === defaultFilter.key)?.options ||
+        defaultFilter.options ||
+        [],
     }));
 
     setFilters(resetFilters);
@@ -618,12 +667,9 @@ export default function SiteFeasibilityPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-          ...f,
-          value:
-            f.type === "checkbox" || f.type === "autocomplete"
-              ? []
-              : "",
-        }
+            ...f,
+            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
         : f
     );
     setFilters(newFilters);
@@ -633,10 +679,7 @@ export default function SiteFeasibilityPage() {
   };
 
   const handleActivityUpdated = async () => {
-    await Promise.all([
-      fetchActivities(),
-      fetchFilterValues(),
-    ]);
+    await Promise.all([fetchActivities(), fetchFilterValues()]);
 
     if (activityModalMode === "add") {
       showSuccessToast("Activity added successfully");
@@ -702,7 +745,9 @@ export default function SiteFeasibilityPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={siteFeasibilityData ? siteFeasibilityData.name : "Site Feasibility"}
+          heading={
+            siteFeasibilityData ? siteFeasibilityData.name : "Site Feasibility"
+          }
           subheading={subheadingComponent}
           actions={breadcrumbActionsComponent}
         />
@@ -711,10 +756,13 @@ export default function SiteFeasibilityPage() {
         {(isTeamMembersLoading || combinedTeamMembers.length > 0) && (
           <div className="mb-6 mt-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-semibold text-gray-900">Contacts</h2>
+              <h2 className="text-base font-semibold text-gray-900">
+                Contacts
+              </h2>
               {!isTeamMembersLoading && combinedTeamMembers.length > 0 && (
                 <span className="text-xs text-gray-500">
-                  {combinedTeamMembers.length} contact{combinedTeamMembers.length !== 1 ? "s" : ""}
+                  {combinedTeamMembers.length} contact
+                  {combinedTeamMembers.length !== 1 ? "s" : ""}
                 </span>
               )}
             </div>
@@ -722,7 +770,9 @@ export default function SiteFeasibilityPage() {
             {isTeamMembersLoading ? (
               <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
                 <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
-                <span className="ml-2 text-sm text-gray-600">Loading contacts...</span>
+                <span className="ml-2 text-sm text-gray-600">
+                  Loading contacts...
+                </span>
               </div>
             ) : combinedTeamMembers.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
@@ -731,11 +781,15 @@ export default function SiteFeasibilityPage() {
                     key={member.id}
                     className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
                     onClick={() =>
-                      member.__private ? handleViewPrivateTeamMember(member) : handleViewTeamMember(member)
+                      member.__private
+                        ? handleViewPrivateTeamMember(member)
+                        : handleViewTeamMember(member)
                     }
                   >
                     <div
-                      className={`flex items-start justify-between ${member.__private ? "mb-1" : "mb-3"}`}
+                      className={`flex items-start justify-between ${
+                        member.__private ? "mb-1" : "mb-3"
+                      }`}
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -753,7 +807,9 @@ export default function SiteFeasibilityPage() {
                         </div>
                         {(member.role || member.job_title) && (
                           <div
-                            className={`flex items-center gap-2 min-w-0 ${member.__private ? "mt-0" : "mt-1"}`}
+                            className={`flex items-center gap-2 min-w-0 ${
+                              member.__private ? "mt-0" : "mt-1"
+                            }`}
                           >
                             {member.role && (
                               <span title={member.role}>
@@ -872,7 +928,10 @@ export default function SiteFeasibilityPage() {
 
                       {member.notes && (
                         <div className="mt-2 pt-2 border-t border-gray-100">
-                          <p className="text-[10px] text-gray-500 line-clamp-2 italic" title={member.notes}>
+                          <p
+                            className="text-[10px] text-gray-500 line-clamp-2 italic"
+                            title={member.notes}
+                          >
                             <span className="font-bold">Notes: </span>
                             {member.notes}
                           </p>
@@ -986,7 +1045,9 @@ export default function SiteFeasibilityPage() {
               showPreview={true}
               compact={true}
               onDownload={() => {
-                console.log(`📄 [SiteFeasibility] Document downloaded: ${selectedDocument.file_name}`);
+                console.log(
+                  `📄 [SiteFeasibility] Document downloaded: ${selectedDocument.file_name}`
+                );
               }}
             />
           )}
@@ -1004,7 +1065,13 @@ export default function SiteFeasibilityPage() {
         description={
           privateMemberToDelete ? (
             <>
-              Are you sure you want to delete <strong>{privateMemberToDelete.display_name || privateMemberToDelete.full_name || 'this member'}</strong>? This action cannot be undone.
+              Are you sure you want to delete{" "}
+              <strong>
+                {privateMemberToDelete.display_name ||
+                  privateMemberToDelete.full_name ||
+                  "this member"}
+              </strong>
+              ? This action cannot be undone.
             </>
           ) : (
             "Are you sure you want to delete this contact? This action cannot be undone."

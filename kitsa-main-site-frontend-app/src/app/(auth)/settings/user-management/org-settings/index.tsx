@@ -156,7 +156,7 @@ export default function OrganizationManagementSection({
           variant="quaternary"
           size="small"
           title={"Edit Profile"}
-          className="whitespace-nowrap shadow-none"
+          className="whitespace-nowrap shadow-md"
           disabled={isEditingDisabled(row)}
           onClick={(e) => {
             router.push(`/manage-org/${row.profile_id}`);

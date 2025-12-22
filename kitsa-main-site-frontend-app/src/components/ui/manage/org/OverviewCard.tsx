@@ -93,10 +93,13 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
     return items;
   }, [hasValidCoordinates, latitude, longitude, siteName, sitePhotos]);
 
-  // Check if we have any content to show
+  // In edit mode (when onEdit is provided), always show the card even if empty
+  // This allows users to add overview content
+  const isEditMode = !!onEdit;
   const hasContent = siteOverview || sliderItems.length > 0;
 
-  if (!hasContent) {
+  // Check if we have any content to show (or if we're in edit mode)
+  if (!hasContent && !isEditMode) {
     return null;
   }
 
@@ -259,7 +262,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
     );
   };
 
-  // If no overview text, center the slider with 1/3 width
+  // If no overview text but has slider items, center the slider with 1/3 width
   if (!siteOverview && sliderItems.length > 0) {
     return (
       <div
@@ -284,11 +287,13 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
             </button>
           )}
         </div>
-        <div className="flex justify-center">
-          <div className="w-full md:w-1/3">
-            <CustomSlider items={sliderItems} />
+        {sliderItems.length > 0 && (
+          <div className="flex justify-center">
+            <div className="w-full md:w-1/3">
+              <CustomSlider items={sliderItems} />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }
@@ -319,7 +324,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
       </div>
       <div className="flex flex-col md:flex-row gap-4">
         {/* Text content - 1/2 width */}
-        {siteOverview && (
+        {siteOverview ? (
           <div className="w-full md:w-1/2">
             <div
               className="tiptap-editor"
@@ -335,14 +340,20 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
               }}
             />
           </div>
-        )}
+        ) : isEditMode ? (
+          <div className="w-full md:w-1/2">
+            <div className="text-sm text-gray-500 py-4">
+              Click "Edit" to add overview content.
+            </div>
+          </div>
+        ) : null}
 
         {/* Slider - 1/2 width */}
-        {sliderItems.length > 0 && (
+        {sliderItems.length > 0 ? (
           <div className="w-full md:w-1/2">
             <CustomSlider items={sliderItems} />
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

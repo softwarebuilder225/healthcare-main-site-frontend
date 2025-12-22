@@ -32,8 +32,13 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
     qaData?.site_information?.site_overview ||
     qaData?.site_overview; // Flat structure from manage pages
 
-  // Check if we have any content to show
-  if (!siteOverview) {
+  // In edit mode (when onEdit is provided), always show the card even if empty
+  // This allows users to add overview content
+  const isEditMode = !!onEdit;
+  const hasContent = !!siteOverview;
+
+  // Check if we have any content to show (or if we're in edit mode)
+  if (!hasContent && !isEditMode) {
     return null;
   }
 
@@ -62,18 +67,25 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
       </div>
       {/* Overview text content */}
       <div className="w-full">
-        <div
-          className="tiptap-editor"
-          style={{
-            fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            lineHeight: "1.6",
-            fontSize: "16px",
-            color: "#1f2937",
-          }}
-          dangerouslySetInnerHTML={{
-            __html: siteOverview || "",
-          }}
-        />
+        {hasContent ? (
+          <div
+            className="tiptap-editor"
+            style={{
+              fontFamily:
+                "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+              lineHeight: "1.6",
+              fontSize: "16px",
+              color: "#1f2937",
+            }}
+            dangerouslySetInnerHTML={{
+              __html: siteOverview || "",
+            }}
+          />
+        ) : (
+          <div className="text-sm text-gray-500 py-4">
+            Click "Edit" to add overview content.
+          </div>
+        )}
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ const Button: React.FC<ButtonProps> = ({
   const sizeClasses = {
     large: "px-[22px] py-[8px] text-[0.925rem]",
     default: "px-[20px] py-[7px] text-[0.875rem]",
-    medium: "px-[18px] py-[6px] text-[0.825rem]",
+    medium: "px-[15px] py-[5px] text-[0.825rem]",
     small: "px-[10px] py-[3px] text-[0.825rem]",
   };
 

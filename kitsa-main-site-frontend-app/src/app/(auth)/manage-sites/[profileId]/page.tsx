@@ -1469,7 +1469,7 @@ export default function SiteManagePage() {
 
               {!primaryContact?.name && (
                 <p className="text-sm text-gray-500">
-                  No contact added yet. Click "Edit" to add contact.
+                  Click "Edit" to add contacts.
                 </p>
               )}
             </div>

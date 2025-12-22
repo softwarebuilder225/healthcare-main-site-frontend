@@ -1136,7 +1136,7 @@ export default function InformationPage() {
 
               {!primaryContact?.name && !secondaryContact?.name && (
                 <p className="text-sm text-gray-500">
-                  No contacts added yet. Click "Edit" to add contacts.
+                  Click "Edit" to add contacts.
                 </p>
               )}
             </div>

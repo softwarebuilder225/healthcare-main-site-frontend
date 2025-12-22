@@ -85,7 +85,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
               size="small"
               title="View Profile"
               onClick={onViewProfile}
-              className="whitespace-nowrap shadow-none"
+              className="whitespace-nowrap shadow-md"
             />
           )}
         </div>

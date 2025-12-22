@@ -323,6 +323,7 @@ const Header: React.FC = () => {
                 <Logo />
                 <Button
                   title="Site Finder"
+                  size="medium"
                   onClick={handleClickSiteFinder}
                   variant="secondary"
                   className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
@@ -336,6 +337,7 @@ const Header: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <Button
                     title="Site Finder"
+                    size="medium"
                     onClick={handleClickSiteFinder}
                     variant="secondary"
                     className="text-white bg-[#007BFF] hover:bg-[#1677ff]"

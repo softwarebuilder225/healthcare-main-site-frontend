@@ -317,6 +317,7 @@ export default function EditOverviewModal({
               setSelectedText={() => {}}
               setSelectedRange={() => {}}
               selectedComment={null}
+              removeToolbars={true}
             />
           </div>
         );
