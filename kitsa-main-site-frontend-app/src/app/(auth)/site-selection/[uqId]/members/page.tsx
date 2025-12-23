@@ -28,7 +28,7 @@ import {
   updateSiteSelectionTeamMembers,
   getSiteSelectionTeamMembers,
 } from "@/app/api/site-selection";
-import { getCustomerOrgUsers } from "@/app/api/settings/users";
+import { getCustomerOrgUsers } from "@/app/api/organization";
 import NewSiteSelectionMemberModal from "@/components/ui/site-selection/NewSiteSelectionMemberModal";
 import EditSiteSelectionMemberModal from "@/components/ui/site-selection/EditSiteSelectionMemberModal";
 import { UserOrg } from "@/types/auth";

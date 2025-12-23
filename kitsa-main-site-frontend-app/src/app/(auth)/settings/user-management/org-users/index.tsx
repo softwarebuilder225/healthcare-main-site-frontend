@@ -29,7 +29,7 @@ import {
   deleteOrgUser,
   updateOrgUserRole,
   updateOrgUserProfile,
-} from "@/app/api/settings/users";
+} from "@/app/api/organization";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
 export default function UserManagementSection({

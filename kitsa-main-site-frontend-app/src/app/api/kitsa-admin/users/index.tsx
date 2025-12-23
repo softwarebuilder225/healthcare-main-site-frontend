@@ -26,10 +26,6 @@ const AdminAddUserFormDataSchema = Yup.object().shape({
   role: Yup.string().required("Role is required"),
 });
 
-const GetAvailableRolesDataSchema = Yup.object().shape({
-  org_uq_id: Yup.string().optional(),
-});
-
 const OrganizationUserProfileFormDataSchema = Yup.object().shape({
   name: Yup.string().required("Organization name is required"),
   date_of_birth: Yup.string().nullable(),
@@ -49,40 +45,6 @@ const OrganizationUserRoleFormDataSchema = Yup.object().shape({
   target_user_id: Yup.number().required("Target user ID is required"),
   user_id: Yup.number().optional(), // Optional if not needed in the request
 });
-
-export const getAvailableRoles = async (org_uq_id?: string) => {
-  try {
-    // Validate the request data
-    const requestData = { org_uq_id };
-    await GetAvailableRolesDataSchema.validate(requestData);
-
-    // Build query parameters, filtering out undefined values
-    const params: { org_uq_id?: string } = {};
-    if (org_uq_id) {
-      params.org_uq_id = org_uq_id;
-    }
-
-    const response = await apiClient.get("/manage/available_roles", {
-      params,
-    });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch available roles"
-      );
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching available roles"
-      );
-    }
-  }
-};
 
 export const addOrgUser = async (data: AdminAddUserForm) => {
   try {
@@ -117,24 +79,6 @@ export const getOrgUsers = async (data: GetOrgUsersData) => {
     const response = await apiClient.get("/manage/get_org_users", {
       params: data,
     });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch org users");
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while fetching org users");
-    }
-  }
-};
-
-export const getActiveOrgUsers = async () => {
-  try {
-    const response = await apiClient.get("/manage/get_users", {});
 
     if (response.status === 200) {
       return response.data;
