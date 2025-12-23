@@ -37,7 +37,7 @@ export default function ProfileImage({
       (src.includes("/authenticated/") || src.includes("/public/"))
     ) {
       // Route through our image proxy for authenticated CloudFront URLs
-      const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(src)}`;
+      const proxyUrl = `/api/proxy/image-proxy?url=${encodeURIComponent(src)}`;
 
       fetch(proxyUrl, {
         credentials: "include", // Include cookies for authentication

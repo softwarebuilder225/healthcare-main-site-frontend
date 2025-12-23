@@ -7,6 +7,7 @@ This document describes the implementation for loading authenticated images (spe
 ## Problem Statement
 
 CloudFront URLs for authenticated media content require proper authentication through a Lambda proxy and present CORS challenges when accessed directly from the browser. The URLs look like:
+
 ```
 https://d9fh0pf9gday6.cloudfront.net/authenticated/user_profile/1/8b3bc46d-2861-453f-87f9-658336559296/profile_medium.webp
 ```
@@ -16,18 +17,21 @@ https://d9fh0pf9gday6.cloudfront.net/authenticated/user_profile/1/8b3bc46d-2861-
 Our solution uses a **hybrid proxy approach** that tries CloudFront first, then falls back to the local backend:
 
 ### Production Architecture
+
 ```
-Browser → /api/image-proxy → CloudFront → Lambda Proxy → Backend → Authenticated Image
+Browser → /api/proxy/image-proxy → CloudFront → Lambda Proxy → Backend → Authenticated Image
         (frontend)         (AWS CDN)   (AWS Lambda)    (AWS VPC)
 ```
 
-### Development/Fallback Architecture  
+### Development/Fallback Architecture
+
 ```
-Browser → /api/image-proxy → /api/website-proxy → Backend → Authenticated Image
+Browser → /api/proxy/image-proxy → /api/proxy/website-proxy → Backend → Authenticated Image
         (localhost:3000)   (localhost:3000)     (localhost:8000)
 ```
 
 ### Key Benefits
+
 - ✅ **CloudFront optimized** - Uses CDN for fast global delivery
 - ✅ **Lambda authentication** - Serverless auth proxy handles device fingerprinting
 - ✅ **Robust fallback** - Falls back to local backend if CloudFront fails
@@ -50,13 +54,14 @@ Smart React component that automatically detects and handles authenticated Cloud
 ```
 
 **Features:**
+
 - Automatically detects CloudFront authenticated URLs
 - Routes them through the image proxy
 - Handles loading states and fallbacks
 - Works with regular image URLs too
 - Cleans up blob URLs to prevent memory leaks
 
-### 2. Image Proxy API (`/src/app/api/image-proxy/route.ts`)
+### 2. Image Proxy API (`/src/app/api/proxy/image-proxy/route.ts`)
 
 API endpoint that implements a **try-CloudFront-first** strategy with intelligent fallback:
 
@@ -68,12 +73,13 @@ const cloudFrontResponse = await fetch(imageUrl, {
 
 // STEP 2: If CloudFront fails, fallback to local backend
 if (!cloudFrontResponse.ok) {
-  const fallbackUrl = `/api/website-proxy/media${pathPart}`;
+  const fallbackUrl = `/api/proxy/website-proxy/media${pathPart}`;
   const fallbackResponse = await fetch(fallbackUrl);
 }
 ```
 
 **Features:**
+
 - **Primary**: Attempts CloudFront with Lambda proxy authentication
 - **Fallback**: Routes to local backend via website proxy if CloudFront fails
 - **Smart detection**: Validates CloudFront URLs to prevent abuse
@@ -81,14 +87,15 @@ if (!cloudFrontResponse.ok) {
 - **Debug headers**: Includes `X-Image-Source` to show which method succeeded
 
 **Flow:**
+
 1. 🚀 **Try CloudFront**: Direct request to `https://d9fh0pf9gday6.cloudfront.net/...`
 2. 🔐 **Lambda processes**: Your Lambda proxy validates authentication & forwards to backend
 3. ✅ **Success**: Image returned with `X-Image-Source: cloudfront`
 4. ⚠️ **If fails**: Automatically try fallback method
-5. 🔄 **Fallback**: Route through `/api/website-proxy/media/...` to local backend
+5. 🔄 **Fallback**: Route through `/api/proxy/website-proxy/media/...` to local backend
 6. ✅ **Success**: Image returned with `X-Image-Source: fallback`
 
-### 3. Enhanced Website Proxy (`/src/app/api/website-proxy/[...path]/route.ts`)
+### 3. Enhanced Website Proxy (`/src/app/api/proxy/website-proxy/[...path]/route.ts`)
 
 Modified to handle binary responses (images) in addition to JSON:
 
@@ -97,8 +104,10 @@ Modified to handle binary responses (images) in addition to JSON:
 const data = await response.json();
 
 // After: Checks content-type and handles binary appropriately
-if (contentType.startsWith('image/')) {
-  return new NextResponse(response.body, { /* stream binary */ });
+if (contentType.startsWith("image/")) {
+  return new NextResponse(response.body, {
+    /* stream binary */
+  });
 }
 const data = await response.json(); // JSON for API endpoints
 ```
@@ -112,7 +121,7 @@ Simply replaced the `<img>` tag with `<ProfileImage>` component.
 ### For Profile Photos
 
 ```tsx
-import ProfileImage from '../ProfileImage';
+import ProfileImage from "../ProfileImage";
 
 // Replace regular img tags with ProfileImage
 <ProfileImage
@@ -120,7 +129,7 @@ import ProfileImage from '../ProfileImage';
   alt="Profile"
   className="w-16 h-16 rounded-full object-cover"
   fallbackSrc="/images/profile.png"
-/>
+/>;
 ```
 
 ### For Other Authenticated Images
@@ -138,12 +147,14 @@ The `ProfileImage` component can be used anywhere you need to display authentica
 ## Environment Behavior
 
 ### Production (`NODE_ENV=production`)
+
 - **Primary method**: CloudFront → Lambda proxy → Backend
 - **Authentication**: Via Lambda proxy (validates cookies, device fingerprinting)
 - **Fallback**: If CloudFront/Lambda fails, routes to website proxy
 - **Performance**: Optimized CDN delivery with global edge locations
 
 ### Development (`NODE_ENV=development`)
+
 - **Primary method**: Attempts CloudFront first (may fail due to auth differences)
 - **Fallback method**: Routes through website proxy to `localhost:8000`
 - **Authentication**: Via existing website proxy cookies
@@ -152,11 +163,12 @@ The `ProfileImage` component can be used anywhere you need to display authentica
 ## Files Modified
 
 1. **New Files:**
+
    - `/src/components/ui/ProfileImage.tsx` - Smart image component
-   - `/src/app/api/image-proxy/route.ts` - CloudFront URL router
+   - `/src/app/api/proxy/image-proxy/route.ts` - CloudFront URL router
 
 2. **Modified Files:**
-   - `/src/app/api/website-proxy/[...path]/route.ts` - Added binary response handling
+   - `/src/app/api/proxy/website-proxy/[...path]/route.ts` - Added binary response handling
    - `/src/components/ui/profile/ContactInfo.tsx` - Updated to use ProfileImage
 
 ## Testing
@@ -164,7 +176,7 @@ The `ProfileImage` component can be used anywhere you need to display authentica
 ### Verify It's Working
 
 1. **Check profile page**: User profile photos should load from CloudFront URLs
-2. **Browser network tab**: Should see successful requests to `/api/image-proxy`
+2. **Browser network tab**: Should see successful requests to `/api/proxy/image-proxy`
 3. **Response headers**: Check `X-Image-Source` header:
    - `cloudfront` = Successfully loaded via CloudFront + Lambda proxy
    - `fallback` = Loaded via website proxy fallback
@@ -173,18 +185,22 @@ The `ProfileImage` component can be used anywhere you need to display authentica
 ### Debug Issues
 
 1. **Check server logs**: Look for these console messages:
+
    ```
    🚀 [IMAGE-PROXY] Trying CloudFront first: https://d9fh0pf9gday6.cloudfront.net/...
    ✅ [IMAGE-PROXY] CloudFront success!
    ```
+
    Or:
+
    ```
    ⚠️ [IMAGE-PROXY] CloudFront failed with 401, trying fallback...
    🔄 [IMAGE-PROXY] Using fallback method (website proxy)
    ✅ [IMAGE-PROXY] Fallback success!
    ```
 
-2. **Verify CloudFront authentication**: 
+2. **Verify CloudFront authentication**:
+
    - Check Lambda CloudWatch logs for authentication details
    - Use CloudFront request IDs from logs to trace specific requests
    - Verify device fingerprinting headers are being forwarded
@@ -196,6 +212,7 @@ The `ProfileImage` component can be used anywhere you need to display authentica
 ### Lambda Proxy Optimizations (Ongoing)
 
 The Lambda proxy currently handles:
+
 - ✅ **Cookie forwarding** - Routes authentication cookies to backend
 - ✅ **Device fingerprinting** - Forwards browser headers for security
 - ✅ **Backend communication** - Proxies requests to VPC backend
@@ -204,11 +221,13 @@ The Lambda proxy currently handles:
 ### Potential Improvements
 
 1. **Caching optimizations**:
+
    - CloudFront edge caching for public images
    - Lambda-level caching for authenticated content
    - Browser cache headers optimization
 
 2. **Performance enhancements**:
+
    - Image optimization (WebP conversion, resizing)
    - Progressive loading for large images
    - Preloading critical profile images
@@ -223,11 +242,13 @@ The Lambda proxy currently handles:
 ### Common Issues
 
 1. **Image not loading**
+
    - Check if URL contains `cloudfront.net/authenticated/`
    - Verify user authentication (cookies present)
    - Check network tab for failed requests
 
 2. **CORS errors**
+
    - Shouldn't happen with this solution (same-origin)
    - If they occur, check if CloudFront URLs are being accessed directly
 
@@ -243,14 +264,14 @@ The Lambda proxy currently handles:
 curl http://localhost:8000/health
 
 # Test image proxy with CloudFront URL
-curl http://localhost:3000/api/image-proxy?url=https://d9fh0pf9gday6.cloudfront.net/authenticated/...
+curl http://localhost:3000/api/proxy/image-proxy?url=https://d9fh0pf9gday6.cloudfront.net/authenticated/...
 
 # Check response headers to see which method was used
-curl -I http://localhost:3000/api/image-proxy?url=https://d9fh0pf9gday6.cloudfront.net/...
+curl -I http://localhost:3000/api/proxy/image-proxy?url=https://d9fh0pf9gday6.cloudfront.net/...
 # Look for: X-Image-Source: cloudfront or X-Image-Source: fallback
 
 # Test website proxy fallback directly
-curl -H "Cookie: $(document.cookie)" http://localhost:3000/api/website-proxy/media/authenticated/...
+curl -H "Cookie: $(document.cookie)" http://localhost:3000/api/proxy/website-proxy/media/authenticated/...
 ```
 
 ### CloudFront + Lambda Debugging
@@ -285,11 +306,11 @@ curl -H "Cookie: $(document.cookie)" http://localhost:3000/api/website-proxy/med
 
 ## Quick Reference
 
-| Component | Purpose | Usage |
-|-----------|---------|-------|
-| `ProfileImage` | Smart image component | Replace `<img>` tags for authenticated images |
-| `/api/image-proxy` | CloudFront-first router | Tries CloudFront→Lambda, falls back to website proxy |
-| CloudFront + Lambda | Production auth proxy | Handles authentication & forwards to VPC backend |
-| Website proxy enhancement | Development fallback | Binary response support for local development |
+| Component                 | Purpose                 | Usage                                                |
+| ------------------------- | ----------------------- | ---------------------------------------------------- |
+| `ProfileImage`            | Smart image component   | Replace `<img>` tags for authenticated images        |
+| `/api/proxy/image-proxy`  | CloudFront-first router | Tries CloudFront→Lambda, falls back to website proxy |
+| CloudFront + Lambda       | Production auth proxy   | Handles authentication & forwards to VPC backend     |
+| Website proxy enhancement | Development fallback    | Binary response support for local development        |
 
 **Ready to use!** Simply replace `<img>` tags with `<ProfileImage>` for any authenticated CloudFront images. The system automatically tries CloudFront first and falls back gracefully. 🚀

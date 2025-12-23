@@ -1,21 +1,15 @@
 import axios, { AxiosInstance } from "axios";
 
 const getWebsiteUrl = () => {
-  if (process.env.NODE_ENV === "development") {
-    return "/api/website-proxy";
-  }
-  return "/api/website-proxy";
+  return "/api/proxy/website-proxy";
 };
 
 const getAgenticPlatformUrl = () => {
-  return "/api/apb-proxy";
+  return "/api/proxy/apb-proxy";
 };
 
 const getPortalUrl = () => {
-  if (process.env.NODE_ENV === "development") {
-    return "/api/portal-proxy";
-  }
-  return "/api/portal-proxy";
+  return "/api/proxy/portal-proxy";
 };
 
 const apiClient = axios.create({

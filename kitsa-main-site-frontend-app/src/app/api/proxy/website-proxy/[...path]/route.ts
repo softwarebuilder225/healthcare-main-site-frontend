@@ -32,7 +32,10 @@ function forwardHeaders(request: NextRequest): Headers {
 
 // Helper function to build backend URL
 function buildBackendUrl(request: NextRequest): string {
-  const path = request.nextUrl.pathname.replace("/api/website-proxy/", "");
+  const path = request.nextUrl.pathname.replace(
+    "/api/proxy/website-proxy/",
+    ""
+  );
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
 
   if (!backendUrl) {
