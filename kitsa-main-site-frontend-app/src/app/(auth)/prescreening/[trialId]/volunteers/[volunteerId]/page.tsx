@@ -43,7 +43,7 @@ import { weightOptions } from "@/constants/prescreening";
 import Spin from "@/components/ui/Spin";
 import { PreScreeningDetails } from "@/types/prescreenings";
 import SmartMatchSimpleCriteriaCard from "@/components/ui/prescreening/smartmatch/SmartMatchSimpleCriteriaCard";
-import { getVolunteerDetails } from "@/app/api/volunteer";
+import { getVolunteersDetails } from "@/app/api/volunteer";
 import { VolunteerDetails } from "@/types/volunteers";
 
 const SmartMatchDetailPage = ({
@@ -149,7 +149,7 @@ const SmartMatchDetailPage = ({
 
   const volunteerInfoApi = async () => {
     try {
-      const { data } = await getVolunteerDetails(volunteerId);
+      const { data } = await getVolunteersDetails(volunteerId);
       setVolunteerDetails(data);
     } catch (err: any) {
       console.error(err.message || "Failed to fetch volunteer info");

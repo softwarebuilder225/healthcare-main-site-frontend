@@ -8,8 +8,8 @@ import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
-  getVolunteerDetails,
-  updateVolunteerDetails,
+  getVolunteersDetails,
+  updateVolunteersDetails,
 } from "@/app/api/volunteer";
 import VolunteerDetailResults from "@/components/ui/volunteer/Results";
 import { VolunteerComment, VolunteerDetails } from "@/types/volunteers";
@@ -55,7 +55,7 @@ export default function VolunteerDetailPage({
   // API functions
   const fetchVolunteerDetails = async () => {
     setLoaded(false);
-    return getVolunteerDetails(id)
+    return getVolunteersDetails(id)
       .then(({ data }) => {
         setVolunteerData(data);
         setLoaded(true);
@@ -75,7 +75,7 @@ export default function VolunteerDetailPage({
     setIsNoteUpdating(true);
     let payload = { volunteer_id: id, notes: notes };
 
-    updateVolunteerDetails(payload)
+    updateVolunteersDetails(payload)
       .then(() => {
         showSuccessToast("Notes updated successfully");
       })
@@ -90,7 +90,7 @@ export default function VolunteerDetailPage({
   const saveObservation = async (observation: string) => {
     try {
       const payload = { volunteer_id: id, observation };
-      const { data = {} } = await updateVolunteerDetails({
+      const { data = {} } = await updateVolunteersDetails({
         ...payload,
       });
       setHistory(data?.observations || []);
@@ -104,7 +104,7 @@ export default function VolunteerDetailPage({
   const archiveObservation = async (observationId: string) => {
     try {
       const payload = { volunteer_id: id, archive_observation: observationId };
-      const { data = {} } = await updateVolunteerDetails({
+      const { data = {} } = await updateVolunteersDetails({
         ...payload,
       });
       setHistory(data?.observations || []);
