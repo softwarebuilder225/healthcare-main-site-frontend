@@ -21,7 +21,7 @@ import {
   WorkflowStage,
   Protocol,
 } from "@/types/protocol-agent";
-import { getCustomerOrgUsers } from "@/app/api/settings/users";
+import { getCustomerOrgUsers } from "@/app/api/organization";
 import Spin from "@/components/ui/Spin";
 import { UserOrg } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";

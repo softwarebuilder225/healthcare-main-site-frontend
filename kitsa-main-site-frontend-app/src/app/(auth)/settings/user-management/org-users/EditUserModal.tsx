@@ -10,8 +10,12 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
-import { UpdateOrgUserData, UpdateUserForm, UpdateUserAPIForm } from "@/types/org";
-import { getOrgUserProfile } from "@/app/api/settings/users";
+import {
+  UpdateOrgUserData,
+  UpdateUserForm,
+  UpdateUserAPIForm,
+} from "@/types/org";
+import { getOrgUserProfile } from "@/app/api/organization";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -126,7 +130,7 @@ export default function EditUserModal({
 
   // Validate country format
   const validateCountry = (country: string): boolean => {
-    if (!country.trim()) return true
+    if (!country.trim()) return true;
     return /^[A-Z]{3}$/.test(country.toUpperCase());
   };
 
@@ -207,7 +211,8 @@ export default function EditUserModal({
             const monthDifference = today.getMonth() - selectedDate.getMonth();
             if (
               monthDifference < 0 ||
-              (monthDifference === 0 && today.getDate() < selectedDate.getDate())
+              (monthDifference === 0 &&
+                today.getDate() < selectedDate.getDate())
             ) {
               age--;
             }
@@ -330,12 +335,7 @@ export default function EditUserModal({
     const phoneValid =
       !formData.phone_primary || validatePhone(formData.phone_primary);
 
-    return (
-      nameValid &&
-      dateOfBirthValid &&
-      countryValid &&
-      phoneValid
-    );
+    return nameValid && dateOfBirthValid && countryValid && phoneValid;
   };
 
   // Handle input blur
@@ -444,11 +444,17 @@ export default function EditUserModal({
     setLoading(true);
 
     try {
-      await onSave({
-        ...formData,
-        date_of_birth: formData.date_of_birth.trim() === "" ? null : formData.date_of_birth,
-        country: formData.country.trim() === "" ? null : formData.country,
-      }, user.user_id);
+      await onSave(
+        {
+          ...formData,
+          date_of_birth:
+            formData.date_of_birth.trim() === ""
+              ? null
+              : formData.date_of_birth,
+          country: formData.country.trim() === "" ? null : formData.country,
+        },
+        user.user_id
+      );
 
       setMessage("User profile updated successfully!");
       setMessageType("success");

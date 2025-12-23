@@ -18,7 +18,7 @@ import Spin from "@/components/ui/Spin";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { ActiveOrgUser } from "@/types/user";
-import { getCustomerOrgUsers } from "@/app/api/settings/users";
+import { getCustomerOrgUsers } from "@/app/api/organization";
 
 // Reuse existing modals and form types
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";

@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { FileText, Download, Eye, AlertCircle } from 'lucide-react';
-import { renderAsync, Options as DocxOptions } from 'docx-preview';
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { FileText, Download, Eye, AlertCircle } from "lucide-react";
+import { renderAsync, Options as DocxOptions } from "docx-preview";
 
 interface DocumentViewerProps {
   src: string;
@@ -12,7 +12,7 @@ interface DocumentViewerProps {
   compact?: boolean;
 }
 
-const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp'] as const;
+const IMAGE_EXTS = ["jpg", "jpeg", "png", "gif", "webp"] as const;
 const DOCX_RENDER_OPTIONS: Partial<DocxOptions> = {
   className: "docx",
   inWrapper: true,
@@ -23,20 +23,20 @@ const DOCX_RENDER_OPTIONS: Partial<DocxOptions> = {
   breakPages: false,
   renderHeaders: true,
   renderFooters: true,
-  debug: false
+  debug: false,
 };
 
 export default function DocumentViewer({
   src,
-  fileName = 'document',
-  className = '',
+  fileName = "document",
+  className = "",
   showPreview = true,
   onDownload,
-  fallbackMessage = 'Document not available',
-  compact = false
+  fallbackMessage = "Document not available",
+  compact = false,
 }: DocumentViewerProps) {
   const [documentUrl, setDocumentUrl] = useState<string | null>(null);
-  const [fileType, setFileType] = useState<string>('');
+  const [fileType, setFileType] = useState<string>("");
   const [fileSize, setFileSize] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,35 +45,39 @@ export default function DocumentViewer({
   const [wordBlob, setWordBlob] = useState<Blob | null>(null);
 
   const ext = useMemo(() => {
-    if (!src) return '';
+    if (!src) return "";
     try {
       const pathname = new URL(src, window.location.origin).pathname;
-      const parts = pathname.split('.');
-      return parts.length > 1 ? (parts.pop() || '').toLowerCase() : '';
+      const parts = pathname.split(".");
+      return parts.length > 1 ? (parts.pop() || "").toLowerCase() : "";
     } catch {
-      const clean = src.split('?')[0];
-      const parts = clean.split('.');
-      return parts.length > 1 ? (parts.pop() || '').toLowerCase() : '';
+      const clean = src.split("?")[0];
+      const parts = clean.split(".");
+      return parts.length > 1 ? (parts.pop() || "").toLowerCase() : "";
     }
   }, [src]);
 
-  const isDocx = ext === 'docx';
+  const isDocx = ext === "docx";
   const isImageExt = IMAGE_EXTS.includes(ext as any);
   const isAuthenticatedSrc = useMemo(
-    () => !!src && src.includes('cloudfront.net') && (src.includes('/authenticated/') || src.includes('/org/')),
+    () =>
+      !!src &&
+      src.includes("cloudfront.net") &&
+      (src.includes("/authenticated/") || src.includes("/org/")),
     [src]
   );
 
   const formatFileSize = (bytes: number): string => {
-    if (!bytes || Number.isNaN(bytes)) return '0 B';
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    if (!bytes || Number.isNaN(bytes)) return "0 B";
+    const units = ["B", "KB", "MB", "GB", "TB"];
     let size = bytes;
     let i = 0;
     while (size >= 1024 && i < units.length - 1) {
       size /= 1024;
       i++;
     }
-    const value = size < 10 && i > 0 ? size.toFixed(1) : Math.round(size).toString();
+    const value =
+      size < 10 && i > 0 ? size.toFixed(1) : Math.round(size).toString();
     return `${value} ${units[i]}`;
   };
 
@@ -91,8 +95,8 @@ export default function DocumentViewer({
       setWordBlob(null);
 
       // Revoke prior blob URL (if any)
-      setDocumentUrl(prev => {
-        if (prev?.startsWith('blob:')) {
+      setDocumentUrl((prev) => {
+        if (prev?.startsWith("blob:")) {
           URL.revokeObjectURL(prev);
           toRevoke = prev;
         }
@@ -100,24 +104,29 @@ export default function DocumentViewer({
       });
 
       if (!src) {
-        setError('No document URL provided');
+        setError("No document URL provided");
         setLoading(false);
         return;
       }
 
       try {
         if (isAuthenticatedSrc) {
-          const proxyUrl = `/api/document-proxy?url=${encodeURIComponent(src)}`;
-          const response = await fetch(proxyUrl, { credentials: 'include' });
-          if (!response.ok) throw new Error(`Failed to load document: ${response.status} ${response.statusText}`);
+          const proxyUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(
+            src
+          )}`;
+          const response = await fetch(proxyUrl, { credentials: "include" });
+          if (!response.ok)
+            throw new Error(
+              `Failed to load document: ${response.status} ${response.statusText}`
+            );
 
-          const contentType = response.headers.get('content-type') || '';
-          const contentLength = response.headers.get('content-length') || '0';
-          setFileType(contentType || 'application/octet-stream');
-          setFileSize(parseInt(contentLength || '0', 10));
+          const contentType = response.headers.get("content-type") || "";
+          const contentLength = response.headers.get("content-length") || "0";
+          setFileType(contentType || "application/octet-stream");
+          setFileSize(parseInt(contentLength || "0", 10));
 
           const blob = await response.blob();
-          if (!blob.size) throw new Error('Document is empty');
+          if (!blob.size) throw new Error("Document is empty");
 
           const blobUrl = URL.createObjectURL(blob);
           setDocumentUrl(blobUrl);
@@ -125,7 +134,7 @@ export default function DocumentViewer({
         } else {
           // Direct URL
           setDocumentUrl(src);
-          setFileType('');
+          setFileType("");
           setFileSize(0);
 
           if (isDocx) {
@@ -139,8 +148,8 @@ export default function DocumentViewer({
           }
         }
       } catch (err: any) {
-        console.error('📄 [DocumentViewer] Failed to load document:', err);
-        setError(err.message || 'Failed to load document');
+        console.error("📄 [DocumentViewer] Failed to load document:", err);
+        setError(err.message || "Failed to load document");
         setDocumentUrl(null);
       } finally {
         setLoading(false);
@@ -150,7 +159,7 @@ export default function DocumentViewer({
     load();
 
     return () => {
-      if (toRevoke?.startsWith('blob:')) URL.revokeObjectURL(toRevoke);
+      if (toRevoke?.startsWith("blob:")) URL.revokeObjectURL(toRevoke);
     };
   }, [src, isAuthenticatedSrc, isDocx]);
 
@@ -159,17 +168,18 @@ export default function DocumentViewer({
     const container = docxContainerRef.current;
     if (!container) return;
 
-    container.innerHTML = '';
+    container.innerHTML = "";
     if (wordBlob) {
-      renderAsync(wordBlob, container, undefined, DOCX_RENDER_OPTIONS).catch(err =>
-        console.error('❌ [DocumentViewer] docx-preview render failed:', err)
+      renderAsync(wordBlob, container, undefined, DOCX_RENDER_OPTIONS).catch(
+        (err) =>
+          console.error("❌ [DocumentViewer] docx-preview render failed:", err)
       );
     }
   }, [wordBlob]);
 
   const handleDownload = () => {
     if (!documentUrl) return;
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = documentUrl;
     link.download = fileName;
     document.body.appendChild(link);
@@ -181,14 +191,14 @@ export default function DocumentViewer({
   const canPreview = useMemo(() => {
     if (!showPreview || !documentUrl) return false;
     if (isDocx && wordBlob) return true; // DOCX via docx-preview
-    if (fileType.includes('pdf')) return true;
-    if (fileType.includes('image')) return true;
-    return isImageExt || ext === 'pdf';
+    if (fileType.includes("pdf")) return true;
+    if (fileType.includes("image")) return true;
+    return isImageExt || ext === "pdf";
   }, [showPreview, documentUrl, fileType, isDocx, wordBlob, isImageExt, ext]);
 
   const handleView = () => {
     if (isDocx && wordBlob) {
-      const win = window.open('', '_blank');
+      const win = window.open("", "_blank");
       if (!win) return;
       win.document.write(`
         <!doctype html>
@@ -203,31 +213,54 @@ export default function DocumentViewer({
         </html>
       `);
       win.document.close();
-      const target = win.document.getElementById('docx-root') as HTMLDivElement | null;
+      const target = win.document.getElementById(
+        "docx-root"
+      ) as HTMLDivElement | null;
       if (target) {
-        renderAsync(wordBlob, target, undefined, DOCX_RENDER_OPTIONS).catch(err =>
-          console.error('❌ [DocumentViewer] docx-preview popup render failed:', err)
+        renderAsync(wordBlob, target, undefined, DOCX_RENDER_OPTIONS).catch(
+          (err) =>
+            console.error(
+              "❌ [DocumentViewer] docx-preview popup render failed:",
+              err
+            )
         );
       }
       return;
     }
-    if (documentUrl) window.open(documentUrl, '_blank');
+    if (documentUrl) window.open(documentUrl, "_blank");
   };
 
   const Preview = ({ minHeight }: { minHeight?: number }) => {
     if (!canPreview) return null;
-    const commonProps = { className: 'w-full h-full', title: fileName };
+    const commonProps = { className: "w-full h-full", title: fileName };
     // Ensure inner preview fills wrapper height and scrolls inside it
-    const style: React.CSSProperties = { height: '100%', ...(minHeight ? { minHeight } : {}) };
+    const style: React.CSSProperties = {
+      height: "100%",
+      ...(minHeight ? { minHeight } : {}),
+    };
 
     if (isDocx && wordBlob) {
-      return <div ref={docxContainerRef} className="w-full h-full overflow-auto bg-white" style={style} />;
+      return (
+        <div
+          ref={docxContainerRef}
+          className="w-full h-full overflow-auto bg-white"
+          style={style}
+        />
+      );
     }
-    if (fileType.includes('pdf') || ext === 'pdf') {
-      return <iframe src={documentUrl || undefined} {...commonProps} style={style} />;
+    if (fileType.includes("pdf") || ext === "pdf") {
+      return (
+        <iframe src={documentUrl || undefined} {...commonProps} style={style} />
+      );
     }
-    if (fileType.includes('image') || isImageExt) {
-      return <img src={documentUrl || ''} alt={fileName} className="max-w-full max-h-full object-contain" />;
+    if (fileType.includes("image") || isImageExt) {
+      return (
+        <img
+          src={documentUrl || ""}
+          alt={fileName}
+          className="max-w-full max-h-full object-contain"
+        />
+      );
     }
     return (
       <div className="text-center p-8">
@@ -250,12 +283,16 @@ export default function DocumentViewer({
 
   if (error || !documentUrl) {
     return (
-      <div className={`bg-red-50 border border-red-200 rounded-lg p-6 ${className}`}>
+      <div
+        className={`bg-red-50 border border-red-200 rounded-lg p-6 ${className}`}
+      >
         <div className="flex items-start space-x-3">
           <AlertCircle className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <h3 className="text-red-800 font-medium">Document Error</h3>
-            <p className="text-red-600 text-sm mt-1">{error || fallbackMessage}</p>
+            <p className="text-red-600 text-sm mt-1">
+              {error || fallbackMessage}
+            </p>
           </div>
         </div>
       </div>
@@ -270,12 +307,20 @@ export default function DocumentViewer({
           className="w-full bg-white overflow-hidden"
           style={{ height: 600 }}
         >
-          {canPreview ? <Preview minHeight={600} /> : (
+          {canPreview ? (
+            <Preview minHeight={600} />
+          ) : (
             <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 border border-gray-200 rounded-lg p-12">
               {getFileTypeIcon()}
-              <p className="text-gray-700 font-medium mt-4 text-lg">Preview not available</p>
-              <p className="text-gray-500 text-sm mt-2">This file type cannot be previewed in the browser.</p>
-              <p className="text-gray-500 text-sm">Please download to view the contents.</p>
+              <p className="text-gray-700 font-medium mt-4 text-lg">
+                Preview not available
+              </p>
+              <p className="text-gray-500 text-sm mt-2">
+                This file type cannot be previewed in the browser.
+              </p>
+              <p className="text-gray-500 text-sm">
+                Please download to view the contents.
+              </p>
               <button
                 onClick={handleDownload}
                 className="mt-6 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -292,11 +337,13 @@ export default function DocumentViewer({
             <div className="flex items-center space-x-3 flex-1 min-w-0">
               <div className="flex-shrink-0">{getFileTypeIcon()}</div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-medium text-gray-900 truncate">{fileName}</h3>
+                <h3 className="text-sm font-medium text-gray-900 truncate">
+                  {fileName}
+                </h3>
                 {fileSize > 0 && (
                   <p className="text-xs text-gray-500 mt-1">
                     {formatFileSize(fileSize)}
-                    {fileType && ` • ${fileType.split('/')[1] || fileType}`}
+                    {fileType && ` • ${fileType.split("/")[1] || fileType}`}
                   </p>
                 )}
               </div>
@@ -320,10 +367,15 @@ export default function DocumentViewer({
 
   // Full card mode
   return (
-    <div className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}>
+    <div
+      className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}
+    >
       {canPreview && (
         // Rounded, bordered section that contains the document and scrolls internally
-        <div className="m-4 rounded-lg border border-gray-200 bg-gray-50 overflow-hidden" style={{ height: '70vh' }}>
+        <div
+          className="m-4 rounded-lg border border-gray-200 bg-gray-50 overflow-hidden"
+          style={{ height: "70vh" }}
+        >
           <Preview />
         </div>
       )}
@@ -334,12 +386,21 @@ export default function DocumentViewer({
             {!canPreview && (
               // If no preview, show the rounded bordered placeholder instead
               <div className="w-full">
-                <div className="rounded-lg border border-gray-200 bg-gray-50 overflow-hidden" style={{ height: '50vh' }}>
+                <div
+                  className="rounded-lg border border-gray-200 bg-gray-50 overflow-hidden"
+                  style={{ height: "50vh" }}
+                >
                   <div className="w-full h-full flex flex-col items-center justify-center p-12">
                     {getFileTypeIcon()}
-                    <p className="text-gray-700 font-medium mt-4 text-lg">Preview not available</p>
-                    <p className="text-gray-500 text-sm mt-2">This file type cannot be previewed in the browser.</p>
-                    <p className="text-gray-500 text-sm">Please download to view the contents.</p>
+                    <p className="text-gray-700 font-medium mt-4 text-lg">
+                      Preview not available
+                    </p>
+                    <p className="text-gray-500 text-sm mt-2">
+                      This file type cannot be previewed in the browser.
+                    </p>
+                    <p className="text-gray-500 text-sm">
+                      Please download to view the contents.
+                    </p>
                     <button
                       onClick={handleDownload}
                       className="mt-6 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -352,11 +413,13 @@ export default function DocumentViewer({
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-medium text-gray-900 truncate">{fileName}</h3>
+              <h3 className="text-sm font-medium text-gray-900 truncate">
+                {fileName}
+              </h3>
               {fileSize > 0 && (
                 <p className="text-xs text-gray-500 mt-1">
                   {formatFileSize(fileSize)}
-                  {fileType && ` • ${fileType.split('/')[1] || fileType}`}
+                  {fileType && ` • ${fileType.split("/")[1] || fileType}`}
                 </p>
               )}
             </div>

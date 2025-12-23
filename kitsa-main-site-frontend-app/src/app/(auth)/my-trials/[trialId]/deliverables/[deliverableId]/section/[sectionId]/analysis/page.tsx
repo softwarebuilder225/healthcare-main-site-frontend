@@ -53,7 +53,7 @@ import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import { OAuthUser } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";
-import { getCustomerOrgUsers } from "@/app/api/settings/users";
+import { getCustomerOrgUsers } from "@/app/api/organization";
 
 // Import the new WebSocket hook
 import { useProtocolChat } from "@/hooks/socketProvider";

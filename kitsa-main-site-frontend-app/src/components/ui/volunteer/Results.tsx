@@ -144,7 +144,7 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
           ).style.backgroundColor = "#39e75f";
         } else {
           setCurrentOccurrenceIndex(0);
-          if (entity === "care_plan_results") {
+          if (entity === "clinical_notes") {
             moveToNextNote();
           } else {
             moveToNextTab();

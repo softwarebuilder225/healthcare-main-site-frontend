@@ -144,7 +144,7 @@ const TextField = forwardRef<
     // Define variant-based styles
     const variantStyles = {
       primary:
-        "rounded-[10px] border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
+        "rounded-[10px] border border-gray-300 focus:border-blue-500 focus:ring-blue-500",
       secondary:
         "rounded-[10px] bg-[#F4F4F5] border border-[#DDDDDD] hover:border-[#DDDDDD] focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
       outlined:

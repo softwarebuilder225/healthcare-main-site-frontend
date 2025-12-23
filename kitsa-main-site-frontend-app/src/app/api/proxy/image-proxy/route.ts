@@ -1,8 +1,7 @@
-// app/api/image-proxy/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
 // Use edge runtime for better performance
-export const runtime = 'edge';
+export const runtime = "edge";
 
 export async function GET(request: NextRequest) {
   try {
@@ -27,17 +26,24 @@ export async function GET(request: NextRequest) {
     console.log("🚀 [IMAGE-PROXY] Processing:", imageUrl);
 
     // STEP 1: Try CloudFront first (with Lambda proxy authentication)
-    console.log('🚀 [IMAGE-PROXY] Trying CloudFront first:', imageUrl);
+    console.log("🚀 [IMAGE-PROXY] Trying CloudFront first:", imageUrl);
 
     try {
       const cloudFrontHeaders: Record<string, string> = {
-        'Accept': 'image/*',
-        'Cookie': request.headers.get('cookie') || '',
+        Accept: "image/*",
+        Cookie: request.headers.get("cookie") || "",
       };
 
       // Forward critical headers for device fingerprinting
-      const criticalHeaders = ['user-agent', 'accept-language', 'accept-encoding', 'referer', 'origin', 'authorization'];
-      criticalHeaders.forEach(headerName => {
+      const criticalHeaders = [
+        "user-agent",
+        "accept-language",
+        "accept-encoding",
+        "referer",
+        "origin",
+        "authorization",
+      ];
+      criticalHeaders.forEach((headerName) => {
         const headerValue = request.headers.get(headerName);
         if (headerValue) {
           cloudFrontHeaders[headerName] = headerValue;
@@ -45,46 +51,53 @@ export async function GET(request: NextRequest) {
       });
 
       // Set IP headers for device fingerprinting
-      const clientIP = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-                      request.headers.get('x-real-ip') || '127.0.0.1';
+      const clientIP =
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        request.headers.get("x-real-ip") ||
+        "127.0.0.1";
 
-      cloudFrontHeaders['X-Real-IP'] = clientIP;
-      cloudFrontHeaders['X-Client-IP'] = clientIP;
-      cloudFrontHeaders['X-Forwarded-For'] = clientIP;
-      cloudFrontHeaders['X-Forwarded-Proto'] = 'https';
-      cloudFrontHeaders['X-Forwarded-Host'] = request.headers.get('host') || 'localhost:3000';
+      cloudFrontHeaders["X-Real-IP"] = clientIP;
+      cloudFrontHeaders["X-Client-IP"] = clientIP;
+      cloudFrontHeaders["X-Forwarded-For"] = clientIP;
+      cloudFrontHeaders["X-Forwarded-Proto"] = "https";
+      cloudFrontHeaders["X-Forwarded-Host"] =
+        request.headers.get("host") || "localhost:3000";
 
-      console.log('📤 [IMAGE-PROXY] CloudFront request headers:', {
+      console.log("📤 [IMAGE-PROXY] CloudFront request headers:", {
         ...cloudFrontHeaders,
-        Cookie: cloudFrontHeaders.Cookie ? '[REDACTED]' : 'none',
+        Cookie: cloudFrontHeaders.Cookie ? "[REDACTED]" : "none",
       });
 
       const cloudFrontResponse = await fetch(imageUrl, {
-        method: 'GET',
+        method: "GET",
         headers: cloudFrontHeaders,
-        credentials: 'include',
-        mode: 'cors',
+        credentials: "include",
+        mode: "cors",
       });
 
       if (cloudFrontResponse.ok) {
-        console.log('✅ [IMAGE-PROXY] CloudFront success!');
-        const contentType = cloudFrontResponse.headers.get('content-type') || 'image/jpeg';
+        console.log("✅ [IMAGE-PROXY] CloudFront success!");
+        const contentType =
+          cloudFrontResponse.headers.get("content-type") || "image/jpeg";
         const arrayBuffer = await cloudFrontResponse.arrayBuffer();
-        
+
         // Check if we got valid image data
         if (arrayBuffer.byteLength === 0) {
-          console.log('⚠️ [IMAGE-PROXY] CloudFront returned empty response, trying fallback...');
+          console.log(
+            "⚠️ [IMAGE-PROXY] CloudFront returned empty response, trying fallback..."
+          );
         } else {
           // Get original cache headers from CloudFront
-          const originalCacheControl = cloudFrontResponse.headers.get('cache-control') || '';
-          const etag = cloudFrontResponse.headers.get('etag') || '';
-          const expires = cloudFrontResponse.headers.get('expires') || '';
-          
+          const originalCacheControl =
+            cloudFrontResponse.headers.get("cache-control") || "";
+          const etag = cloudFrontResponse.headers.get("etag") || "";
+          const expires = cloudFrontResponse.headers.get("expires") || "";
+
           // Convert "private" to "public" to allow CloudFront caching
           // Keep the max-age value but make it cacheable
-          let cacheControl = 'public, max-age=3600, s-maxage=7200'; // Default
-          
-          if (originalCacheControl.includes('max-age=')) {
+          let cacheControl = "public, max-age=3600, s-maxage=7200"; // Default
+
+          if (originalCacheControl.includes("max-age=")) {
             const maxAgeMatch = originalCacheControl.match(/max-age=(\d+)/);
             if (maxAgeMatch) {
               const maxAge = maxAgeMatch[1];
@@ -92,34 +105,44 @@ export async function GET(request: NextRequest) {
             }
           }
 
-          console.log('📤 [IMAGE-PROXY] Converting cache-control from:', originalCacheControl, 'to:', cacheControl);
+          console.log(
+            "📤 [IMAGE-PROXY] Converting cache-control from:",
+            originalCacheControl,
+            "to:",
+            cacheControl
+          );
 
           // Create response without any Vary headers to prevent cache fragmentation
           const response = new NextResponse(arrayBuffer, {
             status: cloudFrontResponse.status,
             statusText: cloudFrontResponse.statusText,
           });
-          
+
           // Set only the headers we need for caching
-          response.headers.set('Content-Type', contentType);
-          response.headers.set('Cache-Control', cacheControl);
-          
+          response.headers.set("Content-Type", contentType);
+          response.headers.set("Cache-Control", cacheControl);
+
           if (etag) {
-            response.headers.set('ETag', etag);
+            response.headers.set("ETag", etag);
           }
           if (expires) {
-            response.headers.set('Expires', expires);
+            response.headers.set("Expires", expires);
           }
-          
+
           // Do NOT set any Vary headers - let CloudFront handle caching by cookie only
-          
+
           return response;
         }
       } else {
-        console.log(`⚠️ [IMAGE-PROXY] CloudFront failed with ${cloudFrontResponse.status}, trying fallback...`);
+        console.log(
+          `⚠️ [IMAGE-PROXY] CloudFront failed with ${cloudFrontResponse.status}, trying fallback...`
+        );
       }
     } catch (cloudFrontError) {
-      console.log('⚠️ [IMAGE-PROXY] CloudFront error, trying fallback:', cloudFrontError);
+      console.log(
+        "⚠️ [IMAGE-PROXY] CloudFront error, trying fallback:",
+        cloudFrontError
+      );
     }
 
     // STEP 2: Direct backend call (fallback solution)
@@ -139,7 +162,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Construct direct backend URL
-    const directBackendUrl = `${backendUrl.replace(/\/+$/, "")}/media${pathPart}`;
+    const directBackendUrl = `${backendUrl.replace(
+      /\/+$/,
+      ""
+    )}/media${pathPart}`;
     console.log("🎯 [IMAGE-PROXY] Direct backend URL:", directBackendUrl);
 
     // Prepare headers for backend request
@@ -151,7 +177,7 @@ export async function GET(request: NextRequest) {
     // Forward critical headers for authentication and device fingerprinting
     const criticalHeaders = [
       "user-agent",
-      "accept-language", 
+      "accept-language",
       "accept-encoding",
       "sec-ch-ua-platform",
       "sec-ch-ua",
@@ -177,7 +203,7 @@ export async function GET(request: NextRequest) {
     backendHeaders["X-Real-IP"] = clientIP;
     backendHeaders["X-Client-IP"] = clientIP;
     backendHeaders["X-Forwarded-For"] = clientIP;
-    backendHeaders["X-Forwarded-Proto"] = 
+    backendHeaders["X-Forwarded-Proto"] =
       request.headers.get("x-forwarded-proto") || "https";
     backendHeaders["X-Forwarded-Host"] =
       request.headers.get("x-forwarded-host") ||
@@ -227,7 +253,8 @@ export async function GET(request: NextRequest) {
 
     console.log("✅ [IMAGE-PROXY] Success! Processing image...");
 
-    const contentType = backendResponse.headers.get("content-type") || "image/jpeg";
+    const contentType =
+      backendResponse.headers.get("content-type") || "image/jpeg";
     const arrayBuffer = await backendResponse.arrayBuffer();
 
     // Create CloudFront-cacheable response
@@ -238,12 +265,14 @@ export async function GET(request: NextRequest) {
 
     // Set cacheable headers - convert private to public
     response.headers.set("Content-Type", contentType);
-    response.headers.set("Cache-Control", "public, max-age=3600, s-maxage=7200");
-    
-    // Do NOT set Vary headers - let CloudFront cache by cookie only
-    
-    return response;
+    response.headers.set(
+      "Cache-Control",
+      "public, max-age=3600, s-maxage=7200"
+    );
 
+    // Do NOT set Vary headers - let CloudFront cache by cookie only
+
+    return response;
   } catch (error) {
     console.error("💥 [IMAGE-PROXY] Fatal error:", error);
 

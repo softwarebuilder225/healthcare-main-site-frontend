@@ -80,7 +80,7 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
 
       // Change this line to use the website proxy instead of custom route
       const response = await fetch(
-        `/api/website-proxy/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(
+        `/api/proxy/website-proxy/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(
           redirectUri
         )}&final_redirect=${encodeURIComponent(finalRedirect)}`,
         {

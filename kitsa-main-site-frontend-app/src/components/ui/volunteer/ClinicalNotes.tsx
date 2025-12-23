@@ -147,9 +147,14 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                 <div className="space-y-3">
                   <div
                     className="max-h-[500px] overflow-y-auto bg-gray-100"
+                    style={{
+                      fontSize: 14,
+                      padding: 20,
+                      borderRadius: 16,
+                    }}
                     ref={textRef}
                   >
-                    <MainCard>
+                    <MainCard bgColor="bg-gray-100">
                       <HighlightWithinTextarea
                         highlight={searchText || null}
                         value={formatText(currentNotesData)}

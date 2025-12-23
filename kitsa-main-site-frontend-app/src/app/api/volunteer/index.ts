@@ -54,7 +54,7 @@ const MyVolunteersDeleteSchema = Yup.object().shape({
   volunteer_id_list: Yup.array().required(),
 });
 
-const addDummyVolunteersSchema = Yup.object().shape({});
+const AddDummyVolunteersSchema = Yup.object().shape({});
 
 const MyVolunteersStageUpdateSchema = Yup.object().shape({
   volunteer_id: Yup.number().required(),
@@ -139,27 +139,7 @@ const MyVolunteersQueriesEditSchema = Yup.object().shape({
   query: Yup.object().required(),
 });
 
-const MyVolunteersQueriesDeleteSchema = Yup.object().shape({
-  id: Yup.number().required(),
-});
-
 // Interface definitions
-interface MyVolunteersDashboardData {
-  page: number;
-  limit: number;
-  conditions?: string;
-}
-
-interface MyVolunteersDetailsData {
-  volunteer_id: number;
-}
-
-interface MyVolunteersInfoData {
-  volunteer_id: number;
-  info: any[];
-  relevant_info?: any;
-}
-
 interface MyVolunteersQueryData {
   conditions: Array<{
     table: string;
@@ -221,15 +201,6 @@ interface MyVolunteersDownloadReportData {
   s3_key: string;
 }
 
-interface MyVolunteersUpdateDetailsData {
-  volunteer_id: number;
-  notes?: string;
-  volunteer_list_names?: any[];
-  observation?: string;
-  list_observation?: boolean;
-  archive_observation?: string;
-}
-
 interface MyVolunteersDSUploadData {
   volunteer_id: number;
 }
@@ -253,25 +224,16 @@ interface MyVolunteersQueriesSaveData {
   query: any;
 }
 
-interface MyVolunteersQueriesLoadData {
-  page: number;
-  limit: number;
-}
-
 interface MyVolunteersQueriesEditData {
   id: number;
   query_title: string;
   query: any;
 }
 
-interface MyVolunteersQueriesDeleteData {
-  id: number;
-}
-
 // API functions
 export const addDummyVolunteers = async (data: Record<string, any>) => {
   try {
-    await addDummyVolunteersSchema.validate(data);
+    await AddDummyVolunteersSchema.validate(data);
     const response = await apiClient.post(
       "/my_volunteers/add_volunteers",
       data
