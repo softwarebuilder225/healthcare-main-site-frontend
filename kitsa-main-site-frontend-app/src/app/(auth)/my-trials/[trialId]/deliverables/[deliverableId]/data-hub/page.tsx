@@ -65,7 +65,7 @@ const toHubRow = (item: any, deliverableOptions: DeliverableOption[]): HubRow =>
   };
 };
 
-export default function MyTrialDocumentHubPage() {
+export default function MyTrialDataHubPage() {
   const params = useParams();
   const router = useRouter();
 
