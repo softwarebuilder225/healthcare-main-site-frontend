@@ -342,7 +342,8 @@ export default function AddNewSiteModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      size="2xl"
+      size="4xl"
+      fullHeight={true}
       disableBackdropClose={isSaving}
       disableEscapeClose={isSaving}
       customHeader={
@@ -364,7 +365,7 @@ export default function AddNewSiteModal({
     >
       <div className="px-6 py-5 space-y-4">
         <div className="border border-gray-200 rounded-xl p-5 bg-gradient-to-br from-gray-50 to-gray-100 shadow-sm">
-          <div className="grid grid-cols-12 gap-4">
+          <div className="grid grid-cols-12 gap-4 pb-4">
             <div className="col-span-12 md:col-span-4">
               <label className="block text-xs font-semibold text-gray-600 mb-2">SITE NAME</label>
               <TextField
@@ -511,22 +512,22 @@ export default function AddNewSiteModal({
               />
             </div>
           </div>
+          <div className="border-t border-gray-200 h-0" />
+          {/* Use FilterChips for the “Filters added …” line */}
+          <div className="pt-4">
+          <FilterChips
+            filters={chipFilters}
+            onApply={() => {
+              // Apply staged filters to become active and fetch
+              setAppliedFilters(filters);
+              setPagination((p) => ({ ...p, page: 1 }));
+            }}
+            onReset={clearFilters}
+            onRemoveFilter={removeChipFilter}
+            sticky={true}
+          />
+          </div>
         </div>
-
-        {/* Use FilterChips for the “Filters added …” line */}
-        <FilterChips
-          filters={chipFilters}
-          onApply={() => {
-            // Apply staged filters to become active and fetch
-            setAppliedFilters(filters);
-            setPagination((p) => ({ ...p, page: 1 }));
-          }}
-          onReset={clearFilters}
-          onRemoveFilter={removeChipFilter}
-          sticky={true}
-        />
-
-        <div className="border border-gray-50" />
 
         <Table
           id={"add-sites-modal-table"}
