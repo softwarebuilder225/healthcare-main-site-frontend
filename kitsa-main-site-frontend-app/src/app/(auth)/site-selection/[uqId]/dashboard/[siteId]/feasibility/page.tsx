@@ -38,7 +38,7 @@ import {
   deleteSingleSiteTeamMember,
 } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import { getSiteDetailTeamMembers } from "@/app/api/site/detail";
+import { getSiteTeamMembers } from "@/app/api/profiles/sites/team_members";
 
 export default function SiteFeasibilityPage() {
   const router = useRouter();
@@ -470,7 +470,7 @@ export default function SiteFeasibilityPage() {
 
     setLoadingTeamMembers(true);
     try {
-      const response = await getSiteDetailTeamMembers({
+      const response = await getSiteTeamMembers({
         profile_id: siteFeasibilityData.profileId,
       });
 

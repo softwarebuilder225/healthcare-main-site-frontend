@@ -9,7 +9,6 @@ import TextField from "@/components/ui/TextField";
 import Checkbox from "@/components/ui/Checkbox";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Spin from "@/components/ui/Spin";
-import { UpdateSiteTeamMemberData } from "@/app/api/manage-sites";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -194,7 +193,7 @@ export default function EditTeamMemberModal({
         socialProfilesObj.linkedin = socialProfile.trim();
       }
 
-      const formData: UpdateSiteTeamMemberData = {
+      const formData = {
         first_name: data.first_name?.trim() || undefined,
         last_name: data.last_name?.trim() || undefined,
         role: data.role?.trim() || undefined,

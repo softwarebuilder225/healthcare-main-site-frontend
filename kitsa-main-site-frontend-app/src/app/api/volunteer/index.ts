@@ -1,8 +1,8 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient from "@/app/api/client";
 
 // Schema definitions
-const MyVolunteersDashboardSchema = Yup.object().shape({
+const ListVolunteersSchema = Yup.object().shape({
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
   conditions: Yup.string().optional().nullable(),
@@ -23,13 +23,7 @@ const MyVolunteersDashboardSchema = Yup.object().shape({
   volunteer_name: Yup.string().optional().nullable(),
 });
 
-const MyVolunteersInfoSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-  info: Yup.array().required(),
-  relevant_info: Yup.object(),
-});
-
-const MyVolunteersQuerySchema = Yup.object().shape({
+const ExecuteVolunteersQueriesSchema = Yup.object().shape({
   conditions: Yup.array(
     Yup.object().shape({
       table: Yup.string().required(),
@@ -50,58 +44,11 @@ const MyVolunteersQuerySchema = Yup.object().shape({
   rightBrackets: Yup.array(Yup.number().required()),
 });
 
-const MyVolunteersDeleteSchema = Yup.object().shape({
-  volunteer_id_list: Yup.array().required(),
-});
-
-const AddDummyVolunteersSchema = Yup.object().shape({});
-
-const MyVolunteersStageUpdateSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-  nct_id: Yup.string().required(),
-  stage_id: Yup.string().required(),
-  job_id: Yup.string(),
-  version_id: Yup.string(),
-});
-
-const MyVolunteersStageStatusUpdateSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-  nct_id: Yup.string().required(),
-  stage_id: Yup.string().required(),
-  stage_status_id: Yup.string().required(),
-});
-
-const MyVolunteersTrialDashboardSchema = Yup.object().shape({
-  nct_id: Yup.string().required(),
-  page: Yup.number(),
-  limit: Yup.number(),
-  job_id: Yup.string(),
-  stage_id: Yup.string(),
-});
-
-const MyVolunteersActivityDashboardSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-  nct_id: Yup.string().required(),
-  page: Yup.number().default(0).required(),
-  limit: Yup.number().default(10).required(),
-});
-
-const MyVolunteersActivityAddSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-  nct_id: Yup.string().required(),
-  activity_type: Yup.string().required(),
-  activity_details: Yup.object().required(),
-});
-
-const MyVolunteersUploadReportSchema = Yup.object().shape({
-  filename: Yup.string(),
-});
-
-const MyVolunteersDownloadReportSchema = Yup.object().shape({
+const DownloadVolunteersReportSchema = Yup.object().shape({
   s3_key: Yup.string(),
 });
 
-const MyVolunteersUpdateDetailsSchema = Yup.object().shape({
+const UpdateVolunteersDetailsSchema = Yup.object().shape({
   volunteer_id: Yup.number().required(),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
@@ -110,37 +57,19 @@ const MyVolunteersUpdateDetailsSchema = Yup.object().shape({
   archive_observation: Yup.string().optional(),
 });
 
-const MyVolunteersDSUploadSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-});
-
-const MyVolunteersDSAddSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-});
-
-const MyVolunteersDSDashboardSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-  page: Yup.number().default(0).required(),
-  limit: Yup.number().default(10).required(),
-});
-
-const MyVolunteersDSLastDataIdSchema = Yup.object().shape({
-  volunteer_id: Yup.number().required(),
-});
-
-const MyVolunteersQueriesSaveSchema = Yup.object().shape({
+const CreateVolunteersQueriesSchema = Yup.object().shape({
   query_title: Yup.string().required(),
   query: Yup.object().required(),
 });
 
-const MyVolunteersQueriesEditSchema = Yup.object().shape({
+const UpdateVolunteersQueriesSchema = Yup.object().shape({
   id: Yup.number().required(),
   query_title: Yup.string().required(),
   query: Yup.object().required(),
 });
 
 // Interface definitions
-interface MyVolunteersQueryData {
+interface ExecuteVolunteersQueriesData {
   conditions: Array<{
     table: string;
     column: string;
@@ -152,113 +81,25 @@ interface MyVolunteersQueryData {
   rightBrackets: number[];
 }
 
-interface MyVolunteersDeleteData {
-  volunteer_id_list: any[];
-}
-
-interface MyVolunteersStageUpdateData {
-  volunteer_id: number;
-  nct_id: string;
-  stage_id: string;
-  job_id?: string;
-  version_id?: string;
-}
-
-interface MyVolunteersStageStatusUpdateData {
-  volunteer_id: number;
-  nct_id: string;
-  stage_id: string;
-  stage_status_id: string;
-}
-
-interface MyVolunteersTrialDashboardData {
-  nct_id: string;
-  page?: number;
-  limit?: number;
-  job_id?: string;
-  stage_id?: string;
-}
-
-interface MyVolunteersActivityDashboardData {
-  volunteer_id: number;
-  nct_id: string;
-  page: number;
-  limit: number;
-}
-
-interface MyVolunteersActivityAddData {
-  volunteer_id: number;
-  nct_id: string;
-  activity_type: string;
-  activity_details: any;
-}
-
-interface MyVolunteersUploadReportData {
-  filename: string;
-}
-
-interface MyVolunteersDownloadReportData {
+interface DownloadVolunteersReportData {
   s3_key: string;
 }
 
-interface MyVolunteersDSUploadData {
-  volunteer_id: number;
-}
-
-interface MyVolunteersDSAddData {
-  volunteer_id: number;
-}
-
-interface MyVolunteersDSDashboardData {
-  volunteer_id: number;
-  page: number;
-  limit: number;
-}
-
-interface MyVolunteersDSLastDataIdData {
-  volunteer_id: number;
-}
-
-interface MyVolunteersQueriesSaveData {
+interface CreateVolunteersQueriesData {
   query_title: string;
   query: any;
 }
 
-interface MyVolunteersQueriesEditData {
+interface UpdateVolunteersQueriesData {
   id: number;
   query_title: string;
   query: any;
 }
 
 // API functions
-export const addDummyVolunteers = async (data: Record<string, any>) => {
+export const listVolunteers = async (data: any) => {
   try {
-    await AddDummyVolunteersSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/add_volunteers",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData.status === "SUCCESS") {
-      return responseData.message;
-    } else {
-      throw new Error(responseData.message || "Failed to add dummy volunteers");
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding dummy volunteers"
-      );
-    }
-  }
-};
-
-export const filterVolunteers = async (data: any) => {
-  try {
-    await MyVolunteersDashboardSchema.validate(data);
+    await ListVolunteersSchema.validate(data);
 
     const params: Record<string, string | number | undefined> = {
       page: data.page,
@@ -290,7 +131,7 @@ export const filterVolunteers = async (data: any) => {
   }
 };
 
-export const getVolunteerDetails = async (volunteerId: number) => {
+export const getVolunteersDetails = async (volunteerId: number) => {
   try {
     const response = await apiClient.get(`/volunteers/details/${volunteerId}`);
     const responseData = response.data;
@@ -313,34 +154,11 @@ export const getVolunteerDetails = async (volunteerId: number) => {
   }
 };
 
-export const myVolunteersInfo = async (data: any) => {
+export const executeVolunteersQueries = async (
+  data: ExecuteVolunteersQueriesData
+) => {
   try {
-    await MyVolunteersInfoSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/volunteer_info",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch volunteer info");
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching volunteer info"
-      );
-    }
-  }
-};
-
-export const executeVolunteersQuery = async (data: MyVolunteersQueryData) => {
-  try {
-    await MyVolunteersQuerySchema.validate(data);
+    await ExecuteVolunteersQueriesSchema.validate(data);
     const {
       conditions,
       operators,
@@ -372,155 +190,11 @@ export const executeVolunteersQuery = async (data: MyVolunteersQueryData) => {
   }
 };
 
-export const myVolunteersDelete = async (data: MyVolunteersDeleteData) => {
-  try {
-    await MyVolunteersDeleteSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/delete_volunteers",
-      data
-    );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to delete volunteers");
-    }
-
-    return responseData.message;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting volunteers");
-    }
-  }
-};
-
-export const myVolunteersStageUpdate = async (
-  data: MyVolunteersStageUpdateData
+export const downloadVolunteersReport = async (
+  data: DownloadVolunteersReportData
 ) => {
   try {
-    await MyVolunteersStageUpdateSchema.validate(data);
-    const response = await apiClient.post("/my_volunteers/stage_update", data);
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating workflow stage"
-      );
-    }
-  }
-};
-
-export const myVolunteersStageStatusUpdate = async (
-  data: MyVolunteersStageStatusUpdateData
-) => {
-  try {
-    await MyVolunteersStageStatusUpdateSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/stage_status_update",
-      data
-    );
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating workflow stage status"
-      );
-    }
-  }
-};
-
-export const myVolunteersTrialDashboard = async (
-  data: MyVolunteersTrialDashboardData
-) => {
-  try {
-    await MyVolunteersTrialDashboardSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/trial_dashboard",
-      data
-    );
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching trial dashboard"
-      );
-    }
-  }
-};
-
-export const myVolunteersActivityDashboard = async (
-  data: MyVolunteersActivityDashboardData
-) => {
-  try {
-    await MyVolunteersActivityDashboardSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/activity/dashboard",
-      data
-    );
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching activity dashboard"
-      );
-    }
-  }
-};
-
-export const myVolunteersActivityAdd = async (
-  data: MyVolunteersActivityAddData
-) => {
-  try {
-    await MyVolunteersActivityAddSchema.validate(data);
-    const response = await apiClient.post("/my_volunteers/activity/add", data);
-    return response.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while adding activity");
-    }
-  }
-};
-
-export const myVolunteersUploadReport = async (
-  data: MyVolunteersUploadReportData
-) => {
-  try {
-    await MyVolunteersUploadReportSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/activity/upload_report",
-      data
-    );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to upload report");
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while uploading report");
-    }
-  }
-};
-
-export const myVolunteersDownloadReport = async (
-  data: MyVolunteersDownloadReportData
-) => {
-  try {
-    await MyVolunteersDownloadReportSchema.validate(data);
+    await DownloadVolunteersReportSchema.validate(data);
     const response = await apiClient.post("/volunteers/documents/url", data);
 
     if (response.status === 200) {
@@ -537,9 +211,9 @@ export const myVolunteersDownloadReport = async (
   }
 };
 
-export const updateVolunteerDetails = async (data: any) => {
+export const updateVolunteersDetails = async (data: any) => {
   try {
-    await MyVolunteersUpdateDetailsSchema.validate(data);
+    await UpdateVolunteersDetailsSchema.validate(data);
     const { volunteer_id, ...params } = data;
     const response = await apiClient.patch(
       `/volunteers/update/${volunteer_id}`,
@@ -565,113 +239,11 @@ export const updateVolunteerDetails = async (data: any) => {
   }
 };
 
-export const myVolunteersDSUpload = async (data: MyVolunteersDSUploadData) => {
-  try {
-    await MyVolunteersDSUploadSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/data_store/upload",
-      data
-    );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to upload data store");
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while uploading data store"
-      );
-    }
-  }
-};
-
-export const myVolunteersDSAdd = async (data: MyVolunteersDSAddData) => {
-  try {
-    await MyVolunteersDSAddSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/data_store/add",
-      data
-    );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to add data store");
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while adding data store");
-    }
-  }
-};
-
-export const myVolunteersDSDashboard = async (
-  data: MyVolunteersDSDashboardData
+export const createVolunteersQueries = async (
+  data: CreateVolunteersQueriesData
 ) => {
   try {
-    await MyVolunteersDSDashboardSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/data_store/dashboard",
-      data
-    );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch data store dashboard"
-      );
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching data store dashboard"
-      );
-    }
-  }
-};
-
-export const myVolunteersDSLastDataId = async (
-  data: MyVolunteersDSLastDataIdData
-) => {
-  try {
-    await MyVolunteersDSLastDataIdSchema.validate(data);
-    const response = await apiClient.post(
-      "/my_volunteers/data_store/last_data_id",
-      data
-    );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch last data ID"
-      );
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching last data ID"
-      );
-    }
-  }
-};
-
-export const createVolunteersQuery = async (
-  data: MyVolunteersQueriesSaveData
-) => {
-  try {
-    await MyVolunteersQueriesSaveSchema.validate(data);
+    await CreateVolunteersQueriesSchema.validate(data);
     const response = await apiClient.post("/volunteers/queries/create", data);
     const responseData = response.data;
 
@@ -689,11 +261,11 @@ export const createVolunteersQuery = async (
   }
 };
 
-export const updateVolunteersQuery = async (
-  data: MyVolunteersQueriesEditData
+export const updateVolunteersQueries = async (
+  data: UpdateVolunteersQueriesData
 ) => {
   try {
-    await MyVolunteersQueriesEditSchema.validate(data);
+    await UpdateVolunteersQueriesSchema.validate(data);
     const { id: queryId, ...params } = data;
     const response = await apiClient.patch(
       `/volunteers/queries/update/${queryId}`,
@@ -715,7 +287,7 @@ export const updateVolunteersQuery = async (
   }
 };
 
-export const fetchVolunteersQuery = async (data: any) => {
+export const listVolunteersQueries = async (data: any) => {
   try {
     const { page = 0, limit = 25 } = data;
     const response = await apiClient.get(
@@ -737,7 +309,7 @@ export const fetchVolunteersQuery = async (data: any) => {
   }
 };
 
-export const deleteVolunteersQuery = async (queryId: number) => {
+export const deleteVolunteersQueries = async (queryId: number) => {
   try {
     const response = await apiClient.delete(
       `/volunteers/queries/delete/${queryId}`

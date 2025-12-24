@@ -15,7 +15,7 @@ const GetOrgsDataSchema = Yup.object().shape({
     .oneOf(["organization_management", "add_user"], "Invalid module specified"),
 });
 
-export const OrganizationUpdateFormDataSchema = Yup.object({
+export const OrgUpdateDataSchema = Yup.object({
   name: Yup.string()
     .required("Organization name is required")
     .min(2, "Name must be at least 2 characters")
@@ -104,7 +104,7 @@ export const OrganizationUpdateFormDataSchema = Yup.object({
     .default(null),
 });
 
-const OrganizationAddFormDataSchema = Yup.object().shape({
+const OrgAddDataSchema = Yup.object().shape({
   name: Yup.string().required("Organization name is required"),
   org_type: Yup.string().required("Organization type is required"),
   website: Yup.string().nullable(),
@@ -119,27 +119,12 @@ const OrganizationAddFormDataSchema = Yup.object().shape({
   country: Yup.string().nullable(),
 });
 
-const OrgPhotoUploadSchema = Yup.object().shape({
-  org_id: Yup.string().required("Organization ID is required"),
-  photos: Yup.object().required("Photos are required"),
-});
-
-const OrgPhotosListSchema = Yup.object().shape({
-  org_id: Yup.string().required("Organization ID is required"),
-});
-
-const OrgPhotoDeleteSchema = Yup.object().shape({
-  org_id: Yup.string().required("Organization ID is required"),
-  photo_id: Yup.number().required("Photo ID is required"),
-});
-
 export const addOrg = async (data: OrganizationFormData) => {
   try {
     const hasFile = !!(data as any).profile_photo;
 
-    // Validate only when not uploading a file (multipart validation differs)
     if (!hasFile) {
-      await OrganizationAddFormDataSchema.validate(data);
+      await OrgAddDataSchema.validate(data);
     }
 
     let response;
@@ -172,17 +157,10 @@ export const addOrg = async (data: OrganizationFormData) => {
       throw new Error(response.data.exception || "Failed to add organization");
     }
   } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details?.detail ||
-          "Invalid request data for adding organization"
-      );
+    if (error instanceof Error) {
+      throw error;
     } else {
-      throw new Error(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while adding organization"
-      );
+      throw new Error("An unexpected error occurred while adding organization");
     }
   }
 };
@@ -200,17 +178,10 @@ export const getOrgs = async (data: GetOrgsData) => {
       throw new Error(response.data.exception || "Failed to fetch user orgs");
     }
   } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details?.detail ||
-          "Invalid request data for fetching user orgs"
-      );
+    if (error instanceof Error) {
+      throw error;
     } else {
-      throw new Error(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while fetching user orgs"
-      );
+      throw new Error("An unexpected error occurred while fetching user orgs");
     }
   }
 };
@@ -224,7 +195,7 @@ export const updateOrg = async (
 
     // Validate only when not uploading a file (multipart validation differs)
     if (!hasFile) {
-      await OrganizationUpdateFormDataSchema.validate(data as any);
+      await OrgUpdateDataSchema.validate(data as any);
     }
 
     let response;
@@ -261,16 +232,11 @@ export const updateOrg = async (
       );
     }
   } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details?.detail ||
-          "Invalid request data for updating organization"
-      );
+    if (error instanceof Error) {
+      throw error;
     } else {
       throw new Error(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while updating organization"
+        "An unexpected error occurred while updating organization"
       );
     }
   }
@@ -289,16 +255,11 @@ export const deleteOrg = async (org_uq_id: string) => {
       );
     }
   } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details?.detail ||
-          "Invalid request data for deleting organization"
-      );
+    if (error instanceof Error) {
+      throw error;
     } else {
       throw new Error(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while deleting organization"
+        "An unexpected error occurred while deleting organization"
       );
     }
   }

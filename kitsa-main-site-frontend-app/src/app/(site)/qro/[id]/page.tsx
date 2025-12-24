@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { getOrgQRRedirect } from "@/app/api/manage-orgs";
+import { getOrgQRRedirect } from "@/app/api/profiles/common/qr_code";
 import Spin from "@/components/ui/Spin";
 
 export default function OrgQRRedirectPage() {

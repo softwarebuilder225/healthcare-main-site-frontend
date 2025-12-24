@@ -88,7 +88,7 @@ const initMap = (
 
             // Two options:
             // 1. Return a blank transparent tile
-            return { url: `${window.location.origin}/api/image` };
+            return { url: `${window.location.origin}/api/common/image` };
 
             // 2. Or simply cancel the request entirely (may show missing tiles)
             // return { cancel: true };

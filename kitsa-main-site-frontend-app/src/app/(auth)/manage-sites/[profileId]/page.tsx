@@ -7,7 +7,6 @@ import { Icon } from "@iconify/react";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import ProfileImage from "@/components/ui/ProfileImage";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChipItems from "@/components/ui/ChipItems";
@@ -20,7 +19,6 @@ import OverviewEditModal from "@/components/ui/manage/site/EditOverviewModal";
 import Photos from "@/components/ui/manage/site/Photos";
 import EditPhotosModal from "@/components/ui/manage/site/EditPhotosModal";
 import TrialsList from "@/components/ui/manage/site/TrialsList";
-import { getSiteDetailTrials } from "@/app/api/site/detail";
 import TeamCard from "@/components/ui/site-finder/TeamCard";
 import CapabilitiesCard from "@/components/ui/site-finder/CapabilitiesCard";
 import InfrastructureCard from "@/components/ui/site-finder/InfrastructureCard";
@@ -30,21 +28,24 @@ import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal
 import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
 
 import {
-  getSiteDetailInfo,
-  getSiteDetailQA,
-  listSitePhotos,
-  uploadSitePhotos,
+  getSiteInfo,
+  updateSiteContact,
+  updateSiteProfileId,
+} from "@/app/api/profiles/sites/info";
+import {
+  getSitePhotos,
   deleteSitePhoto,
   deleteAllSitePhotos,
-  updateSiteProfileId,
-} from "@/app/api/site/detail";
+  uploadSitePhotos,
+} from "@/app/api/profiles/sites/photos";
 import {
-  getQADefinitions,
+  getSiteQADefinitions,
+  getSiteDetailQA,
   updateSiteQA,
-  updateSiteContact,
-  getLocationDataGoogleMaps,
-  addSiteTrial,
-} from "@/app/api/manage-sites";
+} from "@/app/api/profiles/sites/qa";
+import { getSiteTrials, addSiteTrial } from "@/app/api/profiles/sites/trials";
+import { fetchSitesGoogleMaps } from "@/app/api/profiles/common/google_maps/fetch";
+
 import {
   renameSitesImmediate,
   updateSiteLocationsImmediate,
@@ -126,7 +127,7 @@ export default function SiteManagePage() {
 
   const fetchSiteDetails = async () => {
     try {
-      const responseData = await getSiteDetailInfo({
+      const responseData = await getSiteInfo({
         profile_id: String(profileId),
       });
       if (responseData.status === "success") {
@@ -141,7 +142,7 @@ export default function SiteManagePage() {
 
   const fetchQADefinitions = async () => {
     try {
-      const responseData: any = await getQADefinitions(String(profileId), {
+      const responseData: any = await getSiteQADefinitions(String(profileId), {
         include_inactive: false,
       });
       setQADefinitions(responseData.data?.groups || []);
@@ -205,7 +206,7 @@ export default function SiteManagePage() {
 
   const fetchSitePhotos = async () => {
     try {
-      const responseData = await listSitePhotos({
+      const responseData = await getSitePhotos({
         profile_id: String(profileId),
       });
       if (responseData?.status === "success") {
@@ -222,7 +223,7 @@ export default function SiteManagePage() {
     if (!profileId) return;
     try {
       setIsLoadingTrials(true);
-      const responseData = await getSiteDetailTrials({
+      const responseData = await getSiteTrials({
         profile_id: String(profileId),
         show_visible: true,
         page: 0,
@@ -811,7 +812,7 @@ export default function SiteManagePage() {
         requestData.place_url = googleMapsLink.trim();
       }
 
-      const response = await getLocationDataGoogleMaps(requestData);
+      const response = await fetchSitesGoogleMaps(requestData);
 
       if (response.status === "success") {
         // Extract data from nested structure: response.data.google_maps_data.data[0]

@@ -10,12 +10,11 @@ import ProfileImage from "@/components/ui/ProfileImage";
 import SiteInfoHeader from "@/components/ui/manage/org/SiteInfoHeader";
 import OverviewCard from "@/components/ui/manage/org/OverviewCard";
 import Spin from "@/components/ui/Spin";
-import {
-  getOrgDetailInfo,
-  getOrgSitesList,
-  getOrgDetailQA,
-  getOrgPhotos,
-} from "@/app/api/org";
+
+import { getOrgInfo } from "@/app/api/profiles/org/info";
+import { getOrgDetailQA } from "@/app/api/profiles/org/qa";
+import { getOrgPhotos } from "@/app/api/profiles/org/photos";
+import { getOrgSitesList } from "@/app/api/profiles/org/sites";
 import { parseSocialProfileValue, getInitials } from "@/utils/index";
 
 export default function OrganizationViewPage() {
@@ -53,7 +52,7 @@ export default function OrganizationViewPage() {
 
   const fetchOrgDetails = async () => {
     try {
-      const responseData = await getOrgDetailInfo(String(profileId));
+      const responseData = await getOrgInfo(String(profileId));
       if (responseData.status === "success") {
         setOrgDetails(responseData.data);
       }

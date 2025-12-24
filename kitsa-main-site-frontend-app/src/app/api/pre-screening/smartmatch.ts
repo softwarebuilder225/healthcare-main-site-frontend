@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient from "@/app/api/client";
 
 interface SmartmatchVolunteerDetailsUpdateData {
   volunteer_id: number;

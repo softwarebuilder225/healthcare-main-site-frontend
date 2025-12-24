@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import { apbApiClient } from "../client";
+import { apbApiClient } from "@/app/api/client";
 
 // Schema definitions
 const siteSelectionListSchema = Yup.object().shape({
@@ -427,7 +427,12 @@ export interface AddMySiteTeamMemberRequest {
 }
 
 export interface EditMySiteTeamMemberRequest
-  extends Partial<Omit<AddMySiteTeamMemberRequest, "site_id" | "first_name" | "last_name" | "role">> {
+  extends Partial<
+    Omit<
+      AddMySiteTeamMemberRequest,
+      "site_id" | "first_name" | "last_name" | "role"
+    >
+  > {
   // all fields optional; use delete_cv to remove CV
   delete_cv?: boolean | null;
 }
@@ -1258,7 +1263,6 @@ export const editSiteSelectionActivity = async (
   }
 };
 
-
 const toJSONStringIfNeeded = (value: JSONValue): string | undefined => {
   if (value === undefined || value === null) return undefined;
   if (typeof value === "string") return value;
@@ -1279,7 +1283,10 @@ const appendIfDefined = (fd: FormData, key: string, value: any) => {
   fd.append(key, String(value));
 };
 
-const buildAddOrEditFormData = (payload: AddMySiteTeamMemberRequest | EditMySiteTeamMemberRequest, includeSiteId?: number) => {
+const buildAddOrEditFormData = (
+  payload: AddMySiteTeamMemberRequest | EditMySiteTeamMemberRequest,
+  includeSiteId?: number
+) => {
   const fd = new FormData();
 
   // Basic scalar fields
@@ -1301,8 +1308,15 @@ const buildAddOrEditFormData = (payload: AddMySiteTeamMemberRequest | EditMySite
   appendIfDefined(fd, "department", (payload as any).department);
   appendIfDefined(fd, "job_title", (payload as any).job_title);
 
-  if ((payload as any).is_active !== undefined && (payload as any).is_active !== null) {
-    appendIfDefined(fd, "is_active", (payload as any).is_active ? "true" : "false");
+  if (
+    (payload as any).is_active !== undefined &&
+    (payload as any).is_active !== null
+  ) {
+    appendIfDefined(
+      fd,
+      "is_active",
+      (payload as any).is_active ? "true" : "false"
+    );
   }
 
   // JSON-encoded fields
@@ -1326,21 +1340,34 @@ const buildAddOrEditFormData = (payload: AddMySiteTeamMemberRequest | EditMySite
   if ((payload as any).cv_file instanceof File) {
     fd.append("cv_file", (payload as any).cv_file);
   }
-  if ((payload as any).delete_cv !== undefined && (payload as any).delete_cv !== null) {
-    appendIfDefined(fd, "delete_cv", (payload as any).delete_cv ? "true" : "false");
+  if (
+    (payload as any).delete_cv !== undefined &&
+    (payload as any).delete_cv !== null
+  ) {
+    appendIfDefined(
+      fd,
+      "delete_cv",
+      (payload as any).delete_cv ? "true" : "false"
+    );
   }
 
   return fd;
 };
 
 // Add a team member (POST /site-selection/my-site-team-member/add)
-export const addMySiteTeamMember = async (payload: AddMySiteTeamMemberRequest) => {
+export const addMySiteTeamMember = async (
+  payload: AddMySiteTeamMemberRequest
+) => {
   await AddMySiteTeamMemberSchema.validate(payload);
   const formData = buildAddOrEditFormData(payload);
 
-  const response = await apbApiClient.post("/site-selection/my-site-team-member/add", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const response = await apbApiClient.post(
+    "/site-selection/my-site-team-member/add",
+    formData,
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+    }
+  );
 
   if (response.status === 200 && response.data?.status !== "error") {
     return response.data;
@@ -1349,7 +1376,9 @@ export const addMySiteTeamMember = async (payload: AddMySiteTeamMemberRequest) =
 };
 
 // List team members (GET /site-selection/my-site-team-member/list/{site_id})
-export const listMySiteTeamMembers = async (query: ListMySiteTeamMembersQuery) => {
+export const listMySiteTeamMembers = async (
+  query: ListMySiteTeamMembersQuery
+) => {
   await ListMySiteTeamMembersSchema.validate(query);
 
   const {
@@ -1383,7 +1412,10 @@ export const listMySiteTeamMembers = async (query: ListMySiteTeamMembersQuery) =
   if (credentials && credentials.length) params.credentials = credentials;
   if (tags && tags.length) params["tags[]"] = tags;
 
-  const response = await apbApiClient.get(`/site-selection/my-site-team-member/list/${site_id}`, { params });
+  const response = await apbApiClient.get(
+    `/site-selection/my-site-team-member/list/${site_id}`,
+    { params }
+  );
 
   if (response.status === 200 && response.data?.status !== "error") {
     return response.data;
@@ -1392,8 +1424,13 @@ export const listMySiteTeamMembers = async (query: ListMySiteTeamMembersQuery) =
 };
 
 // Get team member detail (GET /site-selection/my-site-team-member/detail/{site_id}/{team_member_id})
-export const getMySiteTeamMemberDetail = async (site_id: number, team_member_id: number) => {
-  const response = await apbApiClient.get(`/site-selection/my-site-team-member/detail/${site_id}/${team_member_id}`);
+export const getMySiteTeamMemberDetail = async (
+  site_id: number,
+  team_member_id: number
+) => {
+  const response = await apbApiClient.get(
+    `/site-selection/my-site-team-member/detail/${site_id}/${team_member_id}`
+  );
 
   if (response.status === 200 && response.data?.status !== "error") {
     return response.data;
@@ -1407,7 +1444,11 @@ export const updateMySiteTeamMember = async (
   team_member_id: number,
   payload: UpdateMySiteTeamMemberRequest
 ) => {
-  await UpdateMySiteTeamMemberSchema.validate({ site_id, team_member_id, ...payload });
+  await UpdateMySiteTeamMemberSchema.validate({
+    site_id,
+    team_member_id,
+    ...payload,
+  });
 
   const response = await apbApiClient.patch(
     `/site-selection/my-site-team-member/update/${site_id}/${team_member_id}`,
@@ -1443,14 +1484,20 @@ export const editMySiteTeamMember = async (
 };
 
 // Delete multiple team members (DELETE /site-selection/my-site-team-member/delete/{site_id})
-export const deleteMySiteTeamMembers = async (site_id: number, team_member_ids: number[]) => {
+export const deleteMySiteTeamMembers = async (
+  site_id: number,
+  team_member_ids: number[]
+) => {
   if (!Array.isArray(team_member_ids) || team_member_ids.length === 0) {
     throw new Error("team_member_ids must be a non-empty array");
   }
 
-  const response = await apbApiClient.delete(`/site-selection/my-site-team-member/delete/${site_id}`, {
-    data: { team_member_ids },
-  });
+  const response = await apbApiClient.delete(
+    `/site-selection/my-site-team-member/delete/${site_id}`,
+    {
+      data: { team_member_ids },
+    }
+  );
 
   if (response.status === 200 && response.data?.status !== "error") {
     return response.data;
@@ -1459,7 +1506,10 @@ export const deleteMySiteTeamMembers = async (site_id: number, team_member_ids: 
 };
 
 // Delete single team member (DELETE /site-team-member/delete/{site_id}/{team_member_id})
-export const deleteSingleSiteTeamMember = async (site_id: number, team_member_id: number) => {
+export const deleteSingleSiteTeamMember = async (
+  site_id: number,
+  team_member_id: number
+) => {
   const response = await apbApiClient.delete(
     `/site-selection/my-site-team-member/delete/${site_id}/${team_member_id}`
   );

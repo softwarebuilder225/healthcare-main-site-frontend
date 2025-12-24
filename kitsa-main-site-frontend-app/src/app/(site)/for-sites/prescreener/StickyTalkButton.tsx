@@ -1,7 +1,7 @@
 "use client";
-import React, { useState, FormEvent } from 'react';
-import { MessageCircleMore, X } from 'lucide-react';
-import { submitContactForm } from '@/app/api/contact';
+import React, { useState, FormEvent } from "react";
+import { MessageCircleMore, X } from "lucide-react";
+import { submitContactForm } from "@/app/api/common/contact";
 
 // Types
 interface GetinTouchFormData {
@@ -32,14 +32,16 @@ const StickyTalkButton = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   const [formData, setFormData] = useState<GetinTouchFormData>({
-    name: '',
-    company_name: '',
-    email: '',
-    role: '',
-    message: ''
+    name: "",
+    company_name: "",
+    email: "",
+    role: "",
+    message: "",
   });
 
   // Validation errors state
@@ -190,11 +192,14 @@ const StickyTalkButton = () => {
   // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field and check current state
-    const nameValid = Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
+    const nameValid =
+      Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
     const companyValid = Boolean(formData.company_name.trim());
-    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
+    const emailValid =
+      Boolean(formData.email.trim()) && validateEmail(formData.email);
     const roleValid = Boolean(formData.role.trim());
-    const messageValid = Boolean(formData.message.trim()) && formData.message.trim().length >= 10;
+    const messageValid =
+      Boolean(formData.message.trim()) && formData.message.trim().length >= 10;
 
     // Update error states
     const fields: (keyof FormValidationErrors)[] = [
@@ -219,7 +224,10 @@ const StickyTalkButton = () => {
   };
 
   // Handle input change
-  const handleChange = (field: keyof GetinTouchFormData, value: string): void => {
+  const handleChange = (
+    field: keyof GetinTouchFormData,
+    value: string
+  ): void => {
     setFormData((prev) => ({ ...prev, [field]: value }));
 
     // Clear any existing messages when user starts typing
@@ -252,18 +260,18 @@ const StickyTalkButton = () => {
 
     if (!isValid) {
       setMessage("Please correct the errors below and try again.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await submitContactForm(formData);
+      await submitContactForm(formData);
 
       // Success case
-      setMessage(response.message || "Thank you for your message! We'll get back to you soon.");
-      setMessageType('success');
+      setMessage("Thank you for your message! We'll get back to you soon.");
+      setMessageType("success");
 
       // Clear form data after successful submission
       setFormData({
@@ -296,26 +304,28 @@ const StickyTalkButton = () => {
       setTimeout(() => {
         closeDrawer();
       }, 2000);
-
     } catch (error) {
       console.error("Error sending message:", error);
 
       let errorMessage = "Failed to send message. Please try again.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('email')) {
-          errorMessage = "Invalid email address. Please check your email and try again.";
-        } else if (error.message.toLowerCase().includes('rate')) {
-          errorMessage = "Too many requests. Please wait a moment before trying again.";
+        if (error.message.toLowerCase().includes("network")) {
+          errorMessage =
+            "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes("email")) {
+          errorMessage =
+            "Invalid email address. Please check your email and try again.";
+        } else if (error.message.toLowerCase().includes("rate")) {
+          errorMessage =
+            "Too many requests. Please wait a moment before trying again.";
         } else if (error.message) {
           errorMessage = error.message;
         }
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -329,16 +339,16 @@ const StickyTalkButton = () => {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
       info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
+      "": "", // Add empty string case
     };
 
     return (
-      <div className={`mb-4 p-3 rounded-md border text-xs ${messageClasses[messageType]}`}>
+      <div
+        className={`mb-4 p-3 rounded-md border text-xs ${messageClasses[messageType]}`}
+      >
         {message}
-        {messageType === 'success' && (
-          <div className="mt-1 text-xs opacity-75">
-            Closing in a moment...
-          </div>
+        {messageType === "success" && (
+          <div className="mt-1 text-xs opacity-75">Closing in a moment...</div>
         )}
       </div>
     );
@@ -350,7 +360,7 @@ const StickyTalkButton = () => {
       <button
         onClick={handleClick}
         className="fixed bottom-20 right-6 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 z-50 flex items-center gap-1"
-        style={{ height: '40px', padding: '8px 18px', fontSize: '14px' }}
+        style={{ height: "40px", padding: "8px 18px", fontSize: "14px" }}
       >
         {/* Chat Icon */}
         <div className="w-6 h-6 flex items-center justify-center">
@@ -370,8 +380,13 @@ const StickyTalkButton = () => {
       )}
 
       {/* Drawer */}
-      <div className={`fixed bottom-20 right-6 w-96 h-[710px] bg-white shadow-xl rounded-lg transform transition-all duration-300 ease-in-out z-50 flex flex-col ${isDrawerOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
-        }`}>
+      <div
+        className={`fixed bottom-20 right-6 w-96 h-[710px] bg-white shadow-xl rounded-lg transform transition-all duration-300 ease-in-out z-50 flex flex-col ${
+          isDrawerOpen
+            ? "translate-y-0 opacity-100"
+            : "translate-y-8 opacity-0 pointer-events-none"
+        }`}
+      >
         {/* Header */}
         <div className="border-b border-gray-200 p-4 flex items-center justify-between flex-shrink-0">
           <h2 className="text-lg font-semibold text-gray-900">Get in Touch</h2>
@@ -391,7 +406,10 @@ const StickyTalkButton = () => {
           <form onSubmit={handleSubmit} className="space-y-3">
             {/* Name Field */}
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Name *
               </label>
               <input
@@ -402,18 +420,26 @@ const StickyTalkButton = () => {
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 onBlur={() => handleBlur("name")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.name && errors.name.error ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                  touched.name && errors.name.error
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
                 placeholder="Your full name"
               />
               {touched.name && errors.name.error && (
-                <div className="text-red-500 text-xs mt-1">{errors.name.message}</div>
+                <div className="text-red-500 text-xs mt-1">
+                  {errors.name.message}
+                </div>
               )}
             </div>
 
             {/* Company Field */}
             <div>
-              <label htmlFor="company_name" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="company_name"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Company *
               </label>
               <input
@@ -424,18 +450,26 @@ const StickyTalkButton = () => {
                 value={formData.company_name}
                 onChange={(e) => handleChange("company_name", e.target.value)}
                 onBlur={() => handleBlur("company_name")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.company_name && errors.company_name.error ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                  touched.company_name && errors.company_name.error
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
                 placeholder="Your company name"
               />
               {touched.company_name && errors.company_name.error && (
-                <div className="text-red-500 text-xs mt-1">{errors.company_name.message}</div>
+                <div className="text-red-500 text-xs mt-1">
+                  {errors.company_name.message}
+                </div>
               )}
             </div>
 
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Email *
               </label>
               <input
@@ -446,18 +480,26 @@ const StickyTalkButton = () => {
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
                 onBlur={() => handleBlur("email")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.email && errors.email.error ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                  touched.email && errors.email.error
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
                 placeholder="your.email@example.com"
               />
               {touched.email && errors.email.error && (
-                <div className="text-red-500 text-xs mt-1">{errors.email.message}</div>
+                <div className="text-red-500 text-xs mt-1">
+                  {errors.email.message}
+                </div>
               )}
             </div>
 
             {/* Role Field */}
             <div>
-              <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="role"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Role *
               </label>
               <div className="relative">
@@ -468,8 +510,11 @@ const StickyTalkButton = () => {
                   onChange={(e) => handleChange("role", e.target.value)}
                   onBlur={() => handleBlur("role")}
                   required
-                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none ${touched.role && errors.role.error ? 'border-red-500' : 'border-gray-300'
-                    }`}
+                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none ${
+                    touched.role && errors.role.error
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  }`}
                 >
                   <option value="" disabled>
                     Select your role
@@ -495,13 +540,18 @@ const StickyTalkButton = () => {
                 </div>
               </div>
               {touched.role && errors.role.error && (
-                <div className="text-red-500 text-xs mt-1">{errors.role.message}</div>
+                <div className="text-red-500 text-xs mt-1">
+                  {errors.role.message}
+                </div>
               )}
             </div>
 
             {/* Message Field */}
             <div>
-              <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="message"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Message *
               </label>
               <textarea
@@ -512,12 +562,17 @@ const StickyTalkButton = () => {
                 value={formData.message}
                 onChange={(e) => handleChange("message", e.target.value)}
                 onBlur={() => handleBlur("message")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none ${touched.message && errors.message.error ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none ${
+                  touched.message && errors.message.error
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
                 placeholder="Tell us how we can help you..."
               />
               {touched.message && errors.message.error && (
-                <div className="text-red-500 text-xs mt-1">{errors.message.message}</div>
+                <div className="text-red-500 text-xs mt-1">
+                  {errors.message.message}
+                </div>
               )}
             </div>
 
@@ -526,12 +581,13 @@ const StickyTalkButton = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full font-medium py-2.5 px-4 rounded-full transition-colors duration-200 ${loading
-                  ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-blue-500 hover:bg-blue-600'
-                  } text-white`}
+                className={`w-full font-medium py-2.5 px-4 rounded-full transition-colors duration-200 ${
+                  loading
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-500 hover:bg-blue-600"
+                } text-white`}
               >
-                {loading ? 'Sending...' : 'Send Message'}
+                {loading ? "Sending..." : "Send Message"}
               </button>
             </div>
           </form>

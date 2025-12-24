@@ -14,7 +14,7 @@ import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
+import { getSiteSimplified } from "@/app/api/profiles/sites/info";
 import { getUserProfile } from "@/app/api/user/profile";
 
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
@@ -112,7 +112,7 @@ const ClaimSite = () => {
 
   const fetchSiteSimplifiedDetails = async () => {
     try {
-      const response = await getSiteSimplifiedDetails({
+      const response = await getSiteSimplified({
         profile_id: profileId as string,
       });
       if (response.status !== "success") {
