@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 
 import Table from "@/components/ui/table/Table";
 import { OrganizationData } from "@/types/org";
-import { getOrgInfo } from "@/app/api/profiles/org/info";
+import { getOrgInfo } from "@/app/api/organization";
 
 import ProfileImage from "@/components/ui/ProfileImage";
 import Button from "@/components/ui/Button";
@@ -187,7 +187,7 @@ export default function OrganizationManagementSection({
   const fetchOrganizationData = async (orgId: number) => {
     setLoading(true);
     try {
-      const responseData = await getOrgInfo(String(orgId));
+      const responseData = await getOrgInfo({ org_id: Number(orgId) });
 
       if (responseData?.status === "success" && responseData?.data) {
         const orgData = responseData.data;
