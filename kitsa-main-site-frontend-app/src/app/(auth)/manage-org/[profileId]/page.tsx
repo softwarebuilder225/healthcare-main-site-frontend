@@ -5,6 +5,7 @@ import {
   EditOutlined,
   CameraOutlined,
   LoadingOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -928,6 +929,26 @@ export default function InformationPage() {
                   >
                     <CameraOutlined className="text-white text-xl opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
+                  {/* Delete Logo Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!isUploadingLogo && !isDeletingLogo) {
+                        setIsDeleteLogoModalOpen(true);
+                      }
+                    }}
+                    disabled={isUploadingLogo || isDeletingLogo}
+                    className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all duration-200 shadow-md z-10 ${
+                      isUploadingLogo || isDeletingLogo
+                        ? "opacity-50 cursor-not-allowed"
+                        : "opacity-90 hover:opacity-100 cursor-pointer"
+                    }`}
+                    title="Delete logo"
+                    aria-label="Delete organization logo"
+                  >
+                    <DeleteOutlined className="text-xs" />
+                  </button>
                 </div>
               ) : (
                 <div className="w-24 h-24 rounded-lg relative">
