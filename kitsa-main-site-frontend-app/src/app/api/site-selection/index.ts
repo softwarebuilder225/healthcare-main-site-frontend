@@ -403,6 +403,16 @@ export interface SiteSearchListResponse {
 
 type JSONValue = Record<string, any> | string[] | null | undefined;
 
+// Statistics response for a Site Selection
+export interface SiteSelectionStatistics {
+  total_sites: number;
+  inprogress_sites: number;
+  qualified_sites: number;
+  disqualified_sites: number;
+  shortlisted_sites: number;
+  archived_sites: number;
+}
+
 export interface AddMySiteTeamMemberRequest {
   site_id: number;
   first_name: string;
@@ -638,6 +648,35 @@ export const getSiteSelectionDetail = async (data: SiteSelectionDetailData) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site selection details"
+      );
+    }
+  }
+};
+
+// Get statistics for a specific Site Selection (GET /site-selection/statistics/{site_selection_id})
+export const getSiteSelectionStatistics = async (
+  site_selection_id: number
+): Promise<SiteSelectionStatistics> => {
+  try {
+    const response = await apbApiClient.get(
+      `/site-selection/statistics/${site_selection_id}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch site selection statistics"
+      );
+    }
+
+    return responseData?.data as SiteSelectionStatistics;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site selection statistics"
       );
     }
   }

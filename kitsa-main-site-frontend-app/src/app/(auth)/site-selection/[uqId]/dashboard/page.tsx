@@ -10,7 +10,7 @@ import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
@@ -18,6 +18,7 @@ import {
   updateSiteSelectionSite,
   deleteSiteFromSiteSelection,
   getSiteSelectionDetail,
+  getSiteSelectionStatistics,
 } from "@/app/api/site-selection";
 import { convertSingleOptions } from "@/utils";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -104,7 +105,7 @@ export default function SiteSelectionDashboardPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -170,6 +171,12 @@ export default function SiteSelectionDashboardPage() {
       label: "Status",
       accessor: "status",
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => {
+        // Wrap status update API to refresh statistics after a successful update
+        const updateStatusAndRefresh = async (payload: any) => {
+          const res = await updateSiteSelectionSite(payload);
+          await refreshStatistics();
+          return res;
+        };
         return (
           <StatusCell
             availableStatus={
@@ -178,7 +185,7 @@ export default function SiteSelectionDashboardPage() {
                 .map((f) => f.options)[0] || []
             }
             row={row}
-            api={updateSiteSelectionSite}
+            api={updateStatusAndRefresh}
             buildPayload={(row, status) => ({
               site_selection_id: parseInt(siteSelectionId),
               site_selection_site_id: row.id,
@@ -477,6 +484,24 @@ export default function SiteSelectionDashboardPage() {
     await fetchSiteSelectionSitesWithFilters(filters, isReset);
   };
 
+  const refreshStatistics = async () => {
+    try {
+      const stats = await getSiteSelectionStatistics(
+        parseInt(siteSelectionId)
+      );
+      setStatistics({
+        totalSites: stats.total_sites ?? 0,
+        inProgress: stats.inprogress_sites ?? 0,
+        qualified: stats.qualified_sites ?? 0,
+        disqualified: stats.disqualified_sites ?? 0,
+      });
+    } catch (err: any) {
+      console.error(
+        err?.message || "Failed to refresh site selection statistics"
+      );
+    }
+  };
+
   const fetchSiteSelectionDetails = async () => {
     try {
       const details = await getSiteSelectionDetail({
@@ -565,9 +590,9 @@ export default function SiteSelectionDashboardPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-          }
+          ...f,
+          value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+        }
         : f
     );
     setFilters(newFilters);
@@ -636,18 +661,18 @@ export default function SiteSelectionDashboardPage() {
   const tableButtons = [
     ...(isKitsaAdmin
       ? [
-          {
-            onClick: () => {
-              // router.push("/site-agent");
-              router.push(
-                `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
-              );
-            },
-            ariaLabel: "site-agent",
-            title: "Site Agent",
-            variant: "secondary" as const,
+        {
+          onClick: () => {
+            // router.push("/site-agent");
+            router.push(
+              `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
+            );
           },
-        ]
+          ariaLabel: "site-agent",
+          title: "Site Agent",
+          variant: "secondary" as const,
+        },
+      ]
       : []),
     {
       type: "ActionButton",
@@ -690,8 +715,7 @@ export default function SiteSelectionDashboardPage() {
       await fetchSiteSelectionSites();
 
       showSuccessToast(
-        `Successfully deleted site "${
-          siteToDelete.site?.name || "Unknown Site"
+        `Successfully deleted site "${siteToDelete.site?.name || "Unknown Site"
         }".`
       );
     } catch (error: any) {
