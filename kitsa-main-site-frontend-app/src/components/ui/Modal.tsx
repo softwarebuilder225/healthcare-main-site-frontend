@@ -15,7 +15,10 @@ export interface ModalProps {
   children: ReactNode;
 
   /** Modal size */
-  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "full";
+  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "full";
+
+  /** Whether the modal should use full viewport height */
+  fullHeight?: boolean;
 
   /** Whether to show the close button in header */
   showCloseButton?: boolean;
@@ -54,6 +57,7 @@ export default function Modal({
   title,
   children,
   size = "md",
+  fullHeight = false,
   showCloseButton = true,
   disableBackdropClose = false,
   disableEscapeClose = false,
@@ -64,7 +68,7 @@ export default function Modal({
   showHeader = true,
   customHeader,
 }: ModalProps) {
-  
+
   // Handle escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -118,6 +122,14 @@ export default function Modal({
         sizeClass = "max-w-6xl";
         borderRadiusClass = "rounded-[20px]"; // 20px for 2xl
         break;
+      case "3xl":
+        sizeClass = "max-w-7xl";
+        borderRadiusClass = "rounded-[20px]"; // 20px for 3xl
+        break;
+      case "4xl":
+        sizeClass = "max-w-full mx-4 my-4";
+        borderRadiusClass = "rounded-[20px]"; // 20px for 4xl
+        break;
       case "full":
         sizeClass = "max-w-full mx-4 my-4";
         borderRadiusClass = "rounded-[20px]"; // 20px for full
@@ -146,7 +158,7 @@ export default function Modal({
           transform transition-all duration-200 ease-out
           flex flex-col
           ${getSizeClasses()}
-          ${size === "full" ? "h-[calc(100vh-2rem)]" : "max-h-[90vh]"}
+          ${fullHeight || size === "full" ? "h-[calc(100vh-2rem)]" : "max-h-[90vh]"}
           ${contentClassName}
         `}
         onClick={(e) => e.stopPropagation()}
