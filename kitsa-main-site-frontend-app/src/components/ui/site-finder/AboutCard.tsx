@@ -26,7 +26,7 @@ const AboutCard: React.FC<AboutCardProps> = ({
   showEditIcon = false,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
+    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -106,11 +106,6 @@ const AboutCard: React.FC<AboutCardProps> = ({
         )}
         {title}
       </h3>
-      {!hasData && (
-        <div className="px-4 text-sm text-gray-500">
-          No data added yet. Click Edit to add data.
-        </div>
-      )}
       {hasData && amenitiesArray.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
           <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
