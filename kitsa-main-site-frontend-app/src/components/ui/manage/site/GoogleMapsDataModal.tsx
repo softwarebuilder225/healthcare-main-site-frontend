@@ -7,7 +7,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import SiteImageSlider from "@/components/ui/SiteImageSlider";
 import Spin from "@/components/ui/Spin";
-import { syncSiteDataGoogleMaps } from "@/app/api/manage-sites";
+import { syncSitesGoogleMaps } from "@/app/api/profiles/common/google_maps/sync";
 
 interface GoogleMapsDataModalProps {
   isOpen: boolean;
@@ -152,7 +152,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
       const photo_ids =
         selectedPhotos.size > 0 ? Array.from(selectedPhotos) : [];
 
-      await syncSiteDataGoogleMaps({
+      await syncSitesGoogleMaps({
         place_id,
         profile_id,
         photo_ids,

@@ -24,25 +24,33 @@ import TextField from "@/components/ui/TextField";
 import SiteInfoHeader from "@/components/ui/manage/org/SiteInfoHeader";
 
 import {
-  getOrgDetailInfo,
-  getOrgSitesList,
-  getOrgDetailQA,
+  getOrgInfo,
+  updateOrgInfo,
+  updateOrgLocation,
+  updateOrgContact,
   updateOrgProfileId,
-} from "@/app/api/org";
+} from "@/app/api/profiles/org/info";
 
 import {
-  updateOrgContact,
-  updateOrgLocation,
-  updateOrgInfo,
-  getOrgQADefinitions,
-  updateOrgQA,
-  uploadOrgPhotos,
-  listOrgPhotos,
+  getOrgPhotos,
   deleteOrgPhoto,
   deleteAllOrgPhotos,
+  uploadOrgPhotos,
+} from "@/app/api/profiles/org/photos";
+
+import {
+  getOrgDetailQA,
+  getOrgQADefinitions,
+  updateOrgQA,
+} from "@/app/api/profiles/org/qa";
+
+import {
   uploadOrgProfilePhoto,
   deleteOrgProfilePhoto,
-} from "@/app/api/manage-orgs";
+} from "@/app/api/profiles/org/profile_photo";
+
+import { getOrgSitesList } from "@/app/api/profiles/org/sites";
+
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
 import { getLocationDataGoogleMaps } from "@/app/api/manage-sites";
@@ -128,7 +136,7 @@ export default function InformationPage() {
   const fetchOrgDetails = async () => {
     if (!profileId) return;
     try {
-      const responseData = await getOrgDetailInfo(String(profileId));
+      const responseData = await getOrgInfo(String(profileId));
       if (responseData.status === "success") {
         const details = responseData.data;
         setOrgDetails(details);
@@ -243,11 +251,9 @@ export default function InformationPage() {
   const fetchOrgPhotos = async () => {
     if (!profileId || !orgDetails?.org_id) return;
     try {
-      const responseData = await listOrgPhotos({
-        profile_id: String(profileId),
-      });
-      if (responseData?.status === "success") {
-        setOrgPhotos(responseData?.data?.photos || []);
+      const responseData = await getOrgPhotos(String(profileId));
+      if (responseData.status === "success") {
+        setOrgPhotos(responseData.data?.photos || []);
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch organization photos");

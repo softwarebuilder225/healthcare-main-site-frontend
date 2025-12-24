@@ -17,12 +17,13 @@ import Trials from "@/components/ui/manage/site/Trials";
 import OverviewCard from "@/components/ui/manage/site/OverviewCard";
 import Photos from "@/components/ui/manage/site/Photos";
 import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
+
+import { getSiteInfo } from "@/app/api/profiles/sites/info";
+import { getSitePhotos } from "@/app/api/profiles/sites/photos";
 import {
-  getSiteDetailInfo,
+  getSiteQADefinitions,
   getSiteDetailQA,
-  listSitePhotos,
-} from "@/app/api/site/detail";
-import { getQADefinitions } from "@/app/api/manage-sites";
+} from "@/app/api/profiles/sites/qa";
 import { parseSocialProfileValue, getInitials } from "@/utils/index";
 
 const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
@@ -133,7 +134,7 @@ export default function SiteViewPage() {
 
   const fetchSiteDetails = async () => {
     try {
-      const responseData = await getSiteDetailInfo({
+      const responseData = await getSiteInfo({
         profile_id: String(profileId),
       });
       if (responseData.status === "success") {
@@ -146,7 +147,7 @@ export default function SiteViewPage() {
 
   const fetchQADefinitions = async () => {
     try {
-      const responseData = await getQADefinitions(String(profileId), {
+      const responseData = await getSiteQADefinitions(String(profileId), {
         include_inactive: false,
       });
       setQADefinitions(responseData.data?.groups || []);
@@ -212,7 +213,7 @@ export default function SiteViewPage() {
   const fetchSitePhotos = async () => {
     if (!profileId) return;
     try {
-      const responseData = await listSitePhotos({
+      const responseData = await getSitePhotos({
         profile_id: String(profileId),
       });
       if (responseData?.status === "success") {

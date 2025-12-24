@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient from "@/app/api/client";
 
 const filterPrescreeningSchema = Yup.object().shape({
   page: Yup.number().default(0).required(),

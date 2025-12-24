@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
-import { submitContactForm } from "@/app/api/contact";
+import { submitContactForm } from "@/app/api/common/contact";
 import {
   GetinTouchFormData,
   FormValidationErrors,
@@ -252,13 +252,10 @@ const GetInTouch = () => {
     setLoading(true);
 
     try {
-      const response = await submitContactForm(formData);
+      await submitContactForm(formData);
 
       // Success case
-      setMessage(
-        response.message ||
-          "Thank you for your message! We'll get back to you soon."
-      );
+      setMessage("Thank you for your message! We'll get back to you soon.");
       setMessageType("success");
 
       // Clear form data after successful submission
@@ -296,7 +293,7 @@ const GetInTouch = () => {
         // Use replace to ensure the component resets and scroll to top
         router.replace("/");
         // Scroll to top of the page
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }, 3000);
     } catch (error) {
       console.error("Error sending message:", error);
