@@ -53,7 +53,7 @@ import { getOrgSitesList } from "@/app/api/profiles/org/sites";
 
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
-import { getLocationDataGoogleMaps } from "@/app/api/manage-sites";
+import { fetchOrgGoogleMaps } from "@/app/api/profiles/common/google_maps/fetch";
 import {
   parseSocialProfileValue,
   formatSocialProfileValue,
@@ -742,7 +742,7 @@ export default function InformationPage() {
         requestData.place_url = googleMapsLink.trim();
       }
 
-      const response = await getLocationDataGoogleMaps(requestData);
+      const response = await fetchOrgGoogleMaps(requestData);
 
       if (response.status === "success") {
         const data = Array.isArray(response?.google_maps_data?.data)
