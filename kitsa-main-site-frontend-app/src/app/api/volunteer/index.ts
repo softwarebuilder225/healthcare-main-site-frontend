@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient from "@/app/api/client";
 
 // Schema definitions
 const ListVolunteersSchema = Yup.object().shape({

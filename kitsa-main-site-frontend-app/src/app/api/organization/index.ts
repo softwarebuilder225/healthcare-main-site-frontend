@@ -1,5 +1,6 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient from "@/app/api/client";
+
 import { AddUserForm, UpdateUserAPIForm, OrgUserRoleData } from "@/types/org";
 
 interface CustomOrgUsersRequest {
