@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import Select from "react-select";
 import countryList from "react-select-country-list";
 
@@ -150,6 +151,21 @@ export default function AddNewSiteModal({
 
   const fetchRows = useCallback(async () => {
     if (!isOpen) return;
+
+    const hasAnyFilter =
+      (appliedFilters.siteName && appliedFilters.siteName.trim().length > 0) ||
+      (appliedFilters.kitsaId && appliedFilters.kitsaId.trim().length > 0) ||
+      (appliedFilters.profileId && appliedFilters.profileId.trim().length > 0) ||
+      (appliedFilters.city && appliedFilters.city.trim().length > 0) ||
+      (appliedFilters.zip && appliedFilters.zip.trim().length > 0) ||
+      Boolean(appliedFilters.country);
+
+    if (!hasAnyFilter) {
+      setRows([]);
+      setPagination((prev) => ({ ...prev, total: 0 }));
+      return; // do not call API until a filter is applied
+    }
+
     setIsLoading(true);
     try {
       const resp = await searchSites({
@@ -277,17 +293,17 @@ export default function AddNewSiteModal({
       {
         label: "Kitsa ID",
         accessor: "kitsa_id",
-        sortable: true,
-        width: "180px",
-        renderCell: (row: SiteRow) => (
-          <button
-            type="button"
-            className="text-blue-600 hover:underline font-medium"
-            onClick={(e) => e.stopPropagation()}
+        renderCell: (row: any) => (
+          <Link
+            href={`/manage-sites/${row?.profile_id}`}
+            className="text-[#1677FF] hover:underline cursor-pointer"
+            target="_blank"
           >
-            {row.kitsa_id || "-"}
-          </button>
+            {row?.kitsa_id}
+          </Link>
         ),
+        sortable: true,
+        width: "130px",
       },
       { label: "Site Name", accessor: "name", sortable: true, width: "300px" },
       { label: "Location", accessor: "location", sortable: true, width: "420px" },
@@ -326,7 +342,7 @@ export default function AddNewSiteModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      size="xl"
+      size="2xl"
       disableBackdropClose={isSaving}
       disableEscapeClose={isSaving}
       customHeader={
