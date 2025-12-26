@@ -1,21 +1,24 @@
 import Link from "next/link";
 
-import { isSponsor } from "@/hooks";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 type NameCellProps = {
   row: any;
 };
 
 export default function TrialIDCell({ row }: NameCellProps) {
-  const trialId = isSponsor() ? row.trial_id : row.nct_id;
+  const { user } = useAuth();
+
+  const trialId = user?.userType === "sponsor" ? row.trial_id : row.nct_id;
   const trialDisplayName = row.trial_display_name;
   const displayText = trialDisplayName
     ? `${trialDisplayName} (${trialId})`
     : trialId;
 
-  const link = isSponsor()
-    ? `/my-protocols/protocol-feasibility/trial/${trialId}`
-    : `/my-protocols/details/${trialId}`;
+  const link =
+    user?.userType === "sponsor"
+      ? `/my-protocols/protocol-feasibility/trial/${trialId}`
+      : `/my-protocols/details/${trialId}`;
 
   return (
     <Link

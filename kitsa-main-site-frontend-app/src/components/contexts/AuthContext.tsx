@@ -106,28 +106,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Helper function to clear authentication state
+  const clearAuthState = async () => {
+    try {
+      await fetch("/api/auth/clear-cookies", { method: "POST" });
+    } catch (error) {
+      console.error("Failed to clear cookies:", error);
+    }
+
+    setIsAuthenticated(false);
+    setUser(null);
+    setIsLoadingUserData(false);
+    await clearLocalStorage();
+
+    // Dispatch event to notify Header component to clear active org state
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+    }
+  };
+
   // Check authentication status with backend
   const checkAuthStatus = async (): Promise<boolean> => {
     const response = await authStatus(false);
 
     if (response) {
-      setIsAuthenticated(true);
+      // Only set authenticated to true if user data and org data exist in localStorage
+      const userDataString = localStorage.getItem("user-data");
+      const allOrgsString = localStorage.getItem("all-orgs");
+      const availableOrgsString = localStorage.getItem("available-orgs");
+
+      const hasUserData = !!userDataString;
+      const hasOrgData = !!allOrgsString || !!availableOrgsString;
+
+      if (hasUserData && hasOrgData) {
+        setIsAuthenticated(true);
+      } else {
+        // Backend says authenticated but localStorage data is missing
+        // Treat as not authenticated and clear state
+        await clearAuthState();
+      }
     } else {
-      try {
-        await fetch("/api/auth/clear-cookies", { method: "POST" });
-      } catch (error) {
-        console.error("Failed to clear cookies:", error);
-      }
-
-      setIsAuthenticated(false);
-      setUser(null);
-      setIsLoadingUserData(false);
-      await clearLocalStorage();
-
-      // Dispatch event to notify Header component to clear active org state
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
-      }
+      await clearAuthState();
     }
     return response;
   };

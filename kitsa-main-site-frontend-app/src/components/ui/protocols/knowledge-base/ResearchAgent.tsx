@@ -31,7 +31,7 @@ import TagCell from "../../table/cell/TagCell";
 import { OAuthUser } from "@/types/auth";
 import { FilterField } from "@/types";
 import Button from "../../Button";
-import { useProtocolChat } from "@/hooks/socketProvider";
+import { useProtocolChat } from "@/hooks/chatSocketProvider";
 import { showSuccessToast } from "../../Toast";
 import ChatBoxSkeleton from "../chat/ChatBoxSkeleton";
 import ResearchResultsSkeleton from "./ResearchResultsSkeleton";
@@ -269,154 +269,150 @@ const ResearchAgent = ({
     },
   ];
 
-  const webSocket = useProtocolChat(
-    deliverableId,
-    {
-      onError: (message: string) => {
-        console.error(message);
-        setSending(false);
-      },
-      onExpiredToken: () => {
-        logout();
-      },
-      onProcessingStart: () => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            role: "agent",
-            content: "Analyzing...",
-            created_at: new Date().toISOString(),
-            metadata: { progress_updates: [] },
-          } as any,
-        ]);
-        setSending(true);
-      },
-      onProcessingComplete: () => {
-        setSending(false);
-        setLoadingAgentResults(true);
-        refreshAgentResults();
-      },
-      onDataReceived: (msg: string) => {
-        const parsed = safeParseJSON(msg);
-        const content =
-          parsed && typeof parsed.content === "string" ? parsed.content : msg;
-        const metadata = normalizeMetadata(parsed?.metadata);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            role: "agent",
-            content,
-            created_at: new Date().toISOString(),
-            ...(metadata ? ({ metadata } as any) : {}),
-          },
-        ]);
-        refreshAgentResults();
-      },
-      onStreamingReceived: (msg: string) => {
-        const parsed = safeParseJSON(msg);
-        const incomingText =
-          parsed && typeof parsed.content === "string" ? parsed.content : msg;
-        const incomingMeta = normalizeMetadata(parsed?.metadata);
+  const webSocket = useProtocolChat(deliverableId, {
+    onError: (message: string) => {
+      console.error(message);
+      setSending(false);
+    },
+    onExpiredToken: () => {
+      logout();
+    },
+    onProcessingStart: () => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "agent",
+          content: "Analyzing...",
+          created_at: new Date().toISOString(),
+          metadata: { progress_updates: [] },
+        } as any,
+      ]);
+      setSending(true);
+    },
+    onProcessingComplete: () => {
+      setSending(false);
+      setLoadingAgentResults(true);
+      refreshAgentResults();
+    },
+    onDataReceived: (msg: string) => {
+      const parsed = safeParseJSON(msg);
+      const content =
+        parsed && typeof parsed.content === "string" ? parsed.content : msg;
+      const metadata = normalizeMetadata(parsed?.metadata);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "agent",
+          content,
+          created_at: new Date().toISOString(),
+          ...(metadata ? ({ metadata } as any) : {}),
+        },
+      ]);
+      refreshAgentResults();
+    },
+    onStreamingReceived: (msg: string) => {
+      const parsed = safeParseJSON(msg);
+      const incomingText =
+        parsed && typeof parsed.content === "string" ? parsed.content : msg;
+      const incomingMeta = normalizeMetadata(parsed?.metadata);
 
-        setMessages((prev) => {
-          if (prev.length === 0) {
-            return [
-              {
-                id: Date.now(),
-                role: "agent",
-                content: incomingText,
-                created_at: new Date().toISOString(),
-                ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-              } as any,
-            ];
-          }
-          const next = [...prev];
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx];
-
-          if (!last || last.role !== "agent") {
-            next.push({
+      setMessages((prev) => {
+        if (prev.length === 0) {
+          return [
+            {
               id: Date.now(),
               role: "agent",
               content: incomingText,
               created_at: new Date().toISOString(),
               ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-            } as any);
-            return next;
-          }
+            } as any,
+          ];
+        }
+        const next = [...prev];
+        const lastIdx = next.length - 1;
+        const last = next[lastIdx];
 
-          const isDelta = !!(
-            parsed &&
-            (parsed.delta || parsed.append || parsed.type === "delta")
-          );
-
-          const mergedContent = isDelta
-            ? (last.content === "Analyzing..."
-                ? ""
-                : String(last.content || "")) + incomingText
-            : incomingText;
-
-          const mergedMetadata = mergeMetadata(
-            (last as any).metadata,
-            incomingMeta
-          );
-
-          next[lastIdx] = {
-            ...last,
-            content: mergedContent,
-            ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
-          };
-
-          if (parsed && parsed.error && typeof parsed.error === "string") {
-            next[lastIdx] = {
-              ...next[lastIdx],
-              content: parsed.error,
-              ...(incomingMeta
-                ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
-                : {}),
-            };
-          }
+        if (!last || last.role !== "agent") {
+          next.push({
+            id: Date.now(),
+            role: "agent",
+            content: incomingText,
+            created_at: new Date().toISOString(),
+            ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
+          } as any);
           return next;
-        });
-      },
-      onProgress: (payload) => {
-        const progressLine = buildProgressLine(payload);
-        if (!progressLine) return;
+        }
 
-        setMessages((prev) => {
-          const next = [...prev];
-          if (next.length === 0 || next[next.length - 1].role !== "agent") {
-            next.push({
-              id: Date.now(),
-              role: "agent",
-              content: "Analyzing...",
-              created_at: new Date().toISOString(),
-              metadata: { progress_updates: [progressLine] },
-            } as any);
-            return next;
-          }
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx] as any;
-          const meta = last.metadata ?? {};
-          const existing: string[] = Array.isArray(meta.progress_updates)
-            ? meta.progress_updates
-            : [];
-          if (existing[existing.length - 1] === progressLine) return next;
+        const isDelta = !!(
+          parsed &&
+          (parsed.delta || parsed.append || parsed.type === "delta")
+        );
+
+        const mergedContent = isDelta
+          ? (last.content === "Analyzing..."
+              ? ""
+              : String(last.content || "")) + incomingText
+          : incomingText;
+
+        const mergedMetadata = mergeMetadata(
+          (last as any).metadata,
+          incomingMeta
+        );
+
+        next[lastIdx] = {
+          ...last,
+          content: mergedContent,
+          ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
+        };
+
+        if (parsed && parsed.error && typeof parsed.error === "string") {
           next[lastIdx] = {
-            ...last,
-            metadata: {
-              ...meta,
-              progress_updates: [...existing, progressLine],
-            },
+            ...next[lastIdx],
+            content: parsed.error,
+            ...(incomingMeta
+              ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
+              : {}),
           };
-          return next;
-        });
-      },
+        }
+        return next;
+      });
     },
-    `/ws/abp/my-trials/${deliverableId}/ws/tool`
-  );
+    onProgress: (payload) => {
+      const progressLine = buildProgressLine(payload);
+      if (!progressLine) return;
+
+      setMessages((prev) => {
+        const next = [...prev];
+        if (next.length === 0 || next[next.length - 1].role !== "agent") {
+          next.push({
+            id: Date.now(),
+            role: "agent",
+            content: "Analyzing...",
+            created_at: new Date().toISOString(),
+            metadata: { progress_updates: [progressLine] },
+          } as any);
+          return next;
+        }
+        const lastIdx = next.length - 1;
+        const last = next[lastIdx] as any;
+        const meta = last.metadata ?? {};
+        const existing: string[] = Array.isArray(meta.progress_updates)
+          ? meta.progress_updates
+          : [];
+        if (existing[existing.length - 1] === progressLine) return next;
+        next[lastIdx] = {
+          ...last,
+          metadata: {
+            ...meta,
+            progress_updates: [...existing, progressLine],
+          },
+        };
+        return next;
+      });
+    },
+  });
 
   const handlerSendMessage = () => {
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
