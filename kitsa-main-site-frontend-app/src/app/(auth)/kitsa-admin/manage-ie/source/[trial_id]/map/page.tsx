@@ -721,24 +721,25 @@ export default function IECQMDashboard({
     }
   };
 
-  const webSocket = useIESourceChat(
-    trial_id,
-    {
-      onError: (message: string) => {
-        console.error(message);
-        setGeneratingQueries(false);
-      },
-      onExpiredToken: () => {
-        logout();
-      },
-      onProcessingStart: () => {
-        setGeneratingQueries(true);
-      },
-      onProcessingComplete: () => {
-        setGeneratingQueries(false);
-      },
-      onDataReceived: (msg: string) => {
-        const { inclusion = [], exclusion = [] } = JSON.parse(msg);
+  // Unified WebSocket connection for IE processing
+  const webSocket = useIESourceChat(trial_id, {
+    onError: (message: string) => {
+      console.error(message);
+      setGeneratingQueries(false);
+    },
+    onExpiredToken: () => {
+      logout();
+    },
+    onProcessingStart: () => {
+      setGeneratingQueries(true);
+    },
+    onProcessingComplete: () => {
+      setGeneratingQueries(false);
+    },
+    onDataReceived: (msg: string) => {
+      try {
+        const parsed = typeof msg === "string" ? JSON.parse(msg) : msg;
+        const { inclusion = [], exclusion = [] } = parsed;
         setInclusionCriteria(inclusion);
         setExclusionCriteria(exclusion);
         setOriginalData({
@@ -749,14 +750,15 @@ export default function IECQMDashboard({
         setIsConfirming(false);
         setShowConfirmModal(false);
         setConfirmValue("");
-      },
-      // NEW: collect progress/unknown messages and surface under the analyzing bubble
-      onProgress: (payload) => {
-        console.log(payload);
-      },
+      } catch (error) {
+        console.error("Failed to parse IE map data:", error);
+        setGeneratingQueries(false);
+      }
     },
-    `/ws/website/manage/ie/${trial_id}/ws`
-  );
+    onProgress: (payload) => {
+      console.log("IE Map Progress:", payload);
+    },
+  });
 
   const handleMakeQueries = (action: string) => {
     if (action === "make_queries") {
@@ -807,15 +809,18 @@ export default function IECQMDashboard({
         payload.generate_all = true;
       }
 
-      // await adminGenerateIECQM(payload);
+      // Use unified WebSocket service
+      const success = webSocket.sendIEMap(
+        payload.criteria_id_list,
+        payload.generate_all ?? false,
+        payload.batch_size ?? 10,
+        payload.max_workers ?? 5
+      );
 
-      // showSuccessToast("Queries generated successfully");
-      // await fetchIECQMDetails();
-
-      webSocket.sendChatMessage({
-        action: "map",
-        ...payload,
-      });
+      if (!success) {
+        showErrorToast("Failed to send request. Please try again.");
+        setGeneratingQueries(false);
+      }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to generate queries");
     } finally {

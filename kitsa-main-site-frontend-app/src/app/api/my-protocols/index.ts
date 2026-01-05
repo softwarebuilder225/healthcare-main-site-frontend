@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient, { apbApiClient, portalClient } from "../client";
+import { apbApiClient } from "../client";
 
 // Schema definition
 const myTrialsEditSchema = Yup.object().shape({

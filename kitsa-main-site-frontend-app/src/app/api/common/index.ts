@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient, { portalClient, apbApiClient } from "../client";
+import apiClient, { portalClient, apbApiClient } from "@/app/api/client";
 
 const GeneralFilterValuesSchema = Yup.object().shape({
   module: Yup.string().required("Module is required"),

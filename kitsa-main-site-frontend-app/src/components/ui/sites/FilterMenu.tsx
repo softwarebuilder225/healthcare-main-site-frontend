@@ -7,11 +7,57 @@ import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
 import { SelectOption, FilterMenuProps } from "@/types/sites/site-finder";
-import { LayerInfo } from "@/app/api/site/layers";
 import { updateUrlWithFilters } from "@/utils/urlFilters";
 import CustomSelect from "@/components/ui/Select";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { websiteGeneralFilterValues } from "@/app/api/common";
+
+export interface L3Level {
+  l3_id?: string | null;
+  l3_name?: string | null;
+  l3_v_value?: string | null;
+  l3_v_label?: string | null;
+}
+
+export interface L2Level {
+  layer_id?: number;
+  l2_id?: string | null;
+  l2_name?: string | null;
+  l2_v_value?: string | null;
+  l2_v_label?: string | null;
+  l3_levels?: L3Level[] | null;
+}
+
+export interface L1Level {
+  layer_id?: number;
+  l1_id?: string | null;
+  l1_name?: string | null;
+  l1_v_value?: string | null;
+  l1_v_label?: string | null;
+  l2_levels?: L2Level[] | null;
+}
+
+export interface LayerInfo {
+  layer_table_name: string;
+  name: string;
+  is_public: boolean;
+  l1_levels?: L1Level[] | null;
+}
+
+export interface LayersHierarchyData {
+  layers: LayerInfo[];
+  total_count: number;
+}
+
+export interface LayersHierarchyResponse {
+  status: string;
+  message: string;
+  data: LayersHierarchyData | null;
+}
+
+export interface GetLayersListData {
+  active_org_id?: number | null;
+}
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {

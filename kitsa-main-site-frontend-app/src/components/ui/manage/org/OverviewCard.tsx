@@ -43,7 +43,10 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
   // Get site overview from qa data - check multiple possible group names
-  const siteOverview = qaData?.basic_information?.org_overview;
+  const orgOverview =
+    qaData?.basic_information?.org_overview || qaData?.org_overview;
+
+  console.log(qaData);
 
   // Check if coordinates are valid
   const hasValidCoordinates = useMemo(() => {
@@ -89,7 +92,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   // In edit mode (when onEdit is provided), always show the card even if empty
   // This allows users to add overview content
   const isEditMode = !!onEdit;
-  const hasContent = siteOverview || sliderItems.length > 0;
+  const hasContent = orgOverview || sliderItems.length > 0;
 
   // Check if we have any content to show (or if we're in edit mode)
   if (!hasContent && !isEditMode) {
@@ -256,7 +259,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   };
 
   // If no overview text but has slider items, center the slider with 1/3 width
-  if (!siteOverview && sliderItems.length > 0) {
+  if (!orgOverview && sliderItems.length > 0) {
     return (
       <div
         className={`${baseStyles} ${interactiveStyles} ${className}`}
@@ -317,7 +320,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
       </div>
       <div className="flex flex-col md:flex-row gap-4">
         {/* Text content - 1/2 width */}
-        {siteOverview ? (
+        {orgOverview ? (
           <div className="w-full md:w-1/2">
             <div
               className="tiptap-editor"
@@ -329,7 +332,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
                 color: "#1f2937",
               }}
               dangerouslySetInnerHTML={{
-                __html: siteOverview || "",
+                __html: orgOverview || "",
               }}
             />
           </div>

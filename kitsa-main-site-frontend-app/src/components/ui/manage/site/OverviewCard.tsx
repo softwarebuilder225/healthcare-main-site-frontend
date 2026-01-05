@@ -24,7 +24,8 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
 
   // Get site overview from qa data - check multiple possible group names
   // Also check for flat structure (formData from manage pages)
-  const siteOverview = qaData?.basic_information?.site_overview;
+  const siteOverview =
+    qaData?.basic_information?.site_overview || qaData?.site_overview;
 
   // In edit mode (when onEdit is provided), always show the card even if empty
   // This allows users to add overview content

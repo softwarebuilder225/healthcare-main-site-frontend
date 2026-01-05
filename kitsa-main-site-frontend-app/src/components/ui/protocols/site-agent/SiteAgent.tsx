@@ -18,9 +18,7 @@ import {
   KnowledgeBase,
   Message,
 } from "@/types/protocol-agent";
-import {
-  deleteConversation,
-} from "@/app/api/my-protocols";
+import { deleteConversation } from "@/app/api/my-protocols";
 import MainCard from "@/components/ui/MainCard";
 import ConversationSidebar from "../chat/ChatLeftSidebar";
 import Table from "@/components/ui/table/Table";
@@ -31,7 +29,7 @@ import TagCell from "../../table/cell/TagCell";
 import { OAuthUser } from "@/types/auth";
 import { FilterField } from "@/types";
 import Button from "../../Button";
-import { useProtocolChat } from "@/hooks/socketProvider";
+import { useProtocolChat } from "@/hooks/chatSocketProvider";
 import { showSuccessToast } from "../../Toast";
 import ChatBoxSkeleton from "../chat/ChatBoxSkeleton";
 import ResearchResultsSkeleton from "../knowledge-base/ResearchResultsSkeleton";
@@ -96,11 +94,13 @@ const SiteAgentContent = ({
   const [loadingAgentResults, setLoadingAgentResults] = useState(true);
   const [agentResults, setAgentResults] = useState<any[]>([]);
   const [keyword, setKeyword] = useState("");
-  const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>([]);
-
-  const [selectedConversationId, setSelectedConversationId] = useState<number | undefined>(
-    currentConversation?.conversation_id
+  const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>(
+    []
   );
+
+  const [selectedConversationId, setSelectedConversationId] = useState<
+    number | undefined
+  >(currentConversation?.conversation_id);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [conversationToDelete, setConversationToDelete] =
@@ -216,167 +216,199 @@ const SiteAgentContent = ({
     },
   ];
 
-  const webSocket = useProtocolChat(
-    protocolId,
-    {
-      onError: (message: string) => {
-        console.error(message);
-        setSending(false);
-      },
-      onExpiredToken: () => {
-        logout();
-      },
-      onProcessingStart: () => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            role: "agent",
-            content: "Analyzing...",
-            created_at: new Date().toISOString(),
-            metadata: { progress_updates: [] }, // prepare container
-          } as any,
-        ]);
-        setSending(true);
-      },
-      onProcessingComplete: () => {
-        setSending(false);
-        setLoadingAgentResults(true);
-        refreshAgentResults();
-      },
-      onDataReceived: (msg: string) => {
-        // Final message received at once (non-stream)
-        const parsed = safeParseJSON(msg);
-        const content =
-          parsed && typeof parsed.content === "string" ? parsed.content : msg;
-        const metadata = normalizeMetadata(parsed?.metadata);
+  const webSocket = useProtocolChat(protocolId, {
+    onError: (message: string) => {
+      console.error(message);
+      setSending(false);
+    },
+    onExpiredToken: () => {
+      logout();
+    },
+    onProcessingStart: () => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "agent",
+          content: "Analyzing...",
+          created_at: new Date().toISOString(),
+          metadata: { progress_updates: [] }, // prepare container
+        } as any,
+      ]);
+      setSending(true);
+    },
+    onProcessingComplete: () => {
+      setSending(false);
+      setLoadingAgentResults(true);
+      refreshAgentResults();
+    },
+    onDataReceived: (msg: string) => {
+      // Final message received at once (non-stream)
+      const parsed = safeParseJSON(msg);
+      const content =
+        parsed && typeof parsed.content === "string" ? parsed.content : msg;
+      const metadata = normalizeMetadata(parsed?.metadata);
 
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            role: "agent",
-            content,
-            created_at: new Date().toISOString(),
-            ...(metadata ? ({ metadata } as any) : {}),
-          },
-        ]);
-        refreshAgentResults();
-      },
-      onStreamingReceived: (msg: string) => {
-        // Streamed chunks; msg can be plain text or JSON string with content/metadata
-        const parsed = safeParseJSON(msg);
-        const incomingText =
-          parsed && typeof parsed.content === "string" ? parsed.content : msg;
-        const incomingMeta = normalizeMetadata(parsed?.metadata);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "agent",
+          content,
+          created_at: new Date().toISOString(),
+          ...(metadata ? ({ metadata } as any) : {}),
+        },
+      ]);
+      refreshAgentResults();
+    },
+    onStreamingReceived: (msg: string) => {
+      // Streamed chunks; msg can be plain text or JSON string with content/metadata
+      const parsed = safeParseJSON(msg);
+      const incomingText =
+        parsed && typeof parsed.content === "string" ? parsed.content : msg;
+      const incomingMeta = normalizeMetadata(parsed?.metadata);
 
-        setMessages((prev) => {
-          if (prev.length === 0) {
-            // No placeholder yet; create one
-            return [
-              {
-                id: Date.now(),
-                role: "agent",
-                content: incomingText,
-                created_at: new Date().toISOString(),
-                ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-              } as any,
-            ];
-          }
-
-          const next = [...prev];
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx];
-
-          // Ensure we're updating the latest agent message (the placeholder)
-          if (!last || last.role !== "agent") {
-            next.push({
+      setMessages((prev) => {
+        if (prev.length === 0) {
+          // No placeholder yet; create one
+          return [
+            {
               id: Date.now(),
               role: "agent",
               content: incomingText,
               created_at: new Date().toISOString(),
               ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-            } as any);
-            return next;
-          }
+            } as any,
+          ];
+        }
 
-          // Detect delta/append semantics if server indicates chunking
-          const isDelta = !!(
-            parsed &&
-            (parsed.delta || parsed.append || parsed.type === "delta")
-          );
+        const next = [...prev];
+        const lastIdx = next.length - 1;
+        const last = next[lastIdx];
 
-          const mergedContent = isDelta
-            ? (last.content === "Analyzing..."
+        // Ensure we're updating the latest agent message (the placeholder)
+        if (!last || last.role !== "agent") {
+          next.push({
+            id: Date.now(),
+            role: "agent",
+            content: incomingText,
+            created_at: new Date().toISOString(),
+            ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
+          } as any);
+          return next;
+        }
+
+        // Detect delta/append semantics if server indicates chunking
+        const isDelta = !!(
+          parsed &&
+          (parsed.delta || parsed.append || parsed.type === "delta")
+        );
+
+        const mergedContent = isDelta
+          ? (last.content === "Analyzing..."
               ? ""
               : String(last.content || "")) + incomingText
-            : incomingText;
+          : incomingText;
 
-          const mergedMetadata = mergeMetadata(
-            (last as any).metadata,
-            incomingMeta
-          );
+        const mergedMetadata = mergeMetadata(
+          (last as any).metadata,
+          incomingMeta
+        );
 
+        next[lastIdx] = {
+          ...last,
+          content: mergedContent,
+          ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
+        };
+
+        // If server signals an error shape
+        if (parsed && parsed.error && typeof parsed.error === "string") {
           next[lastIdx] = {
-            ...last,
-            content: mergedContent,
-            ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
+            ...next[lastIdx],
+            content: parsed.error,
+            ...(incomingMeta
+              ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
+              : {}),
           };
+        }
 
-          // If server signals an error shape
-          if (parsed && parsed.error && typeof parsed.error === "string") {
-            next[lastIdx] = {
-              ...next[lastIdx],
-              content: parsed.error,
-              ...(incomingMeta
-                ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
-                : {}),
-            };
-          }
-
-          return next;
-        });
-      },
-      // Collect progress/unknown messages and surface under the analyzing bubble
-      onProgress: (payload) => {
-        const progressLine = buildProgressLine(payload);
-        if (!progressLine) return;
-
-        setMessages((prev) => {
-          const next = [...prev];
-          if (next.length === 0 || next[next.length - 1].role !== "agent") {
-            next.push({
-              id: Date.now(),
-              role: "agent",
-              content: "Analyzing...",
-              created_at: new Date().toISOString(),
-              metadata: { progress_updates: [progressLine] },
-            } as any);
-            return next;
-          }
-
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx] as any;
-          const meta = last.metadata ?? {};
-          const existing: string[] = Array.isArray(meta.progress_updates)
-            ? meta.progress_updates
-            : [];
-
-          if (existing[existing.length - 1] === progressLine) return next;
-
-          next[lastIdx] = {
-            ...last,
-            metadata: {
-              ...meta,
-              progress_updates: [...existing, progressLine],
-            },
-          };
-          return next;
-        });
-      },
+        return next;
+      });
     },
-    `/ws/abp/protocol/${protocolId}/ws/tool`
-  );
+    // Collect progress/unknown messages and surface under the analyzing bubble
+    onProgress: (payload) => {
+      const progressLine = buildProgressLine(payload);
+      if (!progressLine) return;
+
+      setMessages((prev) => {
+        const next = [...prev];
+        if (next.length === 0 || next[next.length - 1].role !== "agent") {
+          next.push({
+            id: Date.now(),
+            role: "agent",
+            content: "Analyzing...",
+            created_at: new Date().toISOString(),
+            metadata: { progress_updates: [progressLine] },
+          } as any);
+          return next;
+        }
+
+        const lastIdx = next.length - 1;
+        const last = next[lastIdx] as any;
+        const meta = last.metadata ?? {};
+        const existing: string[] = Array.isArray(meta.progress_updates)
+          ? meta.progress_updates
+          : [];
+
+        if (existing[existing.length - 1] === progressLine) return next;
+
+        next[lastIdx] = {
+          ...last,
+          metadata: {
+            ...meta,
+            progress_updates: [...existing, progressLine],
+          },
+        };
+        return next;
+      });
+    },
+    onConversationStatus: (status) => {
+      // Update status from WebSocket response
+      // If conversation is active and not stuck, refresh results
+      if (status.status === "active" && !status.is_stuck) {
+        refreshAgentResults();
+      }
+    },
+  });
+
+  // Check conversation status via WebSocket when page loads and conversation is available
+  useEffect(() => {
+    if (!currentConversation || !webSocket.isConnected) return;
+
+    // Wait for WebSocket to be ready, then check status
+    const checkStatus = () => {
+      if (webSocket.isConnected && currentConversation?.conversation_id) {
+        webSocket.checkConversationStatus(currentConversation.conversation_id);
+      }
+    };
+
+    // If already connected, check immediately
+    if (webSocket.isConnected) {
+      checkStatus();
+    } else {
+      // Wait for connection
+      const timeout = setTimeout(() => {
+        if (webSocket.isConnected) {
+          checkStatus();
+        }
+      }, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [
+    currentConversation,
+    webSocket.isConnected,
+    webSocket.checkConversationStatus,
+  ]);
 
   const handlerSendMessage = () => {
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
@@ -490,7 +522,9 @@ const SiteAgentContent = ({
     }
   }, [layoutMode]);
 
-  const handleSidebarConversationSelect = async (item: ConversationHistoryItem) => {
+  const handleSidebarConversationSelect = async (
+    item: ConversationHistoryItem
+  ) => {
     if (sending) return; // avoid switching mid-stream
     if (item.conversation_id === selectedConversationId) {
       setMobileMenuOpen(false);
@@ -586,8 +620,8 @@ const SiteAgentContent = ({
             layoutMode === "resultsOnly"
               ? "approvalOnly"
               : layoutMode === "chatOnly"
-                ? "chatOnly"
-                : "both"
+              ? "chatOnly"
+              : "both"
           }
           loading={loading}
           disableNewChat={sending || loading}
@@ -599,10 +633,11 @@ const SiteAgentContent = ({
           {/* Chat Container - Left Side */}
           {(layoutMode === "both" || layoutMode === "chatOnly") && (
             <div
-              className={`flex-1 flex flex-col ${layoutMode === "both" && !rightSidebarCollapsed
-                ? "w-1/2 border-r border-gray-200"
-                : "w-full"
-                }`}
+              className={`flex-1 flex flex-col ${
+                layoutMode === "both" && !rightSidebarCollapsed
+                  ? "w-1/2 border-r border-gray-200"
+                  : "w-full"
+              }`}
             >
               {loading || !currentConversation ? (
                 <ChatBoxSkeleton
@@ -636,8 +671,8 @@ const SiteAgentContent = ({
                     loading
                       ? "Loading..."
                       : sending
-                        ? "Waiting for reply..."
-                        : "Ask anything..."
+                      ? "Waiting for reply..."
+                      : "Ask anything..."
                   }
                 />
               )}
@@ -647,264 +682,270 @@ const SiteAgentContent = ({
           {/* Research Results - Right Side (supports both and resultsOnly) */}
           {((layoutMode === "both" && !rightSidebarCollapsed) ||
             layoutMode === "resultsOnly") && (
-              <div
-                className={`flex-1 flex flex-col ${layoutMode === "both" ? "w-1/2" : "w-full"
-                  }`}
-              >
-                {loading ? (
-                  <ResearchResultsSkeleton />
-                ) : (
-                  <>
-                    {/* Mobile Header */}
-                    <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
-                      <button
-                        onClick={() => setMobileMenuOpen(true)}
-                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                      >
-                        <MenuOutlined className="text-xl" />
-                      </button>
-                      <div className="w-10" />
-                    </div>
+            <div
+              className={`flex-1 flex flex-col ${
+                layoutMode === "both" ? "w-1/2" : "w-full"
+              }`}
+            >
+              {loading ? (
+                <ResearchResultsSkeleton />
+              ) : (
+                <>
+                  {/* Mobile Header */}
+                  <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
+                    <button
+                      onClick={() => setMobileMenuOpen(true)}
+                      className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                    >
+                      <MenuOutlined className="text-xl" />
+                    </button>
+                    <div className="w-10" />
+                  </div>
 
-                    {/* Results Header */}
-                    <div className="h-[65px] p-3 false border-b bg-white flex-shrink-0 flex items-center">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 text-sm text-gray-500">
-                          {/* Toggle controls */}
-                          <div className="hidden lg:flex items-center gap-2">
-                            {layoutMode === "both" && !rightSidebarCollapsed && (
-                              <>
-                                {/* Expand to full width */}
-                                <button
-                                  onClick={handleExpandResults}
-                                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                                  title="Expand results"
-                                >
-                                  <ExpandOutlined className="text-sm" />
-                                </button>
-                              </>
-                            )}
-                            {layoutMode === "resultsOnly" && (
+                  {/* Results Header */}
+                  <div className="h-[65px] p-3 false border-b bg-white flex-shrink-0 flex items-center">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3 text-sm text-gray-500">
+                        {/* Toggle controls */}
+                        <div className="hidden lg:flex items-center gap-2">
+                          {layoutMode === "both" && !rightSidebarCollapsed && (
+                            <>
+                              {/* Expand to full width */}
                               <button
-                                onClick={handleShowBoth}
-                                className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
-                                title="Restore split view"
+                                onClick={handleExpandResults}
+                                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                                title="Expand results"
                               >
-                                <svg
-                                  width="16"
-                                  height="16"
-                                  viewBox="0 0 20 20"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth={1.5}
-                                >
-                                  <path d="M7 4l6 6-6 6" />
-                                </svg>
+                                <ExpandOutlined className="text-sm" />
                               </button>
-                            )}
-                          </div>
-
-                          <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                            <span>Research Results</span>
-                          </h3>
-                        </div>
-
-                        {/* RIGHT SIDE: keep space if needed */}
-                        <div className="flex items-center" />
-                      </div>
-                    </div>
-
-                    {/* Tabs + actions */}
-                    <div className="border-b border-gray-200 p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6 text-sm text-gray-500">
-                          <button
-                            onClick={() => setActiveTab("shortlisted-sites")}
-                            className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "shortlisted-sites"
-                              ? "border-blue-600 text-blue-600"
-                              : "border-transparent hover:text-gray-700"
-                              }`}
-                          >
-                            <span>Shortlisted  Sites</span>
-                          </button>
-
-                          <button
-                            onClick={() => setActiveTab("existing-selected-sites")}
-                            className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "existing-selected-sites"
-                              ? "border-blue-600 text-blue-600"
-                              : "border-transparent hover:text-gray-700"
-                              }`}
-                          >
-                            <span>Existing Selected Sites</span>
-                          </button>
-                        </div>
-
-                        <Button
-                          variant="tertiary"
-                          disabled={selectedAgentResults.length === 0 || saving}
-                          onClick={handleAddToKnowledgeBase}
-                          title="Save Changes"
-                          startIcon={saving ? <LoadingOutlined /> : null}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
-                      {activeTab === "shortlisted-sites" ? (
-                        loadingAgentResults ? (
-                          <div className="border border-gray-200 rounded-lg bg-white p-4">
-                            {Array.from({ length: 6 }).map((_, i) => (
-                              <div
-                                key={i}
-                                className="flex justify-between items-center py-3 border-b last:border-b-0"
+                            </>
+                          )}
+                          {layoutMode === "resultsOnly" && (
+                            <button
+                              onClick={handleShowBoth}
+                              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                              title="Restore split view"
+                            >
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={1.5}
                               >
-                                <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" />
-                                <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="h-full overflow-auto">
-                            <table className="min-w-full border border-gray-200 rounded-lg">
-                              <thead className="bg-gray-50 sticky top-0 z-10">
+                                <path d="M7 4l6 6-6 6" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
+
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                          <span>Research Results</span>
+                        </h3>
+                      </div>
+
+                      {/* RIGHT SIDE: keep space if needed */}
+                      <div className="flex items-center" />
+                    </div>
+                  </div>
+
+                  {/* Tabs + actions */}
+                  <div className="border-b border-gray-200 p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-6 text-sm text-gray-500">
+                        <button
+                          onClick={() => setActiveTab("shortlisted-sites")}
+                          className={`flex items-center gap-2 pb-2 border-b-2 ${
+                            activeTab === "shortlisted-sites"
+                              ? "border-blue-600 text-blue-600"
+                              : "border-transparent hover:text-gray-700"
+                          }`}
+                        >
+                          <span>Shortlisted Sites</span>
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            setActiveTab("existing-selected-sites")
+                          }
+                          className={`flex items-center gap-2 pb-2 border-b-2 ${
+                            activeTab === "existing-selected-sites"
+                              ? "border-blue-600 text-blue-600"
+                              : "border-transparent hover:text-gray-700"
+                          }`}
+                        >
+                          <span>Existing Selected Sites</span>
+                        </button>
+                      </div>
+
+                      <Button
+                        variant="tertiary"
+                        disabled={selectedAgentResults.length === 0 || saving}
+                        onClick={handleAddToKnowledgeBase}
+                        title="Save Changes"
+                        startIcon={saving ? <LoadingOutlined /> : null}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
+                    {activeTab === "shortlisted-sites" ? (
+                      loadingAgentResults ? (
+                        <div className="border border-gray-200 rounded-lg bg-white p-4">
+                          {Array.from({ length: 6 }).map((_, i) => (
+                            <div
+                              key={i}
+                              className="flex justify-between items-center py-3 border-b last:border-b-0"
+                            >
+                              <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" />
+                              <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="h-full overflow-auto">
+                          <table className="min-w-full border border-gray-200 rounded-lg">
+                            <thead className="bg-gray-50 sticky top-0 z-10">
+                              <tr>
+                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
+                                  Document Name
+                                </th>
+                                <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
+                                  In Knowledge Base
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {agentResults?.length === 0 ? (
                                 <tr>
-                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                                    Document Name
-                                  </th>
-                                  <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
-                                    In Knowledge Base
-                                  </th>
+                                  <td colSpan={5} className="text-center p-3">
+                                    No results
+                                  </td>
                                 </tr>
-                              </thead>
-                              <tbody>
-                                {agentResults?.length === 0 ? (
-                                  <tr>
-                                    <td colSpan={5} className="text-center p-3">
-                                      No results
+                              ) : (
+                                agentResults?.map((row, index) => (
+                                  <tr key={index} className="hover:bg-gray-50">
+                                    <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
+                                      <a
+                                        href={row.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+                                      >
+                                        {row.title}
+                                      </a>
                                     </td>
-                                  </tr>
-                                ) : (
-                                  agentResults?.map((row, index) => (
-                                    <tr key={index} className="hover:bg-gray-50">
-                                      <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                                        <a
-                                          href={row.url}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
-                                        >
-                                          {row.title}
-                                        </a>
-                                      </td>
-                                      <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
-                                        <div className="flex justify-center items-center">
-                                          {row.in_kb ? (
-                                            <CheckOutlined />
-                                          ) : (
-                                            <button
-                                              disabled={saving}
-                                              onClick={() => {
-                                                if (
-                                                  selectedAgentResults?.includes(
-                                                    row.id
+                                    <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
+                                      <div className="flex justify-center items-center">
+                                        {row.in_kb ? (
+                                          <CheckOutlined />
+                                        ) : (
+                                          <button
+                                            disabled={saving}
+                                            onClick={() => {
+                                              if (
+                                                selectedAgentResults?.includes(
+                                                  row.id
+                                                )
+                                              ) {
+                                                setSelectedAgentResults(
+                                                  selectedAgentResults?.filter(
+                                                    (item) => item !== row.id
                                                   )
-                                                ) {
-                                                  setSelectedAgentResults(
-                                                    selectedAgentResults?.filter(
-                                                      (item) => item !== row.id
-                                                    )
-                                                  );
-                                                } else {
-                                                  setSelectedAgentResults([
-                                                    ...selectedAgentResults,
-                                                    row.id,
-                                                  ]);
-                                                }
-                                              }}
-                                              className={`p-1 rounded-full ${selectedAgentResults?.includes(
+                                                );
+                                              } else {
+                                                setSelectedAgentResults([
+                                                  ...selectedAgentResults,
+                                                  row.id,
+                                                ]);
+                                              }
+                                            }}
+                                            className={`p-1 rounded-full ${
+                                              selectedAgentResults?.includes(
                                                 row.id
                                               )
                                                 ? "text-red-500 hover:text-red-700 hover:bg-red-100"
                                                 : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
-                                                }`}
-                                            >
-                                              {selectedAgentResults.includes(
-                                                row.id
-                                              ) ? (
-                                                <CheckOutlined
-                                                  className="w-4 h-4"
-                                                  title="deselect"
-                                                />
-                                              ) : (
-                                                <PlusOutlined
-                                                  className="w-4 h-4"
-                                                  title="add to knowledge base"
-                                                />
-                                              )}
-                                            </button>
-                                          )}
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  ))
-                                )}
-                              </tbody>
-                            </table>
-                          </div>
-                        )
-                      ) : (
-                        <div className="h-full overflow-auto">
-                          <Table
-                            id={"knowledge-base-table"}
-                            columns={kbColumns}
-                            data={kbItems}
-                            loading={loading}
-                            searchValue={keyword}
-                            onSearch={setKeyword}
-                            pagination={kbPagination}
-                            filters={kbFilters}
-                            buttons={[]}
-                            onFilterChange={handleFilterChange}
-                            onApplyFilters={handleApplyFilters}
-                            onResetFilters={handleResetFilters}
-                            onRemoveFilter={handleRemoveFilter}
-                          />
+                                            }`}
+                                          >
+                                            {selectedAgentResults.includes(
+                                              row.id
+                                            ) ? (
+                                              <CheckOutlined
+                                                className="w-4 h-4"
+                                                title="deselect"
+                                              />
+                                            ) : (
+                                              <PlusOutlined
+                                                className="w-4 h-4"
+                                                title="add to knowledge base"
+                                              />
+                                            )}
+                                          </button>
+                                        )}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))
+                              )}
+                            </tbody>
+                          </table>
                         </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
+                      )
+                    ) : (
+                      <div className="h-full overflow-auto">
+                        <Table
+                          id={"knowledge-base-table"}
+                          columns={kbColumns}
+                          data={kbItems}
+                          loading={loading}
+                          searchValue={keyword}
+                          onSearch={setKeyword}
+                          pagination={kbPagination}
+                          filters={kbFilters}
+                          buttons={[]}
+                          onFilterChange={handleFilterChange}
+                          onApplyFilters={handleApplyFilters}
+                          onResetFilters={handleResetFilters}
+                          onRemoveFilter={handleRemoveFilter}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           {/* Results Collapsed Rail (visible when chatOnly OR when both+collapsed) */}
           {(layoutMode === "chatOnly" ||
             (layoutMode === "both" && rightSidebarCollapsed)) && (
-              <div className="hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out w-16">
-                <div className="flex flex-col h-full">
-                  <div className="h-[65px] flex flex-col items-center p-4 border-b border-gray-200">
-                    <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
-                      <button
-                        onClick={
-                          layoutMode === "chatOnly"
-                            ? handleShowResultsFromSidebar
-                            : handleExpandResults
-                        }
-                        className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                        title={
-                          layoutMode === "chatOnly"
-                            ? "Show research results"
-                            : "Expand results"
-                        }
-                      >
-                        <FileSearchOutlined className="text-sm" />
-                      </button>
-                    </div>
+            <div className="hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out w-16">
+              <div className="flex flex-col h-full">
+                <div className="h-[65px] flex flex-col items-center p-4 border-b border-gray-200">
+                  <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
+                    <button
+                      onClick={
+                        layoutMode === "chatOnly"
+                          ? handleShowResultsFromSidebar
+                          : handleExpandResults
+                      }
+                      className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
+                      title={
+                        layoutMode === "chatOnly"
+                          ? "Show research results"
+                          : "Expand results"
+                      }
+                    >
+                      <FileSearchOutlined className="text-sm" />
+                    </button>
                   </div>
                 </div>
               </div>
-            )}
+            </div>
+          )}
         </div>
       </MainCard>
       {selectedKnowledgeBase && (

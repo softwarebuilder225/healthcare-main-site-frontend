@@ -1,5 +1,6 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient from "@/app/api/client";
+
 import { AddUserForm, UpdateUserAPIForm, OrgUserRoleData } from "@/types/org";
 
 interface CustomOrgUsersRequest {
@@ -43,6 +44,39 @@ const OrgUserProfileDataSchema = Yup.object().shape({
 const OrgUserRoleDataSchema = Yup.object().shape({
   role: Yup.string().required("User role is required"),
 });
+
+// Get Organization Info Schema
+const GetOrgInfoSchema = Yup.object().shape({
+  org_id: Yup.number().required("org_id is required").min(1),
+});
+
+export const getOrgInfo = async (data: { org_id: number }) => {
+  try {
+    await GetOrgInfoSchema.validate(data);
+
+    const response = await apiClient.get(
+      `/organization/get_org_info/${data.org_id}`
+    );
+
+    const responseData = response.data;
+
+    if (response.status !== 200 || responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch organization information"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching organization information"
+      );
+    }
+  }
+};
 
 export const addOrgUser = async (data: AddUserForm) => {
   try {

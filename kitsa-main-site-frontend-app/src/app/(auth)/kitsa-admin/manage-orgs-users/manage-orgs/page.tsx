@@ -25,7 +25,7 @@ import { websiteGeneralFilterValues } from "@/app/api/common";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { updateOrgProfileId } from "@/app/api/org"; // use backend API to update profile_id
+import { updateOrgProfileId } from "@/app/api/profiles/org/info";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 

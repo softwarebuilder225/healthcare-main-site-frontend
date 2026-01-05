@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { InboxOutlined, LoadingOutlined } from "@ant-design/icons";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
-import { myVolunteersDownloadReport } from "@/app/api/volunteer";
+import { downloadVolunteersReport } from "@/app/api/volunteer";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MedResultsTable from "./tables/MedResultsTable";
 import ConditionsTable from "./tables/ConditionsTable";
@@ -99,7 +99,7 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
     setDownloadingDocs([...downloadingDocs, record.s3_key]);
 
     try {
-      const { data } = await myVolunteersDownloadReport({
+      const { data } = await downloadVolunteersReport({
         s3_key: record.s3_key,
       });
       const { presigned_url } = data;

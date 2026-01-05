@@ -6,7 +6,6 @@ import {
   filterProtocolSectionChatHistory,
   getProtocolConverstion,
   myTrialsDetail,
-  checkConversationStatus,
   retrieveMyTrialsSection,
   retrieveProtocolSectionContent,
   updateProtocolSectionContent,
@@ -56,7 +55,7 @@ import { ActiveOrgUser } from "@/types/user";
 import { getCustomerOrgUsers } from "@/app/api/organization";
 
 // Import the new WebSocket hook
-import { useProtocolChat } from "@/hooks/socketProvider";
+import { useProtocolChat } from "@/hooks/chatSocketProvider";
 import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChatBoxSkeleton from "@/components/ui/protocols/chat/ChatBoxSkeleton";
@@ -164,7 +163,6 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [selectedRange, setSelectedRange] = useState<any | null>(null);
   const [orgMembers, setOrgMembers] = useState<ActiveOrgUser[]>([]);
   const [chatStatus, setChatStatus] = useState<string>("active");
-  const statusPollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const normalizeConversationResponse = useCallback((response: any) => {
     if (!response) return null;
@@ -180,13 +178,6 @@ export default function ProtocolFeasibilityAnalysisPage({
       response?.conversation?.status ??
       "active"
     );
-  }, []);
-
-  const clearStatusPolling = useCallback(() => {
-    if (statusPollingRef.current) {
-      clearInterval(statusPollingRef.current);
-      statusPollingRef.current = null;
-    }
   }, []);
 
   const refreshConversationData = useCallback(async () => {
@@ -231,39 +222,6 @@ export default function ProtocolFeasibilityAnalysisPage({
     extractChatStatus,
   ]);
 
-  const checkConversationHeartbeat = useCallback(async () => {
-    if (!currentConversation) return;
-    try {
-      const data = await checkConversationStatus(
-        deliverableId,
-        currentConversation.conversation_id
-      );
-      const nextStatus = data?.status || chatStatus;
-      if (nextStatus) {
-        setChatStatus(nextStatus);
-      }
-      if (nextStatus === "active") {
-        clearStatusPolling();
-        await refreshConversationData();
-      }
-    } catch (error) {
-      console.error("Failed to check conversation status", error);
-    }
-  }, [
-    deliverableId,
-    currentConversation,
-    chatStatus,
-    clearStatusPolling,
-    refreshConversationData,
-  ]);
-
-  const startStatusPolling = useCallback(() => {
-    if (statusPollingRef.current || !currentConversation) return;
-    statusPollingRef.current = setInterval(() => {
-      checkConversationHeartbeat();
-    }, 10000);
-  }, [currentConversation, checkConversationHeartbeat]);
-
   // Auto-collapse sidebars based on layout mode
   useEffect(() => {
     if (layoutMode === "chatOnly") {
@@ -305,158 +263,161 @@ export default function ProtocolFeasibilityAnalysisPage({
   }, []);
 
   // WebSocket connection with improved lifecycle management
-  const webSocket = useProtocolChat(
-    deliverableId,
-    {
-      onError: (message: string) => {
-        console.error(message);
-        setSending(false);
-      },
-      onExpiredToken: () => {
-        logout();
-      },
-      onProcessingStart: () => {
-        setSending(true);
-        setChatStatus("in_progress");
-        startStatusPolling();
-      },
-      onProcessingComplete: () => {
-        setSending(false);
-        setChatStatus("active");
-        clearStatusPolling();
-      },
-      onDataReceived: (msg: string) => {
-        // Final message received at once (non-stream)
-        const parsed = safeParseJSON(msg);
-        const content =
-          parsed && typeof parsed.content === "string" ? parsed.content : msg;
-        const metadata = normalizeMetadata(parsed?.metadata);
+  // Uses unified WebSocketService with action-based routing
+  const webSocket = useProtocolChat(deliverableId, {
+    onError: (message: string) => {
+      console.error(message);
+      setSending(false);
+    },
+    onExpiredToken: () => {
+      logout();
+    },
+    onProcessingStart: () => {
+      setSending(true);
+      setChatStatus("in_progress");
+    },
+    onProcessingComplete: () => {
+      setSending(false);
+      setChatStatus("active");
+    },
+    onConversationStatus: (status) => {
+      // Update chat status from WebSocket response
+      setChatStatus(status.status || "active");
+      // If conversation is active and not stuck, refresh data
+      if (status.status === "active" && !status.is_stuck) {
+        refreshConversationData();
+      }
+    },
+    onDataReceived: (msg: string) => {
+      // Final message received at once (non-stream)
+      const parsed = safeParseJSON(msg);
+      const content =
+        parsed && typeof parsed.content === "string" ? parsed.content : msg;
+      const metadata = normalizeMetadata(parsed?.metadata);
 
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            role: "agent",
-            content,
-            created_at: new Date().toISOString(),
-            ...(metadata ? ({ metadata } as any) : {}),
-          },
-        ]);
-      },
-      onStreamingReceived: (msg: string) => {
-        // Streamed chunks; msg can be plain text or JSON string with content/metadata
-        const parsed = safeParseJSON(msg);
-        const incomingText =
-          parsed && typeof parsed.content === "string" ? parsed.content : msg;
-        const incomingMeta = normalizeMetadata(parsed?.metadata);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "agent",
+          content,
+          created_at: new Date().toISOString(),
+          ...(metadata ? ({ metadata } as any) : {}),
+        },
+      ]);
+    },
+    onStreamingReceived: (msg: string) => {
+      // Streamed chunks; msg can be plain text or JSON string with content/metadata
+      const parsed = safeParseJSON(msg);
+      const incomingText =
+        parsed && typeof parsed.content === "string" ? parsed.content : msg;
+      const incomingMeta = normalizeMetadata(parsed?.metadata);
 
-        setMessages((prev) => {
-          if (prev.length === 0) {
-            // No placeholder yet; create one
-            return [
-              {
-                id: Date.now(),
-                role: "agent",
-                content: incomingText,
-                created_at: new Date().toISOString(),
-                ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-              } as any,
-            ];
-          }
-
-          const next = [...prev];
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx];
-
-          // Ensure we're updating the latest agent message (the placeholder)
-          if (!last || last.role !== "agent") {
-            next.push({
+      setMessages((prev) => {
+        if (prev.length === 0) {
+          // No placeholder yet; create one
+          return [
+            {
               id: Date.now(),
               role: "agent",
               content: incomingText,
               created_at: new Date().toISOString(),
               ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-            } as any);
-            return next;
-          }
+            } as any,
+          ];
+        }
 
-          // Detect delta/append semantics if server indicates chunking
-          const isDelta = !!(
-            parsed &&
-            (parsed.delta || parsed.append || parsed.type === "delta")
-          );
+        const next = [...prev];
+        const lastIdx = next.length - 1;
+        const last = next[lastIdx];
 
-          const mergedContent = isDelta
-            ? (last.content === "Analyzing..."
-                ? ""
-                : String(last.content || "")) + incomingText
-            : incomingText;
-
-          const mergedMetadata = mergeMetadata(
-            (last as any).metadata,
-            incomingMeta
-          );
-
-          next[lastIdx] = {
-            ...last,
-            content: mergedContent,
-            ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
-          };
-
-          // If server signals an error shape
-          if (parsed && parsed.error && typeof parsed.error === "string") {
-            next[lastIdx] = {
-              ...next[lastIdx],
-              content: parsed.error,
-              ...(incomingMeta
-                ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
-                : {}),
-            };
-          }
-
+        // Ensure we're updating the latest agent message (the placeholder)
+        if (!last || last.role !== "agent") {
+          next.push({
+            id: Date.now(),
+            role: "agent",
+            content: incomingText,
+            created_at: new Date().toISOString(),
+            ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
+          } as any);
           return next;
-        });
-      },
-      // NEW: collect progress/unknown messages and surface under the analyzing bubble
-      onProgress: (payload) => {
-        const progressLine = buildProgressLine(payload);
-        if (!progressLine) return;
+        }
 
-        setMessages((prev) => {
-          const next = [...prev];
-          if (next.length === 0 || next[next.length - 1].role !== "agent") {
-            next.push({
-              id: Date.now(),
-              role: "agent",
-              content: "Analyzing...",
-              created_at: new Date().toISOString(),
-              metadata: { progress_updates: [progressLine] },
-            } as any);
-            return next;
-          }
+        // Detect delta/append semantics if server indicates chunking
+        const isDelta = !!(
+          parsed &&
+          (parsed.delta || parsed.append || parsed.type === "delta")
+        );
 
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx] as any;
-          const meta = last.metadata ?? {};
-          const existing: string[] = Array.isArray(meta.progress_updates)
-            ? meta.progress_updates
-            : [];
+        const mergedContent = isDelta
+          ? (last.content === "Analyzing..."
+              ? ""
+              : String(last.content || "")) + incomingText
+          : incomingText;
 
-          if (existing[existing.length - 1] === progressLine) return next;
+        const mergedMetadata = mergeMetadata(
+          (last as any).metadata,
+          incomingMeta
+        );
 
+        next[lastIdx] = {
+          ...last,
+          content: mergedContent,
+          ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
+        };
+
+        // If server signals an error shape
+        if (parsed && parsed.error && typeof parsed.error === "string") {
           next[lastIdx] = {
-            ...last,
-            metadata: {
-              ...meta,
-              progress_updates: [...existing, progressLine],
-            },
+            ...next[lastIdx],
+            content: parsed.error,
+            ...(incomingMeta
+              ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
+              : {}),
           };
-          return next;
-        });
-      },
+        }
+
+        return next;
+      });
     },
-    `/ws/abp/my-trials/${deliverableId}/ws/tool`
-  );
+    // NEW: collect progress/unknown messages and surface under the analyzing bubble
+    onProgress: (payload) => {
+      const progressLine = buildProgressLine(payload);
+      if (!progressLine) return;
+
+      setMessages((prev) => {
+        const next = [...prev];
+        if (next.length === 0 || next[next.length - 1].role !== "agent") {
+          next.push({
+            id: Date.now(),
+            role: "agent",
+            content: "Analyzing...",
+            created_at: new Date().toISOString(),
+            metadata: { progress_updates: [progressLine] },
+          } as any);
+          return next;
+        }
+
+        const lastIdx = next.length - 1;
+        const last = next[lastIdx] as any;
+        const meta = last.metadata ?? {};
+        const existing: string[] = Array.isArray(meta.progress_updates)
+          ? meta.progress_updates
+          : [];
+
+        if (existing[existing.length - 1] === progressLine) return next;
+
+        next[lastIdx] = {
+          ...last,
+          metadata: {
+            ...meta,
+            progress_updates: [...existing, progressLine],
+          },
+        };
+        return next;
+      });
+    },
+  });
 
   // Helper: format various payloads into a single line for UI
   function buildProgressLine(payload: any): string | null {
@@ -550,17 +511,37 @@ export default function ProtocolFeasibilityAnalysisPage({
           ];
         });
       }
-      startStatusPolling();
-    } else {
-      clearStatusPolling();
     }
-  }, [chatStatus, currentConversation, startStatusPolling, clearStatusPolling]);
+  }, [chatStatus, currentConversation]);
 
+  // Check conversation status via WebSocket when page loads and conversation is available
   useEffect(() => {
-    return () => {
-      clearStatusPolling();
+    if (!currentConversation || !webSocket.isConnected) return;
+
+    // Wait for WebSocket to be ready, then check status
+    const checkStatus = () => {
+      if (webSocket.isConnected && currentConversation?.conversation_id) {
+        webSocket.checkConversationStatus(currentConversation.conversation_id);
+      }
     };
-  }, [clearStatusPolling]);
+
+    // If already connected, check immediately
+    if (webSocket.isConnected) {
+      checkStatus();
+    } else {
+      // Wait for connection
+      const timeout = setTimeout(() => {
+        if (webSocket.isConnected) {
+          checkStatus();
+        }
+      }, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [
+    currentConversation,
+    webSocket.isConnected,
+    webSocket.checkConversationStatus,
+  ]);
 
   // Load comments
   const fetchComments = async () => {
@@ -803,7 +784,6 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setQuery("");
     setChatStatus("in_progress");
-    startStatusPolling();
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -853,7 +833,6 @@ export default function ProtocolFeasibilityAnalysisPage({
         conversation.chat_status || conversation.status || "active";
       setChatStatus(status);
       if (status === "initializing" || status === "in_progress") {
-        startStatusPolling();
       }
       setShowStartModal(false);
     } catch (err: any) {

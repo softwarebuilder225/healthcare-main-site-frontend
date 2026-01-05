@@ -112,11 +112,7 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
           {title}
         </h3>
         <div className="flex flex-wrap gap-2 sm:w-[75%]">
-          {!hasData ? (
-            <div className="px-4 text-sm text-gray-500">
-              No data added yet. Click Edit to add data.
-            </div>
-          ) : (
+          {hasData && (
             <>
               {examRooms && (
                 <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[120px]">

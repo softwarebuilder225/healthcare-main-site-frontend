@@ -87,35 +87,39 @@ export default function IESplitDashboard({
     }
   };
 
-  const webSocket = useIESourceChat(
-    trial_id,
-    {
-      onError: (message: string) => {
-        console.error(message);
-        setIsSplitting(false);
-      },
-      onExpiredToken: () => {
-        logout();
-      },
-      onProcessingStart: () => {
-        setIsSplitting(true);
-      },
-      onProcessingComplete: () => {
-        setIsSplitting(false);
-      },
-      onDataReceived: (msg: string) => {
-        const { trial_criteria_split_data } = JSON.parse(msg);
-        setIESplitData(trial_criteria_split_data);
-        setIsSplitting(false);
-        setShowConfirmModal(false);
-      },
-      // NEW: collect progress/unknown messages and surface under the analyzing bubble
-      onProgress: (payload) => {
-        console.log(payload);
-      },
+  // Unified WebSocket connection for IE processing
+  const webSocket = useIESourceChat(trial_id, {
+    onError: (message: string) => {
+      console.error(message);
+      setIsSplitting(false);
     },
-    `/ws/website/manage/ie/${trial_id}/ws`
-  );
+    onExpiredToken: () => {
+      logout();
+    },
+    onProcessingStart: () => {
+      setIsSplitting(true);
+    },
+    onProcessingComplete: () => {
+      setIsSplitting(false);
+    },
+    onDataReceived: (msg: string) => {
+      try {
+        const parsed = typeof msg === "string" ? JSON.parse(msg) : msg;
+        const { trial_criteria_split_data } = parsed;
+        if (trial_criteria_split_data) {
+          setIESplitData(trial_criteria_split_data);
+          setIsSplitting(false);
+          setShowConfirmModal(false);
+        }
+      } catch (error) {
+        console.error("Failed to parse IE split data:", error);
+        setIsSplitting(false);
+      }
+    },
+    onProgress: (payload) => {
+      console.log("IE Split Progress:", payload);
+    },
+  });
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -166,10 +170,7 @@ export default function IESplitDashboard({
 
   const handleConfirmSplitWebsocket = async () => {
     setIsSplitting(true);
-    webSocket.sendChatMessage({
-      action: "split",
-      source_criteria: sourceCriteria,
-    });
+    webSocket.sendIESplit(sourceCriteria, true);
   };
 
   const handleConfirmSplit = async () => {

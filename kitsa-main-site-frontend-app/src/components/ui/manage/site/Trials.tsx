@@ -2,13 +2,13 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { Icon } from "@iconify/react";
 
+import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
 import TrialCard from "@/components/ui/site-finder/TrialCard";
-import { getSiteDetailTrials } from "@/app/api/site/detail";
+import { getSiteTrials } from "@/app/api/profiles/sites/trials";
 import { formatDate } from "@/utils/index";
 import { TrialFiltersState } from "./TrialFilters";
-import MainCard from "../../MainCard";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 25, 50, 100];
 const DEFAULT_PAGE_SIZE = 5;
@@ -193,7 +193,7 @@ export default function Trials({ profileId }: TrialsProps) {
       if (!profileId) return;
       try {
         setIsLoadingTrials(true);
-        const responseData = await getSiteDetailTrials({
+        const responseData = await getSiteTrials({
           profile_id: String(profileId),
           show_visible: true,
           page: page,

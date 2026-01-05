@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
-import { submitContactForm } from "@/app/api/contact";
+import { submitContactForm } from "@/app/api/common/contact";
 import {
   ContactFormState,
   ValidationErrors,
@@ -302,7 +302,7 @@ const Contact = () => {
     setLoading(true);
 
     try {
-      const response = await submitContactForm({
+      await submitContactForm({
         name: `${formData.first_name} ${formData.last_name}`,
         company_name: formData.company_name,
         role: formData.role,
@@ -311,10 +311,7 @@ const Contact = () => {
       });
 
       // Success case
-      setMessage(
-        response.message ||
-          "Thank you for your message! We'll get back to you soon."
-      );
+      setMessage("Thank you for your message! We'll get back to you soon.");
       setMessageType("success");
 
       // Clear form data after successful submission

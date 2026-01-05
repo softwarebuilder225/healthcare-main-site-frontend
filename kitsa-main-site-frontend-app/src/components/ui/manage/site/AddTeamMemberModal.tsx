@@ -9,7 +9,6 @@ import TextField from "@/components/ui/TextField";
 import Checkbox from "@/components/ui/Checkbox";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Spin from "@/components/ui/Spin";
-import { CreateSiteTeamMemberData } from "@/app/api/manage-sites";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -80,7 +79,7 @@ type AddTeamMemberFormValues = Yup.InferType<typeof addTeamMemberSchema>;
 interface AddTeamMemberModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (data: CreateSiteTeamMemberData) => void;
+  onSuccess: (data: any) => void;
   profileId: string;
   loading: boolean;
 }
@@ -171,7 +170,7 @@ export default function AddTeamMemberModal({
         socialProfilesObj.linkedin = socialProfile.trim();
       }
 
-      const formData: CreateSiteTeamMemberData = {
+      const formData = {
         profile_id: data.profile_id,
         first_name: data.first_name.trim(),
         last_name: data.last_name.trim(),

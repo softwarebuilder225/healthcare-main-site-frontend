@@ -9,7 +9,7 @@ import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ChipItems from "@/components/ui/ChipItems";
 import { FilterField } from "@/types";
-import { getManagedSites } from "@/app/api/manage-sites";
+import { getManagedSites } from "@/app/api/profiles/org/sites";
 
 const ExpandedRow = ({ row }: { row: any }) => {
   const { all_conditions, all_sponsors } = row;

@@ -1,29 +1,41 @@
-import React, { useState } from "react";
-import { LoadingOutlined, PlusCircleOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import React, { useMemo, useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import Select from "react-select";
+import countryList from "react-select-country-list";
 
 import Modal from "@/components/ui/Modal";
-import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import Table from "@/components/ui/table/Table";
+import FilterChips from "@/components/ui/table/FilterChips";
+import { addSiteToSiteSelection, searchSites } from "@/app/api/site-selection";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { addSiteToSiteSelection } from "@/app/api/site-selection";
-import SiteSearchBox from "@/components/ui/SiteSearchBox";
+import { FilterField } from "@/types";
+import Chip from "@/components/ui/Chip";
+
+type SiteRow = {
+  id: number | string;
+
+  kitsa_id?: string;
+  name: string;
+  location?: string;
+  verified?: boolean;
+  ehr_connected?: boolean;
+  active_trials?: number;
+  total_trials?: number;
+  is_parent?: boolean;
+
+  profile_id?: string | number;
+  site_id?: string | number;
+  parent?: string | number | null;
+};
 
 interface AddNewSiteModalProps {
-  /** Whether the modal is open */
   isOpen: boolean;
-
-  /** Handler called when modal should be closed */
   onClose: () => void;
-
-  /** Site selection ID */
   siteSelectionId: string;
-
-  /** Callback called after successful site addition */
   onSiteAdded: () => void;
 }
 
-/**
- * Modal component for adding a new site to site selection
- */
 export default function AddNewSiteModal({
   isOpen,
   onClose,
@@ -31,10 +43,92 @@ export default function AddNewSiteModal({
   onSiteAdded,
 }: AddNewSiteModalProps) {
   const [isSaving, setIsSaving] = useState(false);
-  const [selectedSite, setSelectedSite] = useState<{ id: number; name: string; address?: string } | null>(null);
+
+  const countryOptions = useMemo(() => countryList().getData(), []);
+
+  // Staged (pending) filters edited by inputs
+  const [filters, setFilters] = useState({
+    siteName: "",
+    kitsaId: "",
+    profileId: "",
+    country: null as { label: string; value: string } | null,
+    city: "",
+    zip: "",
+  });
+
+  // Applied filters used for querying. Updated only on Apply/Clear.
+  const [appliedFilters, setAppliedFilters] = useState({
+    siteName: "",
+    kitsaId: "",
+    profileId: "",
+    country: null as { label: string; value: string } | null,
+    city: "",
+    zip: "",
+  });
+
+  // Table-compatible filters for FilterChips
+  const [chipFilters, setChipFilters] = useState<FilterField[]>([
+    { key: "site_name", label: "Site Name", chipLabel: "Site Name", type: "text", value: "" },
+    { key: "kitsa_id", label: "Kitsa ID", chipLabel: "Kitsa ID", type: "text", value: "" },
+    { key: "profile_id", label: "Profile ID", chipLabel: "Profile ID", type: "text", value: "" },
+    { key: "country", label: "Country", chipLabel: "Country", type: "text", value: "" },
+    { key: "city", label: "City", chipLabel: "City", type: "text", value: "" },
+    { key: "zip", label: "ZIP", chipLabel: "ZIP", type: "text", value: "" },
+  ]);
+
+  // Keep chipFilters in sync with the input filters
+  useEffect(() => {
+    setChipFilters((prev) =>
+      prev.map((f) => {
+        switch (f.key) {
+          case "site_name":
+            return { ...f, value: filters.siteName };
+          case "kitsa_id":
+            return { ...f, value: filters.kitsaId };
+          case "profile_id":
+            return { ...f, value: filters.profileId };
+          case "country":
+            return { ...f, value: filters.country?.label || "" }; // <-- show label in chip
+          case "city":
+            return { ...f, value: filters.city };
+          case "zip":
+            return { ...f, value: filters.zip };
+          default:
+            return f;
+        }
+      })
+    );
+  }, [filters]);
+
+  const [selectedRows, setSelectedRows] = useState<Record<string | number, boolean>>(
+    {}
+  );
+
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize, page: 1 })),
+  });
+
+  const [rows, setRows] = useState<SiteRow[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const resetForm = () => {
-    setSelectedSite(null);
+    const cleared = {
+      siteName: "",
+      kitsaId: "",
+      profileId: "",
+      country: null as { label: string; value: string } | null,
+      city: "",
+      zip: "",
+    };
+    setFilters(cleared);
+    setAppliedFilters(cleared);
+    setSelectedRows({});
+    setPagination((p) => ({ ...p, page: 1 }));
   };
 
   const handleClose = () => {
@@ -44,51 +138,223 @@ export default function AddNewSiteModal({
     }
   };
 
-  const handleSiteSelect = (site: { id: number; name: string; address?: string }) => {
-    setSelectedSite(site);
+  const selectedCount = useMemo(
+    () => Object.values(selectedRows).filter(Boolean).length,
+    [selectedRows]
+  );
+
+  const makeLocation = (city?: string | null, state?: string | null, zip?: string | null, country?: string | null) => {
+    const parts = [city, state, zip].filter((p) => p && String(p).trim().length > 0);
+    const left = parts.join(", ");
+    return [left, country || ""].filter((p) => p && String(p).trim().length > 0).join(" ");
   };
 
-  const handleAddSite = async () => {
+  const fetchRows = useCallback(async () => {
+    if (!isOpen) return;
+
+    const hasAnyFilter =
+      (appliedFilters.siteName && appliedFilters.siteName.trim().length > 0) ||
+      (appliedFilters.kitsaId && appliedFilters.kitsaId.trim().length > 0) ||
+      (appliedFilters.profileId && appliedFilters.profileId.trim().length > 0) ||
+      (appliedFilters.city && appliedFilters.city.trim().length > 0) ||
+      (appliedFilters.zip && appliedFilters.zip.trim().length > 0) ||
+      Boolean(appliedFilters.country);
+
+    if (!hasAnyFilter) {
+      setRows([]);
+      setPagination((prev) => ({ ...prev, total: 0 }));
+      return; // do not call API until a filter is applied
+    }
+
+    setIsLoading(true);
     try {
-      // Validation
-      if (!selectedSite) {
-        console.error("Please select a site");
+      const resp = await searchSites({
+        site_name: appliedFilters.siteName || undefined,
+        kitsa_id: appliedFilters.kitsaId || undefined,
+        profile_id: appliedFilters.profileId || undefined,
+        city: appliedFilters.city || undefined,
+        country: appliedFilters.country?.label || undefined,
+        zip: appliedFilters.zip || undefined,
+        page: pagination.page - 1,
+        limit: pagination.pageSize,
+        sort_by: "site_name",
+        sort_dir: "asc",
+      });
+
+      const mapped: SiteRow[] = resp.sites.map((s) => ({
+        id: s.site_id,
+        kitsa_id: s.kitsa_id,
+        name: s.site_name,
+        location: makeLocation(s.city, s.state, s.zip, s.country),
+        verified: s.is_verified,
+        ehr_connected: s.is_ehr_connected,
+        active_trials: s.active_trials_count,
+        total_trials: s.total_trials_count,
+        profile_id: s.profile_id,
+        site_id: s.site_id,
+        is_parent: s.is_parent,
+      }));
+      setRows(mapped);
+
+      const p = resp.pagination as any;
+      const total =
+        p?.total_items ?? p?.total_count ?? p?.total ?? p?.totalCount ?? mapped.length;
+      setPagination((prev) => ({ ...prev, total: Number(total) || 0 }));
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to load sites");
+      // eslint-disable-next-line no-console
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [appliedFilters.siteName, appliedFilters.kitsaId, appliedFilters.profileId, appliedFilters.city, appliedFilters.country, appliedFilters.zip, pagination.page, pagination.pageSize, isOpen]);
+
+  useEffect(() => {
+    fetchRows();
+  }, [fetchRows]);
+
+  const clearFilters = () => {
+    const cleared = {
+      siteName: "",
+      kitsaId: "",
+      profileId: "",
+      country: null as { label: string; value: string } | null,
+      city: "",
+      zip: "",
+    };
+    setFilters(cleared); // clear staged chips and inputs
+    setAppliedFilters(cleared); // clear applied filters and trigger fetch
+    setPagination((p) => ({ ...p, page: 1 }));
+  };
+
+  const removeChipFilter = (key: string) => {
+    switch (key) {
+      case "site_name":
+        setFilters((p) => ({ ...p, siteName: "" }));
+        break;
+      case "kitsa_id":
+        setFilters((p) => ({ ...p, kitsaId: "" }));
+        break;
+      case "profile_id":
+        setFilters((p) => ({ ...p, profileId: "" }));
+        break;
+      case "country":
+        setFilters((p) => ({ ...p, country: null })); // <-- clear Select
+        break;
+      case "city":
+        setFilters((p) => ({ ...p, city: "" }));
+        break;
+      case "zip":
+        setFilters((p) => ({ ...p, zip: "" }));
+        break;
+      default:
+        break;
+    }
+    setPagination((p) => ({ ...p, page: 1 }));
+  };
+
+  const handleAddSelected = async () => {
+    try {
+      const selectedIds = Object.entries(selectedRows)
+        .filter(([, v]) => Boolean(v))
+        .map(([k]) => Number(k))
+        .filter((n) => Number.isFinite(n));
+
+      if (selectedIds.length === 0) {
+        showErrorToast("Please select at least one site.");
         return;
       }
+
+      const siteIds: number[] = selectedIds;
 
       setIsSaving(true);
 
       await addSiteToSiteSelection({
         site_selection_id: parseInt(siteSelectionId),
-        site_id: selectedSite.id,
-        status: "shortlisted", // Set default status to shortlisted
+        site_ids: siteIds,
+        status: "shortlisted",
       });
 
-      showSuccessToast("Successfully added site to site selection");
+      showSuccessToast("Successfully added selected sites to site selection");
       resetForm();
       onClose();
-
-      // Notify parent to refresh data
       onSiteAdded();
     } catch (err: any) {
-      console.error(err?.message || "Failed to add site to site selection");
+      showErrorToast(err?.message || "Failed to add sites to site selection");
+      // eslint-disable-next-line no-console
+      console.error(err);
     } finally {
       setIsSaving(false);
     }
   };
 
+  const columns = useMemo(
+    () => [
+      {
+        label: "Kitsa ID",
+        accessor: "kitsa_id",
+        renderCell: (row: any) => (
+          <Link
+            href={`/manage-sites/${row?.profile_id}`}
+            className="text-[#1677FF] hover:underline cursor-pointer"
+            target="_blank"
+          >
+            {row?.kitsa_id}
+          </Link>
+        ),
+        sortable: true,
+        width: "130px",
+      },
+      { label: "Site Name", accessor: "name", sortable: true, width: "300px" },
+      { label: "Location", accessor: "location", sortable: true, width: "420px" },
+      {
+        label: "Active Trials",
+        accessor: "active_trials",
+        sortable: true,
+        width: "160px",
+        renderCell: (row: SiteRow) => <span>{row.active_trials ?? "-"}</span>,
+      },
+      {
+        label: "Total Trials",
+        accessor: "total_trials",
+        sortable: true,
+        width: "160px",
+        renderCell: (row: SiteRow) => <span>{row.total_trials ?? "-"}</span>,
+      },
+    ],
+    []
+  );
+
+  const tableButtons = [
+    {
+      type: "Button" as const,
+      onClick: handleAddSelected,
+      ariaLabel: "add-to-sites",
+      title: `Add to Sites (${selectedCount})`,
+      variant: "secondary" as const,
+      disabled: isSaving || selectedCount === 0,
+      isLoading: isSaving,
+      loadingButtonId: "add-to-sites",
+    },
+  ];
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
+      size="4xl"
+      fullHeight={true}
+      disableBackdropClose={isSaving}
+      disableEscapeClose={isSaving}
       customHeader={
         <div className="flex items-center justify-between w-full">
-          <h2 className="text-xl font-semibold text-gray-900">Add New Site</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Add Sites</h2>
           <button
             onClick={handleClose}
             disabled={isSaving}
             className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
             aria-label="Close modal"
+            type="button"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -96,95 +362,233 @@ export default function AddNewSiteModal({
           </button>
         </div>
       }
-      size="lg"
-      disableBackdropClose={isSaving}
-      disableEscapeClose={isSaving}
-      footer={
-        <div className="flex justify-end gap-3">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            onClick={handleClose}
-            disabled={isSaving}
-            className="px-6 py-2"
-          />
-          <Button
-            variant="secondary"
-            title="Add Site"
-            onClick={handleAddSite}
-            disabled={isSaving || !selectedSite}
-            endIcon={isSaving ? <LoadingOutlined className="animate-spin" /> : null}
-            className="px-6 py-2"
-          />
-        </div>
-      }
     >
-      <div className="px-6 py-6">
-        {/* Form */}
-        <div className="space-y-6">
-          {/* Site Search Section */}
-          <div className="grid grid-cols-12 gap-4 items-start">
-            <div className="col-span-3">
-              <label className="block text-sm font-semibold text-gray-900 pt-2">
-                Select Site <span className="text-red-500">*</span>
-              </label>
+      <div className="px-6 py-5 space-y-4">
+        <div className="border border-gray-200 rounded-xl p-5 bg-gradient-to-br from-gray-50 to-gray-100 shadow-sm">
+          <div className="grid grid-cols-12 gap-4 pb-4">
+            <div className="col-span-12 md:col-span-4">
+              <label className="block text-xs font-semibold text-gray-600 mb-2">SITE NAME</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.siteName}
+                onChange={(e) => setFilters((p) => ({ ...p, siteName: e.target.value }))}
+                placeholder="Enter site name..."
+                className="rounded-full shadow-none"
+              />
             </div>
-            <div className="col-span-9">
-              <div className="relative" style={{ zIndex: 9999 }}>
-                <SiteSearchBox
-                  onSiteSelect={handleSiteSelect}
-                  selectedSite={selectedSite}
-                />
-              </div>
 
-              {/* Selected Site Preview */}
-              {selectedSite && (
-                <div className="mt-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200 shadow-sm">
-                  <div className="flex items-start gap-3">
-                    <div className="flex-shrink-0 mt-1">
-                      <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                      </div>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-base font-semibold text-gray-900 truncate">
-                        {selectedSite.name}
-                      </p>
-                      {selectedSite.address && (
-                        <p className="text-sm text-gray-600 mt-1">
-                          {selectedSite.address}
-                        </p>
-                      )}
-                      <p className="text-xs text-gray-500 mt-2 font-medium">
-                        Site ID: {selectedSite.id}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
+            <div className="col-span-12 md:col-span-4">
+              <label className="block text-xs font-semibold text-gray-600 mb-2">KITSA ID</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.kitsaId}
+                onChange={(e) => setFilters((p) => ({ ...p, kitsaId: e.target.value }))}
+                placeholder="Enter Kitsa ID..."
+                className="rounded-full shadow-none"
+              />
+            </div>
+
+            <div className="col-span-12 md:col-span-4">
+              <label className="block text-xs font-semibold text-gray-600 mb-2">PROFILE ID</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.profileId}
+                onChange={(e) => setFilters((p) => ({ ...p, profileId: e.target.value }))}
+                placeholder="Enter Profile ID..."
+                className="rounded-full shadow-none"
+              />
+            </div>
+
+            <div className="col-span-12 md:col-span-4">
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                COUNTRY
+              </label>
+
+              <Select
+                id="country"
+                options={countryOptions}
+                value={filters.country}
+                onChange={(selectedOption) => {
+                  // Keep signature identical to attached page
+                  setFilters((p) => ({
+                    ...p,
+                    country: selectedOption as { label: string; value: string } | null,
+                  }));
+                }}
+                placeholder="Select your country"
+                className="react-select-container"
+                classNamePrefix="react-select"
+                styles={{
+                  control: (base: any) => ({
+                    ...base,
+                    backgroundColor: "white",
+                    borderColor: "#D1D5DB",
+                    borderRadius: "9999px", // match rounded-full TextField look
+                    minHeight: "40px",
+                    height: "40px",
+                    boxShadow: "none",
+                    "&:hover": {
+                      borderColor: "#9CA3AF",
+                    },
+                  }),
+                  menu: (base: any) => ({
+                    ...base,
+                    zIndex: 9999,
+                    boxShadow:
+                      "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+                  }),
+                  menuPortal: (base: any) => ({
+                    ...base,
+                    zIndex: 9999,
+                  }),
+                  option: (base: any, state: any) => ({
+                    ...base,
+                    backgroundColor: state.isSelected
+                      ? "#EFF6FF"
+                      : state.isFocused
+                        ? "#F9FAFB"
+                        : "white",
+                    color: state.isSelected ? "#1E40AF" : "#4B5563",
+                    "&:active": {
+                      backgroundColor: "#EFF6FF",
+                    },
+                    fontSize: "0.875rem",
+                    padding: "0.5rem 1rem",
+                  }),
+                  container: (base: any) => ({
+                    ...base,
+                    fontSize: "0.875rem",
+                  }),
+                  valueContainer: (base: any) => ({
+                    ...base,
+                    padding: "0 12px",
+                  }),
+                  dropdownIndicator: (base: any) => ({
+                    ...base,
+                    padding: "0 8px",
+                  }),
+                  indicatorSeparator: () => ({
+                    display: "none",
+                  }),
+                  singleValue: (base: any) => ({
+                    ...base,
+                    color: "#111827",
+                  }),
+                  placeholder: (base: any) => ({
+                    ...base,
+                    color: "#9CA3AF",
+                  }),
+                }}
+                menuPortalTarget={
+                  typeof document !== "undefined" ? document.body : undefined
+                }
+              />
+            </div>
+
+            <div className="col-span-12 md:col-span-4">
+              <label className="block text-xs font-semibold text-gray-600 mb-2">CITY</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.city}
+                onChange={(e) => setFilters((p) => ({ ...p, city: e.target.value }))}
+                placeholder="Enter city..."
+                className="rounded-full shadow-none"
+              />
+            </div>
+
+            <div className="col-span-12 md:col-span-4">
+              <label className="block text-xs font-semibold text-gray-600 mb-2">ZIP</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.zip}
+                onChange={(e) => setFilters((p) => ({ ...p, zip: e.target.value }))}
+                placeholder="Enter zip..."
+                className="rounded-full shadow-none"
+              />
             </div>
           </div>
-
-          {/* Divider */}
-          <div className="border-t border-gray-200"></div>
-
-          {/* Info message about default status */}
-          <div className="bg-blue-50 border-l-4 border-blue-400 rounded-lg p-4">
-            <div className="flex items-start gap-3">
-              <InfoCircleOutlined className="text-blue-600 text-lg mt-0.5 flex-shrink-0" />
-              <div>
-                <h4 className="text-sm font-semibold text-blue-900 mb-1">
-                  Default Status
-                </h4>
-                <p className="text-sm text-blue-800">
-                  New sites will be added with status <span className="font-semibold">"Shortlisted"</span> by default. You can change the status later from the dashboard.
-                </p>
-              </div>
-            </div>
+          <div className="border-t border-gray-200 h-0" />
+          {/* Use FilterChips for the “Filters added …” line */}
+          <div className="pt-4">
+          <FilterChips
+            filters={chipFilters}
+            onApply={() => {
+              // Apply staged filters to become active and fetch
+              setAppliedFilters(filters);
+              setPagination((p) => ({ ...p, page: 1 }));
+            }}
+            onReset={clearFilters}
+            onRemoveFilter={removeChipFilter}
+            sticky={true}
+          />
           </div>
         </div>
+
+        <Table
+          id={"add-sites-modal-table"}
+          columns={columns as any}
+          data={rows as any}
+          filters={[]} // keep empty so LeftDrawer doesn't render
+          buttons={tableButtons}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
+          loading={isLoading}
+          isBasicTable={false}
+          selectableRows={true}
+          isMultipleSelectable={true}
+          selectedRows={selectedRows}
+          onRowSelectionChange={setSelectedRows}
+          getRowId={(row: any) => row.id}
+          isColumnVisibilityEnabled={false}
+          expandableRows={true}
+          renderExpandedRow={(row: SiteRow) => (
+            <div className="p-4">
+              <div className="grid grid-cols-12 gap-3 text-sm">
+                <div className="col-span-12 md:col-span-1"></div>
+                <div className="col-span-12 md:col-span-3">
+                  <div className="text-xs font-semibold text-gray-500">PROFILE ID</div>
+                  <div className="text-gray-900">{row.profile_id ?? "-"}</div>
+                </div>
+                <div className="col-span-12 md:col-span-2">
+                  <div className="text-xs font-semibold text-gray-500">SITE ID</div>
+                  <div className="text-gray-900">{row.site_id ?? "-"}</div>
+                </div>
+                <div className="col-span-12 md:col-span-2">
+                  <div className="text-xs font-semibold text-gray-500">PARENT</div>
+                  <Chip
+                    label={row.is_parent ? "Yes" : "No"}
+                    status={row.is_parent ? "yes" : "no"}
+                    className="mt-1"
+                  />
+                </div>
+                <div className="col-span-12 md:col-span-2">
+                  <div className="text-xs font-semibold text-gray-500">VERIFIED</div>
+                  <Chip
+                    label={row.verified ? "Yes" : "No"}
+                    status={row.verified ? "yes" : "no"}
+                    className="mt-1"
+                  />
+                </div>
+                <div className="col-span-12 md:col-span-2">
+                  <div className="text-xs font-semibold text-gray-500">EHR CONNECTED</div>
+                  <Chip
+                    label={row.ehr_connected ? "Yes" : "No"}
+                    status={row.ehr_connected ? "yes" : "no"}
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+          pagination={pagination}
+        />
       </div>
     </Modal>
   );

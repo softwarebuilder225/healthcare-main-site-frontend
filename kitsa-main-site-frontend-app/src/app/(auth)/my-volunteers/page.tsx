@@ -7,24 +7,23 @@ import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import VolunteerNameCell from "@/components/ui/table/cell/VolunteerNameCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
-  filterVolunteers,
-  updateVolunteerDetails,
-  executeVolunteersQuery,
-  fetchVolunteersQuery,
-  createVolunteersQuery,
-  deleteVolunteersQuery,
-  updateVolunteersQuery,
+  listVolunteers,
+  updateVolunteersDetails,
+  executeVolunteersQueries,
+  listVolunteersQueries,
+  createVolunteersQueries,
+  deleteVolunteersQueries,
+  updateVolunteersQueries,
 } from "@/app/api/volunteer";
-import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
+import { convertSingleOptions } from "@/utils";
 import { Volunteer } from "@/types/volunteers";
-import { QueryCondition, VolunteerQueryRecord } from "@/types/volunteer-query";
-// import { isSmo } from "@/hooks";
+import { VolunteerQueryRecord } from "@/types/volunteer-query";
+
 import QueryBuilderModal from "@/components/ui/advanced-filter/QueryBuilderModal";
-// import Button from "@/components/ui/Button";
 
 export default function MyVolunteersPage() {
   const FILTERS_STORAGE_KEY = "my-volunteers-table-filters";
@@ -225,7 +224,7 @@ export default function MyVolunteersPage() {
         <NoteCell
           row={row}
           value={value}
-          api={updateVolunteerDetails}
+          api={updateVolunteersDetails}
           buildPayload={(row, notes) => ({
             volunteer_id: row.id,
             notes,
@@ -243,7 +242,7 @@ export default function MyVolunteersPage() {
       renderCell: (row: Volunteer, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={updateVolunteerDetails}
+          api={updateVolunteersDetails}
           buildPayload={(row: any, tags: any) => ({
             volunteer_id: row.id,
             tags: tags,
@@ -414,7 +413,7 @@ export default function MyVolunteersPage() {
                 .filter((f) => f.key === "volunteer_name")
                 .map((f) => f.value)[0] || "",
           };
-      const { data } = await filterVolunteers({
+      const { data } = await listVolunteers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
@@ -651,7 +650,7 @@ export default function MyVolunteersPage() {
   const queryVolunteers = useCallback(
     (queryDataToApply: VolunteerQueryRecord) => {
       setFilterTableLoaded(false);
-      return executeVolunteersQuery(queryDataToApply.query)
+      return executeVolunteersQueries(queryDataToApply.query)
         .then(
           ({
             data: {
@@ -723,7 +722,7 @@ export default function MyVolunteersPage() {
         query_display: newQueryData?.query_display,
       };
 
-      return updateVolunteersQuery(payload)
+      return updateVolunteersQueries(payload)
         .then((responseData: any) => {
           showSuccessToast(
             responseData?.message || "Query updated successfully"
@@ -756,7 +755,7 @@ export default function MyVolunteersPage() {
         query_display: newQueryData?.query_display,
       };
 
-      return createVolunteersQuery(payload)
+      return createVolunteersQueries(payload)
         .then(({ data }) => {
           showSuccessToast("Query Saved Successfully");
           setSavedQueries([...savedQueries, data]);
@@ -779,7 +778,7 @@ export default function MyVolunteersPage() {
     page: number,
     pageSize: number
   ) => {
-    return fetchVolunteersQuery({ page, limit: pageSize })
+    return listVolunteersQueries({ page, limit: pageSize })
       .then(({ data: { queries = [] } }) => {
         setSavedQueries(queries);
       })
@@ -791,7 +790,7 @@ export default function MyVolunteersPage() {
   const handleVolunteersQueriesDelete = async (id: number) => {
     setIsDeleting(true);
     setFilterTableLoaded(false);
-    return deleteVolunteersQuery(id)
+    return deleteVolunteersQueries(id)
       .then((responseData: any) => {
         showSuccessToast(responseData?.message || "Query deleted successfully");
         setSavedQueries((prevSavedQueries) =>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { getSiteQRRedirect } from "@/app/api/manage-sites";
+import { getSiteQRRedirect } from "@/app/api/profiles/common/qr_code";
 import Spin from "@/components/ui/Spin";
 
 export default function SiteQRRedirectPage() {

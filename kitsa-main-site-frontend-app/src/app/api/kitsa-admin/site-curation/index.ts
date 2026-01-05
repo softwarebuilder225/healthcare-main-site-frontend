@@ -381,7 +381,7 @@ export const downloadSiteCurationExcel = async (data: any) => {
       }
     });
 
-    const url = `/api/download/site-curation?${queryString.toString()}`;
+    const url = `/api/common/download/site-curation?${queryString.toString()}`;
 
     // Use fetch for binary data
     const response = await fetch(url, {
