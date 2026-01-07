@@ -53,7 +53,7 @@ import {
 import { getOrgSitesList } from "@/app/api/profiles/org/sites";
 
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
-import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
+import GoogleMapsDataModal from "@/components/ui/manage/org/GoogleMapsDataModal";
 import { fetchOrgGoogleMaps } from "@/app/api/profiles/common/google_maps/fetch";
 import {
   parseSocialProfileValue,
