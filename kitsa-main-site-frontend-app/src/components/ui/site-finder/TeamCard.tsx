@@ -44,13 +44,19 @@ const TeamCard: React.FC<TeamCardProps> = ({
   const totalCrc = teamData?.total_crc;
   const languagesSpoken = teamData?.languages_spoken;
 
-  // Build languages array (standard first, then custom)
-  const languagesArray = [];
+  // Build languages array (standard first, then custom) and deduplicate
+  const languagesArray: string[] = [];
   if (languagesSpoken?.standard) {
-    languagesArray.push(...languagesSpoken.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(languagesSpoken.standard)
+    ) as string[];
+    languagesArray.push(...deduplicatedStandard);
   }
   if (languagesSpoken?.custom) {
-    languagesArray.push(...languagesSpoken.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(languagesSpoken.custom)
+    ) as string[];
+    languagesArray.push(...deduplicatedCustom);
   }
 
   return (

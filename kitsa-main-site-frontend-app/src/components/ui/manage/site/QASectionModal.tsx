@@ -33,6 +33,100 @@ export default function QASectionModal({
   // Local state for form data - only updates parent on save
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
 
+  // Helper function to deduplicate array values
+  const deduplicateArray = (arr: any[]): any[] => {
+    if (!Array.isArray(arr)) return arr;
+    return Array.from(new Set(arr));
+  };
+
+  // Helper function to convert labels to values for multiselect options
+  const normalizeMultiselectValue = (
+    value: any,
+    options: Array<{ label: string; value: string }>
+  ): any => {
+    if (!value) return value;
+
+    if (Array.isArray(value)) {
+      // Convert labels to values and deduplicate
+      const normalizedValues = new Set<string>();
+      value.forEach((v: string) => {
+        // Check if it's already a value
+        const optionByValue = options.find((opt: any) => opt.value === v);
+        if (optionByValue) {
+          normalizedValues.add(optionByValue.value);
+        } else {
+          // Check if it's a label
+          const optionByLabel = options.find((opt: any) => opt.label === v);
+          if (optionByLabel) {
+            normalizedValues.add(optionByLabel.value);
+          } else {
+            // Keep as-is if not found
+            normalizedValues.add(v);
+          }
+        }
+      });
+      return Array.from(normalizedValues);
+    }
+
+    return value;
+  };
+
+  // Helper function to deduplicate and normalize multiselect values
+  const deduplicateMultiselectValue = (value: any, question: any): any => {
+    if (!value) return value;
+
+    const options =
+      question.allowed_values?.options?.map((option: any) => ({
+        label: option.label || option,
+        value: option.value || option,
+      })) || [];
+
+    if (question.form_field_type === "multiselect") {
+      // For multiselect, normalize and deduplicate array
+      return normalizeMultiselectValue(value, options);
+    }
+
+    if (question.form_field_type === "multiselect_with_other") {
+      if (Array.isArray(value)) {
+        // Convert array format to standard/custom format
+        const standardSet = new Set(options.map((opt: any) => opt.value));
+        const standardLabelSet = new Set(options.map((opt: any) => opt.label));
+        const standardValues = new Set<string>();
+        const customValues = new Set<string>();
+
+        value.forEach((v: string) => {
+          if (standardSet.has(v)) {
+            standardValues.add(v);
+          } else if (standardLabelSet.has(v)) {
+            const option = options.find((opt: any) => opt.label === v);
+            if (option) {
+              standardValues.add(option.value);
+            }
+          } else {
+            customValues.add(v);
+          }
+        });
+
+        return {
+          standard: Array.from(standardValues),
+          custom: Array.from(customValues),
+        };
+      } else if (typeof value === "object" && value.standard !== undefined) {
+        // Normalize standard values (convert labels to values) and deduplicate
+        const normalizedStandard = normalizeMultiselectValue(
+          value.standard,
+          options
+        );
+        return {
+          standard: normalizedStandard,
+          custom: deduplicateArray(value.custom || []),
+        };
+      }
+    }
+
+    return value;
+  };
+
   // Initialize local form data only when modal opens (not when formData changes)
   useEffect(() => {
     if (isOpen) {
@@ -45,7 +139,20 @@ export default function QASectionModal({
             !question.label?.toLowerCase().includes("year established")
         )
         .forEach((question) => {
-          sectionData[question.question_id] = formData[question.question_id];
+          const rawValue = formData[question.question_id];
+
+          // Deduplicate values for multiselect and multiselect_with_other fields
+          if (
+            question.form_field_type === "multiselect" ||
+            question.form_field_type === "multiselect_with_other"
+          ) {
+            sectionData[question.question_id] = deduplicateMultiselectValue(
+              rawValue,
+              question
+            );
+          } else {
+            sectionData[question.question_id] = rawValue;
+          }
         });
       setLocalFormData(sectionData);
     }
@@ -124,27 +231,59 @@ export default function QASectionModal({
             value: option.value || option,
           })) || [];
 
+        // Get current selected values (handle both value and label matching)
+        const currentSelectedValues: string[] = [];
+        if (Array.isArray(value) && value.length > 0) {
+          value.forEach((v: string) => {
+            // Check if it's a value
+            const optionByValue = multiselectOptions.find(
+              (opt: any) => opt.value === v
+            );
+            if (optionByValue) {
+              currentSelectedValues.push(optionByValue.value);
+            } else {
+              // Check if it's a label
+              const optionByLabel = multiselectOptions.find(
+                (opt: any) => opt.label === v
+              );
+              if (optionByLabel) {
+                currentSelectedValues.push(optionByLabel.value);
+              } else {
+                // Keep as-is if not found (might be a custom value)
+                currentSelectedValues.push(v);
+              }
+            }
+          });
+        }
+
+        // Filter out already selected options from dropdown
+        const availableMultiselectOptions = multiselectOptions.filter(
+          (option: any) => !currentSelectedValues.includes(option.value)
+        );
+
+        // Normalize value to use option values (not labels)
+        const normalizedValue = currentSelectedValues.map((v: string) => {
+          const option = multiselectOptions.find((opt: any) => opt.value === v);
+          return {
+            label: option?.label || v,
+            value: v,
+          };
+        });
+
         return (
           <div key={question_id} className="mb-4 w-full">
             <label className="block text-sm text-link-100 mb-1">{label}</label>
             <Autocomplete
               isMulti={true}
-              options={multiselectOptions}
-              value={
-                value
-                  ? value.map((v: string) => ({
-                      label:
-                        multiselectOptions.find((opt: any) => opt.value === v)
-                          ?.label || v,
-                      value: v,
-                    }))
-                  : []
-              }
+              options={availableMultiselectOptions}
+              value={normalizedValue}
               onChange={(selected) => {
                 const values = selected
                   ? selected.map((item: any) => item.value)
                   : [];
-                handleLocalInputChange(question_id, values);
+                // Deduplicate values
+                const deduplicatedValues = Array.from(new Set(values));
+                handleLocalInputChange(question_id, deduplicatedValues);
               }}
               placeholder={`Select ${label.toLowerCase()}`}
               fullWidth
@@ -173,12 +312,35 @@ export default function QASectionModal({
           typeof value === "object" &&
           value.standard !== undefined
         ) {
-          standardValue = (value.standard || []).map((v: string) => ({
+          // Deduplicate and normalize standard values (handle both label and value)
+          const standardValuesSet = new Set<string>();
+          (value.standard || []).forEach((v: string) => {
+            // Check if it's a value
+            const optionByValue = standardOptions.find(
+              (opt: any) => opt.value === v
+            );
+            if (optionByValue) {
+              standardValuesSet.add(optionByValue.value);
+            } else {
+              // Check if it's a label
+              const optionByLabel = standardOptions.find(
+                (opt: any) => opt.label === v
+              );
+              if (optionByLabel) {
+                standardValuesSet.add(optionByLabel.value);
+              }
+            }
+          });
+
+          standardValue = Array.from(standardValuesSet).map((v: string) => ({
             label:
               standardOptions.find((opt: any) => opt.value === v)?.label || v,
             value: v,
           }));
-          customValue = (value.custom || []).map((v: string) => ({
+
+          // Deduplicate custom values
+          const customValuesSet = new Set<string>(value.custom || []);
+          customValue = Array.from(customValuesSet).map((v: string) => ({
             label: v,
             value: v,
           }));
@@ -186,18 +348,34 @@ export default function QASectionModal({
           const standardSet = new Set(
             standardOptions.map((opt: any) => opt.value)
           );
-          const standardValues: string[] = [];
-          const customValues: string[] = [];
+          const standardLabelSet = new Set(
+            standardOptions.map((opt: any) => opt.label)
+          );
+          const standardValuesSet = new Set<string>();
+          const customValuesSet = new Set<string>();
+
           value.forEach((v: string) => {
-            if (standardSet.has(v)) standardValues.push(v);
-            else customValues.push(v);
+            if (standardSet.has(v)) {
+              standardValuesSet.add(v);
+            } else if (standardLabelSet.has(v)) {
+              // It's a label, find the corresponding value
+              const option = standardOptions.find(
+                (opt: any) => opt.label === v
+              );
+              if (option) {
+                standardValuesSet.add(option.value);
+              }
+            } else {
+              customValuesSet.add(v);
+            }
           });
-          standardValue = standardValues.map((v: string) => ({
+
+          standardValue = Array.from(standardValuesSet).map((v: string) => ({
             label:
               standardOptions.find((opt: any) => opt.value === v)?.label || v,
             value: v,
           }));
-          customValue = customValues.map((v: string) => ({
+          customValue = Array.from(customValuesSet).map((v: string) => ({
             label: v,
             value: v,
           }));
@@ -207,6 +385,11 @@ export default function QASectionModal({
           const standardValues = selected
             ? selected.map((item: any) => item.value)
             : [];
+          // Deduplicate the values
+          const deduplicatedStandardValues = Array.from(
+            new Set(standardValues)
+          );
+
           const currentFormData = localFormData[question_id];
           let currentCustom: string[] = [];
           if (Array.isArray(currentFormData)) {
@@ -223,9 +406,12 @@ export default function QASectionModal({
           ) {
             currentCustom = currentFormData.custom;
           }
+          // Deduplicate custom values too
+          const deduplicatedCustom = Array.from(new Set(currentCustom));
+
           handleLocalInputChange(question_id, {
-            standard: standardValues,
-            custom: currentCustom,
+            standard: deduplicatedStandardValues,
+            custom: deduplicatedCustom,
           });
         };
 
@@ -233,6 +419,9 @@ export default function QASectionModal({
           const customValues = selected
             ? selected.map((item: any) => item.value)
             : [];
+          // Deduplicate custom values
+          const deduplicatedCustomValues = Array.from(new Set(customValues));
+
           const currentFormData = localFormData[question_id];
           let currentStandard: string[] = [];
           if (Array.isArray(currentFormData)) {
@@ -249,16 +438,21 @@ export default function QASectionModal({
           ) {
             currentStandard = currentFormData.standard;
           }
+          // Deduplicate standard values too
+          const deduplicatedStandard = Array.from(new Set(currentStandard));
+
           handleLocalInputChange(question_id, {
-            standard: currentStandard,
-            custom: customValues,
+            standard: deduplicatedStandard,
+            custom: deduplicatedCustomValues,
           });
         };
 
         // Filter out already selected options from the dropdown
-        const selectedStandardValues = standardValue.map((item) => item.value);
+        const selectedStandardValues = new Set(
+          standardValue.map((item) => item.value)
+        );
         const availableOptions = standardOptions.filter(
-          (option: any) => !selectedStandardValues.includes(option.value)
+          (option: any) => !selectedStandardValues.has(option.value)
         );
 
         return (

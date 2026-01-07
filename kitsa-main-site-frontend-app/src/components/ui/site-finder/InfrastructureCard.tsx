@@ -58,24 +58,36 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
     totalBeds,
   ].filter(Boolean).length;
 
-  // Get imaging equipment data
+  // Get imaging equipment data and deduplicate
   const imagingEquipment = imagingEquipmentData?.imaging_equipment_standard;
-  const imagingEquipmentArray = [];
+  const imagingEquipmentArray: string[] = [];
   if (imagingEquipment?.standard) {
-    imagingEquipmentArray.push(...imagingEquipment.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(imagingEquipment.standard)
+    ) as string[];
+    imagingEquipmentArray.push(...deduplicatedStandard);
   }
   if (imagingEquipment?.custom) {
-    imagingEquipmentArray.push(...imagingEquipment.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(imagingEquipment.custom)
+    ) as string[];
+    imagingEquipmentArray.push(...deduplicatedCustom);
   }
 
-  // Get laboratory capabilities data
+  // Get laboratory capabilities data and deduplicate
   const labCapabilities = labCapabilitiesData?.lab_capabilities;
-  const labCapabilitiesArray = [];
+  const labCapabilitiesArray: string[] = [];
   if (labCapabilities?.standard) {
-    labCapabilitiesArray.push(...labCapabilities.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(labCapabilities.standard)
+    ) as string[];
+    labCapabilitiesArray.push(...deduplicatedStandard);
   }
   if (labCapabilities?.custom) {
-    labCapabilitiesArray.push(...labCapabilities.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(labCapabilities.custom)
+    ) as string[];
+    labCapabilitiesArray.push(...deduplicatedCustom);
   }
 
   return (

@@ -47,28 +47,45 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
     return null;
   }
 
-  const phaseCapabilities = phaseCapabilitiesData?.phase_capabilities;
+  const phaseCapabilitiesRaw = phaseCapabilitiesData?.phase_capabilities;
   const additionalCapabilities =
     additionalCapabilitiesData?.additional_capabilities;
   const essentialCapabilities =
     essentialCapabilitiesData?.essential_capabilities;
 
-  // Build additional capabilities array (standard first, then custom)
-  const additionalCapabilitiesArray = [];
+  // Deduplicate phase capabilities
+  const phaseCapabilities = Array.isArray(phaseCapabilitiesRaw)
+    ? (Array.from(new Set(phaseCapabilitiesRaw)) as string[])
+    : phaseCapabilitiesRaw;
+
+  // Build additional capabilities array (standard first, then custom) and deduplicate
+  const additionalCapabilitiesArray: string[] = [];
   if (additionalCapabilities?.standard) {
-    additionalCapabilitiesArray.push(...additionalCapabilities.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(additionalCapabilities.standard)
+    ) as string[];
+    additionalCapabilitiesArray.push(...deduplicatedStandard);
   }
   if (additionalCapabilities?.custom) {
-    additionalCapabilitiesArray.push(...additionalCapabilities.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(additionalCapabilities.custom)
+    ) as string[];
+    additionalCapabilitiesArray.push(...deduplicatedCustom);
   }
 
-  // Build essential capabilities array (standard first, then custom)
-  const essentialCapabilitiesArray = [];
+  // Build essential capabilities array (standard first, then custom) and deduplicate
+  const essentialCapabilitiesArray: string[] = [];
   if (essentialCapabilities?.standard) {
-    essentialCapabilitiesArray.push(...essentialCapabilities.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(essentialCapabilities.standard)
+    ) as string[];
+    essentialCapabilitiesArray.push(...deduplicatedStandard);
   }
   if (essentialCapabilities?.custom) {
-    essentialCapabilitiesArray.push(...essentialCapabilities.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(essentialCapabilities.custom)
+    ) as string[];
+    essentialCapabilitiesArray.push(...deduplicatedCustom);
   }
 
   return (
