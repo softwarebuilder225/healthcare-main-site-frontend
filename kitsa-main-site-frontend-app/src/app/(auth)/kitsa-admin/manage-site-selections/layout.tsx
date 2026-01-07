@@ -1,8 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { TeamOutlined, SettingOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 
 export default function SettingsLayout({
@@ -10,7 +7,6 @@ export default function SettingsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">

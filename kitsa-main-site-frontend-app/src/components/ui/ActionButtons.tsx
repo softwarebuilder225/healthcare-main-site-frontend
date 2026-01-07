@@ -19,6 +19,7 @@ interface ActionButtonsProps {
   isLoading?: boolean;
   loadingButtonId?: string | null;
   minWidth?: string;
+  className?: string;
 }
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
@@ -27,6 +28,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   isLoading = false,
   loadingButtonId = null,
   minWidth = "150px",
+  className,
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [selectedButton, setSelectedButton] = useState<MenuItem | null>(null);
@@ -83,7 +85,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
     menuItems?.filter((item) => item?.id !== selectedButton?.id) || [];
 
   return (
-    <div className="flex flex-col items-end space-y-3 relative">
+    <div className={twMerge("flex flex-col items-end space-y-3 relative", className)}>
       <div className="flex items-stretch">
         {selectedButton && (
           <div ref={selectedButtonRef} className="flex">
@@ -95,6 +97,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
                 selectedButton.disabled ||
                 (isLoading && loadingButtonId === selectedButton.id)
               }
+              className={className}
               endIcon={
                 isLoading && loadingButtonId === selectedButton.id ? (
                   <Spin

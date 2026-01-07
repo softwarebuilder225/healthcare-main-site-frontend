@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
+import { DeleteOutlined, LoadingOutlined, FileTextOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -661,6 +661,18 @@ export default function SiteSelectionDashboardPage() {
   const tableButtons = [
     ...(isKitsaAdmin
       ? [
+        {
+          onClick: () => {
+            router.push(
+              `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
+            );
+          },
+          ariaLabel: "site-feasibility-form",
+          title: "Site Feasibility Form",
+          variant: "secondary" as const,
+          className: "bg-[#e26a36] hover:bg-[#c55a2d] text-white shadow-none",
+          icon: <FileTextOutlined />
+        },
         {
           onClick: () => {
             // router.push("/site-agent");

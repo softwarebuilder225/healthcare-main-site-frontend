@@ -29,7 +29,6 @@ import {
   adminDeleteSiteSelection,
   adminFilterSiteSelections,
 } from "@/app/api/kitsa-admin/manage/site-selections";
-import Button from "@/components/ui/Button";
 
 export default function AdminSiteSelectionsPage() {
   const router = useRouter();
@@ -44,9 +43,6 @@ export default function AdminSiteSelectionsPage() {
     null
   );
   const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
-
-  // NEW: Tabs state
-  const [activeTab, setActiveTab] = useState<"trials" | "forms">("trials");
 
   const defaultFilters: FilterField[] = [
     {
@@ -78,7 +74,7 @@ export default function AdminSiteSelectionsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -104,8 +100,8 @@ export default function AdminSiteSelectionsPage() {
         status: isReset
           ? undefined
           : filters.find((f) => f.key === "status")?.value
-          ? [filters.find((f) => f.key === "status")?.value as string]
-          : undefined,
+            ? [filters.find((f) => f.key === "status")?.value as string]
+            : undefined,
         page: page - 1, // API uses 0-based pagination
         limit: pageSize,
       });
@@ -159,9 +155,9 @@ export default function AdminSiteSelectionsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );
@@ -397,75 +393,22 @@ export default function AdminSiteSelectionsPage() {
           Browse and manage all site selections in the system.
         </p>
       </div>
-
-      {/* NEW: Tabs header (like MyTrialDocumentHubPage) */}
-      <div className="mb-3">
-        <nav className="flex space-x-8 overflow-x-auto" aria-label="Tabs">
-          {[
-            { key: "trials" as const, label: "Manage Trials" },
-            { key: "forms" as const, label: "Manage Forms" },
-          ].map((t) => {
-            const isActive = activeTab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setActiveTab(t.key)}
-                className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                  isActive
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
       <div className="flex-1 min-h-0">
-        {/* Manage Trials tab: show current page/table */}
-        {activeTab === "trials" && (
-          <Table
-            id={"site-selections-table"}
-            buttons={tableButtons}
-            columns={columns}
-            data={data}
-            loading={loading}
-            filters={filters}
-            pagination={pagination}
-            searchPlaceholder="search site selections..."
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-          />
-        )}
-
-        {/* Manage Forms tab: show Create Form button */}
-        {activeTab === "forms" && (
-          <div className="border border-gray-200 rounded-lg p-4">
-            <div className="flex justify-end">
-              <Button
-                title="Create Form"
-                variant="secondary"
-                size="default"
-                onClick={() => {
-                  router.push("/kitsa-admin/manage-site-selections/form-builder");
-                }}
-                startIcon={<PlusOutlined />}
-                aria-label="create-form"
-              />
-            </div>
-
-            <div className="mt-4 text-sm text-gray-600">
-              Forms management UI goes here.
-            </div>
-          </div>
-        )}
+        <Table
+          id={"site-selections-table"}
+          buttons={tableButtons}
+          columns={columns}
+          data={data}
+          loading={loading}
+          filters={filters}
+          pagination={pagination}
+          searchPlaceholder="search site selections..."
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+        />
       </div>
-
       <AdminSiteSelectionModal
         isOpen={showModal}
         onClose={() => {
