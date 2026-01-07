@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import {
@@ -13,18 +13,17 @@ import {
 import type { BuiltItem } from "../../../../../../../types/form-builder";
 import { Toggle } from "./FormBuilderParts";
 
-function PreviewToggle({ label }: { label: string }) {
-  const [checked, setChecked] = useState(true);
-  return <Toggle checked={checked} onChange={setChecked} ariaLabel={label} />;
-}
+type BuiltFormValues = Record<string, string | boolean | string[] | null>;
 
-function PreviewDateInput({ required }: { required: boolean }) {
+function PreviewDateInput({ required, value, onChange }: { required: boolean; value: string; onChange: (next: string) => void }) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   return (
     <div className="relative">
       <input
         ref={inputRef}
         type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
         required={required}
       />
@@ -50,13 +49,15 @@ function PreviewDateInput({ required }: { required: boolean }) {
   );
 }
 
-function PreviewTimeInput({ required }: { required: boolean }) {
+function PreviewTimeInput({ required, value, onChange }: { required: boolean; value: string; onChange: (next: string) => void }) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   return (
     <div className="relative">
       <input
         ref={inputRef}
         type="time"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
         required={required}
       />
@@ -82,9 +83,9 @@ function PreviewTimeInput({ required }: { required: boolean }) {
   );
 }
 
-function PreviewUpload({ label, required }: { label: string; required: boolean }) {
+function PreviewUpload({ label, required, value, onChange }: { label: string; required: boolean; value: string | null; onChange: (next: string | null) => void }) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
-  const [fileName, setFileName] = useState<string>("");
+  const fileName = value || "";
 
   return (
     <div className="py-1">
@@ -96,7 +97,7 @@ function PreviewUpload({ label, required }: { label: string; required: boolean }
         aria-label={label}
         onChange={(e) => {
           const f = e.target.files?.[0];
-          setFileName(f ? f.name : "");
+          onChange(f ? f.name : null);
         }}
       />
 
@@ -118,7 +119,7 @@ function PreviewUpload({ label, required }: { label: string; required: boolean }
   );
 }
 
-function PreviewControl({ item }: { item: BuiltItem }) {
+function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: BuiltFormValues[string]; onChange: (next: BuiltFormValues[string]) => void }) {
   if (item.type === "notes") {
     return (
       <textarea
@@ -126,28 +127,45 @@ function PreviewControl({ item }: { item: BuiltItem }) {
         placeholder={item.placeholder}
         rows={4}
         required={item.required}
+        value={typeof value === "string" ? value : ""}
+        onChange={(e) => onChange(e.target.value)}
       />
     );
   }
 
   if (item.type === "date_picker") {
-    return <PreviewDateInput required={item.required} />;
+    return (
+      <PreviewDateInput
+        required={item.required}
+        value={typeof value === "string" ? value : ""}
+        onChange={(next) => onChange(next)}
+      />
+    );
   }
 
   if (item.type === "time") {
-    return <PreviewTimeInput required={item.required} />;
+    return (
+      <PreviewTimeInput
+        required={item.required}
+        value={typeof value === "string" ? value : ""}
+        onChange={(next) => onChange(next)}
+      />
+    );
   }
 
   if (item.type === "radio") {
+    const selected = typeof value === "string" ? value : "";
     return (
       <div className="flex flex-col gap-3 py-1">
         {(item.items || ["Button 1", "Button 2"]).map((opt, idx) => (
           <label key={opt} className="flex items-center gap-3 text-sm text-gray-900">
             <input
               type="radio"
-              name={item.id}
+              name={item.key}
               className="h-5 w-5 border-gray-300"
               required={item.required && idx === 0}
+              checked={selected === opt}
+              onChange={() => onChange(opt)}
             />
             <span>{opt}</span>
           </label>
@@ -157,11 +175,22 @@ function PreviewControl({ item }: { item: BuiltItem }) {
   }
 
   if (item.type === "checklist") {
+    const selected = Array.isArray(value) ? value : [];
     return (
       <div className="py-1 space-y-4">
         {(item.items || ["Check 1", "Check 2"]).map((opt) => (
           <label key={opt} className="flex items-center gap-4 text-sm text-gray-900">
-            <input type="checkbox" className="h-5 w-5 rounded border-gray-300" />
+            <input
+              type="checkbox"
+              className="h-5 w-5 rounded border-gray-300"
+              checked={selected.includes(opt)}
+              onChange={(e) => {
+                const next = e.target.checked
+                  ? Array.from(new Set([...selected, opt]))
+                  : selected.filter((x) => x !== opt);
+                onChange(next);
+              }}
+            />
             <span>{opt}</span>
           </label>
         ))}
@@ -170,19 +199,22 @@ function PreviewControl({ item }: { item: BuiltItem }) {
   }
 
   if (item.type === "toggle") {
+    const checked = typeof value === "boolean" ? value : false;
     return (
       <div className="py-1">
-        <PreviewToggle label={item.label} />
+        <Toggle checked={checked} onChange={(next) => onChange(next)} ariaLabel={item.label} />
       </div>
     );
   }
 
   if (item.type === "dropdown") {
+    const selected = typeof value === "string" ? value : (item.items && item.items[0]) || "";
     return (
       <div className="relative">
         <select
           className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
-          defaultValue={(item.items && item.items[0]) || "Option 1"}
+          value={selected}
+          onChange={(e) => onChange(e.target.value)}
           required={item.required}
         >
           {(item.items || ["Option 1", "Option 2"]).map((opt) => (
@@ -199,6 +231,7 @@ function PreviewControl({ item }: { item: BuiltItem }) {
   }
 
   if (item.type === "checkbox") {
+    const checked = typeof value === "boolean" ? value : false;
     return (
       <div className="py-1">
         <label className="flex items-center gap-4 text-sm text-gray-900">
@@ -206,6 +239,8 @@ function PreviewControl({ item }: { item: BuiltItem }) {
             type="checkbox"
             className="h-5 w-5 rounded border-gray-300"
             required={item.required}
+            checked={checked}
+            onChange={(e) => onChange(e.target.checked)}
           />
           <span className="text-gray-700">{item.placeholder || "Place Holder Text"}</span>
         </label>
@@ -214,7 +249,14 @@ function PreviewControl({ item }: { item: BuiltItem }) {
   }
 
   if (item.type === "upload") {
-    return <PreviewUpload label={item.label} required={item.required} />;
+    return (
+      <PreviewUpload
+        label={item.label}
+        required={item.required}
+        value={typeof value === "string" ? value : value === null ? null : null}
+        onChange={(next) => onChange(next)}
+      />
+    );
   }
 
   return (
@@ -222,6 +264,8 @@ function PreviewControl({ item }: { item: BuiltItem }) {
       className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
       placeholder={item.placeholder}
       required={item.required}
+      value={typeof value === "string" ? value : ""}
+      onChange={(e) => onChange(e.target.value)}
     />
   );
 }
@@ -232,17 +276,51 @@ export function FormPreviewModal({
   items,
   formTitle,
   formDescription,
+  onSubmitValues,
 }: {
   isOpen: boolean;
   onClose: () => void;
   items: BuiltItem[];
   formTitle?: string;
   formDescription?: string;
+  onSubmitValues?: (payload: { title: string; description: string; values: BuiltFormValues }) => void;
 }) {
   const formId = "built-form-preview";
 
   const title = (formTitle || "").trim() || "Untitled Form";
   const description = (formDescription || "").trim();
+
+  const defaultValues = useMemo(() => {
+    const out: BuiltFormValues = {};
+    for (const item of items) {
+      switch (item.type) {
+        case "toggle":
+        case "checkbox":
+          out[item.key] = false;
+          break;
+        case "checklist":
+          out[item.key] = [];
+          break;
+        case "upload":
+          out[item.key] = null;
+          break;
+        case "dropdown":
+          out[item.key] = (item.items && item.items[0]) || "";
+          break;
+        default:
+          out[item.key] = "";
+          break;
+      }
+    }
+    return out;
+  }, [items]);
+
+  const [values, setValues] = useState<BuiltFormValues>({});
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setValues(defaultValues);
+  }, [isOpen, defaultValues]);
 
   return (
     <Modal
@@ -284,6 +362,11 @@ export function FormPreviewModal({
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
+
+              const payload = { title, description, values };
+              if (onSubmitValues) onSubmitValues(payload);
+              else console.log("Saved form values (key/value):", payload);
+
               onClose();
             }}
           >
@@ -303,7 +386,16 @@ export function FormPreviewModal({
                 ) : null}
 
                 <div className="mt-4">
-                  <PreviewControl item={item} />
+                  <PreviewControl
+                    item={item}
+                    value={values[item.key]}
+                    onChange={(next) =>
+                      setValues((prev) => ({
+                        ...prev,
+                        [item.key]: next,
+                      }))
+                    }
+                  />
                 </div>
               </div>
             ))}

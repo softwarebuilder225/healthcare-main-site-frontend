@@ -47,6 +47,31 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const params = useParams();
   const siteSelectionId = params.uqId as string;
 
+  const buildDefaultValues = (items: BuiltItem[]) => {
+    const values: Record<string, string | boolean | string[] | null> = {};
+    for (const item of items) {
+      switch (item.type) {
+        case "toggle":
+        case "checkbox":
+          values[item.key] = false;
+          break;
+        case "checklist":
+          values[item.key] = [];
+          break;
+        case "upload":
+          values[item.key] = null;
+          break;
+        case "dropdown":
+          values[item.key] = (item.items && item.items[0]) || "";
+          break;
+        default:
+          values[item.key] = "";
+          break;
+      }
+    }
+    return values;
+  };
+
   // Form title and description state
   const [formTitle, setFormTitle] = useState("Untitled Form");
   const [formDescription, setFormDescription] = useState("");
@@ -236,8 +261,12 @@ export default function SiteFeasibilityFormsBuilderPage() {
       }
     })();
 
+    const id = uid();
+    const key = `${opts.itemType}_${id}`;
+
     const next: BuiltItem = {
-      id: uid(),
+      id,
+      key,
       type: opts.itemType,
       title: opts.title,
 
@@ -445,12 +474,23 @@ export default function SiteFeasibilityFormsBuilderPage() {
               size="default"
               startIcon={<UploadOutlined />}
               onClick={() => {
-                console.log("Publishing form:", {
-                  title: formTitle,
-                  description: formDescription,
-                  fields: builtItems,
-                  fieldCount: builtItems.length,
-                });
+                const payload = {
+                  title: (formTitle || "").trim() || "Untitled Form",
+                  description: (formDescription || "").trim(),
+                  fields: builtItems.map((f) => ({
+                    key: f.key,
+                    type: f.type,
+                    title: f.title,
+                    label: f.label,
+                    placeholder: f.placeholder,
+                    description: f.description,
+                    required: f.required,
+                    items: f.items,
+                  })),
+                  values: buildDefaultValues(builtItems),
+                };
+
+                console.log("Publishing form (key/value-ready):", payload);
               }}
             />
           </div>

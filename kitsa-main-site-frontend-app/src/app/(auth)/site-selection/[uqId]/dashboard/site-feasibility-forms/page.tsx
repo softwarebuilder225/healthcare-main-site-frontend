@@ -42,6 +42,7 @@ const initialForms: FeasibilityForm[] = [
     builtItems: [
       {
         id: "1-1",
+        key: "site_name",
         type: "text_field",
         title: "Text Field",
         label: "Site Name",
@@ -52,6 +53,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "1-2",
+        key: "principal_investigator",
         type: "text_field",
         title: "Text Field",
         label: "Principal Investigator",
@@ -62,6 +64,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "1-3",
+        key: "oncology_specialty_experience",
         type: "radio",
         title: "Radio",
         label: "Oncology Specialty Experience",
@@ -72,6 +75,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "1-4",
+        key: "oncology_patient_volume_monthly",
         type: "text_field",
         title: "Text Field",
         label: "Number of Oncology Patients per Month",
@@ -82,6 +86,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "1-5",
+        key: "available_equipment",
         type: "checklist",
         title: "Checklist",
         label: "Available Equipment",
@@ -92,6 +97,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "1-6",
+        key: "irb_approved",
         type: "toggle",
         title: "Toggle",
         label: "IRB Approved",
@@ -102,6 +108,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "1-7",
+        key: "anticipated_start_date",
         type: "date_picker",
         title: "Date Picker",
         label: "Anticipated Start Date",
@@ -112,6 +119,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "1-8",
+        key: "additional_comments",
         type: "notes",
         title: "Notes",
         label: "Additional Comments",
@@ -135,6 +143,7 @@ const initialForms: FeasibilityForm[] = [
     builtItems: [
       {
         id: "2-1",
+        key: "facility_name",
         type: "text_field",
         title: "Text Field",
         label: "Facility Name",
@@ -145,6 +154,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "2-2",
+        key: "facility_type",
         type: "dropdown",
         title: "Dropdown",
         label: "Facility Type",
@@ -155,6 +165,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "2-3",
+        key: "number_of_cardiologists",
         type: "text_field",
         title: "Text Field",
         label: "Number of Cardiologists",
@@ -165,6 +176,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "2-4",
+        key: "gcp_certified",
         type: "checkbox",
         title: "Checkbox",
         label: "GCP Certified",
@@ -175,6 +187,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "2-5",
+        key: "pi_cv_upload",
         type: "upload",
         title: "Upload",
         label: "CV Upload",
@@ -198,6 +211,7 @@ const initialForms: FeasibilityForm[] = [
     builtItems: [
       {
         id: "3-1",
+        key: "site_contact_name",
         type: "text_field",
         title: "Text Field",
         label: "Site Contact Name",
@@ -208,6 +222,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "3-2",
+        key: "diabetes_focus_type",
         type: "radio",
         title: "Radio",
         label: "Type of Diabetes Focus",
@@ -218,6 +233,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "3-3",
+        key: "diabetic_patients_monthly",
         type: "text_field",
         title: "Text Field",
         label: "Diabetic Patients per Month",
@@ -228,6 +244,7 @@ const initialForms: FeasibilityForm[] = [
       },
       {
         id: "3-4",
+        key: "preferred_contact_time",
         type: "time",
         title: "Time",
         label: "Preferred Contact Time",

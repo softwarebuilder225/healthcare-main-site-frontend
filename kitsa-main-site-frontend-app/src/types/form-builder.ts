@@ -20,6 +20,7 @@ export type PaletteElement = {
 
 export type BuiltItem = {
   id: string;
+  key: string;
   type: PaletteElementType;
   title: string;
 
