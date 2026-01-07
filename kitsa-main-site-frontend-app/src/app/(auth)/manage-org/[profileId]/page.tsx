@@ -746,14 +746,19 @@ export default function InformationPage() {
       const response = await fetchOrgGoogleMaps(requestData);
 
       if (response.status === "success") {
-        const data = Array.isArray(response?.google_maps_data?.data)
-          ? response.google_maps_data.data[0]
-          : response?.google_maps_data?.data ||
-            response?.google_maps_data ||
-            {};
-        setGoogleMapsData(data);
-        setIsGoogleMapsModalOpen(true);
-        showSuccessToast("Google Maps data fetched successfully!");
+        // Extract data from nested structure: response.data.google_maps_data.data[0]
+        const googleMapsData = response?.data?.google_maps_data;
+        const data = Array.isArray(googleMapsData?.data)
+          ? googleMapsData.data[0]
+          : googleMapsData?.data || googleMapsData || response?.data || {};
+
+        if (data && Object.keys(data).length > 0) {
+          setGoogleMapsData(data);
+          setIsGoogleMapsModalOpen(true);
+          showSuccessToast("Google Maps data fetched successfully!");
+        } else {
+          showErrorToast("No data found in Google Maps response");
+        }
       } else {
         showErrorToast(response.message || "Failed to fetch Google Maps data");
       }
