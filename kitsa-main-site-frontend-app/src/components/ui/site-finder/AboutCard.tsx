@@ -47,31 +47,49 @@ const AboutCard: React.FC<AboutCardProps> = ({
   const accessibilityFeatures = accessibilityData?.accessibility_features;
   const parkingOptions = accessibilityData?.parking_options;
 
-  // Build amenities array (standard first, then custom)
-  const amenitiesArray = [];
+  // Build amenities array (standard first, then custom) and deduplicate
+  const amenitiesArray: string[] = [];
   if (amenitiesAvailable?.standard) {
-    amenitiesArray.push(...amenitiesAvailable.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(amenitiesAvailable.standard)
+    ) as string[];
+    amenitiesArray.push(...deduplicatedStandard);
   }
   if (amenitiesAvailable?.custom) {
-    amenitiesArray.push(...amenitiesAvailable.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(amenitiesAvailable.custom)
+    ) as string[];
+    amenitiesArray.push(...deduplicatedCustom);
   }
 
-  // Build accessibility features array (standard first, then custom)
-  const accessibilityFeaturesArray = [];
+  // Build accessibility features array (standard first, then custom) and deduplicate
+  const accessibilityFeaturesArray: string[] = [];
   if (accessibilityFeatures?.standard) {
-    accessibilityFeaturesArray.push(...accessibilityFeatures.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(accessibilityFeatures.standard)
+    ) as string[];
+    accessibilityFeaturesArray.push(...deduplicatedStandard);
   }
   if (accessibilityFeatures?.custom) {
-    accessibilityFeaturesArray.push(...accessibilityFeatures.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(accessibilityFeatures.custom)
+    ) as string[];
+    accessibilityFeaturesArray.push(...deduplicatedCustom);
   }
 
-  // Build parking options array (standard first, then custom)
-  const parkingOptionsArray = [];
+  // Build parking options array (standard first, then custom) and deduplicate
+  const parkingOptionsArray: string[] = [];
   if (parkingOptions?.standard) {
-    parkingOptionsArray.push(...parkingOptions.standard);
+    const deduplicatedStandard = Array.from(
+      new Set(parkingOptions.standard)
+    ) as string[];
+    parkingOptionsArray.push(...deduplicatedStandard);
   }
   if (parkingOptions?.custom) {
-    parkingOptionsArray.push(...parkingOptions.custom);
+    const deduplicatedCustom = Array.from(
+      new Set(parkingOptions.custom)
+    ) as string[];
+    parkingOptionsArray.push(...deduplicatedCustom);
   }
 
   return (
