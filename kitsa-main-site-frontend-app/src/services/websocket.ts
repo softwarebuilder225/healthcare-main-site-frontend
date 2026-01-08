@@ -68,9 +68,17 @@ class WebSocketService {
 
     // Convert HTTP/HTTPS URL to WS/WSS
     const url = new URL(backendUrl);
-    const protocol = url.protocol === "https:" ? "wss" : "ws";
 
-    // Construct WebSocket URL: ws://host:port/ws
+    // CRITICAL: If the page is loaded over HTTPS, we MUST use WSS
+    // even if the backend URL is HTTP. Browsers block insecure WebSocket
+    // connections from HTTPS pages for security reasons.
+    const isPageHttps = window.location.protocol === "https:";
+    const isBackendHttps = url.protocol === "https:";
+
+    // Use WSS if either the page or backend is HTTPS
+    const protocol = isPageHttps || isBackendHttps ? "wss" : "ws";
+
+    // Construct WebSocket URL: ws://host:port/ws or wss://host:port/ws
     return `${protocol}://${url.host}/ws`;
   }
 
