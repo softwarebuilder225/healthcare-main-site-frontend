@@ -57,9 +57,8 @@ export const Toggle: React.FC<{
           onChange(!checked);
         }
       }}
-      className={`${baseTrack} relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 ease-out ${
-        disabled ? "opacity-60 cursor-not-allowed" : ""
-      }`}
+      className={`${baseTrack} relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 ease-out ${disabled ? "opacity-60 cursor-not-allowed" : ""
+        }`}
     >
       <span
         className={`${checked ? "translate-x-6" : "translate-x-1"} inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-300 ease-out`}
@@ -93,8 +92,14 @@ export function PaletteDraggable({ item }: { item: PaletteElement }) {
   );
 }
 
-export function BuiltFormDropzone({ children }: { children: React.ReactNode }) {
-  const { setNodeRef, isOver } = useDroppable({ id: "built-form-dropzone" });
+export function BuiltFormDropzone({
+  id = "built-form-dropzone",
+  children,
+}: {
+  id?: string;
+  children: React.ReactNode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id });
   return (
     <div
       ref={setNodeRef}
@@ -110,11 +115,13 @@ export function SortableBuiltItem({
   selected,
   onSelect,
   onDelete,
+  className,
 }: {
   item: BuiltItem;
   selected: boolean;
   onSelect: () => void;
   onDelete: () => void;
+  className?: string;
 }) {
   const {
     attributes,
@@ -138,9 +145,11 @@ export function SortableBuiltItem({
       style={style}
       data-built-item
       className={
-        selected
-          ? "rounded-xl border-2 border-primary-600 bg-white p-5"
-          : "rounded-xl border border-gray-200 bg-white p-5"
+        (selected
+          ? "rounded-lg p-4 ring-2 ring-primary-600"
+          : "rounded-lg p-4 hover:bg-gray-50") +
+        " cursor-pointer transition-colors" +
+        (className ? ` ${className}` : "")
       }
       onClick={onSelect}
       role="button"
@@ -155,7 +164,9 @@ export function SortableBuiltItem({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-base font-semibold text-gray-900">{item.label}</div>
-          <div className="mt-1 text-sm text-gray-600">{item.description || ""}</div>
+          {item.type !== "divider" ? (
+            <div className="mt-1 text-sm text-gray-600">{item.description || ""}</div>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -186,8 +197,12 @@ export function SortableBuiltItem({
         </div>
       </div>
 
-      <div className="mt-4">
-        {item.type === "notes" ? (
+      <div className="mt-2">
+        {item.type === "divider" ? (
+          <div className="py-2">
+            <hr className="border-gray-300" />
+          </div>
+        ) : item.type === "notes" ? (
           <textarea
             className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none"
             placeholder={item.placeholder}
@@ -223,7 +238,7 @@ export function SortableBuiltItem({
                 key={opt}
                 className="flex items-center gap-3 text-sm text-gray-900"
               >
-                <input type="radio" className="h-5 w-5 border-gray-300" disabled />
+                <input type="radio" className="h-4 w-4 border-gray-300" disabled />
                 <span>{opt}</span>
               </label>
             ))}
@@ -237,7 +252,7 @@ export function SortableBuiltItem({
               >
                 <input
                   type="checkbox"
-                  className="h-5 w-5 rounded border-gray-300"
+                  className="h-4 w-4 rounded border-gray-300"
                   disabled
                 />
                 <span>{opt}</span>
@@ -246,7 +261,7 @@ export function SortableBuiltItem({
           </div>
         ) : item.type === "toggle" ? (
           <div className="py-2">
-            <Toggle checked disabled ariaLabel="Toggle preview" onChange={() => {}} />
+            <Toggle checked disabled ariaLabel="Toggle preview" onChange={() => { }} />
           </div>
         ) : item.type === "dropdown" ? (
           <div className="relative">
@@ -270,7 +285,7 @@ export function SortableBuiltItem({
             <label className="flex items-center gap-4 text-sm text-gray-900">
               <input
                 type="checkbox"
-                className="h-5 w-5 rounded border-gray-300"
+                className="h-4 w-4 rounded border-gray-300"
                 disabled
               />
               <span className="text-gray-400">{item.placeholder || "Place Holder Text"}</span>
@@ -336,6 +351,35 @@ export function FieldsetTextarea({
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
+    </fieldset>
+  );
+}
+
+export function FieldsetSelect<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (next: T) => void;
+  options: Array<{ label: string; value: T }>;
+}) {
+  return (
+    <fieldset className="border border-gray-300 rounded-md px-3 py-2">
+      <legend className="px-1 text-xs text-gray-600">{label}</legend>
+      <select
+        className="w-full bg-transparent text-sm text-gray-900 outline-none"
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
     </fieldset>
   );
 }

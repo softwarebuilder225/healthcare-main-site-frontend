@@ -10,7 +10,8 @@ export type PaletteElementType =
   | "checklist"
   | "dropdown"
   | "checkbox"
-  | "upload";
+  | "upload"
+  | "divider";
 
 export type PaletteElement = {
   type: PaletteElementType;
@@ -28,6 +29,9 @@ export type BuiltItem = {
   placeholder: string;
   description: string;
   required: boolean;
+
+  // Layout: 12-column grid span (default 12)
+  colSpan?: 12 | 6 | 4 | 3;
 
   items?: string[];
 };

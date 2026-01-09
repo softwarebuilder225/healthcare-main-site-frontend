@@ -5,6 +5,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import {
   CalendarOutlined,
+  CheckOutlined,
   ClockCircleOutlined,
   CloudUploadOutlined,
   DownOutlined,
@@ -14,6 +15,55 @@ import type { BuiltItem } from "../../../../../../../types/form-builder";
 import { Toggle } from "./FormBuilderParts";
 
 type BuiltFormValues = Record<string, string | boolean | string[] | null>;
+
+function WorkflowStepper({ activeIndex, total }: { activeIndex: number; total: number }) {
+  if (total <= 1) return null;
+
+  return (
+    <div className="w-full">
+      <div className="flex items-center">
+        {Array.from({ length: total }).map((_, idx) => {
+          const isCompleted = idx < activeIndex;
+          const isActive = idx === activeIndex;
+          const circleClass = isCompleted
+            ? "bg-primary-600 text-white"
+            : isActive
+              ? "bg-primary-600 text-white"
+              : "bg-gray-300 text-white";
+
+          return (
+            <React.Fragment key={idx}>
+              <div
+                className={`h-7 w-7 rounded-full flex items-center justify-center text-sm font-semibold ${circleClass}`}
+                aria-label={
+                  isCompleted
+                    ? `Step ${idx + 1} completed`
+                    : isActive
+                      ? `Step ${idx + 1} current`
+                      : `Step ${idx + 1}`
+                }
+              >
+                {isCompleted ? <CheckOutlined /> : idx + 1}
+              </div>
+              {idx < total - 1 ? (
+                <div className="flex-1 h-px bg-gray-200" />
+              ) : null}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function StepHeader({ heading, subheading }: { heading: string; subheading: string }) {
+  return (
+    <div className="col-span-12">
+      <div className="text-xl font-semibold text-gray-900">{heading}</div>
+      <div className="mt-1 text-sm text-gray-600">{subheading}</div>
+    </div>
+  );
+}
 
 function PreviewDateInput({ required, value, onChange }: { required: boolean; value: string; onChange: (next: string) => void }) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -120,6 +170,14 @@ function PreviewUpload({ label, required, value, onChange }: { label: string; re
 }
 
 function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: BuiltFormValues[string]; onChange: (next: BuiltFormValues[string]) => void }) {
+  if (item.type === "divider") {
+    return (
+      <div className="py-2">
+        <hr className="border-gray-200" />
+      </div>
+    );
+  }
+
   if (item.type === "notes") {
     return (
       <textarea
@@ -162,7 +220,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
             <input
               type="radio"
               name={item.key}
-              className="h-5 w-5 border-gray-300"
+              className="h-4 w-4 border-gray-300"
               required={item.required && idx === 0}
               checked={selected === opt}
               onChange={() => onChange(opt)}
@@ -182,7 +240,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
           <label key={opt} className="flex items-center gap-4 text-sm text-gray-900">
             <input
               type="checkbox"
-              className="h-5 w-5 rounded border-gray-300"
+              className="h-4 w-4 rounded border-gray-300"
               checked={selected.includes(opt)}
               onChange={(e) => {
                 const next = e.target.checked
@@ -237,7 +295,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
         <label className="flex items-center gap-4 text-sm text-gray-900">
           <input
             type="checkbox"
-            className="h-5 w-5 rounded border-gray-300"
+            className="h-4 w-4 rounded border-gray-300"
             required={item.required}
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
@@ -273,26 +331,29 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
 export function FormPreviewModal({
   isOpen,
   onClose,
-  items,
-  formTitle,
-  formDescription,
+  title,
+  steps,
   onSubmitValues,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  items: BuiltItem[];
-  formTitle?: string;
-  formDescription?: string;
-  onSubmitValues?: (payload: { title: string; description: string; values: BuiltFormValues }) => void;
+  title?: string;
+  steps: Array<{ id: string; heading: string; subheading: string; items: BuiltItem[] }>;
+  onSubmitValues?: (payload: { values: BuiltFormValues }) => void;
 }) {
   const formId = "built-form-preview";
+  const modalTitle = title && title.trim().length > 0 ? title : "Preview Form";
 
-  const title = (formTitle || "").trim() || "Untitled Form";
-  const description = (formDescription || "").trim();
+  const allItems = useMemo(() => steps.flatMap((s) => s.items), [steps]);
+  const [stepIndex, setStepIndex] = useState(0);
+  const activeStep = steps[stepIndex] || null;
+
+  const formRef = React.useRef<HTMLFormElement | null>(null);
 
   const defaultValues = useMemo(() => {
     const out: BuiltFormValues = {};
-    for (const item of items) {
+    for (const item of allItems) {
+      if (item.type === "divider") continue;
       switch (item.type) {
         case "toggle":
         case "checkbox":
@@ -313,92 +374,177 @@ export function FormPreviewModal({
       }
     }
     return out;
-  }, [items]);
+  }, [allItems]);
 
   const [values, setValues] = useState<BuiltFormValues>({});
 
   useEffect(() => {
     if (!isOpen) return;
     setValues(defaultValues);
+    setStepIndex(0);
   }, [isOpen, defaultValues]);
+
+  const canGoBack = stepIndex > 0;
+  const canGoNext = stepIndex < Math.max(0, steps.length - 1);
+  const hasAnyFields = allItems.length > 0;
+
+  const goNext = () => {
+    const ok = formRef.current?.reportValidity?.() ?? true;
+    if (!ok) return;
+    setStepIndex((i) => Math.min(steps.length - 1, i + 1));
+  };
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Preview Form"
+      title={modalTitle}
       size="lg"
+      disableBackdropClose
+      disableEscapeClose
       footer={
-        <div className="flex justify-end gap-2">
-          <Button variant="primary" title="Cancel" onClick={onClose} />
+        <div className="flex items-center justify-between gap-2">
           <Button
-            variant="secondary"
-            title="Submit"
-            type="submit"
-            form={formId}
-            disabled={items.length === 0}
+            variant="primary"
+            title="Cancel"
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onClose();
+            }}
           />
+          <div className="flex items-center gap-2">
+            {canGoBack ? (
+              <Button
+                variant="tertiary"
+                title="Back"
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setStepIndex((i) => Math.max(0, i - 1));
+                }}
+                disabled={!hasAnyFields}
+              />
+            ) : null}
+
+            {canGoNext ? (
+              <Button
+                variant="tertiary"
+                title="Next"
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  goNext();
+                }}
+                disabled={!hasAnyFields}
+              />
+            ) : (
+              <Button
+                variant="secondary"
+                title="Submit"
+                type="submit"
+                form={formId}
+                disabled={!hasAnyFields}
+              />
+            )}
+          </div>
         </div>
       }
     >
       <div className="px-6 py-6">
-        {/* Form meta (Title + Description) */}
-        <div className="mb-5">
-          <div className="text-xl font-semibold text-gray-900">{title}</div>
-          {description ? (
-            <div className="mt-1 text-sm text-gray-600 whitespace-pre-wrap">
-              {description}
-            </div>
-          ) : null}
-        </div>
-
-        {items.length === 0 ? (
+        {steps.length === 0 ? (
           <div className="text-sm text-gray-600">
-            No fields yet. Add elements to preview the form.
+            No workflow steps yet. Add a workflow step to preview.
+          </div>
+        ) : !activeStep ? (
+          <div className="text-sm text-gray-600">No step selected.</div>
+        ) : activeStep.items.length === 0 ? (
+          <div>
+            <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-12">
+                <WorkflowStepper activeIndex={stepIndex} total={steps.length} />
+              </div>
+              <StepHeader heading={activeStep.heading} subheading={activeStep.subheading} />
+            </div>
+            <div className="mt-6 text-sm text-gray-600">No fields in this step.</div>
           </div>
         ) : (
           <form
             id={formId}
-            className="space-y-4"
+            ref={formRef}
+            className="grid grid-cols-12 gap-4"
             onSubmit={(e) => {
               e.preventDefault();
 
-              const payload = { title, description, values };
+              // Safety: if something triggers a submit while we're not on the last step,
+              // treat it as "Next" instead of closing the modal.
+              if (canGoNext) {
+                goNext();
+                return;
+              }
+
+              const payload = { values };
               if (onSubmitValues) onSubmitValues(payload);
               else console.log("Saved form values (key/value):", payload);
 
               onClose();
             }}
           >
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl border border-gray-200 bg-white p-5"
-              >
-                <div className="text-base font-semibold text-gray-900">
-                  {item.label}
-                  {item.required ? <span className="text-red-600"> *</span> : null}
-                </div>
-                {item.description ? (
-                  <div className="mt-1 text-sm text-gray-600">
-                    {item.description}
-                  </div>
-                ) : null}
+            <div className="col-span-12">
+              <WorkflowStepper activeIndex={stepIndex} total={steps.length} />
+            </div>
+            <StepHeader heading={activeStep.heading} subheading={activeStep.subheading} />
 
-                <div className="mt-4">
+            {activeStep.items.map((item) =>
+              item.type === "divider" ? (
+                <div key={item.id} className="col-span-12 py-2">
                   <PreviewControl
                     item={item}
                     value={values[item.key]}
-                    onChange={(next) =>
-                      setValues((prev) => ({
-                        ...prev,
-                        [item.key]: next,
-                      }))
-                    }
+                    onChange={() => { }}
                   />
                 </div>
-              </div>
-            ))}
+              ) : (
+                <div
+                  key={item.id}
+                  className={`col-span-12 ${item.colSpan === 6
+                    ? "sm:col-span-6"
+                    : item.colSpan === 4
+                      ? "sm:col-span-4"
+                      : item.colSpan === 3
+                        ? "sm:col-span-3"
+                        : ""
+                    }`}
+                >
+                  <div className="text-base font-semibold text-gray-900">
+                    {item.label}
+                    {item.required ? <span className="text-red-600"> *</span> : null}
+                  </div>
+                  {item.description ? (
+                    <div className="mt-1 text-sm text-gray-600">
+                      {item.description}
+                    </div>
+                  ) : null}
+
+                  <div className="mt-2">
+                    <PreviewControl
+                      item={item}
+                      value={values[item.key]}
+                      onChange={(next) =>
+                        setValues((prev) => ({
+                          ...prev,
+                          [item.key]: next,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+              )
+            )}
+
           </form>
         )}
       </div>
