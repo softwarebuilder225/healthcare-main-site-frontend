@@ -150,6 +150,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   const [draftLabel, setDraftLabel] = useState("");
   const [draftKey, setDraftKey] = useState("");
+  const [didSelectAvailableField, setDidSelectAvailableField] = useState(false);
   const [draftPlaceholder, setDraftPlaceholder] = useState("");
   const [draftRequired, setDraftRequired] = useState(false);
   const [draftColSpan, setDraftColSpan] = useState<12 | 6 | 4 | 3>(12);
@@ -238,6 +239,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
     if (!selectedItem) {
       setDraftLabel("");
       setDraftKey("");
+      setDidSelectAvailableField(false);
       setDraftPlaceholder("");
       setDraftRequired(false);
       setDraftColSpan(12);
@@ -249,6 +251,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
     setDraftLabel(selectedItem.label);
     setDraftKey(selectedItem.key);
+    setDidSelectAvailableField(false);
     setDraftPlaceholder(selectedItem.placeholder);
     setDraftRequired(selectedItem.required);
     setDraftColSpan(selectedItem.colSpan ?? 12);
@@ -335,12 +338,16 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   const selectedFieldOption = useMemo(() => {
     if (!selectedItem) return null;
-    return (
-      fieldOptionsForSelectedType.find((o) => o.key === draftKey) ||
-      fieldOptionsForSelectedType.find((o) => o.key === selectedItem.key) ||
-      null
-    );
-  }, [draftKey, fieldOptionsForSelectedType, selectedItem]);
+    const key = draftKey || selectedItem.key;
+    const found = fieldOptionsForSelectedType.find((o) => o.key === key) || null;
+    if (!key) return found;
+
+    return {
+      ...(found || { label: draftLabel || "", key }),
+      key,
+      label: draftLabel || found?.label || "",
+    };
+  }, [draftKey, draftLabel, fieldOptionsForSelectedType, selectedItem]);
 
   const onRegisterNewField = (payload: { label: string; key: string }) => {
     if (!selectedItem) return;
@@ -373,6 +380,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
     setDraftLabel(label);
     setDraftKey(nextKey);
+    setDidSelectAvailableField(true);
     if (
       selectedItem.type === "radio" ||
       selectedItem.type === "checklist" ||
@@ -1112,29 +1120,44 @@ export default function SiteFeasibilityFormsBuilderPage() {
                   {selectedItem.type === "divider" ? (
                     <div className="text-sm text-gray-600">Divider has no editable properties.</div>
                   ) : (
-                    <SearchableDropdownField
-                      label="Field Label Name"
-                      value={selectedFieldOption}
-                      options={fieldOptionsForSelectedType}
-                      placeholder="Search field"
-                      onChange={(opt) => {
-                        if (!opt) return;
-                        setDraftLabel(opt.label);
-                        setDraftKey(opt.key);
-                        if (
-                          selectedItem.type === "radio" ||
-                          selectedItem.type === "checklist" ||
-                          selectedItem.type === "dropdown"
-                        ) {
-                          if (opt.options) {
-                            setDraftItems(opt.options);
+                    <>
+                      <SearchableDropdownField
+                        label="Available Fields"
+                        value={selectedFieldOption}
+                        options={fieldOptionsForSelectedType}
+                        placeholder="Search field"
+                        onChange={(opt) => {
+                          if (!opt) return;
+                          setDraftLabel(opt.label);
+                          setDraftKey(opt.key);
+                          setDidSelectAvailableField(true);
+                          if (
+                            selectedItem.type === "radio" ||
+                            selectedItem.type === "checklist" ||
+                            selectedItem.type === "dropdown"
+                          ) {
+                            if (opt.options) {
+                              setDraftItems(opt.options);
+                            }
+                            setDraftNewItemName("");
+                            setDraftEditingItemIndex(null);
                           }
-                          setDraftNewItemName("");
-                          setDraftEditingItemIndex(null);
-                        }
-                      }}
-                      onRegisterNew={openRegisterFieldModal}
-                    />
+                        }}
+                        onRegisterNew={openRegisterFieldModal}
+                      />
+
+                      {didSelectAvailableField && (selectedFieldOption?.key || draftKey) ? (
+                        <div className="-mt-2 text-xs text-gray-500">
+                          Key: <span className="font-mono">{selectedFieldOption?.key || draftKey}</span>
+                        </div>
+                      ) : null}
+
+                      <FieldsetInput
+                        label="Field Label"
+                        value={draftLabel}
+                        onChange={setDraftLabel}
+                      />
+                    </>
                   )}
 
                   {(selectedItem.type === "text_field" ||
