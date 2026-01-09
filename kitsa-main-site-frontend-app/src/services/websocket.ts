@@ -40,38 +40,17 @@ class WebSocketService {
 
   /**
    * Get WebSocket URL for backend
-   * WebSocket connections must go directly to backend (rewrites don't work for WebSocket)
+   * Uses Next.js rewrite path: /ws/{backend}/ws -> backend /ws endpoint
+   * This allows Next.js to proxy WebSocket connections and handle SSL termination
    */
   private getWebSocketUrl(): string {
-    // Get backend URL from environment variable
-    let backendUrl: string;
+    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+    const host = window.location.host;
 
-    if (this.backendType === "apb") {
-      backendUrl = process.env.NEXT_PUBLIC_BACKEND_APB_API_URL || "";
-    } else {
-      backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL || "";
-    }
-
-    if (!backendUrl) {
-      console.error(
-        `[WebSocketService] Backend URL not configured for ${this.backendType}`
-      );
-      // Fallback: try to construct from current host (for development)
-      const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-      const host = window.location.host;
-      // Assume backend is on same host but different port (common in dev)
-      if (host.includes("localhost")) {
-        return `${protocol}://localhost:8000/ws`;
-      }
-      return `${protocol}://${host}/ws`;
-    }
-
-    // Convert HTTP/HTTPS URL to WS/WSS
-    const url = new URL(backendUrl);
-    const protocol = url.protocol === "https:" ? "wss" : "ws";
-
-    // Construct WebSocket URL: ws://host:port/ws
-    return `${protocol}://${url.host}/ws`;
+    // Use Next.js rewrite path: /ws/{backend}/ws rewrites to backend /ws
+    // This works because Next.js can proxy WebSocket connections through rewrites
+    const backendPath = this.backendType === "apb" ? "abp" : "website";
+    return `${protocol}://${host}/ws/${backendPath}/ws`;
   }
 
   /**
