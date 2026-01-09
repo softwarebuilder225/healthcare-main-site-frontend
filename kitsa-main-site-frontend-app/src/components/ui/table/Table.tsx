@@ -61,6 +61,7 @@ type ButtonProps = {
   title?: string;
   variant?: "primary" | "secondary" | "tertiary" | "quaternary";
   disabled?: boolean;
+  className?: string;
   menuItems?: MenuItem[];
   defaultSelected?: string;
   isLoading?: boolean;
@@ -968,7 +969,7 @@ export default function Table<T extends object>({
                           onClick={headerButton.onClick}
                           startIcon={headerButton.icon}
                           disabled={headerButton.disabled}
-                          className="shadow-none"
+                          className={twMerge("shadow-none", headerButton.className)}
                         />
                       )}
                     </>
@@ -988,6 +989,7 @@ export default function Table<T extends object>({
                           isLoading={button.isLoading}
                           loadingButtonId={button.loadingButtonId}
                           minWidth={button.minWidth}
+                          className={button.className}
                         />
                       ) : (
                         <Button
@@ -997,6 +999,7 @@ export default function Table<T extends object>({
                           onClick={button.onClick}
                           startIcon={button.icon}
                           disabled={button.disabled}
+                          className={button.className}
                         />
                       )
                     )}
