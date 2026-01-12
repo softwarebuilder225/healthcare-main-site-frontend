@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, Fragment } from "react";
 import {
   CheckOutlined,
   DeleteOutlined,
@@ -22,20 +22,20 @@ import {
 } from "@/types/protocol-agent";
 import { deleteConversation } from "@/app/api/my-protocols";
 import MainCard from "@/components/ui/MainCard";
-import ConversationSidebar from "../chat/ChatLeftSidebar";
+import ConversationSidebar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import Table from "@/components/ui/table/Table";
-import ActionCell from "../../table/cell/ActionCell";
-import NoteCell from "../../table/cell/NoteCell";
-import ConfirmModal from "../../ConfirmModal";
-import TagCell from "../../table/cell/TagCell";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
+import NoteCell from "@/components/ui/table/cell/NoteCell";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import TagCell from "@/components/ui/table/cell/TagCell";
 import { OAuthUser } from "@/types/auth";
 import { FilterField } from "@/types";
-import Button from "../../Button";
+import Button from "@/components/ui/Button";
 import { useProtocolChat } from "@/hooks/chatSocketProvider";
-import { showSuccessToast } from "../../Toast";
-import ChatBoxSkeleton from "../chat/ChatBoxSkeleton";
-import ResearchResultsSkeleton from "./ResearchResultsSkeleton";
-import ChatBox from "../chat/ChatBox";
+import { showSuccessToast } from "@/components/ui/Toast";
+import ChatBoxSkeleton from "@/components/ui/protocols/chat/ChatBoxSkeleton";
+import ResearchResultsSkeleton from "@/components/ui/protocols/knowledge-base/ResearchResultsSkeleton";
+import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 
 interface ResearchAgentProps {
   deliverableId: number;
@@ -151,6 +151,12 @@ const ResearchAgent = ({
   const [deletingIds, setDeletingIDs] = useState<number[]>([]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const currentConversationRef = useRef<Conversation | null>(null);
+
+  // Keep ref in sync with currentConversation
+  useEffect(() => {
+    currentConversationRef.current = currentConversation;
+  }, [currentConversation]);
 
   // Persist layout changes
   useEffect(() => {
@@ -182,14 +188,26 @@ const ResearchAgent = ({
   }, [currentConversation]);
 
   const refreshAgentResults = useCallback(() => {
-    if (!currentConversation?.conversation_id) return;
+    // Use ref to get the latest currentConversation to avoid stale closure issues
+    const conversation = currentConversationRef.current;
+    if (!conversation?.conversation_id) {
+      setLoadingAgentResults(false);
+      return;
+    }
     setLoadingAgentResults(true);
-    fetchAgentResults(currentConversation.conversation_id)
+    fetchAgentResults(conversation.conversation_id)
       .then((data: any) => {
-        if (Array.isArray(data)) setAgentResults(data);
+        if (Array.isArray(data)) {
+          setAgentResults(data);
+        }
       })
-      .finally(() => setLoadingAgentResults(false));
-  }, [currentConversation, fetchAgentResults]);
+      .catch((error) => {
+        console.error("Failed to refresh agent results:", error);
+      })
+      .finally(() => {
+        setLoadingAgentResults(false);
+      });
+  }, [fetchAgentResults]);
 
   useEffect(() => {
     setMessages(currentConversation?.messages || []);
@@ -292,7 +310,7 @@ const ResearchAgent = ({
     },
     onProcessingComplete: () => {
       setSending(false);
-      setLoadingAgentResults(true);
+      // refreshAgentResults will handle setting loadingAgentResults
       refreshAgentResults();
     },
     onDataReceived: (msg: string) => {
@@ -798,9 +816,8 @@ const ResearchAgent = ({
                                     row.id
                                   );
                                   return (
-                                    <>
+                                    <Fragment key={row.id}>
                                       <tr
-                                        key={row.id}
                                         className={`hover:bg-gray-50 ${
                                           expanded ? "bg-gray-50" : ""
                                         }`}
@@ -884,10 +901,7 @@ const ResearchAgent = ({
                                         </td>
                                       </tr>
                                       {expanded && (
-                                        <tr
-                                          key={`snippet-${row.id}`}
-                                          className="bg-gray-50"
-                                        >
+                                        <tr className="bg-gray-50">
                                           <td
                                             colSpan={3}
                                             className="px-12 py-4 border-b border-gray-200"
@@ -905,7 +919,7 @@ const ResearchAgent = ({
                                           </td>
                                         </tr>
                                       )}
-                                    </>
+                                    </Fragment>
                                   );
                                 })
                               )}

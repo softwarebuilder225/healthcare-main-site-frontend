@@ -98,7 +98,7 @@ const KnowledgeBaseAdd = ({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultKBFilters;
@@ -144,41 +144,43 @@ const KnowledgeBaseAdd = ({
   }, [deliverableId]);
 
   const fetchAgentResearchResult = async (conversationId: number) => {
-    return getKnowledgeBaseAgentResults(deliverableId, conversationId).catch(
-      (error) => {
-        console.error(error?.message || "Failed to get agent results");
-      }
-    );
+    try {
+      return await getKnowledgeBaseAgentResults(deliverableId, conversationId);
+    } catch (error: any) {
+      console.error(error?.message || "Failed to get agent results");
+      // Re-throw the error so the promise chain in refreshAgentResults can handle it
+      throw error;
+    }
   };
 
   const fetchKnowledgeBaseDashboard = async (isReset: boolean) => {
     try {
       const payload = isReset
         ? {
-          document_name: "",
-          source_type: "",
-          tags: [],
-          notes: "",
-        }
+            document_name: "",
+            source_type: "",
+            tags: [],
+            notes: "",
+          }
         : {
-          document_name:
-            kbFilters
-              .filter((f) => f.key === "document_name")
-              .map((f) => f.value)[0] || "",
-          source_type:
-            kbFilters
-              .filter((f) => f.key === "source_type")
-              .map((f) => f.value)[0] || "",
-          tags:
-            kbFilters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          notes:
-            kbFilters
-              .filter((f) => f.key === "notes")
-              .map((f) => f.value)[0] || "",
-        };
+            document_name:
+              kbFilters
+                .filter((f) => f.key === "document_name")
+                .map((f) => f.value)[0] || "",
+            source_type:
+              kbFilters
+                .filter((f) => f.key === "source_type")
+                .map((f) => f.value)[0] || "",
+            tags:
+              kbFilters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            notes:
+              kbFilters
+                .filter((f) => f.key === "notes")
+                .map((f) => f.value)[0] || "",
+          };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
         await filterKnowledgeBase({
@@ -248,14 +250,14 @@ const KnowledgeBaseAdd = ({
       prev.map((f: any) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );
@@ -264,7 +266,7 @@ const KnowledgeBaseAdd = ({
   const handleNewChat = async () => {
     setSaving(true);
     try {
-      const { conversation } = await startNewChat({
+      const conversation = await startNewChat({
         deliverable_id: deliverableId,
         section_id: sectionId,
         force_new: true,
@@ -276,8 +278,8 @@ const KnowledgeBaseAdd = ({
         {
           conversation_id: conversation.conversation_id,
           title: conversation.title,
-          message_count: conversation.total_message_count,
-          last_updated: conversation.oldest_timestamp,
+          message_count: conversation.message_count,
+          last_updated: new Date().toISOString(),
         },
         ...history,
       ]);
@@ -405,10 +407,11 @@ const KnowledgeBaseAdd = ({
                 <button
                   key={tab.index}
                   onClick={(e) => handleTabChange(e, tab.index)}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
+                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
+                    value === tab.index
                       ? "border-blue-500 text-blue-600"
                       : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                    }`}
+                  }`}
                   {...a11yProps(tab.index)}
                 >
                   {tab.label}
