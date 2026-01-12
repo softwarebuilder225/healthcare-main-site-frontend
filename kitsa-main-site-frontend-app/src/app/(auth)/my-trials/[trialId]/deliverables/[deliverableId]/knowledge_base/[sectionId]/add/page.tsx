@@ -266,7 +266,7 @@ const KnowledgeBaseAdd = ({
   const handleNewChat = async () => {
     setSaving(true);
     try {
-      const { conversation } = await startNewChat({
+      const conversation = await startNewChat({
         deliverable_id: deliverableId,
         section_id: sectionId,
         force_new: true,
@@ -278,8 +278,8 @@ const KnowledgeBaseAdd = ({
         {
           conversation_id: conversation.conversation_id,
           title: conversation.title,
-          message_count: conversation.total_message_count,
-          last_updated: conversation.oldest_timestamp,
+          message_count: conversation.message_count,
+          last_updated: new Date().toISOString(),
         },
         ...history,
       ]);
