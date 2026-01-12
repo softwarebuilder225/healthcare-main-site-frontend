@@ -399,7 +399,7 @@ export function FormPreviewModal({
       isOpen={isOpen}
       onClose={onClose}
       title={modalTitle}
-      size="lg"
+      size="4xl"
       disableBackdropClose
       disableEscapeClose
       footer={
@@ -475,7 +475,7 @@ export function FormPreviewModal({
           <form
             id={formId}
             ref={formRef}
-            className="grid grid-cols-12 gap-4"
+            className="grid grid-cols-12 gap-x-10 gap-y-6"
             onSubmit={(e) => {
               e.preventDefault();
 
@@ -519,27 +519,27 @@ export function FormPreviewModal({
                         : ""
                     }`}
                 >
-                  <div className="text-base font-semibold text-gray-900">
-                    {item.label}
-                    {item.required ? <span className="text-red-600"> *</span> : null}
-                  </div>
-                  {item.description ? (
-                    <div className="mt-1 text-sm text-gray-600">
-                      {item.description}
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[12rem,minmax(0,1fr)] sm:items-start sm:gap-6">
+                    <div className="text-sm font-semibold text-gray-900 whitespace-normal break-words leading-snug sm:pr-2">
+                      {item.label}
+                      {item.required ? <span className="text-red-600"> *</span> : null}
                     </div>
-                  ) : null}
+                    <div className="min-w-0">
+                      <PreviewControl
+                        item={item}
+                        value={values[item.key]}
+                        onChange={(next) =>
+                          setValues((prev) => ({
+                            ...prev,
+                            [item.key]: next,
+                          }))
+                        }
+                      />
 
-                  <div className="mt-2">
-                    <PreviewControl
-                      item={item}
-                      value={values[item.key]}
-                      onChange={(next) =>
-                        setValues((prev) => ({
-                          ...prev,
-                          [item.key]: next,
-                        }))
-                      }
-                    />
+                      {item.description ? (
+                        <div className="mt-2 text-sm text-gray-600">{item.description}</div>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               )
