@@ -163,6 +163,8 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [selectedRange, setSelectedRange] = useState<any | null>(null);
   const [orgMembers, setOrgMembers] = useState<ActiveOrgUser[]>([]);
   const [chatStatus, setChatStatus] = useState<string>("active");
+  const statusCheckedRef = useRef<number | null>(null); // Track which conversation_id we've checked status for
+  const isRefreshingRef = useRef(false); // Prevent concurrent refresh calls
 
   const normalizeConversationResponse = useCallback((response: any) => {
     if (!response) return null;
@@ -181,6 +183,12 @@ export default function ProtocolFeasibilityAnalysisPage({
   }, []);
 
   const refreshConversationData = useCallback(async () => {
+    // Prevent concurrent refresh calls
+    if (isRefreshingRef.current) {
+      return;
+    }
+
+    isRefreshingRef.current = true;
     try {
       const [conversationResponse, historyData] = await Promise.all([
         enterProtocolSectionChat({
@@ -214,6 +222,8 @@ export default function ProtocolFeasibilityAnalysisPage({
       setChatStatus(extractChatStatus(conversationResponse));
     } catch (error: any) {
       console.error("Failed to refresh conversation", error);
+    } finally {
+      isRefreshingRef.current = false;
     }
   }, [
     deliverableId,
@@ -283,9 +293,17 @@ export default function ProtocolFeasibilityAnalysisPage({
     onConversationStatus: (status) => {
       // Update chat status from WebSocket response
       setChatStatus(status.status || "active");
-      // If conversation is active and not stuck, refresh data
-      if (status.status === "active" && !status.is_stuck) {
-        refreshConversationData();
+      // Only refresh if conversation just became active (not stuck) and we're not already refreshing
+      // This prevents infinite loops when refreshConversationData updates currentConversation
+      if (
+        status.status === "active" &&
+        !status.is_stuck &&
+        !isRefreshingRef.current
+      ) {
+        // Use setTimeout to break the synchronous update cycle
+        setTimeout(() => {
+          refreshConversationData();
+        }, 100);
       }
     },
     onDataReceived: (msg: string) => {
@@ -515,13 +533,27 @@ export default function ProtocolFeasibilityAnalysisPage({
   }, [chatStatus, currentConversation]);
 
   // Check conversation status via WebSocket when page loads and conversation is available
+  // Only check once per conversation_id to prevent infinite loops
   useEffect(() => {
     if (!currentConversation || !webSocket.isConnected) return;
 
+    const conversationId = currentConversation.conversation_id;
+
+    // Reset status check ref when conversation_id changes (new conversation loaded)
+    if (statusCheckedRef.current !== conversationId) {
+      statusCheckedRef.current = null; // Reset for new conversation
+    }
+
+    // Only check status if we haven't checked for this conversation yet
+    if (statusCheckedRef.current === conversationId) {
+      return;
+    }
+
     // Wait for WebSocket to be ready, then check status
     const checkStatus = () => {
-      if (webSocket.isConnected && currentConversation?.conversation_id) {
-        webSocket.checkConversationStatus(currentConversation.conversation_id);
+      if (webSocket.isConnected && conversationId) {
+        statusCheckedRef.current = conversationId; // Mark as checked before making the call
+        webSocket.checkConversationStatus(conversationId);
       }
     };
 
@@ -538,7 +570,7 @@ export default function ProtocolFeasibilityAnalysisPage({
       return () => clearTimeout(timeout);
     }
   }, [
-    currentConversation,
+    currentConversation?.conversation_id, // Only depend on conversation_id, not the whole object
     webSocket.isConnected,
     webSocket.checkConversationStatus,
   ]);
