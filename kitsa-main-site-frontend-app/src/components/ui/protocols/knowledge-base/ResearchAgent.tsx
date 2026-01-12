@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, Fragment } from "react";
 import {
   CheckOutlined,
   DeleteOutlined,
@@ -182,13 +182,23 @@ const ResearchAgent = ({
   }, [currentConversation]);
 
   const refreshAgentResults = useCallback(() => {
-    if (!currentConversation?.conversation_id) return;
+    if (!currentConversation?.conversation_id) {
+      setLoadingAgentResults(false);
+      return;
+    }
     setLoadingAgentResults(true);
     fetchAgentResults(currentConversation.conversation_id)
       .then((data: any) => {
-        if (Array.isArray(data)) setAgentResults(data);
+        if (Array.isArray(data)) {
+          setAgentResults(data);
+        }
       })
-      .finally(() => setLoadingAgentResults(false));
+      .catch((error) => {
+        console.error("Failed to refresh agent results:", error);
+      })
+      .finally(() => {
+        setLoadingAgentResults(false);
+      });
   }, [currentConversation, fetchAgentResults]);
 
   useEffect(() => {
@@ -292,7 +302,7 @@ const ResearchAgent = ({
     },
     onProcessingComplete: () => {
       setSending(false);
-      setLoadingAgentResults(true);
+      // refreshAgentResults will handle setting loadingAgentResults
       refreshAgentResults();
     },
     onDataReceived: (msg: string) => {
@@ -798,9 +808,8 @@ const ResearchAgent = ({
                                     row.id
                                   );
                                   return (
-                                    <>
+                                    <Fragment key={row.id}>
                                       <tr
-                                        key={row.id}
                                         className={`hover:bg-gray-50 ${
                                           expanded ? "bg-gray-50" : ""
                                         }`}
@@ -884,10 +893,7 @@ const ResearchAgent = ({
                                         </td>
                                       </tr>
                                       {expanded && (
-                                        <tr
-                                          key={`snippet-${row.id}`}
-                                          className="bg-gray-50"
-                                        >
+                                        <tr className="bg-gray-50">
                                           <td
                                             colSpan={3}
                                             className="px-12 py-4 border-b border-gray-200"
@@ -905,7 +911,7 @@ const ResearchAgent = ({
                                           </td>
                                         </tr>
                                       )}
-                                    </>
+                                    </Fragment>
                                   );
                                 })
                               )}
