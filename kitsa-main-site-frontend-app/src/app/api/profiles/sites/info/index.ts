@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 interface GetSiteSimplifiedDetailsData {
   profile_id: string;
@@ -50,22 +51,15 @@ export const getSiteInfo = async (data: { profile_id: string }) => {
     const response = await apiClient.get(
       `/profile/sites/${data.profile_id}/detail/info`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.message || "Failed to fetch site detail info"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch site detail info",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site detail info"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site detail info"
+    );
   }
 };
 
@@ -76,22 +70,15 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
     const response = await apiClient.get(
       `/profile/sites/${site_id}/profile_id`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.message || "Failed to fetch site profile ID"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch site profile ID",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site profile ID"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site profile ID"
+    );
   }
 };
 
@@ -105,22 +92,15 @@ export const getSiteSimplified = async (
     const response = await apiClient.get(
       `/profile/sites/${data.profile_id}/simplified`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.message || "Failed to fetch site simplified details"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch site simplified details",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site simplified details"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site simplified details"
+    );
   }
 };
 
@@ -131,24 +111,14 @@ export const updateSiteContact = async (profile_id: string, data: any) => {
       `/profile/sites/${profile_id}/contact`,
       data
     );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update site contact information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update site contact information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating site contact information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating site contact information"
+    );
   }
 };
 
@@ -165,21 +135,14 @@ export const updateSiteProfileId = async (data: {
         profile_id: data.new_profile_id,
       }
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.message || "Failed to update site profile ID"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update site profile ID",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating site profile ID"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating site profile ID"
+    );
   }
 };

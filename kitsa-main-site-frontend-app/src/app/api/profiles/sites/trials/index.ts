@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const AddSiteTrialSchema = Yup.object().shape({
   profile_id: Yup.string().required("profile_id is required"),
@@ -43,22 +44,14 @@ export const addSiteTrial = async (data: {
       `/profile/sites/${data.profile_id}/trials`,
       payload
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to add trial to site");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to add trial to site",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding trial to site"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while adding trial to site"
+    );
   }
 };
 
@@ -73,24 +66,14 @@ export const deleteSiteTrial = async (data: {
     const response = await apiClient.delete(
       `/profile/sites/${profile_id}/trials/${trial_id}`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete trial from site"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to delete trial from site",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting trial from site"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting trial from site"
+    );
   }
 };
 
@@ -116,19 +99,13 @@ export const getSiteTrials = async (data: {
         },
       }
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to get site trials");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to get site trials",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while getting site trials");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while getting site trials"
+    );
   }
 };

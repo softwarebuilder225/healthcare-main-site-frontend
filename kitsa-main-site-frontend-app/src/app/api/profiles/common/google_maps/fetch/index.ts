@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const FetchGoogleMapsSchema = Yup.object().shape({
   profile_id: Yup.string().required("profile_id is required"),
@@ -33,24 +34,14 @@ export const fetchSitesGoogleMaps = async (data: FetchGoogleMapsData) => {
       "/profile/sites/google-maps/fetch",
       data
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to get location data from Google Maps"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to get location data from Google Maps",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while getting location data from Google Maps"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while getting location data from Google Maps"
+    );
   }
 };
 
@@ -61,23 +52,13 @@ export const fetchOrgGoogleMaps = async (data: FetchGoogleMapsData) => {
       "/profile/org/google-maps/fetch",
       data
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to get location data from Google Maps"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to get location data from Google Maps",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while getting location data from Google Maps"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while getting location data from Google Maps"
+    );
   }
 };

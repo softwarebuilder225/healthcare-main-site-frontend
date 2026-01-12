@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const GetOrgProfileIdSchema = Yup.object().shape({
   org_id: Yup.number().required("org_id is required").min(1),
@@ -67,25 +68,14 @@ export const getOrgInfo = async (profile_id: string) => {
     const response = await apiClient.get(
       `/profile/org/${profile_id}/detail/info`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message ||
-          "Failed to fetch organization detail information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch organization detail information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching organization detail information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching organization detail information"
+    );
   }
 };
 
@@ -96,24 +86,14 @@ export const getOrgProfileId = async (data: { org_id: number }) => {
     const response = await apiClient.get(
       `/profile/org/${data.org_id}/profile_id`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch organization profile ID"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch organization profile ID",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching organization profile ID"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching organization profile ID"
+    );
   }
 };
 
@@ -122,25 +102,15 @@ export const getOrgSimplified = async (profile_id: string) => {
     const response = await apiClient.get(
       `/profile/org/${profile_id}/simplified`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message ||
-          "Failed to fetch simplified organization information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage:
+        "Failed to fetch simplified organization information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching simplified organization information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching simplified organization information"
+    );
   }
 };
 
@@ -174,24 +144,14 @@ export const updateOrgLocation = async (data: {
       `/profile/org/${profileId}/location`,
       locationData
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update organization location"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update organization location",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating organization location"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating organization location"
+    );
   }
 };
 
@@ -222,25 +182,14 @@ export const updateOrgContact = async (data: {
       `/profile/org/${profileId}/contact`,
       contactData
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message ||
-          "Failed to update organization contact information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update organization contact information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating organization contact information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating organization contact information"
+    );
   }
 };
 
@@ -270,24 +219,14 @@ export const updateOrgInfo = async (data: {
       `/profile/org/${profileId}/info`,
       infoData
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update organization information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update organization information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating organization information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating organization information"
+    );
   }
 };
 
@@ -304,19 +243,12 @@ export const updateOrgProfileId = async (data: {
         profile_id: data.profile_id,
       }
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update organization profile ID"
-      );
-    }
-
-    return responseData; // { status, message, data: { org_id, org_uq_id, old_profile_id, new_profile_id } }
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update organization profile ID",
+    });
   } catch (error) {
-    if (error instanceof Error) throw error;
-    throw new Error(
+    handleApiError(
+      error,
       "An unexpected error occurred while updating organization profile ID"
     );
   }

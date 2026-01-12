@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // Site Photos List schema
 const GetSitePhotosSchema = Yup.object().shape({
@@ -33,22 +34,14 @@ export const uploadSitePhotos = async (data: {
         },
       }
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to upload site photos");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to upload site photos",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while uploading site photos"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while uploading site photos"
+    );
   }
 };
 
@@ -60,20 +53,15 @@ export const getSitePhotos = async (data: { profile_id: string }) => {
     const response = await apiClient.get(
       `/profile/sites/${data.profile_id}/photos`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.message || "Failed to fetch site photos");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch site photos",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site photos"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site photos"
+    );
   }
 };
 
@@ -88,18 +76,15 @@ export const deleteSitePhoto = async (data: {
     const response = await apiClient.delete(
       `/profile/sites/${data.profile_id}/photos/${data.photo_id}`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.message || "Failed to delete site photo");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to delete site photo",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting site photo");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting site photo"
+    );
   }
 };
 
@@ -111,21 +96,14 @@ export const deleteAllSitePhotos = async (data: { profile_id: string }) => {
     const response = await apiClient.delete(
       `/profile/sites/${data.profile_id}/photos`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.message || "Failed to delete all site photos"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to delete all site photos",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting all site photos"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting all site photos"
+    );
   }
 };

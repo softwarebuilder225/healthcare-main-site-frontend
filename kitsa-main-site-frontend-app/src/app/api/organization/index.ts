@@ -2,6 +2,7 @@ import * as Yup from "yup";
 import apiClient from "@/app/api/client";
 
 import { AddUserForm, UpdateUserAPIForm, OrgUserRoleData } from "@/types/org";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 interface CustomOrgUsersRequest {
   page: number;
@@ -57,24 +58,14 @@ export const getOrgInfo = async (data: { org_id: number }) => {
     const response = await apiClient.get(
       `/organization/get_org_info/${data.org_id}`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch organization information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch organization information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching organization information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching organization information"
+    );
   }
 };
 
@@ -82,22 +73,15 @@ export const addOrgUser = async (data: AddUserForm) => {
   try {
     await AddUserDataSchema.validate(data);
     const response = await apiClient.post(`/organization/add_user`, data);
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to add user to organization"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to add user to organization",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding user to organization"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while adding user to organization"
+    );
   }
 };
 
@@ -107,18 +91,15 @@ export const getCustomerOrgUsers = async (data: CustomOrgUsersRequest) => {
     const response = await apiClient.get("/organization/get_org_users", {
       params: data,
     });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch org users");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch org users",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while fetching org users");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching org users"
+    );
   }
 };
 
@@ -127,24 +108,18 @@ export const getOrgUserProfile = async (target_user_id: string | number) => {
     const response = await apiClient.get(
       `/organization/get_user_profile/${target_user_id}`
     );
-
-    if (response.status === 200) {
-      if (response.data.status === "success") {
-        return response.data.data;
-      } else {
-        throw new Error(response.data.exception || "Failed to fetch user");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch user",
       }
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch user");
-    }
+    );
+    return responseData.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching user profile"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching user profile"
+    );
   }
 };
 
@@ -158,22 +133,15 @@ export const updateOrgUserProfile = async (
       `/organization/update_user_profile/${target_user_id}`,
       data
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to update user profile"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update user profile",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating user profile"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating user profile"
+    );
   }
 };
 
@@ -186,18 +154,15 @@ export const updateOrgUserRole = async (data: OrgUserRoleData) => {
       `/organization/update_user_role/${target_user_id}`,
       data
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to update user role");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update user role",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while updating user role");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating user role"
+    );
   }
 };
 
@@ -206,17 +171,11 @@ export const deleteOrgUser = async (target_user_id: string | number) => {
     const response = await apiClient.delete(
       `/organization/remove_user/${target_user_id}`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to delete user");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to delete user",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting user");
-    }
+    handleApiError(error, "An unexpected error occurred while deleting user");
   }
 };

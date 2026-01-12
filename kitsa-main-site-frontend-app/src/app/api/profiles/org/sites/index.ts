@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 interface ManageSiteFilter {
   page?: number;
@@ -81,24 +82,14 @@ export const getOrgSitesList = async (data: {
     const response = await apiClient.get(`/profile/org/${profile_id}/sites`, {
       params,
     });
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch organization sites list"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch organization sites list",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching organization sites list"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching organization sites list"
+    );
   }
 };
 
@@ -127,21 +118,14 @@ export const getManagedSites = async (data: ManageSiteFilter = {}) => {
     if (data.nct_id) params.nct_id = data.nct_id;
 
     const response = await apiClient.get("/profile/org/sites", { params });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch managed sites"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch managed sites",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching managed sites"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching managed sites"
+    );
   }
 };

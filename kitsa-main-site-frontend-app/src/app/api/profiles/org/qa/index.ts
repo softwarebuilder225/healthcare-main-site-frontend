@@ -2,6 +2,7 @@ import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
 import { getOrgProfileId } from "@/app/api/profiles/org/info";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // Get Organization QA Definitions Schema
 const GetOrgQADefinitionsSchema = Yup.object().shape({
@@ -19,24 +20,14 @@ export const getOrgDetailQA = async (profile_id: string) => {
     const response = await apiClient.get(
       `/profile/org/${profile_id}/detail/qa`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch organization Q&A data"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch organization Q&A data",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching organization Q&A data"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching organization Q&A data"
+    );
   }
 };
 
@@ -63,24 +54,14 @@ export const getOrgQADefinitions = async (params: {
     const response = await apiClient.get(`/profile/org/${profileId}/qa/def`, {
       params: queryParams,
     });
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch organization QA definitions"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch organization QA definitions",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching organization QA definitions"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching organization QA definitions"
+    );
   }
 };
 
@@ -108,23 +89,13 @@ export const updateOrgQA = async (data: {
       `/profile/org/${profileId}/qa`,
       qaData
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update organization Q&A information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update organization Q&A information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating organization Q&A information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating organization Q&A information"
+    );
   }
 };

@@ -2,6 +2,7 @@ import * as Yup from "yup";
 
 import apiClient, { createClient } from "@/app/api/client";
 import { getOrgProfileId } from "@/app/api/profiles/org/info";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // Get Organization Profile Photo
 export const getOrgProfilePhoto = async (data: { profile_id: string }) => {
@@ -9,24 +10,14 @@ export const getOrgProfilePhoto = async (data: { profile_id: string }) => {
     const response = await apiClient.get(
       `/profile/org/${data.profile_id}/profile-photo`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch organization profile photos"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch organization profile photos",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching organization profile photos"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching organization profile photos"
+    );
   }
 };
 
@@ -65,24 +56,14 @@ export const uploadOrgProfilePhoto = async (data: {
       `/profile/org/${profileId}/profile-photo`,
       formData
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete organization profile photo"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to upload organization profile photo",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while uploading organization profile photo"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while uploading organization profile photo"
+    );
   }
 };
 
@@ -103,23 +84,13 @@ export const deleteOrgProfilePhoto = async (org_id: number) => {
     const response = await apiClient.delete(
       `/profile/org/${profileId}/profile-photo`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete organization profile photo"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to delete organization profile photo",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting organization profile photo"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting organization profile photo"
+    );
   }
 };

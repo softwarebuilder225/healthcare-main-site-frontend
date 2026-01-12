@@ -2,6 +2,7 @@ import * as Yup from "yup";
 import apiClient, { createClient } from "../../client";
 import { AxiosError } from "axios";
 import { GetUserData, UpdateUserData } from "@/types/user";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const GetUserDataSchema = Yup.object().shape({
   // user_id is no longer required by the backend; keep it optional for callers
@@ -29,22 +30,15 @@ export const getUserProfile = async (data: GetUserData) => {
     // Validate but ignore the payload; backend uses auth context only
     await GetUserDataSchema.validate(data || ({} as GetUserData));
     const response = await apiClient.get("/profile/user/profile");
-
-    if (response.status === 200) {
-      if (response.data.status === "success") {
-        return response.data.data;
-      } else {
-        throw new Error(response.data.exception || "Failed to fetch user");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch user",
       }
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch user");
-    }
+    );
+    return responseData.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while fetching user");
-    }
+    handleApiError(error, "An unexpected error occurred while fetching user");
   }
 };
 
@@ -68,19 +62,18 @@ export const updateUserProfile = async (data: UpdateUserData) => {
     };
 
     const response = await apiClient.put("/profile/user/profile", payload);
-
-    if (response.status === 200) {
-      if (response.data.status === "success") {
-        return response.data.data;
-      } else {
-        throw new Error(response.data.exception || "Failed to update user");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to update user",
       }
-    } else {
-      throw new Error(response.data.exception || "Failed to update user");
-    }
+    );
+    return responseData.data;
   } catch (error) {
-    if (error instanceof Error) throw error;
-    throw new Error("An unexpected error occurred while updating user profile");
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating user profile"
+    );
   }
 };
 
@@ -91,22 +84,16 @@ export const updateUserPhoto = async (photo: Blob) => {
 
   try {
     const response = await customClient.put("/profile/user/photo", formData);
-    console.log("Uploading profile photo response:", response);
-
-    if (response.status === 200) {
-      if (response.data.status === "success") {
-        return response.data.data;
-      } else {
-        throw new Error(
-          response.data.message || "Failed to update user profile"
-        );
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to update user profile",
       }
-    } else {
-      throw new Error(response.data.message || "Failed to update user profile");
-    }
+    );
+    return responseData.data;
   } catch (error) {
-    if (error instanceof Error) throw error;
-    throw new Error(
+    handleApiError(
+      error,
       "An unexpected error occurred while updating user profile photo"
     );
   }

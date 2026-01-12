@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const GetSiteQADefinitionsSchema = Yup.object().shape({
   include_inactive: Yup.boolean().optional(),
@@ -21,22 +22,15 @@ export const getSiteDetailQA = async (data: { profile_id: string }) => {
     const response = await apiClient.get(
       `/profile/sites/${data.profile_id}/detail/qa`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.message || "Failed to fetch site detail Q&A"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch site detail Q&A",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site detail Q&A"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site detail Q&A"
+    );
   }
 };
 
@@ -53,24 +47,14 @@ export const getSiteQADefinitions = async (
         params,
       }
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch QA definitions"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch QA definitions",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching QA definitions"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching QA definitions"
+    );
   }
 };
 
@@ -84,23 +68,13 @@ export const updateSiteQA = async (
       `/profile/sites/${profile_id}/qa`,
       data
     );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update site Q&A information"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update site Q&A information",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating site Q&A information"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating site Q&A information"
+    );
   }
 };

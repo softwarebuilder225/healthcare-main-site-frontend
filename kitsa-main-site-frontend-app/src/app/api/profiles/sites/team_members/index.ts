@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 interface CreateSiteTeamMemberData {
   profile_id: string;
@@ -108,22 +109,15 @@ export const getSiteTeamMembers = async (data: { profile_id: string }) => {
     const response = await apiClient.get(
       `/profile/sites/${data.profile_id}/detail/team_members`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.message || "Failed to fetch site detail team members"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch site detail team members",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site detail team members"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site detail team members"
+    );
   }
 };
 
@@ -136,24 +130,14 @@ export const createSiteTeamMember = async (data: CreateSiteTeamMemberData) => {
       `/profile/sites/${profile_id}/team-members`,
       payload
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to create site team member"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to create site team member",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while creating site team member"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while creating site team member"
+    );
   }
 };
 
@@ -169,24 +153,14 @@ export const updateSiteTeamMember = async (
       `/profile/sites/${profile_id}/team-members/${memberId}`,
       data
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update site team member"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update site team member",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating site team member"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating site team member"
+    );
   }
 };
 
@@ -199,23 +173,13 @@ export const deleteSiteTeamMember = async (
     const response = await apiClient.delete(
       `/profile/sites/${profile_id}/team-members/${memberId}`
     );
-
-    const responseData = response.data;
-
-    if (response.status !== 200 || responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete site team member"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to delete site team member",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting site team member"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting site team member"
+    );
   }
 };

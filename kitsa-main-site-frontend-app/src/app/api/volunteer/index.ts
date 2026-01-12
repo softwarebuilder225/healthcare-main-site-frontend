@@ -1,7 +1,10 @@
 import * as Yup from "yup";
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
-// Schema definitions
+// ============================================================================
+// SCHEMA DEFINITIONS
+// ============================================================================
 const ListVolunteersSchema = Yup.object().shape({
   page: Yup.number().default(0).required(),
   limit: Yup.number().default(10).required(),
@@ -96,7 +99,10 @@ interface UpdateVolunteersQueriesData {
   query: any;
 }
 
-// API functions
+// ============================================================================
+// API FUNCTIONS
+// ============================================================================
+
 export const listVolunteers = async (data: any) => {
   try {
     await ListVolunteersSchema.validate(data);
@@ -119,38 +125,26 @@ export const listVolunteers = async (data: any) => {
       volunteer_name: data?.volunteer_name,
     };
     const response = await apiClient.get("/volunteers/list", { params });
-    return response.data;
+    return handleApiResponse(response);
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching volunteers dashboard"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching volunteers dashboard"
+    );
   }
 };
 
 export const getVolunteersDetails = async (volunteerId: number) => {
   try {
     const response = await apiClient.get(`/volunteers/details/${volunteerId}`);
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(
-        responseData.message || "Failed to fetch volunteer details"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to fetch volunteer details",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching volunteer details"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching volunteer details"
+    );
   }
 };
 
@@ -174,19 +168,15 @@ export const executeVolunteersQueries = async (
         right_brackets,
       },
     });
-    const responseData = response.data;
-
-    if (responseData.status !== "success") {
-      throw new Error(responseData?.message || "Failed to query volunteers");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      checkSuccess: true,
+      defaultErrorMessage: "Failed to query volunteers",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while querying volunteers");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while querying volunteers"
+    );
   }
 };
 
@@ -196,18 +186,15 @@ export const downloadVolunteersReport = async (
   try {
     await DownloadVolunteersReportSchema.validate(data);
     const response = await apiClient.post("/volunteers/documents/url", data);
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to download report");
-    }
+    return handleApiResponse(response, {
+      checkHttpStatus: 200,
+      defaultErrorMessage: "Failed to download report",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while downloading report");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while downloading report"
+    );
   }
 };
 
@@ -219,23 +206,14 @@ export const updateVolunteersDetails = async (data: any) => {
       `/volunteers/update/${volunteer_id}`,
       params
     );
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(
-        responseData.message || "Failed to update volunteer details"
-      );
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update volunteer details",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating volunteer details"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating volunteer details"
+    );
   }
 };
 
@@ -245,19 +223,11 @@ export const createVolunteersQueries = async (
   try {
     await CreateVolunteersQueriesSchema.validate(data);
     const response = await apiClient.post("/volunteers/queries/create", data);
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to create query");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to create query",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while creating query");
-    }
+    handleApiError(error, "An unexpected error occurred while creating query");
   }
 };
 
@@ -271,19 +241,11 @@ export const updateVolunteersQueries = async (
       `/volunteers/queries/update/${queryId}`,
       params
     );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to edit query");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to edit query",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while editing query");
-    }
+    handleApiError(error, "An unexpected error occurred while editing query");
   }
 };
 
@@ -293,19 +255,11 @@ export const listVolunteersQueries = async (data: any) => {
     const response = await apiClient.get(
       `/volunteers/queries/list?page=${page}&limit=${limit}`
     );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to load queries");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to load queries",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while loading queries");
-    }
+    handleApiError(error, "An unexpected error occurred while loading queries");
   }
 };
 
@@ -314,18 +268,10 @@ export const deleteVolunteersQueries = async (queryId: number) => {
     const response = await apiClient.delete(
       `/volunteers/queries/delete/${queryId}`
     );
-    const responseData = response.data;
-
-    if (responseData.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to delete query");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to delete query",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting query");
-    }
+    handleApiError(error, "An unexpected error occurred while deleting query");
   }
 };

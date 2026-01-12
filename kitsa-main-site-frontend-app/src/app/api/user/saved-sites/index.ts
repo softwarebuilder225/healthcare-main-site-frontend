@@ -4,6 +4,7 @@ import {
   UpdateSavedSiteData,
   GetSavedSitesData,
 } from "@/types/sites/saved-site";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // PUT Saved Sites - Save/Update a site for user
 const UpdateSavedSiteSchema = Yup.object().shape({
@@ -15,18 +16,15 @@ export const updateSavedSite = async (data: UpdateSavedSiteData) => {
   try {
     await UpdateSavedSiteSchema.validate(data);
     const response = await apiClient.put("/user/saved-sites", data);
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to update saved site");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update saved site",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while updating saved site");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating saved site"
+    );
   }
 };
 
@@ -47,7 +45,6 @@ const GetSavedSitesSchema = Yup.object().shape({
 
 export const getSavedSites = async (data: GetSavedSitesData = {}) => {
   try {
-    console.log(data);
     await GetSavedSitesSchema.validate(data);
 
     // Build query parameters - only include defined values
@@ -74,19 +71,14 @@ export const getSavedSites = async (data: GetSavedSitesData = {}) => {
     const response = await apiClient.get("/user/saved-sites", {
       params,
     });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch saved sites");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch saved sites",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching saved sites"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching saved sites"
+    );
   }
 };

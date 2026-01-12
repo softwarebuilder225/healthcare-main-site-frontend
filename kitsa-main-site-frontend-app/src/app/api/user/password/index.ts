@@ -6,6 +6,7 @@ import {
   ChangePasswordResponse,
   SetPasswordData,
 } from "@/types/user";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // POST Change Password - Update user's password
 const ChangePasswordSchema = Yup.object().shape({
@@ -24,26 +25,21 @@ export const changePassword = async (
     await ChangePasswordSchema.validate(data);
 
     const response = await apiClient.post("/auth/change-password", data);
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to change password",
+    });
 
-    if (response.status === 200) {
-      return {
-        success: true,
-        message: "Password changed successfully",
-        ...response.data,
-      };
-    } else {
-      throw new Error(response.data.message || "Failed to change password");
-    }
+    return {
+      success: true,
+      message: "Password changed successfully",
+      ...responseData,
+    };
   } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details?.detail || "Invalid registration data"
-      );
-    } else {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error occurred";
-      throw new Error(errorMessage);
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while changing password"
+    );
   }
 };
 
@@ -54,21 +50,20 @@ export const setPassword = async (
     await SetPasswordSchema.validate(data);
 
     const response = await apiClient.post("/auth/set-password", data);
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to set password",
+    });
 
-    if (response.status === 200) {
-      return {
-        success: true,
-        message: "Password set successfully",
-        ...response.data,
-      };
-    } else {
-      throw new Error(response.data.message || "Failed to set password");
-    }
+    return {
+      success: true,
+      message: "Password set successfully",
+      ...responseData,
+    };
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while setting password");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while setting password"
+    );
   }
 };

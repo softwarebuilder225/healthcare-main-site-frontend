@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
 import { GetSiteListData, SiteListResponse, Site } from "@/types/sites/list";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // GET Site List - Retrieve site list with filters, pagination, and sorting
 const GetSiteListSchema = Yup.object().shape({
@@ -68,31 +69,28 @@ export const getSiteList = async (
     const response = await apiClient.get("/site/site_list_table", {
       params,
     });
+    const responseData = handleApiResponse<SiteListResponse>(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch site list data",
+    });
 
-    if (response.status === 200) {
-      const responseData = response.data;
-
-      // Apply data transformation like in the original route
-      if (responseData.data && responseData.data.sites) {
-        responseData.data.sites = responseData.data.sites.map((site: Site) => ({
-          ...site,
-          // Add formatted location for convenience
-          formattedLocation: `${site.city || ""}${
-            site.city && site.state ? ", " : ""
-          }${site.state || ""}`,
-          // Format other fields as needed
-        }));
-      }
-
-      return responseData;
-    } else {
-      throw new Error(response.data.error || "Failed to fetch site list data");
+    // Apply data transformation like in the original route
+    if (responseData.data && responseData.data.sites) {
+      responseData.data.sites = responseData.data.sites.map((site: Site) => ({
+        ...site,
+        // Add formatted location for convenience
+        formattedLocation: `${site.city || ""}${
+          site.city && site.state ? ", " : ""
+        }${site.state || ""}`,
+        // Format other fields as needed
+      }));
     }
+
+    return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while fetching site list");
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site list"
+    );
   }
 };
