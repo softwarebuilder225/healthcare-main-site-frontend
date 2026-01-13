@@ -55,6 +55,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "Enter site name",
             description: "Official name of the clinical trial site",
             required: true,
+            colSpan: 6,
             items: [],
           },
           {
@@ -66,6 +67,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "Enter PI name",
             description: "Name of the lead investigator",
             required: true,
+            colSpan: 6,
             items: [],
           },
           {
@@ -77,6 +79,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "MM/DD/YYYY",
             description: "When can you begin enrolling patients?",
             required: true,
+            colSpan: 6,
             items: [],
           },
           {
@@ -88,6 +91,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "Enter any additional information",
             description: "Please share any relevant details about your site's capabilities",
             required: false,
+            colSpan: 12,
             items: [],
           },
         ],
@@ -103,6 +107,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "Enter site name",
         description: "Official name of the clinical trial site",
         required: true,
+        colSpan: 6,
         items: [],
       },
       {
@@ -114,6 +119,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "Enter PI name",
         description: "Name of the lead investigator",
         required: true,
+        colSpan: 6,
         items: [],
       },
       {
@@ -125,6 +131,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "MM/DD/YYYY",
         description: "When can you begin enrolling patients?",
         required: true,
+        colSpan: 6,
         items: [],
       },
       {
@@ -136,6 +143,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "Enter any additional information",
         description: "Please share any relevant details about your site's capabilities",
         required: false,
+        colSpan: 12,
         items: [],
       },
     ],
@@ -165,6 +173,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "Enter facility name",
             description: "Name of the facility",
             required: true,
+            colSpan: 4,
             items: [],
           },
           {
@@ -176,6 +185,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "",
             description: "Select your facility type",
             required: true,
+            colSpan: 4,
             items: [
               "Academic Medical Center",
               "Community Hospital",
@@ -192,6 +202,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "Enter number",
             description: "Total cardiologists on staff",
             required: true,
+            colSpan: 4,
             items: [],
           },
         ],
@@ -210,6 +221,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "I confirm the site is GCP certified",
             description: "Check if your site has Good Clinical Practice certification",
             required: true,
+            colSpan: 6,
             items: [],
           },
           {
@@ -221,6 +233,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "",
             description: "Upload the PI's curriculum vitae",
             required: true,
+            colSpan: 6,
             items: [],
           },
         ],
@@ -236,6 +249,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "Enter facility name",
         description: "Name of the facility",
         required: true,
+        colSpan: 4,
         items: [],
       },
       {
@@ -247,6 +261,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "",
         description: "Select your facility type",
         required: true,
+        colSpan: 4,
         items: ["Academic Medical Center", "Community Hospital", "Private Practice", "Research Institute"],
       },
       {
@@ -258,6 +273,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "Enter number",
         description: "Total cardiologists on staff",
         required: true,
+        colSpan: 4,
         items: [],
       },
       {
@@ -269,6 +285,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "I confirm the site is GCP certified",
         description: "Check if your site has Good Clinical Practice certification",
         required: true,
+        colSpan: 6,
         items: [],
       },
       {
@@ -280,6 +297,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "",
         description: "Upload the PI's curriculum vitae",
         required: true,
+        colSpan: 6,
         items: [],
       },
     ],
@@ -309,6 +327,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "Enter name",
             description: "Primary contact for this study",
             required: true,
+            colSpan: 6,
             items: [],
           },
           {
@@ -320,6 +339,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "hh:mm aa",
             description: "Best time to reach you",
             required: false,
+            colSpan: 6,
             items: [],
           },
         ],
@@ -338,6 +358,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "",
             description: "Primary diabetes type treated at your site",
             required: true,
+            colSpan: 6,
             items: ["Type 1 Diabetes", "Type 2 Diabetes", "Gestational Diabetes", "All Types"],
           },
           {
@@ -349,6 +370,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "Enter number",
             description: "Average number of diabetic patients seen monthly",
             required: true,
+            colSpan: 6,
             items: [],
           },
         ],
@@ -367,6 +389,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "",
             description: "Has the study been approved by your IRB?",
             required: true,
+            colSpan: 6,
             items: [],
           },
           {
@@ -378,6 +401,7 @@ const initialForms: FeasibilityForm[] = [
             placeholder: "",
             description: "Check all available equipment at your site",
             required: true,
+            colSpan: 6,
             items: ["CT Scanner", "MRI", "PET Scanner", "Laboratory", "Infusion Center"],
           },
         ],
@@ -393,6 +417,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "Enter name",
         description: "Primary contact for this study",
         required: true,
+        colSpan: 6,
         items: [],
       },
       {
@@ -404,6 +429,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "",
         description: "Primary diabetes type treated at your site",
         required: true,
+        colSpan: 6,
         items: ["Type 1 Diabetes", "Type 2 Diabetes", "Gestational Diabetes", "All Types"],
       },
       {
@@ -415,6 +441,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "Enter number",
         description: "Average number of diabetic patients seen monthly",
         required: true,
+        colSpan: 6,
         items: [],
       },
       {
@@ -426,6 +453,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "hh:mm aa",
         description: "Best time to reach you",
         required: false,
+        colSpan: 6,
         items: [],
       },
       {
@@ -437,6 +465,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "",
         description: "Has the study been approved by your IRB?",
         required: true,
+        colSpan: 6,
         items: [],
       },
       {
@@ -448,6 +477,7 @@ const initialForms: FeasibilityForm[] = [
         placeholder: "",
         description: "Check all available equipment at your site",
         required: true,
+        colSpan: 6,
         items: ["CT Scanner", "MRI", "PET Scanner", "Laboratory", "Infusion Center"],
       },
     ],
