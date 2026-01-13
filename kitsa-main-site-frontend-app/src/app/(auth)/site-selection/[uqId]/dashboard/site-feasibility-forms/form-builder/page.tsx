@@ -7,6 +7,7 @@ import Modal from "@/components/ui/Modal";
 import SearchableDropdownField, {
   type SearchableDropdownFieldOption,
 } from "@/components/ui/SearchableDropdownField";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import {
   closestCenter,
   DndContext,
@@ -37,7 +38,8 @@ import {
   SwapOutlined,
 } from "@ant-design/icons";
 
-import { uid, type BuiltItem, type PaletteElement, type PaletteElementType } from "../../../../../../../types/form-builder";
+import { uid, type BuiltItem, type PaletteElement, type PaletteElementType } from "@/types/form-builder";
+import { getSiteSelectionDetail } from "@/app/api/site-selection";
 import {
   BuiltFormDropzone,
   FieldsetInput,
@@ -839,8 +841,59 @@ export default function SiteFeasibilityFormsBuilderPage() {
     });
   };
 
+
+  const [loading, setLoading] = useState(false);
+  const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
+
+  const fetchSiteSelectionDetails = async () => {
+    try {
+      const details = await getSiteSelectionDetail({
+        site_selection_id: parseInt(siteSelectionId),
+      });
+      setSiteSelectionDetails(details);
+    } catch (err: any) {
+      console.log("Error fetching site selection details:", err?.message);
+    }
+  };
+
+  // Initialize data
+  useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([
+          fetchSiteSelectionDetails(),
+        ]);
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initializeData();
+  }, []);
+
+  const breadcrumbLinks = [
+    { title: "Site Selection", to: "/site-selection" },
+    {
+      title: `${siteSelectionDetails?.trial_id || ""}`,
+      to: `/site-selection/${siteSelectionId}/dashboard`,
+    },
+    {
+      title: "Site Feasibility Forms",
+      to: `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`,
+    },
+    {
+      title: "Create Feasibility Form",
+    },
+  ];
+
   return (
     <div className="flex-1 min-h-0">
+      <Breadcrumbs
+        links={breadcrumbLinks}
+      />
       <Modal
         isOpen={isRegisterFieldModalOpen}
         onClose={closeRegisterFieldModal}
@@ -1007,7 +1060,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
         </div>
 
         {/* 3-column layout (left/center/right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[560px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left: Elements */}
           <aside className="lg:col-span-3 xl:col-span-3 border border-gray-200 rounded-lg bg-white p-4">
             <SectionTitle>Elements</SectionTitle>
@@ -1044,7 +1097,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
           {/* Center: Builder (match create page "Built Form" section pattern) */}
           <section className="lg:col-span-6 xl:col-span-6">
-            <div className="border border-dashed border-gray-300 rounded-lg bg-white p-4 min-h-[760px] lg:min-h-[820px] flex flex-col">
+            <div className="border border-dashed border-gray-300 rounded-lg bg-white p-4 flex flex-col">
               <div>
                 <SectionTitle>Form Title</SectionTitle>
                 <div className="mt-3">
@@ -1057,7 +1110,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
               </div>
 
               {workflowSteps.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center min-h-[520px]">
+                <div className="flex-1 flex items-center justify-center min-h-[420px]">
                   <button
                     type="button"
                     className="w-full max-w-2xl rounded-lg bg-gray-100 py-16 text-primary-600 hover:bg-gray-200 transition-colors"

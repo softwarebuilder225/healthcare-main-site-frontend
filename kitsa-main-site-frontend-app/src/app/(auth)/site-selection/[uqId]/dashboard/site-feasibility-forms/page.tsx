@@ -1,15 +1,17 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import {
   PlusOutlined,
   EyeOutlined,
   CopyOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
+import { getSiteSelectionDetail } from "@/app/api/site-selection";
 import type { BuiltItem } from "@/types/form-builder";
 import { FormPreviewModal } from "./form-builder/FormPreviewModal";
 
@@ -620,8 +622,54 @@ export default function SiteFeasibilityForms() {
     },
   ];
 
+  const [loading, setLoading] = useState(false);
+  const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
+
+  const fetchSiteSelectionDetails = async () => {
+    try {
+      const details = await getSiteSelectionDetail({
+        site_selection_id: parseInt(siteSelectionId),
+      });
+      setSiteSelectionDetails(details);
+    } catch (err: any) {
+      console.log("Error fetching site selection details:", err?.message);
+    }
+  };
+
+  // Initialize data
+  useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([
+          fetchSiteSelectionDetails(),
+        ]);
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initializeData();
+  }, []);
+
+  const breadcrumbLinks = [
+    { title: "Site Selection", to: "/site-selection" },
+    {
+      title: `${siteSelectionDetails?.trial_id || ""}`,
+      to: `/site-selection/${siteSelectionId}/dashboard`,
+    },
+    {
+      title: "Site Feasibility Forms",
+    },
+  ];
+
   return (
     <div className="flex-1 min-h-0">
+      <Breadcrumbs
+        links={breadcrumbLinks}
+      />
       <FormPreviewModal
         isOpen={isPreviewOpen}
         onClose={() => {
@@ -701,6 +749,7 @@ export default function SiteFeasibilityForms() {
             columns={columns as any}
             isBasicTable={true}
             data={forms as any}
+            loading={loading}
             filters={[]}
             onFilterChange={() => { }}
             onApplyFilters={() => { }}
