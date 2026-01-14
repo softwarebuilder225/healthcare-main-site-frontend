@@ -25,6 +25,7 @@ export interface FilterState {
 export interface SiteOption {
   id: string;
   name: string;
+  profile_id: string;
   address?: string;
   isRegister?: boolean;
 }
