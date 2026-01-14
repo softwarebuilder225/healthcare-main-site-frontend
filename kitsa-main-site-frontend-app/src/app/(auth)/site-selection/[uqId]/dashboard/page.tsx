@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined, LoadingOutlined, FileTextOutlined } from "@ant-design/icons";
+import { DeleteOutlined, LoadingOutlined, FileTextOutlined, SendOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -10,12 +10,13 @@ import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import { showSuccessToast } from "@/components/ui/Toast";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   getSiteSelectionSites,
   updateSiteSelectionSite,
+  addSiteSelectionActivity,
   deleteSiteFromSiteSelection,
   getSiteSelectionDetail,
   getSiteSelectionStatistics,
@@ -25,6 +26,8 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import AddNewSiteModal from "./AddNewSiteModal";
 import { SiteSelectionSiteRecord } from "@/types/site-selection";
+import Select from "@/components/ui/Select";
+import { initialForms as siteFeasibilityInitialForms } from "./site-feasibility-forms/initialForms";
 
 export default function SiteSelectionDashboardPage() {
   const router = useRouter();
@@ -124,6 +127,9 @@ export default function SiteSelectionDashboardPage() {
 
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [selectedRows, setSelectedRows] = useState<
+    Record<number | string, boolean>
+  >({});
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -133,6 +139,15 @@ export default function SiteSelectionDashboardPage() {
       setPagination((p) => ({ ...p, pageSize, page: 1 })),
   });
   const [search, setSearch] = useState("");
+
+  // Send Feasibility Form modal state
+  const [showSendFeasibilityModal, setShowSendFeasibilityModal] =
+    useState(false);
+  const [isSendingFeasibilityForm, setIsSendingFeasibilityForm] =
+    useState(false);
+  const [selectedFeasibilityForm, setSelectedFeasibilityForm] = useState<
+    { label: string; value: number } | null
+  >(null);
 
   // Add New Site Modal State
   const [showAddSiteModal, setShowAddSiteModal] = useState(false);
@@ -338,6 +353,84 @@ export default function SiteSelectionDashboardPage() {
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
+
+  useEffect(() => {
+    setSelectedRows({});
+  }, [pagination.page, pagination.pageSize]);
+
+  const handleRowSelectionChange = (
+    newSelectedRows: Record<number | string, boolean>
+  ) => {
+    const cleanedSelectedRows = Object.fromEntries(
+      Object.entries(newSelectedRows).filter(([_, value]) => value === true)
+    );
+    setSelectedRows(cleanedSelectedRows);
+  };
+
+  const selectedSiteSelectionSiteIds = useMemo(() => {
+    return Object.keys(selectedRows)
+      .map((k) => Number(k))
+      .filter((n) => Number.isFinite(n));
+  }, [selectedRows]);
+
+  const feasibilityFormOptions = useMemo(
+    () =>
+      siteFeasibilityInitialForms.map((f) => ({
+        label: f.name,
+        value: f.id,
+      })),
+    []
+  );
+
+  const handleOpenSendFeasibilityModal = () => {
+    setShowSendFeasibilityModal(true);
+  };
+
+  const handleCloseSendFeasibilityModal = () => {
+    if (isSendingFeasibilityForm) return;
+    setShowSendFeasibilityModal(false);
+    setSelectedFeasibilityForm(null);
+  };
+
+  const handleConfirmSendFeasibilityForm = async () => {
+    if (!selectedFeasibilityForm) {
+      showErrorToast("Please select a feasibility form to send.");
+      return;
+    }
+    if (selectedSiteSelectionSiteIds.length < 1) {
+      showErrorToast("Please select 1 or more sites.");
+      return;
+    }
+
+    setIsSendingFeasibilityForm(true);
+    try {
+      await Promise.all(
+        selectedSiteSelectionSiteIds.map((site_selection_site_id) =>
+          addSiteSelectionActivity({
+            site_selection_site_id,
+            activity_type: "send_feasibility_form",
+            activity_detail: `Send feasibility form: ${selectedFeasibilityForm.label}`,
+            activity_info: {
+              feasibility_form_id: selectedFeasibilityForm.value,
+              feasibility_form_name: selectedFeasibilityForm.label,
+              site_selection_id: Number(siteSelectionId),
+            },
+            priority: "medium",
+          })
+        )
+      );
+
+      showSuccessToast(
+        `Sent "${selectedFeasibilityForm.label}" to ${selectedSiteSelectionSiteIds.length} site(s).`
+      );
+      handleCloseSendFeasibilityModal();
+    } catch (error: any) {
+      console.error(error);
+      showErrorToast(error?.message || "Failed to send feasibility form.");
+    } finally {
+      setIsSendingFeasibilityForm(false);
+    }
+  };
 
   // Store feasibility data for all sites when sites data changes
   useEffect(() => {
@@ -658,20 +751,36 @@ export default function SiteSelectionDashboardPage() {
     // },
   ];
 
+  const feasibilityMenuItems = [
+    {
+      id: "send-feasibility-form",
+      label: "Send Feasibility Form",
+      buttonType: "primary" as const,
+      customIcon: <SendOutlined />,
+      onClick: handleOpenSendFeasibilityModal,
+      disabled: selectedSiteSelectionSiteIds.length < 1,
+    },
+    {
+      id: "site-feasibility-form",
+      label: "Site Feasibility Form",
+      buttonType: "primary" as const,
+      customIcon: <FileTextOutlined />,
+      onClick: () => {
+        router.push(
+          `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
+        );
+      },
+    },
+  ];
+
   const tableButtons = [
     ...(isKitsaAdmin
       ? [
         {
-          onClick: () => {
-            router.push(
-              `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
-            );
-          },
-          ariaLabel: "site-feasibility-form",
-          title: "Site Feasibility Form",
-          variant: "secondary" as const,
-          className: "bg-[#e26a36] hover:bg-[#c55a2d] text-white shadow-none",
-          icon: <FileTextOutlined />
+          type: "ActionButton",
+          title: "Actions",
+          menuItems: feasibilityMenuItems,
+          defaultSelected: "send-feasibility-form",
         },
         {
           onClick: () => {
@@ -808,8 +917,44 @@ export default function SiteSelectionDashboardPage() {
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
+          selectableRows={true}
+          isMultipleSelectable={true}
+          selectedRows={selectedRows}
+          onRowSelectionChange={handleRowSelectionChange}
         />
       </MainCard>
+
+      {/* Send Feasibility Form Modal */}
+      <ConfirmModal
+        isOpen={showSendFeasibilityModal}
+        onClose={handleCloseSendFeasibilityModal}
+        title="Send Feasibility Form"
+        description={
+          <div className="space-y-3">
+            <div className="text-sm text-gray-700">
+              Select the feasibility form to send to {selectedSiteSelectionSiteIds.length} site(s).
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 block mb-2">
+                Site Feasibility Form
+              </label>
+              <Select
+                options={feasibilityFormOptions}
+                value={selectedFeasibilityForm}
+                onChange={(val) => setSelectedFeasibilityForm(val as any)}
+                placeholder="Select a form..."
+                isClearable={true}
+              />
+            </div>
+          </div>
+        }
+        loading={isSendingFeasibilityForm}
+        onConfirm={handleConfirmSendFeasibilityForm}
+        confirmText="Confirm"
+        cancelText="Cancel"
+        confirmLoadingEndIcon={<LoadingOutlined className="ml-2" />}
+        disableBackdropClose={true}
+      />
 
       {/* Add New Site Modal */}
       <AddNewSiteModal
