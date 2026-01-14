@@ -18,7 +18,10 @@ interface SiteSearchBoxProps {
   selectedSite?: { id: number; name: string; address?: string } | null;
 }
 
-export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearchBoxProps) {
+export default function SiteSearchBox({
+  onSiteSelect,
+  selectedSite,
+}: SiteSearchBoxProps) {
   const router = useRouter();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,6 +40,7 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
 
   const registerOption: SiteOption = {
     id: "__register__",
+    profile_id: "__register__",
     name: "Register New Site",
     isRegister: true,
   };
@@ -60,12 +64,12 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
     setError(null);
     setPreventSearch(false);
     setHasSelectedResult(false);
-    
+
     // Clear the selected site in the parent component
     if (onSiteSelect) {
       onSiteSelect(null as any);
     }
-    
+
     inputRef.current?.focus();
   };
 
@@ -76,7 +80,7 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
     // Reset selection state when user starts typing
     setHasSelectedResult(false);
     setPreventSearch(false);
-    
+
     // Clear the selected site if user is typing
     if (onSiteSelect && selectedSite) {
       onSiteSelect(null as any);
@@ -131,7 +135,7 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
       setQuery(result.name);
       setIsOpen(false);
       setSelectedIndex(-1);
-      router.push(`/s/site_id-${result.id}`);
+      router.push(`/s/${result.profile_id}`);
     }
   };
 
@@ -182,10 +186,11 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
       <div
         key={result.id}
         onClick={() => handleResultSelect(result)}
-        className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${index === selectedIndex
-          ? "bg-blue-50 border-l-4 border-blue-500"
-          : "hover:bg-gray-50"
-          }`}
+        className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${
+          index === selectedIndex
+            ? "bg-blue-50 border-l-4 border-blue-500"
+            : "hover:bg-gray-50"
+        }`}
       >
         {result.isRegister && (
           <Plus size={14} className="text-blue-600 mr-2 flex-shrink-0" />
@@ -197,8 +202,9 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
             </div>
           )}
           <div
-            className={`font-medium flex text-start ${result.isRegister ? "text-blue-600" : "text-gray-900"
-              }`}
+            className={`font-medium flex text-start ${
+              result.isRegister ? "text-blue-600" : "text-gray-900"
+            }`}
           >
             {result.name}
           </div>
@@ -262,6 +268,7 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
           .map((site: any) => ({
             id: site.site_id,
             name: site.name,
+            profile_id: site.profile_id,
             address: site.formatted_address,
           }));
       }
@@ -329,7 +336,11 @@ export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearch
             onKeyDown={handleKeyDown}
             onFocus={handleInputFocus}
             onClick={handleInputClick}
-            placeholder={hasSelectedResult || selectedSite ? "Click to search for a different site..." : "Enter your site name or address..."}
+            placeholder={
+              hasSelectedResult || selectedSite
+                ? "Click to search for a different site..."
+                : "Enter your site name or address..."
+            }
             className="site-search-input rounded-full focus:outline-none focus:border-transparent"
             style={getInputStyling()}
           />
