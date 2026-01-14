@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   default as ReactSelect,
   StylesConfig,
@@ -10,6 +10,15 @@ interface SelectProps extends ReactSelectProps {
 }
 
 const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
+  const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(
+    null
+  );
+
+  useEffect(() => {
+    // Avoid SSR issues; portal only when document is available.
+    setMenuPortalTarget(document.body);
+  }, []);
+
   // Base styles for the Select component
   const baseStyles: StylesConfig = {
     control: (provided: any, state: any) => ({
@@ -48,6 +57,11 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
       borderRadius: "10px",
       boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
       zIndex: 20,
+    }),
+    menuPortal: (provided: any) => ({
+      ...provided,
+      // Needs to be above modal/backdrop layers.
+      zIndex: 1000,
     }),
     menuList: (provided: any) => ({
       ...provided,
@@ -96,10 +110,26 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
           const userMenuListStyles = styles.menuList?.(provided, state) || {};
           return { ...baseMenuListStyles, ...userMenuListStyles };
         },
+        menuPortal: (provided: any, state: any) => {
+          const baseMenuPortalStyles =
+            baseStyles.menuPortal?.(provided, state) || {};
+          const userMenuPortalStyles =
+            styles.menuPortal?.(provided, state) || {};
+          return { ...baseMenuPortalStyles, ...userMenuPortalStyles };
+        },
       }
     : baseStyles;
 
-  return <ReactSelect styles={mergedStyles} {...otherProps} />;
+  const selectProps: ReactSelectProps = {
+    ...otherProps,
+    styles: mergedStyles,
+    // Prevent dropdowns from being clipped inside overflow-hidden containers
+    // (common in modals, drawers, cards).
+    menuPortalTarget: menuPortalTarget ?? undefined,
+    menuPosition: otherProps.menuPosition ?? "fixed",
+  };
+
+  return <ReactSelect {...selectProps} />;
 };
 
 export default Select;
