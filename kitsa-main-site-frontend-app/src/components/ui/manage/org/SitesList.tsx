@@ -14,6 +14,12 @@ interface Site {
   profile_id: string;
   name?: string;
   kitsa_id?: string;
+  // Counts may be returned either at top-level (current API)
+  // or nested under statistics (legacy shape)
+  recruiting_trials_count?: number;
+  unique_sponsors_count?: number;
+  unique_conditions_count?: number;
+  total_trials_count?: number;
   city?: string;
   state?: string;
   zip?: string;
@@ -92,8 +98,7 @@ export default function SitesList({
       await new Promise((resolve) => setTimeout(resolve, 300));
 
       showSuccessToast(
-        `Site visibility ${
-          newVisibility ? "enabled" : "disabled"
+        `Site visibility ${newVisibility ? "enabled" : "disabled"
         } successfully!`
       );
     } catch (error: any) {
@@ -150,8 +155,13 @@ export default function SitesList({
             site?.kitsa_id ||
             site?.profile_id ||
             "Unknown Facility";
-          const trialCount = site?.statistics?.recruiting_trials_count ?? 0;
-          const hasActiveTrials = trialCount > 0;
+          const totalTrialsCount =
+            site?.total_trials_count ?? site?.statistics?.total_trials_count ?? 0;
+          const recruitingTrialsCount =
+            site?.recruiting_trials_count ??
+            site?.statistics?.recruiting_trials_count ??
+            0;
+          const hasActiveTrials = recruitingTrialsCount > 0;
           const isToggling = togglingSites.has(site.profile_id);
 
           return (
@@ -194,7 +204,7 @@ export default function SitesList({
                   <div className="w-2 h-2 rounded-full bg-green-500"></div>
                 )}
                 <span className="text-sm text-gray-500">
-                  {trialCount} trial{trialCount !== 1 ? "s" : ""}
+                  {totalTrialsCount} trial{totalTrialsCount !== 1 ? "s" : ""}
                 </span>
               </div>
 
