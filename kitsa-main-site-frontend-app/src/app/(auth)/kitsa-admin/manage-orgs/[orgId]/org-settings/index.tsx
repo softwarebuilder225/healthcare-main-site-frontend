@@ -1,19 +1,20 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 
 import Table from "@/components/ui/table/Table";
 import { OrganizationData } from "@/types/org";
-import { getOrgInfo } from "@/app/api/organization";
 
 import ProfileImage from "@/components/ui/ProfileImage";
 import Button from "@/components/ui/Button";
 
 export default function OrganizationManagementSection({
   activeOrganization,
+  organizationData,
   setPageNotification,
 }: {
   activeOrganization: any;
+  organizationData: OrganizationData | null;
   setPageNotification: React.Dispatch<
     React.SetStateAction<{
       type: "success" | "error" | "info";
@@ -23,7 +24,7 @@ export default function OrganizationManagementSection({
 }) {
   const router = useRouter();
 
-  const [data, setData] = useState<OrganizationData[]>([]);
+  const data: OrganizationData[] = organizationData ? [organizationData] : [];
 
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization?.id) return true;
@@ -74,13 +75,12 @@ export default function OrganizationManagementSection({
       sortable: true,
       renderCell: (row: OrganizationData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.org_type === "kitsa"
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
               ? "bg-orange-100 text-orange-800"
               : row.org_type === "company"
-              ? "bg-blue-100 text-blue-800"
-              : "bg-green-100 text-green-800"
-          }`}
+                ? "bg-blue-100 text-blue-800"
+                : "bg-green-100 text-green-800"
+            }`}
         >
           {row.org_type}
         </span>
@@ -166,67 +166,6 @@ export default function OrganizationManagementSection({
     },
   ];
 
-  const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-
-  useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      try {
-        await fetchOrganizationData(Number(activeOrganization?.id));
-      } catch (error) {
-        console.log("Error initializing data: " + error);
-      } finally {
-        setLoading(false);
-        setIsInitialLoad(false);
-      }
-    };
-    initializeData();
-  }, []);
-
-  const fetchOrganizationData = async (orgId: number) => {
-    setLoading(true);
-    try {
-      const responseData = await getOrgInfo({ org_id: Number(orgId) });
-
-      if (responseData?.status === "success" && responseData?.data) {
-        const orgData = responseData.data;
-        // Map the response to match OrganizationData structure
-        const mappedOrg: OrganizationData = {
-          id: orgData.id,
-          org_uq_id: orgData.org_uq_id,
-          profile_id: orgData.profile_id || "",
-          name: orgData.name,
-          org_type: orgData.org_type,
-          description: orgData.description || null,
-          website: orgData.website || null,
-          logo_url: orgData.logo_url || null,
-          address: orgData.address || {
-            address1: null,
-            address2: null,
-            city: null,
-            state: null,
-            postal_code: null,
-            country: null,
-          },
-          contact: {
-            phone: orgData.phone || null,
-            email: orgData.email || null,
-          },
-        };
-        setData([mappedOrg]);
-      }
-    } catch (err: any) {
-      console.error("Error fetching organizations:", err);
-      setPageNotification({
-        type: "error",
-        text: err?.message || "Failed to fetch organizations",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="flex-1 min-h-0">
       <div>
@@ -241,12 +180,12 @@ export default function OrganizationManagementSection({
             id={"organization-management-table"}
             columns={columns}
             data={data}
-            loading={loading}
+            loading={false}
             filters={[]}
-            onFilterChange={() => {}}
-            onApplyFilters={() => {}}
-            onResetFilters={() => {}}
-            onRemoveFilter={() => {}}
+            onFilterChange={() => { }}
+            onApplyFilters={() => { }}
+            onResetFilters={() => { }}
+            onRemoveFilter={() => { }}
             isBasicTable={true}
           />
         </div>

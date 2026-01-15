@@ -11,7 +11,7 @@ import {
 const GetOrgUsersDataSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  org_id: Yup.string(),
+  org_id: Yup.number().optional(),
 });
 
 const AdminAddUserFormDataSchema = Yup.object().shape({
