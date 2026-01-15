@@ -348,15 +348,39 @@ export const deleteTeamMembers = async (
   user_ids: number[]
 ) => {
   await deleteTeamMembersSchema.validate({ my_trials_id, user_ids });
-  const response = await apbApiClient.delete(
-    `/my-trials/team/${my_trials_id}`,
-    {
-      data: { my_trials_id, user_ids },
-    }
-  );
+  // Backend: PUT /team/{my_trials_id}/delete
+  // The backend overrides my_trials_id from the path and fills user_id from auth context.
+  const response = await apbApiClient.put(`/my-trials/team/${my_trials_id}/delete`, {
+    my_trials_id,
+    user_ids,
+  });
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete team members");
   }
+  return response.data?.data;
+};
+
+// Delete a single team member
+export const deleteSingleTeamMember = async (
+  my_trials_id: number,
+  user_id_to_delete: number
+) => {
+  await Yup.object({
+    my_trials_id: Yup.number().required(),
+    user_id_to_delete: Yup.number().required(),
+  }).validate({ my_trials_id, user_id_to_delete });
+
+  // Backend: DELETE /team/{my_trials_id}/members/{user_id_to_delete}
+  const response = await apbApiClient.delete(
+    `/my-trials/team/${my_trials_id}/members/${user_id_to_delete}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to delete the team member"
+    );
+  }
+
   return response.data?.data;
 };
 
