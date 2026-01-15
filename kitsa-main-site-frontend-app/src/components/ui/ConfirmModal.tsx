@@ -151,7 +151,7 @@ export default function ConfirmModal({
       tabIndex={-1}
     >
       <div
-        className={`bg-white rounded-lg max-w-md w-full overflow-hidden shadow-xl ${contentClassName}`}
+        className={`bg-white rounded-[20px] max-w-md w-full overflow-hidden shadow-xl ${contentClassName}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
