@@ -557,8 +557,8 @@ export default function UserManagementPage() {
       renderCell: (row: OrgUserData) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
-              ? "bg-green-100 text-green-800"
-              : "bg-red-100 text-red-800"
+            ? "bg-green-100 text-green-800"
+            : "bg-red-100 text-red-800"
             }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
@@ -861,13 +861,6 @@ export default function UserManagementPage() {
 
   return (
     <div className="flex-1 min-h-0">
-      <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">User Management</h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Browse and manage all users across organizations in the system.
-        </p>
-      </div>
-
       {/* Page-level message banner */}
       {pageMessage && (
         <InlineMessage

@@ -83,14 +83,14 @@ export default function TrialMembersPage({
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
         ? trialMembers.filter(
-            (member) =>
-              member.role
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.created_at || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0
-          )
+          (member) =>
+            member.role
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.created_at || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0
+        )
         : trialMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredTrialMembers(
@@ -136,10 +136,10 @@ export default function TrialMembersPage({
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-            }
+            ...f,
+            value:
+              f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
           : f
       )
     );
@@ -170,7 +170,7 @@ export default function TrialMembersPage({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -352,8 +352,10 @@ export default function TrialMembersPage({
   return (
     <div className="flex-1 min-h-0">
       <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">Trial Management</h2>
-        <p className="text-sm text-gray-600 mt-1">Edit Trial Members.</p>
+        <h2 className="text-lg font-medium text-gray-800">Trial Member Management</h2>
+        <p className="text-sm text-gray-600 mt-1">
+          Manage members who have access to this trial.
+        </p>
       </div>
       <div className="flex-1 min-h-0">
         <Table
@@ -377,9 +379,8 @@ export default function TrialMembersPage({
               isOpen={showDeleteModal}
               onClose={() => setShowDeleteModal(false)}
               title="Confirm to delete the member"
-              description={`Are you sure to delete ${
-                curMember?.details?.name || curMember.user_id
-              }(${curMember.role})?`}
+              description={`Are you sure to delete ${curMember?.details?.name || curMember.user_id
+                }(${curMember.role})?`}
               loading={isDeleting}
               onConfirm={deleteMemberHandler}
             />
