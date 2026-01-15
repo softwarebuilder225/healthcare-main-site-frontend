@@ -79,7 +79,7 @@ export default function OrganizationManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -230,13 +230,26 @@ export default function OrganizationManagementPage() {
         className="flex items-center gap-2"
         onClick={(e) => e.stopPropagation()}
       >
-        <TextField
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          readOnly={!edit}
-          disabled={disabled || saving}
-          className="min-w-[220px]"
-        />
+        {edit ? (
+          <TextField
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            disabled={disabled || saving}
+            className="w-[180px] max-w-[180px]"
+          />
+        ) : value?.trim() ? (
+          <Link
+            href={`/manage-org/${value.trim()}`}
+            className="text-[#1677FF] hover:underline cursor-pointer block max-w-[160px] truncate"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={value.trim()}
+          >
+            {value.trim()}
+          </Link>
+        ) : (
+          <span className="text-gray-400 block max-w-[160px]">—</span>
+        )}
         {edit ? (
           <>
             <button
@@ -315,7 +328,7 @@ export default function OrganizationManagementPage() {
       renderCell: (row: any) => {
         return isKitsaAdmin ? (
           <Link
-            href={`/manage-org/${row?.profile_id}`}
+            href={`/kitsa-admin/manage-orgs/${row?.id}`}
             className="text-[#1677FF] hover:underline cursor-pointer"
             target="_blank"
           >
@@ -339,11 +352,10 @@ export default function OrganizationManagementPage() {
       sortable: true,
       renderCell: (row: OrganizationData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.org_type === "kitsa"
-              ? "bg-orange-100 text-orange-800"
-              : "bg-blue-100 text-blue-800"
-          }`}
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
+            ? "bg-orange-100 text-orange-800"
+            : "bg-blue-100 text-blue-800"
+            }`}
         >
           {row.org_type}
         </span>
@@ -353,6 +365,7 @@ export default function OrganizationManagementPage() {
       label: "Profile ID",
       accessor: "profile_id",
       sortable: true,
+      width: "160px",
       renderCell: (row: OrganizationData) => (
         <ProfileIdCell
           row={row}
@@ -366,7 +379,7 @@ export default function OrganizationManagementPage() {
             );
             // if active org matches, refresh active org data to keep header in sync
             if (activeOrganization?.org_uq_id === row.org_uq_id && user?.id) {
-              fetchUserOrgData(user.id).catch(() => {});
+              fetchUserOrgData(user.id).catch(() => { });
               window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
             }
           }}
@@ -599,15 +612,15 @@ export default function OrganizationManagementPage() {
 
       const payload = isReset
         ? {
-            org_type: undefined,
-            name: undefined,
-            website: undefined,
-          }
+          org_type: undefined,
+          name: undefined,
+          website: undefined,
+        }
         : {
-            org_type: getFilterValue("org_type", undefined),
-            name: getFilterValue("name", undefined),
-            website: getFilterValue("website", undefined),
-          };
+          org_type: getFilterValue("org_type", undefined),
+          name: getFilterValue("name", undefined),
+          website: getFilterValue("website", undefined),
+        };
 
       // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
@@ -680,9 +693,9 @@ export default function OrganizationManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );
@@ -709,16 +722,6 @@ export default function OrganizationManagementPage() {
 
   return (
     <div className="flex-1 min-h-0">
-      {" "}
-      {/* min-h-0 prevents flex overflow */}
-      <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
-          Organization Management
-        </h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Browse and manage organizations in the system.
-        </p>
-      </div>
       <div className="flex-1 min-h-0">
         <Table
           id={"organization-management-table"}

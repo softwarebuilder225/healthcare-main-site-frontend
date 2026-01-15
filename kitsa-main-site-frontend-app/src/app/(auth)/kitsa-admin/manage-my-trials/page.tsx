@@ -94,7 +94,7 @@ export default function ManageMyTrialsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -328,13 +328,13 @@ export default function ManageMyTrialsPage() {
         status: isReset
           ? []
           : (filters.find((f) => f.key === "status")?.value || []).map(
-              (v: any) => v.value
-            ),
+            (v: any) => v.value
+          ),
         tags: isReset
           ? []
           : (filters.find((f) => f.key === "tags")?.value || []).map(
-              (v: any) => v.value
-            ),
+            (v: any) => v.value
+          ),
         page: pagination.page - 1,
         limit: pagination.pageSize,
       };
@@ -404,13 +404,13 @@ export default function ManageMyTrialsPage() {
           f.key === "status"
             ? statusOptions
             : f.key === "tags"
-            ? availableTags
-            : f.key === "org_id"
-            ? organizations.map((org) => ({
-                label: org.name,
-                value: org.org_id,
-              }))
-            : [],
+              ? availableTags
+              : f.key === "org_id"
+                ? organizations.map((org) => ({
+                  label: org.name,
+                  value: org.org_id,
+                }))
+                : [],
       }))
     );
     if (typeof window !== "undefined") {
@@ -425,10 +425,10 @@ export default function ManageMyTrialsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-            }
+            ...f,
+            value:
+              f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
           : f
       )
     );
@@ -464,6 +464,14 @@ export default function ManageMyTrialsPage() {
 
   return (
     <div className="w-full flex-1 min-h-0">
+      <div className="mb-2 md:mb-4">
+        <h1 className="text-xl font-medium text-[#262626]">
+          Manage My Trials
+        </h1>
+        <p className="text-sm text-gray-500">
+          View and manage your clinical trials.
+        </p>
+      </div>
       <div className="flex-1 min-h-0">
         <Table
           id={"my-trials-table"}
