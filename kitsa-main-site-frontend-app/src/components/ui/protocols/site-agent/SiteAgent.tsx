@@ -1098,27 +1098,48 @@ function mergeMetadata(a?: any, b?: any): any | undefined {
 // Helper: format various payloads into a single line for UI
 function buildProgressLine(payload: any): string | null {
   const type = payload?.type;
+
+  // Check if payload has content directly (new unified format)
+  if (typeof payload?.content === "string" && payload.content.trim()) {
+    return payload.content.trim();
+  }
+
+  // Check if payload has message directly
+  if (typeof payload?.message === "string" && payload.message.trim()) {
+    // Try parsing as JSON first (for backward compatibility)
+    const parsed = safeParseJSON(payload.message);
+    if (parsed && typeof parsed === "object") {
+      const content = parsed.content || parsed.message || parsed.status;
+      if (typeof content === "string" && content.trim()) {
+        return content.trim();
+      }
+    }
+    // If not JSON, use message directly
+    return payload.message.trim();
+  }
+
+  // Legacy: try parsing message as JSON string
   const raw = payload?.message;
-  if (typeof raw !== "string") return null;
+  if (typeof raw === "string") {
+    const parsed = safeParseJSON(raw) || {};
+    const meta = parsed.metadata ?? {};
 
-  const parsed = safeParseJSON(raw) || {};
-  const meta = parsed.metadata ?? {};
+    const primary =
+      (typeof parsed.content === "string" && parsed.content.trim()) ||
+      (typeof parsed.message === "string" && parsed.message.trim()) ||
+      (typeof parsed.status === "string" && parsed.status.trim()) ||
+      (typeof parsed.step === "string" && parsed.step.trim()) ||
+      (typeof parsed.stage === "string" && parsed.stage.trim()) ||
+      (typeof parsed.info === "string" && parsed.info.trim()) ||
+      "";
 
-  const primary =
-    (typeof parsed.content === "string" && parsed.content.trim()) ||
-    (typeof parsed.message === "string" && parsed.message.trim()) ||
-    (typeof parsed.status === "string" && parsed.status.trim()) ||
-    (typeof parsed.step === "string" && parsed.step.trim()) ||
-    (typeof parsed.stage === "string" && parsed.stage.trim()) ||
-    (typeof parsed.info === "string" && parsed.info.trim()) ||
-    "";
+    if (primary) return primary;
 
-  if (primary) return primary;
-
-  // If we have an error in metadata, surface it
-  const errText = extractErrorMessage(meta?.error ?? parsed?.error);
-  if (type === "error" || errText) {
-    return `Error: ${errText || "An unexpected error occurred."}`;
+    // If we have an error in metadata, surface it
+    const errText = extractErrorMessage(meta?.error ?? parsed?.error);
+    if (type === "error" || errText) {
+      return `Error: ${errText || "An unexpected error occurred."}`;
+    }
   }
 
   // Friendly fallbacks by type when content is empty
@@ -1126,7 +1147,13 @@ function buildProgressLine(payload: any): string | null {
     case "tool_call_start":
       return "Starting tool…";
     case "tool_call":
+      // Try to extract tool name from metadata
+      if (payload?.metadata?.tool_name) {
+        return `Using tool: ${payload.metadata.tool_name}`;
+      }
       return "Running tool…";
+    case "tool_result":
+      return "Tool completed";
     case "output":
       return "Generating answer…";
     case "done":
