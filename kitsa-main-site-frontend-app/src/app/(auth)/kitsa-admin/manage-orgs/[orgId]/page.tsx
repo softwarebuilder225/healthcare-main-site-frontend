@@ -7,6 +7,7 @@ import UserManagementSection from "./org-users";
 import OrganizationManagementSection from "./org-settings";
 import { getOrgInfo } from "@/app/api/organization";
 import { UserOrg } from "@/types/auth";
+import { OrganizationData } from "@/types/org";
 
 export default function UserManagementPage() {
   const params = useParams();
@@ -16,6 +17,9 @@ export default function UserManagementPage() {
     : Number(orgIdParam);
 
   const [activeOrganization, setActiveOrganization] = useState<UserOrg | null>(
+    null
+  );
+  const [organizationData, setOrganizationData] = useState<OrganizationData | null>(
     null
   );
   const [isOrgLoading, setIsOrgLoading] = useState<boolean>(true);
@@ -71,17 +75,15 @@ export default function UserManagementPage() {
           throw new Error(response?.message || "Failed to load organization");
         }
 
-        const merged: UserOrg = {
-          id: String(orgData.id ?? orgId),
+        const mappedOrg: OrganizationData = {
+          id: orgData.id ?? orgId,
+          org_uq_id: orgData.org_uq_id,
+          profile_id: orgData.profile_id || "",
           name: orgData.name,
           org_type: orgData.org_type,
-          org_uq_id: orgData.org_uq_id,
-          is_active: true,
-          logo_url: orgData.logo_url ?? null,
-          role: roleSourceOrg?.role || "viewer",
-          user_id: roleSourceOrg?.user_id || 0,
           description: orgData.description ?? null,
           website: orgData.website ?? null,
+          logo_url: orgData.logo_url ?? null,
           address:
             orgData.address ||
             ({
@@ -98,12 +100,29 @@ export default function UserManagementPage() {
           },
         };
 
+        const merged: UserOrg = {
+          id: String(mappedOrg.id ?? orgId),
+          name: mappedOrg.name,
+          org_type: mappedOrg.org_type,
+          org_uq_id: mappedOrg.org_uq_id,
+          is_active: true,
+          logo_url: mappedOrg.logo_url ?? null,
+          role: roleSourceOrg?.role || "viewer",
+          user_id: roleSourceOrg?.user_id || 0,
+          description: mappedOrg.description ?? null,
+          website: mappedOrg.website ?? null,
+          address: mappedOrg.address as any,
+          contact: mappedOrg.contact,
+        };
+
         if (isMounted) {
           setActiveOrganization(merged);
+          setOrganizationData(mappedOrg);
         }
       } catch (err: any) {
         if (isMounted) {
           setActiveOrganization(null);
+          setOrganizationData(null);
           setPageNotification({
             type: "error",
             text: err?.message || "Failed to load organization",
@@ -150,6 +169,7 @@ export default function UserManagementPage() {
         <>
           <OrganizationManagementSection
             activeOrganization={activeOrganization}
+            organizationData={organizationData}
             setPageNotification={setPageNotification}
           />
           <div className="my-6" />
