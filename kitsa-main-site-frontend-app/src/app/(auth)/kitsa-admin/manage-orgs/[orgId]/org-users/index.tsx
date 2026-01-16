@@ -24,12 +24,12 @@ import {
   GetOrgUsersData,
 } from "@/types/org";
 import {
-  getCustomerOrgUsers,
+  getOrgUsers,
   addOrgUser,
   deleteOrgUser,
   updateOrgUserRole,
   updateOrgUserProfile,
-} from "@/app/api/organization";
+} from "@/app/api/kitsa-admin/users";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
 export default function UserManagementSection({
@@ -83,7 +83,7 @@ export default function UserManagementSection({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -194,10 +194,15 @@ export default function UserManagementSection({
 
   const handleAddUser = async (formData: AddUserForm) => {
     try {
+      if (!activeOrganization?.id) {
+        throw new Error("Missing organization information");
+      }
+
       const response = await addOrgUser({
-        ...formData,
-        org_id: activeOrganization?.id,
-        user_id: activeOrganization?.user_id,
+        org_id: Number(activeOrganization.id),
+        name: formData.name,
+        email: formData.email,
+        role: formData.role,
       });
 
       if (response.status === "success") {
@@ -253,7 +258,14 @@ export default function UserManagementSection({
 
     setDeleteLoading(true);
     try {
-      const response = await deleteOrgUser(userToDelete.targetUserId);
+      if (!activeOrganization?.id) {
+        throw new Error("Missing organization information");
+      }
+
+      const response = await deleteOrgUser(
+        Number(activeOrganization.id),
+        Number(userToDelete.targetUserId)
+      );
 
       if (response.status === "success") {
         await fetchUsers(false);
@@ -441,11 +453,10 @@ export default function UserManagementSection({
       sortable: true,
       renderCell: (row: OrgUserData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.is_email_verified
-              ? "bg-green-100 text-green-800"
-              : "bg-red-100 text-red-800"
-          }`}
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
+            ? "bg-green-100 text-green-800"
+            : "bg-red-100 text-red-800"
+            }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
@@ -532,7 +543,7 @@ export default function UserManagementSection({
     setLoading(true);
     try {
       // Ensure we have required parameters
-      if (!user?.id || !activeOrganization?.id) {
+      if (!activeOrganization?.id) {
         setPageNotification({
           type: "error",
           text: "Missing user or organization information",
@@ -553,45 +564,49 @@ export default function UserManagementSection({
 
       const payload = isReset
         ? {
-            user_id: user.id,
-            active_org_id: activeOrganization.id,
-            page: pagination.page - 1, // Convert to 0-based indexing
-            limit: pagination.pageSize,
-          }
+          org_id: Number(activeOrganization.id),
+          page: pagination.page - 1, // Convert to 0-based indexing
+          limit: pagination.pageSize,
+        }
         : {
-            user_id: user.id,
-            active_org_id: activeOrganization.id,
-            role: getFilterValue("role"),
-            email: getFilterValue("email"),
-            name: getFilterValue("name"),
-            page: pagination.page - 1, // Convert to 0-based indexing
-            limit: pagination.pageSize,
-          };
+          org_id: Number(activeOrganization.id),
+          role: getFilterValue("role"),
+          email: getFilterValue("email"),
+          name: getFilterValue("name"),
+          page: pagination.page - 1, // Convert to 0-based indexing
+          limit: pagination.pageSize,
+        };
 
-      // Remove undefined values to clean up the payload but ensure user_id is always included
+      // Remove undefined values to clean up the payload but ensure org_id is always included
       const cleanPayload = Object.fromEntries(
         Object.entries(payload).filter(
           ([key, value]) =>
-            key === "user_id" || (value !== undefined && value !== "")
+            key === "org_id" || (value !== undefined && value !== "")
         )
       );
 
-      const responseData = await getCustomerOrgUsers(
+      const responseData = await getOrgUsers(
         cleanPayload as GetOrgUsersData
       );
 
-      const users = responseData?.data?.users || [];
+      const organizations = responseData?.data?.organizations || [];
+      const matchedOrg =
+        organizations.find(
+          (org: any) => Number(org?.org_id) === Number(activeOrganization.id)
+        ) || organizations[0];
+
+      const users = matchedOrg?.users || [];
 
       // Transform users to match OrgUserData interface
-      const transformedUsers: OrgUserData[] = users.map((user: any) => ({
-        user_id: user.user_id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        is_email_verified: user.is_email_verified,
-        org_name: activeOrganization.name,
-        org_id: activeOrganization.id,
-        org_uq_id: activeOrganization.org_uq_id,
+      const transformedUsers: OrgUserData[] = users.map((u: any) => ({
+        user_id: u.user_id,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        is_email_verified: u.is_email_verified,
+        org_name: matchedOrg?.name ?? activeOrganization.name,
+        org_id: matchedOrg?.org_id ?? activeOrganization.id,
+        org_uq_id: matchedOrg?.org_uq_id ?? activeOrganization.org_uq_id,
       }));
 
       setData(transformedUsers);
@@ -640,9 +655,9 @@ export default function UserManagementSection({
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef, ReactNode, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Loader from "@/components/ui/Loader";
 import {
   LoadingState,
@@ -10,15 +10,21 @@ import {
 } from "@/types/sites/site-finder";
 import FilterSidebar from "@/components/ui/sites/FilterSidebar";
 import InfoPanel from "@/components/ui/sites/InfoPanel";
-import NLQFilter from "@/components/ui/sites/NLQFilter";
-import FilterMenu from "@/components/ui/sites/_FilterMenu";
+import SiteListPanel from "@/components/ui/sites/SiteListPanel";
+import MapControls from "@/components/ui/sites/MapControls";
 import {
   DEFAULT_LAYERS,
   CANCER_TYPES,
   DEFAULT_FILTER_STATE,
   FILTERS_STORAGE_KEY,
 } from "@/constants/sites";
-import { urlParamsToFilterState, hasUrlFilters } from "@/utils/urlFilters";
+import {
+  urlParamsToFilterState,
+  hasUrlFilters,
+  updateUrlWithMapPosition,
+  getMapPositionFromUrl,
+} from "@/utils/urlFilters";
+import { useRouter } from "next/navigation";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -55,15 +61,42 @@ const getAnimationClass = (
 };
 
 export default function SiteFinder() {
+  const router = useRouter();
+
   // Core state
   const [open, setOpen] = useState<boolean>(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
   const [layerData, setLayerData] = useState<LayerData>({});
   const [layerFullData, setLayerFullData] = useState<LayerData>({});
-  const [openFilterSidebar, setOpenFilterSidebar] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [mapReady, setMapReady] = useState<boolean>(false);
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
+  const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
+  const [mapBounds, setMapBounds] = useState<{
+    west?: number;
+    south?: number;
+    east?: number;
+    north?: number;
+  }>(() => {
+    // Initialize from localStorage if available
+    if (typeof window !== "undefined") {
+      const storedBounds = localStorage.getItem("map-bounds");
+      if (storedBounds) {
+        try {
+          const bounds = JSON.parse(storedBounds);
+          return {
+            west: bounds.west,
+            south: bounds.south,
+            east: bounds.east,
+            north: bounds.north,
+          };
+        } catch (error) {
+          console.error("Error parsing stored map bounds:", error);
+        }
+      }
+    }
+    return {};
+  });
 
   // Consolidated states
   const [loadingState, setLoadingState] = useState<LoadingState>({
@@ -121,27 +154,6 @@ export default function SiteFinder() {
       value: [],
       options: [],
     },
-    {
-      key: "state",
-      label: "State",
-      chipLabel: "State",
-      type: "text",
-      value: "",
-    },
-    {
-      key: "city",
-      label: "City",
-      chipLabel: "City",
-      type: "text",
-      value: "",
-    },
-    {
-      key: "zip",
-      label: "Zip",
-      chipLabel: "Zip",
-      type: "text",
-      value: "",
-    },
   ];
 
   // Initialize filterState from URL params or localStorage
@@ -162,9 +174,6 @@ export default function SiteFinder() {
       if (stored) {
         try {
           const filters = JSON.parse(stored);
-          const stateValue = filters.find((f: any) => f.key === "state")?.value;
-          const cityValue = filters.find((f: any) => f.key === "city")?.value;
-          const zipValue = filters.find((f: any) => f.key === "zip")?.value;
 
           return {
             condition:
@@ -177,14 +186,6 @@ export default function SiteFinder() {
               filters.find((f: any) => f.key === "organizationId")?.value || "",
             siteGroups:
               filters.find((f: any) => f.key === "siteGroups")?.value || [],
-            locationType: stateValue
-              ? "state"
-              : cityValue
-              ? "city"
-              : zipValue
-              ? "zip"
-              : "state",
-            locationValue: stateValue || cityValue || zipValue || "",
             searchQuery: "",
           };
         } catch {}
@@ -211,18 +212,6 @@ export default function SiteFinder() {
             ? filterState.organizationId
             : filter.key === "siteGroups"
             ? filterState.siteGroups
-            : filter.key === "state"
-            ? filterState.locationType === "state"
-              ? filterState.locationValue
-              : ""
-            : filter.key === "city"
-            ? filterState.locationType === "city"
-              ? filterState.locationValue
-              : ""
-            : filter.key === "zip"
-            ? filterState.locationType === "zip"
-              ? filterState.locationValue
-              : ""
             : "",
       }));
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
@@ -250,18 +239,6 @@ export default function SiteFinder() {
               ? urlFilters.organizationId || ""
               : filter.key === "siteGroups"
               ? urlFilters.siteGroups || []
-              : filter.key === "state"
-              ? filterState.locationType === "state"
-                ? filterState.locationValue
-                : ""
-              : filter.key === "city"
-              ? filterState.locationType === "city"
-                ? filterState.locationValue
-                : ""
-              : filter.key === "zip"
-              ? filterState.locationType === "zip"
-                ? filterState.locationValue
-                : ""
               : "",
         }));
         localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
@@ -281,6 +258,7 @@ export default function SiteFinder() {
   );
   const [layerControls, setLayerControls] = useState<any>(null);
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
+  const [isLayerLoading, setIsLayerLoading] = useState<boolean>(false);
 
   // Panel animation state
   const [isVisible, setIsVisible] = useState<boolean>(false);
@@ -392,7 +370,17 @@ export default function SiteFinder() {
     window.addEventListener("resize", checkIfMobile);
     setMapReady(true);
 
-    return () => window.removeEventListener("resize", checkIfMobile);
+    // Expose updateUrlWithMapPosition globally for Mapbox component
+    if (typeof window !== "undefined") {
+      (window as any).updateUrlWithMapPosition = updateUrlWithMapPosition;
+    }
+
+    return () => {
+      window.removeEventListener("resize", checkIfMobile);
+      if (typeof window !== "undefined") {
+        delete (window as any).updateUrlWithMapPosition;
+      }
+    };
   }, []);
 
   // Cleanup on unmount
@@ -432,18 +420,6 @@ export default function SiteFinder() {
         : [filterMetadata.site_tags];
     }
 
-    // Handle location
-    if (filterMetadata.state) {
-      updates.locationType = "state";
-      updates.locationValue = filterMetadata.state;
-    } else if (filterMetadata.city) {
-      updates.locationType = "city";
-      updates.locationValue = filterMetadata.city;
-    } else if (filterMetadata.zip) {
-      updates.locationType = "zip";
-      updates.locationValue = filterMetadata.zip;
-    }
-
     updateFilterState(updates);
   }, [filterMetadata, updateFilterState]);
 
@@ -472,18 +448,33 @@ export default function SiteFinder() {
         const ne = bounds.getNorthEast();
         const sw = bounds.getSouthWest();
         const zoom = mapRef.current.getZoom();
+        const center = mapRef.current.getCenter();
+
+        const newBounds = {
+          west: sw.lng,
+          south: sw.lat,
+          east: ne.lng,
+          north: ne.lat,
+        };
+
+        // Update state for SiteListPanel
+        setMapBounds(newBounds);
 
         // Store bounds and zoom in localStorage
         localStorage.setItem(
           "map-bounds",
           JSON.stringify({
-            west: sw.lng,
-            south: sw.lat,
-            east: ne.lng,
-            north: ne.lat,
+            ...newBounds,
             zoom: zoom,
           })
         );
+
+        // Update URL with map position (x, y, z)
+        updateUrlWithMapPosition({
+          x: center.lng, // longitude
+          y: center.lat, // latitude
+          z: zoom, // zoom level
+        });
       } catch (error) {
         console.error("Error getting map coordinates:", error);
       }
@@ -547,22 +538,6 @@ export default function SiteFinder() {
   // Event handlers
   const closeDrawer = useCallback(() => setOpen(false), []);
 
-  const handleQuerySearchSubmit = useCallback(
-    (query: string) => {
-      if (!query.trim()) return;
-
-      updateLoadingState(true, "search", `Searching for "${query}"...`);
-      updateFilterState({ searchQuery: "" });
-
-      window.dispatchEvent(
-        new CustomEvent("map-search", {
-          detail: { query: query, type: "nlq" },
-        })
-      );
-    },
-    [updateLoadingState, updateFilterState]
-  );
-
   const handleToggleLayer = useCallback((layerId: string | null) => {
     setSelectedLayer(layerId);
     window.dispatchEvent(
@@ -574,6 +549,9 @@ export default function SiteFinder() {
 
   const handleApplyFilters = useCallback(() => {
     updateLoadingState(true, "filter", "Applying filters...");
+
+    // Trigger list refresh
+    setRefreshTrigger((prev) => prev + 1);
 
     window.dispatchEvent(
       new CustomEvent("map-search", {
@@ -588,6 +566,9 @@ export default function SiteFinder() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
 
+    // Trigger list refresh
+    setRefreshTrigger((prev) => prev + 1);
+
     window.dispatchEvent(
       new CustomEvent("map-search", {
         detail: { type: "reset" },
@@ -597,126 +578,97 @@ export default function SiteFinder() {
 
   return (
     <FilterSidebar
-      showFilter={openFilterSidebar}
-      setOpenFilterSidebar={setOpenFilterSidebar}
       filterState={filterState}
       updateFilterState={updateFilterState}
-      isMapView={true}
       onReset={handleResetFilters}
       onApply={handleApplyFilters}
       isFiltersLoading={
         loadingState.isLoading && loadingState.type === "filter"
       }
     >
-      {/* FilterMenu */}
-      <div className="w-full" style={{ height: "72px" }}>
-        <FilterMenu
-          mapLoaded={mapLoaded}
-          map={mapRef.current}
-          layers={DEFAULT_LAYERS}
-          selectedLayer={selectedLayer}
-          onToggleLayer={handleToggleLayer}
-          filterState={filterState}
-          updateFilterState={updateFilterState}
-          cancerTypes={CANCER_TYPES}
-          selectedCancerType={selectedCancerType}
-          setSelectedCancerType={setSelectedCancerType}
-          layerControls={layerControls}
-          loadingState={loadingState}
-          openFilterSidebar={openFilterSidebar}
-          setOpenFilterSidebar={setOpenFilterSidebar}
-          isMapView={true}
-          onReset={handleResetFilters}
-          onApply={handleApplyFilters}
-        />
-      </div>
-
-      <div className="relative">
-        {/* Mapbox */}
-        {mapReady && (
-          <div
-            className=""
-            aria-labelledby="map-title"
-            role="application"
-            style={{
-              height: `calc(100dvh - ${isMobile ? "44px" : "64px"} - 72px)`,
+      <div className="flex flex-1 h-full">
+        {/* Site List Panel */}
+        <div style={{ width: "350px" }}>
+          <SiteListPanel
+            filterState={filterState}
+            mapBounds={mapBounds}
+            refreshTrigger={refreshTrigger}
+            onSiteClick={(site) => {
+              window.open(`/s/${site.profile_id}`, "_blank");
             }}
-          >
-            <Mapbox
-              setLayerName={setLayerName}
-              setLayerData={setLayerData}
-              setLayerFullData={setLayerFullData}
-              setDrawerOpen={setOpen}
-              isMobile={isMobile}
-              mapRef={mapRef}
-              selectedCancerType={selectedCancerType}
-              loadingState={loadingState}
-              onLoadingStateChange={updateLoadingState}
-              onMapLoaded={setMapLoaded}
-              onLayerControlsChange={setLayerControls}
-              fetchFilterMetadata={fetchFilterMetadata}
-              saveMapBounds={saveMapBounds}
-            />
-          </div>
-        )}
-
-        {/* NLQ Filter */}
-        <div className="absolute z-20 w-full max-w-screen-md mx-auto left-0 right-0 b-[20px] md:b-[40px]">
-          <NLQFilter
-            searchQuery={filterState.searchQuery}
-            setSearchQuery={(query) =>
-              updateFilterState({ searchQuery: query })
-            }
-            onSubmit={handleQuerySearchSubmit}
-            isSearchLoading={
-              loadingState.isLoading && loadingState.type === "search"
-            }
-            fullwidth={true}
           />
         </div>
 
-        {/* Info Panel for desktop */}
-        {isVisible && !isMobile && (
-          <div
-            className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass(
-              animationState
-            )}`}
-            role="presentation"
-            style={{
-              height: `calc(100dvh - ${isMobile ? "44px" : "64px"} - 72px)`,
-            }}
-          >
-            <InfoPanel
-              fullData={layerFullData}
-              data={layerData}
-              title={layerName}
-              onClose={closeDrawer}
-              isMobile={isMobile}
+        {/* Map Area */}
+        <div className="relative flex-1">
+          {/* Map Controls */}
+          {mapLoaded && (
+            <MapControls
+              layers={DEFAULT_LAYERS}
+              selectedLayer={selectedLayer}
+              onToggleLayer={handleToggleLayer}
+              cancerTypes={CANCER_TYPES}
+              selectedCancerType={selectedCancerType}
+              setSelectedCancerType={setSelectedCancerType}
+              layerControls={layerControls}
+              mapLoaded={mapLoaded}
+              isLayerLoading={isLayerLoading}
             />
-          </div>
-        )}
+          )}
 
-        {/* Full-screen modal for mobile */}
-        {isVisible && isMobile && (
-          <div
-            className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass(
-              animationState
-            )}`}
-            role="dialog"
-            aria-modal="true"
-            style={{
-              height: `calc(100dvh - ${isMobile ? "44px" : "64px"} - 72px)`,
-            }}
-          >
-            <InfoPanel
-              fullData={layerFullData}
-              data={layerData}
-              title={layerName}
-              onClose={closeDrawer}
-              isMobile={isMobile}
-            />
-          </div>
-        )}
+          {/* Mapbox */}
+          {mapReady && (
+            <div
+              className=""
+              aria-labelledby="map-title"
+              role="application"
+              style={{
+                height: `calc(100dvh - ${isMobile ? "44px" : "64px"})`,
+              }}
+            >
+              <Mapbox
+                setLayerName={setLayerName}
+                setLayerData={setLayerData}
+                setLayerFullData={setLayerFullData}
+                setDrawerOpen={setOpen}
+                isMobile={isMobile}
+                mapRef={mapRef}
+                selectedCancerType={selectedCancerType}
+                loadingState={loadingState}
+                onLoadingStateChange={updateLoadingState}
+                onMapLoaded={setMapLoaded}
+                onLayerControlsChange={setLayerControls}
+                fetchFilterMetadata={fetchFilterMetadata}
+                saveMapBounds={saveMapBounds}
+                onLayerLoadingChange={setIsLayerLoading}
+              />
+            </div>
+          )}
+
+          {/* Info Panel */}
+          {isVisible && (
+            <div
+              className={`fixed ${
+                isMobile
+                  ? "inset-0 z-50 info-panel-mobile"
+                  : "top-20 right-1.5 bottom-0 z-40 w-96 info-panel-desktop"
+              } flex flex-col ${getAnimationClass(animationState)}`}
+              role={isMobile ? "dialog" : "presentation"}
+              aria-modal={isMobile ? "true" : undefined}
+              style={{
+                height: `calc(100dvh - ${isMobile ? "44px" : "64px"})`,
+              }}
+            >
+              <InfoPanel
+                fullData={layerFullData}
+                data={layerData}
+                title={layerName}
+                onClose={closeDrawer}
+                isMobile={isMobile}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </FilterSidebar>
   );

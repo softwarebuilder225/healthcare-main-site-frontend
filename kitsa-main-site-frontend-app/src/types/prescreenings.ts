@@ -20,6 +20,7 @@ export interface PreScreeningDetails {
   protocol_version_name: string;
   status: string;
   trial_title?: string;
+  trial_display?: string;
   conditions?: string[];
   trial_info?: string;
   sponsors?: string[];

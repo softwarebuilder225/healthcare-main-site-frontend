@@ -116,13 +116,6 @@ export function LeftDrawer({
     [siteGroups, filterState.siteGroups]
   );
 
-  const handleLocationTypeChange = (locationType: "state" | "city" | "zip") => {
-    updateFilterState({
-      locationType,
-      locationValue: "", // Reset location value when type changes
-    });
-  };
-
   const handleSiteGroupsChange = (selectedOptions: any) => {
     const values = selectedOptions?.map((option: any) => option.value) || [];
     updateFilterState({ siteGroups: values });

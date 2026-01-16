@@ -18,7 +18,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 
 // Utility function to render lucide-react icons to HTML strings
 const renderIcon = (IconComponent: any, props: any = {}) => {
@@ -992,6 +992,11 @@ declare global {
     ) => Promise<boolean>;
     closePopup: (event: Event) => boolean;
     cancelMapRequests: () => void;
+    updateUrlWithMapPosition?: (position: {
+      x: number;
+      y: number;
+      z: number;
+    }) => void;
   }
 }
 
