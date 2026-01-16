@@ -42,7 +42,7 @@ import {
   getSiteDetailQA,
   updateSiteQA,
 } from "@/app/api/profiles/sites/qa";
-import { getSiteTrials, addSiteTrial } from "@/app/api/profiles/sites/trials";
+import { manageSiteTrials, addSiteTrial } from "@/app/api/profiles/sites/trials";
 import { fetchSitesGoogleMaps } from "@/app/api/profiles/common/google_maps/fetch";
 
 import {
@@ -222,7 +222,7 @@ export default function SiteManagePage() {
     if (!profileId) return;
     try {
       setIsLoadingTrials(true);
-      const responseData = await getSiteTrials({
+      const responseData = await manageSiteTrials({
         profile_id: String(profileId),
         page: 0,
         limit: 100,

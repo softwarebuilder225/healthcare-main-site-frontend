@@ -328,7 +328,7 @@ export default function OrganizationManagementPage() {
       renderCell: (row: any) => {
         return isKitsaAdmin ? (
           <Link
-            href={`/kitsa-admin/manage-orgs/${row?.id}`}
+            href={`/kitsa-admin/manage-orgs-users/manage-orgs/${row?.id}`}
             className="text-[#1677FF] hover:underline cursor-pointer"
             target="_blank"
           >
