@@ -108,14 +108,6 @@ export default function ListViewPage() {
         organizationId:
           filters.find((f) => f.key === "organizationId")?.value || "",
         siteGroups: filters.find((f) => f.key === "siteGroups")?.value || [],
-        locationType: stateValue
-          ? "state"
-          : cityValue
-          ? "city"
-          : zipValue
-          ? "zip"
-          : "state",
-        locationValue: stateValue || cityValue || zipValue || "",
         searchQuery: "",
       };
     },
@@ -140,18 +132,6 @@ export default function ListViewPage() {
             ? state.organizationId || ""
             : filter.key === "siteGroups"
             ? state.siteGroups || []
-            : filter.key === "state"
-            ? state.locationType === "state"
-              ? state.locationValue
-              : ""
-            : filter.key === "city"
-            ? state.locationType === "city"
-              ? state.locationValue
-              : ""
-            : filter.key === "zip"
-            ? state.locationType === "zip"
-              ? state.locationValue
-              : ""
             : "",
       }));
     },
@@ -210,18 +190,6 @@ export default function ListViewPage() {
               ? urlFilters.nctID || ""
               : filter.key === "organizationId"
               ? urlFilters.organizationId || ""
-              : filter.key === "state"
-              ? filterState.locationType === "state"
-                ? filterState.locationValue
-                : ""
-              : filter.key === "city"
-              ? filterState.locationType === "city"
-                ? filterState.locationValue
-                : ""
-              : filter.key === "zip"
-              ? filterState.locationType === "zip"
-                ? filterState.locationValue
-                : ""
               : "",
         }));
         localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
@@ -528,18 +496,6 @@ export default function ListViewPage() {
             nct_id: filterState.nctID || "",
             org_id: filterState.organizationId || "",
             site_tags: filterState.siteGroups?.join(",") || "",
-            state:
-              filterState.locationType === "state"
-                ? filterState.locationValue
-                : "",
-            city:
-              filterState.locationType === "city"
-                ? filterState.locationValue
-                : "",
-            zip:
-              filterState.locationType === "zip"
-                ? filterState.locationValue
-                : "",
           };
 
       // Get bounds from localStorage
@@ -634,11 +590,6 @@ export default function ListViewPage() {
         break;
       case "organizationId":
         updates.organizationId = undefined;
-        break;
-      case "state":
-      case "city":
-      case "zip":
-        updates.locationValue = "";
         break;
     }
 

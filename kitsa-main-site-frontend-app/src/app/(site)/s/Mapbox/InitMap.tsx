@@ -31,24 +31,37 @@ const initMap = (
     return null;
   }
 
-  // Get stored bounds from localStorage
+  // Get initial position from URL first, then fallback to localStorage
   let initialCenter: [number, number] = [-101.47, 41.34];
   let initialZoom = 4;
 
   if (typeof window !== "undefined") {
-    const storedBounds = localStorage.getItem("map-bounds");
-    if (storedBounds) {
-      try {
-        const bounds = JSON.parse(storedBounds);
-        // Calculate center from bounds
-        initialCenter = [
-          (bounds.west + bounds.east) / 2,
-          (bounds.south + bounds.north) / 2,
-        ] as [number, number];
-        // Use stored zoom if available, otherwise use default
-        initialZoom = bounds.zoom || 8;
-      } catch (error) {
-        console.error("Error parsing stored map bounds:", error);
+    // Try to get position from URL (x, y, z)
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlX = urlParams.get("x");
+    const urlY = urlParams.get("y");
+    const urlZ = urlParams.get("z");
+
+    if (urlX && urlY && urlZ) {
+      // Use URL parameters if available
+      initialCenter = [parseFloat(urlX), parseFloat(urlY)] as [number, number];
+      initialZoom = parseFloat(urlZ);
+    } else {
+      // Fallback to localStorage
+      const storedBounds = localStorage.getItem("map-bounds");
+      if (storedBounds) {
+        try {
+          const bounds = JSON.parse(storedBounds);
+          // Calculate center from bounds
+          initialCenter = [
+            (bounds.west + bounds.east) / 2,
+            (bounds.south + bounds.north) / 2,
+          ] as [number, number];
+          // Use stored zoom if available, otherwise use default
+          initialZoom = bounds.zoom || 8;
+        } catch (error) {
+          console.error("Error parsing stored map bounds:", error);
+        }
       }
     }
   }

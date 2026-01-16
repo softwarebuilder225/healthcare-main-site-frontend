@@ -12,8 +12,6 @@ export const DEFAULT_FILTER_STATE: FilterState = {
   nctID: "",
   organizationId: undefined,
   siteGroups: [],
-  locationType: "state",
-  locationValue: "",
   searchQuery: "",
 };
 
