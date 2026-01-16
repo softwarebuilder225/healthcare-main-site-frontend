@@ -214,9 +214,14 @@ export const mobileAuthMenu: HeaderItem[] = [
         href: "/kitsa-admin/site-curation/main",
       },
       {
-        label: "Manage Orgs & Users",
-        id: "kitsa-admin-manage-orgs-users",
-        href: "/kitsa-admin/manage-orgs-users/manage-users",
+        label: "Manage Orgs",
+        id: "kitsa-admin-manage-orgs",
+        href: "/kitsa-admin/manage-orgs",
+      },
+      {
+        label: "Manage Users",
+        id: "kitsa-admin-manage-users",
+        href: "/kitsa-admin/manage-users",
       },
       {
         label: "Manage Apps",
@@ -474,9 +479,14 @@ export const desktopAuthMenu: HeaderItem[] = [
         href: "/kitsa-admin/site-curation/main",
       },
       {
-        label: "Manage Orgs & Users",
-        id: "kitsa-admin-manage-orgs-users",
-        href: "/kitsa-admin/manage-orgs-users/manage-users",
+        label: "Manage Orgs",
+        id: "kitsa-admin-manage-orgs",
+        href: "/kitsa-admin/manage-orgs",
+      },
+      {
+        label: "Manage Users",
+        id: "kitsa-admin-manage-users",
+        href: "/kitsa-admin/manage-users",
       },
       {
         label: "Manage Apps",
