@@ -594,7 +594,7 @@ export default function SiteFinder() {
             mapBounds={mapBounds}
             refreshTrigger={refreshTrigger}
             onSiteClick={(site) => {
-              router.push(`/s/${site.profile_id}`);
+              window.open(`/s/${site.profile_id}`, "_blank");
             }}
           />
         </div>
