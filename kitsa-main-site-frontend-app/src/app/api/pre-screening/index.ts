@@ -12,6 +12,11 @@ const filterPrescreeningSchema = Yup.object().shape({
 
 const updatePrescreeningSchema = Yup.object().shape({
   prescreening_id: Yup.number().required(),
+  trial_title: Yup.string().optional(),
+  trial_display: Yup.string().optional(),
+  conditions: Yup.array().of(Yup.string()).optional(),
+  sponsors: Yup.array().of(Yup.string()).optional(),
+  protocol_version_name: Yup.string().optional(),
   status: Yup.string().optional(),
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),

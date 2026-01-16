@@ -1,40 +1,20 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import MainCard from "@/components/ui/MainCard";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-// import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import Chip from "@/components/ui/Chip";
+import { LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+
 import Button from "@/components/ui/Button";
-import Table from "@/components/ui/table/Table";
-import { showSuccessToast } from "@/components/ui/Toast";
-import { FilterField } from "@/types";
-import { websiteGeneralFilterValues } from "@/app/api/common";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { PreScreeningDetails } from "@/types/prescreenings";
+import Spin from "@/components/ui/Spin";
 import {
   getPrescreeningDetails,
   updatePrescreeningDetails,
-  requestPrescreeningSmartMatch,
-  filterPrescreeningTrials,
 } from "@/app/api/pre-screening";
-import {
-  updateSmartMatchVolunteerDetails,
-  updateSmartMatchStageStatus,
-} from "@/app/api/pre-screening/smartmatch";
-import { convertSingleOptions } from "@/utils";
-import SmartMatchDetailLinkCell from "@/components/ui/table/cell/SmartMatchDetailLinkCell";
-import NoteCell from "@/components/ui/table/cell/NoteCell";
-import TagCell from "@/components/ui/table/cell/TagCell";
-import StatusCell from "@/components/ui/table/cell/StatusCell";
-import {
-  PreScreeningDetails,
-  SmartMatchStageStatus,
-  SmartMatchWorkflow,
-} from "@/types/prescreenings";
-import { SmartMatchVolunteerDetails } from "@/types/prescreenings";
-import { AutocompleteOption } from "@/types/pipelines";
+import PreScreeningForm from "@/components/ui/prescreening/PreScreeningForm";
 
-export default function PrescreeningDetailsPage({
+export default function PreScreeningEditPage({
   params,
 }: {
   params: { trialId: number };
@@ -43,688 +23,172 @@ export default function PrescreeningDetailsPage({
 
   const { trialId } = params;
 
-  const [preScreening, setPreScreening] = useState<PreScreeningDetails | null>(
-    null
-  );
-  const [notes, setNotes] = useState("");
-  const [loadingSmartmatchRequest, setLoadingSmartmatchRequest] =
-    useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const [preScreeningDetails, setPreScreeningDetails] =
+    useState<PreScreeningDetails>({
+      id: 0,
+      org_id: 0,
+      pre_screening_uq_id: "",
+      trial_identifier: "",
+      protocol_version_name: "",
+      status: "",
+      trial_title: "",
+      conditions: [],
+      notes: "",
+      tags: [],
+    });
+  const [docFiles, setDocFiles] = useState<
+    Array<{ id: number; name?: string }>
+  >([{ id: Date.now() }]);
 
-  // Table and filter states
-  const [volunteers, setVolunteers] = useState<SmartMatchVolunteerDetails[]>(
-    []
-  );
-  const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-  const [search, setSearch] = useState("");
-
-  // Filter states - matching the DashboardTable pattern
-  const FILTERS_STORAGE_KEY = `${trialId}_prescreening_filter_status`;
-  const defaultFilters: FilterField[] = [
-    {
-      key: "tags",
-      label: "Tags",
-      chipLabel: "Tags",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "smart_match_status",
-      label: "Smart Match Status",
-      chipLabel: "Smart Match Status",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "days_last_seen",
-      label: "Days Last Seen",
-      chipLabel: "Days Last Seen",
-      type: "number" as const,
-      value: 0,
-      min: 0,
-      max: 10000,
-    },
-    {
-      key: "age",
-      label: "Age",
-      chipLabel: "Age",
-      type: "range" as const,
-      value: [null, null],
-      min: 0,
-      max: 120,
-      step: 1,
-    },
-    {
-      key: "race",
-      label: "Race",
-      chipLabel: "Race",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "ethnicity",
-      label: "Ethnicity",
-      chipLabel: "Ethnicity",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "gender",
-      label: "Gender",
-      chipLabel: "Gender",
-      type: "checkbox" as const,
-      value: [],
-      horizontal: true,
-      options: [
-        { label: "Male", value: "Male" },
-        { label: "Female", value: "Female" },
-        { label: "Other", value: "Other" },
-      ],
-    },
-    {
-      key: "smart_match_score",
-      label: "Smart Match Score",
-      chipLabel: "Smart Match Score",
-      type: "range" as const,
-      value: [null, null],
-      min: -100,
-      max: 100,
-      step: 1,
-      marker_step: 20,
-    },
-    {
-      key: "search_notes",
-      label: "Search Notes",
-      chipLabel: "Notes",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "volunteer_id",
-      label: "Volunteer ID",
-      chipLabel: "Volunteer ID",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "volunteer_name",
-      label: "Volunteer Name",
-      chipLabel: "Volunteer Name",
-      type: "text" as const,
-      value: "",
-    },
-  ];
-
-  const [filters, setFilters] = useState<FilterField[]>(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {}
-      }
-    }
-    return defaultFilters;
-  });
-
-  const [smartMatchWorkflow, setSmartMatchWorkflow] =
-    useState<SmartMatchWorkflow | null>(null);
-  const [smartMatchStatusOptions, setSmartMatchStatusOptions] = useState<
-    AutocompleteOption[]
-  >([]);
-
-  // Table columns - matching the DashboardTable pattern
-  const columns = [
-    {
-      label: "Name",
-      accessor: "volunteer_id",
-      renderCell: (row: SmartMatchVolunteerDetails) => (
-        <SmartMatchDetailLinkCell
-          row={row}
-          trial_id={trialId}
-          name={row.display_name || "NA"}
-        />
-      ),
-      sortable: true,
-    },
-    { label: "Age", accessor: "age", sortable: true },
-    { label: "Gender", accessor: "gender", sortable: true },
-    { label: "Race", accessor: "display_race", sortable: true },
-    { label: "Ethnicity", accessor: "display_ethnicity", sortable: true },
-    {
-      label: "Smart Match Score",
-      accessor: "smart_match_score",
-      sortable: true,
-    },
-    {
-      label: "Smart Match Status",
-      accessor: "current_stage_status_id",
-      renderCell: (row: any) => (
-        <StatusCell
-          row={row}
-          api={updateSmartMatchStageStatus}
-          buildPayload={(row: SmartMatchVolunteerDetails, status: string) => ({
-            trial_id: trialId,
-            volunteer_id: row.volunteer_id,
-            stage_id: "smart_match",
-            stage_status_id: status,
-          })}
-          availableStatus={smartMatchStatusOptions}
-        />
-      ),
-      sortable: true,
-    },
-    {
-      label: "Notes",
-      accessor: "notes",
-      renderCell: (row: any) => (
-        <NoteCell
-          row={row}
-          value={row.notes}
-          api={updateSmartMatchVolunteerDetails}
-          buildPayload={(row: SmartMatchVolunteerDetails, notes: string) => ({
-            volunteer_id: row.volunteer_id,
-            trial_id: trialId,
-            notes: notes,
-          })}
-          onSave={(notes: string) => {
-            setVolunteers((prev) =>
-              prev.map((item) =>
-                item.volunteer_id === row.volunteer_id
-                  ? { ...item, notes }
-                  : item
-              )
-            );
-          }}
-        />
-      ),
-      sortable: true,
-      width: "300px",
-    },
-    {
-      label: "Tags",
-      accessor: "tags",
-      renderCell: (row: any) => (
-        <TagCell
-          row={row}
-          api={updateSmartMatchVolunteerDetails}
-          buildPayload={(row: any, tags: string[]) => ({
-            volunteer_id: row.volunteer_id,
-            trial_id: trialId,
-            tags: tags,
-          })}
-          tagOptions={[]} // This should be populated from filter values
-          value={row.tags || []}
-          onSave={(tags: string[]) => {
-            setVolunteers((prev) =>
-              prev.map((item) =>
-                item.volunteer_id === row.volunteer_id
-                  ? { ...item, tags }
-                  : item
-              )
-            );
-          }}
-        />
-      ),
-      sortable: true,
-    },
-    {
-      label: "Last Seen Date",
-      accessor: "last_seen_datetime",
-      sortable: true,
-    },
-  ];
-
-  // Fetch trial details
   useEffect(() => {
-    const fetchTrialDetails = async () => {
-      try {
-        const { data } = await getPrescreeningDetails(trialId);
-        setPreScreening(data);
-        setNotes(data?.notes || "");
-      } catch (err: any) {
-        console.error(err?.message || "Failed to fetch trial details");
-      }
-    };
-
-    if (trialId) {
-      fetchTrialDetails();
-    }
-  }, [trialId]);
-
-  // Initialize data
-  useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      try {
-        await Promise.all([
-          fetchFilterValues(),
-          fetchSmartMatchDashboard(false),
-        ]);
-      } catch (error) {
-        console.log("Error initializing data: " + error);
-      } finally {
+    setLoading(true);
+    getPrescreeningDetails(trialId)
+      .then(({ data }) => {
+        setPreScreeningDetails(data);
+      })
+      .catch((err: any) => {
+        showErrorToast(
+          err?.message || "Failed to fetch my prescreening details"
+        );
+      })
+      .finally(() => {
         setLoading(false);
-        setIsInitialLoad(false);
-      }
-    };
-
-    if (trialId) {
-      initializeData();
-    }
+      });
   }, [trialId]);
 
-  // Handle pagination changes
-  useEffect(() => {
-    if (isInitialLoad) return;
-
-    const fetchData = async () => {
-      setLoading(true);
-      await fetchSmartMatchDashboard(false);
-      setLoading(false);
-    };
-
-    fetchData();
-  }, [pagination.page, pagination.pageSize]);
-
-  const fetchFilterValues = async () => {
+  const handleSave = async () => {
     try {
-      const {
-        smart_match_workflow,
-        tags = [],
-        display_races = [],
-        display_ethnicities = [],
-      } = await websiteGeneralFilterValues({
-        module: "my_prescreening_volunteers",
-      });
+      setIsSaving(true);
 
-      setSmartMatchWorkflow(smart_match_workflow);
-
-      setFilters((prev) =>
-        prev.map((f) => {
-          switch (f.key) {
-            case "tags":
-              return {
-                ...f,
-                options: convertSingleOptions(tags),
-              };
-            case "race":
-              return {
-                ...f,
-                options: convertSingleOptions(display_races),
-              };
-            case "ethnicity":
-              return {
-                ...f,
-                options: convertSingleOptions(display_ethnicities),
-              };
-            default:
-              return f;
-          }
-        })
-      );
-    } catch (err: any) {
-      console.error(err?.message || "Failed to fetch filter values");
-    }
-  };
-
-  useEffect(() => {
-    if (!smartMatchWorkflow) return;
-
-    setSmartMatchStatusOptions(
-      smartMatchWorkflow.stage_status.map((item: SmartMatchStageStatus) => ({
-        label: item.stage_status_title,
-        value: item.stage_status_id,
-      }))
-    );
-  }, [smartMatchWorkflow]);
-
-  const fetchSmartMatchDashboard = async (isReset: boolean) => {
-    try {
       const payload = {
-        trial_id: trialId,
-        page: pagination.page - 1,
-        limit: pagination.pageSize,
-        ...(isReset
-          ? {
-              tags: [],
-              notes: "",
-              minimum_smart_match_score: 0,
-              maximum_smart_match_score: 100,
-              org_filter_list: [],
-              last_seen_days: 0,
-              minimum_age: null,
-              maximum_age: null,
-              race: [],
-              ethnicity: [],
-              gender: [],
-              sm_status: [],
-              volunteer_id: "",
-              volunteer_name: "",
-            }
-          : {
-              // Apply current filters
-              tags:
-                filters
-                  .filter((f) => f.key === "tags")
-                  .map((f) => f.value)[0]
-                  ?.map((v: any) => v.value) || [],
-              last_seen_days:
-                filters
-                  .filter((f) => f.key === "days_last_seen")
-                  .map((f) => f.value)[0] || 0,
-              minimum_age:
-                filters
-                  .filter((f) => f.key === "age")
-                  .map((f) => f.value[0])[0] || null,
-              maximum_age:
-                filters
-                  .filter((f) => f.key === "age")
-                  .map((f) => f.value[1])[0] || null,
-              race:
-                filters
-                  .filter((f) => f.key === "race")
-                  .map((f) => f.value)[0]
-                  ?.map((v: any) => v.value) || [],
-              ethnicity:
-                filters
-                  .filter((f) => f.key === "ethnicity")
-                  .map((f) => f.value)[0]
-                  ?.map((v: any) => v.value) || [],
-              gender:
-                filters
-                  .filter((f) => f.key === "gender")
-                  .map((f) => f.value)[0] || [],
-              notes:
-                filters
-                  .filter((f) => f.key === "search_notes")
-                  .map((f) => f.value)[0] || "",
-              volunteer_id:
-                filters
-                  .filter((f) => f.key === "volunteer_id")
-                  .map((f) => f.value)[0] || "",
-              volunteer_name:
-                filters
-                  .filter((f) => f.key === "volunteer_name")
-                  .map((f) => f.value)[0] || "",
-              minimum_smart_match_score:
-                filters
-                  .filter((f) => f.key === "smart_match_score")
-                  .map((f) => f.value[0])[0] || 0,
-              maximum_smart_match_score:
-                filters
-                  .filter((f) => f.key === "smart_match_score")
-                  .map((f) => f.value[1])[0] || 100,
-              sm_status:
-                filters
-                  .filter((f) => f.key === "smart_match_status")
-                  .map((f) => f.value)[0]
-                  ?.map((v: any) => v.value) || [],
-            }),
+        prescreening_id: trialId,
+        trial_identifier: preScreeningDetails.trial_identifier,
+        protocol_version_name: preScreeningDetails.protocol_version_name,
+        status: preScreeningDetails.status,
+        tags: preScreeningDetails.tags,
+        notes: preScreeningDetails.notes,
+        trial_title: preScreeningDetails.trial_title,
+        trial_display: preScreeningDetails.trial_display,
+        conditions: preScreeningDetails.conditions,
+        sponsors: preScreeningDetails.sponsors,
       };
 
-      const {
-        data: { volunteers = [], total_count = 0 },
-      } = await filterPrescreeningTrials(payload);
-      setVolunteers(volunteers);
-      setPagination((p) => ({ ...p, total: total_count }));
+      await updatePrescreeningDetails(payload);
+      showSuccessToast("The prescreening updated successfully.");
+      setChanged(false);
+      router.push(`/prescreening`);
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch smart match data");
-    }
-  };
-
-  const updateNote = async () => {
-    try {
-      await updatePrescreeningDetails({
-        trial_id: trialId,
-        note: notes,
-      });
-    } catch (err: any) {
-      console.error(err?.message || "Failed to update notes");
-    }
-  };
-
-  const handleChangeNotes = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setNotes(e.target.value);
-  };
-
-  const handleClickRequestSmartMatch = useCallback(async () => {
-    setLoadingSmartmatchRequest(true);
-    try {
-      const resp = await requestPrescreeningSmartMatch(trialId);
-      showSuccessToast(resp?.message || "SmartMatch request sent successfully");
-    } catch (err: any) {
-      console.error(err?.message || "Failed to request SmartMatch");
+      showErrorToast(err?.message || "Failed to save prescreening");
     } finally {
-      setLoadingSmartmatchRequest(false);
-    }
-  }, [trialId]);
-
-  const handleFilterChange = (newFilters: FilterField[]) => {
-    setFilters(newFilters);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+      setIsSaving(false);
     }
   };
 
-  const handleApplyFilters = async () => {
-    setLoading(true);
-    await fetchSmartMatchDashboard(false);
-    setLoading(false);
+  const handleBack = () => {
+    router.back();
   };
 
-  const handleResetFilters = async () => {
-    setFilters(defaultFilters);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
-    }
-    setLoading(true);
-    await fetchSmartMatchDashboard(true);
-    setLoading(false);
+  const handlePreScreeningChange =
+    (field: string) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | any) => {
+      setPreScreeningDetails((prevTrial) => ({
+        ...prevTrial,
+        [field]: e.target?.value ?? e,
+      }));
+      setChanged(true);
+    };
+
+  const handleConditionsChange = (values: string[]) => {
+    setPreScreeningDetails({
+      ...preScreeningDetails,
+      conditions: values,
+    });
+    setChanged(true);
   };
 
-  const handleRemoveFilter = (key: string) => {
-    setFilters((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-              ...f,
-              value:
-                f.type === "range"
-                  ? [null, null]
-                  : f.type === "checkbox" ||
-                    f.type === "select" ||
-                    f.type === "autocomplete"
-                  ? []
-                  : f.type === "number"
-                  ? 0
-                  : "",
-              not: false,
-            }
-          : f
-      )
+  const handleSponsorsChange = (values: string[]) => {
+    setPreScreeningDetails({
+      ...preScreeningDetails,
+      sponsors: values,
+    });
+    setChanged(true);
+  };
+
+  const handleChangeDocFile = (newFile: File, id: number) => {
+    const updatedFiles = docFiles.map((file) =>
+      file.id === id ? { ...file, name: newFile.name } : file
     );
+    setDocFiles(updatedFiles);
+    setChanged(true);
   };
 
-  const breadcrumbLinks = preScreening
-    ? [
-        { title: "My PreScreenings", to: "/prescreening" },
-        { title: preScreening.trial_identifier },
-      ]
-    : [
-        { title: "My PreScreenings", to: "/prescreening" },
-        { title: "Loading..." },
-      ];
+  const handleAddFileUploader = () => {
+    setDocFiles([...docFiles, { id: Date.now() }]);
+  };
+
+  const handleRemoveFileUploader = (id: number) => {
+    setDocFiles(docFiles.filter((file) => file.id !== id));
+    setChanged(true);
+  };
+
+  if (loading) {
+    return (
+      <div className="w-full flex justify-center py-10">
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
-      >
-        <Breadcrumbs
-          heading={
-            preScreening
-              ? preScreening.trial_title || preScreening.trial_identifier
-              : undefined
-          }
-          links={breadcrumbLinks}
-        />
-
-        {preScreening && (
-          <div className="space-y-4">
-            {/* Header Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2">
-                <div className="space-y-4">
-                  <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-                    {/* {preScreening?.trial_source === "ctgov_data" && (
-                      <Button
-                        variant="primary"
-                        title="Go to Trial Detail"
-                        onClick={() => handleGoTrialDetail(data?.nct_id)}
-                      />
-                    )} */}
-
-                    <div className="flex gap-2">
-                      {preScreening?.tags?.map((tag: string, index: number) => (
-                        <Chip
-                          key={index}
-                          label={tag}
-                          status="tag"
-                          className="text-xs"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-start lg:justify-end items-center">
-                <Button
-                  variant="secondary"
-                  title="Trial Eligibility"
-                  onClick={() => {
-                    router.push(`/prescreening/${trialId}/trial-eligibility`);
-                  }}
-                  disabled={loadingSmartmatchRequest}
-                />
-              </div>
+      <>
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                Edit Prescreening
+              </h1>
+              <p className="text-gray-600">
+                Update your existing prescreening details
+              </p>
             </div>
-
-            {/* Divider */}
-            <hr className="border-gray-300 my-6" />
-
-            {/* Content Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-              <div className="lg:col-span-3">
-                <div className="space-y-4">
-                  {/* Sponsors */}
-                  {preScreening?.sponsors &&
-                    Array.isArray(preScreening.sponsors) && (
-                      <div className="flex gap-2">
-                        <div className="flex-shrink-0 w-24">
-                          <h6 className="text-sm">Sponsor:</h6>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">
-                            {preScreening.sponsors?.map(
-                              (item: string, i: number) => (
-                                <React.Fragment key={i}>
-                                  {i > 0 && ", "}
-                                  {item}
-                                </React.Fragment>
-                              )
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                  {/* Conditions */}
-                  {preScreening?.conditions &&
-                    Array.isArray(preScreening?.conditions) && (
-                      <div className="flex gap-2">
-                        <div className="flex-shrink-0 w-24">
-                          <h6 className="text-sm">Conditions:</h6>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap gap-2">
-                            {preScreening?.conditions
-                              ?.slice(0, 15)
-                              .map((condition: string, index: number) => (
-                                <Chip
-                                  key={index}
-                                  label={condition}
-                                  status="tag"
-                                  className="text-xs"
-                                />
-                              ))}
-                            {preScreening?.conditions?.length > 15 && (
-                              <Chip
-                                label={`+${
-                                  preScreening.conditions.length - 15
-                                } more`}
-                                status="tag"
-                                className="text-xs"
-                              />
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                </div>
-              </div>
-
-              {/* Notes Section */}
-              <div className="lg:col-span-1 flex justify-end">
-                <div className="w-full max-w-md">
-                  <TextField
-                    id="notes"
-                    multiple
-                    rows={2}
-                    value={notes}
-                    placeholder="Add Notes"
-                    onChange={handleChangeNotes}
-                    onBlur={updateNote}
-                    className="w-full"
-                  />
-                </div>
-              </div>
+            <div className="flex gap-3">
+              <Button
+                title="Back"
+                variant="tertiary"
+                startIcon={<ArrowLeftOutlined />}
+                onClick={handleBack}
+              />
+              <Button
+                variant="primary"
+                title="Update Prescreening"
+                onClick={handleSave}
+                disabled={isSaving || !changed}
+                endIcon={isSaving ? <LoadingOutlined /> : null}
+                className="px-6"
+              />
             </div>
           </div>
-        )}
-
-        {/* Smart Match Dashboard Table */}
-        <div className="mt-8">
-          <Table
-            id="smart-match-table"
-            columns={columns}
-            data={volunteers}
-            loading={loading}
-            searchValue={search}
-            onSearch={setSearch}
-            pagination={pagination}
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-          />
         </div>
-      </MainCard>
+
+        {/* Form */}
+        <PreScreeningForm
+          data={preScreeningDetails}
+          isAddMode={false}
+          isAdmin={false}
+          docFiles={docFiles}
+          onChange={handlePreScreeningChange}
+          onChangeConditions={handleConditionsChange}
+          onChangeSponsors={handleSponsorsChange}
+          onAddDocFile={handleAddFileUploader}
+          onChangeDocFile={handleChangeDocFile}
+          onRemoveDocFile={handleRemoveFileUploader}
+        />
+      </>
     </div>
   );
 }
