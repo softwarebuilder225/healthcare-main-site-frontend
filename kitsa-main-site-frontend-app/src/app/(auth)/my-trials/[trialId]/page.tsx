@@ -80,7 +80,7 @@ export default function KitsaManagementEditMyTrialPage({
       await editTrial(trialId, payload);
       showSuccessToast("The trial updated successfully.");
       setChanged(false);
-      router.push(`/kitsa-admin/manage-my-trials`);
+      router.push(`/my-trials`);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save trial");
     } finally {
