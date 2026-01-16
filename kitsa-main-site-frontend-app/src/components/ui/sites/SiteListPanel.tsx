@@ -264,7 +264,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
       {loading && !isPaginationLoading ? (
         <HeaderSkeleton />
       ) : (
-        <div className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm h-[52px] flex items-center">
+        <div className="mb-3 px-4 py-3 bg-white border-b border-gray-200 h-[52px] flex items-center">
           <div className="text-sm font-medium text-gray-700">
             Showing <span className="font-semibold">{pagination.total}</span>{" "}
             sites
@@ -273,7 +273,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
       )}
 
       {/* Site List */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto scrollbar-hide-on-idle">
         {loading ? (
           <div>
             {Array.from({ length: 5 }).map((_, index) => (
@@ -285,7 +285,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
             No sites found
           </div>
         ) : (
-          <div>
+          <div className="px-2">
             {sites.map((site) => (
               <div
                 key={site.id}
@@ -324,11 +324,15 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                     <div className="flex items-center gap-4 mt-2">
                       <div className="text-xs text-gray-600">
                         <span className="font-medium">Total Trials:</span>{" "}
-                        {site.total_trials_count || 0}
+                        <span className="text-[#1677FF] font-medium">
+                          {site.total_trials_count || 0}
+                        </span>
                       </div>
                       <div className="text-xs text-gray-600">
                         <span className="font-medium">Active Trials:</span>{" "}
-                        {site.recruiting_trials_count || 0}
+                        <span className="text-[#1677FF] font-medium">
+                          {site.recruiting_trials_count || 0}
+                        </span>
                       </div>
                     </div>
                   </div>
