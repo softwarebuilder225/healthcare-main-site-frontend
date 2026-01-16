@@ -250,6 +250,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                         onClick={() => handleObservationArchive(item.id)}
                         disabled={loadingId === item.id}
                         aria-label="Archive"
+                        title="Archive Observation"
                       >
                         {loadingId === item.id ? (
                           <div className="w-4 h-4 border-2 border-[#39e75f] border-t-transparent rounded-full animate-spin" />
@@ -260,9 +261,9 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                       <div className="space-y-1">{item.text}</div>
                       <div className="flex justify-between w-full">
                         <span className="text-xs italic">{formattedDate}</span>
-                        <span className="text-xs italic">
+                        {/* <span className="text-xs italic">
                           {item.user_name[0]}
-                        </span>
+                        </span> */}
                       </div>
                     </div>
                   );

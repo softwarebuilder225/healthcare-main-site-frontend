@@ -196,11 +196,16 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
     }
   };
 
-  const handleSiteClick = (site: Site) => {
+  const handleSiteClick = (site: Site, event?: React.MouseEvent) => {
+    if (event) {
+      event.stopPropagation();
+    }
+
     if (onSiteClick) {
       onSiteClick(site);
     } else {
-      router.push(`/s/${site.profile_id}`);
+      // Open in new tab
+      window.open(`/s/${site.profile_id}`, "_blank");
     }
   };
 
@@ -356,7 +361,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                     {/* View Details Arrow */}
 
                     <button
-                      onClick={() => handleSiteClick(site)}
+                      onClick={(e) => handleSiteClick(site, e)}
                       className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
                     >
                       <Icon

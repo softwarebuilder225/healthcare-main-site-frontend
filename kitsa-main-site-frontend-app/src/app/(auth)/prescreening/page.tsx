@@ -74,7 +74,7 @@ export default function PreScreeningPage() {
       accessor: "trial_identifier",
       renderCell: (row: PreScreening) => (
         <Link
-          href={`/prescreening/${row.id}`}
+          href={`/prescreening/${row.id}/volunteers`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_identifier}
@@ -87,7 +87,7 @@ export default function PreScreeningPage() {
       label: "Trial Title",
       accessor: "trial_info",
       sortable: true,
-      renderCell: (row: PreScreening) => row?.trial_title || "N/A",
+      renderCell: (row: PreScreening) => row?.trial_title || "",
     },
     {
       label: "Sponsor",
@@ -95,7 +95,7 @@ export default function PreScreeningPage() {
       sortable: true,
       renderCell: (row: PreScreening) => {
         const sponsors = row?.sponsors || [];
-        if (sponsors.length === 0) return "N/A";
+        if (sponsors.length === 0) return "";
         if (sponsors.length === 1) return sponsors[0];
         return (
           <div className="group relative">

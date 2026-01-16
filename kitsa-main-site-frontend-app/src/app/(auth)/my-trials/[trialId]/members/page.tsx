@@ -19,6 +19,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { ActiveOrgUser } from "@/types/user";
 import { getCustomerOrgUsers } from "@/app/api/organization";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 // Reuse existing modals and form types
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
@@ -32,7 +33,7 @@ import {
   getTeamMembers,
   addTeamMembers,
   updateTeamMembers,
-  deleteTeamMembers,
+  deleteSingleTeamMember,
 } from "@/app/api/my-trials/apb";
 
 // Local type for My Trial team members
@@ -50,10 +51,13 @@ type MyTrialTeamMember = {
 };
 
 export default function MyTrialMembersPage() {
+  const { user } = useAuth();
   const params = useParams();
   const FILTERS_STORAGE_KEY = "my-trial-members-table-filters";
   const trialId = params.trialId as string;
   const numericTrialId = Number(trialId);
+
+  const currentUserId = user?.id ? Number(user.id) : NaN;
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -71,6 +75,9 @@ export default function MyTrialMembersPage() {
   const [filteredTrialMembers, setFilteredTrialMembers] = useState<
     MyTrialTeamMember[]
   >([]);
+
+  // If we can identify the current user, lock down actions unless they can_manage_team
+  const [canManageTeam, setCanManageTeam] = useState(true);
 
   const [pagination, setPagination] = useState({
     page: 1,
@@ -104,7 +111,7 @@ export default function MyTrialMembersPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -166,14 +173,14 @@ export default function MyTrialMembersPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -184,7 +191,7 @@ export default function MyTrialMembersPage() {
 
     setIsDeleting(true);
     try {
-      await deleteTeamMembers(numericTrialId, [curMember.user_id]);
+      await deleteSingleTeamMember(numericTrialId, curMember.user_id);
       showSuccessToast(
         `${curMember.user_id} (${curMember.role}) was deleted successfully.`
       );
@@ -205,6 +212,7 @@ export default function MyTrialMembersPage() {
       },
       ariaLabel: "add-trial-member",
       title: "Add New Member",
+      disabled: !canManageTeam,
     },
   ];
 
@@ -241,13 +249,18 @@ export default function MyTrialMembersPage() {
         : response?.team_members || [];
       setTrialMembers(members);
       setFilteredTrialMembers(members);
+
+      if (Number.isFinite(currentUserId)) {
+        const me = members.find((m) => m.user_id === currentUserId);
+        setCanManageTeam(me?.can_manage_team === true);
+      }
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch team members");
       showErrorToast(err?.message || "Failed to fetch team members");
     } finally {
       setLoading(false);
     }
-  }, [numericTrialId]);
+  }, [numericTrialId, currentUserId]);
 
   useEffect(() => {
     retrieveTrialMembers();
@@ -323,7 +336,10 @@ export default function MyTrialMembersPage() {
                   setShowEditModal(true);
                 },
                 ariaLabel: "member-edit",
-                disabled: loading,
+                disabled: loading || !canManageTeam,
+                title: !canManageTeam
+                  ? "You do not have permission to manage team members"
+                  : "Edit Member",
               },
               {
                 icon: loading ? (
@@ -336,7 +352,10 @@ export default function MyTrialMembersPage() {
                   setShowDeleteModal(true);
                 },
                 ariaLabel: "member-delete",
-                disabled: loading,
+                disabled: loading || !canManageTeam,
+                title: !canManageTeam
+                  ? "You do not have permission to manage team members"
+                  : "Delete Member",
               },
             ]}
           />
@@ -372,11 +391,11 @@ export default function MyTrialMembersPage() {
           member.user_id === curMember.user_id
             ? { user_id: member.user_id, ...data }
             : {
-                user_id: member.user_id,
-                role: member.role,
-                can_edit: member.can_edit,
-                can_manage_team: member.can_manage_team,
-              }
+              user_id: member.user_id,
+              role: member.role,
+              can_edit: member.can_edit,
+              can_manage_team: member.can_manage_team,
+            }
         )
       );
       showSuccessToast("Member updated successfully.");
