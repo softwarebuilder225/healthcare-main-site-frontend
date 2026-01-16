@@ -50,9 +50,7 @@ export interface SmartMatchDetails {
   volunteer_gender: string;
   display_name: string;
   smart_match_score: number | null;
-  stage_status_id: string;
-  stage_status_title: string;
-  stage_status_type: "in_process" | "error" | "success";
+  status: string | null;
   smart_match_workflow: SmartMatchWorkflow;
   last_updated_display_date: string;
   last_updated_user_id: string | null;

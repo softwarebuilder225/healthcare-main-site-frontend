@@ -35,8 +35,6 @@ export interface SmartMatchVolunteerDetails {
   job_id: number;
   version_id: number;
   smart_match_score: number | null;
-  current_stage_id: string;
-  current_stage_status_id: string | null;
   age: number;
   gender: string;
   key_trial: string | null;
