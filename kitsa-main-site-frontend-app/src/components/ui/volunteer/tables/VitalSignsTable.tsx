@@ -20,7 +20,7 @@ const VitalSignsTable: React.FC<VitalSignsTableProps> = ({
       highlight: true,
     },
     {
-      accessor: "vs_code",
+      accessor: "vs_name",
       name: code,
       highlight: true,
     },
