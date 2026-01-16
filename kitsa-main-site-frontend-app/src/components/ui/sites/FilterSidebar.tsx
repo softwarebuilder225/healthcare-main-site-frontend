@@ -203,7 +203,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         }}
       >
         <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[52px]">
-          <h2 className="text-lg font-semibold text-[#3E3E3E]">Filters</h2>
+          <h2 className="text-sm font-medium text-gray-700">Filters</h2>
         </div>
 
         <div className={`bg-white p-4 w-full flex-1 overflow-y-auto`}>
@@ -266,11 +266,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           ))}
 
           {/* Action Buttons */}
-          <div className="flex flex-col gap-3 mt-6">
+          <div className="flex flex-row gap-3 mt-6">
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`w-full h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                 isFiltersLoading ? "opacity-80 cursor-wait" : ""
               }`}
               style={{
@@ -278,19 +278,19 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               }}
               type="button"
             >
-              {isFiltersLoading ? "Applying..." : "Apply Filters"}
+              {isFiltersLoading ? "Applying..." : "Apply"}
             </button>
             <button
               onClick={() => {
                 onReset?.();
               }}
-              className="w-full h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
+              className="flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
               style={{
                 letterSpacing: 0,
               }}
               type="button"
             >
-              Reset All
+              Reset
             </button>
           </div>
 

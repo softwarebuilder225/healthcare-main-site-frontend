@@ -72,6 +72,7 @@ export default function SiteFinder() {
   const [mapReady, setMapReady] = useState<boolean>(false);
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
+  const [isSiteListExpanded, setIsSiteListExpanded] = useState<boolean>(true);
   const [mapBounds, setMapBounds] = useState<{
     west?: number;
     south?: number;
@@ -431,7 +432,11 @@ export default function SiteFinder() {
     });
     window.history.replaceState({}, "", url.toString());
 
-    const handleSearchCompleted = () => updateFilterState({ searchQuery: "" });
+    const handleSearchCompleted = () => {
+      updateFilterState({ searchQuery: "" });
+      // Expand site list panel when search is completed
+      setIsSiteListExpanded(true);
+    };
     window.addEventListener("search-results-loaded", handleSearchCompleted);
 
     return () =>
@@ -550,6 +555,9 @@ export default function SiteFinder() {
   const handleApplyFilters = useCallback(() => {
     updateLoadingState(true, "filter", "Applying filters...");
 
+    // Expand site list panel
+    setIsSiteListExpanded(true);
+
     // Trigger list refresh
     setRefreshTrigger((prev) => prev + 1);
 
@@ -565,6 +573,9 @@ export default function SiteFinder() {
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
+
+    // Expand site list panel
+    setIsSiteListExpanded(true);
 
     // Trigger list refresh
     setRefreshTrigger((prev) => prev + 1);
@@ -586,9 +597,14 @@ export default function SiteFinder() {
         loadingState.isLoading && loadingState.type === "filter"
       }
     >
-      <div className="flex flex-1 h-full">
-        {/* Site List Panel */}
-        <div style={{ width: "350px" }}>
+      <div className="flex flex-1 h-full relative">
+        {/* Site List Panel - keep mounted but hide with CSS to prevent API calls on expand */}
+        <div
+          style={{ width: isSiteListExpanded ? "350px" : "0px" }}
+          className={`transition-all duration-300 overflow-hidden relative ${
+            isSiteListExpanded ? "" : "opacity-0 pointer-events-none"
+          }`}
+        >
           <SiteListPanel
             filterState={filterState}
             mapBounds={mapBounds}
@@ -597,6 +613,57 @@ export default function SiteFinder() {
               window.open(`/s/${site.profile_id}`, "_blank");
             }}
           />
+        </div>
+
+        {/* Toggle Button - positioned on the right side of site list panel, vertically centered */}
+        <div
+          className="absolute top-1/2 -translate-y-1/2 z-30 transition-all duration-300"
+          // style={{ left: isSiteListExpanded ? "350px" : "0px" }}
+          style={{ left: "350px" }}
+        >
+          {isSiteListExpanded ? (
+            <button
+              // onClick={() => setIsSiteListExpanded(false)}
+              className="bg-white border border-gray-300 rounded-full p-1.5 shadow-md hover:bg-gray-50 transition-colors -translate-x-1/2"
+              aria-label="Collapse site list"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-4 w-4 text-gray-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+            </button>
+          ) : (
+            <button
+              // onClick={() => setIsSiteListExpanded(true)}
+              className="bg-white border border-gray-300 rounded-full p-1.5 shadow-md hover:bg-gray-50 transition-colors -translate-x-1/2"
+              aria-label="Expand site list"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-4 w-4 text-gray-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          )}
         </div>
 
         {/* Map Area */}
