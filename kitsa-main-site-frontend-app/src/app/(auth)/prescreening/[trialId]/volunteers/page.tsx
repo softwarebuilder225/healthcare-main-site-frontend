@@ -140,7 +140,7 @@ export default function PrescreeningDetailsPage({
       label: "Smart Match Score",
       chipLabel: "Smart Match Score",
       type: "range" as const,
-      value: [null, null],
+      value: [0, 100],
       min: -100,
       max: 100,
       step: 1,

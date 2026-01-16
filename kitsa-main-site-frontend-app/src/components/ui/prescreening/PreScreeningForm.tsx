@@ -53,7 +53,6 @@ export default function PreScreeningForm({
             placeholder="Enter your Trial Identifier here"
             value={data.trial_identifier}
             onChange={onChange("trial_identifier")}
-            disabled={!isAddMode}
             variant="primary"
           />
         </div>
@@ -77,22 +76,6 @@ export default function PreScreeningForm({
             </div>
           </>
         )}
-
-        {/* Trial Display */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
-            Trial Display
-          </label>
-        </div>
-        <div className="col-span-9">
-          <TextField
-            placeholder="Enter your Trial Display here"
-            value={data.trial_display || ""}
-            onChange={onChange("trial_display")}
-            variant="primary"
-            className="w-full"
-          />
-        </div>
 
         {/* Protocol Version Name */}
         <div className="col-span-3">

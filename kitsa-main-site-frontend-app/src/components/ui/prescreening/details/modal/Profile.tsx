@@ -43,7 +43,7 @@ const Avatar: React.FC<AvatarProps> = ({
 };
 
 interface ProfileModalProps {
-  selectedVid: number;
+  selectedVid: string;
   profileOpen: boolean;
   setProfileOpen: (open: boolean) => void;
   demographicData: VolunteerDetails;

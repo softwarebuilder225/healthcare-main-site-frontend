@@ -71,7 +71,6 @@ export default function PreScreeningEditPage({
         tags: preScreeningDetails.tags,
         notes: preScreeningDetails.notes,
         trial_title: preScreeningDetails.trial_title,
-        trial_display: preScreeningDetails.trial_display,
         conditions: preScreeningDetails.conditions,
         sponsors: preScreeningDetails.sponsors,
       };

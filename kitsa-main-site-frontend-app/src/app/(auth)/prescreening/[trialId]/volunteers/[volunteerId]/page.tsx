@@ -174,7 +174,7 @@ const SmartMatchDetailPage = ({
     };
 
     if (!stageStatusId) {
-      payload = { ...payload, reset_stage_status: true };
+      payload = { ...payload, reset_stage: true };
     }
 
     try {
@@ -490,44 +490,50 @@ const SmartMatchDetailPage = ({
     );
   }
 
-  const breadcrumbLinks = preScreening
-    ? [
-        { title: "My PreScreenings", to: "/prescreening" },
-        {
-          title: preScreening.trial_identifier,
-          to: `/prescreening/${trialId}`,
-        },
-      ]
-    : [{ title: "My PreScreenings", to: "/prescreening" }];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs heading="Volunteer Details" links={breadcrumbLinks} />
+        <Breadcrumbs
+          heading={
+            volunteerDetails?.display_demographic_details.display_name ||
+            "Volunteer Details"
+          }
+          links={[
+            { title: "My PreScreenings", to: "/prescreening" },
+            ...(preScreening
+              ? [
+                  {
+                    title: preScreening.trial_identifier,
+                    to: `/prescreening/${trialId}`,
+                  },
+                ]
+              : []),
+            ...(volunteerDetails?.source_id
+              ? [
+                  {
+                    title: volunteerDetails.source_id,
+                  },
+                ]
+              : []),
+          ]}
+        />
         <div className="min-w-[800px]">
           <div className="grid grid-cols-12 gap-4">
             {/* Header Section */}
             <div className="col-span-12 lg:col-span-4">
               <div className="flex flex-col">
-                {smartmatchDetailData?.display_name && (
-                  <div className="flex flex-row">
-                    <h3 className="text-base font-medium text-gray-900 flex items-center whitespace-nowrap overflow-hidden text-ellipsis">
-                      {smartmatchDetailData?.display_name}
-                    </h3>
-                  </div>
-                )}
                 {smartmatchDetailData?.volunteer_age &&
                   smartmatchDetailData?.volunteer_gender && (
                     <div className="flex flex-row items-center">
-                      <span className="text-md font-normal">Age: </span>
-                      <span className="text-md font-semibold">
+                      <span className="text-md font-normal">Age:</span>
+                      <span className="text-md font-semibold ml-1">
                         {smartmatchDetailData?.volunteer_age}
                       </span>
-                      <span className="text-md font-normal ml-6">Gender: </span>
-                      <span className="text-md font-semibold">
+                      <span className="text-md font-normal ml-6">Gender:</span>
+                      <span className="text-md font-semibold ml-1">
                         {smartmatchDetailData?.volunteer_gender}
                       </span>
                       <Button
@@ -544,7 +550,7 @@ const SmartMatchDetailPage = ({
             {/* Score and Status Section */}
             <div className="col-span-12 lg:col-span-4">
               <div className="flex flex-col space-y-3 mt-2">
-                <div className="flex flex-col lg:flex-row space-y-1 lg:space-y-0 lg:space-x-1 items-center justify-center">
+                <div className="flex flex-col lg:flex-row space-y-1 lg:space-y-0 lg:space-x-4 items-center justify-center">
                   <div className="flex flex-row">
                     <span className="text-sm font-normal">
                       SmartMatch Score: <strong>{smartMatchScore}</strong>
@@ -1287,7 +1293,7 @@ const SmartMatchDetailPage = ({
           {/* Modals */}
           {volunteerDetails && (
             <ProfileModal
-              selectedVid={volunteerId}
+              selectedVid={volunteerDetails.source_id}
               profileOpen={profileOpen}
               setProfileOpen={setProfileOpen}
               demographicData={volunteerDetails}
