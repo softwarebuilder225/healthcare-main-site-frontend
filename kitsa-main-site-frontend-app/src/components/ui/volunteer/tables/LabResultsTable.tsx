@@ -20,7 +20,7 @@ const LabResultsTable: React.FC<LabResultsTableProps> = ({
       highlight: true,
     },
     {
-      accessor: "lb_code",
+      accessor: "lb_name",
       name: code,
       highlight: true,
     },
