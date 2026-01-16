@@ -65,27 +65,29 @@ export default function SettingsLayout({
           </div>)}
 
         {/* Only show tabs when activeOrganization exists */}
-        <div className="mb-2 md:mb-4">
-          <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">
-            {tabs.map((tab) => (
-              <Link key={tab.name} href={tab.href} legacyBehavior>
-                <a
-                  className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-medium flex items-center space-x-1.5 sm:space-x-2 transition-colors whitespace-nowrap flex-shrink-0 min-h-[40px] sm:min-h-[44px]
+        {orgId ? null : (
+          <div className="mb-2 md:mb-4">
+            <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">
+              {tabs.map((tab) => (
+                <Link key={tab.name} href={tab.href} legacyBehavior>
+                  <a
+                    className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-medium flex items-center space-x-1.5 sm:space-x-2 transition-colors whitespace-nowrap flex-shrink-0 min-h-[40px] sm:min-h-[44px]
                     ${pathname?.startsWith(tab.href)
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-700 bg-gray-100 hover:bg-blue-100 active:bg-gray-50"
-                    }
+                        ? "bg-blue-100 text-blue-700"
+                        : "text-gray-700 bg-gray-100 hover:bg-blue-100 active:bg-gray-50"
+                      }
                   `}
-                >
-                  <span className="text-sm sm:text-base">{tab.icon}</span>
-                  {/* Show short name on mobile, full name on larger screens */}
-                  <span className="block sm:hidden">{tab.shortName}</span>
-                  <span className="hidden sm:block">{tab.name}</span>
-                </a>
-              </Link>
-            ))}
+                  >
+                    <span className="text-sm sm:text-base">{tab.icon}</span>
+                    {/* Show short name on mobile, full name on larger screens */}
+                    <span className="block sm:hidden">{tab.shortName}</span>
+                    <span className="hidden sm:block">{tab.name}</span>
+                  </a>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <div className="w-full">{children}</div>
       </MainCard>
     </div>
