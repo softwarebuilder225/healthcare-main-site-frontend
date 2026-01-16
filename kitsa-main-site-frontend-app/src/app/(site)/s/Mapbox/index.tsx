@@ -368,6 +368,9 @@ const Mapbox = ({
           console.log("Map loaded");
           onMapLoaded(true);
 
+          // Save initial map bounds to trigger site list API call
+          saveMapBounds(mapRef);
+
           // Update URL with initial map position after map loads
           try {
             const center = mapRef.current?.getCenter();
