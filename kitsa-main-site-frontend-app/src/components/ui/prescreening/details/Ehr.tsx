@@ -29,10 +29,14 @@ import {
 
 interface PatientInformationModalProps {
   volunteerDetails: VolunteerDetails;
+  onSaveObservation: (observation: string) => Promise<void>;
+  onArchiveObservation: (observationId: string) => Promise<void>;
 }
 
 const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
   volunteerDetails,
+  onSaveObservation,
+  onArchiveObservation,
 }) => {
   const [histories, setHistories] = useState<any[]>([]);
   const [isSavingObservation, setIsSavingObservation] = useState(false);
@@ -109,6 +113,11 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
       doc_results,
       clinical_notes,
     });
+
+    // Initialize histories from observations
+    if (volunteerDetails.observations) {
+      setHistories(volunteerDetails.observations);
+    }
   }, [volunteerDetails]);
 
   const formatDosageInstructions = (instructions: any) => {
@@ -207,185 +216,210 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
     }
   };
 
+  const handleSaveObservation = async () => {
+    if (!observation.trim()) return;
+
+    setIsSavingObservation(true);
+    try {
+      await onSaveObservation(observation.trim());
+      setObservation("");
+    } catch (err: any) {
+      console.error(err?.message || "Failed to save observation");
+    } finally {
+      setIsSavingObservation(false);
+    }
+  };
+
+  const handleArchiveObservation = async (observationId: string) => {
+    setLoadingId(observationId);
+    try {
+      await onArchiveObservation(observationId);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to archive observation");
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
   const moveToNextTab = () => {
-      let currentIndex = availableEntities.indexOf(entity || "");
-      let nextIndex = (currentIndex + 1) % availableEntities.length;
-      while (nextIndex !== currentIndex) {
-        let nextEntity = availableEntities[nextIndex];
-  
-        let highlightedText = false;
-        let currentTabIndex = 0;
-  
-        if (nextEntity === "clinical_notes") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            for (let index = 0; index < entityData.length; index++) {
-              let item: ClinicalNoteItem = entityData[index];
-              highlightedText = item.clinical_notes_text
-                .toLowerCase()
-                .includes(searchText.toLowerCase());
-              if (highlightedText) {
-                currentTabIndex = index;
-                break;
-              }
+    let currentIndex = availableEntities.indexOf(entity || "");
+    let nextIndex = (currentIndex + 1) % availableEntities.length;
+    while (nextIndex !== currentIndex) {
+      let nextEntity = availableEntities[nextIndex];
+
+      let highlightedText = false;
+      let currentTabIndex = 0;
+
+      if (nextEntity === "clinical_notes") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          for (let index = 0; index < entityData.length; index++) {
+            let item: ClinicalNoteItem = entityData[index];
+            highlightedText = item.clinical_notes_text
+              .toLowerCase()
+              .includes(searchText.toLowerCase());
+            if (highlightedText) {
+              currentTabIndex = index;
+              break;
             }
           }
-        } else if (nextEntity === "care_plan_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: CarePlanItem) => {
-                return `${item.created_date} ${item.care_plan_text}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "dig_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: DiagnosticReportItem) => {
-                return `${item.report_start_date} ${item.report_name} ${item.report_status} ${item.report_end_date}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "med_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: MedicationResultItem) => {
-                return `${item.med_start_date} ${item.med_end_date} ${item.med_code} ${item.med_name} ${item.med_dosage} ${item.med_status}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "vs_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: VitalSignItem) => {
-                return `${item.vs_start_date} ${item.vs_name ?? ""} ${
-                  item.vs_result_value
-                } ${item.vs_result_unit} ${item.vs_category ?? ""} ${
-                  item.vs_status ?? ""
-                }`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "lab_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: LabResultItem) => {
-                return `${item.lb_start_date} ${item.lb_name ?? ""} ${
-                  item.lb_result_value
-                } ${item.lb_result_unit} ${item.lb_category ?? ""} ${
-                  item.lb_status ?? ""
-                }`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "con_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: ConditionResultItem) => {
-                return `${item.condition_start_date} ${item.condition_name} ${item.condition_category} ${item.condition_severity}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "doc_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: DocumentResultItem) => {
-                return `${item.doc_title} ${item.doc_date} ${item.doc_type} ${item.doc_status} ${item.doc_filetype}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "allergy_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: AllergyIntoleranceItem) => {
-                return `${item.alrgint_name} ${item.alrgint_status} ${item.alrgint_severity}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "procedure_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: ProcedureResultItem) => {
-                return `${item.proc_code} ${item.proc_status} ${item.proc_start_date}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else if (nextEntity === "med_admin_results") {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: any) => {
-                return `${item.medication} ${formatDosage(item.dosage)} ${
-                  item.recorded
-                }`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
-        } else {
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            highlightedText = entityData
-              .map((item: any) => {
-                return `${item.code ?? ""}`;
-              })
-              .join("\n")
-              .toLowerCase()
-              .includes(searchText.toLowerCase());
-          }
         }
-  
-        if (highlightedText) {
-          setEntity(nextEntity);
-          const entityData = notesData[nextEntity];
-          if (entityData) {
-            setEntityData(entityData);
-            if (nextEntity === "clinical_notes") {
-              setCurrentNotesData(entityData[currentTabIndex]);
-            }
-          }
-          setCurrentOccurrenceIndex(0);
-          setSearchText((prev) => prev);
-          break;
+      } else if (nextEntity === "care_plan_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: CarePlanItem) => {
+              return `${item.created_date} ${item.care_plan_text}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
         }
-        nextIndex = (nextIndex + 1) % availableEntities.length;
+      } else if (nextEntity === "dig_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: DiagnosticReportItem) => {
+              return `${item.report_start_date} ${item.report_name} ${item.report_status} ${item.report_end_date}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "med_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: MedicationResultItem) => {
+              return `${item.med_start_date} ${item.med_end_date} ${item.med_code} ${item.med_name} ${item.med_dosage} ${item.med_status}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "vs_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: VitalSignItem) => {
+              return `${item.vs_start_date} ${item.vs_name ?? ""} ${
+                item.vs_result_value
+              } ${item.vs_result_unit} ${item.vs_category ?? ""} ${
+                item.vs_status ?? ""
+              }`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "lab_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: LabResultItem) => {
+              return `${item.lb_start_date} ${item.lb_name ?? ""} ${
+                item.lb_result_value
+              } ${item.lb_result_unit} ${item.lb_category ?? ""} ${
+                item.lb_status ?? ""
+              }`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "con_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: ConditionResultItem) => {
+              return `${item.condition_start_date} ${item.condition_name} ${item.condition_category} ${item.condition_severity}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "doc_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: DocumentResultItem) => {
+              return `${item.doc_title} ${item.doc_date} ${item.doc_type} ${item.doc_status} ${item.doc_filetype}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "allergy_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: AllergyIntoleranceItem) => {
+              return `${item.alrgint_name} ${item.alrgint_status} ${item.alrgint_severity}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "procedure_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: ProcedureResultItem) => {
+              return `${item.proc_code} ${item.proc_status} ${item.proc_start_date}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else if (nextEntity === "med_admin_results") {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: any) => {
+              return `${item.medication} ${formatDosage(item.dosage)} ${
+                item.recorded
+              }`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
+      } else {
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          highlightedText = entityData
+            .map((item: any) => {
+              return `${item.code ?? ""}`;
+            })
+            .join("\n")
+            .toLowerCase()
+            .includes(searchText.toLowerCase());
+        }
       }
-      if (nextIndex === currentIndex) {
+
+      if (highlightedText) {
+        setEntity(nextEntity);
+        const entityData = notesData[nextEntity];
+        if (entityData) {
+          setEntityData(entityData);
+          if (nextEntity === "clinical_notes") {
+            setCurrentNotesData(entityData[currentTabIndex]);
+          }
+        }
         setCurrentOccurrenceIndex(0);
-        const currentEntityData = notesData[availableEntities[currentIndex]];
-        if (currentEntityData && currentEntityData[0]) {
-          setCurrentNotesData(currentEntityData[0]);
-        }
+        setSearchText((prev) => prev);
+        break;
       }
-    };
+      nextIndex = (nextIndex + 1) % availableEntities.length;
+    }
+    if (nextIndex === currentIndex) {
+      setCurrentOccurrenceIndex(0);
+      const currentEntityData = notesData[availableEntities[currentIndex]];
+      if (currentEntityData && currentEntityData[0]) {
+        setCurrentNotesData(currentEntityData[0]);
+      }
+    }
+  };
 
   const moveToNextNote = () => {
     let currentIndex = 0;
@@ -545,9 +579,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                       <button
                         className="absolute top-4 right-4 w-4 h-4"
                         onClick={() => {
-                          console.warn(
-                            `Should implement to archive the volunteer comment with ID=${item.id}`
-                          );
+                          handleArchiveObservation(item.id);
                         }}
                         aria-label="Archive"
                         disabled={loadingId === item.id}
@@ -593,11 +625,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
             <button
               aria-label="save-observation"
               className="text-green-600 hover:text-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
-              onClick={() => {
-                console.log(
-                  `Should implement the feature to save the volunteer comments`
-                );
-              }}
+              onClick={handleSaveObservation}
               disabled={isSavingObservation || !observation}
             >
               {isSavingObservation ? (

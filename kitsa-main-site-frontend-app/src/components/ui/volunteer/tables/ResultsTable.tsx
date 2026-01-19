@@ -69,19 +69,29 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
     idx: number,
     record: any
   ) => {
+    // Convert null/undefined to empty string to prevent "undefined" or "null" strings
+    const safeValue = value == null ? "" : value;
+
     if (highlight) {
+      const textValue = render
+        ? String(render(safeValue, record) ?? "")
+        : String(safeValue);
+
       return (
         <td key={idx} className="p-2 border-b border-gray-200">
-          <HighlightTableCell
-            text={render ? String(render(value, record)) : String(value)}
-            searchText={searchText}
-          />
+          <HighlightTableCell text={textValue} searchText={searchText} />
         </td>
       );
     } else {
+      const cellContent = render ? render(safeValue, record) : safeValue;
+
       return (
         <td key={idx} className="p-2 border-b border-gray-200">
-          {render ? render(value, record) : value}
+          {cellContent === "" ? (
+            <span className="text-gray-400">—</span>
+          ) : (
+            cellContent
+          )}
         </td>
       );
     }
