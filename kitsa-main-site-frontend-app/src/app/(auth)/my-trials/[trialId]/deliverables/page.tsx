@@ -609,9 +609,7 @@ export default function MyTrialDeliverablesPage() {
                   title: "Data Hub",
                   variant: "secondary",
                   onClick: () => {
-                    router.push(
-                      `/my-trials/${trialId}/deliverables/${undefined}/data-hub`
-                    );
+                    router.push(`/my-trials/${trialId}/data-hub`);
                   },
                 }
               : undefined
