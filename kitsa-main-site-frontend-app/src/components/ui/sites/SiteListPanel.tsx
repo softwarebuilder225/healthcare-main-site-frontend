@@ -137,7 +137,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
 
   // Fetch sites when page changes
   useEffect(() => {
-    if (pagination.page > 1) {
+    if (pagination.page >= 1) {
       fetchSites(pagination.page, true); // true = pagination, show only list skeleton
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
