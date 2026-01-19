@@ -16,9 +16,10 @@ export default function UserManagementPage() {
     ? Number(orgIdParam[0])
     : Number(orgIdParam);
 
-  const [activeOrganization, setActiveOrganization] = useState<UserOrg | null>(
-    null
-  );
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const [organizationData, setOrganizationData] = useState<OrganizationData | null>(
     null
   );
@@ -116,12 +117,10 @@ export default function UserManagementPage() {
         };
 
         if (isMounted) {
-          setActiveOrganization(merged);
           setOrganizationData(mappedOrg);
         }
       } catch (err: any) {
         if (isMounted) {
-          setActiveOrganization(null);
           setOrganizationData(null);
           setPageNotification({
             type: "error",
@@ -175,6 +174,7 @@ export default function UserManagementPage() {
           <div className="my-6" />
           <UserManagementSection
             activeOrganization={activeOrganization}
+            organizationData={organizationData}
             setPageNotification={setPageNotification}
           />
         </>

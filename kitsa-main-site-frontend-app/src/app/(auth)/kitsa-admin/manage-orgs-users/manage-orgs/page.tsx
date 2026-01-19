@@ -35,6 +35,8 @@ export default function OrganizationManagementPage() {
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
 
+  console.log("Active Organization:::::::::", activeOrganization);
+
   const userData = localStorage.getItem("user-data");
 
   const isKitsaAdmin = useMemo(() => {
