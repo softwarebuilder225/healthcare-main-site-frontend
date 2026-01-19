@@ -237,9 +237,9 @@ const OtherNotes: React.FC<OtherNotesProps> = ({
                       <div className="space-y-1">{item.text}</div>
                       <div className="flex justify-between w-full">
                         <span className="text-xs italic">{formattedDate}</span>
-                        <span className="text-xs italic">
+                        {/* <span className="text-xs italic">
                           {item.user_name[0]}
-                        </span>
+                        </span> */}
                       </div>
                     </div>
                   );

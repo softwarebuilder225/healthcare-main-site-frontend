@@ -73,6 +73,8 @@ const statusStyles: Record<string, string> = {
   meeting_scheduled: "bg-orange-100 text-orange-700",
   task_assigned: "bg-cyan-100 text-cyan-800",
   follow_up_request: "bg-pink-100 text-pink-800",
+
+  undetermined: "bg-amber-500 text-white",
 };
 
 const borderColors: Record<string, string> = {

@@ -118,16 +118,16 @@ export default function PreScreeningForm({
         {/* Sponsors */}
         <div className="col-span-3">
           <label className="block text-sm font-medium text-gray-900 mb-2">
-            Conditions
+            Sponsors
           </label>
         </div>
         <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
             options={[]}
-            value={(data.sponsors || []).map((condition: string) => ({
-              label: condition,
-              value: condition,
+            value={(data.sponsors || []).map((item: string) => ({
+              label: item,
+              value: item,
             }))}
             onChange={(newValues) =>
               onChangeSponsors((newValues || []).map((v: any) => v.value))

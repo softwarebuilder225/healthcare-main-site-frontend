@@ -151,6 +151,7 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
           className={`w-[120px] rounded-[24px] ${getItemColor(
             currentValue || ""
           )}`}
+          status={currentValue || ""}
         />
       </div>
 

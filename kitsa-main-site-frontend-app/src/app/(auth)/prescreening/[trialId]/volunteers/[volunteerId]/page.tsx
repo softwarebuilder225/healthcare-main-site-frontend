@@ -473,7 +473,7 @@ const SmartMatchDetailPage = ({
               ? [
                   {
                     title: preScreening.trial_identifier,
-                    to: `/prescreening/${trialId}`,
+                    to: `/prescreening/${trialId}/volunteers`,
                   },
                 ]
               : []),
