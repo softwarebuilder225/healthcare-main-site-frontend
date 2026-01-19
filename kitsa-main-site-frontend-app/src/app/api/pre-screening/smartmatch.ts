@@ -18,16 +18,13 @@ const smartmatchVolunteerDetailsUpdateSchema = Yup.object().shape({
 interface SmartmatchStageStatusUpdateData {
   trial_id: number;
   volunteer_id: number;
-  stage_id?: string;
-  stage_status_id?: string;
-  reset_stage?: boolean;
+  status: string | null;
 }
 
 const smartmatchStageStatusUpdateSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   volunteer_id: Yup.number().required(),
-  stage_id: Yup.string().required(),
-  stage_status_id: Yup.string().nullable(),
+  status: Yup.string().nullable(),
 });
 
 const smartmatchDetailUpdateSchema = Yup.object().shape({

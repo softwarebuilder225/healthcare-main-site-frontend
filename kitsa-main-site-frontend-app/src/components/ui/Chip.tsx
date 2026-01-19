@@ -16,8 +16,12 @@ const statusStyles: Record<string, string> = {
   Draft: "bg-blue-100 text-blue-800",
   in_progress: "bg-yellow-100 text-yellow-900",
   In_Progress: "bg-yellow-100 text-yellow-900",
+  evaluation_in_progress: "bg-yellow-100 text-yellow-900",
   qualified: "bg-green-100 text-green-800",
+  patient_qualified: "bg-green-100 text-green-800",
   disqualified: "bg-red-100 text-red-800",
+  patient_disqualified: "bg-red-100 text-red-800",
+  smart_match_failure: "bg-red-100 text-red-800",
   in_review: "bg-orange-100 text-orange-700",
   approved: "bg-green-100 text-green-800",
   APPROVED: "bg-green-100 text-green-800",
@@ -69,6 +73,8 @@ const statusStyles: Record<string, string> = {
   meeting_scheduled: "bg-orange-100 text-orange-700",
   task_assigned: "bg-cyan-100 text-cyan-800",
   follow_up_request: "bg-pink-100 text-pink-800",
+
+  undetermined: "bg-amber-500 text-white",
 };
 
 const borderColors: Record<string, string> = {

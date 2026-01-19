@@ -18,19 +18,30 @@ import Autocomplete from "@/components/ui/Autocomplete";
 import Modal from "@/components/ui/Modal";
 import DocumentViewer from "@/components/ui/DocumentViewer";
 
-import { getTrialDetail, getTrialDeliverables, listDataHubItems, addDataHubItem, patchDataHubItem, deleteDataHubItem, updateDataHubItem } from "@/app/api/my-trials/apb";
+import {
+  getTrialDetail,
+  getTrialDeliverables,
+  listDataHubItems,
+  addDataHubItem,
+  patchDataHubItem,
+  deleteDataHubItem,
+  updateDataHubItem,
+} from "@/app/api/my-trials/apb";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
 
 import type { MyTrial } from "@/types/my-trials";
 import type { AutocompleteOption } from "@/types/pipelines";
 
-import UploadDocumentsModal, {
-  UploadFormEntry,
-} from "./UploadModal";
+import UploadDocumentsModal, { UploadFormEntry } from "./UploadModal";
 
 // Include label/value so Autocomplete and mapping work without type errors
-type DeliverableOption = { id: number; name: string; label: string; value: number };
+type DeliverableOption = {
+  id: number;
+  name: string;
+  label: string;
+  value: number;
+};
 
 type HubRow = {
   id: number;
@@ -41,18 +52,30 @@ type HubRow = {
   tags: string[];
   file_name?: string;
   s3_url?: string;
-  associatedDeliverables?: Array<{ id: number; name: string; label?: string; value?: any }>;
+  associatedDeliverables?: Array<{
+    id: number;
+    name: string;
+    label?: string;
+    value?: any;
+  }>;
 };
 
 // helper: convert API item -> HubRow
-const toHubRow = (item: any, deliverableOptions: DeliverableOption[]): HubRow => {
+const toHubRow = (
+  item: any,
+  deliverableOptions: DeliverableOption[]
+): HubRow => {
   const pick = (id: number) => {
     const opt = deliverableOptions.find((o) => o.id === id);
     return opt ? { ...opt, label: opt.name, value: opt.id } : undefined;
   };
   return {
     id: Number(item.id),
-    date: (item.updated_at || item.created_at || new Date().toISOString()).slice(0, 10),
+    date: (
+      item.updated_at ||
+      item.created_at ||
+      new Date().toISOString()
+    ).slice(0, 10),
     title: item.title || item.file_name || `Item #${item.id}`,
     category: item.category || "General",
     notes: item.notes || "",
@@ -60,31 +83,41 @@ const toHubRow = (item: any, deliverableOptions: DeliverableOption[]): HubRow =>
     file_name: item.file_name || undefined,
     s3_url: item.s3_url || undefined,
     associatedDeliverables: Array.isArray(item.associated_deliverables)
-      ? item.associated_deliverables.map((dId: number) => pick(Number(dId))).filter(Boolean) as any[]
+      ? (item.associated_deliverables
+          .map((dId: number) => pick(Number(dId)))
+          .filter(Boolean) as any[])
       : [],
   };
 };
 
-export default function MyTrialDataHubPage() {
-  const params = useParams();
+export default function MyTrialDataHubPage({
+  params,
+}: {
+  params: { trialId: number };
+}) {
   const router = useRouter();
 
-  const trialId = params.trialId as string;
+  const { trialId } = params;
 
   // deliverableId may be absent or literally the string "undefined"/"null" in bad routes
-  const deliverableIdParam = (params as any)?.deliverableId as string | undefined;
+  const deliverableIdParam = (params as any)?.deliverableId as
+    | string
+    | undefined;
   const isDeliverableIdMissing =
     !deliverableIdParam ||
     deliverableIdParam.trim() === "" ||
     deliverableIdParam.trim().toLowerCase() === "undefined" ||
     deliverableIdParam.trim().toLowerCase() === "null";
 
-  const deliverableId = isDeliverableIdMissing ? undefined : Number(deliverableIdParam);
+  const deliverableId = isDeliverableIdMissing
+    ? undefined
+    : Number(deliverableIdParam);
 
   const numericTrialId = Number(trialId);
 
-  const [trialDetails, setTrialDetails] =
-    useState<(MyTrial & { id?: number }) | null>(null);
+  const [trialDetails, setTrialDetails] = useState<
+    (MyTrial & { id?: number }) | null
+  >(null);
   const [loading, setLoading] = useState(false);
 
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
@@ -93,7 +126,9 @@ export default function MyTrialDataHubPage() {
 
   const [hubRows, setHubRows] = useState<HubRow[]>([]);
   // Options for Associated Deliverables selector
-  const [deliverableOptions, setDeliverableOptions] = useState<DeliverableOption[]>([]);
+  const [deliverableOptions, setDeliverableOptions] = useState<
+    DeliverableOption[]
+  >([]);
 
   const [rowToDelete, setRowToDelete] = useState<HubRow | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -109,7 +144,8 @@ export default function MyTrialDataHubPage() {
     pageSize: 10,
     total: 0,
     onPageChange: (page: number) => setHubPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) => setHubPagination((p) => ({ ...p, pageSize })),
+    onPageSizeChange: (pageSize: number) =>
+      setHubPagination((p) => ({ ...p, pageSize })),
   });
 
   useEffect(() => {
@@ -132,6 +168,7 @@ export default function MyTrialDataHubPage() {
 
       // Always fetch ALL items (do not filter by associated_deliverable_id here)
       const hubResp = await listDataHubItems({
+        trial_id: trialId,
         page: 1,
         page_size: 10,
       });
@@ -168,7 +205,11 @@ export default function MyTrialDataHubPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchTrialDetail(), fetchFilterOptions(), fetchVisibleDeliverables()]);
+        await Promise.all([
+          fetchTrialDetail(),
+          fetchFilterOptions(),
+          fetchVisibleDeliverables(),
+        ]);
       } catch (error) {
         console.error("Error initializing data:", error);
       } finally {
@@ -186,9 +227,12 @@ export default function MyTrialDataHubPage() {
       (async () => {
         try {
           const responseData = await getTrialDeliverables(Number(trialId));
-          const deliverable =
-            responseData?.deliverables?.find((d: any) => d.id === deliverableId);
-          setDeliverableName(deliverable?.name || `Deliverable #${deliverableId}`);
+          const deliverable = responseData?.deliverables?.find(
+            (d: any) => d.id === deliverableId
+          );
+          setDeliverableName(
+            deliverable?.name || `Deliverable #${deliverableId}`
+          );
         } catch {
           setDeliverableName(`Deliverable #${deliverableId}`);
         }
@@ -224,6 +268,7 @@ export default function MyTrialDataHubPage() {
   const refreshHubRows = async (options = deliverableOptions) => {
     try {
       const hubResp = await listDataHubItems({
+        trial_id: trialId,
         page: 1,
         page_size: 10,
       });
@@ -242,10 +287,9 @@ export default function MyTrialDataHubPage() {
         const entry = entries[0];
         if (!entry) return;
 
-        const assocDeliverableIds =
-          (editingRow?.associatedDeliverables || []).map((opt) =>
-            Number(opt?.value ?? opt?.id)
-          );
+        const assocDeliverableIds = (
+          editingRow?.associatedDeliverables || []
+        ).map((opt) => Number(opt?.value ?? opt?.id));
 
         // Build payload for update; include file only if replaced
         const payload: {
@@ -264,7 +308,9 @@ export default function MyTrialDataHubPage() {
           category: entry.category?.trim() || undefined,
           notes: entry.notes || "",
           tags: entry.tags || [],
-          associated_deliverable_ids: assocDeliverableIds.length ? assocDeliverableIds : [],
+          associated_deliverable_ids: assocDeliverableIds.length
+            ? assocDeliverableIds
+            : [],
         };
 
         // If a new file is selected, send it for replacement (multipart)
@@ -275,7 +321,9 @@ export default function MyTrialDataHubPage() {
           payload.file_name = entry.file.name;
           payload.file_size_bytes = entry.file.size;
           // Optional file_type (extension); backend normalizes and stores mime in metadata
-          payload.file_type = entry.file.type ? entry.file.type.split("/").pop() : undefined;
+          payload.file_type = entry.file.type
+            ? entry.file.type.split("/").pop()
+            : undefined;
         }
 
         await updateDataHubItem(editingRow!.id, payload);
@@ -306,20 +354,22 @@ export default function MyTrialDataHubPage() {
             deliverableId !== undefined && !Number.isNaN(deliverableId)
               ? [Number(deliverableId)]
               : (entry.associatedDeliverables || [])
-                .map((opt) => Number(opt?.value ?? opt?.id))
-                .filter((n) => !Number.isNaN(n));
+                  .map((opt) => Number(opt?.value ?? opt?.id))
+                  .filter((n) => !Number.isNaN(n));
 
           return {
             entry,
             payload: {
-              my_trials_id: trialDetails?.trial_id ?? String(trialId),
+              my_trials_id: trialId,
               source_id_hash: `${entry.title}-${entry.id}`,
               source_content_hash: `${entry.title}-${entry.id}-hash`,
               upload_file: entry.file!, // multipart file
               mime_type: entry.file?.type,
               title: entry.title.trim(),
               file_name: entry.file?.name || entry.title.trim(),
-              file_type: entry.file?.type ? entry.file.type.split("/").pop() : undefined,
+              file_type: entry.file?.type
+                ? entry.file.type.split("/").pop()
+                : undefined,
               file_size_bytes: entry.file?.size,
               category: entry.category.trim(),
               notes: entry.notes || "",
@@ -359,7 +409,9 @@ export default function MyTrialDataHubPage() {
       setEditingRow(null);
 
       if (failures.length > 0) {
-        console.warn(`[DataHub] ${failures.length} of ${results.length} uploads failed.`);
+        console.warn(
+          `[DataHub] ${failures.length} of ${results.length} uploads failed.`
+        );
       }
     } catch (err: any) {
       console.error(err?.message || "Failed to save uploads");
@@ -430,7 +482,10 @@ export default function MyTrialDataHubPage() {
 
   // Document viewer state
   const [showDocumentViewer, setShowDocumentViewer] = useState(false);
-  const [selectedDocument, setSelectedDocument] = useState<{ src: string; file_name?: string } | null>(null);
+  const [selectedDocument, setSelectedDocument] = useState<{
+    src: string;
+    file_name?: string;
+  } | null>(null);
 
   const handleOpenDocument = (row: HubRow) => {
     const src = row.s3_url;
@@ -479,7 +534,11 @@ export default function MyTrialDataHubPage() {
             loading={assocSavingIds.has(row.id)} // show spinner while saving
             isDisabled={assocSavingIds.has(row.id)} // block interactions while saving
             onChange={(selected: any) => {
-              const next = Array.isArray(selected) ? selected : selected ? [selected] : [];
+              const next = Array.isArray(selected)
+                ? selected
+                : selected
+                ? [selected]
+                : [];
               setHubRows((prev) =>
                 prev.map((r) =>
                   r.id === row.id ? { ...r, associatedDeliverables: next } : r
@@ -488,7 +547,9 @@ export default function MyTrialDataHubPage() {
               if (onEdit) onEdit(next);
               handleAssocDeliverablesSave(row, next);
             }}
-            menuPortalTarget={typeof window !== "undefined" ? document.body : null}
+            menuPortalTarget={
+              typeof window !== "undefined" ? document.body : null
+            }
             styles={{
               menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
             }}
@@ -570,7 +631,14 @@ export default function MyTrialDataHubPage() {
       renderCell: (row: HubRow) => {
         const buttons = [
           {
-            icon: <Icon icon="bi:pencil-square" color="#1890ff" width="14" height="14" />,
+            icon: (
+              <Icon
+                icon="bi:pencil-square"
+                color="#1890ff"
+                width="14"
+                height="14"
+              />
+            ),
             onClick: () => {
               setEditingRow(row);
               setUploadModalMode("edit");
@@ -615,9 +683,13 @@ export default function MyTrialDataHubPage() {
 
   const tabs = showDeliverableTab
     ? [
-      { key: "deliverable", label: deliverableName || "Deliverable", count: deliverableRows.length },
-      { key: "all", label: "All Data", count: hubRows.length },
-    ]
+        {
+          key: "deliverable",
+          label: deliverableName || "Deliverable",
+          count: deliverableRows.length,
+        },
+        { key: "all", label: "All Data", count: hubRows.length },
+      ]
     : [{ key: "all", label: "All Data", count: hubRows.length }];
 
   // Only update local state on tab click; DO NOT navigate (prevents reload and losing deliverableId)
@@ -627,15 +699,18 @@ export default function MyTrialDataHubPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible" border={true}>
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
         <Breadcrumbs
           links={breadcrumbLinks}
           heading={
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id
+              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id
           }
           subheading="Data Hub"
         />
@@ -650,16 +725,18 @@ export default function MyTrialDataHubPage() {
                   key={t.key}
                   type="button"
                   onClick={() => handleTabClick(t.key as "deliverable" | "all")}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                    }`}
+                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
+                    isActive
+                      ? "border-blue-500 text-blue-600"
+                      : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                  }`}
                 >
                   {t.label}
                   {typeof t.count === "number" && (
                     <span
-                      className={`ml-2 text-xs ${isActive ? "text-blue-500" : "text-gray-400"
-                        }`}
+                      className={`ml-2 text-xs ${
+                        isActive ? "text-blue-500" : "text-gray-400"
+                      }`}
                     >
                       ({t.count})
                     </span>
@@ -681,9 +758,7 @@ export default function MyTrialDataHubPage() {
                 <Button
                   variant="secondary"
                   title="Upload File"
-                  onClick={() =>
-                    setUploadModalOpen(true)
-                  }
+                  onClick={() => setUploadModalOpen(true)}
                 />
               </div>
             )}
@@ -696,17 +771,19 @@ export default function MyTrialDataHubPage() {
                   data={pagedHubRows}
                   loading={false}
                   filters={[]}
-                  onFilterChange={() => { }}
-                  onApplyFilters={() => { }}
-                  onResetFilters={() => { }}
-                  onRemoveFilter={() => { }}
+                  onFilterChange={() => {}}
+                  onApplyFilters={() => {}}
+                  onResetFilters={() => {}}
+                  onRemoveFilter={() => {}}
                   pagination={hubPagination}
                   // Optional top-right header button slot
                   headerButton={{
                     title: "Data Hub",
                     variant: "secondary",
                     onClick: () => {
-                      router.push(`/my-trials/${trialId}/deliverables/data-hub`);
+                      router.push(
+                        `/my-trials/${trialId}/deliverables/data-hub`
+                      );
                     },
                   }}
                 />
@@ -720,10 +797,10 @@ export default function MyTrialDataHubPage() {
                     data={deliverableRows} // NOT using pagedDeliverableRows
                     loading={false}
                     filters={[]}
-                    onFilterChange={() => { }}
-                    onApplyFilters={() => { }}
-                    onResetFilters={() => { }}
-                    onRemoveFilter={() => { }}
+                    onFilterChange={() => {}}
+                    onApplyFilters={() => {}}
+                    onResetFilters={() => {}}
+                    onRemoveFilter={() => {}}
                     pagination={{
                       ...hubPagination,
                       total: deliverableRows.length,
@@ -748,14 +825,14 @@ export default function MyTrialDataHubPage() {
         initialRow={
           editingRow
             ? {
-              id: editingRow.id,
-              title: editingRow.title,
-              category: editingRow.category,
-              tags: editingRow.tags || [],
-              notes: editingRow.notes || "",
-              file_name: editingRow.file_name || "",
-              associatedDeliverables: editingRow.associatedDeliverables || [],
-            }
+                id: editingRow.id,
+                title: editingRow.title,
+                category: editingRow.category,
+                tags: editingRow.tags || [],
+                notes: editingRow.notes || "",
+                file_name: editingRow.file_name || "",
+                associatedDeliverables: editingRow.associatedDeliverables || [],
+              }
             : null
         }
         tagOptions={availableTags.map((t) => String(t.value))}
@@ -810,7 +887,9 @@ export default function MyTrialDataHubPage() {
               showPreview={true}
               compact={true}
               onDownload={() => {
-                console.log(`📄 [DataHub] Document downloaded: ${selectedDocument.file_name}`);
+                console.log(
+                  `📄 [DataHub] Document downloaded: ${selectedDocument.file_name}`
+                );
               }}
             />
           )}

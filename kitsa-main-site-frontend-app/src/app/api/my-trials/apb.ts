@@ -150,10 +150,10 @@ const updateTrialContextsSchema = Yup.object().shape({
 
 // NEW: schema to add a Data Hub item (multipart upload)
 const addDataHubItemSchema = Yup.object().shape({
-  my_trials_id: Yup.string().required(),
+  my_trials_id: Yup.number().required(),
   source_id_hash: Yup.string().required(),
   source_content_hash: Yup.string().required(),
-  upload_file: Yup.mixed().required(),  // require file
+  upload_file: Yup.mixed().required(), // require file
   mime_type: Yup.string().optional(),
   content: Yup.string().optional(),
   summary: Yup.string().optional(),
@@ -171,6 +171,7 @@ const addDataHubItemSchema = Yup.object().shape({
 
 // List Data Hub items schema
 const listDataHubItemsSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
   category: Yup.string().optional(),
   source: Yup.string().optional(),
   file_type: Yup.string().optional(),
@@ -350,10 +351,13 @@ export const deleteTeamMembers = async (
   await deleteTeamMembersSchema.validate({ my_trials_id, user_ids });
   // Backend: PUT /team/{my_trials_id}/delete
   // The backend overrides my_trials_id from the path and fills user_id from auth context.
-  const response = await apbApiClient.put(`/my-trials/team/${my_trials_id}/delete`, {
-    my_trials_id,
-    user_ids,
-  });
+  const response = await apbApiClient.put(
+    `/my-trials/team/${my_trials_id}/delete`,
+    {
+      my_trials_id,
+      user_ids,
+    }
+  );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete team members");
   }
@@ -413,7 +417,7 @@ export const getAvailableDeliverables = async (my_trials_id: number) => {
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-      "Failed to fetch available deliverables for trial"
+        "Failed to fetch available deliverables for trial"
     );
   }
 
@@ -761,7 +765,7 @@ export const updateWorkflowStageInstance = async (
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-      "Failed to update workflow stage instance editability"
+        "Failed to update workflow stage instance editability"
     );
   }
 
@@ -770,7 +774,7 @@ export const updateWorkflowStageInstance = async (
 
 // Add a Data Hub item
 export const addDataHubItem = async (data: {
-  my_trials_id: string;
+  my_trials_id: number;
   source_id_hash: string;
   source_content_hash: string;
   upload_file: File;
@@ -790,6 +794,8 @@ export const addDataHubItem = async (data: {
 }) => {
   await addDataHubItemSchema.validate(data);
 
+  const { my_trials_id } = data;
+
   const form = new FormData();
   form.append("my_trials_id", String(data.my_trials_id));
   form.append("source_id_hash", data.source_id_hash);
@@ -804,7 +810,9 @@ export const addDataHubItem = async (data: {
       ? data.upload_file.type.split("/")[1]
       : undefined);
   const derivedSize =
-    typeof data.file_size_bytes === "number" ? data.file_size_bytes : data.upload_file.size;
+    typeof data.file_size_bytes === "number"
+      ? data.file_size_bytes
+      : data.upload_file.size;
 
   if (data.title) form.append("title", data.title);
   if (derivedFileName) form.append("file_name", derivedFileName);
@@ -817,7 +825,10 @@ export const addDataHubItem = async (data: {
   if (data.summary) form.append("summary", data.summary);
   if (data.notes) form.append("notes", data.notes);
   if (data.additional_metadata) {
-    form.append("additional_metadata", JSON.stringify(data.additional_metadata));
+    form.append(
+      "additional_metadata",
+      JSON.stringify(data.additional_metadata)
+    );
   }
   if (Array.isArray(data.tags)) {
     form.append("tags", JSON.stringify(data.tags));
@@ -830,7 +841,10 @@ export const addDataHubItem = async (data: {
   }
 
   // Do not set Content-Type manually; let axios set multipart boundary
-  const response = await apbApiClient.post("/my-trials/data_hub/add", form);
+  const response = await apbApiClient.post(
+    `/my-trials/data_hub/add/${my_trials_id}`,
+    form
+  );
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to add data hub item");
@@ -841,6 +855,7 @@ export const addDataHubItem = async (data: {
 
 // List Data Hub items
 export const listDataHubItems = async (params: {
+  trial_id: number;
   category?: string;
   source?: string;
   file_type?: string;
@@ -852,6 +867,8 @@ export const listDataHubItems = async (params: {
 }) => {
   await listDataHubItemsSchema.validate(params);
 
+  const { trial_id } = params;
+
   // Map tags -> tags[] for FastAPI list handling
   const queryParams: any = { ...params };
   if (params.tags && params.tags.length > 0) {
@@ -859,9 +876,12 @@ export const listDataHubItems = async (params: {
     queryParams["tags[]"] = params.tags;
   }
 
-  const response = await apbApiClient.get("/my-trials/data_hub/list", {
-    params: queryParams,
-  });
+  const response = await apbApiClient.get(
+    `/my-trials/data_hub/list/${trial_id}`,
+    {
+      params: queryParams,
+    }
+  );
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to list data hub items");
@@ -911,7 +931,10 @@ export const updateDataHubItem = async (
 
   // Objects/arrays must be JSON strings
   if (data.additional_metadata) {
-    form.append("additional_metadata", JSON.stringify(data.additional_metadata));
+    form.append(
+      "additional_metadata",
+      JSON.stringify(data.additional_metadata)
+    );
   }
   if (Array.isArray(data.tags)) {
     form.append("tags", JSON.stringify(data.tags));
@@ -927,8 +950,7 @@ export const updateDataHubItem = async (
   if (data.upload_file) {
     form.append("upload_file", data.upload_file, data.upload_file.name);
     // Provide mime_type if available; backend will derive otherwise
-    const derivedMime =
-      data.mime_type || data.upload_file.type || undefined;
+    const derivedMime = data.mime_type || data.upload_file.type || undefined;
     if (derivedMime) form.append("mime_type", derivedMime);
     // If file_size_bytes not provided, let backend compute; otherwise we already appended above
     // If file_name not provided, backend will default to upload_file.filename
@@ -981,7 +1003,9 @@ export const patchDataHubItem = async (
 export const deleteDataHubItem = async (id: number) => {
   await Yup.object({ id: Yup.number().required() }).validate({ id });
 
-  const response = await apbApiClient.delete(`/my-trials/data_hub/delete/${id}`);
+  const response = await apbApiClient.delete(
+    `/my-trials/data_hub/delete/${id}`
+  );
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete data hub item");
