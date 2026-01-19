@@ -862,14 +862,13 @@ if (typeof window !== "undefined") {
     }
 
     const profileId = facilityData.p || facilityId;
-    if (window._router) {
-      const url = new URL(window.location.href);
-      const basePath = url.pathname.endsWith("/")
-        ? url.pathname.slice(0, -1)
-        : url.pathname;
-      const newPathname = `${basePath}/${profileId}`;
-      window._router.push(`${newPathname}${url.search}`);
-    }
+    const url = new URL(window.location.href);
+    const basePath = url.pathname.endsWith("/")
+      ? url.pathname.slice(0, -1)
+      : url.pathname;
+    const newPathname = `${basePath}/${profileId}`;
+    const newUrl = `${newPathname}${url.search}`;
+    window.open(newUrl, "_blank");
   };
 
   window.toggleFacilityFavorite = async (facilityId: string, event: Event) => {

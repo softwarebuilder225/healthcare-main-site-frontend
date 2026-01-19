@@ -616,7 +616,7 @@ export default function SiteFinder() {
         </div>
 
         {/* Toggle Button - positioned on the right side of site list panel, vertically centered */}
-        <div
+        {/* <div
           className="absolute top-1/2 -translate-y-1/2 z-30 transition-all duration-300"
           // style={{ left: isSiteListExpanded ? "350px" : "0px" }}
           style={{ left: "350px" }}
@@ -664,7 +664,7 @@ export default function SiteFinder() {
               </svg>
             </button>
           )}
-        </div>
+        </div> */}
 
         {/* Map Area */}
         <div className="relative flex-1">

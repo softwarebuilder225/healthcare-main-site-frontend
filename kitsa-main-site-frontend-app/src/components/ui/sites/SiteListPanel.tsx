@@ -290,6 +290,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
               <div
                 key={site.id}
                 className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                onClick={(e) => handleSiteClick(site, e)}
                 onMouseEnter={() => {
                   // Highlight the corresponding marker on the map
                   if (
@@ -312,7 +313,10 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     {/* Site Name or Profile ID */}
-                    <div className="text-sm font-semibold text-gray-900 truncate">
+                    <div 
+                      className="text-sm font-semibold text-gray-900 truncate"
+                      title={site.name || site.profile_id}
+                    >
                       {site.name || site.profile_id}
                     </div>
                     {/* Address */}
@@ -366,7 +370,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
 
                     <button
                       onClick={(e) => handleSiteClick(site, e)}
-                      className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
+                      className="hover:bg-gray-100 rounded transition-colors cursor-pointer"
                     >
                       <Icon
                         icon="mdi:chevron-right"
