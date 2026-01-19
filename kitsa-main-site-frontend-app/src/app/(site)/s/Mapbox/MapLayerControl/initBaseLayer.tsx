@@ -38,6 +38,8 @@ const createMapState = () => {
   let pinnedFeatureId: string | number | null = null;
   let popup: mapboxgl.Popup | null = null;
   let currentHighlightedId: string | number | undefined = undefined;
+  let isHighlightFromList: boolean = false; // Track if highlight is from list panel
+  let highlightedSiteId: string | number | undefined = undefined; // Store highlighted site ID for property-based highlighting
   let originalScrollZoomHandler: ((e: WheelEvent) => void) | null = null;
   let currentAbortController: AbortController | null = null;
   let currentMapInstance: mapboxgl.Map | null = null;
@@ -207,6 +209,8 @@ const createMapState = () => {
     getPinnedFeatureId: () => pinnedFeatureId,
     getPopup: () => popup,
     getCurrentHighlightedId: () => currentHighlightedId,
+    getIsHighlightFromList: () => isHighlightFromList,
+    getHighlightedSiteId: () => highlightedSiteId,
     getCurrentAbortController: () => currentAbortController,
 
     // Setters
@@ -221,6 +225,12 @@ const createMapState = () => {
     },
     setCurrentHighlightedId: (value: string | number | undefined) => {
       currentHighlightedId = value;
+    },
+    setIsHighlightFromList: (value: boolean) => {
+      isHighlightFromList = value;
+    },
+    setHighlightedSiteId: (value: string | number | undefined) => {
+      highlightedSiteId = value;
     },
     setMapInstance,
 
@@ -347,7 +357,11 @@ const safeSetFeatureState = (
       state
     );
   } catch (err) {
-    console.warn("Error setting feature state:", err);
+    console.error("Error setting feature state:", err, {
+      featureId,
+      sourceLayer,
+      state,
+    });
   }
 };
 
@@ -592,6 +606,9 @@ const createEventHandlers = (
     const featureId = feature.properties?.i;
     if (featureId === undefined) return;
 
+    // Clear the flag since this highlight is from map hover, not list panel
+    mapState.setIsHighlightFromList(false);
+
     const currentHighlighted = mapState.getCurrentHighlightedId();
     if (currentHighlighted !== undefined && currentHighlighted !== featureId) {
       safeSetFeatureState(map, currentHighlighted, sourceLayer, {
@@ -604,6 +621,11 @@ const createEventHandlers = (
   };
 
   const clearHighlight = (feature: Feature) => {
+    // Don't clear highlight if it was set from the list panel
+    if (mapState.getIsHighlightFromList()) {
+      return;
+    }
+    
     const featureId = feature.properties?.i;
     if (featureId !== undefined) {
       safeSetFeatureState(map, featureId, sourceLayer, { highlight: false });
@@ -732,7 +754,7 @@ const createLayerManager = (
 ) => {
   const removeExistingLayers = () => {
     if (map.getSource("base_layer")) {
-      ["base_layer", "base_layer-outline"].forEach((layerId) => {
+      ["base_layer", "base_layer-outline", "base_layer-highlight"].forEach((layerId) => {
         if (map.getLayer(layerId)) {
           map.removeLayer(layerId);
         }
@@ -769,6 +791,7 @@ const createLayerManager = (
   };
 
   const addCircleLayer = () => {
+    // Base layer for all markers
     map.addLayer({
       id: "base_layer",
       source: "base_layer",
@@ -780,13 +803,11 @@ const createLayerManager = (
           "case",
           ["boolean", ["feature-state", "selected"], false],
           "#f00",
-          "#4264fb",
+          "#4264fb", // Default light blue
         ],
         "circle-radius": [
           "case",
           ["boolean", ["feature-state", "selected"], false],
-          6,
-          ["boolean", ["feature-state", "highlight"], false],
           6,
           5,
         ],
@@ -795,12 +816,29 @@ const createLayerManager = (
         "circle-opacity": 0.9,
       },
     });
+
+    // Separate layer for highlighted marker (rendered on top)
+    map.addLayer({
+      id: "base_layer-highlight",
+      source: "base_layer",
+      "source-layer": sourceLayer,
+      type: "circle",
+      layout: { visibility: "none" }, // Hidden by default
+      paint: {
+        "circle-color": "#4264fb", // Same blue color as default markers
+        "circle-radius": 12,
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#ffffff",
+        "circle-opacity": 1,
+      },
+      filter: ["==", ["get", "i"], ""], // Empty filter by default (shows nothing)
+    });
   };
 
   const moveLayersToTop = () => {
     try {
       const layers = map.getStyle()?.layers?.map((layer) => layer.id) || [];
-      ["base_layer", "base_layer-outline"]
+      ["base_layer", "base_layer-outline", "base_layer-highlight"]
         .filter((id) => layers.includes(id))
         .forEach((layerId) => {
           try {
@@ -996,6 +1034,8 @@ declare global {
       y: number;
       z: number;
     }) => void;
+    highlightMapMarker?: (siteId: number | string) => void;
+    clearMapMarkerHighlight?: () => void;
   }
 }
 
@@ -1044,6 +1084,84 @@ const initBaseLayer = async (
     setSelectedFeature,
     userId
   );
+
+  // Expose functions to highlight markers from SiteListPanel
+  // Store references in closure to ensure they always refer to the correct map instance
+  const mapInstance = map.current;
+  const layerName = sourceLayerName;
+
+  window.highlightMapMarker = function (siteId: number | string) {
+    if (!mapInstance) {
+      console.warn("[highlightMapMarker] Map instance not available");
+      return;
+    }
+
+    // Check if base_layer exists
+    if (!mapInstance.getLayer("base_layer")) {
+      console.warn("[highlightMapMarker] base_layer not found");
+      return;
+    }
+
+    try {
+      // Get current highlighted feature and clear it if different
+      const currentHighlighted = mapState.getCurrentHighlightedId();
+      if (currentHighlighted !== undefined && currentHighlighted !== siteId) {
+        safeSetFeatureState(
+          mapInstance,
+          currentHighlighted,
+          layerName,
+          { highlight: false }
+        );
+      }
+
+      // Store the highlighted site ID and show it in the highlight layer
+      mapState.setHighlightedSiteId(siteId);
+      mapState.setIsHighlightFromList(true);
+      mapState.setCurrentHighlightedId(siteId);
+      
+      // Show the highlighted marker in the separate highlight layer (on top)
+      try {
+        if (mapInstance.getLayer("base_layer-highlight")) {
+          // Set filter to show only the highlighted marker
+          mapInstance.setFilter("base_layer-highlight", [
+            "==",
+            ["get", "i"],
+            siteId
+          ]);
+          // Make the layer visible
+          mapInstance.setLayoutProperty("base_layer-highlight", "visibility", "visible");
+        }
+      } catch (e) {
+        console.warn("Error showing highlight layer:", e);
+      }
+    } catch (error) {
+      console.warn("Error highlighting map marker:", error, "siteId:", siteId);
+    }
+  };
+
+  window.clearMapMarkerHighlight = function () {
+    if (!mapInstance) return;
+
+    try {
+      // Clear the highlighted site ID and hide the highlight layer
+      mapState.setHighlightedSiteId(undefined);
+      mapState.setIsHighlightFromList(false);
+      mapState.setCurrentHighlightedId(undefined);
+      
+      // Hide the highlight layer
+      try {
+        if (mapInstance.getLayer("base_layer-highlight")) {
+          mapInstance.setLayoutProperty("base_layer-highlight", "visibility", "none");
+          // Reset filter to empty (shows nothing)
+          mapInstance.setFilter("base_layer-highlight", ["==", ["get", "i"], ""]);
+        }
+      } catch (e) {
+        console.warn("Error hiding highlight layer:", e);
+      }
+    } catch (error) {
+      console.warn("Error clearing map marker highlight:", error);
+    }
+  };
 
   const setupMapLayers = () => {
     if (!map.current) return;
