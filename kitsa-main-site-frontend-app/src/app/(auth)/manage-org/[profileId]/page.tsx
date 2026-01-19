@@ -909,11 +909,10 @@ export default function InformationPage() {
                     }
                     fallbackSrc="/images/profile.png"
                     alt={orgDetails?.name || "Organization"}
-                    className={`w-full h-full object-cover transition-all duration-200 ${
-                      isUploadingLogo || isDeletingLogo
+                    className={`w-full h-full object-cover transition-all duration-200 ${isUploadingLogo || isDeletingLogo
                         ? "cursor-not-allowed opacity-50"
                         : "cursor-pointer"
-                    }`}
+                      }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
                         logoFileInputRef.current?.click();
@@ -921,11 +920,10 @@ export default function InformationPage() {
                     }}
                   />
                   <div
-                    className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 ${
-                      isUploadingLogo || isDeletingLogo
+                    className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 ${isUploadingLogo || isDeletingLogo
                         ? "cursor-not-allowed"
                         : "cursor-pointer"
-                    }`}
+                      }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
                         logoFileInputRef.current?.click();
@@ -944,11 +942,10 @@ export default function InformationPage() {
                       }
                     }}
                     disabled={isUploadingLogo || isDeletingLogo}
-                    className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all duration-200 shadow-md z-10 ${
-                      isUploadingLogo || isDeletingLogo
+                    className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all duration-200 shadow-md z-10 ${isUploadingLogo || isDeletingLogo
                         ? "opacity-50 cursor-not-allowed"
                         : "opacity-90 hover:opacity-100 cursor-pointer"
-                    }`}
+                      }`}
                     title="Delete logo"
                     aria-label="Delete organization logo"
                   >
@@ -958,11 +955,10 @@ export default function InformationPage() {
               ) : (
                 <div className="w-24 h-24 rounded-lg relative">
                   <div
-                    className={`w-full h-full rounded-lg bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md transition-all duration-200 ${
-                      isUploadingLogo || isDeletingLogo
+                    className={`w-full h-full rounded-lg bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md transition-all duration-200 ${isUploadingLogo || isDeletingLogo
                         ? "cursor-not-allowed opacity-50"
                         : "cursor-pointer"
-                    }`}
+                      }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
                         logoFileInputRef.current?.click();
@@ -974,11 +970,10 @@ export default function InformationPage() {
                     </span>
                   </div>
                   <div
-                    className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 rounded-lg ${
-                      isUploadingLogo || isDeletingLogo
+                    className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 rounded-lg ${isUploadingLogo || isDeletingLogo
                         ? "cursor-not-allowed"
                         : "cursor-pointer"
-                    }`}
+                      }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
                         logoFileInputRef.current?.click();
@@ -1059,22 +1054,20 @@ export default function InformationPage() {
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("about")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "about"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about"
               ? "text-gray-900 bg-gray-100"
               : "text-gray-500"
-          }`}
+            }`}
         >
           About
         </button>
         {orgSites.length > 0 && (
           <button
             onClick={() => setActiveTab("sites")}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-              activeTab === "sites"
+            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites"
                 ? "text-gray-900 bg-gray-100"
                 : "text-gray-500"
-            }`}
+              }`}
           >
             Sites
           </button>

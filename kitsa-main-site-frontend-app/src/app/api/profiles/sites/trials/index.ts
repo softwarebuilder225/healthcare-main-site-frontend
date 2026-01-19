@@ -18,7 +18,7 @@ const DeleteSiteTrialSchema = Yup.object().shape({
 const GetSiteTrialsSchema = Yup.object().shape({
   profile_id: Yup.string().required("profile_id is required"),
   nct_id: Yup.string().optional(),
-  show_visible: Yup.boolean().optional(),
+  show_visible: Yup.boolean().nullable().optional(),
   page: Yup.number().min(0).optional(),
   limit: Yup.number().min(1).max(100).optional(),
   sort_by: Yup.string().optional(),
@@ -81,7 +81,7 @@ export const deleteSiteTrial = async (data: {
 export const getSiteTrials = async (data: {
   profile_id: string;
   nct_id?: string;
-  show_visible?: boolean;
+  show_visible?: boolean | null;
   page?: number;
   limit?: number;
   sort_by?: string;
@@ -106,6 +106,49 @@ export const getSiteTrials = async (data: {
     handleApiError(
       error,
       "An unexpected error occurred while getting site trials"
+    );
+  }
+};
+
+// Get Site Trials for Management (Admin)
+export const manageSiteTrials = async (data: {
+  profile_id: string;
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_dir?: string;
+  nct_id?: string;
+  show_visible?: boolean | null;
+}) => {
+  try {
+    await GetSiteTrialsSchema.validate(data);
+
+    const { profile_id } = data;
+
+    const params: Record<string, string | number | boolean> = {};
+
+    if (typeof data.page === "number") params.page = data.page;
+    if (typeof data.limit === "number") params.limit = data.limit;
+    if (data.sort_by) params.sort_by = data.sort_by;
+    if (data.sort_dir) params.sort_dir = data.sort_dir;
+    if (data.nct_id) params.nct_id = data.nct_id;
+    if (data.show_visible !== null && data.show_visible !== undefined) {
+      params.show_visible = data.show_visible;
+    }
+
+    const response = await apiClient.get(
+      `/profile/sites/${profile_id}/trials/manage`,
+      {
+        params,
+      }
+    );
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to get site trials for management",
+    });
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while getting site trials for management"
     );
   }
 };

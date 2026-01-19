@@ -17,8 +17,6 @@ export interface FilterState {
   nctID: string;
   organizationId?: number; // org filter (id as string for URL/localStorage compatibility)
   siteGroups: string[]; // site groups filter (array of strings for multiple selection)
-  locationType: "state" | "city" | "zip";
-  locationValue: string;
   searchQuery: string;
 }
 
@@ -227,14 +225,12 @@ export interface ProcessedDataMetrics {
 
 export interface FilterSidebarProps {
   children: React.ReactNode;
-  setOpenFilterSidebar: (open: boolean) => void; // Function to control sidebar visibility
   filterState: FilterState; // Current filter state
   updateFilterState: (newState: Partial<FilterState>) => void; // Function to update filter state
-  isMapView?: boolean; // Optional prop to indicate if this is used in map view
-  showFilter?: boolean; // New prop to control whether to show the filter or not
   onReset?: () => void;
   onApply?: () => void;
   isFiltersLoading?: boolean;
+  isMapView?: boolean; // Whether this is map view (for URL syncing)
 }
 
 /****

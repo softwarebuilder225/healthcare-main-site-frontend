@@ -479,7 +479,6 @@ const FilterMenu = ({
       filterState.sponsor,
       filterState.facilityName,
       filterState.nctID,
-      filterState.locationValue,
     ].filter((filter) => filter && filter.toString().trim() !== "");
 
     // Only include organization/site groups in count when kitsa org is active
@@ -500,7 +499,6 @@ const FilterMenu = ({
     filterState.facilityName,
     filterState.nctID,
     filterState.siteGroups,
-    filterState.locationValue,
     isKitsa,
   ]);
 

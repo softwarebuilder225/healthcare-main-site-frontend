@@ -20,6 +20,7 @@ import { urlParamsToFilterState } from "@/utils/urlFilters";
 // Extended OptimizedMapboxProps interface with additional properties used in this component
 interface OptimizedMapboxProps extends BaseOptimizedMapboxProps {
   selectedCancerType?: string;
+  onLayerLoadingChange?: (loading: boolean) => void;
 }
 
 const Mapbox = ({
@@ -36,6 +37,7 @@ const Mapbox = ({
   selectedCancerType,
   fetchFilterMetadata,
   saveMapBounds,
+  onLayerLoadingChange,
 }: OptimizedMapboxProps) => {
   const { user, token } = useAuth();
   const customLayers = useCustomLayers();
@@ -212,25 +214,6 @@ const Mapbox = ({
             }
           }
         });
-
-        // Handle location parameters (from localStorage only, as URL doesn't store these)
-        const stateValue = localStorageFilters.find(
-          (f: any) => f.key === "state"
-        )?.value;
-        const cityValue = localStorageFilters.find(
-          (f: any) => f.key === "city"
-        )?.value;
-        const zipValue = localStorageFilters.find(
-          (f: any) => f.key === "zip"
-        )?.value;
-
-        if (stateValue) {
-          queryParams.push(`state=${encodeURIComponent(stateValue)}`);
-        } else if (cityValue) {
-          queryParams.push(`city=${encodeURIComponent(cityValue)}`);
-        } else if (zipValue) {
-          queryParams.push(`zip=${encodeURIComponent(zipValue)}`);
-        }
       }
 
       // Add query parameters to endpoint
@@ -340,14 +323,17 @@ const Mapbox = ({
     mapStateRef.current.justSearchedArea = true; // Prevent immediate reappearance
 
     onLoadingStateChange(true, "area", "Searching this map area...");
-    loadFacilityData(undefined, true, "area");
+
+    // Save bounds first to trigger list update
     saveMapBounds(mapRef);
+
+    loadFacilityData(undefined, true, "area");
 
     // Allow button to appear again after 2 seconds
     setTimeout(() => {
       mapStateRef.current.justSearchedArea = false;
     }, 2000);
-  }, [loadFacilityData, onLoadingStateChange]);
+  }, [loadFacilityData, onLoadingStateChange, saveMapBounds]);
 
   // Initialize map
   useEffect(() => {
@@ -381,6 +367,32 @@ const Mapbox = ({
         (mapRef.current as mapboxgl.Map).on("load", () => {
           console.log("Map loaded");
           onMapLoaded(true);
+
+          // Save initial map bounds to trigger site list API call
+          saveMapBounds(mapRef);
+
+          // Update URL with initial map position after map loads
+          try {
+            const center = mapRef.current?.getCenter();
+            const zoom = mapRef.current?.getZoom();
+            if (
+              center &&
+              zoom !== undefined &&
+              typeof window !== "undefined" &&
+              window.updateUrlWithMapPosition
+            ) {
+              window.updateUrlWithMapPosition({
+                x: center.lng,
+                y: center.lat,
+                z: zoom,
+              });
+            }
+          } catch (error) {
+            console.warn(
+              "Error updating URL with initial map position:",
+              error
+            );
+          }
         });
       }
     }
@@ -403,9 +415,11 @@ const Mapbox = ({
     onLoadingStateChange,
   ]);
 
-  // Track map movement for "Search this area" button
+  // Track map movement for "Search this area" button and URL updates
   useEffect(() => {
     if (!mapRef.current) return;
+
+    const map = mapRef.current as mapboxgl.Map;
 
     const handleMapMoved = () => {
       // Skip if loading or initial load not completed
@@ -415,13 +429,48 @@ const Mapbox = ({
 
       mapStateRef.current.mapMoved = true;
       setShowSearchAreaButton(true);
+
+      // Update URL with map position
+      try {
+        const center = map.getCenter();
+        const zoom = map.getZoom();
+        if (typeof window !== "undefined" && window.updateUrlWithMapPosition) {
+          window.updateUrlWithMapPosition({
+            x: center.lng,
+            y: center.lat,
+            z: zoom,
+          });
+        }
+      } catch (error) {
+        console.warn("Error updating URL with map position:", error);
+      }
     };
 
-    (mapRef.current as mapboxgl.Map).on("moveend", handleMapMoved);
+    const handleMapZoomed = () => {
+      // Update URL on zoom changes
+      try {
+        const center = map.getCenter();
+        const zoom = map.getZoom();
+        if (typeof window !== "undefined" && window.updateUrlWithMapPosition) {
+          window.updateUrlWithMapPosition({
+            x: center.lng,
+            y: center.lat,
+            z: zoom,
+          });
+        }
+      } catch (error) {
+        console.warn("Error updating URL with map position:", error);
+      }
+    };
+
+    map.on("moveend", handleMapMoved);
+    map.on("zoomend", handleMapZoomed);
 
     return () => {
       if (mapRef.current) {
-        (mapRef.current as mapboxgl.Map).off("moveend", handleMapMoved);
+        const m = mapRef.current as mapboxgl.Map;
+        m.off("moveend", handleMapMoved);
+        m.off("zoomend", handleMapZoomed);
       }
     };
   }, [loadingState.isLoading]);
