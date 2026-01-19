@@ -45,6 +45,7 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
   const [currentNotesData, setCurrentNotesData] = useState<any>({});
   const [currentOccurrenceIndex, setCurrentOccurrenceIndex] = useState(0);
   const [availableEntities, setAvailableEntities] = useState<string[]>([]);
+  const [isDataSynced, setIsDataSynced] = useState(false);
 
   const mappings = {
     care_plan_results: { label: "Care Plans", component: OtherNotes },
@@ -88,7 +89,10 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
 
   useEffect(() => {
     if (Object.keys(notesData).length > 0 && entity) {
+      setIsDataSynced(false);
       setEntityData(notesData[entity] || []);
+      // Use a microtask to set synced after state update
+      Promise.resolve().then(() => setIsDataSynced(true));
     }
   }, [entity, notesData]);
 
@@ -424,7 +428,7 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
             </div>
           </div>
         )}
-        {entity !== null ? (
+        {entity !== null && isDataSynced ? (
           entity === "clinical_notes" ? (
             <ClinicalNotes
               entityData={entityData}

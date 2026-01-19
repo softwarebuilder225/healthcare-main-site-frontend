@@ -45,8 +45,11 @@ import { weightOptions } from "@/constants/prescreening";
 import Spin from "@/components/ui/Spin";
 import { PreScreeningDetails } from "@/types/prescreenings";
 import SmartMatchSimpleCriteriaCard from "@/components/ui/prescreening/smartmatch/SmartMatchSimpleCriteriaCard";
-import { getVolunteersDetails } from "@/app/api/volunteer";
-import { VolunteerDetails } from "@/types/volunteers";
+import {
+  getVolunteersDetails,
+  updateVolunteersDetails,
+} from "@/app/api/volunteer";
+import { VolunteerDetails, VolunteerComment } from "@/types/volunteers";
 
 const SmartMatchDetailPage = ({
   params,
@@ -73,6 +76,7 @@ const SmartMatchDetailPage = ({
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [queryInfoOpen, setQueryInfoOpen] = useState(false);
   const [weightInfoOpen, setWeightInfoOpen] = useState(false);
+  const [history, setHistory] = useState<VolunteerComment[]>([]);
 
   // Status dropdown state
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
@@ -169,6 +173,41 @@ const SmartMatchDetailPage = ({
 
   const handleProfileModalOpen = async () => {
     setProfileOpen(true);
+  };
+
+  const saveObservation = async (observation: string) => {
+    try {
+      const payload = { volunteer_id: volunteerId, observation };
+      const { data = {} } = await updateVolunteersDetails(payload);
+      if (volunteerDetails) {
+        setVolunteerDetails({
+          ...volunteerDetails,
+          observations: data?.observations || [],
+        });
+      }
+      showSuccessToast("Observation saved successfully");
+    } catch (err: any) {
+      console.error(err?.message || "Failed to save observation");
+    }
+  };
+
+  const archiveObservation = async (observationId: string) => {
+    try {
+      const payload = {
+        volunteer_id: volunteerId,
+        archive_observation: observationId,
+      };
+      const { data = {} } = await updateVolunteersDetails(payload);
+      if (volunteerDetails) {
+        setVolunteerDetails({
+          ...volunteerDetails,
+          observations: data?.observations || [],
+        });
+      }
+      showSuccessToast("Observation archived successfully");
+    } catch (err: any) {
+      console.error(err?.message || "Failed to archive observation");
+    }
   };
 
   const handleChangeVerifiedCheckbox = (key: string, value: string) => {
@@ -1237,7 +1276,11 @@ const SmartMatchDetailPage = ({
               >
                 <div className="p-4">
                   {volunteerDetails && (
-                    <Ehr volunteerDetails={volunteerDetails} />
+                    <Ehr
+                      volunteerDetails={volunteerDetails}
+                      onSaveObservation={saveObservation}
+                      onArchiveObservation={archiveObservation}
+                    />
                   )}
                 </div>
               </MainCard>
