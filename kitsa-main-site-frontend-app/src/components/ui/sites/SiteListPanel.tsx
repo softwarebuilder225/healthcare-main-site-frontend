@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 
 import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { showSuccessToast } from "@/components/ui/Toast";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { getSiteList } from "@/app/api/site/list";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { Site } from "@/types/sites/list";
@@ -151,7 +151,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
     event.stopPropagation();
 
     if (!isAuthenticated || !user) {
-      console.error("Please log in to save favourites");
+      showErrorToast("Please log in to save favourites");
       return;
     }
 
@@ -338,7 +338,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
                     {/* Favorite Button */}
-                    <button
+                    {/* <button
                       onClick={(e) =>
                         toggleFavorite(site, site.is_saved || false, e)
                       }
@@ -361,7 +361,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                           color="#9CA3AF"
                         />
                       )}
-                    </button>
+                    </button> */}
                     {/* View Details Arrow */}
 
                     <button
