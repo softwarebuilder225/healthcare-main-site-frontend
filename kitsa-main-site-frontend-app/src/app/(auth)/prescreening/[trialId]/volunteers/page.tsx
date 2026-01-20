@@ -211,7 +211,7 @@ export default function PrescreeningDetailsPage({
           buildPayload={(row: SmartMatchVolunteerDetails, status: string) => ({
             trial_id: trialId,
             volunteer_id: row.volunteer_id,
-            status: status,
+            status: status?.length > 0 ? status : null,
           })}
           availableStatus={[{ label: "None", value: "" }, ...statusOptions]}
         />
