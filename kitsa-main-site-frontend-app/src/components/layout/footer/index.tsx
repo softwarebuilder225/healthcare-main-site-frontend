@@ -9,6 +9,7 @@ import { Icon } from "@iconify/react";
 
 const Footer: FC = () => {
   const pathname = usePathname();
+  const currentYear = new Date().getFullYear();
 
   if (
     pathname === "/s" ||
@@ -426,7 +427,7 @@ const Footer: FC = () => {
         {/* Bottom Section - Desktop */}
         <div className="hidden md:flex justify-center py-6 relative border-t border-white">
           <div className="flex space-x-6 text-center">
-            <p className="text-sm">© 2025 Kitsa Inc. All Rights Reserved</p>
+            <p className="text-sm">© {currentYear} Kitsa Inc. All Rights Reserved</p>
             <div className="flex justify-center space-x-6">
               <Link
                 href="/privacy-policy"
@@ -561,7 +562,7 @@ const Footer: FC = () => {
             >
               Data Deletion
             </Link>
-            <p className="text-sm">© 2025 Kitsa Inc. All Rights Reserved</p>
+            <p className="text-sm">© {currentYear} Kitsa Inc. All Rights Reserved</p>
           </div>
         </div>
       </div>
