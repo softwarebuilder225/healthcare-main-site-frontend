@@ -15,7 +15,7 @@ import {
   UpdateUserForm,
   UpdateUserAPIForm,
 } from "@/types/org";
-import { getOrgUserProfile } from "@/app/api/organization";
+import { getOrgUserProfile } from "@/app/api/kitsa-admin/users";
 
 // Initialize the countries library
 countries.registerLocale(en);

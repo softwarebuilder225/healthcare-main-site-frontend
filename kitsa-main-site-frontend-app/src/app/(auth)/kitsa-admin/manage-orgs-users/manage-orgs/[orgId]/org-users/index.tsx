@@ -164,28 +164,46 @@ export default function UserManagementSection({
   const getAvailableRoles = (row: OrgUserData) => {
     if (!activeOrganization?.id) return [];
 
-    if (activeOrganization.org_uq_id === "kitsa") {
-      if (["admin", "superadmin"].includes(activeOrganization.role)) {
-        if (row.org_uq_id === "kitsa") {
-          return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin");
-        } else {
-          return USER_ROLE_TYPES;
-        }
-      } else {
-        return [];
+    const currentUserId = user?.id ? Number(user.id) : null;
+    const isSelf = currentUserId !== null && row.user_id === currentUserId;
+
+    const isCurrentUserKitsa =
+      activeOrganization.org_uq_id === "kitsa" || Number(activeOrganization.id) === 1;
+    const isManagingKitsaOrg =
+      organizationData?.org_uq_id === "kitsa" || Number(organizationData?.id) === 1;
+
+    console.log("Active Organization:", activeOrganization);
+
+    if (isCurrentUserKitsa) {
+      if (activeOrganization.role === "superadmin") {
+        return USER_ROLE_TYPES;
       }
-    } else {
-      if (row.org_uq_id === activeOrganization.org_uq_id) {
-        if (activeOrganization.role === "superadmin") {
-          return USER_ROLE_TYPES;
-        } else if (activeOrganization.role === "admin") {
+      if (activeOrganization.role === "admin") {
+        if (isManagingKitsaOrg) {
+          if (row.role === "superadmin") {
+            return [];
+          }
+          if (row.role === "admin" && !isSelf) {
+            return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin" && role.value !== "admin");
+          }
           return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin");
-        } else {
-          return [];
         }
+
+        return USER_ROLE_TYPES;
       }
+
       return [];
     }
+
+    if (activeOrganization.role === "superadmin") return USER_ROLE_TYPES;
+
+    if (activeOrganization.role === "admin") {
+      if (row.role === "superadmin") return USER_ROLE_TYPES;
+      if (row.role === "admin" && !isSelf) return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin" && role.value !== "admin");
+      return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin");
+    }
+
+    return USER_ROLE_TYPES;
   };
 
   // Role Badge Component
