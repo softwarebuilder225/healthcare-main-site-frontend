@@ -30,13 +30,16 @@ import {
   updateOrgUserRole,
   updateOrgUserProfile,
 } from "@/app/api/kitsa-admin/users";
+import { OrganizationData } from "@/types/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
 export default function UserManagementSection({
   activeOrganization,
+  organizationData,
   setPageNotification,
 }: {
   activeOrganization: UserOrg;
+  organizationData: OrganizationData | null;
   setPageNotification: React.Dispatch<
     React.SetStateAction<{
       type: "success" | "error" | "info";
@@ -117,43 +120,90 @@ export default function UserManagementSection({
 
   // Helper function to determine if editing or deleting should be disabled for a user
   const isEditDeleteDisabled = (row: OrgUserData) => {
-    if (!activeOrganization) return true;
-    if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit/delete self
+    if (!activeOrganization?.id) return true;
+    if (row.org_name === "No Organization") return true; // Cannot edit users without organization
 
-    if (row.role === "superadmin") {
+    const currentUserId = user?.id ? Number(user.id) : null;
+    const isSelf = currentUserId !== null && row.user_id === currentUserId;
+
+    const isCurrentUserKitsa =
+      activeOrganization.org_uq_id === "kitsa" || Number(activeOrganization.id) === 1;
+    const isManagingKitsaOrg =
+      organizationData?.org_uq_id === "kitsa" || Number(organizationData?.id) === 1;
+
+    // Kitsa context: Kitsa superadmin can manage anyone; Kitsa admin can manage non-Kitsa org users,
+    // but cannot edit/delete Kitsa superadmins or other admins (except themselves).
+    if (isCurrentUserKitsa) {
+      if (activeOrganization.role === "superadmin") return false;
+      if (activeOrganization.role === "admin") {
+        if (isManagingKitsaOrg) {
+          if (row.role === "superadmin") return true;
+          if (row.role === "admin" && !isSelf) return true;
+          return false;
+        }
+
+        return false;
+      }
+
       return true;
-    } else if (row.role === "admin") {
-      return activeOrganization.role !== "superadmin"; // Admins can only edit/delete superadmins
     }
-    return !["admin", "superadmin"].includes(activeOrganization.role);
+
+    // Non-Kitsa org context: superadmin can manage anyone in their org; admin cannot manage
+    // superadmins or other admins (except themselves).
+    if (activeOrganization.role === "superadmin") return false;
+    if (activeOrganization.role === "admin") {
+      if (row.role === "superadmin") return true;
+      if (row.role === "admin" && !isSelf) return true;
+      return false;
+    }
+
+    return true;
   };
 
   // Helper function to get available roles for a user
   const getAvailableRoles = (row: OrgUserData) => {
     if (!activeOrganization?.id) return [];
 
-    if (activeOrganization.org_uq_id === "kitsa") {
-      if (["admin", "superadmin"].includes(activeOrganization.role)) {
-        if (row.org_uq_id === "kitsa") {
-          return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin");
-        } else {
-          return USER_ROLE_TYPES;
-        }
-      } else {
-        return [];
+    const currentUserId = user?.id ? Number(user.id) : null;
+    const isSelf = currentUserId !== null && row.user_id === currentUserId;
+
+    const isCurrentUserKitsa =
+      activeOrganization.org_uq_id === "kitsa" || Number(activeOrganization.id) === 1;
+    const isManagingKitsaOrg =
+      organizationData?.org_uq_id === "kitsa" || Number(organizationData?.id) === 1;
+
+    console.log("Active Organization:", activeOrganization);
+
+    if (isCurrentUserKitsa) {
+      if (activeOrganization.role === "superadmin") {
+        return USER_ROLE_TYPES;
       }
-    } else {
-      if (row.org_uq_id === activeOrganization.org_uq_id) {
-        if (activeOrganization.role === "superadmin") {
-          return USER_ROLE_TYPES;
-        } else if (activeOrganization.role === "admin") {
+      if (activeOrganization.role === "admin") {
+        if (isManagingKitsaOrg) {
+          if (row.role === "superadmin") {
+            return [];
+          }
+          if (row.role === "admin" && !isSelf) {
+            return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin" && role.value !== "admin");
+          }
           return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin");
-        } else {
-          return [];
         }
+
+        return USER_ROLE_TYPES;
       }
+
       return [];
     }
+
+    if (activeOrganization.role === "superadmin") return USER_ROLE_TYPES;
+
+    if (activeOrganization.role === "admin") {
+      if (row.role === "superadmin") return USER_ROLE_TYPES;
+      if (row.role === "admin" && !isSelf) return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin" && role.value !== "admin");
+      return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin");
+    }
+
+    return USER_ROLE_TYPES;
   };
 
   // Role Badge Component
@@ -194,12 +244,12 @@ export default function UserManagementSection({
 
   const handleAddUser = async (formData: AddUserForm) => {
     try {
-      if (!activeOrganization?.id) {
+      if (!organizationData?.id) {
         throw new Error("Missing organization information");
       }
 
       const response = await addOrgUser({
-        org_id: Number(activeOrganization.id),
+        org_id: Number(organizationData.id),
         name: formData.name,
         email: formData.email,
         role: formData.role,
@@ -258,12 +308,12 @@ export default function UserManagementSection({
 
     setDeleteLoading(true);
     try {
-      if (!activeOrganization?.id) {
+      if (!organizationData?.id) {
         throw new Error("Missing organization information");
       }
 
       const response = await deleteOrgUser(
-        Number(activeOrganization.id),
+        Number(organizationData.id),
         Number(userToDelete.targetUserId)
       );
 
@@ -315,7 +365,7 @@ export default function UserManagementSection({
     try {
       const payload = {
         role: tempRole,
-        org_id: parseInt(activeOrganization?.id),
+        org_id: Number(organizationData?.id),
         target_user_id: Number(targetUserId),
         user_id: parseInt(user.id), // Include current user's ID if needed
       };
@@ -479,7 +529,7 @@ export default function UserManagementSection({
                 ),
                 onClick: () => handleClickEditUserProfile(row.user_id),
                 ariaLabel: "edit-user-profile",
-                disabled: isEditDeleteDisabled(row),
+                disabled,
               },
               {
                 icon: (
@@ -490,7 +540,7 @@ export default function UserManagementSection({
                 onClick: () =>
                   handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
                 ariaLabel: "user-delete",
-                disabled: isEditDeleteDisabled(row),
+                disabled,
               },
             ]}
           />
@@ -543,7 +593,7 @@ export default function UserManagementSection({
     setLoading(true);
     try {
       // Ensure we have required parameters
-      if (!activeOrganization?.id) {
+      if (!organizationData?.id) {
         setPageNotification({
           type: "error",
           text: "Missing user or organization information",
@@ -564,12 +614,12 @@ export default function UserManagementSection({
 
       const payload = isReset
         ? {
-          org_id: Number(activeOrganization.id),
+          org_id: Number(organizationData?.id),
           page: pagination.page - 1, // Convert to 0-based indexing
           limit: pagination.pageSize,
         }
         : {
-          org_id: Number(activeOrganization.id),
+          org_id: Number(organizationData?.id),
           role: getFilterValue("role"),
           email: getFilterValue("email"),
           name: getFilterValue("name"),
@@ -592,7 +642,7 @@ export default function UserManagementSection({
       const organizations = responseData?.data?.organizations || [];
       const matchedOrg =
         organizations.find(
-          (org: any) => Number(org?.org_id) === Number(activeOrganization.id)
+          (org: any) => Number(org?.org_id) === Number(organizationData?.id)
         ) || organizations[0];
 
       const users = matchedOrg?.users || [];
@@ -604,9 +654,9 @@ export default function UserManagementSection({
         email: u.email,
         role: u.role,
         is_email_verified: u.is_email_verified,
-        org_name: matchedOrg?.name ?? activeOrganization.name,
-        org_id: matchedOrg?.org_id ?? activeOrganization.id,
-        org_uq_id: matchedOrg?.org_uq_id ?? activeOrganization.org_uq_id,
+        org_name: matchedOrg?.name ?? organizationData?.name,
+        org_id: matchedOrg?.org_id ?? organizationData?.id,
+        org_uq_id: matchedOrg?.org_uq_id ?? organizationData?.org_uq_id,
       }));
 
       setData(transformedUsers);
