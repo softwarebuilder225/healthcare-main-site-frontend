@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
 
@@ -11,23 +11,21 @@ import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ChipItems from "@/components/ui/ChipItems";
 import Spin from "@/components/ui/Spin";
-import FilterMenu from "@/components/ui/sites/FilterMenu";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { FilterState, LoadingState } from "@/types/sites/site-finder";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { getSiteList } from "@/app/api/site/list";
 import { Site } from "@/types/sites/list";
-import { LeftDrawer } from "./LeftDrawer";
+import FilterSidebar from "@/components/ui/sites/FilterSidebar";
 import {
-  FILTERS_STORAGE_KEY,
   DEFAULT_FILTERS,
   DEFAULT_FILTER_STATE,
 } from "@/constants/sites";
 import {
+  filterStateToUrlParams,
   urlParamsToFilterState,
   hasUrlFilters,
-  updateUrlWithFilters,
 } from "@/utils/urlFilters";
 
 const ExpandedRow = ({ row }: { row: any }) => {
@@ -138,7 +136,7 @@ export default function ListViewPage() {
     []
   );
 
-  // Primary state - using FilterState directly
+  // Primary state - using FilterState directly, sourced from URL only
   const [filterState, setFilterState] = useState<FilterState>(() => {
     if (typeof window !== "undefined") {
       // First, check URL parameters
@@ -150,17 +148,6 @@ export default function ListViewPage() {
           ...urlFilters,
         };
       }
-
-      // Fallback to localStorage
-      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-      if (stored) {
-        try {
-          const filters = JSON.parse(stored);
-          return convertFiltersToState(filters);
-        } catch (err) {
-          console.error("err....", err);
-        }
-      }
     }
     return DEFAULT_FILTER_STATE;
   });
@@ -168,129 +155,36 @@ export default function ListViewPage() {
   // Only for backward compatibility with Table component
   const filters = convertStateToFilters(filterState);
 
-  // Ref to prevent infinite loops when updating from localStorage
-  const isUpdatingFromStorage = useRef(false);
-
-  // Sync localStorage with URL parameters on initial load
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (hasUrlFilters(urlParams)) {
-        const urlFilters = urlParamsToFilterState(urlParams);
-        const filters = DEFAULT_FILTERS.map((filter) => ({
-          ...filter,
-          value:
-            filter.key === "condition"
-              ? urlFilters.condition || ""
-              : filter.key === "sponsor"
-              ? urlFilters.sponsor || ""
-              : filter.key === "facility_name"
-              ? urlFilters.facilityName || ""
-              : filter.key === "nct_id"
-              ? urlFilters.nctID || ""
-              : filter.key === "organizationId"
-              ? urlFilters.organizationId || ""
-              : "",
-        }));
-        localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
-      }
-    }
-  }, []); // Only run on mount
-
-  // Listen for localStorage changes from other components/tabs
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (
-        e.key === FILTERS_STORAGE_KEY &&
-        e.newValue &&
-        !isUpdatingFromStorage.current
-      ) {
-        try {
-          const filters = JSON.parse(e.newValue);
-          const newState = convertFiltersToState(filters);
-
-          isUpdatingFromStorage.current = true;
-          setFilterState(newState);
-
-          setTimeout(() => {
-            isUpdatingFromStorage.current = false;
-          }, 0);
-        } catch (error) {
-          console.error("Error parsing filters from localStorage:", error);
-        }
-      }
-    };
-
-    // Listen for changes from other tabs/windows
-    window.addEventListener("storage", handleStorageChange);
-
-    // Listen for custom events from same page (other components)
-    const handleCustomStorageChange = (e: any) => {
-      if (
-        e.detail?.key === FILTERS_STORAGE_KEY &&
-        e.detail?.value &&
-        !isUpdatingFromStorage.current
-      ) {
-        try {
-          const filters = JSON.parse(e.detail.value);
-          const newState = convertFiltersToState(filters);
-
-          isUpdatingFromStorage.current = true;
-          setFilterState(newState);
-
-          setTimeout(() => {
-            isUpdatingFromStorage.current = false;
-          }, 0);
-        } catch (error) {
-          console.error("Error parsing filters from custom event:", error);
-        }
-      }
-    };
-
-    window.addEventListener("localStorageChange", handleCustomStorageChange);
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener(
-        "localStorageChange",
-        handleCustomStorageChange
-      );
-    };
-  }, [convertFiltersToState]);
-
-  // Update FilterState and save to localStorage
+  // Update FilterState and keep URL query params in sync (filters via compact keys)
   const updateFilterState = useCallback(
     (updates: Partial<FilterState>) => {
-      if (!isUpdatingFromStorage.current) {
-        setFilterState((prev) => {
-          const newState = { ...prev, ...updates };
+      setFilterState((prev) => {
+        const newState = { ...prev, ...updates };
+        if (typeof window !== "undefined") {
+          const url = new URL(window.location.href);
+          const currentParams = new URLSearchParams(url.search);
 
-          // Convert to FilterField[] format for localStorage (backward compatibility)
-          const newFilters = convertStateToFilters(newState);
+          // Remove existing filter params
+          ["f", "s", "c", "t", "o", "g"].forEach((param) => {
+            currentParams.delete(param);
+          });
 
-          // Save to localStorage and emit custom event for same-page synchronization
-          if (typeof window !== "undefined") {
-            localStorage.setItem(
-              FILTERS_STORAGE_KEY,
-              JSON.stringify(newFilters)
-            );
+          // Add new filter params based on updated state
+          const filterParams = filterStateToUrlParams(newState);
+          filterParams.forEach((value, key) => {
+            currentParams.set(key, value);
+          });
 
-            // Emit custom event for same-page components
-            window.dispatchEvent(
-              new CustomEvent("localStorageChange", {
-                detail: {
-                  key: FILTERS_STORAGE_KEY,
-                  value: JSON.stringify(newFilters),
-                },
-              })
-            );
-          }
-
-          return newState;
-        });
-      }
+          // Preserve any non-filter params (e.g., x/y/z)
+          const newUrl = `${url.pathname}${
+            currentParams.toString() ? `?${currentParams.toString()}` : ""
+          }`;
+          window.history.replaceState({}, "", newUrl);
+        }
+        return newState;
+      });
     },
-    [convertStateToFilters]
+    []
   );
 
   // Loading state for FilterMenu
@@ -313,7 +207,6 @@ export default function ListViewPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
   const [search, setSearch] = useState("");
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Update loading state
   const updateLoadingState = useCallback(
@@ -441,6 +334,48 @@ export default function ListViewPage() {
     }
   };
 
+  // Update URL with map position (x, y, z) from localStorage on initial load
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    // Check if URL already has x, y, z params
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasMapPosition =
+      urlParams.get("x") && urlParams.get("y") && urlParams.get("z");
+
+    // Only update if URL doesn't already have map position
+    if (!hasMapPosition) {
+      const storedBounds = localStorage.getItem("map-bounds");
+      if (storedBounds) {
+        try {
+          const bounds = JSON.parse(storedBounds);
+          if (
+            bounds.west !== undefined &&
+            bounds.south !== undefined &&
+            bounds.east !== undefined &&
+            bounds.north !== undefined &&
+            bounds.zoom !== undefined
+          ) {
+            // Calculate center from bounds
+            const x = (bounds.west + bounds.east) / 2; // longitude
+            const y = (bounds.south + bounds.north) / 2; // latitude
+            const z = bounds.zoom;
+
+            // Update URL with map position
+            const url = new URL(window.location.href);
+            url.searchParams.set("x", x.toString());
+            url.searchParams.set("y", y.toString());
+            url.searchParams.set("z", z.toString());
+
+            window.history.replaceState({}, "", url.toString());
+          }
+        } catch (error) {
+          console.error("Error parsing map-bounds from localStorage:", error);
+        }
+      }
+    }
+  }, []); // Only run on mount
+
   useEffect(() => {
     const initializeData = async () => {
       updateLoadingState(true, "initial", "Loading sites...");
@@ -498,14 +433,24 @@ export default function ListViewPage() {
             site_tags: filterState.siteGroups?.join(",") || "",
           };
 
-      // Get bounds from localStorage
-      const storedBounds = localStorage.getItem("map-bounds");
-      if (storedBounds && !isReset) {
-        const bounds = JSON.parse(storedBounds);
-        payload.west = bounds.west;
-        payload.south = bounds.south;
-        payload.east = bounds.east;
-        payload.north = bounds.north;
+      // Get bounds from localStorage, but only if URL has map position (x, y, z)
+      if (typeof window !== "undefined" && !isReset) {
+        const url = new URL(window.location.href);
+        const hasMapPosition =
+          url.searchParams.get("x") &&
+          url.searchParams.get("y") &&
+          url.searchParams.get("z");
+
+        if (hasMapPosition) {
+          const storedBounds = localStorage.getItem("map-bounds");
+          if (storedBounds) {
+            const bounds = JSON.parse(storedBounds);
+            payload.west = bounds.west;
+            payload.south = bounds.south;
+            payload.east = bounds.east;
+            payload.north = bounds.north;
+          }
+        }
       }
 
       const responseData = await getSiteList({
@@ -542,27 +487,23 @@ export default function ListViewPage() {
   };
 
   const handleResetFilters = async () => {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("west");
-    url.searchParams.delete("south");
-    url.searchParams.delete("east");
-    url.searchParams.delete("north");
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+
+      // Clear any map bounds from URL
+      ["west", "south", "east", "north"].forEach((param) => {
+        url.searchParams.delete(param);
+      });
+
+      // Clear filter params from URL
+      ["f", "s", "c", "t", "o", "g"].forEach((param) => {
+        url.searchParams.delete(param);
+      });
+
+      window.history.replaceState({}, "", url.toString());
+    }
 
     setFilterState(DEFAULT_FILTER_STATE);
-
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
-
-      // Emit custom event for same-page components
-      window.dispatchEvent(
-        new CustomEvent("localStorageChange", {
-          detail: {
-            key: FILTERS_STORAGE_KEY,
-            value: JSON.stringify(DEFAULT_FILTERS),
-          },
-        })
-      );
-    }
 
     updateLoadingState(true, "filter", "Resetting filters...");
     await fetchSites(true, 1);
@@ -601,8 +542,6 @@ export default function ListViewPage() {
   const handleToggleView = useCallback(
     (view: "map" | "list") => {
       if (view === "map") {
-        // Update URL with current filter state when switching to map view
-        updateUrlWithFilters(filterState, true);
         const currentSearchParams = new URLSearchParams(window.location.search);
         const searchParams = currentSearchParams.toString()
           ? `?${currentSearchParams.toString()}`
@@ -663,32 +602,20 @@ export default function ListViewPage() {
   );
 
   return (
-    <div className="flex-1 flex flex-row max-md:relative font-roboto">
-      <LeftDrawer
-        loading={loading}
-        open={drawerOpen}
-        setOpen={setDrawerOpen}
-        filterState={filterState}
-        updateFilterState={updateFilterState}
-        onApply={handleApplyFilters}
-        onReset={handleResetFilters}
-      />
-
+    <FilterSidebar
+      filterState={filterState}
+      updateFilterState={updateFilterState}
+      onReset={handleResetFilters}
+      onApply={handleApplyFilters}
+      isFiltersLoading={
+        loadingState.isLoading && loadingState.type === "filter"
+      }
+      isMapView={false}
+    >
       <div
-        className="flex-1 flex-col w-full px-10 overflow-auto"
+        className="flex-1 flex-col w-full px-10 overflow-auto pt-10"
         style={{ height: "calc(100vh - 64px)" }}
       >
-        <FilterMenu
-          filterState={filterState}
-          updateFilterState={updateFilterState}
-          loadingState={loadingState}
-          openFilterSidebar={drawerOpen}
-          setOpenFilterSidebar={setDrawerOpen}
-          isMapView={false}
-          onReset={handleResetFilters}
-          onApply={handleApplyFilters}
-        />
-
         <MainCard
           className="relative w-full p-[20px] flex-1 overflow-auto"
           border={true}
@@ -715,6 +642,6 @@ export default function ListViewPage() {
           />
         </MainCard>
       </div>
-    </div>
+    </FilterSidebar>
   );
 }

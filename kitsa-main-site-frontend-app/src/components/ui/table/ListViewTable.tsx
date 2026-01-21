@@ -13,7 +13,6 @@ import FilterChips from "@/components/ui/table/FilterChips";
 import TableFooter from "@/components/ui/table/TableFooter";
 import { FilterField } from "@/types";
 import Spin from "@/components/ui/Spin";
-import { FILTERS_STORAGE_KEY } from "@/constants/sites";
 
 type Column<T> = {
   label: string;
@@ -124,12 +123,6 @@ export default function Table<T extends object>({
     }
     return getFullVisibilityMap();
   });
-
-  const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-  const filterStates = stored ? JSON.parse(stored) : null;
-  const facilityNameValue: string | undefined = filterStates?.find(
-    (item: { key: string; value: string }) => item.key === "facility_name"
-  )?.value;
 
   // Sync to localStorage
   useEffect(() => {
@@ -312,7 +305,6 @@ export default function Table<T extends object>({
             onApply={onApplyFilters}
             onReset={onResetFilters}
             onRemoveFilter={onRemoveFilter}
-            showMapBounds={true}
           />
         </div>
 

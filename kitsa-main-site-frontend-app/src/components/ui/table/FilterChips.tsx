@@ -24,7 +24,6 @@ type FilterChipsProps = {
   onApply: () => void;
   onReset: () => void;
   onRemoveFilter: (key: string) => void;
-  showMapBounds?: boolean;
   clearAdvancedFilterQuery?: () => void;
   advancedFilterQuery?: string;
   // When true, always show the label and action buttons
@@ -37,28 +36,10 @@ export default function FilterChips({
   onApply,
   onReset,
   onRemoveFilter,
-  showMapBounds = false,
   clearAdvancedFilterQuery,
   advancedFilterQuery,
   sticky = false,
 }: FilterChipsProps) {
-  const [mapBoundsExist, setMapBoundsExist] = useState(false);
-
-  useEffect(() => {
-    const checkMapBounds = () => {
-      const exists =
-        typeof window !== "undefined" &&
-        localStorage.getItem("map-bounds") !== null;
-      setMapBoundsExist(exists);
-    };
-
-    // Check initially
-    checkMapBounds();
-
-    // Add event listener for storage changes
-    window.addEventListener("storage", checkMapBounds);
-    return () => window.removeEventListener("storage", checkMapBounds);
-  }, []);
 
   // Only show filters with a value (or NOT checked)
   const activeFilters = filters.filter(
@@ -91,18 +72,11 @@ export default function FilterChips({
   const showLabel =
     sticky ||
     activeFilters.length > 0 ||
-    (showMapBounds && mapBoundsExist) ||
     Boolean(advancedFilterQuery);
-
-  const handleRemoveMapBounds = () => {
-    localStorage.removeItem("map-bounds");
-    setMapBoundsExist(false);
-  };
 
   const showButtons =
     sticky ||
     activeFilters.length > 0 ||
-    (showMapBounds && mapBoundsExist) ||
     Boolean(advancedFilterQuery);
 
   return (
@@ -117,7 +91,6 @@ export default function FilterChips({
           {/* Default message when sticky and no filters */}
           {sticky &&
             activeFilters.length === 0 &&
-            !(showMapBounds && mapBoundsExist) &&
             !advancedFilterQuery && (
               <span className="text-[#6b7280] text-[0.8125rem] italic">
                 No filters applied
@@ -262,12 +235,6 @@ export default function FilterChips({
             </span>
           ))}
 
-          {/* Show map bounds chip if exists */}
-          {showMapBounds && mapBoundsExist && (
-            <span className="flex w-fit bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center">
-              Map Bounds
-            </span>
-          )}
           {advancedFilterQuery && (
             <span className="flex w-fit bg-[#ffa500] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[8px] hover:bg-[#ffa500] transition-colors items-center justify-center">
               Advanced Filter: {advancedFilterQuery}

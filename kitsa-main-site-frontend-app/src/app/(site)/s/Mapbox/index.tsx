@@ -143,51 +143,11 @@ const Mapbox = ({
         queryParams.push(`nlq=${encodeURIComponent(searchQuery)}`);
       }
 
-      // Get filter values from localStorage and URL (URL takes precedence)
+      // Get filter values from URL
       if (typeof window !== "undefined") {
-        // First, try to get filters from URL parameters (most reliable)
+        // Get filters from URL parameters (single source of truth)
         const urlParams = new URLSearchParams(window.location.search);
         const urlFilters = urlParamsToFilterState(urlParams);
-
-        // Also get filters from localStorage as fallback
-        const stored = localStorage.getItem("list-view-table-filters");
-        let localStorageFilters: any[] = [];
-        if (stored) {
-          try {
-            localStorageFilters = JSON.parse(stored);
-          } catch (err) {
-            console.error("Error parsing filters from localStorage:", err);
-          }
-        }
-
-        // Merge filters: URL filters take precedence, then localStorage
-        const getFilterValue = (filterKey: string) => {
-          // Check URL filters first
-          if (filterKey === "condition" && urlFilters.condition) {
-            return urlFilters.condition;
-          }
-          if (filterKey === "sponsor" && urlFilters.sponsor) {
-            return urlFilters.sponsor;
-          }
-          if (filterKey === "facility_name" && urlFilters.facilityName) {
-            return urlFilters.facilityName;
-          }
-          if (filterKey === "nct_id" && urlFilters.nctID) {
-            return urlFilters.nctID;
-          }
-          if (filterKey === "organizationId" && urlFilters.organizationId) {
-            return urlFilters.organizationId.toString();
-          }
-          if (filterKey === "siteGroups" && urlFilters.siteGroups) {
-            return urlFilters.siteGroups;
-          }
-
-          // Fallback to localStorage
-          const filter = localStorageFilters.find(
-            (f: any) => f.key === filterKey
-          );
-          return filter?.value;
-        };
 
         // Add filter parameters
         const filterParams = [
@@ -200,7 +160,20 @@ const Mapbox = ({
         ] as const;
 
         filterParams.forEach(([filterKey, apiParam]) => {
-          const value = getFilterValue(filterKey);
+          let value: any;
+
+          if (filterKey === "condition") value = urlFilters.condition;
+          else if (filterKey === "sponsor") value = urlFilters.sponsor;
+          else if (filterKey === "facility_name")
+            value = urlFilters.facilityName;
+          else if (filterKey === "nct_id") value = urlFilters.nctID;
+          else if (filterKey === "organizationId")
+            value =
+              urlFilters.organizationId !== undefined
+                ? urlFilters.organizationId.toString()
+                : undefined;
+          else if (filterKey === "siteGroups") value = urlFilters.siteGroups;
+
           if (value) {
             // Handle array values (like siteGroups)
             if (Array.isArray(value)) {

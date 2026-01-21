@@ -39,7 +39,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("active-org");
     localStorage.removeItem("available-orgs");
     localStorage.removeItem("all-orgs");
-    localStorage.removeItem("map-bounds");
     localStorage.removeItem("protocol-feasibility-section-name"); // temporary as per Rohit's need
     localStorage.removeItem("client-favorites-cache");
 
@@ -49,7 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const key = localStorage.key(i);
         if (
           key?.endsWith("table-filters") ||
-          key?.endsWith("column-visibility")
+          key?.endsWith("column-visibility") ||
+          key?.endsWith("layout-mode") || 
+          key?.endsWith("sidebar-collapsed")
         ) {
           localStorage.removeItem(key);
           i--;
@@ -330,6 +331,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Clear all auth data from localStorage
       await clearLocalStorage();
+      localStorage.removeItem("map-bounds");
 
       // Clean up interval
       if (authCheckIntervalRef.current) {

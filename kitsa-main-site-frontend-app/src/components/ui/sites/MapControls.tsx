@@ -140,18 +140,24 @@ const MapControls: React.FC<MapControlsProps> = ({
   );
 
   const handleListViewToggle = useCallback(() => {
-    // Cancel all pending tile requests immediately
-    if (typeof window !== "undefined" && window.cancelMapRequests) {
-      window.cancelMapRequests();
-    }
-
-    // Trigger map-to-list event in the background (non-blocking)
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("toggle-map-to-list"));
-    }
+      // Cancel all pending tile requests immediately
+      if (window.cancelMapRequests) {
+        window.cancelMapRequests();
+      }
 
-    // Navigate immediately without waiting
-    router.push("/l");
+      // Trigger map-to-list event so the map page can persist bounds to localStorage
+      window.dispatchEvent(new CustomEvent("toggle-map-to-list"));
+
+      // Preserve all current query params (filters + map position) when switching to list view
+      const currentSearchParams = new URLSearchParams(window.location.search);
+      const searchParams = currentSearchParams.toString()
+        ? `?${currentSearchParams.toString()}`
+        : "";
+
+      // Navigate immediately without waiting for any async work
+      router.push(`/l${searchParams}`);
+    }
   }, [router]);
 
   // Memoized dropdown panel

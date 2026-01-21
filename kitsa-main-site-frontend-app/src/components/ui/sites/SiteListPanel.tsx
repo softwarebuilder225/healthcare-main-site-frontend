@@ -31,8 +31,6 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
   onSiteClick,
   refreshTrigger,
 }) => {
-  const router = useRouter();
-  const { user, isAuthenticated } = useAuth();
   const [sites, setSites] = useState<Site[]>([]);
   const [loading, setLoading] = useState(false);
   const [isPaginationLoading, setIsPaginationLoading] = useState(false);
@@ -41,7 +39,8 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
     pageSize: 20,
     total: 0,
   });
-  const [loadingRowId, setLoadingRowId] = useState<number | null>(null);
+  
+  const [initiallyLoaded, setInitiallyLoaded] = useState(false);
 
   const fetchSites = useCallback(
     async (page: number, isPagination: boolean = false) => {
@@ -102,6 +101,9 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
           ...p,
           total: responseData.data?.pagination?.total_items || 0,
         }));
+
+        // Mark that we've successfully loaded at least once
+        setInitiallyLoaded(true);
       } catch (err: any) {
         console.error(err?.message || "Failed to fetch sites.");
       } finally {
@@ -137,64 +139,12 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
 
   // Fetch sites when page changes
   useEffect(() => {
-    if (pagination.page >= 1) {
+    // Only trigger pagination-based fetches after the initial load has completed
+    if (pagination.page >= 1 && initiallyLoaded) {
       fetchSites(pagination.page, true); // true = pagination, show only list skeleton
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagination.page]);
-
-  const toggleFavorite = async (
-    site: Site,
-    isSaved: boolean,
-    event: React.MouseEvent
-  ) => {
-    event.stopPropagation();
-
-    if (!isAuthenticated || !user) {
-      showErrorToast("Please log in to save favourites");
-      return;
-    }
-
-    setLoadingRowId(site.id);
-
-    try {
-      // Update local cache
-      try {
-        const cached = localStorage.getItem("client-favorites-cache") || "{}";
-        const favorites = JSON.parse(cached);
-        favorites[String(site.id)] = !isSaved;
-        localStorage.setItem(
-          "client-favorites-cache",
-          JSON.stringify(favorites)
-        );
-      } catch (e) {
-        console.warn("Error updating favorites cache:", e);
-      }
-
-      await updateSavedSite({
-        user_id: Number(user?.id),
-        site_id: Number(site.id),
-      });
-
-      setSites((prev) =>
-        prev.map((item) =>
-          item.id === site.id ? { ...item, is_saved: !isSaved } : item
-        )
-      );
-
-      showSuccessToast(
-        isSaved ? "Site removed from saved sites" : "Site saved successfully"
-      );
-    } catch (error) {
-      console.error(
-        isSaved
-          ? "Failed to remove site from saved sites"
-          : "Failed to save site"
-      );
-    } finally {
-      setLoadingRowId(null);
-    }
-  };
 
   const handleSiteClick = (site: Site, event?: React.MouseEvent) => {
     if (event) {

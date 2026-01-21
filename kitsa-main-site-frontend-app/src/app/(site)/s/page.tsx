@@ -16,7 +16,6 @@ import {
   DEFAULT_LAYERS,
   CANCER_TYPES,
   DEFAULT_FILTER_STATE,
-  FILTERS_STORAGE_KEY,
 } from "@/constants/sites";
 import {
   urlParamsToFilterState,
@@ -106,57 +105,6 @@ export default function SiteFinder() {
     message: "",
   });
 
-  const defaultFilters = [
-    {
-      key: "condition",
-      label: "Condition",
-      chipLabel: "Condition",
-      type: "text",
-      value: "",
-      placeholder: "Filter Conditions",
-    },
-    {
-      key: "sponsor",
-      label: "Sponsor",
-      chipLabel: "Sponsor",
-      type: "text",
-      value: "",
-      placeholder: "Filter Sponsors",
-    },
-    {
-      key: "facility_name",
-      label: "Facility Name",
-      chipLabel: "Facility Name",
-      type: "text",
-      value: "",
-      placeholder: "Filter Facility Name",
-    },
-    {
-      key: "nct_id",
-      label: "NCT ID",
-      chipLabel: "NCT ID",
-      type: "text",
-      value: "",
-      placeholder: "Filter NCT ID",
-    },
-    {
-      key: "organizationId",
-      label: "Organization",
-      chipLabel: "Organization",
-      type: "select",
-      value: "",
-      options: [],
-    },
-    {
-      key: "siteGroups",
-      label: "Site Groups",
-      chipLabel: "Site Groups",
-      type: "autocomplete",
-      value: [],
-      options: [],
-    },
-  ];
-
   // Initialize filterState from URL params or localStorage
   const [filterState, setFilterState] = useState<FilterState>(() => {
     if (typeof window !== "undefined") {
@@ -169,83 +117,9 @@ export default function SiteFinder() {
           ...urlFilters,
         };
       }
-
-      // Fallback to localStorage
-      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-      if (stored) {
-        try {
-          const filters = JSON.parse(stored);
-
-          return {
-            condition:
-              filters.find((f: any) => f.key === "condition")?.value || "",
-            sponsor: filters.find((f: any) => f.key === "sponsor")?.value || "",
-            facilityName:
-              filters.find((f: any) => f.key === "facility_name")?.value || "",
-            nctID: filters.find((f: any) => f.key === "nct_id")?.value || "",
-            organizationId:
-              filters.find((f: any) => f.key === "organizationId")?.value || "",
-            siteGroups:
-              filters.find((f: any) => f.key === "siteGroups")?.value || [],
-            searchQuery: "",
-          };
-        } catch {}
-      }
     }
     return DEFAULT_FILTER_STATE;
   });
-
-  // Update localStorage when filterState changes
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const filters = defaultFilters.map((filter) => ({
-        ...filter,
-        value:
-          filter.key === "condition"
-            ? filterState.condition
-            : filter.key === "sponsor"
-            ? filterState.sponsor
-            : filter.key === "facility_name"
-            ? filterState.facilityName
-            : filter.key === "nct_id"
-            ? filterState.nctID
-            : filter.key === "organizationId"
-            ? filterState.organizationId
-            : filter.key === "siteGroups"
-            ? filterState.siteGroups
-            : "",
-      }));
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
-    }
-  }, [filterState]);
-
-  // Sync localStorage with URL parameters on initial load
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (hasUrlFilters(urlParams)) {
-        const urlFilters = urlParamsToFilterState(urlParams);
-        const filters = defaultFilters.map((filter) => ({
-          ...filter,
-          value:
-            filter.key === "condition"
-              ? urlFilters.condition || ""
-              : filter.key === "sponsor"
-              ? urlFilters.sponsor || ""
-              : filter.key === "facility_name"
-              ? urlFilters.facilityName || ""
-              : filter.key === "nct_id"
-              ? urlFilters.nctID || ""
-              : filter.key === "organizationId"
-              ? urlFilters.organizationId || ""
-              : filter.key === "siteGroups"
-              ? urlFilters.siteGroups || []
-              : "",
-        }));
-        localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
-      }
-    }
-  }, []); // Only run on mount
 
   // Consolidated filter state management
   const updateFilterState = useCallback((updates: Partial<FilterState>) => {
@@ -570,9 +444,6 @@ export default function SiteFinder() {
 
   const handleResetFilters = useCallback(() => {
     setFilterState(DEFAULT_FILTER_STATE);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
-    }
 
     // Expand site list panel
     setIsSiteListExpanded(true);
