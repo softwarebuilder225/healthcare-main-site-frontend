@@ -1017,7 +1017,7 @@ if (typeof window !== "undefined") {
     const styleElement = document.createElement("style");
     styleElement.id = styleId;
     styleElement.textContent = `
-      .facility-popup { max-width: 240px !important; z-index: 999 !important; pointer-events: auto !important; }
+      .facility-popup { width: 220px !important; min-width: 220px !important; max-width: 220px !important; z-index: 999 !important; pointer-events: auto !important; }
       .facility-popup .mapboxgl-popup-content { padding: 0 !important; border-radius: 16px !important; overflow: hidden !important; pointer-events: auto !important; box-shadow: none; background: transparent; }
       .facility-popup .mapboxgl-popup-tip { border-width: 10px !important; z-index: 999 !important; }
       .mapboxgl-popup { z-index: 999 !important; }
