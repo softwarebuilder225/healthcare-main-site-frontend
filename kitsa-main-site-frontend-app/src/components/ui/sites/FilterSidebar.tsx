@@ -35,16 +35,19 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [mapPreviewPosition, setMapPreviewPosition] = useState<{
     latitude: number;
     longitude: number;
+    zoom: number;
   }>(() => {
     // Initialize from URL or localStorage
     let latitude = 41.34;
     let longitude = -101.47;
+    let zoom = 4;
 
     if (typeof window !== "undefined") {
       const mapPosition = getMapPositionFromUrl();
-      if (mapPosition?.x && mapPosition?.y) {
+      if (mapPosition?.x && mapPosition?.y && mapPosition?.z) {
         longitude = mapPosition.x;
         latitude = mapPosition.y;
+        zoom = mapPosition.z;
       } else {
         const storedBounds = localStorage.getItem("map-bounds");
         if (storedBounds) {
@@ -53,6 +56,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             if (bounds.west && bounds.south && bounds.east && bounds.north) {
               longitude = (bounds.west + bounds.east) / 2;
               latitude = (bounds.south + bounds.north) / 2;
+              zoom = bounds.zoom || 8;
             }
           } catch (error) {
             console.error("Error parsing stored map bounds:", error);
@@ -60,7 +64,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         }
       }
     }
-    return { latitude, longitude };
+    return { latitude, longitude, zoom };
   });
 
   // Fetch organizations
@@ -264,11 +268,13 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     const updatePosition = () => {
       let latitude = 41.34;
       let longitude = -101.47;
+      let zoom = 4;
 
       const mapPosition = getMapPositionFromUrl();
-      if (mapPosition?.x && mapPosition?.y) {
+      if (mapPosition?.x && mapPosition?.y && mapPosition?.z) {
         longitude = mapPosition.x;
         latitude = mapPosition.y;
+        zoom = mapPosition.z;
       } else if (typeof window !== "undefined") {
         const storedBounds = localStorage.getItem("map-bounds");
         if (storedBounds) {
@@ -277,6 +283,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             if (bounds.west && bounds.south && bounds.east && bounds.north) {
               longitude = (bounds.west + bounds.east) / 2;
               latitude = (bounds.south + bounds.north) / 2;
+              zoom = bounds.zoom || 8;
             }
           } catch (error) {
             console.error("Error parsing stored map bounds:", error);
@@ -284,7 +291,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         }
       }
 
-      setMapPreviewPosition({ latitude, longitude });
+      setMapPreviewPosition({ latitude, longitude, zoom });
     };
 
     updatePosition();
@@ -333,8 +340,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                <SiteLocationMap
                  latitude={mapPreviewPosition.latitude}
                  longitude={mapPreviewPosition.longitude}
+                 zoom={Math.max(1, mapPreviewPosition.zoom / 2)}
                  height="h-[180px]"
-                //  disableZoom={true}
                  removeButtons={true}
                  className="rounded-lg"
                />

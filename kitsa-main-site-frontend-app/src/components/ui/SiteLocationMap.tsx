@@ -8,6 +8,7 @@ import { isValidLatitude, isValidLongitude } from "@/utils";
 interface SiteLocationMapProps {
   latitude?: number;
   longitude?: number;
+  zoom?: number; // Map zoom level
   siteName?: string;
   title?: string;
   onEdit?: () => void;
@@ -22,6 +23,7 @@ interface SiteLocationMapProps {
 export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
   latitude,
   longitude,
+  zoom = 12,
   siteName,
   title,
   onEdit,
@@ -76,7 +78,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
             container: mapContainerRef.current,
             style: "mapbox://styles/mapbox/streets-v12",
             center: [validLongitude, validLatitude],
-            zoom: 12,
+            zoom: zoom,
             attributionControl: false,
             // Disable zoom interactions if disableZoom is true
             scrollZoom: !disableZoom,
@@ -135,8 +137,9 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
             }
           }, 300);
         } else {
-          // Update map center if coordinates change
+          // Update map center and zoom if coordinates or zoom change
           mapRef.current.setCenter([validLongitude, validLatitude]);
+          mapRef.current.setZoom(zoom);
           // Resize to ensure proper rendering
           setTimeout(() => {
             if (mapRef.current) {
@@ -159,7 +162,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
         markerRef.current = null;
       }
     };
-  }, [validLatitude, validLongitude, onMapClick, disableZoom, removeButtons]);
+  }, [validLatitude, validLongitude, zoom, onMapClick, disableZoom, removeButtons]);
 
   // Add/update marker
   useEffect(() => {
