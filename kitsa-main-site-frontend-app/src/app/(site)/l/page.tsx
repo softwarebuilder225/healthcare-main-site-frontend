@@ -25,6 +25,8 @@ import {
 export default function ListViewPage() {
   const { user, isAuthenticated } = useAuth();
 
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
   // Primary state - using FilterState directly, sourced from URL only
   const [filterState, setFilterState] = useState<FilterState>(() => {
     if (typeof window !== "undefined") {
@@ -40,6 +42,21 @@ export default function ListViewPage() {
     }
     return DEFAULT_FILTER_STATE;
   });
+
+  // Detect mobile based on screen size
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+    };
+
+    // Run once on mount
+    handleResize();
+
+    // Add resize listener
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Update FilterState and keep URL query params in sync (filters via compact keys)
   const updateFilterState = useCallback(
@@ -360,212 +377,214 @@ export default function ListViewPage() {
       }
       isMapView={false}
     >
-      <div
-        className="flex-1 flex-col w-full overflow-auto"
-        style={{ height: "calc(100vh - 64px)" }}
-      >
-        {/* Header with White Background and Bottom Border */}
-        <div className="bg-white border-b border-[#E0E0E0] px-4 py-3 h-[60px] flex items-center justify-between">
-          <div className="text-sm font-medium text-gray-700">
-            Showing <span className="font-semibold">{pagination.total}</span> sites
+      <div className="flex flex-1 h-full relative">
+       <div 
+          className="flex-1 flex-col w-full relative"
+          style={{ height: "calc(100vh - 64px)" }}
+        >
+          {/* Header with White Background and Bottom Border */}
+          <div className={`bg-white border-b border-[#E0E0E0] ${isMobile ? 'pl-[40px]' : 'pl-3'} pr-4 py-3 h-[60px] flex items-center justify-between`}>
+            <div className="text-sm font-medium text-gray-700">
+              Showing <span className="font-semibold">{pagination.total}</span> sites
+            </div>
+            <button
+              onClick={() => handleToggleView("map")}
+              className="flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border border-gray-300 h-10 px-[14px]"
+              title="Switch to map view"
+            >
+              <Map className="w-4 h-4 mr-2 text-[#3E3E3E]" />
+              <span className="text-sm font-normal text-[#3E3E3E]">Map</span>
+            </button>
           </div>
-          <button
-            onClick={() => handleToggleView("map")}
-            className="flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border border-gray-300 h-10 px-[14px]"
-            title="Switch to map view"
-          >
-            <Map className="w-4 h-4 mr-2 text-[#3E3E3E]" />
-            <span className="text-sm font-normal text-[#3E3E3E]">Map</span>
-          </button>
-        </div>
 
-        {/* Site Cards List */}
-        <div className="flex-1 overflow-y-auto px-4 py-3">
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Spin size="medium" color="#1677ff" />
-            </div>
-          ) : data.length === 0 ? (
-            <div className="text-center py-12 text-gray-500 text-sm">
-              No results found.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {data.map((site) => (
-                <div
-                  key={site.id}
-                  className="bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    window.open(`/s/${site.profile_id}`, "_blank");
-                  }}
-                >
-                  <div className="flex flex-row items-center gap-4">
-                    {/* Part 1: Name + Location (40%) */}
-                    <div className="w-[40%] min-w-0">
-                      <h2 className="text-[#262626] text-sm font-semibold truncate">
-                        {site.name || site.profile_id}
-                      </h2>
-                      <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
-                        <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
-                        <span className="truncate">{formatAddress(site)}</span>
-                      </div>
-                    </div>
-                    
-                    {/* Part 2: Statistics (20% - centered) */}
-                    <div className="hidden md:flex items-center justify-center w-[20%] gap-6">
-                      <div className="text-center">
-                        <p className="font-bold text-[#262626]">{site.total_trials_count || 0}</p>
-                        <p className="text-xs text-gray-500">Total Trials</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="font-bold text-[#262626]">{site.recruiting_trials_count || 0}</p>
-                        <p className="text-xs text-gray-500">Active Trials</p>
-                      </div>
-                    </div>
-                    
-                    {/* Part 3: Sponsors & Conditions (40% - rest) */}
-                    <div className="hidden lg:flex flex-col gap-1 w-[40%] min-w-0">
-                      {/* Sponsors */}
-                      {site.all_sponsors && site.all_sponsors.length > 0 && (
-                        <div className="flex items-center gap-1.5">
-                          <ChipItems
-                            items={site.all_sponsors}
-                            size="small"
-                            chipColor="sponsor"
-                            maxVisible={2}
-                          />
+          {/* Site Cards List */}
+          <div className="flex-1 overflow-y-auto px-4 py-3">
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <Spin size="medium" color="#1677ff" />
+              </div>
+            ) : data.length === 0 ? (
+              <div className="text-center py-12 text-gray-500 text-sm">
+                No results found.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {data.map((site) => (
+                  <div
+                    key={site.id}
+                    className="bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.open(`/s/${site.profile_id}`, "_blank");
+                    }}
+                  >
+                    <div className="flex flex-row items-center gap-4">
+                      {/* Part 1: Name + Location (40%) */}
+                      <div className="md:w-[40%] w-[50%] min-w-0">
+                        <h2 className="text-[#262626] text-sm font-semibold truncate">
+                          {site.name || site.profile_id}
+                        </h2>
+                        <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
+                          <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
+                          <span className="truncate">{formatAddress(site)}</span>
                         </div>
-                      )}
-                      {/* Conditions */}
-                      {site.all_conditions && site.all_conditions.length > 0 && (
-                        <div className="flex items-center gap-1.5">
-                          <ChipItems
-                            items={site.all_conditions}
-                            size="small"
-                            chipColor="condition"
-                            maxVisible={2}
-                          />
+                      </div>
+                      
+                      {/* Part 2: Statistics (20% - centered) */}
+                      <div className="md:flex md:w-[20%] w-[50%] flex flex-row items-center justify-center gap-6">
+                        <div className="text-center">
+                          <p className="font-bold text-[#262626]">{site.total_trials_count || 0}</p>
+                          <p className="text-xs text-gray-500">Total Trials</p>
                         </div>
-                      )}
-                    </div>
+                        <div className="text-center">
+                          <p className="font-bold text-[#262626]">{site.recruiting_trials_count || 0}</p>
+                          <p className="text-xs text-gray-500">Active Trials</p>
+                        </div>
+                      </div>
+                      
+                      {/* Part 3: Sponsors & Conditions (40% - rest) */}
+                      <div className="hidden md:flex flex-col gap-1 w-[40%] min-w-0">
+                        {/* Sponsors */}
+                        {site.all_sponsors && site.all_sponsors.length > 0 && (
+                          <div className="flex items-center gap-1.5">
+                            <ChipItems
+                              items={site.all_sponsors}
+                              size="small"
+                              chipColor="sponsor"
+                              maxVisible={2}
+                            />
+                          </div>
+                        )}
+                        {/* Conditions */}
+                        {site.all_conditions && site.all_conditions.length > 0 && (
+                          <div className="flex items-center gap-1.5">
+                            <ChipItems
+                              items={site.all_conditions}
+                              size="small"
+                              chipColor="condition"
+                              maxVisible={2}
+                            />
+                          </div>
+                        )}
+                      </div>
 
-                    {/* Right Section: Action Icons */}
-                    <div className="flex flex-row items-center gap-2 flex-shrink-0">
-                      {/* Favorite Button */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavorite(site, site.is_saved || false);
-                        }}
-                        className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
-                        aria-label={
-                          site.is_saved ? "Remove favorite" : "Add favorite"
-                        }
-                      >
-                        {loadingRowId === site.id ? (
-                          <Spin size="small" />
-                        ) : (
+                      {/* Right Section: Action Icons */}
+                      <div className="flex flex-row items-center gap-2 flex-shrink-0">
+                        {/* Favorite Button */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFavorite(site, site.is_saved || false);
+                          }}
+                          className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
+                          aria-label={
+                            site.is_saved ? "Remove favorite" : "Add favorite"
+                          }
+                        >
+                          {loadingRowId === site.id ? (
+                            <Spin size="small" />
+                          ) : (
+                            <Icon
+                              icon={
+                                site.is_saved
+                                  ? "tabler:heart-filled"
+                                  : "tabler:heart"
+                              }
+                              width="20"
+                              height="20"
+                              color="#9CA3AF"
+                            />
+                          )}
+                        </button>
+                        {/* View Details Arrow */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.open(`/s/${site.profile_id}`, "_blank");
+                          }}
+                          className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
+                          aria-label="View site details"
+                        >
                           <Icon
-                            icon={
-                              site.is_saved
-                                ? "tabler:heart-filled"
-                                : "tabler:heart"
-                            }
+                            icon="mdi:chevron-right"
                             width="20"
                             height="20"
                             color="#9CA3AF"
                           />
-                        )}
-                      </button>
-                      {/* View Details Arrow */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          window.open(`/s/${site.profile_id}`, "_blank");
-                        }}
-                        className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
-                        aria-label="View site details"
-                      >
-                        <Icon
-                          icon="mdi:chevron-right"
-                          width="20"
-                          height="20"
-                          color="#9CA3AF"
-                        />
-                      </button>
+                        </button>
+                      </div>
                     </div>
                   </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && !loading && (
+            <div className="px-4 py-3">
+              <div className="flex items-center justify-center gap-2">
+                <button
+                  onClick={() =>
+                    setPagination((p) => ({
+                      ...p,
+                      page: Math.max(1, p.page - 1),
+                    }))
+                  }
+                  disabled={pagination.page === 1 || loading}
+                  className="px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  &lt; Previous
+                </button>
+                <div className="flex items-center gap-2">
+                  {Array.from(
+                    { length: Math.min(5, totalPages) },
+                    (_, i) => {
+                      let pageNum;
+                      if (totalPages <= 5) {
+                        pageNum = i + 1;
+                      } else if (pagination.page <= 3) {
+                        pageNum = i + 1;
+                      } else if (pagination.page >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i;
+                      } else {
+                        pageNum = pagination.page - 2 + i;
+                      }
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() =>
+                            setPagination((p) => ({ ...p, page: pageNum }))
+                          }
+                          disabled={loading}
+                          className={`w-8 h-8 text-sm rounded-full flex items-center justify-center ${
+                            pagination.page === pageNum
+                              ? "bg-blue-500 text-white border-2 border-blue-500"
+                              : "text-gray-700 hover:bg-gray-100 border-2 border-transparent"
+                          } disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    }
+                  )}
                 </div>
-              ))}
+                <button
+                  onClick={() =>
+                    setPagination((p) => ({
+                      ...p,
+                      page: Math.min(totalPages, p.page + 1),
+                    }))
+                  }
+                  disabled={pagination.page >= totalPages || loading}
+                  className="px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Next &gt;
+                </button>
+              </div>
             </div>
           )}
         </div>
-
-        {/* Pagination */}
-        {totalPages > 1 && !loading && (
-          <div className="px-4 py-3">
-            <div className="flex items-center justify-center gap-2">
-              <button
-                onClick={() =>
-                  setPagination((p) => ({
-                    ...p,
-                    page: Math.max(1, p.page - 1),
-                  }))
-                }
-                disabled={pagination.page === 1 || loading}
-                className="px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                &lt; Previous
-              </button>
-              <div className="flex items-center gap-2">
-                {Array.from(
-                  { length: Math.min(5, totalPages) },
-                  (_, i) => {
-                    let pageNum;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (pagination.page <= 3) {
-                      pageNum = i + 1;
-                    } else if (pagination.page >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = pagination.page - 2 + i;
-                    }
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() =>
-                          setPagination((p) => ({ ...p, page: pageNum }))
-                        }
-                        disabled={loading}
-                        className={`w-8 h-8 text-sm rounded-full flex items-center justify-center ${
-                          pagination.page === pageNum
-                            ? "bg-blue-500 text-white border-2 border-blue-500"
-                            : "text-gray-700 hover:bg-gray-100 border-2 border-transparent"
-                        } disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  }
-                )}
-              </div>
-              <button
-                onClick={() =>
-                  setPagination((p) => ({
-                    ...p,
-                    page: Math.min(totalPages, p.page + 1),
-                  }))
-                }
-                disabled={pagination.page >= totalPages || loading}
-                className="px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next &gt;
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </FilterSidebar>
   );

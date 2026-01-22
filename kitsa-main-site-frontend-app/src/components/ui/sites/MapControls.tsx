@@ -32,7 +32,23 @@ const MapControls: React.FC<MapControlsProps> = ({
 }) => {
   const router = useRouter();
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const dataLayersDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Detect mobile based on screen size
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+    };
+
+    // Run once on mount
+    handleResize();
+
+    // Add resize listener
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {
@@ -265,7 +281,7 @@ const MapControls: React.FC<MapControlsProps> = ({
   ]);
 
   return (
-    <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between">
+    <div className={`absolute ${isMobile ? 'top-[10px]' : 'top-4'} right-4 z-10 flex items-center justify-between ${isMobile ? 'left-[40px]' : 'left-4'}`}>
       {/* Map Layers Button */}
       <div ref={dataLayersDropdownRef} className="relative">
         <button

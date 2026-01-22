@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Map } from "lucide-react";
+import { Map, Menu, X } from "lucide-react";
 import Select from "@/components/ui/Select";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { websiteGeneralFilterValues } from "@/app/api/common";
@@ -27,6 +27,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 }) => {
   const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Mobile sidebar state (collapsed by default)
   const [organizations, setOrganizations] = useState<any[]>([]);
   const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
   const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
@@ -319,22 +320,58 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     router.push(`/s${searchParams}`);
   }, [router]);
 
+  // Toggle sidebar on mobile
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarOpen((prev) => !prev);
+  }, []);
+
+  // Close sidebar when clicking outside on mobile
+  useEffect(() => {
+    if (!isMobile || !isSidebarOpen) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const sidebar = document.querySelector('[data-filter-sidebar]');
+      const toggleButton = document.querySelector('[data-filter-toggle]');
+      
+      if (
+        sidebar &&
+        !sidebar.contains(target) &&
+        toggleButton &&
+        !toggleButton.contains(target)
+      ) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isMobile, isSidebarOpen]);
+
   return (
     <div
-      className="flex h-full"
+      className="flex h-full relative"
       style={{ marginTop: isMobile ? "44px" : "64px" }}
     >
-      {/* Sidebar - Always visible, reduced width */}
+
+      {/* Sidebar - Always visible in list view, collapsible on mobile in map view */}
       <aside
-        className={`bg-white flex flex-col relative z-10 border-r border-gray-200`}
+        data-filter-sidebar
+        className={`bg-white flex flex-col relative z-10 border-r border-gray-200 transition-all duration-300 ${
+          isMobile && isMapView
+            ? `fixed left-0 bottom-0 overflow-hidden ${
+                isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+              }`
+            : ""
+        }`}
         style={{
-          width: "260px",
+          width: isMobile && isMapView && !isSidebarOpen ? "0px" : "260px",
           height: `calc(100dvh - ${isMobile ? "44px" : "64px"})`,
         }}
       >
 
          {/* Map Preview - Only show in list view */}
-         {!isMapView && (
+         {!isMapView && isMobile &&  (
            <div className="p-4 border-b border-gray-200">
              <div className="relative w-full rounded-lg overflow-hidden border border-[#DDDDDD]">
                <SiteLocationMap
@@ -364,6 +401,16 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
         <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[60px]">
           <h2 className="text-sm font-medium text-gray-700">Filters</h2>
+          {/* Close button - Only show on mobile in map view */}
+          {isMobile && isMapView && (
+            <button
+              onClick={toggleSidebar}
+              className="p-1 hover:bg-gray-100 rounded transition-colors"
+              aria-label="Close filters"
+            >
+              <X className="w-5 h-5 text-gray-700" />
+            </button>
+          )}
         </div>
 
         <div className="bg-white w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
@@ -486,7 +533,18 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       </aside>
 
       {/* Main content */}
-      <main className={`flex-1`} style={{ height: "calc(100dvh - 64px)" }}>
+      <main className={`flex-1 relative`} style={{ height: "calc(100dvh - 64px)" }}>
+        {/* Mobile Toggle Button - Only visible on mobile in map view when sidebar is closed */}
+        {isMobile && isMapView && !isSidebarOpen && (
+          <button
+            data-filter-toggle
+            onClick={toggleSidebar}
+            className={`absolute ${isMobile ? 'top-[10px]' : 'top-4'} z-50 bg-white border border-gray-300 rounded-lg p-2 shadow-md hover:bg-gray-50 transition-colors`}
+            aria-label="Open filters"
+          >
+            <Menu className="w-5 h-5 text-gray-700" />
+          </button>
+        )}
         {children}
       </main>
     </div>
