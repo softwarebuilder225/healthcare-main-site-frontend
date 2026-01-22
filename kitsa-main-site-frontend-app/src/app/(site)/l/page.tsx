@@ -9,7 +9,7 @@ import { Map } from "lucide-react";
 import { useAuth } from "@/components/contexts/AuthContext";
 import ChipItems from "@/components/ui/ChipItems";
 import Spin from "@/components/ui/Spin";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterState, LoadingState } from "@/types/sites/site-finder";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { getSiteList } from "@/app/api/site/list";
@@ -249,7 +249,7 @@ export default function ListViewPage() {
           };
 
       // Get bounds from localStorage, but only if URL has map position (x, y, z)
-      if (typeof window !== "undefined" && !isReset) {
+      if (typeof window !== "undefined") {
         const url = new URL(window.location.href);
         const hasMapPosition =
           url.searchParams.get("x") &&
@@ -509,7 +509,7 @@ export default function ListViewPage() {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {totalPages > 1 && !loading && (
           <div className="px-4 py-3">
             <div className="flex items-center justify-center gap-2">
               <button

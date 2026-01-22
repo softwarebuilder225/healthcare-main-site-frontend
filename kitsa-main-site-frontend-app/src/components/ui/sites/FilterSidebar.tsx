@@ -120,7 +120,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   }, [fetchOrganizations, fetchSiteGroups]);
 
   // Determine if active organization is kitsa
-  useEffect(() => {
+  const checkIsKitsa = useCallback(() => {
     try {
       const raw = localStorage.getItem("active-org");
       const obj = raw ? JSON.parse(raw) : null;
@@ -129,6 +129,42 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       setIsKitsa(false);
     }
   }, []);
+
+  useEffect(() => {
+    // Check on mount
+    checkIsKitsa();
+
+    // Listen for storage changes (cross-tab)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "active-org") {
+        checkIsKitsa();
+      }
+    };
+
+    // Listen for custom storage events (same-tab)
+    const handleCustomStorageChange = (e: any) => {
+      if (e.detail?.key === "active-org") {
+        checkIsKitsa();
+      }
+    };
+
+    // Listen for window focus (in case active-org changed while tab was inactive)
+    const handleFocus = () => {
+      checkIsKitsa();
+    };
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("storage", handleStorageChange);
+      window.addEventListener("localStorageChange", handleCustomStorageChange);
+      window.addEventListener("focus", handleFocus);
+
+      return () => {
+        window.removeEventListener("storage", handleStorageChange);
+        window.removeEventListener("localStorageChange", handleCustomStorageChange);
+        window.removeEventListener("focus", handleFocus);
+      };
+    }
+  }, [checkIsKitsa]);
 
   // Detect mobile based on screen size
   useEffect(() => {
@@ -324,9 +360,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </div>
 
         <div className="bg-white w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
-          
-
-          <div className="p-4 flex-1 overflow-y-auto">
+          <div className="p-4 flex-1">
           {/* Regular filter fields */}
           {DEFAULT_FILTERS.filter((f) => {
             const excludeKeys = ["state", "city", "zip"];
