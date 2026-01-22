@@ -165,6 +165,8 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [chatStatus, setChatStatus] = useState<string>("active");
   const statusCheckedRef = useRef<number | null>(null); // Track which conversation_id we've checked status for
   const isRefreshingRef = useRef(false); // Prevent concurrent refresh calls
+  const manuallySelectedConversationIdRef = useRef<number | null>(null); // Track manually selected conversation
+  const currentConversationIdRef = useRef<number | null>(null); // Track current conversation ID for refresh logic
 
   const normalizeConversationResponse = useCallback((response: any) => {
     if (!response) return null;
@@ -203,23 +205,48 @@ export default function ProtocolFeasibilityAnalysisPage({
 
       const normalizedConversation =
         normalizeConversationResponse(conversationResponse);
-      setCurrentConversation(normalizedConversation);
-      setMessages(normalizedConversation?.messages ?? []);
-      if (historyData && historyData.length) {
+      
+      // If user has manually selected a different conversation, don't switch to newest
+      const manuallySelectedId = manuallySelectedConversationIdRef.current;
+      const currentConversationId = currentConversationIdRef.current;
+      
+      if (
+        manuallySelectedId &&
+        normalizedConversation?.conversation_id !== manuallySelectedId &&
+        currentConversationId === manuallySelectedId
+      ) {
+        // User has manually selected a different conversation that's still active
+        // Only update history, don't change current conversation
         if (historyData && historyData.length) {
           setHistory(historyData);
-        } else if (normalizedConversation) {
-          setHistory([
-            {
-              conversation_id: normalizedConversation.conversation_id,
-              title: normalizedConversation.title || "New Chat",
-              last_updated: new Date().toISOString(),
-              message_count: normalizedConversation.message_count ?? 0,
-            },
-          ]);
         }
+        // Update status from the newest conversation but keep the manually selected one
+        setChatStatus(extractChatStatus(conversationResponse));
+      } else {
+        // No manual selection, or it matches the newest, or current conversation changed
+        // Proceed normally and update manual selection to match
+        setCurrentConversation(normalizedConversation);
+        setMessages(normalizedConversation?.messages ?? []);
+        if (normalizedConversation) {
+          manuallySelectedConversationIdRef.current = normalizedConversation.conversation_id;
+          currentConversationIdRef.current = normalizedConversation.conversation_id;
+        }
+        if (historyData && historyData.length) {
+          if (historyData && historyData.length) {
+            setHistory(historyData);
+          } else if (normalizedConversation) {
+            setHistory([
+              {
+                conversation_id: normalizedConversation.conversation_id,
+                title: normalizedConversation.title || "New Chat",
+                last_updated: new Date().toISOString(),
+                message_count: normalizedConversation.message_count ?? 0,
+              },
+            ]);
+          }
+        }
+        setChatStatus(extractChatStatus(conversationResponse));
       }
-      setChatStatus(extractChatStatus(conversationResponse));
     } catch (error: any) {
       console.error("Failed to refresh conversation", error);
     } finally {
@@ -510,6 +537,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   // Update messages when conversation changes
   useEffect(() => {
     if (!currentConversation) return;
+    currentConversationIdRef.current = currentConversation.conversation_id;
     setMessages(currentConversation.messages);
     setChatStatus(
       currentConversation.chat_status || currentConversation.status || "active"
@@ -686,6 +714,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         conversationId
       );
       setCurrentConversation(conversation);
+      currentConversationIdRef.current = conversation?.conversation_id ?? null;
       setChatStatus(
         conversation.chat_status || conversation.status || "active"
       );
@@ -730,6 +759,10 @@ export default function ProtocolFeasibilityAnalysisPage({
           ]);
         }
         setCurrentConversation(normalizedConversation);
+        if (normalizedConversation) {
+          currentConversationIdRef.current = normalizedConversation.conversation_id;
+          manuallySelectedConversationIdRef.current = normalizedConversation.conversation_id;
+        }
         setMessages(normalizedConversation?.messages ?? []);
         setChatStatus(extractChatStatus(conversationResponse));
       } catch (error: any) {
@@ -856,6 +889,8 @@ export default function ProtocolFeasibilityAnalysisPage({
       !currentConversation ||
       currentConversation.conversation_id !== conversation.conversation_id
     ) {
+      // Mark this as a manual selection
+      manuallySelectedConversationIdRef.current = conversation.conversation_id;
       fetchConversation(conversation.conversation_id);
     }
     setMobileMenuOpen(false);
@@ -887,10 +922,13 @@ export default function ProtocolFeasibilityAnalysisPage({
         ...history,
       ]);
       setCurrentConversation(conversation);
+      currentConversationIdRef.current = conversation?.conversation_id ?? null;
       setMessages(conversation.messages || []);
       const status =
         conversation.chat_status || conversation.status || "active";
       setChatStatus(status);
+      // Update manual selection since we're switching to the new conversation
+      manuallySelectedConversationIdRef.current = conversation.conversation_id;
       if (status === "initializing" || status === "in_progress") {
       }
       setShowStartModal(false);
