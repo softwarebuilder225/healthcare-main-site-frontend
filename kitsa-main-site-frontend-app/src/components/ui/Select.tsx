@@ -7,9 +7,14 @@ import {
 
 interface SelectProps extends ReactSelectProps {
   styles?: StylesConfig;
+  placeholderFontSize?: string | number; // Font size for placeholder text (default: 14px)
 }
 
-const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
+const Select: React.FC<SelectProps> = ({
+  styles,
+  placeholderFontSize = "14px",
+  ...otherProps
+}) => {
   const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(
     null
   );
@@ -50,7 +55,10 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
       ...provided,
       color: "#A0A0A0",
       fontWeight: 400,
-      fontSize: "14px",
+      fontSize:
+        typeof placeholderFontSize === "number"
+          ? `${placeholderFontSize}px`
+          : placeholderFontSize,
     }),
     menu: (provided: any) => ({
       ...provided,
@@ -97,7 +105,16 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
             baseStyles.placeholder?.(provided, state) || {};
           const userPlaceholderStyles =
             styles.placeholder?.(provided, state) || {};
-          return { ...basePlaceholderStyles, ...userPlaceholderStyles };
+          // Ensure placeholderFontSize is applied even if user provides custom styles
+          return {
+            ...basePlaceholderStyles,
+            ...userPlaceholderStyles,
+            fontSize:
+              userPlaceholderStyles.fontSize ||
+              (typeof placeholderFontSize === "number"
+                ? `${placeholderFontSize}px`
+                : placeholderFontSize),
+          };
         },
         menu: (provided: any, state: any) => {
           const baseMenuStyles = baseStyles.menu?.(provided, state) || {};

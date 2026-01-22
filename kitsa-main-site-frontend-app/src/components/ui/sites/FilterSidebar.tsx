@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { Map } from "lucide-react";
 import Select from "@/components/ui/Select";
 import Autocomplete from "@/components/ui/Autocomplete";
 import { websiteGeneralFilterValues } from "@/app/api/common";
@@ -12,7 +13,8 @@ import {
 } from "@/types/sites/site-finder";
 import Button from "@/components/ui/Button";
 import { DEFAULT_FILTERS } from "@/constants/sites";
-import { updateUrlWithFilters } from "@/utils/urlFilters";
+import { updateUrlWithFilters, getMapPositionFromUrl } from "@/utils/urlFilters";
+import SiteLocationMap from "@/components/ui/SiteLocationMap";
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,
@@ -30,6 +32,36 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
   const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
   const [isKitsa, setIsKitsa] = useState(false);
+  const [mapPreviewPosition, setMapPreviewPosition] = useState<{
+    latitude: number;
+    longitude: number;
+  }>(() => {
+    // Initialize from URL or localStorage
+    let latitude = 41.34;
+    let longitude = -101.47;
+
+    if (typeof window !== "undefined") {
+      const mapPosition = getMapPositionFromUrl();
+      if (mapPosition?.x && mapPosition?.y) {
+        longitude = mapPosition.x;
+        latitude = mapPosition.y;
+      } else {
+        const storedBounds = localStorage.getItem("map-bounds");
+        if (storedBounds) {
+          try {
+            const bounds = JSON.parse(storedBounds);
+            if (bounds.west && bounds.south && bounds.east && bounds.north) {
+              longitude = (bounds.west + bounds.east) / 2;
+              latitude = (bounds.south + bounds.north) / 2;
+            }
+          } catch (error) {
+            console.error("Error parsing stored map bounds:", error);
+          }
+        }
+      }
+    }
+    return { latitude, longitude };
+  });
 
   // Fetch organizations
   const fetchOrganizations = useCallback(async () => {
@@ -189,6 +221,61 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
   }, [filterState, isMapView]);
 
+  // Update map preview position when URL or localStorage changes
+  useEffect(() => {
+    if (isMapView) return;
+
+    const updatePosition = () => {
+      let latitude = 41.34;
+      let longitude = -101.47;
+
+      const mapPosition = getMapPositionFromUrl();
+      if (mapPosition?.x && mapPosition?.y) {
+        longitude = mapPosition.x;
+        latitude = mapPosition.y;
+      } else if (typeof window !== "undefined") {
+        const storedBounds = localStorage.getItem("map-bounds");
+        if (storedBounds) {
+          try {
+            const bounds = JSON.parse(storedBounds);
+            if (bounds.west && bounds.south && bounds.east && bounds.north) {
+              longitude = (bounds.west + bounds.east) / 2;
+              latitude = (bounds.south + bounds.north) / 2;
+            }
+          } catch (error) {
+            console.error("Error parsing stored map bounds:", error);
+          }
+        }
+      }
+
+      setMapPreviewPosition({ latitude, longitude });
+    };
+
+    updatePosition();
+
+    // Listen for URL changes (popstate for back/forward, and custom events)
+    if (typeof window !== "undefined") {
+      window.addEventListener("popstate", updatePosition);
+      // Also listen for hashchange if needed
+      window.addEventListener("hashchange", updatePosition);
+      
+      return () => {
+        window.removeEventListener("popstate", updatePosition);
+        window.removeEventListener("hashchange", updatePosition);
+      };
+    }
+  }, [isMapView]);
+
+  // Handle "Show on Map" button click
+  const handleShowOnMap = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const currentSearchParams = new URLSearchParams(window.location.search);
+    const searchParams = currentSearchParams.toString()
+      ? `?${currentSearchParams.toString()}`
+      : "";
+    router.push(`/s${searchParams}`);
+  }, [router]);
+
   return (
     <div
       className="flex h-full"
@@ -198,15 +285,48 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       <aside
         className={`bg-white flex flex-col relative z-10 border-r border-gray-200`}
         style={{
-          width: "240px",
+          width: "260px",
           height: `calc(100dvh - ${isMobile ? "44px" : "64px"})`,
         }}
       >
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[52px]">
+
+         {/* Map Preview - Only show in list view */}
+         {!isMapView && (
+           <div className="p-4 border-b border-gray-200">
+             <div className="relative w-full rounded-lg overflow-hidden border border-[#DDDDDD]">
+               <SiteLocationMap
+                 latitude={mapPreviewPosition.latitude}
+                 longitude={mapPreviewPosition.longitude}
+                 height="h-[180px]"
+                 disableZoom={true}
+                 removeButtons={true}
+                 className="rounded-lg"
+               />
+               <div 
+                 className="absolute bottom-0 left-0 right-0 flex items-center justify-center pointer-events-none p-4" 
+                 style={{ zIndex: 9999 }}
+               >
+                 <Button
+                   title="Show on Map"
+                   variant="secondary"
+                   size="default"
+                   onClick={handleShowOnMap}
+                   startIcon={<Map className="w-4 h-4" />}
+                   className="pointer-events-auto"
+                 />
+               </div>
+             </div>
+           </div>
+         )}
+
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[60px]">
           <h2 className="text-sm font-medium text-gray-700">Filters</h2>
         </div>
 
-        <div className={`bg-white p-4 w-full flex-1 overflow-y-auto`}>
+        <div className="bg-white w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
+          
+
+          <div className="p-4 flex-1 overflow-y-auto">
           {/* Regular filter fields */}
           {DEFAULT_FILTERS.filter((f) => {
             const excludeKeys = ["state", "city", "zip"];
@@ -235,6 +355,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   isLoading={isLoadingOrgs}
                   placeholder="Select Organization"
                   isClearable
+                  placeholderFontSize="12px"
                 />
               ) : field.key === "siteGroups" && isKitsa ? (
                 <Autocomplete
@@ -244,6 +365,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   loading={isLoadingSiteGroups}
                   placeholder="Select Site Groups"
                   isMulti
+                  placeholderFontSize="12px"
                 />
               ) : (
                 <input
@@ -259,7 +381,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       onApply?.();
                     }
                   }}
-                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-xs focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
                 />
               )}
             </div>
@@ -267,6 +389,18 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
           {/* Action Buttons */}
           <div className="flex flex-row gap-3 mt-6">
+            <button
+              onClick={() => {
+                onReset?.();
+              }}
+              className="flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
+              style={{
+                letterSpacing: 0,
+              }}
+              type="button"
+            >
+              Reset
+            </button>
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
@@ -279,18 +413,6 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               type="button"
             >
               {isFiltersLoading ? "Applying..." : "Apply"}
-            </button>
-            <button
-              onClick={() => {
-                onReset?.();
-              }}
-              className="flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
-              style={{
-                letterSpacing: 0,
-              }}
-              type="button"
-            >
-              Reset
             </button>
           </div>
 
@@ -317,6 +439,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 />
               </div>
             </div>
+          </div>
           </div>
         </div>
       </aside>

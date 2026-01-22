@@ -24,6 +24,7 @@ interface AutocompleteProps {
   renderOption?: (option: any) => React.ReactNode;
   menuPortalTarget?: HTMLElement | null;
   styles?: any;
+  placeholderFontSize?: string | number; // Font size for placeholder text (default: 14px)
 }
 
 // Simple spinner
@@ -51,6 +52,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       renderOption,
       menuPortalTarget,
       styles,
+      placeholderFontSize = "14px",
       ...otherProps
     },
     ref
@@ -200,7 +202,10 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       placeholder: (provided: any) => ({
         ...provided,
         color: "#A0A0A0",
-        fontSize: "14px",
+        fontSize:
+          typeof placeholderFontSize === "number"
+            ? `${placeholderFontSize}px`
+            : placeholderFontSize,
       }),
     };
 

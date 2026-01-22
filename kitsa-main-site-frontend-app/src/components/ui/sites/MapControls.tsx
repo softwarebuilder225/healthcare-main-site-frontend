@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
+import { List } from "lucide-react";
 import { Layer } from "@/types/sites/site-finder";
 
 interface MapControlsProps {
@@ -264,7 +265,7 @@ const MapControls: React.FC<MapControlsProps> = ({
   ]);
 
   return (
-    <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+    <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between">
       {/* Map Layers Button */}
       <div ref={dataLayersDropdownRef} className="relative">
         <button
@@ -285,12 +286,13 @@ const MapControls: React.FC<MapControlsProps> = ({
         {dropdownPanel}
       </div>
 
-      {/* List Only Button */}
+      {/* List Button */}
       <button
         onClick={handleListViewToggle}
         className="flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border border-gray-300 h-10 px-[14px]"
       >
-        <span className="text-sm font-normal text-[#3E3E3E]">List Only</span>
+        <List className="w-4 h-4 mr-2 text-[#3E3E3E]" />
+        <span className="text-sm font-normal text-[#3E3E3E]">List</span>
       </button>
     </div>
   );

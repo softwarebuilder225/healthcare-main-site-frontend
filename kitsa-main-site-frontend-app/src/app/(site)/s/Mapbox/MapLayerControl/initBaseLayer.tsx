@@ -381,28 +381,48 @@ const createPopupHeader = (
   // Determine if the heart should be filled based on the heartFill parameter
   const isFilled = heartFill?.includes('fill="#ed8936"');
 
+  // Main heart icon
   const heartIcon = renderIcon(Heart, {
     size: 16,
-    fill: isFilled ? "#ed8936" : "none",
-    color: isFilled ? "#ed8936" : "currentColor",
+    // outlined when not filled, solid when filled
+    fill: isFilled ? "#9CA3AF" : "none",
+    color: "#9CA3AF",
+  });
+  
+  const closeIcon = renderIcon(X, {
+    size: 16,
+    color: "#9CA3AF",
   });
 
-  const closeIcon = renderIcon(X, { size: 16 });
+  // Leading document icon in a blue rounded square (like your screenshot)
+  const docIcon = renderIcon(ReceiptText, {
+    size: 16,
+    color: "#3b82f6",
+  });
 
   return `
-    <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
-      <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
-      <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
-        <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" 
-                data-facility-id="${siteId}" data-user-id="${userId || 0}">
+    <div class="flex items-center justify-between mx-3 mt-3 mb-3">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-2xl bg-blue-100 flex items-center justify-center">
+          ${docIcon}
+        </div>
+      </div>
+      <div class="flex items-center gap-2 h-6">
+        <button
+          class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-gray-50 hover:scale-105 favorite-button"
+          data-facility-id="${siteId}"
+          data-user-id="${userId || 0}"
+        >
           ${heartIcon}
         </button>
-        <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 close-popup-button">
+        <button
+          class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-gray-50 hover:scale-105 close-popup-button"
+        >
           ${closeIcon}
         </button>
       </div>
     </div>
-    <h2 class="text-sm font-bold text-secondary mx-3 mt-2 mb-2">${name}</h2>
+    <h2 class="text-sm font-bold text-secondary mx-3 mb-3">${name}</h2>
   `;
 };
 
@@ -825,7 +845,7 @@ const createLayerManager = (
       type: "circle",
       layout: { visibility: "none" }, // Hidden by default
       paint: {
-        "circle-color": "#4264fb", // Same blue color as default markers
+        "circle-color": "#dc2626", // Dark red for hover highlight
         "circle-radius": 12,
         "circle-stroke-width": 2,
         "circle-stroke-color": "#ffffff",
@@ -1036,6 +1056,7 @@ declare global {
     }) => void;
     highlightMapMarker?: (siteId: number | string) => void;
     clearMapMarkerHighlight?: () => void;
+    showSitePopup?: (siteId: number | string, siteData?: any) => void;
   }
 }
 
@@ -1089,6 +1110,9 @@ const initBaseLayer = async (
   // Store references in closure to ensure they always refer to the correct map instance
   const mapInstance = map.current;
   const layerName = sourceLayerName;
+  const currentSelectedFeatureRef = selectedFeatureRef;
+  const currentSetSelectedFeature = setSelectedFeature;
+  const currentUserId = userId;
 
   window.highlightMapMarker = function (siteId: number | string) {
     if (!mapInstance) {
@@ -1160,6 +1184,139 @@ const initBaseLayer = async (
       }
     } catch (error) {
       console.warn("Error clearing map marker highlight:", error);
+    }
+  };
+
+  // Function to show/toggle popup for a site from the list panel
+  window.showSitePopup = function (siteId: number | string, siteData?: any) {
+    if (!mapInstance) {
+      console.warn("[showSitePopup] Map instance not available");
+      return;
+    }
+
+    try {
+      const popupInstance = mapState.getPopup();
+      if (!popupInstance) {
+        console.warn("[showSitePopup] Popup not available");
+        return;
+      }
+
+      // Check if popup is already open for this site - if so, close it
+      const pinnedFeatureId = mapState.getPinnedFeatureId();
+      if (popupInstance.isOpen() && pinnedFeatureId !== null && String(pinnedFeatureId) === String(siteId)) {
+        // Same site clicked - close the popup
+        mapState.resetPinned();
+        popupInstance.remove();
+        return;
+      }
+
+      // Try to find the feature in rendered features first
+      let feature: Feature | null = null;
+      let coordinates: [number, number] | null = null;
+
+      // Query all rendered features from base_layer
+      const renderedFeatures = mapInstance.queryRenderedFeatures({
+        layers: ["base_layer"],
+      });
+
+      // Find feature with matching site ID
+      for (const renderedFeature of renderedFeatures) {
+        const props = renderedFeature.properties;
+        if (props && props.i !== undefined && String(props.i) === String(siteId)) {
+          feature = convertToAppFeature(renderedFeature);
+          if (renderedFeature.geometry?.type === "Point" && Array.isArray(renderedFeature.geometry.coordinates)) {
+            coordinates = renderedFeature.geometry.coordinates.slice() as [number, number];
+          }
+          break;
+        }
+      }
+
+      // If not found in rendered features, try querying source features
+      if (!feature) {
+        try {
+          const source = mapInstance.getSource("base_layer");
+          if (source && source.type === "vector") {
+            const sourceFeatures = mapInstance.querySourceFeatures("base_layer", {
+              sourceLayer: layerName,
+              filter: ["==", ["get", "i"], siteId],
+            });
+
+            if (sourceFeatures.length > 0) {
+              const sourceFeature = sourceFeatures[0];
+              feature = convertToAppFeature(sourceFeature);
+              if (sourceFeature.geometry?.type === "Point" && Array.isArray(sourceFeature.geometry.coordinates)) {
+                coordinates = sourceFeature.geometry.coordinates.slice() as [number, number];
+              }
+            }
+          }
+        } catch (e) {
+          console.warn("Error querying source features:", e);
+        }
+      }
+
+      // If still not found and we have site data, create a feature from site data
+      if (!feature && siteData) {
+        const lng = siteData.longitude;
+        const lat = siteData.latitude;
+        if (lng !== undefined && lat !== undefined) {
+          coordinates = [lng, lat];
+          // Create a minimal feature from site data
+          feature = {
+            type: "Feature",
+            geometry: {
+              type: "Point",
+              coordinates: coordinates,
+            },
+            properties: {
+              i: siteId,
+              p: siteData.profile_id || siteId,
+              n: siteData.name || "Unknown Facility",
+              c: siteData.city || "",
+              s: siteData.state || "",
+              z: siteData.zip || "",
+              x: [
+                siteData.recruiting_trials_count || 0,
+                siteData.unique_sponsors_count || 0,
+                siteData.unique_conditions_count || 0,
+                siteData.total_trials_count || 0,
+              ].join(","),
+            },
+          } as Feature;
+        }
+      }
+
+      if (!feature || !coordinates) {
+        console.warn("[showSitePopup] Could not find feature for siteId:", siteId);
+        return;
+      }
+
+      // Clear previous selection
+      const currentSelected = currentSelectedFeatureRef.current;
+      if (currentSelected?.id !== undefined) {
+        safeSetFeatureState(mapInstance, currentSelected.id, layerName, {
+          selected: false,
+        });
+      }
+
+      // Select the feature
+      if (feature.properties?.i !== undefined) {
+        safeSetFeatureState(mapInstance, feature.properties.i, layerName, {
+          selected: true,
+        });
+      }
+      currentSetSelectedFeature(feature);
+
+      // Show pinned popup
+      const lngLat = new mapboxgl.LngLat(coordinates[0], coordinates[1]);
+      mapState.setIsPinned(true);
+      mapState.setPinnedFeatureId(feature.properties?.i);
+      mapState.disableMapZoom(mapInstance);
+
+      const content = createPopupContent(feature, currentUserId);
+      if (popupInstance.isOpen()) popupInstance.remove();
+      popupInstance.setLngLat(lngLat).setHTML(content).addTo(mapInstance);
+    } catch (error) {
+      console.warn("Error showing site popup:", error, "siteId:", siteId);
     }
   };
 

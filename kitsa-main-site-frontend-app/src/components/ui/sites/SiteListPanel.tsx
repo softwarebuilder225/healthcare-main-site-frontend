@@ -151,12 +151,21 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
       event.stopPropagation();
     }
 
-    if (onSiteClick) {
+    // Show popup on map when clicking the site card
+    if (
+      typeof window !== "undefined" &&
+      window.showSitePopup
+    ) {
+      window.showSitePopup(site.id, site);
+    } else if (onSiteClick) {
       onSiteClick(site);
-    } else {
-      // Open in new tab
-      window.open(`/s/${site.profile_id}`, "_blank");
     }
+  };
+
+  const handleArrowClick = (site: Site, event: React.MouseEvent) => {
+    event.stopPropagation();
+    // Open site profile in new tab
+    window.open(`/s/${site.profile_id}`, "_blank");
   };
 
   const formatAddress = (site: Site): string => {
@@ -167,7 +176,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
 
   // Skeleton components
   const HeaderSkeleton = () => (
-    <div className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm h-[52px] flex items-center">
+    <div className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm h-[60px] flex items-center">
       <div className="h-4 w-32 bg-gray-200 rounded animate-pulse" />
     </div>
   );
@@ -214,7 +223,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
       {loading && !isPaginationLoading ? (
         <HeaderSkeleton />
       ) : (
-        <div className="mb-3 px-4 py-3 bg-white border-b border-gray-200 h-[52px] flex items-center">
+        <div className="mb-3 px-4 py-3 bg-white border-b border-gray-200 h-[60px] flex items-center">
           <div className="text-sm font-medium text-gray-700">
             Showing <span className="font-semibold">{pagination.total}</span>{" "}
             sites
@@ -319,8 +328,9 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                     {/* View Details Arrow */}
 
                     <button
-                      onClick={(e) => handleSiteClick(site, e)}
+                      onClick={(e) => handleArrowClick(site, e)}
                       className="hover:bg-gray-100 rounded transition-colors cursor-pointer"
+                      aria-label="Open site details in new tab"
                     >
                       <Icon
                         icon="mdi:chevron-right"
