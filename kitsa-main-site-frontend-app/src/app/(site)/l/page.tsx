@@ -400,38 +400,32 @@ export default function ListViewPage() {
                     window.open(`/s/${site.profile_id}`, "_blank");
                   }}
                 >
-                  <div className="flex items-center justify-between gap-4">
-                    {/* Part 1: Name + Location (flex-1) */}
-                    <div className="flex items-center gap-4 flex-1 min-w-0">
-                      <div className="min-w-0">
-                        <h2 className="text-[#262626] text-sm font-semibold truncate">
-                          {site.name || site.profile_id}
-                        </h2>
-                        <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
-                          <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
-                          <span className="truncate">{formatAddress(site)}</span>
-                        </div>
+                  <div className="flex flex-row items-center gap-4">
+                    {/* Part 1: Name + Location (40%) */}
+                    <div className="w-[40%] min-w-0">
+                      <h2 className="text-[#262626] text-sm font-semibold truncate">
+                        {site.name || site.profile_id}
+                      </h2>
+                      <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
+                        <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
+                        <span className="truncate">{formatAddress(site)}</span>
                       </div>
                     </div>
                     
-                    {/* Part 2: Statistics (fixed width) */}
-                    <div className="hidden md:flex items-center w-[280px] flex-shrink-0">
-                      <div className="w-[90px] text-center">
+                    {/* Part 2: Statistics (20% - centered) */}
+                    <div className="hidden md:flex items-center justify-center w-[20%] gap-6">
+                      <div className="text-center">
                         <p className="font-bold text-[#262626]">{site.total_trials_count || 0}</p>
-                        <p className="text-xs text-gray-500">Active</p>
+                        <p className="text-xs text-gray-500">Total Trials</p>
                       </div>
-                      <div className="w-[100px] text-center">
+                      <div className="text-center">
                         <p className="font-bold text-[#262626]">{site.recruiting_trials_count || 0}</p>
-                        <p className="text-xs text-gray-500">Recruiting</p>
-                      </div>
-                      <div className="w-[90px] text-center">
-                        <p className="font-bold text-[#262626]">{site.unique_sponsors_count || 0}</p>
-                        <p className="text-xs text-gray-500">Sponsors</p>
+                        <p className="text-xs text-gray-500">Active Trials</p>
                       </div>
                     </div>
                     
-                    {/* Part 3: Sponsors & Conditions (fixed width) */}
-                    <div className="hidden lg:flex flex-col gap-1 w-[220px] flex-shrink-0">
+                    {/* Part 3: Sponsors & Conditions (40% - rest) */}
+                    <div className="hidden lg:flex flex-col gap-1 w-[40%] min-w-0">
                       {/* Sponsors */}
                       {site.all_sponsors && site.all_sponsors.length > 0 && (
                         <div className="flex items-center gap-1.5">
@@ -439,7 +433,7 @@ export default function ListViewPage() {
                             items={site.all_sponsors}
                             size="small"
                             chipColor="sponsor"
-                            maxVisible={1}
+                            maxVisible={2}
                           />
                         </div>
                       )}
@@ -450,13 +444,13 @@ export default function ListViewPage() {
                             items={site.all_conditions}
                             size="small"
                             chipColor="condition"
-                            maxVisible={1}
+                            maxVisible={2}
                           />
                         </div>
                       )}
                     </div>
 
-                    {/* Right Section: Action Icons - Aligned to top */}
+                    {/* Right Section: Action Icons */}
                     <div className="flex flex-row items-center gap-2 flex-shrink-0">
                       {/* Favorite Button */}
                       <button

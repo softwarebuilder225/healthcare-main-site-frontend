@@ -58,6 +58,7 @@ export interface Site {
   latitude: number;
   longitude: number;
   recruiting_trials_count?: number;
+  active_trials_count?: number;
   unique_sponsors_count?: number;
   unique_conditions_count?: number;
   total_trials_count?: number;
