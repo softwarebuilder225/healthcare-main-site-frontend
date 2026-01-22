@@ -334,7 +334,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                  latitude={mapPreviewPosition.latitude}
                  longitude={mapPreviewPosition.longitude}
                  height="h-[180px]"
-                 disableZoom={true}
+                //  disableZoom={true}
                  removeButtons={true}
                  className="rounded-lg"
                />
@@ -345,7 +345,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                  <Button
                    title="Show on Map"
                    variant="secondary"
-                   size="default"
+                   size="small"
                    onClick={handleShowOnMap}
                    startIcon={<Map className="w-4 h-4" />}
                    className="pointer-events-auto"

@@ -459,10 +459,10 @@ const createStatsSection = (
   const usersIcon = renderIcon(Users, { size: 16, color: "#4299e1" });
 
   const statItems = [
-    { icon: userSearchIcon, label: "Currently Recruiting", value: recruiting },
+    { icon: userSearchIcon, label: "Recruiting", value: recruiting },
     {
       icon: heartHandshakeIcon,
-      label: "Sponsor Relationships",
+      label: "Sponsors",
       value: sponsors,
     },
     { icon: receiptTextIcon, label: "Conditions", value: conditions },
@@ -471,8 +471,8 @@ const createStatsSection = (
 
   const statRows = statItems
     .map(
-      (item) => `
-    <div class="flex items-center pb-1.5 border-b border-secondary-50">
+      (item, index) => `
+    <div class="flex items-center pb-1.5 ${index === statItems.length - 1 ? 'border-b border-secondary-50' : ''}">
       <div class="w-6 flex items-center justify-center mr-3">
         ${item.icon}
       </div>
@@ -484,7 +484,7 @@ const createStatsSection = (
     .join("");
 
   return `
-    <div class="flex flex-col gap-2 px-2 pb-4">
+    <div class="flex flex-col gap-2 px-2">
       ${statRows}
     </div>
   `;
@@ -555,7 +555,7 @@ const createPopupContent = (
 
   // Store data in data attributes instead of inline handlers
   return `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50 facility-popup-content" 
+    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white border border-blue-200 transition-colors hover:bg-gray-50 facility-popup-content" 
          data-facility-id="${siteId}" 
          data-facility-name="${name}" 
          data-profile-id="${profileId}"
@@ -1018,7 +1018,7 @@ if (typeof window !== "undefined") {
     styleElement.id = styleId;
     styleElement.textContent = `
       .facility-popup { max-width: 240px !important; z-index: 999 !important; pointer-events: auto !important; }
-      .facility-popup .mapboxgl-popup-content { padding: 0 !important; border-radius: 16px !important; overflow: hidden !important; box-shadow: 0 2px 10px rgba(0,0,0,0.15) !important; pointer-events: auto !important; }
+      .facility-popup .mapboxgl-popup-content { padding: 0 !important; border-radius: 16px !important; overflow: hidden !important; pointer-events: auto !important; box-shadow: none; background: transparent; }
       .facility-popup .mapboxgl-popup-tip { border-width: 10px !important; z-index: 999 !important; }
       .mapboxgl-popup { z-index: 999 !important; }
       .mapboxgl-popup-anchor-top .mapboxgl-popup-tip, .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip, .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip { border-bottom-color: white !important; }

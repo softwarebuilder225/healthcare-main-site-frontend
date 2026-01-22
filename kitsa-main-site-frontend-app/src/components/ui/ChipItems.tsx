@@ -155,7 +155,10 @@ const ChipItems = ({
       {/* Show/hide button if there are more items */}
       {hasMoreItems && (
         <button
-          onClick={() => setExpanded(!expanded)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setExpanded(!expanded);
+          }}
           className={`${bgColor} ${textColor} rounded-[16px] font-medium hover:opacity-80 transition-opacity
                     ${sizeStyles[size]} flex items-center`}
         >

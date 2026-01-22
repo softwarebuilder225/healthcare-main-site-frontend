@@ -394,7 +394,7 @@ export default function ListViewPage() {
               {data.map((site) => (
                 <div
                   key={site.id}
-                  className="bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 hover:cursor-pointer"
+                  className="bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50"
                   onClick={(e) => {
                     e.stopPropagation();
                     window.open(`/s/${site.profile_id}`, "_blank");

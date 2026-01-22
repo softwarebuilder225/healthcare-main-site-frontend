@@ -248,7 +248,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
             {sites.map((site) => (
               <div
                 key={site.id}
-                className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm transition-all duration-20 hover:shadow-lg hover:shadow-grey-200/50"
                 onClick={(e) => handleSiteClick(site, e)}
                 onMouseEnter={() => {
                   // Highlight the corresponding marker on the map
