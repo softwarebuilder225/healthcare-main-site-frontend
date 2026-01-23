@@ -51,6 +51,9 @@ export default function AddNewSiteModal({
     siteName: "",
     kitsaId: "",
     profileId: "",
+    conditions: "",
+    sponsors: "",
+    nctId: "",
     country: null as { label: string; value: string } | null,
     city: "",
     zip: "",
@@ -61,6 +64,9 @@ export default function AddNewSiteModal({
     siteName: "",
     kitsaId: "",
     profileId: "",
+    conditions: "",
+    sponsors: "",
+    nctId: "",
     country: null as { label: string; value: string } | null,
     city: "",
     zip: "",
@@ -69,11 +75,14 @@ export default function AddNewSiteModal({
   // Table-compatible filters for FilterChips
   const [chipFilters, setChipFilters] = useState<FilterField[]>([
     { key: "site_name", label: "Site Name", chipLabel: "Site Name", type: "text", value: "" },
-    { key: "kitsa_id", label: "Kitsa ID", chipLabel: "Kitsa ID", type: "text", value: "" },
     { key: "profile_id", label: "Profile ID", chipLabel: "Profile ID", type: "text", value: "" },
     { key: "country", label: "Country", chipLabel: "Country", type: "text", value: "" },
     { key: "city", label: "City", chipLabel: "City", type: "text", value: "" },
     { key: "zip", label: "ZIP", chipLabel: "ZIP", type: "text", value: "" },
+    { key: "kitsa_id", label: "Kitsa ID", chipLabel: "Kitsa ID", type: "text", value: "" },
+    { key: "conditions", label: "Conditions", chipLabel: "Conditions", type: "text", value: "" },
+    { key: "sponsors", label: "Sponsors", chipLabel: "Sponsors", type: "text", value: "" },
+    { key: "nct_id", label: "NCT ID", chipLabel: "NCT ID", type: "text", value: "" },
   ]);
 
   // Keep chipFilters in sync with the input filters
@@ -87,6 +96,12 @@ export default function AddNewSiteModal({
             return { ...f, value: filters.kitsaId };
           case "profile_id":
             return { ...f, value: filters.profileId };
+          case "conditions":
+            return { ...f, value: filters.conditions };
+          case "sponsors":
+            return { ...f, value: filters.sponsors };
+          case "nct_id":
+            return { ...f, value: filters.nctId };
           case "country":
             return { ...f, value: filters.country?.label || "" }; // <-- show label in chip
           case "city":
@@ -121,6 +136,9 @@ export default function AddNewSiteModal({
       siteName: "",
       kitsaId: "",
       profileId: "",
+      conditions: "",
+      sponsors: "",
+      nctId: "",
       country: null as { label: string; value: string } | null,
       city: "",
       zip: "",
@@ -156,6 +174,9 @@ export default function AddNewSiteModal({
       (appliedFilters.siteName && appliedFilters.siteName.trim().length > 0) ||
       (appliedFilters.kitsaId && appliedFilters.kitsaId.trim().length > 0) ||
       (appliedFilters.profileId && appliedFilters.profileId.trim().length > 0) ||
+      (appliedFilters.conditions && appliedFilters.conditions.trim().length > 0) ||
+      (appliedFilters.sponsors && appliedFilters.sponsors.trim().length > 0) ||
+      (appliedFilters.nctId && appliedFilters.nctId.trim().length > 0) ||
       (appliedFilters.city && appliedFilters.city.trim().length > 0) ||
       (appliedFilters.zip && appliedFilters.zip.trim().length > 0) ||
       Boolean(appliedFilters.country);
@@ -172,6 +193,9 @@ export default function AddNewSiteModal({
         site_name: appliedFilters.siteName || undefined,
         kitsa_id: appliedFilters.kitsaId || undefined,
         profile_id: appliedFilters.profileId || undefined,
+        conditions: appliedFilters.conditions || undefined,
+        sponsors: appliedFilters.sponsors || undefined,
+        nct_id: appliedFilters.nctId || undefined,
         city: appliedFilters.city || undefined,
         country: appliedFilters.country?.label || undefined,
         zip: appliedFilters.zip || undefined,
@@ -207,7 +231,7 @@ export default function AddNewSiteModal({
     } finally {
       setIsLoading(false);
     }
-  }, [appliedFilters.siteName, appliedFilters.kitsaId, appliedFilters.profileId, appliedFilters.city, appliedFilters.country, appliedFilters.zip, pagination.page, pagination.pageSize, isOpen]);
+  }, [appliedFilters.siteName, appliedFilters.kitsaId, appliedFilters.profileId, appliedFilters.conditions, appliedFilters.sponsors, appliedFilters.nctId, appliedFilters.city, appliedFilters.country, appliedFilters.zip, pagination.page, pagination.pageSize, isOpen]);
 
   useEffect(() => {
     fetchRows();
@@ -218,6 +242,9 @@ export default function AddNewSiteModal({
       siteName: "",
       kitsaId: "",
       profileId: "",
+      conditions: "",
+      sponsors: "",
+      nctId: "",
       country: null as { label: string; value: string } | null,
       city: "",
       zip: "",
@@ -237,6 +264,15 @@ export default function AddNewSiteModal({
         break;
       case "profile_id":
         setFilters((p) => ({ ...p, profileId: "" }));
+        break;
+      case "conditions":
+        setFilters((p) => ({ ...p, conditions: "" }));
+        break;
+      case "sponsors":
+        setFilters((p) => ({ ...p, sponsors: "" }));
+        break;
+      case "nct_id":
+        setFilters((p) => ({ ...p, nctId: "" }));
         break;
       case "country":
         setFilters((p) => ({ ...p, country: null })); // <-- clear Select
@@ -365,8 +401,8 @@ export default function AddNewSiteModal({
     >
       <div className="px-6 py-5 space-y-4">
         <div className="border border-gray-200 rounded-xl p-5 bg-gradient-to-br from-gray-50 to-gray-100 shadow-sm">
-          <div className="grid grid-cols-12 gap-4 pb-4">
-            <div className="col-span-12 md:col-span-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 pb-4">
+            <div>
               <label className="block text-xs font-semibold text-gray-600 mb-2">SITE NAME</label>
               <TextField
                 variant="primary"
@@ -378,19 +414,7 @@ export default function AddNewSiteModal({
               />
             </div>
 
-            <div className="col-span-12 md:col-span-4">
-              <label className="block text-xs font-semibold text-gray-600 mb-2">KITSA ID</label>
-              <TextField
-                variant="primary"
-                type="text"
-                value={filters.kitsaId}
-                onChange={(e) => setFilters((p) => ({ ...p, kitsaId: e.target.value }))}
-                placeholder="Enter Kitsa ID..."
-                className="rounded-full shadow-none"
-              />
-            </div>
-
-            <div className="col-span-12 md:col-span-4">
+            <div>
               <label className="block text-xs font-semibold text-gray-600 mb-2">PROFILE ID</label>
               <TextField
                 variant="primary"
@@ -402,11 +426,8 @@ export default function AddNewSiteModal({
               />
             </div>
 
-            <div className="col-span-12 md:col-span-4">
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
-                COUNTRY
-              </label>
-
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">COUNTRY</label>
               <Select
                 id="country"
                 options={countryOptions}
@@ -488,7 +509,7 @@ export default function AddNewSiteModal({
               />
             </div>
 
-            <div className="col-span-12 md:col-span-4">
+            <div>
               <label className="block text-xs font-semibold text-gray-600 mb-2">CITY</label>
               <TextField
                 variant="primary"
@@ -500,7 +521,7 @@ export default function AddNewSiteModal({
               />
             </div>
 
-            <div className="col-span-12 md:col-span-4">
+            <div>
               <label className="block text-xs font-semibold text-gray-600 mb-2">ZIP</label>
               <TextField
                 variant="primary"
@@ -511,21 +532,69 @@ export default function AddNewSiteModal({
                 className="rounded-full shadow-none"
               />
             </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">KITSA ID</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.kitsaId}
+                onChange={(e) => setFilters((p) => ({ ...p, kitsaId: e.target.value }))}
+                placeholder="Enter Kitsa ID..."
+                className="rounded-full shadow-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">CONDITIONS</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.conditions}
+                onChange={(e) => setFilters((p) => ({ ...p, conditions: e.target.value }))}
+                placeholder="Enter conditions..."
+                className="rounded-full shadow-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">SPONSORS</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.sponsors}
+                onChange={(e) => setFilters((p) => ({ ...p, sponsors: e.target.value }))}
+                placeholder="Enter sponsors..."
+                className="rounded-full shadow-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">NCT ID</label>
+              <TextField
+                variant="primary"
+                type="text"
+                value={filters.nctId}
+                onChange={(e) => setFilters((p) => ({ ...p, nctId: e.target.value }))}
+                placeholder="Enter NCT ID..."
+                className="rounded-full shadow-none"
+              />
+            </div>
           </div>
           <div className="border-t border-gray-200 h-0" />
           {/* Use FilterChips for the “Filters added …” line */}
           <div className="pt-4">
-          <FilterChips
-            filters={chipFilters}
-            onApply={() => {
-              // Apply staged filters to become active and fetch
-              setAppliedFilters(filters);
-              setPagination((p) => ({ ...p, page: 1 }));
-            }}
-            onReset={clearFilters}
-            onRemoveFilter={removeChipFilter}
-            sticky={true}
-          />
+            <FilterChips
+              filters={chipFilters}
+              onApply={() => {
+                // Apply staged filters to become active and fetch
+                setAppliedFilters(filters);
+                setPagination((p) => ({ ...p, page: 1 }));
+              }}
+              onReset={clearFilters}
+              onRemoveFilter={removeChipFilter}
+              sticky={true}
+            />
           </div>
         </div>
 
