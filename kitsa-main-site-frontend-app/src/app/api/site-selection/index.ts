@@ -159,6 +159,9 @@ const searchSitesSchema = Yup.object().shape({
   site_name: Yup.string().optional(),
   kitsa_id: Yup.string().optional(),
   profile_id: Yup.string().optional(),
+  conditions: Yup.string().optional(),
+  sponsors: Yup.string().optional(),
+  nct_id: Yup.string().optional(),
   city: Yup.string().optional(),
   state: Yup.string().optional(),
   country: Yup.string().optional(),
@@ -361,6 +364,9 @@ export interface SearchSitesQuery {
   site_name?: string;
   kitsa_id?: string;
   profile_id?: string;
+  conditions?: string;
+  sponsors?: string;
+  nct_id?: string;
   city?: string;
   state?: string;
   country?: string;
@@ -371,12 +377,12 @@ export interface SearchSitesQuery {
   page?: number; // 0-based
   limit?: number; // default 100 on backend
   sort_by?:
-    | "site_name"
-    | "city"
-    | "state"
-    | "country"
-    | "kitsa_id"
-    | "profile_id";
+  | "site_name"
+  | "city"
+  | "state"
+  | "country"
+  | "kitsa_id"
+  | "profile_id";
   sort_dir?: "asc" | "desc";
 }
 
@@ -747,6 +753,9 @@ export const searchSites = async (
       site_name,
       kitsa_id,
       profile_id,
+      conditions,
+      sponsors,
+      nct_id,
       city,
       state,
       country,
@@ -770,6 +779,9 @@ export const searchSites = async (
     if (site_name) params.site_name = site_name;
     if (kitsa_id) params.kitsa_id = kitsa_id;
     if (profile_id) params.profile_id = profile_id;
+    if (conditions) params.conditions = conditions;
+    if (sponsors) params.sponsors = sponsors;
+    if (nct_id) params.nct_id = nct_id;
     if (city) params.city = city;
     if (state) params.state = state;
     if (country) params.country = country;

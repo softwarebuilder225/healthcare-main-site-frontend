@@ -11,7 +11,6 @@ import Button from "@/components/ui/Button";
 export default function OrganizationManagementSection({
   activeOrganization,
   organizationData,
-  setPageNotification,
 }: {
   activeOrganization: any;
   organizationData: OrganizationData | null;
@@ -26,17 +25,25 @@ export default function OrganizationManagementSection({
 
   const data: OrganizationData[] = organizationData ? [organizationData] : [];
 
+  console.log("Active Org in Org Mgmt Section:", activeOrganization);
+
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization?.id) return true;
 
-    if (activeOrganization.org_uq_id === "kitsa") {
+    const isKitsaOrg =
+      activeOrganization.org_type === "kitsa" ||
+      activeOrganization.profile_id === "kitsa";
+
+    // Kitsa org admins can edit any org.
+    if (isKitsaOrg) {
       return !["admin", "superadmin"].includes(activeOrganization.role);
-    } else {
-      return (
-        row.org_uq_id !== activeOrganization.org_uq_id ||
-        !["admin", "superadmin"].includes(activeOrganization.role)
-      );
     }
+
+    // Non-kitsa org users can only edit their own org.
+    return (
+      row.org_uq_id !== activeOrganization.org_uq_id ||
+      !["admin", "superadmin"].includes(activeOrganization.role)
+    );
   };
 
   const columns = [
