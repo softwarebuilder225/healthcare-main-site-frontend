@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Bookmark,
+  MessageCircle,
+  Share2,
+  ExternalLink,
+  BookOpen,
+  Calendar,
+  User,
+  ThumbsUp,
+  Repeat2,
+} from "lucide-react";
+import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+
+interface ResearchPostProps {
+  source: {
+    name: string;
+    type: string;
+    color: string;
+  };
+  article: {
+    title: string;
+    authors: string[];
+    journal: string;
+    publishedDate: string;
+    abstract: string;
+    doi: string;
+    tags: string[];
+    imageUrl?: string;
+  };
+  engagement: {
+    likes: number;
+    comments: number;
+    reposts?: number;
+    saves?: number;
+  };
+  postedAt: string;
+}
+
+const ResearchPost = ({
+  source,
+  article,
+  engagement,
+  postedAt,
+}: ResearchPostProps) => {
+  const [isSaved, setIsSaved] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
+
+  return (
+    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center"
+              style={{ backgroundColor: source.color }}
+            >
+              <BookOpen className="w-5 h-5 text-blue-600" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-gray-900">{source.name}</span>
+                <Chip
+                  label={source.type}
+                  className="bg-gray-100 text-gray-700 border border-gray-300 !mr-0 rounded-md text-xs"
+                />
+              </div>
+              <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsSaved(!isSaved)}
+            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${
+              isSaved ? "text-yellow-500" : "text-gray-400"
+            }`}
+            aria-label="Save"
+          >
+            <Bookmark className={`w-5 h-5 ${isSaved ? "fill-current" : ""}`} />
+          </button>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {article.imageUrl && (
+          <div className="relative h-48 -mx-6 -mt-2 overflow-hidden">
+            <img
+              src={article.imageUrl}
+              alt={article.title}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          </div>
+        )}
+
+        <div>
+          <h3 className="font-semibold text-lg leading-tight mb-2 text-gray-900">
+            {article.title}
+          </h3>
+
+          <div className="flex items-center gap-4 text-sm mb-3 text-gray-600 flex-wrap">
+            <span className="flex items-center gap-1">
+              <User className="w-3 h-3" />
+              {article.authors.slice(0, 2).join(", ")}
+              {article.authors.length > 2 && " et al."}
+            </span>
+            <span className="flex items-center gap-1">
+              <Calendar className="w-3 h-3" />
+              {article.publishedDate}
+            </span>
+          </div>
+
+          <p className="text-base leading-relaxed line-clamp-3 text-gray-900">
+            {article.abstract}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {article.tags.map((tag) => (
+            <Chip
+              key={tag}
+              label={tag}
+              className="bg-gray-100 text-gray-700 border-0 !mr-0 rounded-md text-xs"
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between pt-2 flex-wrap gap-2">
+          <span className="text-xs text-gray-500 font-medium">
+            {article.journal}
+          </span>
+          <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+            <ExternalLink className="w-3 h-3" />
+            View Full Article
+          </button>
+        </div>
+
+        <div className="border-t border-gray-200"></div>
+
+        <div className="flex items-center gap-6 text-sm text-gray-500">
+          <span>{engagement.likes} likes</span>
+          <span>{engagement.comments} comments</span>
+          <span>{engagement.reposts || 0} reposts</span>
+          <span>{engagement.saves || 0} saves</span>
+        </div>
+      </CardContent>
+
+      <CardFooter className="pt-0 gap-2">
+        <Button
+          variant="tertiary"
+          title="Like"
+          size="small"
+          className="flex-1"
+          startIcon={
+            <ThumbsUp className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
+          }
+          onClick={() => setIsLiked(!isLiked)}
+        />
+        <Button
+          variant="tertiary"
+          title="Comment"
+          size="small"
+          className="flex-1"
+          startIcon={<MessageCircle className="w-4 h-4" />}
+        />
+        <Button
+          variant="tertiary"
+          title="Repost"
+          size="small"
+          className="flex-1"
+          startIcon={<Repeat2 className="w-4 h-4" />}
+        />
+        <Button
+          variant="tertiary"
+          title="Share"
+          size="small"
+          className="flex-1"
+          startIcon={<Share2 className="w-4 h-4" />}
+        />
+      </CardFooter>
+    </Card>
+  );
+};
+
+export default ResearchPost;
+

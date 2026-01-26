@@ -1,0 +1,245 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Building2,
+  MapPin,
+  CheckCircle2,
+  ThumbsUp,
+  MessageCircle,
+  Repeat2,
+  Bookmark,
+  Users,
+  Award,
+  Stethoscope,
+} from "lucide-react";
+import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
+import ProfileImage from "@/components/ui/ProfileImage";
+import { Card, CardContent } from "@/components/ui/Card";
+
+interface SitePostProps {
+  organization: {
+    name: string;
+    logo?: string;
+    verified: boolean;
+    color: string;
+    location: string;
+  };
+  site: {
+    headline: string;
+    description: string;
+    capabilities: string[];
+    therapeuticAreas: string[];
+    metrics: {
+      label: string;
+      value: string;
+    }[];
+    callToAction: string;
+  };
+  engagement: {
+    likes: number;
+    comments: number;
+    reposts: number;
+    saves: number;
+  };
+  postedAt: string;
+}
+
+const SitePost = ({
+  organization,
+  site,
+  engagement,
+  postedAt,
+}: SitePostProps) => {
+  const [isLiked, setIsLiked] = useState(false);
+  const [isReposted, setIsReposted] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+
+  const initials = organization.name.slice(0, 2).toUpperCase();
+
+  return (
+    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+      <CardContent className="p-0">
+        {/* Header */}
+        <div className="p-4 pb-3">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              {/* Avatar */}
+              <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-gray-200 flex-shrink-0">
+                {organization.logo ? (
+                  <ProfileImage
+                    src={organization.logo}
+                    alt={organization.name}
+                    className="w-full h-full object-cover"
+                    fallbackSrc=""
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex items-center justify-center"
+                    style={{ backgroundColor: organization.color }}
+                  >
+                    <Building2 className="h-6 w-6 text-blue-600" />
+                  </div>
+                )}
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-semibold text-gray-900">
+                    {organization.name}
+                  </span>
+                  {organization.verified && (
+                    <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                  )}
+                  <Chip
+                    label="Research Site"
+                    className="bg-green-100 text-green-700 border-0 !mr-0 rounded-md text-xs"
+                  />
+                </div>
+                <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                  <MapPin className="h-3 w-3" />
+                  <span>{organization.location}</span>
+                  <span>•</span>
+                  <span>{postedAt}</span>
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={() => setIsSaved(!isSaved)}
+              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${
+                isSaved ? "text-yellow-500" : "text-gray-400"
+              }`}
+              aria-label="Save"
+            >
+              <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="px-4 pb-4">
+          <h3 className="text-lg font-semibold mb-2 text-gray-900">
+            {site.headline}
+          </h3>
+          <p className="text-base mb-4 leading-relaxed text-gray-900">
+            {site.description}
+          </p>
+
+          {/* Metrics Grid */}
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            {site.metrics.map((metric, index) => (
+              <div
+                key={index}
+                className="bg-gray-50 rounded-lg p-3 text-center border border-gray-200"
+              >
+                <div className="text-xl font-bold text-blue-600">
+                  {metric.value}
+                </div>
+                <div className="text-xs text-gray-500">{metric.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Capabilities */}
+          <div className="mb-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Award className="h-4 w-4 text-gray-500" />
+              <span className="text-sm font-medium text-gray-900">
+                Key Capabilities
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {site.capabilities.map((capability, index) => (
+                <Chip
+                  key={index}
+                  label={capability}
+                  className="bg-gray-100 text-gray-700 border-0 !mr-0 rounded-md text-xs"
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Therapeutic Areas */}
+          <div className="mb-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Stethoscope className="h-4 w-4 text-gray-500" />
+              <span className="text-sm font-medium text-gray-900">
+                Therapeutic Focus
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {site.therapeuticAreas.map((area, index) => (
+                <Chip
+                  key={index}
+                  label={area}
+                  className="bg-white text-gray-700 border border-gray-300 !mr-0 rounded-md text-xs"
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* CTA */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
+            <p className="text-sm text-gray-900 mb-2">{site.callToAction}</p>
+            <Button
+              variant="secondary"
+              title="Connect with Site"
+              size="default"
+              startIcon={<Users className="h-4 w-4" />}
+              className="w-full"
+            />
+          </div>
+        </div>
+
+        {/* Engagement Stats */}
+        <div className="px-4 py-2 border-t border-gray-200">
+          <div className="flex items-center gap-4 text-xs text-gray-500">
+            <span>{engagement.likes} likes</span>
+            <span>{engagement.comments} comments</span>
+            <span>{engagement.reposts} reposts</span>
+            <span>{engagement.saves} saves</span>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="px-4 py-2 border-t border-gray-200">
+          <div className="flex items-center justify-between gap-1">
+            <Button
+              variant="tertiary"
+              title="Like"
+              size="small"
+              className="flex-1"
+              startIcon={
+                <ThumbsUp
+                  className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
+                />
+              }
+              onClick={() => setIsLiked(!isLiked)}
+            />
+            <Button
+              variant="tertiary"
+              title="Comment"
+              size="small"
+              className="flex-1"
+              startIcon={<MessageCircle className="h-4 w-4" />}
+            />
+            <Button
+              variant="tertiary"
+              title="Repost"
+              size="small"
+              className="flex-1"
+              startIcon={
+                <Repeat2
+                  className={`h-4 w-4 ${isReposted ? "fill-current" : ""}`}
+                />
+              }
+              onClick={() => setIsReposted(!isReposted)}
+            />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default SitePost;
