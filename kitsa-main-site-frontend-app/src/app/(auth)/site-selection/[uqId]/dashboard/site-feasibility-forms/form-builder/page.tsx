@@ -345,12 +345,17 @@ export default function SiteFeasibilityFormsBuilderPage() {
     const found = fieldOptionsForSelectedType.find((o) => o.key === key) || null;
     if (!key) return found;
 
+    // If the user selected an option from the Available Fields dropdown,
+    // keep that option as the dropdown value even if they later edit Field Label.
+    // (Editing the label should update the built field, not mutate the available-field option.)
+    if (didSelectAvailableField && found) return found;
+
     return {
       ...(found || { label: draftLabel || "", key }),
       key,
       label: draftLabel || found?.label || "",
     };
-  }, [draftKey, draftLabel, fieldOptionsForSelectedType, selectedItem]);
+  }, [didSelectAvailableField, draftKey, draftLabel, fieldOptionsForSelectedType, selectedItem]);
 
   const onRegisterNewField = (payload: { label: string; key: string }) => {
     if (!selectedItem) return;
@@ -1123,7 +1128,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
                   </button>
                 </div>
               ) : (
-                <div className="mt-4 space-y-6">
+                <div className="mt-2 space-y-2">
                   <SortableContext items={workflowSteps.map((s) => `workflow-step:${s.id}`)}>
                     {workflowSteps.map((step, index) => {
                       const isSelected = step.id === selectedStepId && !selectedItem;
@@ -1141,7 +1146,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
                           }}
                           onDelete={() => deleteWorkflowStep(step.id)}
                         >
-                          <div className="p-4" onClick={(e) => e.stopPropagation()}>
+                          <div className="px-4 py-1" onClick={(e) => e.stopPropagation()}>
                             <div
                               className="text-xl font-semibold text-gray-900"
                               onClick={() => {
@@ -1155,14 +1160,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
                             <BuiltFormDropzone id={dropzoneId}>
                               {step.items.length === 0 ? (
-                                <div className="mt-10 flex items-center justify-center py-12 text-gray-600">
+                                <div className="mt-8 flex items-center justify-center py-12 text-gray-600">
                                   <div className="flex items-center gap-2 font-medium">
                                     <PlusOutlined />
                                     <span>Drop Field</span>
                                   </div>
                                 </div>
                               ) : (
-                                <div className="mt-6 grid grid-cols-12 gap-x-10 gap-y-4">
+                                <div className="mt-2 grid grid-cols-12 gap-x-10 gap-y-4">
                                   <SortableContext items={step.items.map((x) => x.id)}>
                                     {step.items.map((item) => (
                                       <SortableBuiltItem
@@ -1189,7 +1194,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
                     })}
                   </SortableContext>
 
-                  <div className="pt-2">
+                  <div className="">
                     <button
                       type="button"
                       className="w-full rounded-lg bg-gray-100 py-10 text-primary-600 hover:bg-gray-200 transition-colors"
