@@ -9,15 +9,8 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import CreatableAutocomplete from "../CreatableAutocomplete";
 import Checkbox from "@/components/ui/Checkbox";
-import { IESource, SponsorInfo } from "@/types/ie";
+import { IESourceItemDetails } from "@/types/ie";
 import { AutocompleteOption } from "@/types/pipelines";
-
-// Validation schema matching backend CreateIESourceForm
-const sponsorSchema = Yup.object({
-  name: Yup.string().required("Sponsor name is required"),
-  agency_class: Yup.string().optional().nullable(),
-  lead_or_collaborator: Yup.string().optional().nullable(),
-});
 
 // const basicCriterionSchema = Yup.object({
 //   criteria_id: Yup.number().required(),
@@ -38,7 +31,7 @@ const ieSourceSchema = Yup.object({
   trial_display_name: Yup.string().optional().nullable(),
   trial_title: Yup.string().optional().nullable(),
   conditions: Yup.array().of(Yup.string()).default([]),
-  sponsors: Yup.array().of(sponsorSchema).default([]),
+  sponsors: Yup.array().of(Yup.string()).default([]),
   eligibility_criteria: Yup.string()
     .required("Eligibility criteria is required")
     .trim(),
@@ -74,7 +67,7 @@ type IESourceFormValues = Yup.Asserts<typeof ieSourceSchema>;
 interface IESourceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  ieSource?: IESource | null;
+  ieSource?: IESourceItemDetails | null;
   onSave: (data: any) => Promise<void>;
   mode?: "add" | "edit";
   saving?: boolean;
@@ -132,16 +125,6 @@ export default function IESourceModal({
       tags: [],
       notes: "",
     },
-  });
-
-  // Field array for sponsors
-  const {
-    fields: sponsorFields,
-    append: appendSponsor,
-    remove: removeSponsor,
-  } = useFieldArray({
-    control,
-    name: "sponsors",
   });
 
   const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
@@ -210,10 +193,10 @@ export default function IESourceModal({
         trial_id: ieSource.trial_id || "",
         version_id: ieSource.version_id,
         version_name: ieSource.version_name || "",
-        trial_display_name: ieSource.trial_display_name || "",
-        trial_title: ieSource.trial_title || "",
-        conditions: ieSource.conditions || [],
-        sponsors: ieSource.sponsors || [],
+        trial_display_name: ieSource?.trial_info?.trial_display_name || "",
+        trial_title: ieSource?.trial_info?.trial_title || "",
+        conditions: ieSource?.trial_info?.conditions || [],
+        sponsors: ieSource?.trial_info?.sponsors || [],
         eligibility_criteria: ieSource.eligibility_criteria || "",
         minimum_age:
           minAgeCriterion && minAgeCriterion.criteria_text
@@ -348,14 +331,6 @@ export default function IESourceModal({
       : [...selectedGenders, gender];
     setSelectedGenders(updatedGenders);
     setValue("gender", updatedGenders, { shouldDirty: true });
-  };
-
-  const handleAddSponsor = () => {
-    appendSponsor({
-      name: "",
-      agency_class: "",
-      lead_or_collaborator: "",
-    });
   };
 
   // Render message
@@ -523,6 +498,32 @@ export default function IESourceModal({
 
                 <div className="col-span-1 md:col-span-3">
                   <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Sponsors
+                  </label>
+                  <Controller
+                    name="sponsors"
+                    control={control}
+                    render={({ field }) => (
+                      <CreatableAutocomplete
+                        isMulti
+                        // freeSolo
+                        options={[]}
+                        value={field.value.map((v) => ({ label: v, value: v }))}
+                        onChange={(newValue) => {
+                          const values = newValue.map(
+                            (item: AutocompleteOption) => item.value
+                          );
+                          field.onChange(values);
+                          clearMessage();
+                        }}
+                        placeholder="Add sponsors"
+                      />
+                    )}
+                  />
+                </div>
+
+                <div className="col-span-1 md:col-span-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Tags
                   </label>
                   <Controller
@@ -562,112 +563,6 @@ export default function IESourceModal({
                     }}
                   />
                 </div>
-              </div>
-            </MainCard>
-
-            {/* Sponsors */}
-            <MainCard className="p-6" border={true}>
-              <div className="flex items-center justify-between mb-6">
-                <div className="text-lg font-semibold">Sponsors</div>
-                <Button
-                  startIcon={<PlusOutlined />}
-                  title="Add Sponsor"
-                  variant="secondary"
-                  onClick={handleAddSponsor}
-                  disabled={loading || saving}
-                  type="button"
-                />
-              </div>
-
-              <div className="space-y-4">
-                {sponsorFields.map((field, index) => (
-                  <div
-                    key={field.id}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
-                  >
-                    <div className="col-span-4">
-                      <TextField
-                        fullWidth
-                        placeholder="Sponsor Name"
-                        error={!!errors.sponsors?.[index]?.name}
-                        helperText={errors.sponsors?.[index]?.name?.message}
-                        disabled={loading || saving}
-                        {...register(`sponsors.${index}.name`)}
-                      />
-                    </div>
-
-                    <div className="col-span-3">
-                      <Controller
-                        name={`sponsors.${index}.agency_class`}
-                        control={control}
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            value={field.value ?? ""} // <- coerce null/undefined to ""
-                            onChange={(e) => {
-                              const v = e.target.value;
-                              field.onChange(v === "" ? null : v); // <- map "" back to null
-                            }}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            disabled={loading || saving}
-                          >
-                            <option value="">Select Agency Class</option>
-                            {agencyClassOptions.map(
-                              (option: AutocompleteOption) => (
-                                <option key={option.value} value={option.value}>
-                                  {option.label}
-                                </option>
-                              )
-                            )}
-                          </select>
-                        )}
-                      />
-                    </div>
-
-                    <div className="col-span-3">
-                      <Controller
-                        name={`sponsors.${index}.lead_or_collaborator`}
-                        control={control}
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            value={field.value ?? ""}
-                            onChange={(e) => {
-                              const v = e.target.value;
-                              field.onChange(v === "" ? null : v);
-                            }}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            disabled={loading || saving}
-                          >
-                            <option value="">Select Type</option>
-                            {leadOrCollaboratorOptions.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                      />
-                    </div>
-
-                    <div className="col-span-2 flex items-start">
-                      <button
-                        type="button"
-                        onClick={() => removeSponsor(index)}
-                        className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
-                        disabled={loading || saving}
-                      >
-                        <DeleteOutlined className="text-lg" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-
-                {sponsorFields.length === 0 && (
-                  <div className="text-center text-gray-500 py-4">
-                    No sponsors added. Click "Add Sponsor" to add one.
-                  </div>
-                )}
               </div>
             </MainCard>
 

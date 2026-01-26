@@ -24,7 +24,7 @@ import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import { AdminOrganization } from "@/types/user";
 import IESourceModal from "@/components/ui/ie/IESourceModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import { IESourceItem } from "@/types/ie";
+import { IESourceItem, IESourceItemDetails } from "@/types/ie";
 import IESourceStatusCell from "@/components/ui/ie/IEStatus";
 import CriteriaOrganizationsModal from "@/components/ui/ie/CriteriaOrganzationsModal";
 import CriteriaOrganizationsUpdateModal from "@/components/ui/ie/CriteriaOrganzationsUpdateModal";
@@ -129,8 +129,11 @@ export default function ManageIESourceDashboard() {
   const [search, setSearch] = useState("");
   const [selectedSourceItem, setSelectedSourceItem] =
     useState<IESourceItem | null>(null);
-  const [selectedCriteria, setSelectedCriteria] = useState<any>(null);
-  const [criteriaDetails, setCriteriaDetails] = useState<any[]>([]);
+  const [selectedCriteria, setSelectedCriteria] =
+    useState<IESourceItemDetails | null>(null);
+  const [criteriaDetails, setCriteriaDetails] = useState<IESourceItemDetails[]>(
+    []
+  );
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -180,8 +183,8 @@ export default function ManageIESourceDashboard() {
       sortable: true,
     },
     {
-      label: "Version ID",
-      accessor: "version_id",
+      label: "Display Name",
+      accessor: "trial_display_name",
       sortable: true,
     },
     {
