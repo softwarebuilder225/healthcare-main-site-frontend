@@ -73,7 +73,7 @@ export default function OrganizationManagementPage() {
     },
   ];
 
-  const [filters, setFilters] = useState<FilterField[]>(() => {
+  const getInitialFilters = () => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
@@ -83,7 +83,15 @@ export default function OrganizationManagementPage() {
       }
     }
     return defaultFilters;
-  });
+  };
+
+  // Staged filters: edited by the UI, not used for fetching until Apply.
+  const [filters, setFilters] = useState<FilterField[]>(getInitialFilters);
+
+  // Applied filters: used for querying + pagination.
+  const [appliedFilters, setAppliedFilters] = useState<FilterField[]>(
+    getInitialFilters
+  );
 
   // Modal state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -347,6 +355,12 @@ export default function OrganizationManagementPage() {
       width: "100px",
     },
     {
+      label: "Org Unique ID",
+      accessor: "org_uq_id",
+      sortable: true,
+      width: "140px",
+    },
+    {
       label: "Type",
       accessor: "org_type",
       sortable: true,
@@ -428,17 +442,17 @@ export default function OrganizationManagementPage() {
         ),
       width: "180px",
     },
-    {
-      label: "Contact Phone",
-      accessor: "contact_phone",
-      sortable: false,
-      renderCell: (row: OrganizationData) =>
-        row.contact?.phone ? (
-          <span>{row.contact.phone}</span>
-        ) : (
-          <span className="text-gray-400">No phone</span>
-        ),
-    },
+    // {
+    //   label: "Contact Phone",
+    //   accessor: "contact_phone",
+    //   sortable: false,
+    //   renderCell: (row: OrganizationData) =>
+    //     row.contact?.phone ? (
+    //       <span>{row.contact.phone}</span>
+    //     ) : (
+    //       <span className="text-gray-400">No phone</span>
+    //     ),
+    // },
     {
       label: "Location",
       accessor: "address",
@@ -477,7 +491,6 @@ export default function OrganizationManagementPage() {
   ];
 
   const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -489,29 +502,45 @@ export default function OrganizationManagementPage() {
   const [search, setSearch] = useState("");
 
   // Use refs to track the previous values to prevent unnecessary API calls
-  const prevPaginationRef = useRef({ page: 1, pageSize: 25 });
   const isInitialLoadRef = useRef(true);
+
+  // Only depend on applied filter *values* (not options) so selecting/typing doesn't fetch until Apply.
+  const appliedFilterValueKey = useMemo(
+    () =>
+      JSON.stringify(
+        (appliedFilters || []).map((f) => ({
+          key: f.key,
+          value: f.value,
+        }))
+      ),
+    [appliedFilters]
+  );
+
+  const prevFetchRef = useRef({ page: 1, pageSize: 25, filterValueKey: "" });
 
   // Single useEffect to handle both initial load and pagination changes
   useEffect(() => {
     const currentPage = pagination.page;
     const currentPageSize = pagination.pageSize;
-    const prevPage = prevPaginationRef.current.page;
-    const prevPageSize = prevPaginationRef.current.pageSize;
+    const prevPage = prevFetchRef.current.page;
+    const prevPageSize = prevFetchRef.current.pageSize;
+    const prevFilterKey = prevFetchRef.current.filterValueKey;
 
     // Check if this is initial load or if page/pageSize actually changed
     const shouldFetch =
       isInitialLoadRef.current ||
       currentPage !== prevPage ||
-      currentPageSize !== prevPageSize;
+      currentPageSize !== prevPageSize ||
+      appliedFilterValueKey !== prevFilterKey;
 
     if (shouldFetch) {
       fetchOrganizationData(false);
 
       // Update the ref with current values
-      prevPaginationRef.current = {
+      prevFetchRef.current = {
         page: currentPage,
         pageSize: currentPageSize,
+        filterValueKey: appliedFilterValueKey,
       };
 
       // Mark initial load as complete
@@ -519,37 +548,13 @@ export default function OrganizationManagementPage() {
         isInitialLoadRef.current = false;
       }
     }
-  }, [pagination.page, pagination.pageSize, filters]);
+  }, [pagination.page, pagination.pageSize, appliedFilterValueKey]);
 
-  // Initialize data
+  // Fetch filter options (does not trigger data fetch because filterValueKey excludes options)
   useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      try {
-        await Promise.all([fetchOrganizationData(false), fetchAllOrgs()]);
-      } catch (error) {
-        console.log("Error initializing data: " + error);
-      } finally {
-        setLoading(false);
-        setIsInitialLoad(false);
-      }
-    };
-
-    initializeData();
+    fetchAllOrgs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Handle pagination changes
-  useEffect(() => {
-    if (isInitialLoad) return;
-
-    const fetchData = async () => {
-      setLoading(true);
-      await fetchOrganizationData(false);
-      setLoading(false);
-    };
-
-    fetchData();
-  }, [pagination.page, pagination.pageSize]);
 
   const fetchAllOrgs = async () => {
     try {
@@ -586,19 +591,37 @@ export default function OrganizationManagementPage() {
           }
         })
       );
+
+      // Keep applied filters' options in sync too, without changing values.
+      setAppliedFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "org_type":
+              return {
+                ...f,
+                options: orgTypeOptions,
+              };
+            default:
+              return f;
+          }
+        })
+      );
       setAllOrgs(orgTypeOptions);
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch organizations.");
     }
   };
 
-  const fetchOrganizationData = async (isReset: boolean) => {
+  const fetchOrganizationData = async (
+    isReset: boolean,
+    filtersToUse: FilterField[] = appliedFilters
+  ) => {
     setLoading(true);
 
     try {
       // Helper function to extract filter values properly
       const getFilterValue = (key: string, defaultValue: any = "") => {
-        const filter = filters.find((f) => f.key === key);
+        const filter = filtersToUse.find((f) => f.key === key);
         if (!filter) return defaultValue;
 
         // Handle select filters - return the selected value
@@ -668,24 +691,24 @@ export default function OrganizationManagementPage() {
   };
 
   const handleApplyFilters = async () => {
-    // Reset to page 1 when applying filters
+    // Apply staged -> applied; fetching happens via the effect.
+    setAppliedFilters(filters);
     setPagination((p) => ({ ...p, page: 1 }));
-    await fetchOrganizationData(false);
   };
 
   const handleResetFilters = async () => {
-    setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        options: f.key === "org_type" ? allOrgs : f.options,
-      }))
-    );
+    const resetFilters = defaultFilters.map((f) => ({
+      ...f,
+      options: f.key === "org_type" ? allOrgs : f.options,
+    }));
+
+    setFilters(resetFilters);
+    setAppliedFilters(resetFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     // Reset to page 1 when resetting filters
     setPagination((p) => ({ ...p, page: 1 }));
-    await fetchOrganizationData(true);
   };
 
   const handleRemoveFilter = (key: string) => {
