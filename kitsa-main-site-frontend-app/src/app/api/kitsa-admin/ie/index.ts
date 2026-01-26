@@ -41,7 +41,7 @@ interface adminUpdateIEForm {
   trial_display_name?: string;
   trial_title?: string;
   conditions?: string[];
-  sponsors?: SponsorInfo[];
+  sponsors?: string[];
   eligibility_criteria?: string;
   basic_criteria?: BasicCriteria[];
   notes?: string;
@@ -71,13 +71,7 @@ const adminCreateIESourceSchema = Yup.object().shape({
   trial_title: Yup.string().optional(),
   trial_display_name: Yup.string().optional(),
   conditions: Yup.array().of(Yup.string()).required(),
-  sponsors: Yup.array().of(
-    Yup.object().shape({
-      name: Yup.string().required(),
-      agency_class: Yup.string().optional(),
-      lead_or_collaborator: Yup.string().optional(),
-    })
-  ),
+  sponsors: Yup.array().of(Yup.string()).optional(),
   eligibility_criteria: Yup.string().required(),
   basic_criteria: Yup.array().of(
     Yup.object().shape({
@@ -99,13 +93,7 @@ const adminUpdateIESourceSchema = Yup.object().shape({
   trial_title: Yup.string().optional(),
   trial_display_name: Yup.string().optional(),
   conditions: Yup.array().of(Yup.string()).optional(),
-  sponsors: Yup.array().of(
-    Yup.object().shape({
-      name: Yup.string().required(),
-      agency_class: Yup.string().optional(),
-      lead_or_collaborator: Yup.string().optional(),
-    })
-  ),
+  sponsors: Yup.array().of(Yup.string()).optional(),
   eligibility_criteria: Yup.string().optional(),
   basic_criteria: Yup.array().of(
     Yup.object().shape({
