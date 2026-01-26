@@ -92,9 +92,8 @@ const InsightsPost = ({
           </div>
           <button
             onClick={() => setIsSaved(!isSaved)}
-            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${
-              isSaved ? "text-yellow-500" : "text-gray-400"
-            }`}
+            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
+              }`}
             aria-label="Save"
           >
             <Bookmark className={`w-5 h-5 ${isSaved ? "fill-current" : ""}`} />
@@ -121,11 +120,10 @@ const InsightsPost = ({
           {insight.regions.map((region, index) => (
             <div
               key={region.region}
-              className={`p-3 rounded-lg border ${
-                index === 0
-                  ? "bg-blue-50 border-blue-200"
-                  : "bg-gray-50 border-gray-200"
-              }`}
+              className={`p-3 rounded-lg border ${index === 0
+                ? "bg-blue-50 border-blue-200"
+                : "bg-gray-50 border-gray-200"
+                }`}
             >
               <div className="flex items-center gap-1.5 mb-2">
                 <MapPin className="w-3.5 h-3.5 text-blue-600" />
@@ -177,12 +175,12 @@ const InsightsPost = ({
         </div>
       </CardContent>
 
-      <CardFooter className="pt-0 gap-2">
+      <CardFooter className="pt-0 gap-2 pb-3">
         <Button
           variant="tertiary"
           title="Like"
           size="small"
-          className="flex-1"
+          className="flex-1 border-none"
           startIcon={
             <ThumbsUp className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
           }
@@ -192,21 +190,21 @@ const InsightsPost = ({
           variant="tertiary"
           title="Comment"
           size="small"
-          className="flex-1"
+          className="flex-1 border-none"
           startIcon={<MessageCircle className="w-4 h-4" />}
         />
         <Button
           variant="tertiary"
           title="Repost"
           size="small"
-          className="flex-1"
+          className="flex-1 border-none"
           startIcon={<Repeat2 className="w-4 h-4" />}
         />
         <Button
           variant="tertiary"
           title="Share"
           size="small"
-          className="flex-1"
+          className="flex-1 border-none"
           startIcon={<Share2 className="w-4 h-4" />}
         />
       </CardFooter>

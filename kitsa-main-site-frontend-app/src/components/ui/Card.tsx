@@ -6,10 +6,19 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Card: React.FC<CardProps> = ({ className = "", ...props }) => {
-  const baseStyles = "rounded-lg border bg-white shadow-sm";
+  const baseStyles = "border rounded-[16px] bg-white";
   const cardClasses = twMerge(baseStyles, className);
 
-  return <div className={cardClasses} {...props} />;
+  return (
+    <div
+      className={cardClasses}
+      style={{
+        boxShadow:
+          "rgba(51, 62, 77, 0) 0px 0px 0px 0px, rgba(51, 62, 77, 0) 0px 0px 0px 0px, rgba(51, 62, 77, 0) 0px 0px 0px 0px, rgba(51, 62, 77, 0) 0px 0px 0px 0px, rgba(51, 62, 77, 0) 0px 0px 0px 0px, rgba(51, 62, 77, 0) 0px 0px 0px 0px, rgba(51, 62, 77, 0) 0px 0px 0px 0px, rgba(51, 62, 77, 0) 0px 0px 0px 0px",
+      }}
+      {...props}
+    />
+  );
 };
 
 interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {

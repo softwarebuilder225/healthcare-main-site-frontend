@@ -157,18 +157,18 @@ export default function TrialWatchPage() {
 
   return (
     <div className="px-2 py-1 max-w-7xl mx-auto md:px-10 md:py-4 flex-1 font-roboto">
-        <div className="flex flex-row gap-4">
-          <div className="w-[20%]"></div>
-          <div className="w-[60%] flex flex-col gap-4">
+      <div className="flex flex-row gap-4">
+        <div className="w-[20%]"></div>
+        <div className="w-[60%] flex flex-col gap-4">
           <CreatePostBox />
-            <TrialPost {...novartisPost} />
-            <SitePost {...meridianSitePost} />
-            <ResearchPost {...researchPost} />
-            <InsightsPost {...kitsaInsightPost} />
-            <TrialPost {...rochePost} />
-          </div>
-          <div className="w-[20%]"></div>
+          <TrialPost {...novartisPost} />
+          <SitePost {...meridianSitePost} />
+          <ResearchPost {...researchPost} />
+          <InsightsPost {...kitsaInsightPost} />
+          <TrialPost {...rochePost} />
         </div>
+        <div className="w-[20%]"></div>
+      </div>
     </div>
   );
 }

@@ -106,9 +106,8 @@ const SitePost = ({
             </div>
             <button
               onClick={() => setIsSaved(!isSaved)}
-              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${
-                isSaved ? "text-yellow-500" : "text-gray-400"
-              }`}
+              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
+                }`}
               aria-label="Save"
             >
               <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
@@ -172,7 +171,7 @@ const SitePost = ({
                 <Chip
                   key={index}
                   label={area}
-                  className="bg-white text-gray-700 border border-gray-300 !mr-0 rounded-md text-xs"
+                  className="border border-gray-300 border-0 !mr-0 rounded-md text-xs"
                 />
               ))}
             </div>
@@ -202,13 +201,13 @@ const SitePost = ({
         </div>
 
         {/* Action Buttons */}
-        <div className="px-4 py-2 border-t border-gray-200">
+        <div className="px-4 py-3 border-t border-gray-200">
           <div className="flex items-center justify-between gap-1">
             <Button
               variant="tertiary"
               title="Like"
               size="small"
-              className="flex-1"
+              className="flex-1 border-none"
               startIcon={
                 <ThumbsUp
                   className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
@@ -220,14 +219,14 @@ const SitePost = ({
               variant="tertiary"
               title="Comment"
               size="small"
-              className="flex-1"
+              className="flex-1 border-none"
               startIcon={<MessageCircle className="h-4 w-4" />}
             />
             <Button
               variant="tertiary"
               title="Repost"
               size="small"
-              className="flex-1"
+              className="flex-1 border-none"
               startIcon={
                 <Repeat2
                   className={`h-4 w-4 ${isReposted ? "fill-current" : ""}`}

@@ -102,9 +102,8 @@ const TrialPost = ({
           </div>
           <button
             onClick={() => setIsSaved(!isSaved)}
-            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${
-              isSaved ? "text-yellow-500" : "text-gray-400"
-            }`}
+            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
+              }`}
             aria-label="Save"
           >
             <Bookmark className={`h-5 w-5 ${isSaved ? "fill-current" : ""}`} />
@@ -139,9 +138,8 @@ const TrialPost = ({
 
         {/* Description */}
         <p
-          className={`text-gray-900 leading-relaxed ${
-            expanded ? "" : "line-clamp-3"
-          }`}
+          className={`text-gray-900 leading-relaxed ${expanded ? "" : "line-clamp-3"
+            }`}
         >
           {trial.description}
         </p>
@@ -260,7 +258,7 @@ const TrialPost = ({
         </div>
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-3 pt-0">
+      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         <div className="border-t border-gray-200 w-full"></div>
 
         {/* Easy Apply Button - Gradient */}
@@ -282,7 +280,7 @@ const TrialPost = ({
             variant="tertiary"
             title="Like"
             size="small"
-            className="flex-1"
+            className="flex-1 border-none"
             startIcon={
               <ThumbsUp
                 className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`}
@@ -294,21 +292,21 @@ const TrialPost = ({
             variant="tertiary"
             title="Comment"
             size="small"
-            className="flex-1"
+            className="flex-1 border-none"
             startIcon={<MessageCircle className="w-4 h-4" />}
           />
           <Button
             variant="tertiary"
             title="Repost"
             size="small"
-            className="flex-1"
+            className="flex-1 border-none"
             startIcon={<Repeat2 className="w-4 h-4" />}
           />
           <Button
             variant="tertiary"
             title="Share"
             size="small"
-            className="flex-1"
+            className="flex-1 border-none"
             startIcon={<Share2 className="w-4 h-4" />}
           />
         </div>
