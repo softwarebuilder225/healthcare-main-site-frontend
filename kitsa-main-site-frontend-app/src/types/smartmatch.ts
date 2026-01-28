@@ -54,6 +54,7 @@ export interface SmartMatchDetails {
   smart_match_workflow: SmartMatchWorkflow;
   last_updated_display_date: string;
   last_updated_user_id: string | null;
+  last_updated_user_name: string | null;
   inclusion: CriteriaItem[];
   exclusion: CriteriaItem[];
   gender?: SimpleCriteria;
