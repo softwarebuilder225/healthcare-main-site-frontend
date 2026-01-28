@@ -16,7 +16,7 @@ import {
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
-import { Card, CardContent } from "@/components/ui/Card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
 
 interface SitePostProps {
   organization: {
@@ -60,183 +60,193 @@ const SitePost = ({
 
   return (
     <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
-      <CardContent className="p-0">
-        {/* Header */}
-        <div className="p-4 pb-3">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              {/* Avatar */}
-              <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-gray-200 flex-shrink-0">
-                {organization.logo ? (
-                  <ProfileImage
-                    src={organization.logo}
-                    alt={organization.name}
-                    className="w-full h-full object-cover"
-                    fallbackSrc=""
-                  />
-                ) : (
-                  <div
-                    className="w-full h-full flex items-center justify-center"
-                    style={{ backgroundColor: organization.color }}
-                  >
-                    <Building2 className="h-6 w-6 text-blue-600" />
-                  </div>
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            {/* Avatar */}
+            <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-gray-200 flex-shrink-0">
+              {organization.logo ? (
+                <ProfileImage
+                  src={organization.logo}
+                  alt={organization.name}
+                  className="w-full h-full object-cover"
+                  fallbackSrc=""
+                />
+              ) : (
+                <div
+                  className="w-full h-full flex items-center justify-center"
+                  style={{ backgroundColor: organization.color }}
+                >
+                  <Building2 className="h-6 w-6 text-blue-600" />
+                </div>
+              )}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-gray-900">
+                  {organization.name}
+                </span>
+                {organization.verified && (
+                  <CheckCircle2 className="h-4 w-4 text-blue-500" />
                 )}
+                <Chip
+                  label="Research Site"
+                  className="bg-green-100 text-green-700 border-0 !mr-0 rounded-md text-xs"
+                />
               </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-gray-900">
-                    {organization.name}
-                  </span>
-                  {organization.verified && (
-                    <CheckCircle2 className="h-4 w-4 text-blue-500" />
-                  )}
-                  <Chip
-                    label="Research Site"
-                    className="bg-green-100 text-green-700 border-0 !mr-0 rounded-md text-xs"
-                  />
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                  <MapPin className="h-3 w-3" />
-                  <span>{organization.location}</span>
-                  <span>•</span>
-                  <span>{postedAt}</span>
-                </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                <MapPin className="h-3 w-3" />
+                <span>{organization.location}</span>
+                <span>•</span>
+                <span>{postedAt}</span>
               </div>
             </div>
-            <button
-              onClick={() => setIsSaved(!isSaved)}
-              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
-                }`}
-              aria-label="Save"
-            >
-              <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-            </button>
           </div>
+          <button
+            onClick={() => setIsSaved(!isSaved)}
+            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
+              }`}
+            aria-label="Save"
+          >
+            <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+          </button>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        <h3 className="text-lg font-semibold mb-2 text-gray-900">
+          {site.headline}
+        </h3>
+        <p className="text-base mb-4 leading-relaxed text-gray-900">
+          {site.description}
+        </p>
+
+        {/* Metrics Grid */}
+        <div className="grid grid-cols-3 gap-3 mb-4">
+          {site.metrics.map((metric, index) => (
+            <div
+              key={index}
+              className="bg-gray-50 rounded-lg p-3 text-center border border-gray-200"
+            >
+              <div className="text-xl font-bold text-blue-600">
+                {metric.value}
+              </div>
+              <div className="text-xs text-gray-500">{metric.label}</div>
+            </div>
+          ))}
         </div>
 
-        {/* Content */}
-        <div className="px-4 pb-4">
-          <h3 className="text-lg font-semibold mb-2 text-gray-900">
-            {site.headline}
-          </h3>
-          <p className="text-base mb-4 leading-relaxed text-gray-900">
-            {site.description}
-          </p>
-
-          {/* Metrics Grid */}
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            {site.metrics.map((metric, index) => (
-              <div
+        {/* Capabilities */}
+        <div className="mb-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Award className="h-4 w-4 text-gray-500" />
+            <span className="text-sm font-medium text-gray-900">
+              Key Capabilities
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {site.capabilities.map((capability, index) => (
+              <Chip
                 key={index}
-                className="bg-gray-50 rounded-lg p-3 text-center border border-gray-200"
-              >
-                <div className="text-xl font-bold text-blue-600">
-                  {metric.value}
-                </div>
-                <div className="text-xs text-gray-500">{metric.label}</div>
-              </div>
+                label={capability}
+                className="bg-gray-100 text-gray-700 border-0 !mr-0 rounded-md text-xs"
+              />
             ))}
           </div>
+        </div>
 
-          {/* Capabilities */}
-          <div className="mb-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Award className="h-4 w-4 text-gray-500" />
-              <span className="text-sm font-medium text-gray-900">
-                Key Capabilities
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {site.capabilities.map((capability, index) => (
-                <Chip
-                  key={index}
-                  label={capability}
-                  className="bg-gray-100 text-gray-700 border-0 !mr-0 rounded-md text-xs"
-                />
-              ))}
-            </div>
+        {/* Therapeutic Areas */}
+        <div className="mb-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Stethoscope className="h-4 w-4 text-gray-500" />
+            <span className="text-sm font-medium text-gray-900">
+              Therapeutic Focus
+            </span>
           </div>
-
-          {/* Therapeutic Areas */}
-          <div className="mb-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Stethoscope className="h-4 w-4 text-gray-500" />
-              <span className="text-sm font-medium text-gray-900">
-                Therapeutic Focus
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {site.therapeuticAreas.map((area, index) => (
-                <Chip
-                  key={index}
-                  label={area}
-                  className="border border-gray-300 border-0 !mr-0 rounded-md text-xs"
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* CTA */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
-            <p className="text-sm text-gray-900 mb-2">{site.callToAction}</p>
-            <Button
-              variant="secondary"
-              title="Connect with Site"
-              size="default"
-              startIcon={<Users className="h-4 w-4" />}
-              className="w-full"
-            />
+          <div className="flex flex-wrap gap-2">
+            {site.therapeuticAreas.map((area, index) => (
+              <Chip
+                key={index}
+                label={area}
+                className="border border-gray-300 border-0 !mr-0 rounded-md text-xs"
+              />
+            ))}
           </div>
         </div>
 
+        {/* CTA */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
+          <p className="text-sm text-gray-900 mb-2">{site.callToAction}</p>
+          <Button
+            variant="secondary"
+            title="Connect with Site"
+            size="default"
+            startIcon={<Users className="h-4 w-4" />}
+            className="w-full"
+          />
+        </div>
+
+        <div className="border-t border-gray-200"></div>
+      </CardContent>
+
+      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         {/* Engagement Stats */}
-        <div className="px-4 py-2 border-t border-gray-200">
-          <div className="flex items-center gap-4 text-xs text-gray-500">
-            <span>{engagement.likes} likes</span>
-            <span>{engagement.comments} comments</span>
-            <span>{engagement.reposts} reposts</span>
-            <span>{engagement.saves} saves</span>
-          </div>
+        <div className="flex items-center gap-6 text-sm text-gray-500">
+          <span className="flex items-center gap-1.5">
+            <ThumbsUp className="h-4 w-4" />
+            {engagement.likes} likes
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MessageCircle className="h-4 w-4" />
+            {engagement.comments} comments
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Repeat2 className="h-4 w-4" />
+            {engagement.reposts || 0} reposts
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Bookmark className="h-4 w-4" />
+            {engagement.saves || 0} saves
+          </span>
         </div>
+
+        <div className="border-t border-gray-200 w-full"></div>
 
         {/* Action Buttons */}
-        <div className="px-4 py-3 border-t border-gray-200">
-          <div className="flex items-center justify-between gap-1">
-            <Button
-              variant="tertiary"
-              title="Like"
-              size="small"
-              className="flex-1 border-none"
-              startIcon={
-                <ThumbsUp
-                  className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
-                />
-              }
-              onClick={() => setIsLiked(!isLiked)}
-            />
-            <Button
-              variant="tertiary"
-              title="Comment"
-              size="small"
-              className="flex-1 border-none"
-              startIcon={<MessageCircle className="h-4 w-4" />}
-            />
-            <Button
-              variant="tertiary"
-              title="Repost"
-              size="small"
-              className="flex-1 border-none"
-              startIcon={
-                <Repeat2
-                  className={`h-4 w-4 ${isReposted ? "fill-current" : ""}`}
-                />
-              }
-              onClick={() => setIsReposted(!isReposted)}
-            />
-          </div>
+        <div className="flex w-full gap-1">
+          <Button
+            variant="tertiary"
+            title="Like"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={
+              <ThumbsUp
+                className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
+              />
+            }
+            onClick={() => setIsLiked(!isLiked)}
+          />
+          <Button
+            variant="tertiary"
+            title="Comment"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={<MessageCircle className="h-4 w-4" />}
+          />
+          <Button
+            variant="tertiary"
+            title="Repost"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={
+              <Repeat2
+                className={`h-4 w-4 ${isReposted ? "fill-current" : ""}`}
+              />
+            }
+            onClick={() => setIsReposted(!isReposted)}
+          />
         </div>
-      </CardContent>
+      </CardFooter>
     </Card>
   );
 };

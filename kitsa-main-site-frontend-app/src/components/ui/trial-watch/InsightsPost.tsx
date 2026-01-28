@@ -166,47 +166,65 @@ const InsightsPost = ({
         </div>
 
         <div className="border-t border-gray-200"></div>
-
-        <div className="flex items-center gap-6 text-sm text-gray-500">
-          <span>{engagement.likes} likes</span>
-          <span>{engagement.comments} comments</span>
-          <span>{engagement.reposts || 0} reposts</span>
-          <span>{engagement.saves || 0} saves</span>
-        </div>
       </CardContent>
 
-      <CardFooter className="pt-0 gap-2 pb-3">
-        <Button
-          variant="tertiary"
-          title="Like"
-          size="small"
-          className="flex-1 border-none"
-          startIcon={
-            <ThumbsUp className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
-          }
-          onClick={() => setIsLiked(!isLiked)}
-        />
-        <Button
-          variant="tertiary"
-          title="Comment"
-          size="small"
-          className="flex-1 border-none"
-          startIcon={<MessageCircle className="w-4 h-4" />}
-        />
-        <Button
-          variant="tertiary"
-          title="Repost"
-          size="small"
-          className="flex-1 border-none"
-          startIcon={<Repeat2 className="w-4 h-4" />}
-        />
-        <Button
-          variant="tertiary"
-          title="Share"
-          size="small"
-          className="flex-1 border-none"
-          startIcon={<Share2 className="w-4 h-4" />}
-        />
+      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
+        {/* Engagement Stats */}
+        <div className="flex items-center gap-6 text-sm text-gray-500">
+          <span className="flex items-center gap-1.5">
+            <ThumbsUp className="h-4 w-4" />
+            {engagement.likes} likes
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MessageCircle className="h-4 w-4" />
+            {engagement.comments} comments
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Repeat2 className="h-4 w-4" />
+            {engagement.reposts || 0} reposts
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Bookmark className="h-4 w-4" />
+            {engagement.saves || 0} saves
+          </span>
+        </div>
+
+        <div className="border-t border-gray-200 w-full"></div>
+
+        {/* Action Buttons */}
+        <div className="flex w-full gap-1">
+          <Button
+            variant="tertiary"
+            title="Like"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={
+              <ThumbsUp className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
+            }
+            onClick={() => setIsLiked(!isLiked)}
+          />
+          <Button
+            variant="tertiary"
+            title="Comment"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={<MessageCircle className="w-4 h-4" />}
+          />
+          <Button
+            variant="tertiary"
+            title="Repost"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={<Repeat2 className="w-4 h-4" />}
+          />
+          <Button
+            variant="tertiary"
+            title="Share"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={<Share2 className="w-4 h-4" />}
+          />
+        </div>
       </CardFooter>
     </Card>
   );

@@ -237,6 +237,10 @@ const TrialPost = ({
 
         <div className="border-t border-gray-200"></div>
 
+
+      </CardContent>
+
+      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         {/* Engagement Stats */}
         <div className="flex items-center gap-6 text-sm text-gray-500">
           <span className="flex items-center gap-1.5">
@@ -256,9 +260,7 @@ const TrialPost = ({
             {engagement.saves || 0} saves
           </span>
         </div>
-      </CardContent>
 
-      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         <div className="border-t border-gray-200 w-full"></div>
 
         {/* Easy Apply Button - Gradient */}

@@ -7,6 +7,7 @@ import TrialPost from "@/components/ui/trial-watch/TrialPost";
 import SitePost from "@/components/ui/trial-watch/SitePost";
 import ResearchPost from "@/components/ui/trial-watch/ResearchPost";
 import InsightsPost from "@/components/ui/trial-watch/InsightsPost";
+import GeneralPost from "@/components/ui/trial-watch/GeneralPost";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { getFeed } from "@/app/api/social/posts/feed";
 import { formatDate } from "@/utils/datetime";
@@ -176,63 +177,6 @@ export default function TrialWatchPage() {
     fetchFeed();
   }, []);
 
-  // Convert FeedPost to component props format
-  const renderFeedPost = (post: any) => {
-    const postedAt = formatDate(post.created_at);
-    const engagement = {
-      likes: post.like_count,
-      comments: post.comment_count,
-      reposts: post.repost_count,
-      saves: 0, // Not available in feed response
-    };
-
-    // For now, render as a simple text post
-    // You can enhance this to detect post_type and render appropriate component
-    return (
-      <div key={post.post_uq_id} className="bg-white border border-gray-200 rounded-[16px] p-4">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
-            {post.author.profile_photo_url ? (
-              <img
-                src={post.author.profile_photo_url}
-                alt={post.author.name}
-                className="w-full h-full rounded-full object-cover"
-              />
-            ) : (
-              <span className="text-sm font-semibold text-gray-600">
-                {post.author.name.charAt(0).toUpperCase()}
-              </span>
-            )}
-          </div>
-          <div>
-            <div className="font-semibold text-gray-900">{post.author.name}</div>
-            <div className="text-xs text-gray-500">{postedAt}</div>
-          </div>
-        </div>
-        <div className="mb-3">
-          <p className="text-gray-900 whitespace-pre-wrap">{post.content}</p>
-        </div>
-        {post.tags && post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            {post.tags.map((tag: string, index: number) => (
-              <span
-                key={index}
-                className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs"
-              >
-                #{tag}
-              </span>
-            ))}
-          </div>
-        )}
-        <div className="flex items-center gap-6 text-sm text-gray-500 pt-3 border-t border-gray-200">
-          <span>{engagement.likes} likes</span>
-          <span>{engagement.comments} comments</span>
-          <span>{engagement.reposts} reposts</span>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <div className="px-2 py-1 max-w-7xl mx-auto md:px-10 md:py-4 flex-1 font-roboto">
       <div className="flex flex-row gap-4">
@@ -250,7 +194,13 @@ export default function TrialWatchPage() {
             </div>
           )}
           {!loading &&
-            feedPosts.map((post) => renderFeedPost(post))}
+            feedPosts.map((post) => (
+              <GeneralPost
+                key={post.post_uq_id}
+                post={post}
+                postedAt={formatDate(post.created_at)}
+              />
+            ))}
 
           {/* Hardcoded posts - keep as requested */}
           <TrialPost {...novartisPost} />

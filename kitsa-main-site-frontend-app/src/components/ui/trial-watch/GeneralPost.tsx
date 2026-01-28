@@ -1,0 +1,180 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Bookmark,
+  MessageCircle,
+  Share2,
+  ThumbsUp,
+  Repeat2,
+} from "lucide-react";
+import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
+import ProfileImage from "@/components/ui/ProfileImage";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+
+interface GeneralPostProps {
+  post: {
+    post_uq_id: string;
+    created_at: string;
+    content: string;
+    tags?: string[];
+    author: {
+      name: string;
+      profile_photo_url?: string;
+    };
+    like_count: number;
+    comment_count: number;
+    repost_count: number;
+  };
+  postedAt: string;
+}
+
+const GeneralPost = ({ post, postedAt }: GeneralPostProps) => {
+  const [isSaved, setIsSaved] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
+
+  const initials = post.author.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
+  const engagement = {
+    likes: post.like_count,
+    comments: post.comment_count,
+    reposts: post.repost_count || 0,
+    saves: 0, // Not available in feed response
+  };
+
+  return (
+    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            {/* Avatar */}
+            <div className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
+              {post.author.profile_photo_url ? (
+                <ProfileImage
+                  src={post.author.profile_photo_url}
+                  alt={post.author.name}
+                  className="w-full h-full object-cover"
+                  fallbackSrc=""
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center font-semibold text-sm bg-gray-100 text-gray-600">
+                  {initials}
+                </div>
+              )}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-gray-900">
+                  {post.author.name}
+                </span>
+              </div>
+              <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsSaved(!isSaved)}
+            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
+              }`}
+            aria-label="Save"
+          >
+            <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+          </button>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {/* Content */}
+        <div>
+          <p className="text-gray-900 whitespace-pre-wrap leading-relaxed">
+            {post.content}
+          </p>
+        </div>
+
+        {/* Tags */}
+        {post.tags && post.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {post.tags.map((tag, index) => (
+              <Chip
+                key={index}
+                label={`#${tag}`}
+                className="bg-blue-100 text-blue-700 border-0 !mr-0 rounded-md text-xs"
+              />
+            ))}
+          </div>
+        )}
+
+        <div className="border-t border-gray-200"></div>
+      </CardContent>
+
+      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
+        {/* Engagement Stats */}
+        <div className="flex items-center gap-6 text-sm text-gray-500">
+          <span className="flex items-center gap-1.5">
+            <ThumbsUp className="h-4 w-4" />
+            {engagement.likes} likes
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MessageCircle className="h-4 w-4" />
+            {engagement.comments} comments
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Repeat2 className="h-4 w-4" />
+            {engagement.reposts || 0} reposts
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Bookmark className="h-4 w-4" />
+            {engagement.saves || 0} saves
+          </span>
+        </div>
+
+        <div className="border-t border-gray-200 w-full"></div>
+
+        {/* Action Buttons */}
+        <div className="flex w-full gap-1">
+          <Button
+            variant="tertiary"
+            title="Like"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={
+              <ThumbsUp
+                className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
+              />
+            }
+            onClick={() => setIsLiked(!isLiked)}
+          />
+          <Button
+            variant="tertiary"
+            title="Comment"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={<MessageCircle className="h-4 w-4" />}
+          />
+          <Button
+            variant="tertiary"
+            title="Repost"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={<Repeat2 className="h-4 w-4" />}
+          />
+          <Button
+            variant="tertiary"
+            title="Share"
+            size="small"
+            className="flex-1 border-none"
+            startIcon={<Share2 className="h-4 w-4" />}
+          />
+        </div>
+      </CardFooter>
+    </Card>
+  );
+};
+
+export default GeneralPost;
+
