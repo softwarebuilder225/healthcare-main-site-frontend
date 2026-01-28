@@ -442,6 +442,7 @@ export default function IESourceModal({
                     fullWidth
                     error={!!errors.trial_display_name}
                     helperText={errors.trial_display_name?.message}
+                    maxLength={20}
                     placeholder="Display name"
                     disabled={loading || saving}
                     {...register("trial_display_name")}
