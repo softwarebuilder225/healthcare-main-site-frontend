@@ -2,6 +2,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -11,8 +12,8 @@ import {
   CopyOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { getSiteSelectionDetail } from "@/app/api/site-selection";
-import { FormPreviewModal } from "./form-builder/FormPreviewModal";
+import { addFeasibilityFormOrg, getSiteSelectionDetail } from "@/app/api/site-selection";
+import { FormPreviewModal } from "./[form_uq_id]/form-builder/FormPreviewModal";
 
 import {
   initialForms,
@@ -25,6 +26,10 @@ export default function SiteFeasibilityForms() {
   const router = useRouter();
   const params = useParams();
   const siteSelectionId = params.uqId as string;
+
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [newFormName, setNewFormName] = useState("");
+  const [isCreatingForm, setIsCreatingForm] = useState(false);
 
   const [forms, setForms] = useState<FeasibilityForm[]>(initialForms);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -159,6 +164,41 @@ export default function SiteFeasibilityForms() {
   const [loading, setLoading] = useState(false);
   const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
 
+  const closeCreateModal = () => {
+    if (isCreatingForm) return;
+    setIsCreateModalOpen(false);
+    setNewFormName("");
+  };
+
+  const handleCreateForm = async () => {
+    const title = newFormName.trim();
+    if (!title) return;
+    if (!siteSelectionId) return;
+
+    setIsCreatingForm(true);
+    try {
+      const created = await addFeasibilityFormOrg({
+        site_selection_id: parseInt(siteSelectionId),
+        title,
+      });
+
+      if (!created?.form_uq_id) {
+        throw new Error("Missing form_uq_id in response");
+      }
+
+      setIsCreateModalOpen(false);
+      setNewFormName("");
+
+      router.push(
+        `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms/${created.form_uq_id}/form-builder`
+      );
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create feasibility form");
+    } finally {
+      setIsCreatingForm(false);
+    }
+  };
+
   const fetchSiteSelectionDetails = async () => {
     try {
       const details = await getSiteSelectionDetail({
@@ -204,6 +244,49 @@ export default function SiteFeasibilityForms() {
       <Breadcrumbs
         links={breadcrumbLinks}
       />
+      <Modal
+        isOpen={isCreateModalOpen}
+        onClose={closeCreateModal}
+        title="Create Feasibility Form"
+        size="md"
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              title="Cancel"
+              variant="tertiary"
+              size="default"
+              onClick={closeCreateModal}
+            />
+            <Button
+              title={isCreatingForm ? "Creating..." : "Create Form"}
+              variant="secondary"
+              size="default"
+              disabled={isCreatingForm || newFormName.trim().length === 0}
+              onClick={handleCreateForm}
+            />
+          </div>
+        }
+      >
+        <div className="p-6">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Form Name
+          </label>
+          <input
+            type="text"
+            value={newFormName}
+            onChange={(e) => setNewFormName(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            placeholder="Enter form name"
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleCreateForm();
+              }
+            }}
+          />
+        </div>
+      </Modal>
       <FormPreviewModal
         isOpen={isPreviewOpen}
         onClose={() => {
@@ -274,7 +357,7 @@ export default function SiteFeasibilityForms() {
             size="default"
             startIcon={<PlusOutlined />}
             aria-label="create-form"
-            onClick={() => router.push(`/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms/form-builder`)}
+            onClick={() => setIsCreateModalOpen(true)}
           />
         </div>
         <div className="mt-4">

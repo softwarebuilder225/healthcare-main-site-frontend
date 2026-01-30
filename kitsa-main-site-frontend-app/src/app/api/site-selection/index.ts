@@ -132,6 +132,101 @@ const getSiteSelectionActivitiesSchema = Yup.object().shape({
   search: Yup.string().optional(),
 });
 
+// Feasibility form definitions (org-scoped)
+const listFeasibilityFormOrgSchema = Yup.object().shape({
+  site_selection_id: Yup.number().optional(),
+  status: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  search: Yup.string().optional(),
+  page: Yup.number().min(0).optional().default(0),
+  limit: Yup.number().min(1).max(1000).optional().default(20),
+  sort_by: Yup.string().optional().default("created_at"),
+  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("desc"),
+});
+
+const addFeasibilityFormOrgSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  title: Yup.string().required().min(1).max(255),
+  description: Yup.string().nullable().optional(),
+  status: Yup.string().nullable().optional(),
+  form_structure: Yup.object().nullable().optional(),
+  tags: Yup.array().of(Yup.string()).nullable().optional(),
+  notes: Yup.string().nullable().optional(),
+  additional_info: Yup.object().nullable().optional(),
+});
+
+const updateFeasibilityFormOrgSchema = Yup.object()
+  .shape({
+    title: Yup.string().min(1).max(255).optional(),
+    description: Yup.string().nullable().optional(),
+    status: Yup.string().optional(),
+    form_structure: Yup.object().nullable().optional(),
+    tags: Yup.array().of(Yup.string()).nullable().optional(),
+    notes: Yup.string().nullable().optional(),
+    additional_info: Yup.object().nullable().optional(),
+  })
+  .test(
+    "has-updates",
+    "No updates provided",
+    (value) => {
+      if (!value) return false;
+      const keys = [
+        "title",
+        "description",
+        "status",
+        "form_structure",
+        "tags",
+        "notes",
+        "additional_info",
+      ] as const;
+      return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k) && (value as any)[k] !== undefined);
+    }
+  );
+
+const editFeasibilityFormOrgSchema = Yup.object()
+  .shape({
+    title: Yup.string().min(1).max(255).optional(),
+    description: Yup.string().nullable().optional(),
+    status: Yup.string().optional(),
+    form_structure: Yup.object().nullable().optional(),
+    tags: Yup.array().of(Yup.string()).nullable().optional(),
+    notes: Yup.string().nullable().optional(),
+    additional_info: Yup.object().nullable().optional(),
+  })
+  .test(
+    "has-updates",
+    "No updates provided",
+    (value) => {
+      if (!value) return false;
+      const keys = [
+        "title",
+        "description",
+        "status",
+        "form_structure",
+        "tags",
+        "notes",
+        "additional_info",
+      ] as const;
+      return keys.some(
+        (k) =>
+          Object.prototype.hasOwnProperty.call(value, k) &&
+          (value as any)[k] !== undefined
+      );
+    }
+  );
+
+const deleteFeasibilityFormOrgSchema = Yup.object().shape({
+  form_uq_id: Yup.string().required().min(1),
+});
+
+const getFeasibilityFormOrgSchema = Yup.object().shape({
+  form_uq_id: Yup.string().required().min(1),
+});
+
+const publishFeasibilityFormOrgSchema = Yup.object().shape({
+  form_uq_id: Yup.string().required().min(1),
+});
+
 const updateSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_id: Yup.number().required(),
@@ -404,6 +499,55 @@ export interface SiteSearchItem {
 
 export interface SiteSearchListResponse {
   sites: SiteSearchItem[];
+  pagination: Record<string, any>;
+}
+
+export interface FeasibilityFormOrgListItem {
+  form_uq_id: string;
+  site_selection_id: number;
+  title: string;
+  description?: string | null;
+  status: string;
+  tags: string[];
+  created_at: string; // ISO
+  updated_at: string; // ISO
+}
+
+export interface FeasibilityFormOrgResponse {
+  form_uq_id: string;
+  org_id: number;
+  site_selection_id: number;
+  title: string;
+  description?: string | null;
+  status: string;
+  form_structure: Record<string, any>;
+  tags: string[];
+  notes?: string | null;
+  additional_info: Record<string, any>;
+  created_at: string; // ISO
+  updated_at: string; // ISO
+}
+
+export type UpdateFeasibilityFormOrgResponse = {
+  updated_fields: string[];
+  form_uq_id: string;
+};
+
+export type EditFeasibilityFormOrgResponse = {
+  form_uq_id: string;
+};
+
+export type DeleteFeasibilityFormOrgResponse = {
+  form_uq_id: string;
+};
+
+export type PublishFeasibilityFormOrgResponse = {
+  form_uq_id: string;
+  status: string;
+};
+
+export interface FeasibilityFormOrgListResponse {
+  forms: FeasibilityFormOrgListItem[];
   pagination: Record<string, any>;
 }
 
@@ -1230,6 +1374,305 @@ export const getSiteSelectionActivities = async (
         "An unexpected error occurred while fetching site selection activities"
       );
     }
+  }
+};
+
+
+export type ListFeasibilityFormOrgParams = {
+  site_selection_id?: number;
+  status?: string[];
+  tags?: string[];
+  search?: string;
+  page?: number; // 0-based
+  limit?: number;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+};
+
+export const listFeasibilityFormOrg = async (
+  params: ListFeasibilityFormOrgParams = {}
+): Promise<FeasibilityFormOrgListResponse> => {
+  try {
+    const validated = await listFeasibilityFormOrgSchema.validate(params);
+
+    const {
+      site_selection_id,
+      status,
+      tags,
+      search,
+      page = 0,
+      limit = 20,
+      sort_by = "created_at",
+      sort_dir = "desc",
+    } = validated;
+
+    const queryParams: Record<string, any> = {
+      page,
+      limit,
+      sort_by,
+      sort_dir,
+    };
+
+    if (typeof site_selection_id === "number") {
+      queryParams.site_selection_id = site_selection_id;
+    }
+    if (search) queryParams.search = search;
+    if (status && status.length > 0) queryParams["status[]"] = status;
+    if (tags && tags.length > 0) queryParams["tags[]"] = tags;
+
+    const response = await apbApiClient.get(
+      "/site-selection/feasibility/form/org/list",
+      { params: queryParams }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch feasibility forms"
+      );
+    }
+
+    return responseData?.data as FeasibilityFormOrgListResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while fetching feasibility forms"
+    );
+  }
+};
+
+export const getFeasibilityFormOrg = async (
+  form_uq_id: string
+): Promise<FeasibilityFormOrgResponse> => {
+  try {
+    const validated = await getFeasibilityFormOrgSchema.validate({ form_uq_id });
+
+    const response = await apbApiClient.get(
+      `/site-selection/feasibility/form/org/get/${encodeURIComponent(validated.form_uq_id)}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch feasibility form"
+      );
+    }
+
+    return responseData?.data?.form as FeasibilityFormOrgResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while fetching feasibility form"
+    );
+  }
+};
+
+export type AddFeasibilityFormOrgParams = {
+  site_selection_id: number;
+  title: string;
+  description?: string | null;
+  status?: string | null;
+  form_structure?: Record<string, any> | null;
+  tags?: string[] | null;
+  notes?: string | null;
+  additional_info?: Record<string, any> | null;
+};
+
+
+export const addFeasibilityFormOrg = async (
+  payload: AddFeasibilityFormOrgParams
+): Promise<FeasibilityFormOrgResponse> => {
+  try {
+    const validated = await addFeasibilityFormOrgSchema.validate(payload);
+
+    const response = await apbApiClient.post(
+      "/site-selection/feasibility/form/org/add",
+      validated
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to create feasibility form"
+      );
+    }
+
+    return responseData?.data?.form as FeasibilityFormOrgResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while creating feasibility form"
+    );
+  }
+};
+
+export type UpdateFeasibilityFormOrgParams = {
+  title?: string;
+  description?: string | null;
+  status?: string;
+  form_structure?: Record<string, any> | null;
+  tags?: string[] | null;
+  notes?: string | null;
+  additional_info?: Record<string, any> | null;
+};
+
+export type EditFeasibilityFormOrgParams = {
+  title?: string;
+  description?: string | null;
+  status?: string;
+  form_structure?: Record<string, any> | null;
+  tags?: string[] | null;
+  notes?: string | null;
+  additional_info?: Record<string, any> | null;
+};
+
+
+export const updateFeasibilityFormOrg = async (
+  form_uq_id: string,
+  updates: UpdateFeasibilityFormOrgParams
+): Promise<UpdateFeasibilityFormOrgResponse> => {
+  try {
+    const validated = await updateFeasibilityFormOrgSchema.validate(updates);
+
+    // PATCH semantics: only send keys that are present (undefined omitted; null allowed)
+    const body: Record<string, any> = {};
+    Object.entries(validated).forEach(([key, value]) => {
+      if (value !== undefined) body[key] = value;
+    });
+
+    const response = await apbApiClient.patch(
+      `/site-selection/feasibility/form/org/update/${encodeURIComponent(form_uq_id)}`,
+      body
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update feasibility form"
+      );
+    }
+
+    return responseData?.data as UpdateFeasibilityFormOrgResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while updating feasibility form"
+    );
+  }
+};
+
+
+export const editFeasibilityFormOrg = async (
+  form_uq_id: string,
+  edits: EditFeasibilityFormOrgParams
+): Promise<EditFeasibilityFormOrgResponse> => {
+  try {
+    const validated = await editFeasibilityFormOrgSchema.validate(edits);
+
+    // Backend uses exclude_unset=True; mimic by omitting undefined keys (null allowed)
+    const body: Record<string, any> = {};
+    Object.entries(validated).forEach(([key, value]) => {
+      if (value !== undefined) body[key] = value;
+    });
+
+    const response = await apbApiClient.put(
+      `/site-selection/feasibility/form/org/edit/${encodeURIComponent(form_uq_id)}`,
+      body
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to edit feasibility form"
+      );
+    }
+
+    return responseData?.data as EditFeasibilityFormOrgResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while editing feasibility form"
+    );
+  }
+};
+
+
+export const deleteFeasibilityFormOrg = async (
+  form_uq_id: string
+): Promise<DeleteFeasibilityFormOrgResponse> => {
+  try {
+    const validated = await deleteFeasibilityFormOrgSchema.validate({
+      form_uq_id,
+    });
+
+    const response = await apbApiClient.delete(
+      `/site-selection/feasibility/form/org/delete/${encodeURIComponent(validated.form_uq_id)}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to delete feasibility form"
+      );
+    }
+
+    return responseData?.data as DeleteFeasibilityFormOrgResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while deleting feasibility form"
+    );
+  }
+};
+
+
+export const publishFeasibilityFormOrg = async (
+  form_uq_id: string
+): Promise<PublishFeasibilityFormOrgResponse> => {
+  try {
+    const validated = await publishFeasibilityFormOrgSchema.validate({
+      form_uq_id,
+    });
+
+    const response = await apbApiClient.post(
+      `/site-selection/feasibility/form/org/publish/${encodeURIComponent(validated.form_uq_id)}`,
+      {}
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to publish feasibility form"
+      );
+    }
+
+    return responseData?.data as PublishFeasibilityFormOrgResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while publishing feasibility form"
+    );
   }
 };
 

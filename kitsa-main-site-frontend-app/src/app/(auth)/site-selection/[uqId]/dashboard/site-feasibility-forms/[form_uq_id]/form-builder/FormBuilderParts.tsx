@@ -13,7 +13,7 @@ import {
   HolderOutlined,
 } from "@ant-design/icons";
 
-import type { BuiltItem, PaletteElement } from "../../../../../../../types/form-builder";
+import type { BuiltItem, PaletteElement } from "../../../../../../../../types/form-builder";
 
 type ElementButtonProps = {
   icon: React.ReactNode;
@@ -168,7 +168,7 @@ export function SortableWorkflowStepContainer({
         }
       }}
     >
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+      <div className="flex items-center justify-between px-4 py-1 border-b border-gray-200">
         <div className="text-sm font-semibold text-gray-800">Step {stepNumber}</div>
         <div className="flex items-center gap-2">
           <button
@@ -181,7 +181,7 @@ export function SortableWorkflowStepContainer({
             {...listeners}
             {...attributes}
           >
-            <HolderOutlined style={{ fontSize: 18 }} />
+            <HolderOutlined style={{ fontSize: 16 }} />
           </button>
           <button
             type="button"
@@ -193,7 +193,7 @@ export function SortableWorkflowStepContainer({
               onDelete();
             }}
           >
-            <DeleteOutlined style={{ fontSize: 18 }} />
+            <DeleteOutlined style={{ fontSize: 16 }} />
           </button>
         </div>
       </div>
@@ -232,15 +232,34 @@ export function SortableBuiltItem({
     opacity: isDragging ? 0.9 : 1,
   };
 
-  const canInlineLabel = (item.colSpan ?? 12) >= 6;
-  const isTallControl = item.type === "notes" || item.type === "upload";
-  const padLabelToInput =
-    item.type === "text_field" ||
-    item.type === "date_picker" ||
-    item.type === "time" ||
-    item.type === "dropdown";
-  const isLongLabel = item.label.trim().length > 18;
-  const shouldInlineLabel = canInlineLabel && !isLongLabel;
+  const actions = (
+    <div className="flex shrink-0 items-start gap-2">
+      <button
+        ref={setActivatorNodeRef}
+        type="button"
+        className="text-gray-700 cursor-grab active:cursor-grabbing px-2 py-1"
+        aria-label="Drag to reorder"
+        title="Drag to reorder"
+        onClick={(e) => e.stopPropagation()}
+        {...listeners}
+        {...attributes}
+      >
+        <HolderOutlined style={{ fontSize: 16 }} />
+      </button>
+      <button
+        type="button"
+        className="rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50"
+        aria-label="Delete"
+        title="Delete"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+      >
+        <DeleteOutlined style={{ fontSize: 16 }} />
+      </button>
+    </div>
+  );
 
   return (
     <div
@@ -249,8 +268,8 @@ export function SortableBuiltItem({
       data-built-item
       className={
         (selected
-          ? "rounded-lg p-4 ring-2 ring-primary-600"
-          : "rounded-lg p-4 hover:bg-gray-50") +
+          ? "rounded-lg p-2 ring-2 ring-primary-600"
+          : "rounded-lg p-2 hover:bg-gray-50") +
         " cursor-pointer transition-colors" +
         (className ? ` ${className}` : "")
       }
@@ -264,157 +283,126 @@ export function SortableBuiltItem({
         }
       }}
     >
-      <div className="flex items-start justify-end gap-2">
-        <button
-          ref={setActivatorNodeRef}
-          type="button"
-          className="text-gray-700 cursor-grab active:cursor-grabbing px-2 py-1"
-          aria-label="Drag to reorder"
-          title="Drag to reorder"
-          onClick={(e) => e.stopPropagation()}
-          {...listeners}
-          {...attributes}
-        >
-          <HolderOutlined style={{ fontSize: 18 }} />
-        </button>
-        <button
-          type="button"
-          className={`rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50`}
-          aria-label="Delete"
-          title="Delete"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-        >
-          <DeleteOutlined style={{ fontSize: 18 }} />
-        </button>
-      </div>
-
       {item.type === "divider" ? (
-        <div className="mt-2 py-2">
-          <hr className="border-gray-300" />
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex-1 py-2">
+            <hr className="border-gray-300" />
+          </div>
+          {actions}
         </div>
       ) : (
-        <div
-          className={
-            shouldInlineLabel
-              ? "mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[7rem,minmax(0,1fr)] sm:gap-2"
-              : "mt-2 grid grid-cols-1 gap-2"
-          }
-        >
-          <div
-            className={
-              "text-sm font-semibold text-gray-900" +
-              (shouldInlineLabel ? " sm:pr-2" : "") +
-              " whitespace-normal break-words leading-snug" +
-              (shouldInlineLabel && padLabelToInput && !isTallControl ? " sm:pt-1" : "")
-            }
-          >
-            {item.label}
-          </div>
-          <div className="min-w-0">
-            {item.type === "notes" ? (
-              React.createElement("textarea", {
-                className:
-                  "w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none",
-                placeholder: item.placeholder,
-                rows: 4,
-                disabled: true,
-              })
-            ) : item.type === "date_picker" ? (
-              <div className="relative">
-                <input
-                  className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
-                  placeholder={item.placeholder}
-                  disabled
-                />
-                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                  <CalendarOutlined />
-                </div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start gap-3">
+              <div className="w-32 shrink-0 text-sm font-semibold text-gray-900 whitespace-normal break-words leading-snug">
+                {item.label}
               </div>
-            ) : item.type === "time" ? (
-              <div className="relative">
-                <input
-                  className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
-                  placeholder={item.placeholder}
-                  disabled
-                />
-                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                  <ClockCircleOutlined />
-                </div>
-              </div>
-            ) : item.type === "radio" ? (
-              <div className="py-2 space-y-3">
-                {(item.items || ["Button 1", "Button 2"]).slice(0, 2).map((opt) => (
-                  <label key={opt} className="flex items-start gap-3 text-sm text-gray-900">
-                    <input type="radio" className="mt-0.5 h-4 w-4 border-gray-300" disabled />
-                    <span className="min-w-0 break-words leading-tight">{opt}</span>
-                  </label>
-                ))}
-              </div>
-            ) : item.type === "checklist" ? (
-              <div className="py-2 space-y-5">
-                {(item.items || ["Check 1", "Check 2"]).slice(0, 2).map((opt) => (
-                  <label
-                    key={opt}
-                    className="flex items-center gap-4 text-sm text-gray-900"
-                  >
+              <div className="min-w-0 flex-1">
+                {item.type === "notes" ? (
+                  React.createElement("textarea", {
+                    className:
+                      "w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none",
+                    placeholder: item.placeholder,
+                    rows: 4,
+                    disabled: true,
+                  })
+                ) : item.type === "date_picker" ? (
+                  <div className="relative">
                     <input
-                      type="checkbox"
-                      className="h-4 w-4 rounded border-gray-300"
+                      className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                      placeholder={item.placeholder}
                       disabled
                     />
-                    <span>{opt}</span>
-                  </label>
-                ))}
-              </div>
-            ) : item.type === "toggle" ? (
-              <div className="py-2">
-                <Toggle checked disabled ariaLabel="Toggle preview" onChange={() => { }} />
-              </div>
-            ) : item.type === "dropdown" ? (
-              <div className="relative">
-                <select
-                  className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
-                  disabled
-                  defaultValue={(item.items && item.items[0]) || "Option 1"}
-                >
-                  {(item.items || ["Option 1", "Option 2"]).map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                  <DownOutlined />
-                </div>
-              </div>
-            ) : item.type === "checkbox" ? (
-              <div className="py-2">
-                <label className="flex items-center gap-4 text-sm text-gray-900">
+                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                      <CalendarOutlined />
+                    </div>
+                  </div>
+                ) : item.type === "time" ? (
+                  <div className="relative">
+                    <input
+                      className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                      placeholder={item.placeholder}
+                      disabled
+                    />
+                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                      <ClockCircleOutlined />
+                    </div>
+                  </div>
+                ) : item.type === "radio" ? (
+                  <div className="py-2 space-y-3">
+                    {(item.items || ["Button 1", "Button 2"]).slice(0, 2).map((opt) => (
+                      <label key={opt} className="flex items-start gap-3 text-sm text-gray-900">
+                        <input type="radio" className="mt-0.5 h-4 w-4 border-gray-300" disabled />
+                        <span className="min-w-0 break-words leading-tight">{opt}</span>
+                      </label>
+                    ))}
+                  </div>
+                ) : item.type === "checklist" ? (
+                  <div className="py-2 space-y-5">
+                    {(item.items || ["Check 1", "Check 2"]).slice(0, 2).map((opt) => (
+                      <label
+                        key={opt}
+                        className="flex items-center gap-4 text-sm text-gray-900"
+                      >
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 rounded border-gray-300"
+                          disabled
+                        />
+                        <span>{opt}</span>
+                      </label>
+                    ))}
+                  </div>
+                ) : item.type === "toggle" ? (
+                  <div className="py-2">
+                    <Toggle checked disabled ariaLabel="Toggle preview" onChange={() => { }} />
+                  </div>
+                ) : item.type === "dropdown" ? (
+                  <div className="relative">
+                    <select
+                      className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                      disabled
+                      defaultValue={(item.items && item.items[0]) || "Option 1"}
+                    >
+                      {(item.items || ["Option 1", "Option 2"]).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                      <DownOutlined />
+                    </div>
+                  </div>
+                ) : item.type === "checkbox" ? (
+                  <div className="py-2">
+                    <label className="flex items-center gap-4 text-sm text-gray-900">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 rounded border-gray-300"
+                        disabled
+                      />
+                      <span className="text-gray-400">{item.placeholder || "Place Holder Text"}</span>
+                    </label>
+                  </div>
+                ) : item.type === "upload" ? (
+                  <div className="py-2">
+                    <div className="h-28 w-28 rounded-lg border border-gray-200 bg-white flex items-center justify-center">
+                      <CloudUploadOutlined className="text-3xl text-gray-800" />
+                    </div>
+                  </div>
+                ) : (
                   <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
+                    placeholder={item.placeholder}
                     disabled
                   />
-                  <span className="text-gray-400">{item.placeholder || "Place Holder Text"}</span>
-                </label>
+                )}
               </div>
-            ) : item.type === "upload" ? (
-              <div className="py-2">
-                <div className="h-28 w-28 rounded-lg border border-gray-200 bg-white flex items-center justify-center">
-                  <CloudUploadOutlined className="text-3xl text-gray-800" />
-                </div>
-              </div>
-            ) : (
-              <input
-                className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
-                placeholder={item.placeholder}
-                disabled
-              />
-            )}
+            </div>
           </div>
+
+          {actions}
         </div>
       )}
     </div>
