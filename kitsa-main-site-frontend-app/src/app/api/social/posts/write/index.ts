@@ -306,7 +306,34 @@ export const editPost = async (
   try {
     await EditPostSchema.validate(data);
 
-    // Use custom client for multipart/form-data
+    // If there is no media to add, send JSON body (backend expects a JSON model)
+    if (!data.add_media || data.add_media.length === 0) {
+      const payload: any = {
+        post_uq_id: data.post_uq_id,
+      };
+
+      if (data.content !== undefined) {
+        payload.content = data.content;
+      }
+      if (data.tags !== undefined) {
+        payload.tags = data.tags;
+      }
+      if (data.delete_media_ids && data.delete_media_ids.length > 0) {
+        payload.delete_media_ids = data.delete_media_ids;
+      }
+
+      const response = await apiClient.put("/social/posts/edit", payload);
+
+      return handleApiResponse<{
+        status: string;
+        message: string;
+        data: PostResponse;
+      }>(response, {
+        defaultErrorMessage: "Failed to edit post",
+      });
+    }
+
+    // If media is present, use multipart/form-data
     const customClient = createClient("website", "multipart/form-data");
 
     const formData = new FormData();
@@ -386,14 +413,16 @@ export const deletePost = async (
   try {
     await DeletePostSchema.validate(data);
 
-    const response = await apiClient.delete("/social/posts/delete", {
-      data: {
-        post_uq_id: data.post_uq_id,
-        ...(data.media_ids && data.media_ids.length > 0
-          ? { media_ids: data.media_ids }
-          : {}),
-      },
-    });
+    // Build payload
+    const payload: any = {
+      post_uq_id: data.post_uq_id,
+    };
+
+    if (data.media_ids && data.media_ids.length > 0) {
+      payload.media_ids = data.media_ids;
+    }
+
+    const response = await apiClient.post("/social/posts/delete", payload);
 
     return handleApiResponse<{
       status: string;

@@ -7,11 +7,17 @@ import {
   Share2,
   ThumbsUp,
   Repeat2,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+import EditPostModal from "./EditPostModal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import { deletePost } from "@/app/api/social/posts/write";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 interface GeneralPostProps {
   post: {
@@ -39,11 +45,15 @@ interface GeneralPostProps {
     repost_count: number;
   };
   postedAt: string;
+  onPostUpdated?: () => void;
 }
 
-const GeneralPost = ({ post, postedAt }: GeneralPostProps) => {
+const GeneralPost = ({ post, postedAt, onPostUpdated }: GeneralPostProps) => {
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const initials = post.author.name
     .split(" ")
@@ -64,6 +74,22 @@ const GeneralPost = ({ post, postedAt }: GeneralPostProps) => {
   const videoMedia =
     post.media?.filter((item) => item.media_type === "video") || [];
   const allMedia = post.media || [];
+
+  const handleDeletePost = async () => {
+    setIsDeleting(true);
+    try {
+      await deletePost({ post_uq_id: post.post_uq_id });
+      showSuccessToast("Post deleted successfully");
+      setShowDeleteModal(false);
+      if (onPostUpdated) {
+        onPostUpdated();
+      }
+    } catch (err: any) {
+      showErrorToast(err.message || "Failed to delete post");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
@@ -94,14 +120,30 @@ const GeneralPost = ({ post, postedAt }: GeneralPostProps) => {
               <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
             </div>
           </div>
-          <button
-            onClick={() => setIsSaved(!isSaved)}
-            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
-              }`}
-            aria-label="Save"
-          >
-            <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setIsSaved(!isSaved)}
+              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
+                }`}
+              aria-label="Save"
+            >
+              <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+            </button>
+            <button
+              onClick={() => setIsEditModalOpen(true)}
+              className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600"
+              aria-label="Edit"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => setShowDeleteModal(true)}
+              className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-red-600"
+              aria-label="Delete"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </CardHeader>
 
@@ -248,6 +290,37 @@ const GeneralPost = ({ post, postedAt }: GeneralPostProps) => {
           />
         </div>
       </CardFooter>
+
+      <EditPostModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        post={{
+          post_uq_id: post.post_uq_id,
+          content: post.content,
+          tags: post.tags,
+          media: post.media,
+        }}
+        onPostUpdated={() => {
+          setIsEditModalOpen(false);
+          if (onPostUpdated) {
+            onPostUpdated();
+          }
+        }}
+      />
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeletePost}
+        title="Delete Post"
+        description={
+          <span>
+            Are you sure you want to delete this post? This action cannot be undone.
+          </span>
+        }
+        confirmText={isDeleting ? "Deleting..." : "Delete"}
+        loading={isDeleting}
+      />
     </Card>
   );
 };

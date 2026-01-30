@@ -199,6 +199,7 @@ export default function TrialWatchPage() {
                 key={post.post_uq_id}
                 post={post}
                 postedAt={formatDate(post.created_at)}
+                onPostUpdated={fetchFeed}
               />
             ))}
 
