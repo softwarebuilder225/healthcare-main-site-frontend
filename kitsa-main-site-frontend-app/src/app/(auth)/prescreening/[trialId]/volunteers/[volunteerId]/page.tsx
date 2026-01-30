@@ -655,12 +655,12 @@ const SmartMatchDetailPage = ({
                 />
               </div>
               <div className="flex flex-col space-y-1 justify-end w-full mt-2">
-                {smartmatchDetailData?.last_updated_user_id &&
+                {smartmatchDetailData?.last_updated_user_name &&
                   smartmatchDetailData?.last_updated_display_date && (
                     <div className="flex flex-row justify-end w-full">
-                      <span className="text-xs inline">Last Updated: </span>
-                      <span className="text-xs inline">
-                        {`${smartmatchDetailData?.last_updated_user_id} ${smartmatchDetailData?.last_updated_display_date}`}
+                      <span className="text-xs inline mr-1">Last Updated:</span>
+                      <span className="text-xs inline mr-2">
+                        {`${smartmatchDetailData?.last_updated_user_name} ${smartmatchDetailData?.last_updated_display_date}`}
                       </span>
                     </div>
                   )}

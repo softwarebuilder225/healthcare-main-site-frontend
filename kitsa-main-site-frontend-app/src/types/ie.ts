@@ -17,6 +17,20 @@ export interface IESourceItem {
   }[];
 }
 
+interface TrialInfo {
+  trial_display_name: string;
+  trial_title: string;
+  conditions: string[];
+  sponsors: string[];
+  trial_info?: string;
+}
+
+export interface IESourceItemDetails extends IESourceItem {
+  trial_info?: TrialInfo;
+  basic_criteria: BasicCriterion[];
+  eligibility_criteria: string;
+}
+
 export interface SponsorInfo {
   name: string;
   agency_class?: string | null;

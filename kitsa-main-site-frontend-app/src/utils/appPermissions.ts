@@ -193,6 +193,7 @@ export const isRouteAccessible = async (
     "/trial-finder": "trfi",
     "/kitsa-admin": "ksad",
     "/site-selection": "sise",
+    "/trial-watch": "twat",
     "/settings": "settings",
     "/saved-sites": "saved-sites",
     "/prescreening": "myps",

@@ -203,6 +203,12 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/site-selection",
   },
   {
+    label: "Trial Watch",
+    href: "/trial-watch",
+    id: "twat",
+    path: "/trial-watch",
+  },
+  {
     label: "Kitsa Management",
     href: "#",
     id: "ksad",
@@ -461,6 +467,12 @@ export const desktopAuthMenu: HeaderItem[] = [
     href: "/site-selection",
     id: "sise",
     path: "/site-selection",
+  },
+  {
+    label: "Trial Watch",
+    href: "/trial-watch",
+    id: "twat",
+    path: "/trial-watch",
   },
   {
     label: "Kitsa Management",
