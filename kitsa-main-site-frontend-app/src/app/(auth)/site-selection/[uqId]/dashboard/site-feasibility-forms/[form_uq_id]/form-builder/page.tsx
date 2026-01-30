@@ -1399,13 +1399,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
               title="Publish"
               variant="secondary"
               size="default"
-              startIcon={
-                isPublishing ? (
-                  <LoadingOutlined className="animate-spin" />
-                ) : (
-                  <UploadOutlined />
-                )
-              }
+              startIcon={<UploadOutlined />}
               disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
               onClick={async () => {
                 if (!formUqId) return;
@@ -1424,12 +1418,6 @@ export default function SiteFeasibilityFormsBuilderPage() {
                 }
               }}
             />
-
-            {isSavingStructure || isSavingTitle ? (
-              <div className="flex items-center" title="Saving">
-                <LoadingOutlined className="animate-spin text-gray-500" />
-              </div>
-            ) : null}
           </div>
         </div>
 
@@ -1754,7 +1742,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
                                         disabled={isSavingInlineListItem || !inlineEditingItemValue.trim()}
                                       >
                                         {isSavingInlineListItem ? (
-                                          <Spin size="small" />
+                                          <LoadingOutlined
+                                            className="animate-spin"
+                                            style={{ fontSize: 16, color: "#22c55e" }}
+                                          />
                                         ) : (
                                           <SaveOutlined style={{ fontSize: 16, color: "#22c55e" }} />
                                         )}
@@ -1801,7 +1792,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
                       size="default"
                       disabled={loading || isSavingStructure || isUpdatingFieldProps}
                       startIcon={
-                        isUpdatingFieldProps ? <LoadingOutlined className="animate-spin" /> : undefined
+                        isUpdatingFieldProps || isSavingStructure || isSavingTitle || isPublishing
+                          ? <LoadingOutlined className="animate-spin" />
+                          : undefined
                       }
                       onClick={onUpdateSelected}
                     />
@@ -1831,7 +1824,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
                       size="default"
                       disabled={loading || isSavingStructure || isUpdatingContainerProps}
                       startIcon={
-                        isUpdatingContainerProps
+                        isUpdatingContainerProps || isSavingStructure || isSavingTitle || isPublishing
                           ? <LoadingOutlined className="animate-spin" />
                           : undefined
                       }
