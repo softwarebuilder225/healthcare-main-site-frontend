@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -8,6 +8,7 @@ import SearchableDropdownField, {
   type SearchableDropdownFieldOption,
 } from "@/components/ui/SearchableDropdownField";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Spin from "@/components/ui/Spin";
 import {
   closestCenter,
   DndContext,
@@ -36,10 +37,11 @@ import {
   UnorderedListOutlined,
   UploadOutlined,
   SwapOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 
 import { uid, type BuiltItem, type PaletteElement, type PaletteElementType } from "@/types/form-builder";
-import { getSiteSelectionDetail } from "@/app/api/site-selection";
+import { editFeasibilityFormOrg, getFeasibilityFormOrg, getSiteSelectionDetail, publishFeasibilityFormOrg } from "@/app/api/site-selection";
 import {
   BuiltFormDropzone,
   FieldsetInput,
@@ -56,6 +58,42 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const router = useRouter();
   const params = useParams();
   const siteSelectionId = params.uqId as string;
+  const formUqIdParam = (params as any).form_uq_id as string | string[] | undefined;
+  const formUqId = Array.isArray(formUqIdParam) ? formUqIdParam[0] : formUqIdParam;
+
+  const didHydrateRef = useRef(false);
+  const skipNextAutosaveRef = useRef(false);
+  const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const skipNextTitleAutosaveRef = useRef(false);
+  const titleAutosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSavedTitleRef = useRef<string>("");
+
+  const [isUpdatingFieldProps, setIsUpdatingFieldProps] = useState(false);
+  const [isUpdatingContainerProps, setIsUpdatingContainerProps] = useState(false);
+
+  const [isSavingStructure, setIsSavingStructure] = useState(false);
+  const savingStructureCountRef = useRef(0);
+  const beginStructureSave = () => {
+    savingStructureCountRef.current += 1;
+    setIsSavingStructure(true);
+  };
+  const endStructureSave = () => {
+    savingStructureCountRef.current = Math.max(0, savingStructureCountRef.current - 1);
+    if (savingStructureCountRef.current === 0) setIsSavingStructure(false);
+  };
+
+  const [isSavingTitle, setIsSavingTitle] = useState(false);
+  const savingTitleCountRef = useRef(0);
+  const beginTitleSave = () => {
+    savingTitleCountRef.current += 1;
+    setIsSavingTitle(true);
+  };
+  const endTitleSave = () => {
+    savingTitleCountRef.current = Math.max(0, savingTitleCountRef.current - 1);
+    if (savingTitleCountRef.current === 0) setIsSavingTitle(false);
+  };
+
+  const [isPublishing, setIsPublishing] = useState(false);
 
   type WorkflowStep = {
     id: string;
@@ -95,6 +133,166 @@ export default function SiteFeasibilityFormsBuilderPage() {
       }
     }
     return values;
+  };
+
+  const buildFormStructureFromState = (steps: WorkflowStep[]) => {
+    const flatItems = steps.flatMap((s) => s.items);
+    return {
+      steps: steps.map((s) => ({
+        id: s.id,
+        heading: s.heading,
+        subheading: s.subheading,
+        fields: s.items.map((f) => ({
+          key: f.key,
+          type: f.type,
+          title: f.title,
+          label: f.label,
+          placeholder: f.placeholder,
+          description: f.description,
+          required: f.required,
+          colSpan: f.colSpan ?? 12,
+          items: f.items,
+        })),
+      })),
+      fields: flatItems.map((f) => ({
+        key: f.key,
+        type: f.type,
+        title: f.title,
+        label: f.label,
+        placeholder: f.placeholder,
+        description: f.description,
+        required: f.required,
+        colSpan: f.colSpan ?? 12,
+        items: f.items,
+      })),
+      values: buildDefaultValues(flatItems),
+    };
+  };
+
+  const persistFormStructure = async (steps: WorkflowStep[]) => {
+    if (!formUqId) return;
+    beginStructureSave();
+    try {
+      const form_structure = buildFormStructureFromState(steps);
+      await editFeasibilityFormOrg(formUqId, { form_structure });
+    } catch (err: any) {
+      console.log("Error saving feasibility form structure:", err?.message);
+    } finally {
+      endStructureSave();
+    }
+  };
+
+  const normalizeColSpan = (value: any): 12 | 6 | 4 | 3 => {
+    const n = typeof value === "number" ? value : parseInt(String(value), 10);
+    if (n === 12 || n === 6 || n === 4 || n === 3) return n;
+    return 12;
+  };
+
+  const toPaletteType = (type: any): PaletteElementType => {
+    const t = String(type || "").toLowerCase();
+    // Support both the builder types and older backend example question types.
+    switch (t) {
+      case "text_field":
+      case "text":
+      case "number":
+        return "text_field";
+      case "notes":
+      case "textarea":
+        return "notes";
+      case "date_picker":
+      case "date":
+        return "date_picker";
+      case "time":
+        return "time";
+      case "radio":
+        return "radio";
+      case "toggle":
+        return "toggle";
+      case "checklist":
+        return "checklist";
+      case "dropdown":
+        return "dropdown";
+      case "checkbox":
+        return "checkbox";
+      case "upload":
+        return "upload";
+      case "divider":
+        return "divider";
+      default:
+        return "text_field";
+    }
+  };
+
+  const parseFormStructureToWorkflowSteps = (structure: any) => {
+    if (!structure || typeof structure !== "object") return [] as WorkflowStep[];
+
+    // Preferred shape from this builder: { steps: [{ id, heading, subheading, fields: [...] }] }
+    const steps = Array.isArray(structure.steps) ? structure.steps : null;
+    if (steps) {
+      return steps.map((s: any) => {
+        const stepId = String(s?.id || s?.step_id || uid());
+        const fields = Array.isArray(s?.fields) ? s.fields : Array.isArray(s?.items) ? s.items : [];
+        const items: BuiltItem[] = fields.map((f: any) => {
+          const id = uid();
+          const type = toPaletteType(f?.type);
+          const key = String(f?.key || f?.id || `${type}_${id}`);
+          return {
+            id,
+            key,
+            type,
+            title: String(f?.title || f?.label || "Field"),
+            label: String(f?.label || f?.title || ""),
+            placeholder: String(f?.placeholder || ""),
+            description: String(f?.description || ""),
+            required: Boolean(f?.required),
+            colSpan: normalizeColSpan(f?.colSpan ?? f?.col_span),
+            items: Array.isArray(f?.items) ? f.items : Array.isArray(f?.options) ? f.options : undefined,
+          } as BuiltItem;
+        });
+
+        return {
+          id: stepId,
+          heading: String(s?.heading || s?.title || "Container Heading"),
+          subheading: String(s?.subheading || "Container SubHeading"),
+          items,
+        } as WorkflowStep;
+      });
+    }
+
+    // Older example shape: { workflow: [{ step_id, title, questions: [...] }] }
+    const workflow = Array.isArray(structure.workflow) ? structure.workflow : null;
+    if (workflow) {
+      return workflow.map((s: any) => {
+        const stepId = String(s?.step_id || s?.id || uid());
+        const questions = Array.isArray(s?.questions) ? s.questions : [];
+        const items: BuiltItem[] = questions.map((q: any) => {
+          const id = uid();
+          const type = toPaletteType(q?.type);
+          const key = String(q?.id || `${type}_${id}`);
+          return {
+            id,
+            key,
+            type,
+            title: String(q?.title || q?.label || q?.id || "Field"),
+            label: String(q?.label || q?.title || q?.id || ""),
+            placeholder: String(q?.placeholder || ""),
+            description: String(q?.description || ""),
+            required: Boolean(q?.required),
+            colSpan: normalizeColSpan(q?.col_span ?? q?.colSpan),
+            items: Array.isArray(q?.options) ? q.options : undefined,
+          } as BuiltItem;
+        });
+
+        return {
+          id: stepId,
+          heading: String(s?.title || s?.heading || "Container Heading"),
+          subheading: String(s?.subheading || "Container SubHeading"),
+          items,
+        } as WorkflowStep;
+      });
+    }
+
+    return [] as WorkflowStep[];
   };
 
   // Form title (shown above all workflow steps)
@@ -598,51 +796,71 @@ export default function SiteFeasibilityFormsBuilderPage() {
     setSelectedFieldId((prev) => (prev && removedFieldIds.has(prev) ? null : prev));
   };
 
-  const onUpdateSelected = () => {
+  const onUpdateSelected = async () => {
     if (!selectedItem) return;
-    setWorkflowSteps((prev) =>
-      prev.map((step) => ({
-        ...step,
-        items: step.items.map((x) =>
-          x.id === selectedItem.id
-            ? {
-              ...x,
-              label: draftLabel,
-              key: draftKey,
-              placeholder:
-                selectedItem.type === "text_field" ||
-                  selectedItem.type === "notes" ||
-                  selectedItem.type === "checkbox"
-                  ? draftPlaceholder
-                  : x.placeholder,
-              required: draftRequired,
-              colSpan: selectedItem.type === "divider" ? 12 : draftColSpan,
-              items:
-                selectedItem.type === "radio" ||
-                  selectedItem.type === "checklist" ||
-                  selectedItem.type === "dropdown"
-                  ? draftItems
-                  : x.items,
-            }
-            : x
-        ),
-      }))
-    );
+
+    const nextSteps = workflowSteps.map((step) => ({
+      ...step,
+      items: step.items.map((x) =>
+        x.id === selectedItem.id
+          ? {
+            ...x,
+            label: draftLabel,
+            key: draftKey,
+            placeholder:
+              selectedItem.type === "text_field" ||
+                selectedItem.type === "notes" ||
+                selectedItem.type === "checkbox"
+                ? draftPlaceholder
+                : x.placeholder,
+            required: draftRequired,
+            colSpan: selectedItem.type === "divider" ? 12 : draftColSpan,
+            items:
+              selectedItem.type === "radio" ||
+                selectedItem.type === "checklist" ||
+                selectedItem.type === "dropdown"
+                ? draftItems
+                : x.items,
+          }
+          : x
+      ),
+    }));
+
+    // Save immediately on explicit user action.
+    skipNextAutosaveRef.current = true;
+    setWorkflowSteps(nextSteps);
+
+    setIsUpdatingFieldProps(true);
+    try {
+      await persistFormStructure(nextSteps);
+    } finally {
+      setIsUpdatingFieldProps(false);
+    }
   };
 
-  const onUpdateSelectedContainer = () => {
+  const onUpdateSelectedContainer = async () => {
     if (!selectedStep || selectedItem) return;
-    setWorkflowSteps((prev) =>
-      prev.map((s) =>
-        s.id === selectedStep.id
-          ? {
-            ...s,
-            heading: draftContainerHeading,
-            subheading: draftContainerSubheading,
-          }
-          : s
-      )
+
+    const nextSteps = workflowSteps.map((s) =>
+      s.id === selectedStep.id
+        ? {
+          ...s,
+          heading: draftContainerHeading,
+          subheading: draftContainerSubheading,
+        }
+        : s
     );
+
+    // Save immediately on explicit user action.
+    skipNextAutosaveRef.current = true;
+    setWorkflowSteps(nextSteps);
+
+    setIsUpdatingContainerProps(true);
+    try {
+      await persistFormStructure(nextSteps);
+    } finally {
+      setIsUpdatingContainerProps(false);
+    }
   };
 
   const onAddOrUpdateListItem = () => {
@@ -759,23 +977,26 @@ export default function SiteFeasibilityFormsBuilderPage() {
       const activeStepId = String(meta.stepId || "");
       const overId = String(over.id);
 
-      setWorkflowSteps((prev) => {
-        const resolveOverStepId = (id: string): string | null => {
-          if (id.startsWith("workflow-step:")) return id.replace("workflow-step:", "");
-          if (id.startsWith("built-form-dropzone:"))
-            return id.replace("built-form-dropzone:", "");
-          const found = prev.find((s) => s.items.some((x) => x.id === id));
-          return found ? found.id : null;
-        };
+      const resolveOverStepId = (id: string): string | null => {
+        if (id.startsWith("workflow-step:")) return id.replace("workflow-step:", "");
+        if (id.startsWith("built-form-dropzone:"))
+          return id.replace("built-form-dropzone:", "");
+        const found = workflowSteps.find((s) => s.items.some((x) => x.id === id));
+        return found ? found.id : null;
+      };
 
-        const toStepId = resolveOverStepId(overId);
-        if (!activeStepId || !toStepId) return prev;
+      const toStepId = resolveOverStepId(overId);
+      if (!activeStepId || !toStepId) return;
 
-        const oldIndex = prev.findIndex((s) => s.id === activeStepId);
-        const newIndex = prev.findIndex((s) => s.id === toStepId);
-        if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return prev;
-        return arrayMove(prev, oldIndex, newIndex);
-      });
+      const oldIndex = workflowSteps.findIndex((s) => s.id === activeStepId);
+      const newIndex = workflowSteps.findIndex((s) => s.id === toStepId);
+      if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;
+
+      const nextSteps = arrayMove(workflowSteps, oldIndex, newIndex);
+      // Save immediately on explicit user action.
+      skipNextAutosaveRef.current = true;
+      setWorkflowSteps(nextSteps);
+      void persistFormStructure(nextSteps);
 
       return;
     }
@@ -848,7 +1069,31 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
 
   const [loading, setLoading] = useState(false);
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
+
+  const fetchFeasibilityForm = async () => {
+    if (!formUqId) return;
+    try {
+      const form = await getFeasibilityFormOrg(formUqId);
+      if (form?.title) {
+        // Avoid immediately saving the hydrated title back to the backend.
+        skipNextTitleAutosaveRef.current = true;
+        lastSavedTitleRef.current = String(form.title);
+        setFormTitle(form.title);
+      }
+      const nextSteps = parseFormStructureToWorkflowSteps(form?.form_structure);
+
+      // Avoid immediately saving the hydrated state back to the backend.
+      skipNextAutosaveRef.current = true;
+      setWorkflowSteps(nextSteps);
+      setSelectedFieldId(null);
+      setSelectedStepId(nextSteps[0]?.id ?? null);
+      didHydrateRef.current = true;
+    } catch (err: any) {
+      console.log("Error fetching feasibility form:", err?.message);
+    }
+  };
 
   const fetchSiteSelectionDetails = async () => {
     try {
@@ -868,16 +1113,76 @@ export default function SiteFeasibilityFormsBuilderPage() {
       try {
         await Promise.all([
           fetchSiteSelectionDetails(),
+          fetchFeasibilityForm(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
         setLoading(false);
+        setInitialLoadComplete(true);
       }
     };
 
     initializeData();
-  }, []);
+  }, [formUqId, siteSelectionId]);
+
+  // Auto-save: persist form_structure when the builder changes.
+  useEffect(() => {
+    if (!formUqId) return;
+    if (!didHydrateRef.current) return;
+
+    if (skipNextAutosaveRef.current) {
+      skipNextAutosaveRef.current = false;
+      return;
+    }
+
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(async () => {
+      try {
+        await persistFormStructure(workflowSteps);
+      } catch (err: any) {
+        console.log("Error auto-saving feasibility form:", err?.message);
+      }
+    }, 500);
+
+    return () => {
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    };
+  }, [formUqId, workflowSteps]);
+
+  // Auto-save: persist title changes.
+  useEffect(() => {
+    if (!formUqId) return;
+    if (!didHydrateRef.current) return;
+
+    if (skipNextTitleAutosaveRef.current) {
+      skipNextTitleAutosaveRef.current = false;
+      return;
+    }
+
+    const nextTitle = formTitle.trim();
+    if (!nextTitle) return;
+    if (nextTitle === lastSavedTitleRef.current) return;
+
+    if (titleAutosaveTimerRef.current) clearTimeout(titleAutosaveTimerRef.current);
+    titleAutosaveTimerRef.current = setTimeout(async () => {
+      beginTitleSave();
+      try {
+        await editFeasibilityFormOrg(formUqId, { title: nextTitle });
+        lastSavedTitleRef.current = nextTitle;
+      } catch (err: any) {
+        console.log("Error auto-saving feasibility form title:", err?.message);
+      } finally {
+        endTitleSave();
+      }
+    }, 500);
+
+    return () => {
+      if (titleAutosaveTimerRef.current) clearTimeout(titleAutosaveTimerRef.current);
+      titleAutosaveTimerRef.current = null;
+    };
+  }, [formUqId, formTitle]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -890,7 +1195,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
       to: `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`,
     },
     {
-      title: "Create Feasibility Form",
+      title: formTitle || "Create Feasibility Form",
     },
   ];
 
@@ -996,7 +1301,12 @@ export default function SiteFeasibilityFormsBuilderPage() {
         {/* Header (match create page style) */}
         <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-medium text-gray-800">Create Feasibility Form</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-medium text-gray-800">{formTitle || "Create Feasibility Form"}</h2>
+              {loading ? (
+                <LoadingOutlined className="animate-spin text-gray-500" title="Loading" />
+              ) : null}
+            </div>
             <p className="text-sm text-gray-600 mt-1">
               Design questions to assess site eligibility for your trial
             </p>
@@ -1006,6 +1316,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
               title="Cancel"
               variant="tertiary"
               size="default"
+              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
               onClick={() =>
                 router.push(
                   `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
@@ -1017,63 +1328,61 @@ export default function SiteFeasibilityFormsBuilderPage() {
               variant="primary"
               size="default"
               startIcon={<EyeOutlined />}
+              disabled={loading || isPublishing}
               onClick={() => setIsPreviewOpen(true)}
             />
             <Button
               title="Publish"
               variant="secondary"
               size="default"
-              startIcon={<UploadOutlined />}
-              onClick={() => {
-                const flatItems = workflowSteps.flatMap((s) => s.items);
-                const payload = {
-                  title: formTitle,
-                  steps: workflowSteps.map((s) => ({
-                    id: s.id,
-                    heading: s.heading,
-                    subheading: s.subheading,
-                    fields: s.items.map((f) => ({
-                      key: f.key,
-                      type: f.type,
-                      title: f.title,
-                      label: f.label,
-                      placeholder: f.placeholder,
-                      description: f.description,
-                      required: f.required,
-                      colSpan: f.colSpan ?? 12,
-                      items: f.items,
-                    })),
-                  })),
-                  fields: flatItems.map((f) => ({
-                    key: f.key,
-                    type: f.type,
-                    title: f.title,
-                    label: f.label,
-                    placeholder: f.placeholder,
-                    description: f.description,
-                    required: f.required,
-                    colSpan: f.colSpan ?? 12,
-                    items: f.items,
-                  })),
-                  values: buildDefaultValues(flatItems),
-                };
+              startIcon={
+                isPublishing ? (
+                  <LoadingOutlined className="animate-spin" />
+                ) : (
+                  <UploadOutlined />
+                )
+              }
+              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              onClick={async () => {
+                if (!formUqId) return;
+                if (isPublishing) return;
 
-                console.log("Publishing form (key/value-ready):", payload);
+                setIsPublishing(true);
+                try {
+                  await publishFeasibilityFormOrg(formUqId);
+                  router.push(
+                    `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
+                  );
+                } catch (err: any) {
+                  console.error(err?.message || "Failed to publish feasibility form");
+                } finally {
+                  setIsPublishing(false);
+                }
               }}
             />
+
+            {isSavingStructure || isSavingTitle ? (
+              <div className="flex items-center" title="Saving">
+                <LoadingOutlined className="animate-spin text-gray-500" />
+              </div>
+            ) : null}
           </div>
         </div>
 
-        {/* 3-column layout (left/center/right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Responsive layout:
+            - <lg: stacked
+            - lg: 2 columns (elements + builder), properties below
+            - 2xl+: 3 columns (elements + builder + properties)
+        */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)_minmax(20rem,24rem)] gap-4">
           {/* Left: Elements */}
-          <aside className="lg:col-span-3 xl:col-span-3 border border-gray-200 rounded-lg bg-white p-4">
+          <aside className="min-w-0 border border-gray-200 rounded-lg bg-white p-4">
             <SectionTitle>Elements</SectionTitle>
 
             <div className="mt-3 space-y-5">
               <div>
                 <SectionTitle>Text Elements</SectionTitle>
-                <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {palette.text.map((item) => (
                     <PaletteDraggable key={item.type} item={item} />
                   ))}
@@ -1082,7 +1391,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
               <div>
                 <SectionTitle>Date Elements</SectionTitle>
-                <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {palette.date.map((item) => (
                     <PaletteDraggable key={item.type} item={item} />
                   ))}
@@ -1091,7 +1400,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
               <div>
                 <SectionTitle>Other Elements</SectionTitle>
-                <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {palette.other.map((item) => (
                     <PaletteDraggable key={item.type} item={item} />
                   ))}
@@ -1101,118 +1410,126 @@ export default function SiteFeasibilityFormsBuilderPage() {
           </aside>
 
           {/* Center: Builder (match create page "Built Form" section pattern) */}
-          <section className="lg:col-span-6 xl:col-span-6">
+          <section className="min-w-0">
             <div className="border border-dashed border-gray-300 rounded-lg bg-white p-4 flex flex-col">
-              <div>
-                <SectionTitle>Form Title</SectionTitle>
-                <div className="mt-3">
-                  <FieldsetInput
-                    label="Title"
-                    value={formTitle}
-                    onChange={setFormTitle}
-                  />
-                </div>
-              </div>
-
-              {workflowSteps.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center min-h-[420px]">
-                  <button
-                    type="button"
-                    className="w-full max-w-2xl rounded-lg bg-gray-100 py-16 text-primary-600 hover:bg-gray-200 transition-colors"
-                    onClick={addWorkflowStep}
-                  >
-                    <div className="flex items-center justify-center gap-2 font-medium">
-                      <PlusOutlined />
-                      <span>ADD A WORKFLOW STEP</span>
-                    </div>
-                  </button>
+              {!initialLoadComplete ? (
+                <div className="flex-1 flex items-center justify-center min-h-[520px]">
+                  <Spin size="large" />
                 </div>
               ) : (
-                <div className="mt-2 space-y-2">
-                  <SortableContext items={workflowSteps.map((s) => `workflow-step:${s.id}`)}>
-                    {workflowSteps.map((step, index) => {
-                      const isSelected = step.id === selectedStepId && !selectedItem;
-                      const dropzoneId = `built-form-dropzone:${step.id}`;
-                      const sortableId = `workflow-step:${step.id}`;
-                      return (
-                        <SortableWorkflowStepContainer
-                          key={step.id}
-                          sortableId={sortableId}
-                          stepNumber={index + 1}
-                          selected={isSelected}
-                          onSelect={() => {
-                            setSelectedStepId(step.id);
-                            setSelectedFieldId(null);
-                          }}
-                          onDelete={() => deleteWorkflowStep(step.id)}
-                        >
-                          <div className="px-4 py-1" onClick={(e) => e.stopPropagation()}>
-                            <div
-                              className="text-xl font-semibold text-gray-900"
-                              onClick={() => {
+                <>
+                  <div>
+                    <SectionTitle>Form Title</SectionTitle>
+                    <div className="mt-3">
+                      <FieldsetInput
+                        label="Title"
+                        value={formTitle}
+                        onChange={setFormTitle}
+                      />
+                    </div>
+                  </div>
+
+                  {workflowSteps.length === 0 ? (
+                    <div className="flex-1 flex items-center justify-center min-h-[420px]">
+                      <button
+                        type="button"
+                        className="w-full max-w-2xl rounded-lg bg-gray-100 py-16 text-primary-600 hover:bg-gray-200 transition-colors"
+                        onClick={addWorkflowStep}
+                      >
+                        <div className="flex items-center justify-center gap-2 font-medium">
+                          <PlusOutlined />
+                          <span>ADD A WORKFLOW STEP</span>
+                        </div>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-2 space-y-2">
+                      <SortableContext items={workflowSteps.map((s) => `workflow-step:${s.id}`)}>
+                        {workflowSteps.map((step, index) => {
+                          const isSelected = step.id === selectedStepId && !selectedItem;
+                          const dropzoneId = `built-form-dropzone:${step.id}`;
+                          const sortableId = `workflow-step:${step.id}`;
+                          return (
+                            <SortableWorkflowStepContainer
+                              key={step.id}
+                              sortableId={sortableId}
+                              stepNumber={index + 1}
+                              selected={isSelected}
+                              onSelect={() => {
                                 setSelectedStepId(step.id);
                                 setSelectedFieldId(null);
                               }}
+                              onDelete={() => deleteWorkflowStep(step.id)}
                             >
-                              {step.heading}
-                            </div>
-                            <div className="mt-1 text-sm text-gray-600">{step.subheading}</div>
+                              <div className="px-4 py-1" onClick={(e) => e.stopPropagation()}>
+                                <div
+                                  className="text-xl font-semibold text-gray-900"
+                                  onClick={() => {
+                                    setSelectedStepId(step.id);
+                                    setSelectedFieldId(null);
+                                  }}
+                                >
+                                  {step.heading}
+                                </div>
+                                <div className="mt-1 text-sm text-gray-600">{step.subheading}</div>
 
-                            <BuiltFormDropzone id={dropzoneId}>
-                              {step.items.length === 0 ? (
-                                <div className="mt-8 flex items-center justify-center py-12 text-gray-600">
-                                  <div className="flex items-center gap-2 font-medium">
-                                    <PlusOutlined />
-                                    <span>Drop Field</span>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="mt-2 grid grid-cols-12 gap-x-10 gap-y-4">
-                                  <SortableContext items={step.items.map((x) => x.id)}>
-                                    {step.items.map((item) => (
-                                      <SortableBuiltItem
-                                        key={item.id}
-                                        item={item}
-                                        className={colSpanClass(
-                                          item.type === "divider" ? 12 : item.colSpan
-                                        )}
-                                        selected={item.id === selectedFieldId}
-                                        onSelect={() => {
-                                          setSelectedStepId(step.id);
-                                          setSelectedFieldId(item.id);
-                                        }}
-                                        onDelete={() => deleteBuiltItem(item.id)}
-                                      />
-                                    ))}
-                                  </SortableContext>
-                                </div>
-                              )}
-                            </BuiltFormDropzone>
+                                <BuiltFormDropzone id={dropzoneId}>
+                                  {step.items.length === 0 ? (
+                                    <div className="mt-8 flex items-center justify-center py-12 text-gray-600">
+                                      <div className="flex items-center gap-2 font-medium">
+                                        <PlusOutlined />
+                                        <span>Drop Field</span>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="mt-2 grid grid-cols-12 gap-x-4 md:gap-x-10 gap-y-4">
+                                      <SortableContext items={step.items.map((x) => x.id)}>
+                                        {step.items.map((item) => (
+                                          <SortableBuiltItem
+                                            key={item.id}
+                                            item={item}
+                                            className={colSpanClass(
+                                              item.type === "divider" ? 12 : item.colSpan
+                                            )}
+                                            selected={item.id === selectedFieldId}
+                                            onSelect={() => {
+                                              setSelectedStepId(step.id);
+                                              setSelectedFieldId(item.id);
+                                            }}
+                                            onDelete={() => deleteBuiltItem(item.id)}
+                                          />
+                                        ))}
+                                      </SortableContext>
+                                    </div>
+                                  )}
+                                </BuiltFormDropzone>
+                              </div>
+                            </SortableWorkflowStepContainer>
+                          );
+                        })}
+                      </SortableContext>
+
+                      <div className="">
+                        <button
+                          type="button"
+                          className="w-full rounded-lg bg-gray-100 py-10 text-primary-600 hover:bg-gray-200 transition-colors"
+                          onClick={addWorkflowStep}
+                        >
+                          <div className="flex items-center justify-center gap-2 font-medium">
+                            <PlusOutlined />
+                            <span>ADD A WORKFLOW STEP</span>
                           </div>
-                        </SortableWorkflowStepContainer>
-                      );
-                    })}
-                  </SortableContext>
-
-                  <div className="">
-                    <button
-                      type="button"
-                      className="w-full rounded-lg bg-gray-100 py-10 text-primary-600 hover:bg-gray-200 transition-colors"
-                      onClick={addWorkflowStep}
-                    >
-                      <div className="flex items-center justify-center gap-2 font-medium">
-                        <PlusOutlined />
-                        <span>ADD A WORKFLOW STEP</span>
+                        </button>
                       </div>
-                    </button>
-                  </div>
-                </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </section>
 
           {/* Right: Properties */}
-          <aside className="lg:col-span-3 xl:col-span-3 border border-gray-200 rounded-lg bg-white p-4">
+          <aside className="min-w-0 lg:col-span-2 2xl:col-span-1 border border-gray-200 rounded-lg bg-white p-4">
             {selectedItem ? (
               <div data-properties-panel>
                 <SectionTitle>Edit Field Properties</SectionTitle>
@@ -1363,9 +1680,13 @@ export default function SiteFeasibilityFormsBuilderPage() {
                       onClick={onCancelEdit}
                     />
                     <Button
-                      title="UPDATE DATA"
+                      title={isUpdatingFieldProps ? "Updating..." : "UPDATE DATA"}
                       variant="primary"
                       size="default"
+                      disabled={loading || isSavingStructure || isUpdatingFieldProps}
+                      startIcon={
+                        isUpdatingFieldProps ? <LoadingOutlined className="animate-spin" /> : undefined
+                      }
                       onClick={onUpdateSelected}
                     />
                   </div>
@@ -1389,9 +1710,15 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
                   <div className="pt-2 flex items-center gap-3">
                     <Button
-                      title="UPDATE DATA"
+                      title={isUpdatingContainerProps ? "Updating..." : "UPDATE DATA"}
                       variant="primary"
                       size="default"
+                      disabled={loading || isSavingStructure || isUpdatingContainerProps}
+                      startIcon={
+                        isUpdatingContainerProps
+                          ? <LoadingOutlined className="animate-spin" />
+                          : undefined
+                      }
                       onClick={onUpdateSelectedContainer}
                     />
                     <Button

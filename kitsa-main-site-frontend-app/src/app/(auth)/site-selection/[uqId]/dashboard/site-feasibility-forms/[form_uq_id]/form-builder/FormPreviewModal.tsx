@@ -11,7 +11,7 @@ import {
   DownOutlined,
 } from "@ant-design/icons";
 
-import type { BuiltItem } from "../../../../../../../types/form-builder";
+import type { BuiltItem } from "../../../../../../../../types/form-builder";
 import { Toggle } from "./FormBuilderParts";
 
 type BuiltFormValues = Record<string, string | boolean | string[] | null>;

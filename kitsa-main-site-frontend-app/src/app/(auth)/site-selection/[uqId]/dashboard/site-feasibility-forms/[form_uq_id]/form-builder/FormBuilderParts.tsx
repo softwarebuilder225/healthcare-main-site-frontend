@@ -13,7 +13,7 @@ import {
   HolderOutlined,
 } from "@ant-design/icons";
 
-import type { BuiltItem, PaletteElement } from "../../../../../../../types/form-builder";
+import type { BuiltItem, PaletteElement } from "../../../../../../../../types/form-builder";
 
 type ElementButtonProps = {
   icon: React.ReactNode;
