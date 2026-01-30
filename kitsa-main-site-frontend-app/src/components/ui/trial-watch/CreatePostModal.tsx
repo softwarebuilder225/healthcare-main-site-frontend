@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Image as ImageIcon, Video, FileText, XCircle } from "lucide-react";
+import { Image as ImageIcon, Video, FileText } from "lucide-react";
+import { DeleteOutlined } from "@ant-design/icons";
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -26,6 +27,7 @@ const CreatePostModal = ({
   const [content, setContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [mediaPreviews, setMediaPreviews] = useState<string[]>([]);
+  const [mediaAltTexts, setMediaAltTexts] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -49,6 +51,7 @@ const CreatePostModal = ({
     const files = Array.from(e.target.files || []);
     const newFiles: File[] = [];
     const newPreviews: string[] = [];
+    const newAltTexts: string[] = [];
 
     files.forEach((file) => {
       if (mediaFiles.length + newFiles.length >= 10) {
@@ -57,6 +60,7 @@ const CreatePostModal = ({
       }
 
       newFiles.push(file);
+      newAltTexts.push(""); // Initialize empty alt text
 
       // Create preview for images and videos
       if (file.type.startsWith("image/")) {
@@ -79,6 +83,7 @@ const CreatePostModal = ({
     });
 
     setMediaFiles((prev) => [...prev, ...newFiles]);
+    setMediaAltTexts((prev) => [...prev, ...newAltTexts]);
     if (newPreviews.length > 0) {
       setMediaPreviews((prev) => [...prev, ...newPreviews]);
     }
@@ -87,6 +92,15 @@ const CreatePostModal = ({
   const removeMedia = (index: number) => {
     setMediaFiles((prev) => prev.filter((_, i) => i !== index));
     setMediaPreviews((prev) => prev.filter((_, i) => i !== index));
+    setMediaAltTexts((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const updateAltText = (index: number, value: string) => {
+    setMediaAltTexts((prev) => {
+      const updated = [...prev];
+      updated[index] = value;
+      return updated;
+    });
   };
 
   const handleSubmit = async () => {
@@ -95,12 +109,22 @@ const CreatePostModal = ({
       return;
     }
 
+    // Validate that all media items have alt text
+    if (mediaFiles.length > 0) {
+      const missingAltText = mediaAltTexts.some((altText, index) => !altText.trim());
+      if (missingAltText) {
+        showErrorToast("Please provide alt text for all media files");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
     try {
       const media: MediaItem[] = mediaFiles.map((file, index) => ({
         file,
         media_type: getMediaType(file),
+        alt_text: mediaAltTexts[index].trim(),
         media_order: index,
       }));
 
@@ -115,6 +139,7 @@ const CreatePostModal = ({
       setContent("");
       setMediaFiles([]);
       setMediaPreviews([]);
+      setMediaAltTexts([]);
 
       showSuccessToast("Post created successfully!");
 
@@ -135,6 +160,7 @@ const CreatePostModal = ({
       setContent("");
       setMediaFiles([]);
       setMediaPreviews([]);
+      setMediaAltTexts([]);
       onClose();
     }
   };
@@ -168,47 +194,53 @@ const CreatePostModal = ({
 
         {/* Media Preview */}
         {mediaPreviews.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 px-1">
+          <div className="space-y-4 px-1">
             {mediaPreviews.map((preview, index) => (
-              <div key={index} className="relative group">
-                {preview ? (
-                  <>
-                    {mediaFiles[index].type.startsWith("image/") ? (
-                      <img
-                        src={preview}
-                        alt={`Preview ${index + 1}`}
-                        className="w-full h-32 object-cover rounded-lg"
-                      />
-                    ) : mediaFiles[index].type.startsWith("video/") ? (
-                      <video
-                        src={preview}
-                        className="w-full h-32 object-cover rounded-lg"
-                        controls
-                      />
-                    ) : (
-                      <div className="w-full h-32 bg-gray-100 rounded-lg flex items-center justify-center">
-                        <FileText className="w-8 h-8 text-gray-400" />
-                        <span className="ml-2 text-sm text-gray-600">
-                          {mediaFiles[index].name}
-                        </span>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="w-full h-32 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <FileText className="w-8 h-8 text-gray-400" />
-                    <span className="ml-2 text-sm text-gray-600">
-                      {mediaFiles[index].name}
-                    </span>
-                  </div>
-                )}
-                <button
-                  onClick={() => removeMedia(index)}
+              <div key={index} className="space-y-2">
+                <div className="flex items-start gap-2">
+                  {preview ? (
+                    <>
+                      {mediaFiles[index].type.startsWith("image/") ? (
+                        <img
+                          src={preview}
+                          alt={`Preview ${index + 1}`}
+                          className="w-32 h-32 object-cover rounded-lg flex-shrink-0"
+                        />
+                      ) : mediaFiles[index].type.startsWith("video/") ? (
+                        <video
+                          src={preview}
+                          className="w-32 h-32 object-cover rounded-lg flex-shrink-0"
+                          controls
+                        />
+                      ) : (
+                        <div className="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <FileText className="w-8 h-8 text-gray-400" />
+                          <span className="ml-2 text-sm text-gray-600">
+                            {mediaFiles[index].name}
+                          </span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <FileText className="w-8 h-8 text-gray-400" />
+                      <span className="ml-2 text-sm text-gray-600">
+                        {mediaFiles[index].name}
+                      </span>
+                    </div>
+                  )}
+                  <DeleteOutlined className="text-red-500 cursor-pointer hover:text-red-600" onClick={() => removeMedia(index)} />
+                </div>
+                <TextField
+                  variant="secondary"
+                  fullWidth
+                  placeholder="Enter alt text (required)"
+                  value={mediaAltTexts[index] || ""}
+                  onChange={(e) => updateAltText(index, e.target.value)}
                   disabled={isSubmitting}
-                  className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  <XCircle className="w-4 h-4" />
-                </button>
+                  className="rounded-lg"
+                  required
+                />
               </div>
             ))}
           </div>
@@ -272,7 +304,12 @@ const CreatePostModal = ({
               size="default"
               className="!rounded-full px-6"
               onClick={handleSubmit}
-              disabled={isSubmitting || (!content.trim() && mediaFiles.length === 0)}
+              disabled={
+                isSubmitting ||
+                (!content.trim() && mediaFiles.length === 0) ||
+                (mediaFiles.length > 0 &&
+                  mediaAltTexts.some((altText) => !altText.trim()))
+              }
               endIcon={
                 isSubmitting ? <Spin size="small" color="white" /> : undefined
               }

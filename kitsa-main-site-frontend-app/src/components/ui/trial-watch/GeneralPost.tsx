@@ -19,6 +19,17 @@ interface GeneralPostProps {
     created_at: string;
     content: string;
     tags?: string[];
+    media_count?: number;
+    media?: {
+      media_id: number;
+      media_type: string;
+      filename: string;
+      original_url: string;
+      thumbnail_url?: string | null;
+      medium_url?: string | null;
+      title?: string | null;
+      alt_text?: string | null;
+    }[];
     author: {
       name: string;
       profile_photo_url?: string;
@@ -47,6 +58,12 @@ const GeneralPost = ({ post, postedAt }: GeneralPostProps) => {
     reposts: post.repost_count || 0,
     saves: 0, // Not available in feed response
   };
+
+  const imageMedia =
+    post.media?.filter((item) => item.media_type === "image") || [];
+  const videoMedia =
+    post.media?.filter((item) => item.media_type === "video") || [];
+  const allMedia = post.media || [];
 
   return (
     <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
@@ -95,6 +112,65 @@ const GeneralPost = ({ post, postedAt }: GeneralPostProps) => {
             {post.content}
           </p>
         </div>
+
+        {/* Media (images and videos) */}
+        {allMedia.length > 0 && (
+          <div className="space-y-2">
+            {/* Videos */}
+            {videoMedia.map((media) => (
+              <div
+                key={media.media_id}
+                className="rounded-lg overflow-hidden border border-gray-200 bg-black"
+              >
+                <video
+                  src={media.original_url}
+                  controls
+                  className="w-full h-auto max-h-[600px] object-contain"
+                  title={media.alt_text || media.title || media.filename}
+                >
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+            ))}
+
+            {/* Images */}
+            {imageMedia.length > 0 && (
+              <div className="rounded-lg overflow-hidden border border-gray-200">
+                {imageMedia.length === 1 ? (
+                  <img
+                    src={
+                      imageMedia[0].medium_url ||
+                      imageMedia[0].thumbnail_url ||
+                      imageMedia[0].original_url
+                    }
+                    alt={imageMedia[0].alt_text || imageMedia[0].title || imageMedia[0].filename}
+                    className="w-full h-auto object-cover"
+                  />
+                ) : (
+                  <div className="grid grid-cols-2 gap-1 bg-black">
+                    {imageMedia.map((media) => {
+                      const src =
+                        media.medium_url ||
+                        media.thumbnail_url ||
+                        media.original_url;
+
+                      if (!src) return null;
+
+                      return (
+                        <img
+                          key={media.media_id}
+                          src={src}
+                          alt={media.alt_text || media.title || media.filename}
+                          className="w-full h-full object-cover"
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Tags */}
         {post.tags && post.tags.length > 0 && (

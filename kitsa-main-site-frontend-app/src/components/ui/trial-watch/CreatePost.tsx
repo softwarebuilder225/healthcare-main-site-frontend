@@ -63,35 +63,6 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
             onClick={handleOpenModal}
           />
         </div>
-
-        <div className="flex items-center justify-around mt-3 pt-2">
-          <Button
-            variant="tertiary"
-            size="small"
-            title="Video"
-            className="flex items-center gap-2"
-            startIcon={<Video className="h-5 w-5 text-green-600" />}
-            onClick={handleOpenModal}
-          />
-
-          <Button
-            variant="tertiary"
-            size="small"
-            title="Photo"
-            className="flex items-center gap-2"
-            startIcon={<Image className="h-5 w-5 text-blue-500" />}
-            onClick={handleOpenModal}
-          />
-
-          <Button
-            variant="tertiary"
-            size="small"
-            title="Write article"
-            className="flex items-center gap-2"
-            startIcon={<FileText className="h-5 w-5 text-orange-500" />}
-            onClick={handleOpenModal}
-          />
-        </div>
       </Card>
 
       <CreatePostModal

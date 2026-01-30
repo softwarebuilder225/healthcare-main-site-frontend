@@ -69,9 +69,9 @@ const CreatePostSchema = Yup.object().shape({
         media_type: Yup.string()
           .oneOf(["image", "video", "pdf", "document"], "Invalid media_type")
           .required("media_type is required"),
-        title: Yup.string().optional(),
-        description: Yup.string().optional(),
-        alt_text: Yup.string().optional(),
+        alt_text: Yup.string()
+          .required("alt_text is required")
+          .min(1, "alt_text must be at least 1 character"),
         media_order: Yup.number().min(0).optional(),
       })
     )
@@ -101,9 +101,9 @@ const EditPostSchema = Yup.object().shape({
         media_type: Yup.string()
           .oneOf(["image", "video", "pdf", "document"], "Invalid media_type")
           .required("media_type is required"),
-        title: Yup.string().optional(),
-        description: Yup.string().optional(),
-        alt_text: Yup.string().optional(),
+        alt_text: Yup.string()
+          .required("alt_text is required")
+          .min(1, "alt_text must be at least 1 character"),
         media_order: Yup.number().min(0).optional(),
       })
     )
@@ -122,9 +122,7 @@ const DeletePostSchema = Yup.object().shape({
 export interface MediaItem {
   file: File;
   media_type: MediaType;
-  title?: string;
-  description?: string;
-  alt_text?: string;
+  alt_text: string;
   media_order?: number;
 }
 
@@ -197,6 +195,8 @@ export const createPost = async (
   try {
     await CreatePostSchema.validate(data);
 
+    console.log("data", data);
+
     // If there is no media, send JSON body (backend expects a JSON model)
     if (!data.media || data.media.length === 0) {
       const payload: any = {
@@ -259,15 +259,7 @@ export const createPost = async (
 
         // Append media metadata
         formData.append(`media[${index}][media_type]`, mediaItem.media_type);
-        if (mediaItem.title) {
-          formData.append(`media[${index}][title]`, mediaItem.title);
-        }
-        if (mediaItem.description) {
-          formData.append(`media[${index}][description]`, mediaItem.description);
-        }
-        if (mediaItem.alt_text) {
-          formData.append(`media[${index}][alt_text]`, mediaItem.alt_text);
-        }
+        formData.append(`media[${index}][alt_text]`, mediaItem.alt_text);
         if (mediaItem.media_order !== undefined) {
           formData.append(
             `media[${index}][media_order]`,
@@ -345,15 +337,7 @@ export const editPost = async (
 
         // Append media metadata
         formData.append(`add_media[${index}][media_type]`, mediaItem.media_type);
-        if (mediaItem.title) {
-          formData.append(`add_media[${index}][title]`, mediaItem.title);
-        }
-        if (mediaItem.description) {
-          formData.append(`add_media[${index}][description]`, mediaItem.description);
-        }
-        if (mediaItem.alt_text) {
-          formData.append(`add_media[${index}][alt_text]`, mediaItem.alt_text);
-        }
+        formData.append(`add_media[${index}][alt_text]`, mediaItem.alt_text);
         if (mediaItem.media_order !== undefined) {
           formData.append(
             `add_media[${index}][media_order]`,
