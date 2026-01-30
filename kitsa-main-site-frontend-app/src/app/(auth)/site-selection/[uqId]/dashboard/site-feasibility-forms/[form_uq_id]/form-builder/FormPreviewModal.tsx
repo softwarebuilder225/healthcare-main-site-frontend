@@ -19,38 +19,52 @@ type BuiltFormValues = Record<string, string | boolean | string[] | null>;
 function WorkflowStepper({ activeIndex, total }: { activeIndex: number; total: number }) {
   if (total <= 1) return null;
 
+  const shouldStretch = total >= 5;
+
   return (
     <div className="w-full">
-      <div className="flex items-center">
-        {Array.from({ length: total }).map((_, idx) => {
-          const isCompleted = idx < activeIndex;
-          const isActive = idx === activeIndex;
-          const circleClass = isCompleted
-            ? "bg-primary-600 text-white"
-            : isActive
-              ? "bg-primary-600 text-white"
-              : "bg-gray-300 text-white";
+      <div className={shouldStretch ? "" : "mx-auto max-w-3xl"}>
+        <div
+          className={`${shouldStretch ? "flex w-full" : "flex w-full"} items-center justify-between`}
+        >
+          {Array.from({ length: total }).map((_, idx) => {
+            const isCompleted = idx < activeIndex;
+            const isActive = idx === activeIndex;
 
-          return (
-            <React.Fragment key={idx}>
-              <div
-                className={`h-7 w-7 rounded-full flex items-center justify-center text-sm font-semibold ${circleClass}`}
-                aria-label={
-                  isCompleted
-                    ? `Step ${idx + 1} completed`
-                    : isActive
-                      ? `Step ${idx + 1} current`
-                      : `Step ${idx + 1}`
-                }
-              >
-                {isCompleted ? <CheckOutlined /> : idx + 1}
-              </div>
-              {idx < total - 1 ? (
-                <div className="flex-1 h-px bg-gray-200" />
-              ) : null}
-            </React.Fragment>
-          );
-        })}
+            const circleClass = isCompleted
+              ? "bg-primary-600 text-white border-primary-600"
+              : isActive
+                ? "bg-primary-600 text-white border-primary-600 shadow-sm"
+                : "bg-white text-gray-600 border-gray-300";
+
+            const connectorClass = isCompleted ? "bg-primary-600/20" : "bg-gray-200";
+
+            return (
+              <React.Fragment key={idx}>
+                <div
+                  className={`h-9 w-9 rounded-full flex items-center justify-center text-sm font-semibold border ${circleClass}`}
+                  aria-label={
+                    isCompleted
+                      ? `Step ${idx + 1} completed`
+                      : isActive
+                        ? `Step ${idx + 1} current`
+                        : `Step ${idx + 1}`
+                  }
+                  aria-current={isActive ? "step" : undefined}
+                >
+                  {isCompleted ? <CheckOutlined /> : idx + 1}
+                </div>
+
+                {idx < total - 1 ? (
+                  <div
+                    className={`mx-3 h-0.5 rounded-full ${connectorClass} flex-1`}
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </React.Fragment>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
