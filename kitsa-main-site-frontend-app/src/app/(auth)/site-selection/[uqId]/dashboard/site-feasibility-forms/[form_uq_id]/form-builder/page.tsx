@@ -22,10 +22,12 @@ import {
 import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import {
   CalendarOutlined,
+  SaveOutlined,
   CheckCircleOutlined,
   CheckSquareOutlined,
   ClockCircleOutlined,
   CloudUploadOutlined,
+  CloseCircleOutlined,
   DeleteOutlined,
   DownSquareOutlined,
   EditOutlined,
@@ -357,9 +359,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const [draftColSpan, setDraftColSpan] = useState<12 | 6 | 4 | 3>(12);
   const [draftItems, setDraftItems] = useState<string[]>([]);
   const [draftNewItemName, setDraftNewItemName] = useState("");
-  const [draftEditingItemIndex, setDraftEditingItemIndex] = useState<number | null>(
-    null
-  );
+  const [inlineEditingItemIndex, setInlineEditingItemIndex] = useState<number | null>(null);
+  const [inlineEditingItemValue, setInlineEditingItemValue] = useState("");
+  const [isSavingInlineListItem, setIsSavingInlineListItem] = useState(false);
 
   const [draftContainerHeading, setDraftContainerHeading] = useState("");
   const [draftContainerSubheading, setDraftContainerSubheading] = useState("");
@@ -446,7 +448,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
       setDraftColSpan(12);
       setDraftItems([]);
       setDraftNewItemName("");
-      setDraftEditingItemIndex(null);
+      setInlineEditingItemIndex(null);
+      setInlineEditingItemValue("");
+      setIsSavingInlineListItem(false);
       return;
     }
 
@@ -458,7 +462,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
     setDraftColSpan(selectedItem.colSpan ?? 12);
     setDraftItems(selectedItem.items || []);
     setDraftNewItemName("");
-    setDraftEditingItemIndex(null);
+    setInlineEditingItemIndex(null);
+    setInlineEditingItemValue("");
+    setIsSavingInlineListItem(false);
   }, [selectedItem]);
 
   useEffect(() => {
@@ -594,7 +600,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
     ) {
       setDraftItems([]);
       setDraftNewItemName("");
-      setDraftEditingItemIndex(null);
+      setInlineEditingItemIndex(null);
+      setInlineEditingItemValue("");
     }
   };
 
@@ -874,15 +881,11 @@ export default function SiteFeasibilityFormsBuilderPage() {
     const name = draftNewItemName.trim();
     if (!name) return;
 
-    setDraftItems((prev) => {
-      if (draftEditingItemIndex === null) return [...prev, name];
-      return prev.map((x, idx) => (idx === draftEditingItemIndex ? name : x));
-    });
+    setDraftItems((prev) => [...prev, name]);
     setDraftNewItemName("");
-    setDraftEditingItemIndex(null);
   };
 
-  const onEditListItem = (index: number) => {
+  const onStartInlineEditListItem = (index: number) => {
     if (
       !selectedItem ||
       (selectedItem.type !== "radio" &&
@@ -890,8 +893,64 @@ export default function SiteFeasibilityFormsBuilderPage() {
         selectedItem.type !== "dropdown")
     )
       return;
-    setDraftNewItemName(draftItems[index] || "");
-    setDraftEditingItemIndex(index);
+    setInlineEditingItemIndex(index);
+    setInlineEditingItemValue(draftItems[index] || "");
+  };
+
+  const onCancelInlineEditListItem = () => {
+    setInlineEditingItemIndex(null);
+    setInlineEditingItemValue("");
+    setIsSavingInlineListItem(false);
+  };
+
+  const onSaveInlineEditListItem = async () => {
+    if (
+      !selectedItem ||
+      (selectedItem.type !== "radio" &&
+        selectedItem.type !== "checklist" &&
+        selectedItem.type !== "dropdown")
+    )
+      return;
+    if (inlineEditingItemIndex === null) return;
+    if (isSavingInlineListItem) return;
+
+    const next = inlineEditingItemValue.trim();
+    if (!next) return;
+
+    const editingIndex = inlineEditingItemIndex;
+
+    setIsSavingInlineListItem(true);
+    try {
+      // 1) Update the draft list immediately (properties panel)
+      const nextItems = draftItems.map((x, idx) => (idx === editingIndex ? next : x));
+      setDraftItems(nextItems);
+
+      // 2) Apply to the actual builder state so the field preview updates too
+      const nextSteps = workflowSteps.map((step) => ({
+        ...step,
+        items: step.items.map((x) =>
+          x.id === selectedItem.id
+            ? {
+              ...x,
+              items: nextItems,
+            }
+            : x
+        ),
+      }));
+
+      // Avoid the autosave effect immediately re-saving the same change.
+      skipNextAutosaveRef.current = true;
+      setWorkflowSteps(nextSteps);
+
+      // 3) Persist now (so it survives reload)
+      await persistFormStructure(nextSteps);
+
+      // 4) Exit edit mode
+      setInlineEditingItemIndex(null);
+      setInlineEditingItemValue("");
+    } finally {
+      setIsSavingInlineListItem(false);
+    }
   };
 
   const onDeleteListItem = (index: number) => {
@@ -904,7 +963,12 @@ export default function SiteFeasibilityFormsBuilderPage() {
       return;
     setDraftItems((prev) => prev.filter((_, idx) => idx !== index));
     setDraftNewItemName("");
-    setDraftEditingItemIndex(null);
+    if (inlineEditingItemIndex === index) {
+      onCancelInlineEditListItem();
+    } else if (inlineEditingItemIndex !== null && inlineEditingItemIndex > index) {
+      // keep editing the same logical row after a preceding delete
+      setInlineEditingItemIndex(inlineEditingItemIndex - 1);
+    }
   };
 
   const onCancelEdit = () => {
@@ -1558,7 +1622,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
                               setDraftItems(opt.options);
                             }
                             setDraftNewItemName("");
-                            setDraftEditingItemIndex(null);
+                            setInlineEditingItemIndex(null);
+                            setInlineEditingItemValue("");
                           }
                         }}
                         onRegisterNew={openRegisterFieldModal}
@@ -1644,17 +1709,68 @@ export default function SiteFeasibilityFormsBuilderPage() {
                                 key={`${name}-${idx}`}
                                 className="flex items-center justify-between gap-3"
                               >
-                                <div className="text-sm text-gray-900">{name}</div>
+                                {inlineEditingItemIndex === idx ? (
+                                  <div className="min-w-0 flex-1">
+                                    <input
+                                      className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-900 outline-none"
+                                      value={inlineEditingItemValue}
+                                      onChange={(e) => setInlineEditingItemValue(e.target.value)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                          e.preventDefault();
+                                          onSaveInlineEditListItem();
+                                        }
+                                        if (e.key === "Escape") {
+                                          e.preventDefault();
+                                          onCancelInlineEditListItem();
+                                        }
+                                      }}
+                                      aria-label={`Edit item ${idx + 1}`}
+                                      autoFocus
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="min-w-0 flex-1 text-sm text-gray-900">{name}</div>
+                                )}
                                 <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    className="text-gray-600 hover:text-gray-900"
-                                    aria-label="Edit"
-                                    title="Edit"
-                                    onClick={() => onEditListItem(idx)}
-                                  >
-                                    <EditOutlined />
-                                  </button>
+                                  {inlineEditingItemIndex === idx ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="text-gray-600 hover:text-gray-900"
+                                        aria-label="Cancel"
+                                        title="Cancel"
+                                        onClick={onCancelInlineEditListItem}
+                                        disabled={isSavingInlineListItem}
+                                      >
+                                        <CloseCircleOutlined style={{ fontSize: 16, color: "#1890ff" }} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="text-gray-600 hover:text-gray-900"
+                                        aria-label="Save"
+                                        title="Save"
+                                        onClick={onSaveInlineEditListItem}
+                                        disabled={isSavingInlineListItem || !inlineEditingItemValue.trim()}
+                                      >
+                                        {isSavingInlineListItem ? (
+                                          <Spin size="small" />
+                                        ) : (
+                                          <SaveOutlined style={{ fontSize: 16, color: "#22c55e" }} />
+                                        )}
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="text-gray-600 hover:text-gray-900"
+                                      aria-label="Edit"
+                                      title="Edit"
+                                      onClick={() => onStartInlineEditListItem(idx)}
+                                    >
+                                      <EditOutlined />
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     className={`rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50`}
