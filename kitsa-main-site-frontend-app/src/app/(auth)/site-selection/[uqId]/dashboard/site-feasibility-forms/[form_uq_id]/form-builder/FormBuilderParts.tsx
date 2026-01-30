@@ -314,7 +314,7 @@ export function SortableBuiltItem({
                       disabled
                     />
                     <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                      <CalendarOutlined />
+                      <CalendarOutlined style={{ fontSize: "12px" }} />
                     </div>
                   </div>
                 ) : item.type === "time" ? (
@@ -325,7 +325,7 @@ export function SortableBuiltItem({
                       disabled
                     />
                     <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                      <ClockCircleOutlined />
+                      <ClockCircleOutlined style={{ fontSize: "12px" }} />
                     </div>
                   </div>
                 ) : item.type === "radio" ? (
@@ -371,7 +371,7 @@ export function SortableBuiltItem({
                       ))}
                     </select>
                     <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                      <DownOutlined />
+                      <DownOutlined style={{ fontSize: "12px" }} />
                     </div>
                   </div>
                 ) : item.type === "checkbox" ? (
