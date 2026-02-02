@@ -27,7 +27,6 @@ import StatusCell from "@/components/ui/table/cell/StatusCell";
 import AddNewSiteModal from "./AddNewSiteModal";
 import { SiteSelectionSiteRecord } from "@/types/site-selection";
 import Select from "@/components/ui/Select";
-import { initialForms as siteFeasibilityInitialForms } from "./site-feasibility-forms/initialForms";
 
 export default function SiteSelectionDashboardPage() {
   const router = useRouter();
@@ -373,14 +372,19 @@ export default function SiteSelectionDashboardPage() {
       .filter((n) => Number.isFinite(n));
   }, [selectedRows]);
 
-  const feasibilityFormOptions = useMemo(
-    () =>
-      siteFeasibilityInitialForms.map((f) => ({
-        label: f.name,
-        value: f.id,
-      })),
-    []
-  );
+  type SiteFeasibilityInitialForm = {
+    id: number;
+    name: string;
+  };
+
+  const feasibilityFormOptions = useMemo(() => {
+    // TODO: Replace with a real source once available (API or re-added module export).
+    const forms: SiteFeasibilityInitialForm[] = [];
+    return forms.map((f) => ({
+      label: f.name,
+      value: f.id,
+    }));
+  }, []);
 
   const handleOpenSendFeasibilityModal = () => {
     setShowSendFeasibilityModal(true);
