@@ -18,6 +18,7 @@ import EditPostModal from "./EditPostModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { deletePost } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { formatDate } from "@/utils/datetime";
 
 interface GeneralPostProps {
   post: {
@@ -44,16 +45,17 @@ interface GeneralPostProps {
     comment_count: number;
     repost_count: number;
   };
-  postedAt: string;
   onPostUpdated?: () => void;
 }
 
-const GeneralPost = ({ post, postedAt, onPostUpdated }: GeneralPostProps) => {
+const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const postedAt = formatDate(post.created_at);
 
   const initials = post.author.name
     .split(" ")

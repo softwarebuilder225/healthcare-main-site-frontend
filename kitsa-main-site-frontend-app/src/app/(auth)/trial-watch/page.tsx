@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 
-import MainCard from "@/components/ui/MainCard";
 import CreatePostBox from "@/components/ui/trial-watch/CreatePost";
 import TrialPost from "@/components/ui/trial-watch/TrialPost";
 import SitePost from "@/components/ui/trial-watch/SitePost";
@@ -10,27 +9,32 @@ import InsightsPost from "@/components/ui/trial-watch/InsightsPost";
 import GeneralPost from "@/components/ui/trial-watch/GeneralPost";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { getFeed } from "@/app/api/social/posts/feed";
-import { formatDate } from "@/utils/datetime";
 
-const novartisPost = {
-  sponsor: {
+const trialPost = {
+  author: {
+    entity_type: "ORG",
+    entity_id: 1,
     name: "Novartis",
+    username_or_slug: "novartis",
+    profile_photo_url: null,
     verified: true,
-    color: "#f8e8ec",
   },
-  trial: {
-    id: "NVS-2024-001",
-    title: "STELLAR-3: A Phase III Study of Novel Targeted Therapy in Advanced Non-Small Cell Lung Cancer",
-    phase: "Phase III",
-    therapeuticArea: "Oncology",
-    indication: "Advanced Non-Small Cell Lung Cancer (NSCLC) with EGFR mutations",
-    description: "Novartis is launching STELLAR-3, a groundbreaking Phase III clinical trial investigating our novel targeted therapy for patients with advanced NSCLC harboring specific EGFR mutations. This multi-center, randomized, double-blind study aims to demonstrate superior progression-free survival compared to current standard of care. We are seeking experienced oncology sites with strong track records in lung cancer trials and access to molecular testing capabilities. This trial offers competitive per-patient compensation, extensive sponsor support, and the opportunity to contribute to potentially practice-changing research in thoracic oncology.",
+  post_id: 1,
+  post_uq_id: "NVS-2024-001",
+  post_type: "trial",
+  created_at: "2025-01-29T15:00:00.000000+00:00",
+  edited_at: null,
+  title: "STELLAR-3: A Phase III Study of Novel Targeted Therapy in Advanced Non-Small Cell Lung Cancer",
+  indication: "Advanced Non-Small Cell Lung Cancer (NSCLC) with EGFR mutations",
+  content: "Novartis is launching STELLAR-3, a groundbreaking Phase III clinical trial investigating our novel targeted therapy for patients with advanced NSCLC harboring specific EGFR mutations. This multi-center, randomized, double-blind study aims to demonstrate superior progression-free survival compared to current standard of care. We are seeking experienced oncology sites with strong track records in lung cancer trials and access to molecular testing capabilities. This trial offers competitive per-patient compensation, extensive sponsor support, and the opportunity to contribute to potentially practice-changing research in thoracic oncology.",
+  tags: ["Phase III", "Oncology", "85 Sites Needed"],
+  visibility: "public",
+  regions: ["North America", "Western Europe", "Asia Pacific", "Latin America"],
+  statistics: {
     targetEnrollment: 650,
-    sitesNeeded: 85,
-    regions: ["North America", "Western Europe", "Asia Pacific", "Latin America"],
     startDate: "Q1 2025",
-    duration: "36 months",
-    compensation: "$12,500 per patient",
+    studyDuration: "36 months",
+    siteCompensation: "$12,500 per patient",
   },
   engagement: {
     likes: 127,
@@ -38,7 +42,6 @@ const novartisPost = {
     reposts: 56,
     saves: 89,
   },
-  postedAt: "2 hours ago",
 };
 
 const meridianSitePost = {
@@ -129,24 +132,30 @@ const kitsaInsightPost = {
 };
 
 const rochePost = {
-  sponsor: {
+  author: {
+    entity_type: "ORG",
+    entity_id: 2,
     name: "Roche",
+    username_or_slug: "roche",
+    profile_photo_url: null,
     verified: true,
-    color: "#e3f2fd",
   },
-  trial: {
-    id: "ROC-2024-042",
-    title: "BEACON-HER2: A Phase II Adaptive Study of Novel HER2-Targeted ADC in Metastatic Breast Cancer",
-    phase: "Phase II",
-    therapeuticArea: "Oncology",
-    indication: "HER2-positive Metastatic Breast Cancer with prior treatment",
-    description: "Roche is initiating BEACON-HER2, an innovative Phase II adaptive clinical trial evaluating our next-generation antibody-drug conjugate (ADC) targeting HER2 in patients with metastatic breast cancer. This study incorporates a novel adaptive design allowing real-time dose optimization based on emerging safety and efficacy data. We are seeking sites with strong breast cancer research programs, experienced oncology nursing staff, and capacity for frequent patient monitoring. Sites will benefit from comprehensive training, dedicated medical monitor support, and competitive compensation.",
+  post_id: 2,
+  post_uq_id: "ROC-2024-042",
+  post_type: "trial",
+  created_at: "2025-01-29T12:00:00.000000+00:00",
+  edited_at: null,
+  title: "BEACON-HER2: A Phase II Adaptive Study of Novel HER2-Targeted ADC in Metastatic Breast Cancer",
+  indication: "HER2-positive Metastatic Breast Cancer with prior treatment",
+  content: "Roche is initiating BEACON-HER2, an innovative Phase II adaptive clinical trial evaluating our next-generation antibody-drug conjugate (ADC) targeting HER2 in patients with metastatic breast cancer. This study incorporates a novel adaptive design allowing real-time dose optimization based on emerging safety and efficacy data. We are seeking sites with strong breast cancer research programs, experienced oncology nursing staff, and capacity for frequent patient monitoring. Sites will benefit from comprehensive training, dedicated medical monitor support, and competitive compensation.",
+  tags: ["Phase II", "Oncology", "45 Sites Needed"],
+  visibility: "public",
+  regions: ["North America", "Western Europe", "Australia"],
+  statistics: {
     targetEnrollment: 280,
-    sitesNeeded: 45,
-    regions: ["North America", "Western Europe", "Australia"],
     startDate: "Q2 2025",
-    duration: "24 months",
-    compensation: "$15,000 per patient",
+    studyDuration: "24 months",
+    siteCompensation: "$15,000 per patient",
   },
   engagement: {
     likes: 89,
@@ -154,7 +163,6 @@ const rochePost = {
     reposts: 38,
     saves: 54,
   },
-  postedAt: "5 hours ago",
 };
 
 export default function TrialWatchPage() {
@@ -198,13 +206,12 @@ export default function TrialWatchPage() {
               <GeneralPost
                 key={post.post_uq_id}
                 post={post}
-                postedAt={formatDate(post.created_at)}
                 onPostUpdated={fetchFeed}
               />
             ))}
 
           {/* Hardcoded posts - keep as requested */}
-          <TrialPost {...novartisPost} />
+          <TrialPost {...trialPost} />
           <SitePost {...meridianSitePost} />
           <ResearchPost {...researchPost} />
           <InsightsPost {...kitsaInsightPost} />
