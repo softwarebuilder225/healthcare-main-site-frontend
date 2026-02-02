@@ -64,11 +64,18 @@ export default function SearchableDropdownField({
     return options.filter((o) => o.label.toLowerCase().includes(q));
   }, [options, query, minQueryLength]);
 
-  const showRegister =
-    !!onRegisterNew &&
-    isOpen &&
-    query.trim().length >= Math.max(1, minQueryLength) &&
-    filtered.length === 0;
+  const canRegister = query.trim().length >= minQueryLength;
+  const hasSelectedExistingOption = useMemo(() => {
+    if (!value) return false;
+    return options.some((o) => o.key === value.key);
+  }, [options, value]);
+
+  const selectedExistingAndQueryUnchanged = useMemo(() => {
+    if (!hasSelectedExistingOption) return false;
+    const q = query.trim();
+    const selectedLabel = (value?.label ?? "").trim();
+    return q === selectedLabel;
+  }, [hasSelectedExistingOption, query, value?.label]);
 
   const onClear = () => {
     setQuery("");
@@ -140,16 +147,27 @@ export default function SearchableDropdownField({
                 );
               })}
             </div>
-          ) : showRegister ? (
-            <div className="py-2">
-              <div className="text-xs text-gray-500 px-2">Can't find your field?</div>
+          ) : (
+            <div className="p-4 text-sm text-gray-500">No results found</div>
+          )}
+
+          {onRegisterNew ? (
+            <div className="border-t border-gray-200 py-2">
+              <div className="text-xs text-gray-500 px-2">
+                Can&apos;t find your field?
+              </div>
               <button
                 type="button"
-                className="w-full text-left p-2 rounded-md hover:bg-gray-50 text-primary-600 font-semibold"
+                disabled={!canRegister || selectedExistingAndQueryUnchanged}
+                className={
+                  "w-full text-left p-2 rounded-md text-primary-600 font-semibold " +
+                  (!canRegister || selectedExistingAndQueryUnchanged
+                    ? "opacity-60 cursor-not-allowed"
+                    : "hover:bg-gray-50")
+                }
                 onClick={() => {
                   const q = query.trim();
-                  if (!q) return;
-                  onRegisterNew?.(q);
+                  onRegisterNew(q);
                   setIsOpen(false);
                 }}
               >
@@ -159,9 +177,7 @@ export default function SearchableDropdownField({
                 </span>
               </button>
             </div>
-          ) : (
-            <div className="p-4 text-sm text-gray-500">No results found</div>
-          )}
+          ) : null}
         </div>
       )}
     </div>

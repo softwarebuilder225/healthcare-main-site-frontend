@@ -77,7 +77,7 @@ export const initialForms: FeasibilityForm[] = [
           {
             id: "s1-4",
             key: "additional_comments",
-            type: "notes",
+            type: "textarea",
             title: "Notes",
             label: "Additional Comments",
             placeholder: "Enter any additional information",
@@ -130,7 +130,7 @@ export const initialForms: FeasibilityForm[] = [
       {
         id: "s1-4",
         key: "additional_comments",
-        type: "notes",
+        type: "textarea",
         title: "Notes",
         label: "Additional Comments",
         placeholder: "Enter any additional information",

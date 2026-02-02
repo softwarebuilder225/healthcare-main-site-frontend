@@ -132,6 +132,39 @@ const getSiteSelectionActivitiesSchema = Yup.object().shape({
   search: Yup.string().optional(),
 });
 
+// Feasibility form question bank definitions (global)
+const listFeasibilityFormQuestionsSchema = Yup.object().shape({
+  search: Yup.string().optional(),
+  category: Yup.string().optional(),
+  question_type: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  is_active: Yup.boolean().optional().default(true),
+  page: Yup.number().min(0).optional().default(0),
+  limit: Yup.number().min(1).max(1000).optional().default(1000),
+  sort_by: Yup.string().optional().default("created_at"),
+  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("asc"),
+});
+
+const addFeasibilityFormQuestionSchema = Yup.object().shape({
+  question_id: Yup.string()
+    .required()
+    .min(1)
+    .max(100)
+    .matches(/^[a-z0-9_]+$/, "question_id must match ^[a-z0-9_]+$")
+    .trim(),
+  question_text: Yup.string().required().min(1),
+  question_type: Yup.string().required().min(1).max(50),
+  helper_text: Yup.string().optional().nullable(),
+
+  options: Yup.object().optional().nullable(),
+  validation_rules: Yup.object().optional().nullable(),
+  default_value: Yup.mixed<any>().optional().nullable(),
+
+  category: Yup.string().optional().nullable(),
+  tags: Yup.array().of(Yup.string()).optional().nullable(),
+  is_active: Yup.boolean().optional().default(true),
+});
+
 // Feasibility form definitions (org-scoped)
 const listFeasibilityFormOrgSchema = Yup.object().shape({
   site_selection_id: Yup.number().optional(),
@@ -501,6 +534,31 @@ export interface SiteSearchListResponse {
   sites: SiteSearchItem[];
   pagination: Record<string, any>;
 }
+
+export interface FeasibilityFormQuestionListItem {
+  id: string;
+  question_text: string;
+  question_type: string;
+  helper_text?: string | null;
+  options: Record<string, any>;
+  validation_rules: Record<string, any>;
+  default_value: any;
+  category?: string | null;
+  tags: string[];
+  is_active: boolean;
+  usage_count: number;
+  created_at: string; // ISO
+  updated_at: string; // ISO
+}
+
+export interface FeasibilityFormQuestionListResponse {
+  questions: FeasibilityFormQuestionListItem[];
+  pagination: Record<string, any>;
+}
+
+export type AddFeasibilityFormQuestionResponse = {
+  question: FeasibilityFormQuestionListItem;
+};
 
 export interface FeasibilityFormOrgListItem {
   form_uq_id: string;
@@ -1374,6 +1432,126 @@ export const getSiteSelectionActivities = async (
         "An unexpected error occurred while fetching site selection activities"
       );
     }
+  }
+};
+
+export type ListFeasibilityFormQuestionsParams = {
+  search?: string;
+  category?: string;
+  question_type?: string[];
+  tags?: string[];
+  is_active?: boolean;
+  page?: number; // 0-based
+  limit?: number;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+};
+
+export const listFeasibilityFormQuestions = async (
+  params: ListFeasibilityFormQuestionsParams = {}
+): Promise<FeasibilityFormQuestionListResponse> => {
+  try {
+    const validated = await listFeasibilityFormQuestionsSchema.validate(params);
+
+    const {
+      search,
+      category,
+      question_type,
+      tags,
+      is_active = true,
+      page = 0,
+      limit = 1000,
+      sort_by = "created_at",
+      sort_dir = "asc",
+    } = validated;
+
+    const queryParams: Record<string, any> = {
+      page,
+      limit,
+      sort_by,
+      sort_dir,
+    };
+
+    if (search) queryParams.search = search;
+    if (category) queryParams.category = category;
+    if (typeof is_active === "boolean") queryParams.is_active = is_active;
+
+    // FastAPI expects list params as repeated query params (e.g., question_type=a&question_type=b)
+    if (question_type && question_type.length > 0) {
+      queryParams.question_type = question_type;
+    }
+
+    // Backend uses alias tags[]
+    if (tags && tags.length > 0) {
+      queryParams["tags[]"] = tags;
+    }
+
+    const response = await apbApiClient.get(
+      "/site-selection/feasibility/form/questions/list",
+      { params: queryParams }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch feasibility form questions"
+      );
+    }
+
+    return responseData?.data as FeasibilityFormQuestionListResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while fetching feasibility form questions"
+    );
+  }
+};
+
+export type AddFeasibilityFormQuestionParams = {
+  question_id: string;
+  question_text: string;
+  question_type: string;
+  helper_text?: string | null;
+
+  options?: Record<string, any> | null;
+  validation_rules?: Record<string, any> | null;
+  default_value?: any | null;
+
+  category?: string | null;
+  tags?: string[] | null;
+  is_active?: boolean;
+};
+
+export const addFeasibilityFormQuestion = async (
+  payload: AddFeasibilityFormQuestionParams
+): Promise<FeasibilityFormQuestionListItem> => {
+  try {
+    const validated = await addFeasibilityFormQuestionSchema.validate(payload);
+
+    const response = await apbApiClient.post(
+      "/site-selection/feasibility/form/questions/add",
+      validated
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to create feasibility form question"
+      );
+    }
+
+    return responseData?.data?.question as FeasibilityFormQuestionListItem;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while creating feasibility form question"
+    );
   }
 };
 
