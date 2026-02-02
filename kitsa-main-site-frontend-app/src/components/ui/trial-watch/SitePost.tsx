@@ -191,20 +191,20 @@ const SitePost = ({
 
       <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         {/* Engagement Stats */}
-        <div className="flex items-center gap-6 text-sm text-gray-500">
-          <span className="flex items-center gap-1.5">
+        <div className="flex flex-wrap sm:justify-center items-center text-sm text-gray-500 w-full gap-1">
+          <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <ThumbsUp className="h-4 w-4" />
             {engagement.likes} likes
           </span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <MessageCircle className="h-4 w-4" />
             {engagement.comments} comments
           </span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <Repeat2 className="h-4 w-4" />
             {engagement.reposts || 0} reposts
           </span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <Bookmark className="h-4 w-4" />
             {engagement.saves || 0} saves
           </span>
@@ -213,12 +213,12 @@ const SitePost = ({
         <div className="border-t border-gray-200 w-full"></div>
 
         {/* Action Buttons */}
-        <div className="flex w-full gap-1">
+        <div className="flex flex-wrap sm:flex-nowrap sm:justify-center w-full gap-1">
           <Button
             variant="tertiary"
             title="Like"
             size="small"
-            className="flex-1 border-none"
+            className="border-none"
             startIcon={
               <ThumbsUp
                 className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
@@ -230,14 +230,14 @@ const SitePost = ({
             variant="tertiary"
             title="Comment"
             size="small"
-            className="flex-1 border-none"
+            className="border-none"
             startIcon={<MessageCircle className="h-4 w-4" />}
           />
           <Button
             variant="tertiary"
             title="Repost"
             size="small"
-            className="flex-1 border-none"
+            className="border-none"
             startIcon={
               <Repeat2
                 className={`h-4 w-4 ${isReposted ? "fill-current" : ""}`}
