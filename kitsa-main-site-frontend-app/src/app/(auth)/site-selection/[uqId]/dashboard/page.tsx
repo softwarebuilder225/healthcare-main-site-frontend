@@ -388,6 +388,7 @@ export default function SiteSelectionDashboardPage() {
       try {
         const resp = await listFeasibilityFormOrg({
           site_selection_id,
+          status: ["active"],
           limit: 1000,
           page: 0,
           sort_by: "updated_at",
@@ -413,10 +414,12 @@ export default function SiteSelectionDashboardPage() {
   }, [siteSelectionId]);
 
   const feasibilityFormOptions = useMemo(() => {
-    return feasibilityForms.map((f) => ({
-      label: f.title,
-      value: f.form_uq_id,
-    }));
+    return feasibilityForms
+      .filter((f) => String(f.status || "").toLowerCase() === "active")
+      .map((f) => ({
+        label: f.title,
+        value: f.form_uq_id,
+      }));
   }, [feasibilityForms]);
 
   const handleOpenSendFeasibilityModal = () => {
