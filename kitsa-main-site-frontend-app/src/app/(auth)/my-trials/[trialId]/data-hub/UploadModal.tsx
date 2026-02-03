@@ -4,46 +4,61 @@ import React, { useState, useEffect } from "react";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
+import FileUploader from "@/components/ui/FileUploader";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Autocomplete from "@/components/ui/Autocomplete";
 
-// Inline file picker to match TextField height
-const InlineFilePicker: React.FC<{
+const ALLOWED_UPLOAD_TYPES = ["PDF", "DOC", "DOCX"] as const;
+
+const DocumentDropzone: React.FC<{
   id: string | number;
   value: File | null;
   onChange: (file: File) => void;
   disabled?: boolean;
-  currentFileName?: string; // NEW: show current file name when no new file selected
-}> = ({ id, value, onChange, disabled, currentFileName }) => {
-  const inputId = `inline-file-${id}`;
-  const displayName = value?.name ?? currentFileName ?? "Select file...";
+  currentFileName?: string;
+  compact?: boolean;
+}> = ({ id, value, onChange, disabled, currentFileName, compact = false }) => {
+  const displayName = value?.name || currentFileName || "";
+  const hasFileName = Boolean(displayName);
+
   return (
-    <div className="w-full">
-      <input
-        id={inputId}
-        type="file"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onChange(file);
-        }}
-        disabled={disabled}
-        accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      />
-      <label htmlFor={inputId} className="w-full">
-        <div
-          className={`flex items-center justify-between shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-[10px] px-3 h-10 cursor-pointer ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
-          title={displayName}
-        >
-          <span className={`text-sm ${displayName ? "text-gray-800 truncate" : "text-gray-500"}`}>
-            {displayName}
-          </span>
-          <span className="text-xs text-[#1677ff]">Browse</span>
+    <FileUploader
+      name={`document-upload-${id}`}
+      types={[...ALLOWED_UPLOAD_TYPES]}
+      handleChange={onChange}
+      disabled={disabled}
+      compact={compact}
+      className={compact ? "h-10 flex items-center justify-center" : ""}
+    >
+      {compact ? (
+        <div className="w-full px-2 flex items-center justify-between gap-3">
+          <div
+            className={`text-sm truncate ${hasFileName ? "text-gray-900" : "text-gray-600"}`}
+            title={hasFileName ? displayName : undefined}
+          >
+            {hasFileName ? displayName : "Drag & drop or click to upload (PDF, DOC, DOCX)"}
+          </div>
+          <div className="text-xs text-blue-600 whitespace-nowrap">
+            {hasFileName ? "Change" : "Browse"}
+          </div>
         </div>
-      </label>
-    </div>
+      ) : (
+        <div className="space-y-2">
+          <div className="text-sm text-gray-600">
+            <span className="font-medium text-blue-600">Click to upload</span> or drag and drop
+          </div>
+          <div className="text-xs text-gray-500">PDF, DOC, DOCX</div>
+          {hasFileName && (
+            <div className="text-sm text-gray-900 truncate" title={displayName}>
+              {value ? "Selected: " : "Current: "}
+              <span className="font-medium">{displayName}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </FileUploader>
   );
 };
 
@@ -229,10 +244,12 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                   <label className="block text-sm font-medium text-gray-900 mb-1">
                     Upload File <span className="text-red-500">*</span>
                   </label>
-                  <InlineFilePicker
+                  <DocumentDropzone
                     id={entry.id}
                     value={entry.file}
                     onChange={(file) => handleFileChange(entry.id, file)}
+                    disabled={saving}
+                    compact
                   />
                 </div>
                 <div className="col-span-1 flex items-end mt-6">
@@ -267,11 +284,12 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                   <label className="block text-sm font-medium text-gray-900 mb-1">
                     Upload File
                   </label>
-                  <InlineFilePicker
+                  <DocumentDropzone
                     id={entry.id}
                     value={entry.file}
                     currentFileName={entry.currentFileName}
                     onChange={(file) => handleFileChange(entry.id, file)}
+                    disabled={saving}
                   />
                   <p className="mt-1 text-xs text-gray-500">
                     Select a file to replace the existing upload. Supported types: PDF, DOC, DOCX
@@ -370,7 +388,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={mode === "edit" ? "Edit Document" : "Upload Files"}
-      size="lg"
+      size="xl"
       footer={footer}
     >
       {body}

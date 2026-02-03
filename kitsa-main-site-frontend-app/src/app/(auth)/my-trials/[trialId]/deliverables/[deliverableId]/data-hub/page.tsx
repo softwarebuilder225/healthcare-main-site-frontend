@@ -84,8 +84,8 @@ const toHubRow = (
     s3_url: item.s3_url || undefined,
     associatedDeliverables: Array.isArray(item.associated_deliverables)
       ? (item.associated_deliverables
-          .map((dId: number) => pick(Number(dId)))
-          .filter(Boolean) as any[])
+        .map((dId: number) => pick(Number(dId)))
+        .filter(Boolean) as any[])
       : [],
   };
 };
@@ -354,8 +354,8 @@ export default function MyTrialDataHubPage({
             deliverableId !== undefined && !Number.isNaN(deliverableId)
               ? [Number(deliverableId)]
               : (entry.associatedDeliverables || [])
-                  .map((opt) => Number(opt?.value ?? opt?.id))
-                  .filter((n) => !Number.isNaN(n));
+                .map((opt) => Number(opt?.value ?? opt?.id))
+                .filter((n) => !Number.isNaN(n));
 
           return {
             entry,
@@ -537,8 +537,8 @@ export default function MyTrialDataHubPage({
               const next = Array.isArray(selected)
                 ? selected
                 : selected
-                ? [selected]
-                : [];
+                  ? [selected]
+                  : [];
               setHubRows((prev) =>
                 prev.map((r) =>
                   r.id === row.id ? { ...r, associatedDeliverables: next } : r
@@ -683,13 +683,13 @@ export default function MyTrialDataHubPage({
 
   const tabs = showDeliverableTab
     ? [
-        {
-          key: "deliverable",
-          label: deliverableName || "Deliverable",
-          count: deliverableRows.length,
-        },
-        { key: "all", label: "All Data", count: hubRows.length },
-      ]
+      {
+        key: "deliverable",
+        label: deliverableName || "Deliverable",
+        count: deliverableRows.length,
+      },
+      { key: "all", label: "All Data", count: hubRows.length },
+    ]
     : [{ key: "all", label: "All Data", count: hubRows.length }];
 
   // Only update local state on tab click; DO NOT navigate (prevents reload and losing deliverableId)
@@ -709,8 +709,8 @@ export default function MyTrialDataHubPage({
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-              ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-              : trialDetails.trial_id
+                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+                : trialDetails.trial_id
           }
           subheading="Data Hub"
         />
@@ -725,18 +725,16 @@ export default function MyTrialDataHubPage({
                   key={t.key}
                   type="button"
                   onClick={() => handleTabClick(t.key as "deliverable" | "all")}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                    isActive
+                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
                       ? "border-blue-500 text-blue-600"
                       : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                  }`}
+                    }`}
                 >
                   {t.label}
                   {typeof t.count === "number" && (
                     <span
-                      className={`ml-2 text-xs ${
-                        isActive ? "text-blue-500" : "text-gray-400"
-                      }`}
+                      className={`ml-2 text-xs ${isActive ? "text-blue-500" : "text-gray-400"
+                        }`}
                     >
                       ({t.count})
                     </span>
@@ -753,15 +751,13 @@ export default function MyTrialDataHubPage({
           </div>
         ) : (
           <div className="space-y-6">
-            {activeTab === "all" && (
-              <div className="flex justify-end">
-                <Button
-                  variant="secondary"
-                  title="Upload File"
-                  onClick={() => setUploadModalOpen(true)}
-                />
-              </div>
-            )}
+            <div className="flex justify-end">
+              <Button
+                variant="secondary"
+                title="Upload File"
+                onClick={() => setUploadModalOpen(true)}
+              />
+            </div>
             {/* Tab content */}
             <section className="border border-gray-200 rounded-lg p-4">
               {activeTab === "all" && (
@@ -771,10 +767,10 @@ export default function MyTrialDataHubPage({
                   data={pagedHubRows}
                   loading={false}
                   filters={[]}
-                  onFilterChange={() => {}}
-                  onApplyFilters={() => {}}
-                  onResetFilters={() => {}}
-                  onRemoveFilter={() => {}}
+                  onFilterChange={() => { }}
+                  onApplyFilters={() => { }}
+                  onResetFilters={() => { }}
+                  onRemoveFilter={() => { }}
                   pagination={hubPagination}
                   // Optional top-right header button slot
                   headerButton={{
@@ -797,10 +793,10 @@ export default function MyTrialDataHubPage({
                     data={deliverableRows} // NOT using pagedDeliverableRows
                     loading={false}
                     filters={[]}
-                    onFilterChange={() => {}}
-                    onApplyFilters={() => {}}
-                    onResetFilters={() => {}}
-                    onRemoveFilter={() => {}}
+                    onFilterChange={() => { }}
+                    onApplyFilters={() => { }}
+                    onResetFilters={() => { }}
+                    onRemoveFilter={() => { }}
                     pagination={{
                       ...hubPagination,
                       total: deliverableRows.length,
@@ -825,14 +821,14 @@ export default function MyTrialDataHubPage({
         initialRow={
           editingRow
             ? {
-                id: editingRow.id,
-                title: editingRow.title,
-                category: editingRow.category,
-                tags: editingRow.tags || [],
-                notes: editingRow.notes || "",
-                file_name: editingRow.file_name || "",
-                associatedDeliverables: editingRow.associatedDeliverables || [],
-              }
+              id: editingRow.id,
+              title: editingRow.title,
+              category: editingRow.category,
+              tags: editingRow.tags || [],
+              notes: editingRow.notes || "",
+              file_name: editingRow.file_name || "",
+              associatedDeliverables: editingRow.associatedDeliverables || [],
+            }
             : null
         }
         tagOptions={availableTags.map((t) => String(t.value))}
