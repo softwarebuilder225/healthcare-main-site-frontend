@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { CaretDownOutlined } from "@ant-design/icons";
 import { twMerge } from "tailwind-merge";
 
@@ -51,31 +52,65 @@ const StatusCell: React.FC<StatusCellProps> = ({
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [menuPosition, setMenuPosition] = useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
 
   const currentStatus = useMemo(
     () => (availableStatus || []).find((s) => s.value === status),
     [status, availableStatus]
   );
 
-  // Close dropdown on outside click
+  const updateMenuPosition = useCallback(() => {
+    if (typeof window === "undefined") return;
+
+    const anchor = buttonRef.current ?? dropdownRef.current;
+    if (!anchor) return;
+
+    const rect = anchor.getBoundingClientRect();
+    setMenuPosition({
+      top: rect.bottom + 4,
+      left: rect.left,
+      width: rect.width,
+    });
+  }, []);
+
+  // Close dropdown on outside click (supports portal)
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
+      const target = event.target as Node;
+
+      if (dropdownRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+
+      setOpen(false);
     }
-    if (open) {
-      document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-    }
+
+    if (!open) return;
+
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [open]);
+
+  // Keep portal menu aligned to the trigger even inside scroll containers
+  useEffect(() => {
+    if (!open) return;
+    updateMenuPosition();
+
+    const onReposition = () => updateMenuPosition();
+    window.addEventListener("resize", onReposition);
+    window.addEventListener("scroll", onReposition, true);
+    return () => {
+      window.removeEventListener("resize", onReposition);
+      window.removeEventListener("scroll", onReposition, true);
+    };
+  }, [open, updateMenuPosition]);
 
   const handleSelect = async (newValue: string) => {
     if (readonly || !api || !buildPayload) return;
@@ -116,6 +151,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
       onClick={(e) => e.stopPropagation()}
     >
       <button
+        ref={buttonRef}
         type="button"
         className={`w-full flex items-center justify-between px-2 py-1 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${
           open ? "ring-2 ring-blue-400" : ""
@@ -140,31 +176,44 @@ const StatusCell: React.FC<StatusCellProps> = ({
         </span>
       </button>
 
-      {open && !saving && !readonly && availableStatus && (
-        <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-2 max-h-60 overflow-auto animate-fade-in">
-          {availableStatus.map((s) => (
-            <button
-              key={s.value}
-              type="button"
-              className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
-                status === s.value ? "bg-blue-50" : ""
-              }`}
-              onClick={() => handleSelect(s.value)}
-              tabIndex={0}
-            >
-              <Chip
-                status={s.value || "draft"}
-                label={s.label || "Draft"}
-                className={
-                  !s.value
-                    ? "bg-gray-100 text-gray-500 border border-gray-200"
-                    : ""
-                }
-              />
-            </button>
-          ))}
-        </div>
-      )}
+      {open && !saving && !readonly && availableStatus && typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="bg-white border border-gray-200 rounded-lg shadow-lg py-2 max-h-60 overflow-auto animate-fade-in"
+            style={{
+              position: "fixed",
+              zIndex: 9999,
+              top: menuPosition?.top ?? 0,
+              left: menuPosition?.left ?? 0,
+              width: menuPosition?.width ?? undefined,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {availableStatus.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
+                  status === s.value ? "bg-blue-50" : ""
+                }`}
+                onClick={() => handleSelect(s.value)}
+                tabIndex={0}
+              >
+                <Chip
+                  status={s.value || "draft"}
+                  label={s.label || "Draft"}
+                  className={
+                    !s.value
+                      ? "bg-gray-100 text-gray-500 border border-gray-200"
+                      : ""
+                  }
+                />
+              </button>
+            ))}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
