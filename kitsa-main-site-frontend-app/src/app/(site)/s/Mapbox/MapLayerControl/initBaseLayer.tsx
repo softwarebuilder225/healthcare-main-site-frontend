@@ -62,7 +62,7 @@ const createMapState = () => {
     if (!originalScrollZoomHandler) {
       const mapAny = map as any;
       originalScrollZoomHandler = mapAny._onScrollZoom;
-      mapAny._onScrollZoom = () => {};
+      mapAny._onScrollZoom = () => { };
     }
 
     [
@@ -388,7 +388,7 @@ const createPopupHeader = (
     fill: isFilled ? "#9CA3AF" : "none",
     color: "#9CA3AF",
   });
-  
+
   const closeIcon = renderIcon(X, {
     size: 16,
     color: "#9CA3AF",
@@ -499,9 +499,8 @@ const createNavigationSection = (
 
   return `
     <div class="mt-4 border-t border-gray-200 pt-3 px-4 pb-4">
-      <div class="text-xs text-gray-500 mb-2">Facility ${
-        currentIndex + 1
-      } of ${totalCount} at this location</div>
+      <div class="text-xs text-gray-500 mb-2">Facility ${currentIndex + 1
+    } of ${totalCount} at this location</div>
       <div class="flex justify-between">
         <button class="bg-gray-100 border-0 rounded px-3 py-1 text-xs text-gray-600 cursor-pointer transition-colors hover:bg-gray-200 flex items-center gap-1" 
                 data-action="prev" onclick="event.stopPropagation()">
@@ -564,11 +563,11 @@ const createPopupContent = (
       ${createPopupHeader(name, siteId, userId, heartFill)}
       ${createAddressSection(address)}
       ${createStatsSection(
-        currentlyRecruiting,
-        sponsorRelationships,
-        conditions,
-        totalTrials
-      )}
+    currentlyRecruiting,
+    sponsorRelationships,
+    conditions,
+    totalTrials
+  )}
       ${isMultiPoint ? createNavigationSection(currentIndex, totalCount) : ""}
     </div>
   `;
@@ -603,13 +602,19 @@ const createEventHandlers = (
   const showPinnedPopup = (feature: Feature, lngLat: mapboxgl.LngLat) => {
     mapState.setIsPinned(true);
     mapState.setPinnedFeatureId(feature.properties?.i);
-    mapState.disableMapZoom(map);
+    // Don't disable map zoom - allow map interactions even when popup is open
+    // mapState.disableMapZoom(map);
 
     const coordinates = extractCoordinates(feature, lngLat);
     const content = createPopupContent(feature, userId);
 
     if (popup.isOpen()) popup.remove();
     popup.setLngLat(coordinates).setHTML(content).addTo(map);
+
+    // Explicitly ensure map handlers are enabled after popup is added
+    setTimeout(() => {
+      mapState.enableMapZoom(map);
+    }, 0);
   };
 
   const showHoverPopup = (feature: Feature, lngLat: mapboxgl.LngLat) => {
@@ -645,7 +650,7 @@ const createEventHandlers = (
     if (mapState.getIsHighlightFromList()) {
       return;
     }
-    
+
     const featureId = feature.properties?.i;
     if (featureId !== undefined) {
       safeSetFeatureState(map, featureId, sourceLayer, { highlight: false });
@@ -1017,10 +1022,10 @@ if (typeof window !== "undefined") {
     const styleElement = document.createElement("style");
     styleElement.id = styleId;
     styleElement.textContent = `
-      .facility-popup { width: 220px !important; min-width: 220px !important; max-width: 220px !important; z-index: 999 !important; pointer-events: auto !important; }
+      .facility-popup { width: 220px !important; min-width: 220px !important; max-width: 220px !important; z-index: 999 !important; pointer-events: none !important; }
       .facility-popup .mapboxgl-popup-content { padding: 0 !important; border-radius: 16px !important; overflow: hidden !important; pointer-events: auto !important; box-shadow: none; background: transparent; }
-      .facility-popup .mapboxgl-popup-tip { border-width: 10px !important; z-index: 999 !important; }
-      .mapboxgl-popup { z-index: 999 !important; }
+      .facility-popup .mapboxgl-popup-tip { border-width: 10px !important; z-index: 999 !important; pointer-events: none !important; }
+      .mapboxgl-popup { z-index: 999 !important; pointer-events: none !important; }
       .mapboxgl-popup-anchor-top .mapboxgl-popup-tip, .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip, .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip { border-bottom-color: white !important; }
       .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip, .mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip, .mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip { border-top-color: white !important; }
       .mapboxgl-popup-anchor-left .mapboxgl-popup-tip { border-right-color: white !important; }
@@ -1142,7 +1147,7 @@ const initBaseLayer = async (
       mapState.setHighlightedSiteId(siteId);
       mapState.setIsHighlightFromList(true);
       mapState.setCurrentHighlightedId(siteId);
-      
+
       // Show the highlighted marker in the separate highlight layer (on top)
       try {
         if (mapInstance.getLayer("base_layer-highlight")) {
@@ -1171,7 +1176,7 @@ const initBaseLayer = async (
       mapState.setHighlightedSiteId(undefined);
       mapState.setIsHighlightFromList(false);
       mapState.setCurrentHighlightedId(undefined);
-      
+
       // Hide the highlight layer
       try {
         if (mapInstance.getLayer("base_layer-highlight")) {
@@ -1310,11 +1315,17 @@ const initBaseLayer = async (
       const lngLat = new mapboxgl.LngLat(coordinates[0], coordinates[1]);
       mapState.setIsPinned(true);
       mapState.setPinnedFeatureId(feature.properties?.i);
-      mapState.disableMapZoom(mapInstance);
+      // Don't disable map zoom when popup is opened from site list - allow map interactions
 
       const content = createPopupContent(feature, currentUserId);
       if (popupInstance.isOpen()) popupInstance.remove();
       popupInstance.setLngLat(lngLat).setHTML(content).addTo(mapInstance);
+
+      // Explicitly ensure map handlers are enabled after popup is added
+      // Use setTimeout to ensure it runs after Mapbox has finished its initialization
+      setTimeout(() => {
+        mapState.enableMapZoom(mapInstance);
+      }, 0);
     } catch (error) {
       console.warn("Error showing site popup:", error, "siteId:", siteId);
     }
