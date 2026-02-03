@@ -192,7 +192,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
     );
   }
 
-  if (item.type === "notes") {
+  if (item.type === "textarea") {
     return (
       <textarea
         className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none"

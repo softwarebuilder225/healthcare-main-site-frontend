@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type PaletteElementType =
   | "text_field"
-  | "notes"
+  | "textarea"
   | "date_picker"
   | "time"
   | "radio"

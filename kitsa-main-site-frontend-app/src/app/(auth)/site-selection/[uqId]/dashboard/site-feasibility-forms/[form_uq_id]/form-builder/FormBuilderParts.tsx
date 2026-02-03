@@ -293,12 +293,13 @@ export function SortableBuiltItem({
       ) : (
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="flex items-start gap-3">
-              <div className="w-32 shrink-0 text-sm font-semibold text-gray-900 whitespace-normal break-words leading-snug">
-                {item.label}
-              </div>
-              <div className="min-w-0 flex-1">
-                {item.type === "notes" ? (
+            <div className="text-sm font-semibold text-gray-900 whitespace-normal break-words leading-snug">
+              {item.label}
+              {item.required ? <span className="text-red-600"> *</span> : null}
+            </div>
+
+            <div className="mt-2 min-w-0">
+              {item.type === "textarea" ? (
                   React.createElement("textarea", {
                     className:
                       "w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none",
@@ -330,7 +331,7 @@ export function SortableBuiltItem({
                   </div>
                 ) : item.type === "radio" ? (
                   <div className="py-2 space-y-3">
-                    {(item.items || ["Button 1", "Button 2"]).slice(0, 2).map((opt) => (
+                    {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
                       <label key={opt} className="flex items-start gap-3 text-sm text-gray-900">
                         <input type="radio" className="mt-0.5 h-4 w-4 border-gray-300" disabled />
                         <span className="min-w-0 break-words leading-tight">{opt}</span>
@@ -339,17 +340,17 @@ export function SortableBuiltItem({
                   </div>
                 ) : item.type === "checklist" ? (
                   <div className="py-2 space-y-5">
-                    {(item.items || ["Check 1", "Check 2"]).slice(0, 2).map((opt) => (
+                    {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
                       <label
                         key={opt}
-                        className="flex items-center gap-4 text-sm text-gray-900"
+                        className="flex items-start gap-3 text-sm text-gray-900"
                       >
                         <input
                           type="checkbox"
-                          className="h-4 w-4 rounded border-gray-300"
+                          className="mt-0.5 h-4 w-4 rounded border-gray-300"
                           disabled
                         />
-                        <span>{opt}</span>
+                        <span className="min-w-0 break-words leading-tight">{opt}</span>
                       </label>
                     ))}
                   </div>
@@ -362,9 +363,10 @@ export function SortableBuiltItem({
                     <select
                       className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
                       disabled
-                      defaultValue={(item.items && item.items[0]) || "Option 1"}
+                      defaultValue={item.items?.[0] ?? ""}
                     >
-                      {(item.items || ["Option 1", "Option 2"]).map((opt) => (
+                      <option value="" />
+                      {(item.items && item.items.length ? item.items : []).map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
                         </option>
@@ -382,7 +384,7 @@ export function SortableBuiltItem({
                         className="h-4 w-4 rounded border-gray-300"
                         disabled
                       />
-                      <span className="text-gray-400">{item.placeholder || "Place Holder Text"}</span>
+                      <span className="min-w-0 break-words text-gray-400">{item.placeholder || ""}</span>
                     </label>
                   </div>
                 ) : item.type === "upload" ? (
@@ -398,7 +400,6 @@ export function SortableBuiltItem({
                     disabled
                   />
                 )}
-              </div>
             </div>
           </div>
 

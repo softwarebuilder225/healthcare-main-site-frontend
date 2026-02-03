@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
-import Modal from "@/components/ui/Modal";
 import SearchableDropdownField, {
   type SearchableDropdownFieldOption,
 } from "@/components/ui/SearchableDropdownField";
@@ -19,6 +18,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import TextField from "@/components/ui/TextField";
 import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import {
   CalendarOutlined,
@@ -43,7 +43,15 @@ import {
 } from "@ant-design/icons";
 
 import { uid, type BuiltItem, type PaletteElement, type PaletteElementType } from "@/types/form-builder";
-import { editFeasibilityFormOrg, getFeasibilityFormOrg, getSiteSelectionDetail, publishFeasibilityFormOrg } from "@/app/api/site-selection";
+import {
+  addFeasibilityFormQuestion,
+  editFeasibilityFormOrg,
+  getFeasibilityFormOrg,
+  getSiteSelectionDetail,
+  listFeasibilityFormQuestions,
+  publishFeasibilityFormOrg,
+  type FeasibilityFormQuestionListItem,
+} from "@/app/api/site-selection";
 import {
   BuiltFormDropzone,
   FieldsetInput,
@@ -55,6 +63,10 @@ import {
   SortableWorkflowStepContainer,
 } from "./FormBuilderParts";
 import { FormPreviewModal } from "./FormPreviewModal";
+import {
+  RegisterNewFieldModal,
+  type RegisterNewFieldFormData,
+} from "./RegisterNewFieldModal";
 
 export default function SiteFeasibilityFormsBuilderPage() {
   const router = useRouter();
@@ -200,7 +212,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
         return "text_field";
       case "notes":
       case "textarea":
-        return "notes";
+        return "textarea";
       case "date_picker":
       case "date":
         return "date_picker";
@@ -254,8 +266,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
         return {
           id: stepId,
-          heading: String(s?.heading || s?.title || "Container Heading"),
-          subheading: String(s?.subheading || "Container SubHeading"),
+          heading: String(s?.heading || s?.title || ""),
+          subheading: String(s?.subheading || ""),
           items,
         } as WorkflowStep;
       });
@@ -287,8 +299,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
         return {
           id: stepId,
-          heading: String(s?.title || s?.heading || "Container Heading"),
-          subheading: String(s?.subheading || "Container SubHeading"),
+          heading: String(s?.title || s?.heading || ""),
+          subheading: String(s?.subheading || ""),
           items,
         } as WorkflowStep;
       });
@@ -308,7 +320,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
     () => ({
       text: [
         { type: "text_field", title: "Text Field", icon: <EditOutlined /> },
-        { type: "notes", title: "Notes", icon: <FileTextOutlined /> },
+        { type: "textarea", title: "Textarea", icon: <FileTextOutlined /> },
       ],
       date: [
         { type: "date_picker", title: "Date Picker", icon: <CalendarOutlined /> },
@@ -381,62 +393,145 @@ export default function SiteFeasibilityFormsBuilderPage() {
   };
 
   const [isRegisterFieldModalOpen, setIsRegisterFieldModalOpen] = useState(false);
-  const [registerFieldLabel, setRegisterFieldLabel] = useState("");
-  const [registerFieldKey, setRegisterFieldKey] = useState("");
-  const [registerFieldError, setRegisterFieldError] = useState<string | null>(null);
+  const [registerFieldInitial, setRegisterFieldInitial] = useState<{
+    fieldType: PaletteElementType;
+    label: string;
+    key: string;
+  }>({ fieldType: "text_field", label: "", key: "" });
+  const registerFieldTypeOptions = useMemo(
+    () =>
+      [
+        { value: "text_field", label: "Text Field" },
+        { value: "textarea", label: "Textarea" },
+        { value: "date_picker", label: "Date Picker" },
+        { value: "time", label: "Time" },
+        { value: "radio", label: "Radio" },
+        { value: "toggle", label: "Toggle" },
+        { value: "checklist", label: "Checklist" },
+        { value: "dropdown", label: "Dropdown" },
+        { value: "checkbox", label: "Checkbox" },
+        { value: "upload", label: "Upload" },
+      ] as Array<{ value: PaletteElementType; label: string }>,
+    []
+  );
+
+  const normalizeTagList = (raw: string[]) => {
+    const normalized = raw
+      .map((x) => String(x ?? "").trim())
+      .filter(Boolean);
+    return Array.from(new Set(normalized));
+  };
+
+  const tryParseJsonOrString = (raw: string): any => {
+    const trimmed = raw.trim();
+    if (!trimmed) return undefined;
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return trimmed;
+    }
+  };
 
   const [availableFieldsByType, setAvailableFieldsByType] = useState<
     Partial<Record<PaletteElementType, SearchableDropdownFieldOption[]>>
-  >(() => ({
-    text_field: [
-      { label: "Site Name", key: "site_name" },
-      { label: "Principal Investigator", key: "principal_investigator_name" },
-    ],
-    notes: [
-      { label: "Description", key: "description" },
-      { label: "Comments", key: "comments" },
-    ],
-    date_picker: [
-      { label: "Start Date", key: "start_date" },
-      { label: "End Date", key: "end_date" },
-    ],
-    time: [
-      { label: "Start Time", key: "start_time" },
-      { label: "End Time", key: "end_time" },
-    ],
-    radio: [
-      {
-        label: "Study Type",
-        key: "study_type",
-        options: ["Observational", "Experimental", "Survey"],
-      },
-    ],
-    checklist: [
-      {
-        label: "Data Collection Methods",
-        key: "data_collection_methods",
-        options: [
-          "Interviews",
-          "Surveys",
-          "Field Observations",
-          "Laboratory Analysis",
-        ],
-      },
-    ],
-    dropdown: [
-      {
-        label: "Funding Source",
-        key: "funding_source",
-        options: ["Government", "Private", "University", "Non-Profit"],
-      },
-    ],
-    upload: [
-      { label: "Upload Protocol Document", key: "protocol_document" },
-      { label: "Upload Consent Form", key: "consent_form" },
-    ],
-    checkbox: [{ label: "HIPAA Compliant", key: "hipaa_compliant" }],
-    toggle: [{ label: "Requires Follow-up", key: "requires_follow_up" }],
-  }));
+  >(() => ({}));
+
+  const [questionBankTagOptions, setQuestionBankTagOptions] = useState<
+    Array<{ value: string; label: string }>
+  >([]);
+
+  const extractQuestionOptions = (raw: any): string[] | undefined => {
+    if (!raw) return undefined;
+    if (Array.isArray(raw)) {
+      const arr = raw.map((x) => String(x ?? "").trim()).filter(Boolean);
+      return arr.length ? arr : undefined;
+    }
+    if (typeof raw !== "object") return undefined;
+
+    const candidate =
+      (raw as any).options ??
+      (raw as any).choices ??
+      (raw as any).items ??
+      (raw as any).values;
+
+    if (Array.isArray(candidate)) {
+      const arr = candidate.map((x: any) => String(x ?? "").trim()).filter(Boolean);
+      return arr.length ? arr : undefined;
+    }
+
+    if (typeof candidate === "string") {
+      const arr = candidate
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      return arr.length ? arr : undefined;
+    }
+
+    return undefined;
+  };
+
+  const buildAvailableFieldsFromQuestions = (
+    questions: FeasibilityFormQuestionListItem[]
+  ): Partial<Record<PaletteElementType, SearchableDropdownFieldOption[]>> => {
+    const next: Partial<Record<PaletteElementType, SearchableDropdownFieldOption[]>> = {};
+
+    for (const q of questions) {
+      const paletteType = toPaletteType((q as any).question_type);
+      const key = String((q as any).id || (q as any).question_id || "").trim();
+      const label = String((q as any).question_text || (q as any).label || "").trim();
+      if (!key || !label) continue;
+
+      const opt: SearchableDropdownFieldOption = {
+        key,
+        label,
+        options: extractQuestionOptions((q as any).options),
+      };
+
+      const existing = (next[paletteType] || []) as SearchableDropdownFieldOption[];
+      if (existing.some((x) => x.key === opt.key)) continue;
+      next[paletteType] = [...existing, opt];
+    }
+
+    (Object.keys(next) as PaletteElementType[]).forEach((t) => {
+      next[t] = (next[t] || []).slice().sort((a, b) => a.label.localeCompare(b.label));
+    });
+
+    return next;
+  };
+
+  const fetchFeasibilityQuestionBank = async () => {
+    try {
+      const resp = await listFeasibilityFormQuestions({
+        is_active: true,
+        limit: 1000,
+        page: 0,
+        sort_by: "created_at",
+        sort_dir: "asc",
+      });
+      const questions = (resp?.questions || []) as FeasibilityFormQuestionListItem[];
+      setAvailableFieldsByType(buildAvailableFieldsFromQuestions(questions));
+
+      const tagSet = new Set<string>();
+      for (const q of questions) {
+        const tags = (q as any)?.tags;
+        if (Array.isArray(tags)) {
+          tags.forEach((t) => {
+            const trimmed = String(t ?? "").trim();
+            if (trimmed) tagSet.add(trimmed);
+          });
+        }
+      }
+      setQuestionBankTagOptions(
+        Array.from(tagSet)
+          .sort((a, b) => a.localeCompare(b))
+          .map((t) => ({ value: t, label: t }))
+      );
+    } catch (err: any) {
+      console.log("Error fetching feasibility form questions:", err?.message);
+      setAvailableFieldsByType({});
+      setQuestionBankTagOptions([]);
+    }
+  };
 
   useEffect(() => {
     if (!selectedItem) {
@@ -454,13 +549,46 @@ export default function SiteFeasibilityFormsBuilderPage() {
       return;
     }
 
+    const normalizePlaceholder = (raw: string) => {
+      const value = String(raw || "");
+      if (!value) return "";
+      if (value.startsWith("Placeholder for ")) return "";
+      if (selectedItem.type === "textarea" && value === "Please write your notes here.") return "";
+      if (selectedItem.type === "date_picker" && value === "MM/DD/YYYY") return "";
+      if (selectedItem.type === "time" && value === "hh:mm aa") return "";
+      if (selectedItem.type === "checkbox" && value === "Placeholder Text") return "";
+      return value;
+    };
+
+    const normalizeListItems = (raw: string[] | undefined) => {
+      if (!raw) return [] as string[];
+      const items = raw.map((x) => String(x ?? "").trim()).filter(Boolean);
+      const isDefaultRadio =
+        selectedItem.type === "radio" &&
+        items.length === 2 &&
+        items[0] === "Button 1" &&
+        items[1] === "Button 2";
+      const isDefaultChecklist =
+        selectedItem.type === "checklist" &&
+        items.length === 2 &&
+        items[0] === "Check 1" &&
+        items[1] === "Check 2";
+      const isDefaultDropdown =
+        selectedItem.type === "dropdown" &&
+        items.length === 2 &&
+        items[0] === "Option 1" &&
+        items[1] === "Option 2";
+      if (isDefaultRadio || isDefaultChecklist || isDefaultDropdown) return [];
+      return items;
+    };
+
     setDraftLabel(selectedItem.label);
     setDraftKey(selectedItem.key);
     setDidSelectAvailableField(false);
-    setDraftPlaceholder(selectedItem.placeholder);
+    setDraftPlaceholder(normalizePlaceholder(selectedItem.placeholder));
     setDraftRequired(selectedItem.required);
     setDraftColSpan(selectedItem.colSpan ?? 12);
-    setDraftItems(selectedItem.items || []);
+    setDraftItems(normalizeListItems(selectedItem.items));
     setDraftNewItemName("");
     setInlineEditingItemIndex(null);
     setInlineEditingItemValue("");
@@ -474,8 +602,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
       return;
     }
 
-    setDraftContainerHeading(selectedStep.heading);
-    setDraftContainerSubheading(selectedStep.subheading);
+    setDraftContainerHeading(selectedStep.heading || "Container Heading");
+    setDraftContainerSubheading(selectedStep.subheading || "Container Sub-Heading");
   }, [selectedItem, selectedStep]);
 
   const previewSteps = useMemo(() => {
@@ -493,7 +621,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
           colSpan: draftColSpan,
           placeholder:
             selectedItem.type === "text_field" ||
-              selectedItem.type === "notes" ||
+              selectedItem.type === "textarea" ||
               selectedItem.type === "checkbox"
               ? draftPlaceholder
               : x.placeholder,
@@ -549,96 +677,132 @@ export default function SiteFeasibilityFormsBuilderPage() {
     const found = fieldOptionsForSelectedType.find((o) => o.key === key) || null;
     if (!key) return found;
 
-    // If the user selected an option from the Available Fields dropdown,
-    // keep that option as the dropdown value even if they later edit Field Label.
-    // (Editing the label should update the built field, not mutate the available-field option.)
-    if (didSelectAvailableField && found) return found;
+    // If the current key matches an available field, always keep the dropdown showing
+    // that option label (even if the user edits the Field Label input).
+    if (found) return found;
 
+    // Otherwise, show a custom value (not tied to the option list).
     return {
-      ...(found || { label: draftLabel || "", key }),
       key,
-      label: draftLabel || found?.label || "",
+      label: draftLabel || "",
     };
-  }, [didSelectAvailableField, draftKey, draftLabel, fieldOptionsForSelectedType, selectedItem]);
+  }, [draftKey, draftLabel, fieldOptionsForSelectedType, selectedItem]);
 
-  const onRegisterNewField = (payload: { label: string; key: string }) => {
-    if (!selectedItem) return;
-    const label = payload.label;
-    const baseKey =
-      toFieldKey(payload.key) || toFieldKey(label) || `${selectedItem.type}_field`;
+  const onRegisterNewField = async (
+    payload: RegisterNewFieldFormData
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!selectedItem) return { ok: false, error: "No selected field context." };
 
-    const existing = new Set(
-      ((availableFieldsByType[selectedItem.type] || []) as SearchableDropdownFieldOption[]).map(
-        (x) => x.key
-      )
-    );
-    usedKeys.forEach((k) => existing.add(k));
+    const label = payload.label.trim();
+    const key = payload.key.trim();
+    if (!label || !key) return { ok: false, error: "Field Label and Question ID are required." };
 
-    let nextKey = baseKey;
-    let i = 2;
-    while (existing.has(nextKey)) {
-      nextKey = `${baseKey}_${i}`;
-      i += 1;
+    const questionType = payload.fieldType;
+    const shouldSendOptions =
+      questionType === "radio" || questionType === "checklist" || questionType === "dropdown";
+
+    let validationRules: any = undefined;
+    const validationRaw = String(payload.validationRulesRaw || "").trim();
+    if (validationRaw) {
+      try {
+        validationRules = JSON.parse(validationRaw);
+      } catch {
+        return { ok: false, error: "Validation Rules must be valid JSON." };
+      }
     }
 
-    const next: SearchableDropdownFieldOption = { label, key: nextKey };
-    setAvailableFieldsByType((prev) => {
-      const current = (prev[selectedItem.type] || []) as SearchableDropdownFieldOption[];
-      return {
-        ...prev,
-        [selectedItem.type]: [...current, next],
-      };
-    });
+    if (payload.required) {
+      if (validationRules === undefined) {
+        validationRules = {};
+      }
+      if (
+        typeof validationRules !== "object" ||
+        validationRules === null ||
+        Array.isArray(validationRules)
+      ) {
+        return {
+          ok: false,
+          error: "Validation Rules must be a JSON object when Required is set.",
+        };
+      }
+      validationRules = { ...(validationRules as any), required: true };
+    }
 
-    setDraftLabel(label);
-    setDraftKey(nextKey);
-    setDidSelectAvailableField(true);
-    if (
-      selectedItem.type === "radio" ||
-      selectedItem.type === "checklist" ||
-      selectedItem.type === "dropdown"
-    ) {
-      setDraftItems([]);
-      setDraftNewItemName("");
-      setInlineEditingItemIndex(null);
-      setInlineEditingItemValue("");
+    const defaultValue = tryParseJsonOrString(payload.defaultValueRaw);
+    const tags = payload.tags.length ? normalizeTagList(payload.tags) : undefined;
+    const category = payload.category.trim() || undefined;
+    const helperText = payload.helperText.trim() || undefined;
+
+    const normalizedOptions = (payload.options || [])
+      .map((x) => String(x ?? "").trim())
+      .filter(Boolean);
+
+    try {
+      await addFeasibilityFormQuestion({
+        question_id: key,
+        question_text: label,
+        question_type: questionType,
+        helper_text: helperText,
+        category,
+        tags,
+        default_value: defaultValue,
+        validation_rules: validationRules,
+        options: shouldSendOptions ? { items: normalizedOptions } : undefined,
+      });
+
+      await fetchFeasibilityQuestionBank();
+
+      // Only auto-select into the currently-edited field if the types match.
+      if (selectedItem.type === questionType) {
+        setDraftLabel(label);
+        setDraftKey(key);
+        setDidSelectAvailableField(true);
+
+        if (shouldSendOptions) {
+          setDraftItems(normalizedOptions);
+          setDraftNewItemName("");
+          setInlineEditingItemIndex(null);
+          setInlineEditingItemValue("");
+        }
+      }
+
+      return { ok: true };
+    } catch (err: any) {
+      return { ok: false, error: err?.message || "Failed to register new field." };
     }
   };
 
   const openRegisterFieldModal = (query: string) => {
     if (!selectedItem) return;
-    setRegisterFieldLabel(query);
-    setRegisterFieldKey(toFieldKey(query));
-    setRegisterFieldError(null);
+    setRegisterFieldInitial({
+      fieldType: selectedItem.type,
+      label: query,
+      key: toFieldKey(query),
+    });
     setIsRegisterFieldModalOpen(true);
   };
 
   const closeRegisterFieldModal = () => {
     setIsRegisterFieldModalOpen(false);
-    setRegisterFieldError(null);
   };
 
-  const registerFieldExistingKeys = useMemo(() => {
-    if (!selectedItem) return new Set<string>();
-    const existing = new Set(
-      ((availableFieldsByType[selectedItem.type] || []) as SearchableDropdownFieldOption[]).map(
-        (x) => x.key
-      )
-    );
-    usedKeys.forEach((k) => existing.add(k));
-    // allow the currently-selected field key
-    existing.delete(selectedItem.key);
-    return existing;
-  }, [availableFieldsByType, selectedItem, usedKeys]);
+  const paletteTypeLabelByValue = useMemo(() => {
+    const map: Partial<Record<PaletteElementType, string>> = {};
+    registerFieldTypeOptions.forEach((o) => {
+      map[o.value] = o.label;
+    });
+    map.divider = map.divider || "Divider";
+    return map;
+  }, [registerFieldTypeOptions]);
 
-  const canRegisterField = useMemo(() => {
-    if (!selectedItem) return false;
-    const label = registerFieldLabel.trim();
-    const key = toFieldKey(registerFieldKey);
-    if (!label || !key) return false;
-    if (registerFieldExistingKeys.has(key)) return false;
-    return true;
-  }, [registerFieldExistingKeys, registerFieldKey, registerFieldLabel, selectedItem]);
+  const registerFieldExistingKeys = useMemo(() => {
+    const existing = new Set<string>();
+    (Object.values(availableFieldsByType) as SearchableDropdownFieldOption[][]).forEach((arr) => {
+      (arr || []).forEach((x) => existing.add(x.key));
+    });
+    usedKeys.forEach((k) => existing.add(k));
+    return existing;
+  }, [availableFieldsByType, usedKeys]);
   const [activeDrag, setActiveDrag] = useState<
     | { from: "palette"; itemType: PaletteElementType; title: string }
     | { from: "built"; id: string; title: string }
@@ -660,64 +824,64 @@ export default function SiteFeasibilityFormsBuilderPage() {
       switch (opts.itemType) {
         case "text_field":
           return {
-            label: opts.title,
-            placeholder: `Placeholder for ${opts.title}`,
+            label: "",
+            placeholder: "",
             description: "",
           };
-        case "notes":
+        case "textarea":
           return {
-            label: "Notes",
-            placeholder: "Please write your notes here.",
+            label: "",
+            placeholder: "",
             description: "",
           };
         case "date_picker":
           return {
-            label: "Date",
-            placeholder: "MM/DD/YYYY",
+            label: "",
+            placeholder: "",
             description: "",
           };
         case "time":
           return {
-            label: "Time",
-            placeholder: "hh:mm aa",
+            label: "",
+            placeholder: "",
             description: "",
           };
         case "radio":
           return {
-            label: "Radio",
+            label: "",
             placeholder: "",
             description: "",
-            items: ["Button 1", "Button 2"],
+            items: [],
           };
         case "toggle":
           return {
-            label: "Toggle",
+            label: "",
             placeholder: "",
             description: "",
           };
         case "checklist":
           return {
-            label: "Checklist",
+            label: "",
             placeholder: "",
             description: "",
-            items: ["Check 1", "Check 2"],
+            items: [],
           };
         case "dropdown":
           return {
-            label: "Dropdown",
+            label: "",
             placeholder: "",
             description: "",
-            items: ["Option 1", "Option 2"],
+            items: [],
           };
         case "checkbox":
           return {
-            label: "Checkbox",
-            placeholder: "Placeholder Text",
+            label: "",
+            placeholder: "",
             description: "",
           };
         case "upload":
           return {
-            label: "File Upload",
+            label: "",
             placeholder: "",
             description: "",
           };
@@ -728,7 +892,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
             description: "",
           };
         default:
-          return { label: opts.title, placeholder: "", description: "" };
+          return { label: "", placeholder: "", description: "" };
       }
     })();
 
@@ -758,8 +922,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
           ...prev,
           {
             id: opts.stepId,
-            heading: "Container Heading",
-            subheading: "Container SubHeading",
+            heading: "",
+            subheading: "",
             items: [],
           },
         ];
@@ -816,7 +980,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
             key: draftKey,
             placeholder:
               selectedItem.type === "text_field" ||
-                selectedItem.type === "notes" ||
+                selectedItem.type === "textarea" ||
                 selectedItem.type === "checkbox"
                 ? draftPlaceholder
                 : x.placeholder,
@@ -978,17 +1142,24 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   const addWorkflowStep = () => {
     const id = uid();
-    setWorkflowSteps((prev) => [
-      ...prev,
+    const nextSteps: WorkflowStep[] = [
+      ...workflowSteps,
       {
         id,
         heading: "Container Heading",
-        subheading: "Container SubHeading",
+        subheading: "Container Sub-Heading",
         items: [],
       },
-    ]);
+    ];
+
+    // Save immediately so the default container texts persist.
+    // Avoid the autosave effect immediately re-saving the same change.
+    skipNextAutosaveRef.current = true;
+    setWorkflowSteps(nextSteps);
     setSelectedStepId(id);
     setSelectedFieldId(null);
+
+    void persistFormStructure(nextSteps);
   };
 
   const resolveStepIdFromOver = (overId: string) => {
@@ -1140,6 +1311,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
     if (!formUqId) return;
     try {
       const form = await getFeasibilityFormOrg(formUqId);
+
       if (form?.title) {
         // Avoid immediately saving the hydrated title back to the backend.
         skipNextTitleAutosaveRef.current = true;
@@ -1178,6 +1350,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
         await Promise.all([
           fetchSiteSelectionDetails(),
           fetchFeasibilityForm(),
+          fetchFeasibilityQuestionBank(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -1268,87 +1441,16 @@ export default function SiteFeasibilityFormsBuilderPage() {
       <Breadcrumbs
         links={breadcrumbLinks}
       />
-      <Modal
+      <RegisterNewFieldModal
         isOpen={isRegisterFieldModalOpen}
         onClose={closeRegisterFieldModal}
-        title="Register New Field"
-        size="md"
-        footer={
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              title="Cancel"
-              variant="tertiary"
-              size="default"
-              onClick={closeRegisterFieldModal}
-            />
-            <Button
-              title="Register"
-              variant="secondary"
-              size="default"
-              disabled={!canRegisterField}
-              onClick={() => {
-                const label = registerFieldLabel.trim();
-                const key = toFieldKey(registerFieldKey);
-
-                if (!label) {
-                  setRegisterFieldError("Field Label is required.");
-                  return;
-                }
-                if (!key) {
-                  setRegisterFieldError("Field Key is required.");
-                  return;
-                }
-                if (registerFieldExistingKeys.has(key)) {
-                  setRegisterFieldError("Field Key already exists.");
-                  return;
-                }
-
-                setRegisterFieldError(null);
-                onRegisterNewField({ label, key });
-                closeRegisterFieldModal();
-              }}
-            />
-          </div>
-        }
-      >
-        <div className="p-6">
-          <div className="mt-0">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Field Label
-            </label>
-            <input
-              type="text"
-              value={registerFieldLabel}
-              onChange={(e) => setRegisterFieldLabel(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              placeholder="Enter field label"
-              autoFocus
-            />
-          </div>
-
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Field Key
-            </label>
-            <input
-              type="text"
-              value={registerFieldKey}
-              onChange={(e) => {
-                setRegisterFieldKey(e.target.value);
-              }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              placeholder="e.g. site_name"
-            />
-            <div className="mt-1 text-xs text-gray-500">
-              Uses lowercase letters, numbers, and underscores.
-            </div>
-          </div>
-
-          {registerFieldError ? (
-            <div className="mt-3 text-sm text-red-600">{registerFieldError}</div>
-          ) : null}
-        </div>
-      </Modal>
+        initial={registerFieldInitial}
+        fieldTypeOptions={registerFieldTypeOptions}
+        baseTagOptions={questionBankTagOptions}
+        existingKeys={registerFieldExistingKeys}
+        normalizeKey={toFieldKey}
+        onRegister={onRegisterNewField}
+      />
 
       <FormPreviewModal
         isOpen={isPreviewOpen}
@@ -1591,6 +1693,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
                     <div className="text-sm text-gray-600">Divider has no editable properties.</div>
                   ) : (
                     <>
+                      <div className="-mt-1 text-xs text-gray-500">
+                        Field Type: {paletteTypeLabelByValue[selectedItem.type] || selectedItem.type}
+                      </div>
                       <SearchableDropdownField
                         label="Available Fields"
                         value={selectedFieldOption}
@@ -1632,7 +1737,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
                   )}
 
                   {(selectedItem.type === "text_field" ||
-                    selectedItem.type === "notes" ||
+                    selectedItem.type === "textarea" ||
                     selectedItem.type === "checkbox") && (
                       <FieldsetInput
                         label="Field Placeholder"
@@ -1699,8 +1804,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
                               >
                                 {inlineEditingItemIndex === idx ? (
                                   <div className="min-w-0 flex-1">
-                                    <input
-                                      className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-900 outline-none"
+                                    <TextField
+                                      fullWidth
+                                      variant="outlined"
+                                      className="px-4"
                                       value={inlineEditingItemValue}
                                       onChange={(e) => setInlineEditingItemValue(e.target.value)}
                                       onKeyDown={(e) => {
