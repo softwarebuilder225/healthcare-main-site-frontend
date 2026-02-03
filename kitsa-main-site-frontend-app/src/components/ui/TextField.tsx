@@ -104,7 +104,9 @@ const TextField = forwardRef<
     useEffect(() => {
       const checkInputValue = () => {
         if (internalRef.current && value === undefined) {
-          const actualLength = internalRef.current.value.length;
+          const actualLength = normalizeNewlines(
+            internalRef.current.value
+          ).length;
           setCurrentLength(actualLength);
         }
       };
@@ -118,12 +120,27 @@ const TextField = forwardRef<
       return () => clearTimeout(timeoutId);
     });
 
+    // Auto-resize textarea on mount and when value changes
+    useEffect(() => {
+      if (multiple && internalRef.current) {
+        const textarea = internalRef.current as HTMLTextAreaElement;
+        textarea.style.height = "auto";
+        textarea.style.height = `${textarea.scrollHeight}px`;
+      }
+    }, [multiple, value]);
+
     // Handle input changes
     const handleChange = (
       e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
       const newLength = normalizeNewlines(e.target.value).length;
       setCurrentLength(newLength);
+
+      // Auto-resize textarea: simple approach - just set height to scrollHeight
+      if (multiple && e.target instanceof HTMLTextAreaElement) {
+        e.target.style.height = "auto";
+        e.target.style.height = `${e.target.scrollHeight}px`;
+      }
 
       if (onChange) {
         if (multiple) {
@@ -187,6 +204,9 @@ const TextField = forwardRef<
       return "";
     })();
 
+    // Add overflow-hidden for textarea to prevent scrollbars when auto-resizing
+    const overflowStyle = multiple ? "overflow-hidden resize-none" : "";
+
     // Combine all classes
     const inputClasses = twMerge(
       baseStyles,
@@ -194,6 +214,7 @@ const TextField = forwardRef<
       errorStyles,
       widthStyle,
       arrowStyles,
+      overflowStyle,
       className
     );
 

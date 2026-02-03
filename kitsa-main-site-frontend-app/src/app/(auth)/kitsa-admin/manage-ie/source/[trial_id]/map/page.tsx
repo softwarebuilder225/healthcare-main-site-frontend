@@ -12,6 +12,7 @@ import {
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
 import {
   adminGetIECQMDetails,
   adminUpdateIECQM,
@@ -912,31 +913,35 @@ export default function IECQMDashboard({
               </div>
             </div>
 
-            {/* Queries Section */}
             {(criteria.queries || []).length > 0 && (
               <div className="ml-14 space-y-2">
                 {/* Query Headers */}
-                <div className="grid grid-cols-12 gap-3 text-xs font-semibold text-gray-500 pb-2">
-                  <div className="col-span-1">Query ID</div>
-                  <div className="col-span-4">Query Heading</div>
-                  <div className="col-span-6">Query Text</div>
-                  <div className="col-span-1"></div>
+                <div
+                  className="grid gap-3 text-xs font-semibold text-gray-500 pb-2"
+                  style={{ gridTemplateColumns: "60px 300px 1fr 40px" }}
+                >
+                  <div>Query ID</div>
+                  <div>Heading</div>
+                  <div>Query Text</div>
+                  <div></div>
                 </div>
 
                 {/* Query Rows */}
                 {(criteria.queries || []).map((query) => (
                   <div
                     key={`${criteriaType}-${criteria.criteria_id}-query-${query.query_id}`}
-                    className="grid grid-cols-12 gap-3 items-start"
+                    className="grid gap-3 items-start"
+                    style={{ gridTemplateColumns: "60px 300px 1fr 40px" }}
                   >
-                    <div className="col-span-1 pt-2">
+                    <div className="pt-2">
                       {!query.isNew && (
                         <span className="text-sm font-medium">
                           {query.query_id}
                         </span>
                       )}
                     </div>
-                    <div className="col-span-4">
+
+                    <div>
                       <input
                         type="text"
                         value={query.query_heading || ""}
@@ -949,12 +954,13 @@ export default function IECQMDashboard({
                             e.target.value
                           )
                         }
-                        placeholder="Query Heading"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Heading"
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent truncate"
                       />
                     </div>
-                    <div className="col-span-6">
-                      <textarea
+
+                    <div>
+                      <TextField
                         value={query.query_text || ""}
                         onChange={(e) =>
                           handleQueryChange(
@@ -965,11 +971,13 @@ export default function IECQMDashboard({
                             e.target.value
                           )
                         }
-                        rows={2}
+                        // rows={2}
+                        multiple
                         className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
                       />
                     </div>
-                    <div className="col-span-1 flex justify-center pt-2">
+
+                    <div className="flex justify-center pt-2">
                       <button
                         onClick={() =>
                           handleRemoveQuery(
@@ -979,6 +987,7 @@ export default function IECQMDashboard({
                           )
                         }
                         className="text-red-500 hover:text-red-700 transition-colors p-1 hover:bg-red-50 rounded"
+                        aria-label="Remove query"
                       >
                         <svg
                           className="w-4 h-4"
@@ -1002,8 +1011,8 @@ export default function IECQMDashboard({
 
             {/* Query Mapping Relation */}
             <div className="ml-14 bg-blue-50 border border-gray-200 rounded-lg p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex-1 relative">
+              <div className="flex items-start gap-3">
+                <div className="relative" style={{ width: "360px" }}>
                   {editingRelation[
                     `${criteriaType}-${criteria.criteria_id}`
                   ] ? (
@@ -1027,7 +1036,7 @@ export default function IECQMDashboard({
                       className="w-full px-4 py-2 pr-10 text-sm font-bold text-blue-600 bg-blue-100 rounded-full border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   ) : (
-                    <div className="px-4 py-2 pr-10 text-sm font-bold text-blue-600 bg-blue-100 rounded-full">
+                    <div className="px-4 py-2 pr-10 text-sm font-bold text-blue-600 bg-blue-100 rounded-full truncate">
                       {criteria.query_mapping_relation || ""}
                     </div>
                   )}
