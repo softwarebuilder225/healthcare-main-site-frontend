@@ -339,6 +339,9 @@ export default function SiteFinder() {
         // Update state for SiteListPanel
         setMapBounds(newBounds);
 
+        // Expand site list panel when "Search this area" is clicked
+        setIsSiteListExpanded(true);
+
         // Store bounds and zoom in localStorage
         localStorage.setItem(
           "map-bounds",
@@ -359,6 +362,18 @@ export default function SiteFinder() {
       }
     }
   };
+
+  // Expand site list panel when mapBounds changes (from "Search this area")
+  useEffect(() => {
+    if (
+      mapBounds?.west !== undefined &&
+      mapBounds?.south !== undefined &&
+      mapBounds?.east !== undefined &&
+      mapBounds?.north !== undefined
+    ) {
+      setIsSiteListExpanded(true);
+    }
+  }, [mapBounds?.west, mapBounds?.south, mapBounds?.east, mapBounds?.north]);
 
   // Consolidated event handling
   useEffect(() => {
@@ -469,27 +484,72 @@ export default function SiteFinder() {
       }
     >
       <div className="flex flex-1 h-full relative">
-        {/* Site List Panel - only show on desktop, hide on mobile */}
-        {!isMobile && (
-          <div
-            style={{ width: isSiteListExpanded ? "350px" : "0px" }}
-            className={`transition-all duration-300 overflow-hidden relative ${
-              isSiteListExpanded ? "" : "opacity-0 pointer-events-none"
-            }`}
-          >
-            <SiteListPanel
-              filterState={filterState}
-              mapBounds={mapBounds}
-              refreshTrigger={refreshTrigger}
-              onSiteClick={(site) => {
-                window.open(`/s/${site.profile_id}`, "_blank");
-              }}
-            />
-          </div>
-        )}
-
-        {/* Map Area */}
-        <div className="relative flex-1">
+        {/* Map Area - Always takes full width minus filter sidebar */}
+        <div className="relative flex-1 min-w-0">
+          {/* Site List Panel - Overlays on top of map, only show on desktop */}
+          {!isMobile && (
+            <>
+              <div
+                style={{
+                  width: isSiteListExpanded ? "350px" : "0px",
+                  background: "transparent"
+                }}
+                className={`absolute left-0 top-0 bottom-0 z-30 bg-white transition-all duration-300 overflow-hidden ${isSiteListExpanded ? "" : "opacity-0 pointer-events-none"
+                  }`}
+              >
+                <SiteListPanel
+                  filterState={filterState}
+                  mapBounds={mapBounds}
+                  refreshTrigger={refreshTrigger}
+                  onSiteClick={(site) => {
+                    window.open(`/s/${site.profile_id}`, "_blank");
+                  }}
+                />
+              </div>
+              {/* Toggle Button */}
+              <button
+                onClick={() => setIsSiteListExpanded(!isSiteListExpanded)}
+                className="absolute top-1/2 -translate-y-1/2 z-40 bg-white border border-gray-300 rounded-lg p-2 shadow-md hover:bg-gray-50 transition-colors"
+                style={{
+                  left: isSiteListExpanded ? "350px" : "0px",
+                  transition: "left 0.3s ease-in-out",
+                }}
+                aria-label={isSiteListExpanded ? "Collapse site list" : "Expand site list"}
+              >
+                {isSiteListExpanded ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="text-gray-700"
+                  >
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="text-gray-700"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                )}
+              </button>
+            </>
+          )}
           {/* Map Controls */}
           {mapLoaded && (
             <MapControls
@@ -537,11 +597,10 @@ export default function SiteFinder() {
           {/* Info Panel */}
           {isVisible && (
             <div
-              className={`fixed ${
-                isMobile
-                  ? "inset-0 z-50 info-panel-mobile"
-                  : "top-20 right-1.5 bottom-0 z-40 w-96 info-panel-desktop"
-              } flex flex-col ${getAnimationClass(animationState)}`}
+              className={`fixed ${isMobile
+                ? "inset-0 z-50 info-panel-mobile"
+                : "top-20 right-1.5 bottom-0 z-40 w-96 info-panel-desktop"
+                } flex flex-col ${getAnimationClass(animationState)}`}
               role={isMobile ? "dialog" : "presentation"}
               aria-modal={isMobile ? "true" : undefined}
               style={{
