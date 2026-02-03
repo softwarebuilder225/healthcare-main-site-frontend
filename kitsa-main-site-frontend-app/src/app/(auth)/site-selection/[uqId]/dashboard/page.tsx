@@ -20,6 +20,8 @@ import {
   deleteSiteFromSiteSelection,
   getSiteSelectionDetail,
   getSiteSelectionStatistics,
+  listFeasibilityFormOrg,
+  type FeasibilityFormOrgListItem,
 } from "@/app/api/site-selection";
 import { convertSingleOptions } from "@/utils";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -145,7 +147,7 @@ export default function SiteSelectionDashboardPage() {
   const [isSendingFeasibilityForm, setIsSendingFeasibilityForm] =
     useState(false);
   const [selectedFeasibilityForm, setSelectedFeasibilityForm] = useState<
-    { label: string; value: number } | null
+    { label: string; value: string } | null
   >(null);
 
   // Add New Site Modal State
@@ -372,19 +374,50 @@ export default function SiteSelectionDashboardPage() {
       .filter((n) => Number.isFinite(n));
   }, [selectedRows]);
 
-  type SiteFeasibilityInitialForm = {
-    id: number;
-    name: string;
-  };
+  const [feasibilityForms, setFeasibilityForms] = useState<FeasibilityFormOrgListItem[]>([]);
+  const [isLoadingFeasibilityForms, setIsLoadingFeasibilityForms] = useState(false);
+
+  useEffect(() => {
+    const site_selection_id = Number(siteSelectionId);
+    if (!Number.isFinite(site_selection_id)) return;
+
+    let cancelled = false;
+
+    const fetchFeasibilityForms = async () => {
+      setIsLoadingFeasibilityForms(true);
+      try {
+        const resp = await listFeasibilityFormOrg({
+          site_selection_id,
+          limit: 1000,
+          page: 0,
+          sort_by: "updated_at",
+          sort_dir: "desc",
+        });
+
+        if (cancelled) return;
+        setFeasibilityForms((resp?.forms || []) as FeasibilityFormOrgListItem[]);
+      } catch (err: any) {
+        console.error(err?.message || "Failed to load feasibility forms");
+        if (cancelled) return;
+        setFeasibilityForms([]);
+      } finally {
+        if (cancelled) return;
+        setIsLoadingFeasibilityForms(false);
+      }
+    };
+
+    fetchFeasibilityForms();
+    return () => {
+      cancelled = true;
+    };
+  }, [siteSelectionId]);
 
   const feasibilityFormOptions = useMemo(() => {
-    // TODO: Replace with a real source once available (API or re-added module export).
-    const forms: SiteFeasibilityInitialForm[] = [];
-    return forms.map((f) => ({
-      label: f.name,
-      value: f.id,
+    return feasibilityForms.map((f) => ({
+      label: f.title,
+      value: f.form_uq_id,
     }));
-  }, []);
+  }, [feasibilityForms]);
 
   const handleOpenSendFeasibilityModal = () => {
     setShowSendFeasibilityModal(true);
@@ -424,9 +457,11 @@ export default function SiteSelectionDashboardPage() {
         )
       );
 
-      showSuccessToast(
-        `Sent "${selectedFeasibilityForm.label}" to ${selectedSiteSelectionSiteIds.length} site(s).`
-      );
+      // Please call the send feasibility form API here when available
+
+      // showSuccessToast(
+      //   `Sent "${selectedFeasibilityForm.label}" to ${selectedSiteSelectionSiteIds.length} site(s).`
+      // );
       handleCloseSendFeasibilityModal();
     } catch (error: any) {
       console.error(error);
@@ -946,7 +981,7 @@ export default function SiteSelectionDashboardPage() {
                 options={feasibilityFormOptions}
                 value={selectedFeasibilityForm}
                 onChange={(val) => setSelectedFeasibilityForm(val as any)}
-                placeholder="Select a form..."
+                placeholder={isLoadingFeasibilityForms ? "Loading forms..." : "Select a form..."}
                 isClearable={true}
               />
             </div>

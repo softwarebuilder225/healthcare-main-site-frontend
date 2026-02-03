@@ -67,6 +67,7 @@ import {
   RegisterNewFieldModal,
   type RegisterNewFieldFormData,
 } from "./RegisterNewFieldModal";
+import QuestionBankModal from "./QuestionBankModal";
 
 export default function SiteFeasibilityFormsBuilderPage() {
   const router = useRouter();
@@ -108,6 +109,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
   };
 
   const [isPublishing, setIsPublishing] = useState(false);
+
+  const [isQuestionBankOpen, setIsQuestionBankOpen] = useState(false);
+  const [questionBankQuestions, setQuestionBankQuestions] = useState<FeasibilityFormQuestionListItem[]>([]);
+  const [isLoadingQuestionBank, setIsLoadingQuestionBank] = useState(false);
 
   type WorkflowStep = {
     id: string;
@@ -509,6 +514,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
         sort_dir: "asc",
       });
       const questions = (resp?.questions || []) as FeasibilityFormQuestionListItem[];
+      setQuestionBankQuestions(questions);
       setAvailableFieldsByType(buildAvailableFieldsFromQuestions(questions));
 
       const tagSet = new Set<string>();
@@ -528,8 +534,24 @@ export default function SiteFeasibilityFormsBuilderPage() {
       );
     } catch (err: any) {
       console.log("Error fetching feasibility form questions:", err?.message);
+      setQuestionBankQuestions([]);
       setAvailableFieldsByType({});
       setQuestionBankTagOptions([]);
+    }
+  };
+
+  const openQuestionBank = async () => {
+    if (isLoadingQuestionBank) {
+      setIsQuestionBankOpen(true);
+      return;
+    }
+
+    setIsQuestionBankOpen(true);
+    setIsLoadingQuestionBank(true);
+    try {
+      await fetchFeasibilityQuestionBank();
+    } finally {
+      setIsLoadingQuestionBank(false);
     }
   };
 
@@ -1441,6 +1463,12 @@ export default function SiteFeasibilityFormsBuilderPage() {
       <Breadcrumbs
         links={breadcrumbLinks}
       />
+      <QuestionBankModal
+        isOpen={isQuestionBankOpen}
+        onClose={() => setIsQuestionBankOpen(false)}
+        questions={questionBankQuestions}
+        loading={isLoadingQuestionBank}
+      />
       <RegisterNewFieldModal
         isOpen={isRegisterFieldModalOpen}
         onClose={closeRegisterFieldModal}
@@ -1488,6 +1516,13 @@ export default function SiteFeasibilityFormsBuilderPage() {
                   `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
                 )
               }
+            />
+            <Button
+              title="Question Bank"
+              variant="primary"
+              size="default"
+              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              onClick={openQuestionBank}
             />
             <Button
               title="Preview"

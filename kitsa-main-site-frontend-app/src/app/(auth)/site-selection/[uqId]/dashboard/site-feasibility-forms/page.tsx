@@ -7,6 +7,7 @@ import Modal from "@/components/ui/Modal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import StatusCell from "@/components/ui/table/cell/StatusCell";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { DeleteOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
 import {
@@ -15,6 +16,7 @@ import {
   getFeasibilityFormOrg,
   getSiteSelectionDetail,
   listFeasibilityFormOrg,
+  updateFeasibilityFormOrg,
   type FeasibilityFormOrgListItem,
 } from "@/app/api/site-selection";
 
@@ -186,6 +188,16 @@ export default function SiteFeasibilityForms() {
     setShowDeleteModal(true);
   };
 
+  const feasibilityFormStatusOptions = useMemo(
+    () => [
+      { value: "draft", label: "Draft" },
+      { value: "active", label: "Active" },
+      { value: "completed", label: "Completed" },
+      { value: "archived", label: "Archived" },
+    ],
+    []
+  );
+
   const columns = [
     {
       label: "Form Name",
@@ -210,23 +222,26 @@ export default function SiteFeasibilityForms() {
       accessor: "status",
       sortable: true,
       renderCell: (row: FeasibilityFormOrgListItem) => {
-        const normalized = String(row.status || "").toLowerCase();
-        const stylesByStatus: Record<string, string> = {
-          active: "bg-blue-50 text-blue-600 border border-blue-200",
-          completed: "bg-green-50 text-green-600 border border-green-200",
-          draft: "bg-yellow-50 text-yellow-600 border border-yellow-200",
+        const updateStatusAndRefresh = async (payload: { form_uq_id: string; status: string }) => {
+          const res = await updateFeasibilityFormOrg(payload.form_uq_id, {
+            status: payload.status,
+          });
+          await fetchForms();
+          return res;
         };
-        const className =
-          stylesByStatus[normalized] || "bg-gray-50 text-gray-700 border border-gray-200";
-        const label =
-          normalized ? normalized.charAt(0).toUpperCase() + normalized.slice(1) : "Unknown";
+
         return (
-          <span
-            className={`px-2 py-1 rounded-full text-xs ${className}`}
-            data-no-expand
-          >
-            {label}
-          </span>
+          <StatusCell
+            availableStatus={feasibilityFormStatusOptions}
+            row={row}
+            api={updateStatusAndRefresh}
+            buildPayload={(row, status) => ({
+              form_uq_id: row.form_uq_id,
+              status,
+            })}
+            className="min-w-[180px]"
+            defaultValue="Draft"
+          />
         );
       },
     },
