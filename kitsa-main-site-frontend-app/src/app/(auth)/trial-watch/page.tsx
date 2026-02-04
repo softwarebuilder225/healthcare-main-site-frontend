@@ -212,9 +212,9 @@ export default function TrialWatchPage() {
 
           {/* Hardcoded posts - keep as requested */}
           <TrialPost {...trialPost} />
-          <SitePost {...meridianSitePost} />
+          {/* <SitePost {...meridianSitePost} />
           <ResearchPost {...researchPost} />
-          <InsightsPost {...kitsaInsightPost} />
+          <InsightsPost {...kitsaInsightPost} /> */}
           <TrialPost {...rochePost} />
         </div>
         <div className="hidden sm:block sm:w-[20%]"></div>

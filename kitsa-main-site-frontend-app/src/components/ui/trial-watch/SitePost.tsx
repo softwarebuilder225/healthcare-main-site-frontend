@@ -17,6 +17,7 @@ import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+import MoreButton from "./MoreButton";
 
 interface SitePostProps {
   organization: {
@@ -102,14 +103,10 @@ const SitePost = ({
               </div>
             </div>
           </div>
-          <button
-            onClick={() => setIsSaved(!isSaved)}
-            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
-              }`}
-            aria-label="Save"
-          >
-            <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-          </button>
+          <MoreButton
+            isSaved={isSaved}
+            onSave={(saved) => setIsSaved(saved)}
+          />
         </div>
       </CardHeader>
 
@@ -206,7 +203,7 @@ const SitePost = ({
           </span>
           <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <Bookmark className="h-4 w-4" />
-            {engagement.saves || 0} saves
+            {engagement.saves || 0} shares
           </span>
         </div>
 

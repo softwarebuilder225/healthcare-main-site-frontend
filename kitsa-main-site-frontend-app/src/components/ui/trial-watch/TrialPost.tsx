@@ -1,26 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   MapPin,
   Calendar,
   Users,
-  MessageCircle,
-  Share2,
-  Bookmark,
-  ChevronDown,
-  ChevronUp,
   CheckCircle2,
   Clock,
   DollarSign,
-  ThumbsUp,
-  Repeat2,
+  Bookmark,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+import MoreButton from "./MoreButton";
+import Engagement from "./Engagement";
 import { formatDate } from "@/utils/datetime";
+import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 
 interface TrialPostProps {
   author: {
@@ -58,6 +55,7 @@ interface TrialPostProps {
 
 const TrialPost = ({
   author,
+  post_uq_id,
   created_at,
   title,
   indication,
@@ -70,10 +68,43 @@ const TrialPost = ({
   const [expanded, setExpanded] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
+  const [needsTruncation, setNeedsTruncation] = useState(false);
+  const contentRef = useRef<HTMLParagraphElement>(null);
 
   const bgColor = "#f8e8ec";
   const initials = author.name.slice(0, 2).toUpperCase();
   const postedAt = formatDate(created_at);
+
+  // Check if content needs truncation (3+ lines)
+  useEffect(() => {
+    if (contentRef.current && !expanded) {
+      const lineHeight = parseFloat(getComputedStyle(contentRef.current).lineHeight);
+      const maxHeight = lineHeight * 3;
+      const actualHeight = contentRef.current.scrollHeight;
+      setNeedsTruncation(actualHeight > maxHeight);
+    } else if (expanded) {
+      // Once expanded, we don't need to check anymore
+      setNeedsTruncation(false);
+    }
+  }, [content, expanded]);
+
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
+  // Check if current user is the author
+  const isAuthor = activeOrganization?.profile_id === author?.username_or_slug;
+
+  const handleCopyLink = async () => {
+    const postUrl = `${window.location.origin}/trial-watch?post=${post_uq_id}`;
+    try {
+      await navigator.clipboard.writeText(postUrl);
+      showSuccessToast("Link copied to clipboard");
+    } catch (err) {
+      showErrorToast("Failed to copy link");
+      console.error("Failed to copy link:", err);
+    }
+  };
 
   return (
     <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
@@ -103,7 +134,9 @@ const TrialPost = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-gray-900">{author.name}</h3>
+                <span className="font-semibold text-gray-900">
+                  <a href={`/o/${author.username_or_slug}`} className="text-gray-900 hover:text-[#1677FF] hover:underline">{author.name}</a>
+                </span>
                 {author.verified && (
                   <CheckCircle2 className="h-4 w-4 text-blue-500" />
                 )}
@@ -111,18 +144,19 @@ const TrialPost = ({
               <p className="text-sm text-gray-500">{postedAt}</p>
             </div>
           </div>
-          <button
-            onClick={() => setIsSaved(!isSaved)}
-            className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
-              }`}
-            aria-label="Save"
-          >
-            <Bookmark className={`h-5 w-5 ${isSaved ? "fill-current" : ""}`} />
-          </button>
+          <MoreButton
+            isAuthor={isAuthor}
+            isSaved={isSaved}
+            postUqId={post_uq_id}
+            onSave={(saved) => setIsSaved(saved)}
+            onCopyLink={handleCopyLink}
+            onHide={() => showSuccessToast("Post hidden from your feed")}
+            onReport={() => showSuccessToast("Post reported. Thank you for your feedback.")}
+          />
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="pb-4 space-y-4">
         {/* Trial Header */}
         <div>
           {tags && tags.length > 0 && (
@@ -147,7 +181,8 @@ const TrialPost = ({
 
         {/* Description */}
         <p
-          className={`text-gray-900 leading-relaxed ${expanded ? "" : "line-clamp-3"
+          ref={contentRef}
+          className={`text-gray-900 leading-relaxed ${!expanded && needsTruncation ? "line-clamp-3" : ""
             }`}
         >
           {content}
@@ -228,51 +263,16 @@ const TrialPost = ({
           </div>
         )}
 
-        {/* Expand Button */}
-        <button
-          className="w-full text-center text-gray-600 hover:text-blue-600 transition-colors py-2 flex items-center justify-center gap-1"
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? (
-            <>
-              Show Less <ChevronUp className="h-4 w-4" />
-            </>
-          ) : (
-            <>
-              Show More Details <ChevronDown className="h-4 w-4" />
-            </>
-          )}
-        </button>
+        {/* More Button - LinkedIn style */}
+        {needsTruncation && !expanded && (
+          <button
+            onClick={() => setExpanded(true)}
+            className="text-gray-500 hover:underline mt-1"
+          >
+            ... more
+          </button>
+        )}
 
-        <div className="border-t border-gray-200"></div>
-
-
-      </CardContent>
-
-      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
-        {/* Engagement Stats */}
-        <div className="flex flex-wrap sm:justify-center items-center text-sm text-gray-500 w-full gap-1">
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <ThumbsUp className="h-4 w-4" />
-            {engagement.likes} likes
-          </span>
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <MessageCircle className="h-4 w-4" />
-            {engagement.comments} comments
-          </span>
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <Repeat2 className="h-4 w-4" />
-            {engagement.reposts || 0} reposts
-          </span>
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <Bookmark className="h-4 w-4" />
-            {engagement.saves || 0} saves
-          </span>
-        </div>
-
-        <div className="border-t border-gray-200 w-full"></div>
-
-        {/* Easy Apply Button - Gradient */}
         <Button
           variant="secondary"
           title="Easy Apply"
@@ -283,45 +283,28 @@ const TrialPost = ({
           }}
         />
 
-        <div className="border-t border-gray-200 w-full"></div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap sm:flex-nowrap sm:justify-center w-full gap-1">
-          <Button
-            variant="tertiary"
-            title="Like"
-            size="small"
-            className="border-none"
-            startIcon={
-              <ThumbsUp
-                className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`}
-              />
-            }
-            onClick={() => setIsLiked(!isLiked)}
-          />
-          <Button
-            variant="tertiary"
-            title="Comment"
-            size="small"
-            className="border-none"
-            startIcon={<MessageCircle className="w-4 h-4" />}
-          />
-          <Button
-            variant="tertiary"
-            title="Repost"
-            size="small"
-            className="border-none"
-            startIcon={<Repeat2 className="w-4 h-4" />}
-          />
-          <Button
-            variant="tertiary"
-            title="Share"
-            size="small"
-            className="border-none"
-            startIcon={<Share2 className="w-4 h-4" />}
-          />
-        </div>
-      </CardFooter>
+        {/* Engagement Stats */}
+        <Engagement
+          comments={engagement.comments}
+          reposts={engagement.reposts}
+          likes={engagement.likes}
+          views={0}
+          isLiked={isLiked}
+          isReposted={false}
+          isSaved={isSaved}
+          onComment={() => {
+            // Handle comment
+          }}
+          onRepost={() => {
+            // Handle repost
+          }}
+          onLike={() => setIsLiked(!isLiked)}
+          onSave={() => setIsSaved(!isSaved)}
+          onShare={() => {
+            // Handle share
+          }}
+        />
+      </CardContent>
     </Card>
   );
 }

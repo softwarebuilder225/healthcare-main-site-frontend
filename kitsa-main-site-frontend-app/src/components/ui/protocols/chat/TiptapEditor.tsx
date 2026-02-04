@@ -3,7 +3,8 @@ import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
 import { TableKit } from "@tiptap/extension-table";
 import Link from "@tiptap/extension-link";
-import { useEffect, useState } from "react";
+import Image from "@tiptap/extension-image";
+import { useEffect, useState, useRef } from "react";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
@@ -88,15 +89,13 @@ const ToolbarButton = ({
     disabled={disabled}
     title={title}
     className={`px-2 py-1.5 rounded text-sm font-medium transition-all duration-150
-      ${
-        isActive
-          ? "bg-blue-100 text-blue-700 border border-blue-200"
-          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+      ${isActive
+        ? "bg-blue-100 text-blue-700 border border-blue-200"
+        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
       }
-      ${
-        disabled
-          ? "opacity-50 cursor-not-allowed"
-          : "cursor-pointer active:scale-95"
+      ${disabled
+        ? "opacity-50 cursor-not-allowed"
+        : "cursor-pointer active:scale-95"
       }
       flex items-center justify-center min-w-[32px] h-8`}
   >
@@ -176,6 +175,7 @@ export default function TiptapEditor({
 }: TiptapEditorProps) {
   const [currentSelection, setCurrentSelection] =
     useState<SelectionRange | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
     extensions: [
@@ -188,6 +188,13 @@ export default function TiptapEditor({
         openOnClick: false,
         HTMLAttributes: {
           class: "text-blue-600 underline cursor-pointer",
+        },
+      }),
+      Image.configure({
+        inline: true,
+        allowBase64: true,
+        HTMLAttributes: {
+          class: "max-w-full h-auto rounded",
         },
       }),
       Highlight.configure({ HTMLAttributes: { class: "highlight" } }),
@@ -294,6 +301,45 @@ export default function TiptapEditor({
       .setLink({ href: normalizedUrl })
       .run();
   };
+
+  const setImage = () => {
+    if (!editor) return;
+
+    // First, try to open file picker
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleImageFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!editor) return;
+
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check if it's an image file
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file");
+      return;
+    }
+
+    // Convert file to base64 data URL
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      if (dataUrl) {
+        editor.chain().focus().setImage({ src: dataUrl }).run();
+      }
+    };
+    reader.onerror = () => {
+      alert("Failed to read image file");
+    };
+    reader.readAsDataURL(file);
+
+    // Reset input so the same file can be selected again
+    e.target.value = "";
+  };
+
 
   if (!editor) {
     return <div className="animate-pulse bg-gray-200 h-96 rounded-lg" />;
@@ -550,6 +596,20 @@ export default function TiptapEditor({
           >
             🔗
           </ToolbarButton>
+          <ToolbarButton
+            onClick={setImage}
+            title="Insert image"
+          >
+            🖼️
+          </ToolbarButton>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageFileSelect}
+            className="hidden"
+            aria-label="Upload image"
+          />
           <Separator />
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleHighlight().run()}
