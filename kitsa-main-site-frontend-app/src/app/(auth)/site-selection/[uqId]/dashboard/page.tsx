@@ -6,6 +6,7 @@ import { DeleteOutlined, LoadingOutlined, FileTextOutlined, SendOutlined } from 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
+import ChipItems from "@/components/ui/ChipItems";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -21,6 +22,7 @@ import {
   getSiteSelectionDetail,
   getSiteSelectionStatistics,
   listFeasibilityFormOrg,
+  addFeasibilityFormSent,
   type FeasibilityFormOrgListItem,
 } from "@/app/api/site-selection";
 import { convertSingleOptions } from "@/utils";
@@ -182,6 +184,37 @@ export default function SiteSelectionDashboardPage() {
         "site.location.state",
         "site.location.zip",
       ],
+    },
+    {
+      label: "Organization Association",
+      accessor: "site.organizations",
+      sortable: false,
+      width: "260px",
+      renderCell: (row: any) => {
+        const orgs = row?.site?.organizations || [];
+
+        if (!Array.isArray(orgs) || orgs.length === 0) {
+          return <span className="text-xs text-gray-500"></span>;
+        }
+
+        return (
+          <div onClick={(e) => e.stopPropagation()} data-no-expand>
+            <ChipItems
+              size="small"
+              chipColor="tag"
+              items={orgs.map(
+                (o: any) =>
+                  o?.org_name || o?.org_uq_id || String(o?.org_id || "")
+              )}
+              onChipClick={(_, index) => {
+                const profileId = orgs?.[index]?.profile_id;
+                if (!profileId) return;
+                window.open(`/o/${profileId}`, "_blank");
+              }}
+            />
+          </div>
+        );
+      },
     },
     {
       label: "Status",
@@ -460,11 +493,49 @@ export default function SiteSelectionDashboardPage() {
         )
       );
 
-      // Please call the send feasibility form API here when available
+      // Send feasibility form to the recipient organizations associated with selected sites
+      const selectedRowsData = sites.filter((row) =>
+        selectedSiteSelectionSiteIds.includes(Number(row.id))
+      );
 
-      // showSuccessToast(
-      //   `Sent "${selectedFeasibilityForm.label}" to ${selectedSiteSelectionSiteIds.length} site(s).`
-      // );
+      const responseOrgIds = Array.from(
+        new Set(
+          selectedRowsData
+            .flatMap((row: any) => row?.site?.organizations || [])
+            .map((org: any) => Number(org?.org_id))
+            .filter((n: number) => Number.isFinite(n) && n > 0)
+        )
+      );
+
+      if (responseOrgIds.length < 1) {
+        showErrorToast(
+          "No recipient organizations found for the selected sites."
+        );
+        return;
+      }
+
+      const resp = await addFeasibilityFormSent({
+        form_uq_id: selectedFeasibilityForm.value,
+        response_org_ids: responseOrgIds,
+      });
+
+      const createdCount = Array.isArray(resp?.created) ? resp.created.length : 0;
+      const skippedCount = Array.isArray(resp?.skipped_response_org_ids)
+        ? resp.skipped_response_org_ids.length
+        : 0;
+
+      if (skippedCount > 0) {
+        console.log(
+          `Sent "${selectedFeasibilityForm.label}" to ${createdCount} org(s). Skipped ${skippedCount} org(s).`
+        );
+      } else {
+        console.log(
+          `Sent "${selectedFeasibilityForm.label}" to ${createdCount} org(s).`
+        );
+      }
+
+      // Please update org app access based on the response_org_ids by calling the updateOrgAppAccess api here.
+
       handleCloseSendFeasibilityModal();
     } catch (error: any) {
       console.error(error);

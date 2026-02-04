@@ -197,6 +197,7 @@ export const isRouteAccessible = async (
     "/settings": "settings",
     "/saved-sites": "saved-sites",
     "/prescreening": "myps",
+    "/site-feasibility": "sife",
   };
 
   // Find the app ID for this path

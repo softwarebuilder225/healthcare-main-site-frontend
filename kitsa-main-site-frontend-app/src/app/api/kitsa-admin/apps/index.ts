@@ -18,6 +18,7 @@ const listAppsSchema = Yup.object().shape({
 });
 
 const addAppSchema = Yup.object().shape({
+  app_uq_name_id: Yup.string().required().min(1).max(50).trim().lowercase(),
   name: Yup.string().required(),
   description: Yup.string().optional(),
   category: Yup.array().of(Yup.string()).optional(),
@@ -28,12 +29,12 @@ const addAppSchema = Yup.object().shape({
   support_email: Yup.string().optional(),
   support_phone: Yup.string().optional(),
   version: Yup.string().optional(),
-  is_featured: Yup.boolean().optional(),
-  is_active: Yup.boolean().optional(),
-  is_verified: Yup.boolean().optional(),
-  pricing_model: Yup.object().optional(),
-  app_info: Yup.object().optional(),
-  app_config: Yup.object().optional(),
+  is_featured: Yup.boolean().optional().default(false),
+  is_active: Yup.boolean().optional().default(true),
+  is_verified: Yup.boolean().optional().default(false),
+  pricing_model: Yup.object().optional().default({}),
+  app_info: Yup.object().optional().default({}),
+  app_config: Yup.object().optional().default({}),
 });
 
 const deleteAppSchema = Yup.object().shape({
@@ -92,8 +93,27 @@ export const listApps = async (data: any) => {
 // Add a new app
 export const addApp = async (data: any) => {
   try {
-    await addAppSchema.validate(data);
-    const response = await apiClient.post(`/manage/apps/add`, data);
+    const validated = await addAppSchema.validate(data);
+
+    // Match backend defaults and normalization
+    const body: Record<string, any> = {
+      ...validated,
+      app_uq_name_id: String(validated.app_uq_name_id || "")
+        .toLowerCase()
+        .trim(),
+      category: Array.isArray(validated.category) ? validated.category : [],
+      type: Array.isArray(validated.type) ? validated.type : [],
+      is_featured:
+        typeof validated.is_featured === "boolean" ? validated.is_featured : false,
+      is_active: typeof validated.is_active === "boolean" ? validated.is_active : true,
+      is_verified:
+        typeof validated.is_verified === "boolean" ? validated.is_verified : false,
+      pricing_model: validated.pricing_model || {},
+      app_info: validated.app_info || {},
+      app_config: validated.app_config || {},
+    };
+
+    const response = await apiClient.post(`/manage/apps/add`, body);
 
     const responseData = response.data;
 
