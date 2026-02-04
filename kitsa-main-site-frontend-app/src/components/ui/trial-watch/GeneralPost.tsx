@@ -3,10 +3,6 @@
 import { useState, useRef, useEffect } from "react";
 import {
   Bookmark,
-  MessageCircle,
-  Share2,
-  ThumbsUp,
-  Repeat2,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
@@ -15,6 +11,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
 import EditPostModal from "./EditPostModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import MoreButton from "./MoreButton";
+import Engagement from "./Engagement";
 import { deletePost } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { formatDate } from "@/utils/datetime";
@@ -172,7 +169,7 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="pb-4 space-y-4">
         {/* Content */}
         <div>
           <p
@@ -266,69 +263,28 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
           </div>
         )}
 
-        <div className="border-t border-gray-200"></div>
-      </CardContent>
-
-      <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         {/* Engagement Stats */}
-        <div className="flex flex-wrap sm:justify-center items-center text-sm text-gray-500 w-full gap-1">
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <ThumbsUp className="h-4 w-4" />
-            {engagement.likes} likes
-          </span>
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <MessageCircle className="h-4 w-4" />
-            {engagement.comments} comments
-          </span>
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <Repeat2 className="h-4 w-4" />
-            {engagement.reposts || 0} reposts
-          </span>
-          <span className="flex items-center gap-2 px-[10px] py-[3px]">
-            <Bookmark className="h-4 w-4" />
-            {engagement.saves || 0} shares
-          </span>
-        </div>
+        <Engagement
+          comments={engagement.comments}
+          reposts={engagement.reposts}
+          likes={engagement.likes}
+          views={0}
+          isLiked={isLiked}
+          isSaved={isSaved}
+          onComment={() => {
+            // Handle comment
+          }}
+          onRepost={() => {
+            // Handle repost
+          }}
+          onLike={() => setIsLiked(!isLiked)}
+          onSave={() => setIsSaved(!isSaved)}
+          onShare={() => {
+            // Handle share
+          }}
+        />
 
-        <div className="border-t border-gray-200 w-full"></div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap sm:flex-nowrap sm:justify-center w-full gap-1">
-          <Button
-            variant="tertiary"
-            title="Like"
-            size="small"
-            className="border-none"
-            startIcon={
-              <ThumbsUp
-                className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
-              />
-            }
-            onClick={() => setIsLiked(!isLiked)}
-          />
-          <Button
-            variant="tertiary"
-            title="Comment"
-            size="small"
-            className="border-none"
-            startIcon={<MessageCircle className="h-4 w-4" />}
-          />
-          <Button
-            variant="tertiary"
-            title="Repost"
-            size="small"
-            className="border-none"
-            startIcon={<Repeat2 className="h-4 w-4" />}
-          />
-          <Button
-            variant="tertiary"
-            title="Share"
-            size="small"
-            className="border-none"
-            startIcon={<Share2 className="h-4 w-4" />}
-          />
-        </div>
-      </CardFooter>
+      </CardContent>
 
       <EditPostModal
         isOpen={isEditModalOpen}
