@@ -7,6 +7,7 @@ import { DeleteOutlined } from "@ant-design/icons";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 import { createPost, MediaItem, PostType } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
@@ -30,6 +31,13 @@ const CreatePostModal = ({
   const [mediaAltTexts, setMediaAltTexts] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Helper function to extract plain text from HTML
+  const getPlainText = (html: string): string => {
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = html;
+    return tempDiv.textContent || tempDiv.innerText || "";
+  };
 
   // Determine post type based on button clicked
   const getPostType = (): PostType => {
@@ -104,7 +112,9 @@ const CreatePostModal = ({
   };
 
   const handleSubmit = async () => {
-    if (!content.trim() && mediaFiles.length === 0) {
+    const plainText = getPlainText(content);
+
+    if (!plainText.trim() && mediaFiles.length === 0) {
       showErrorToast("Please enter content or add media");
       return;
     }
@@ -129,7 +139,7 @@ const CreatePostModal = ({
       }));
 
       await createPost({
-        content: content.trim(),
+        content: content, // Send HTML content (rich text)
         post_type: getPostType(),
         visibility: "public",
         media: media.length > 0 ? media : undefined,
@@ -175,19 +185,14 @@ const CreatePostModal = ({
       disableEscapeClose={isSubmitting}
     >
       <div className="space-y-6 p-2">
-        {/* Content TextField */}
+        {/* Content Rich Text Editor */}
         <div className="px-1 pt-1">
-          <TextField
-            multiple
-            rows={5}
-            variant="secondary"
-            fullWidth
-            placeholder="What's on your mind?"
+          <RichTextEditor
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={(html) => setContent(html)}
+            placeholder="What's on your mind?"
             maxLength={10000}
             showCounter
-            className="rounded-2xl bg-gray-50"
             disabled={isSubmitting}
           />
         </div>
@@ -306,7 +311,7 @@ const CreatePostModal = ({
               onClick={handleSubmit}
               disabled={
                 isSubmitting ||
-                (!content.trim() && mediaFiles.length === 0) ||
+                (!getPlainText(content).trim() && mediaFiles.length === 0) ||
                 (mediaFiles.length > 0 &&
                   mediaAltTexts.some((altText) => !altText.trim()))
               }

@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Bookmark,
   MessageCircle,
   Share2,
   ThumbsUp,
   Repeat2,
-  Pencil,
-  Trash2,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
@@ -16,9 +14,11 @@ import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
 import EditPostModal from "./EditPostModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import MoreButton from "./MoreButton";
 import { deletePost } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { formatDate } from "@/utils/datetime";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 interface GeneralPostProps {
   post: {
@@ -40,6 +40,7 @@ interface GeneralPostProps {
     author: {
       name: string;
       profile_photo_url?: string;
+      username_or_slug: string;
     };
     like_count: number;
     comment_count: number;
@@ -49,13 +50,48 @@ interface GeneralPostProps {
 }
 
 const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
+  const { user } = useAuth();
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [needsTruncation, setNeedsTruncation] = useState(false);
+  const contentRef = useRef<HTMLParagraphElement>(null);
 
   const postedAt = formatDate(post.created_at);
+
+  // Check if content needs truncation (3+ lines)
+  useEffect(() => {
+    if (contentRef.current && !isExpanded) {
+      const lineHeight = parseFloat(getComputedStyle(contentRef.current).lineHeight);
+      const maxHeight = lineHeight * 3;
+      const actualHeight = contentRef.current.scrollHeight;
+      setNeedsTruncation(actualHeight > maxHeight);
+    } else if (isExpanded) {
+      // Once expanded, we don't need to check anymore
+      setNeedsTruncation(false);
+    }
+  }, [post.content, isExpanded]);
+
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
+  // Check if current user is the author
+  const isAuthor = activeOrganization?.profile_id === post.author?.username_or_slug;
+
+  const handleCopyLink = async () => {
+    const postUrl = `${window.location.origin}/trial-watch?post=${post.post_uq_id}`;
+    try {
+      await navigator.clipboard.writeText(postUrl);
+      showSuccessToast("Link copied to clipboard");
+    } catch (err) {
+      showErrorToast("Failed to copy link");
+      console.error("Failed to copy link:", err);
+    }
+  };
 
   const initials = post.author.name
     .split(" ")
@@ -116,45 +152,46 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-gray-900">
-                  {post.author.name}
+                  <a href={`/o/${post.author.username_or_slug}`} className="text-gray-900 hover:text-[#1677FF] hover:underline">{post.author.name}</a>
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
             </div>
           </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setIsSaved(!isSaved)}
-              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isSaved ? "text-yellow-500" : "text-gray-400"
-                }`}
-              aria-label="Save"
-            >
-              <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-            </button>
-            <button
-              onClick={() => setIsEditModalOpen(true)}
-              className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600"
-              aria-label="Edit"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setShowDeleteModal(true)}
-              className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-red-600"
-              aria-label="Delete"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
+          <MoreButton
+            isAuthor={isAuthor}
+            isSaved={isSaved}
+            postUqId={post.post_uq_id}
+            onEdit={() => setIsEditModalOpen(true)}
+            onDelete={() => setShowDeleteModal(true)}
+            onSave={(saved) => setIsSaved(saved)}
+            onCopyLink={handleCopyLink}
+            onHide={() => showSuccessToast("Post hidden from your feed")}
+            onReport={() => showSuccessToast("Post reported. Thank you for your feedback.")}
+          />
         </div>
       </CardHeader>
 
       <CardContent className="space-y-4">
         {/* Content */}
         <div>
-          <p className="text-gray-900 whitespace-pre-wrap leading-relaxed">
+          <p
+            ref={contentRef}
+            className={`text-gray-900 whitespace-pre-wrap leading-relaxed ${!isExpanded && needsTruncation ? "line-clamp-3" : ""
+              }`}
+          >
             {post.content}
           </p>
+
+          {/* More Button - LinkedIn style */}
+          {needsTruncation && !isExpanded && (
+            <button
+              onClick={() => setIsExpanded(true)}
+              className="text-gray-500 hover:underline mt-1"
+            >
+              ... more
+            </button>
+          )}
         </div>
 
         {/* Media (images and videos) */}
@@ -249,7 +286,7 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
           </span>
           <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <Bookmark className="h-4 w-4" />
-            {engagement.saves || 0} saves
+            {engagement.saves || 0} shares
           </span>
         </div>
 
