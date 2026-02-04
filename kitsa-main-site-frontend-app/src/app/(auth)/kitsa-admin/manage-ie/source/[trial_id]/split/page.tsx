@@ -6,6 +6,7 @@ import { LoadingOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
   adminGetIESplitDetails,
@@ -350,10 +351,10 @@ export default function IESplitDashboard({
               />
             </div>
             <div className="col-span-9">
-              <textarea
+              <TextField
                 value={item.criteria_text || ""}
                 onChange={(e) => handleCriteriaTextChange(item, e.target.value)}
-                rows={2}
+                multiple
                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
                 placeholder="Enter criterion text..."
               />
