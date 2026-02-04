@@ -12,6 +12,11 @@ import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 
 // Validation schema
 const addAppSchema = Yup.object({
+  app_uq_name_id: Yup.string()
+    .required("Unique app ID is required")
+    .min(1, "Unique app ID must be at least 1 character")
+    .max(50, "Unique app ID must not exceed 50 characters")
+    .trim(),
   name: Yup.string()
     .required("App name is required")
     .min(1, "Name must be at least 1 character")
@@ -57,6 +62,7 @@ const addAppSchema = Yup.object({
 
 // Define the form type
 type AddAppFormValues = {
+  app_uq_name_id: string;
   name: string;
   description?: string;
   category: string[];
@@ -73,6 +79,7 @@ type AddAppFormValues = {
 };
 
 export interface AddNewAppFormData {
+  app_uq_name_id: string;
   name: string;
   description?: string;
   category: string[];
@@ -114,6 +121,7 @@ export default function AddNewAppModal({
   } = useForm<AddAppFormValues>({
     resolver: yupResolver(addAppSchema) as any,
     defaultValues: {
+      app_uq_name_id: "",
       name: "",
       description: "",
       category: [],
@@ -135,6 +143,7 @@ export default function AddNewAppModal({
   useEffect(() => {
     if (isOpen) {
       reset({
+        app_uq_name_id: "",
         name: "",
         description: "",
         category: [],
@@ -172,6 +181,7 @@ export default function AddNewAppModal({
 
   const handleClose = () => {
     reset({
+      app_uq_name_id: "",
       name: "",
       description: "",
       category: [],
@@ -193,6 +203,7 @@ export default function AddNewAppModal({
     try {
       // Convert form data to the expected format
       const appFormData: AddNewAppFormData = {
+        app_uq_name_id: String(data.app_uq_name_id || "").trim().toLowerCase(),
         name: data.name.trim(),
         description: data.description?.trim() || "",
         category: data.category,
@@ -256,7 +267,7 @@ export default function AddNewAppModal({
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* App Name - Required */}
-              <div className="md:col-span-2">
+              <div>
                 <TextField
                   label="App Name"
                   id="name"
@@ -266,6 +277,21 @@ export default function AddNewAppModal({
                   {...register("name")}
                   onChange={(e) => {
                     register("name").onChange(e);
+                  }}
+                />
+              </div>
+
+              {/* Unique App ID - Required */}
+              <div>
+                <TextField
+                  label="Unique App ID"
+                  id="app_uq_name_id"
+                  placeholder="e.g., epic_mychart"
+                  required
+                  error={!!errors.app_uq_name_id}
+                  {...register("app_uq_name_id")}
+                  onChange={(e) => {
+                    register("app_uq_name_id").onChange(e);
                   }}
                 />
               </div>
