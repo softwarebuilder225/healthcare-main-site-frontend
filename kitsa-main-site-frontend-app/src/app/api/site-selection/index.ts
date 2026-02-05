@@ -177,6 +177,85 @@ const listFeasibilityFormOrgSchema = Yup.object().shape({
   sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("desc"),
 });
 
+// Feasibility form sent/received (org-scoped)
+const listFeasibilityFormSentSchema = Yup.object().shape({
+  form_uq_id: Yup.string().optional(),
+  site_selection_id: Yup.number().optional(),
+  status: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  search: Yup.string().optional(),
+  page: Yup.number().min(0).optional().default(0),
+  limit: Yup.number().min(1).max(1000).optional().default(20),
+  sort_by: Yup.string().optional().default("created_at"),
+  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("desc"),
+});
+
+const addFeasibilityFormSentSchema = Yup.object()
+  .shape({
+    form_uq_id: Yup.string().required().min(1),
+    site_selection_id: Yup.number().integer().min(1).nullable().optional(),
+    response_org_ids: Yup.array()
+      .of(Yup.number().integer().min(1).required())
+      .required()
+      .min(1),
+    status: Yup.string().optional(),
+    sent_at: Yup.date().optional(),
+    tags: Yup.array().of(Yup.string()).optional(),
+    notes: Yup.string().optional(),
+  });
+
+const updateFeasibilityFormSentSchema = Yup.object()
+  .shape({
+    status: Yup.string().optional(),
+    sent_at: Yup.date().nullable().optional(),
+    responded_at: Yup.date().nullable().optional(),
+    score: Yup.number().nullable().optional(),
+    tags: Yup.array().of(Yup.string()).nullable().optional(),
+    notes: Yup.string().nullable().optional(),
+  })
+  .test(
+    "has-updates",
+    "No updates provided",
+    (value) => {
+      if (!value) return false;
+      const keys = [
+        "status",
+        "sent_at",
+        "responded_at",
+        "score",
+        "tags",
+        "notes",
+      ] as const;
+      return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k));
+    }
+  );
+
+const editFeasibilityFormSentSchema = Yup.object()
+  .shape({
+    status: Yup.string().optional(),
+    sent_at: Yup.date().nullable().optional(),
+    responded_at: Yup.date().nullable().optional(),
+    score: Yup.number().nullable().optional(),
+    tags: Yup.array().of(Yup.string()).nullable().optional(),
+    notes: Yup.string().nullable().optional(),
+  })
+  .test(
+    "has-updates",
+    "No updates provided",
+    (value) => {
+      if (!value) return false;
+      const keys = [
+        "status",
+        "sent_at",
+        "responded_at",
+        "score",
+        "tags",
+        "notes",
+      ] as const;
+      return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k));
+    }
+  );
+
 const addFeasibilityFormOrgSchema = Yup.object().shape({
   site_selection_id: Yup.number().required(),
   title: Yup.string().required().min(1).max(255),
@@ -608,6 +687,69 @@ export interface FeasibilityFormOrgListResponse {
   forms: FeasibilityFormOrgListItem[];
   pagination: Record<string, any>;
 }
+
+export interface FeasibilityFormSentListItem {
+  id: number;
+  form_uq_id: string;
+  site_selection_id?: number | null;
+  sender_org_id: number;
+  response_org_id: number;
+  status: string;
+  sent_at?: string | null;
+  responded_at?: string | null;
+  score?: number | null;
+  tags: string[];
+  notes?: string | null;
+  created_at: string; // ISO
+  updated_at: string; // ISO
+}
+
+export interface FeasibilityFormSentListResponse {
+  items: FeasibilityFormSentListItem[];
+  pagination: Record<string, any>;
+}
+
+export type AddFeasibilityFormSentParams = {
+  form_uq_id: string;
+  site_selection_id?: number | null;
+  response_org_ids: number[];
+  status?: string;
+  sent_at?: string | Date;
+  tags?: string[];
+  notes?: string;
+};
+
+export type AddFeasibilityFormSentResponse = {
+  created: FeasibilityFormSentListItem[];
+  skipped_response_org_ids: number[];
+};
+
+export type UpdateFeasibilityFormSentParams = {
+  status?: string;
+  sent_at?: string | Date | null;
+  responded_at?: string | Date | null;
+  score?: number | null;
+  tags?: string[] | null;
+  notes?: string | null;
+};
+
+export type UpdateFeasibilityFormSentResponse = {
+  sent_id: number;
+  updated_fields: string[];
+};
+
+export type EditFeasibilityFormSentParams = {
+  status?: string;
+  sent_at?: string | Date | null;
+  responded_at?: string | Date | null;
+  score?: number | null;
+  tags?: string[] | null;
+  notes?: string | null;
+};
+
+export type EditFeasibilityFormSentResponse = {
+  sent_id: number;
+};
 
 type JSONValue = Record<string, any> | string[] | null | undefined;
 
@@ -1567,6 +1709,18 @@ export type ListFeasibilityFormOrgParams = {
   sort_dir?: "asc" | "desc";
 };
 
+export type ListFeasibilityFormSentParams = {
+  form_uq_id?: string;
+  site_selection_id?: number;
+  status?: string[];
+  tags?: string[];
+  search?: string;
+  page?: number; // 0-based
+  limit?: number;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+};
+
 export const listFeasibilityFormOrg = async (
   params: ListFeasibilityFormOrgParams = {}
 ): Promise<FeasibilityFormOrgListResponse> => {
@@ -1618,6 +1772,214 @@ export const listFeasibilityFormOrg = async (
     }
     throw new Error(
       "An unexpected error occurred while fetching feasibility forms"
+    );
+  }
+};
+
+export const listFeasibilityFormSent = async (
+  params: ListFeasibilityFormSentParams = {}
+): Promise<FeasibilityFormSentListResponse> => {
+  try {
+    const validated = await listFeasibilityFormSentSchema.validate(params);
+
+    const {
+      form_uq_id,
+      site_selection_id,
+      status,
+      tags,
+      search,
+      page = 0,
+      limit = 20,
+      sort_by = "created_at",
+      sort_dir = "desc",
+    } = validated;
+
+    const queryParams: Record<string, any> = {
+      page,
+      limit,
+      sort_by,
+      sort_dir,
+    };
+
+    if (form_uq_id) queryParams.form_uq_id = form_uq_id;
+    if (typeof site_selection_id === "number") {
+      queryParams.site_selection_id = site_selection_id;
+    }
+    if (search) queryParams.search = search;
+    if (status && status.length > 0) queryParams["status[]"] = status;
+    if (tags && tags.length > 0) queryParams["tags[]"] = tags;
+
+    const response = await apbApiClient.get(
+      "/site-selection/feasibility/form/sent/list",
+      { params: queryParams }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch feasibility forms sent"
+      );
+    }
+
+    return responseData?.data as FeasibilityFormSentListResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while fetching feasibility forms sent"
+    );
+  }
+};
+
+export const addFeasibilityFormSent = async (
+  payload: AddFeasibilityFormSentParams
+): Promise<AddFeasibilityFormSentResponse> => {
+  try {
+    const validated = await addFeasibilityFormSentSchema.validate(payload);
+
+    const body: Record<string, any> = {
+      form_uq_id: validated.form_uq_id,
+    };
+
+    body.response_org_ids = Array.from(
+      new Set(
+        (validated.response_org_ids || [])
+          .map((n: any) => Number(n))
+          .filter((n: number) => Number.isFinite(n) && n > 0)
+      )
+    );
+
+    if (body.response_org_ids.length < 1) {
+      throw new Error("response_org_ids must contain at least one organization id");
+    }
+
+    if (typeof (validated as any).site_selection_id === "number") {
+      body.site_selection_id = (validated as any).site_selection_id;
+    }
+    if (validated.status) body.status = validated.status;
+    if (validated.tags && validated.tags.length > 0) body.tags = validated.tags;
+    if (validated.notes) body.notes = validated.notes;
+
+    // Yup.date() coerces to Date; backend expects datetime (ISO string)
+    if (validated.sent_at instanceof Date) {
+      body.sent_at = validated.sent_at.toISOString();
+    } else if (validated.sent_at) {
+      body.sent_at = validated.sent_at;
+    }
+
+    const response = await apbApiClient.post(
+      "/site-selection/feasibility/form/sent/add",
+      body
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to send feasibility form"
+      );
+    }
+
+    return responseData?.data as AddFeasibilityFormSentResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while sending feasibility form"
+    );
+  }
+};
+
+export const updateFeasibilityFormSent = async (
+  sent_id: number,
+  updates: UpdateFeasibilityFormSentParams
+): Promise<UpdateFeasibilityFormSentResponse> => {
+  try {
+    if (!Number.isFinite(sent_id) || sent_id <= 0) {
+      throw new Error("sent_id must be a positive number");
+    }
+
+    const validated = await updateFeasibilityFormSentSchema.validate(updates);
+
+    // PATCH semantics: only send keys that are present (undefined omitted; null allowed)
+    const body: Record<string, any> = {};
+    Object.entries(validated).forEach(([key, value]) => {
+      if (value !== undefined) body[key] = value;
+    });
+
+    // Serialize datetime values if Yup coerced them to Date
+    if (body.sent_at instanceof Date) body.sent_at = body.sent_at.toISOString();
+    if (body.responded_at instanceof Date) body.responded_at = body.responded_at.toISOString();
+
+    const response = await apbApiClient.patch(
+      `/site-selection/feasibility/form/sent/update/${sent_id}`,
+      body
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update feasibility form sent"
+      );
+    }
+
+    return responseData?.data as UpdateFeasibilityFormSentResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while updating feasibility form sent"
+    );
+  }
+};
+
+export const editFeasibilityFormSent = async (
+  sent_id: number,
+  payload: EditFeasibilityFormSentParams
+): Promise<EditFeasibilityFormSentResponse> => {
+  try {
+    if (!Number.isFinite(sent_id) || sent_id <= 0) {
+      throw new Error("sent_id must be a positive number");
+    }
+
+    const validated = await editFeasibilityFormSentSchema.validate(payload);
+
+    // PUT semantics (this endpoint still behaves like a partial update):
+    // only send keys that are present (undefined omitted; null allowed)
+    const body: Record<string, any> = {};
+    Object.entries(validated).forEach(([key, value]) => {
+      if (value !== undefined) body[key] = value;
+    });
+
+    // Serialize datetime values if Yup coerced them to Date
+    if (body.sent_at instanceof Date) body.sent_at = body.sent_at.toISOString();
+    if (body.responded_at instanceof Date) body.responded_at = body.responded_at.toISOString();
+
+    const response = await apbApiClient.put(
+      `/site-selection/feasibility/form/sent/edit/${sent_id}`,
+      body
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to edit feasibility form sent"
+      );
+    }
+
+    return responseData?.data as EditFeasibilityFormSentResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error(
+      "An unexpected error occurred while editing feasibility form sent"
     );
   }
 };

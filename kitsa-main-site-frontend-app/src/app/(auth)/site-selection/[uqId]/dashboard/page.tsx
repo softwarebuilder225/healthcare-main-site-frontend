@@ -1,18 +1,22 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { DeleteOutlined, LoadingOutlined, FileTextOutlined, SendOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
+import ChipItems from "@/components/ui/ChipItems";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import {
+  agenticPlatformGeneralFilterValues,
+  websiteGeneralFilterValues,
+} from "@/app/api/common";
 import {
   getSiteSelectionSites,
   updateSiteSelectionSite,
@@ -21,8 +25,10 @@ import {
   getSiteSelectionDetail,
   getSiteSelectionStatistics,
   listFeasibilityFormOrg,
+  addFeasibilityFormSent,
   type FeasibilityFormOrgListItem,
 } from "@/app/api/site-selection";
+import { updateOrganizationAppAccess } from "@/app/api/organization";
 import { convertSingleOptions } from "@/utils";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -48,6 +54,33 @@ export default function SiteSelectionDashboardPage() {
       return false;
     }
   }, [userData]);
+
+  // Load Site Feasibility app config on page load and log it
+  const [siteFeasibilityApp, setSiteFeasibilityApp] = useState<any | null>(null);
+  const loggedSifeConfigRef = useRef(false);
+
+  const fetchSiteFeasibilityApp = async () => {
+    try {
+      const data = await websiteGeneralFilterValues({
+        module: "all_app_list",
+        text_filter: "Site Feasibility",
+      });
+
+      const apps = data?.apps || [];
+      const sife = (apps || []).find(
+        (a: any) => String(a?.app_uq_name_id || "").toLowerCase() === "sife"
+      );
+
+      setSiteFeasibilityApp(sife || null);
+
+      if (!loggedSifeConfigRef.current) {
+        loggedSifeConfigRef.current = true;
+        console.log("Site Feasibility app config:", sife?.app_config);
+      }
+    } catch (error) {
+      console.error("Failed to load Site Feasibility app config", error);
+    }
+  };
 
   const defaultFilters: FilterField[] = [
     {
@@ -182,6 +215,37 @@ export default function SiteSelectionDashboardPage() {
         "site.location.state",
         "site.location.zip",
       ],
+    },
+    {
+      label: "Organization Association",
+      accessor: "site.organizations",
+      sortable: false,
+      width: "260px",
+      renderCell: (row: any) => {
+        const orgs = row?.site?.organizations || [];
+
+        if (!Array.isArray(orgs) || orgs.length === 0) {
+          return <span className="text-xs text-gray-500"></span>;
+        }
+
+        return (
+          <div onClick={(e) => e.stopPropagation()} data-no-expand>
+            <ChipItems
+              size="small"
+              chipColor="tag"
+              items={orgs.map(
+                (o: any) =>
+                  o?.org_name || o?.org_uq_id || String(o?.org_id || "")
+              )}
+              onChipClick={(_, index) => {
+                const profileId = orgs?.[index]?.profile_id;
+                if (!profileId) return;
+                window.open(`/o/${profileId}`, "_blank");
+              }}
+            />
+          </div>
+        );
+      },
     },
     {
       label: "Status",
@@ -330,6 +394,7 @@ export default function SiteSelectionDashboardPage() {
           fetchSiteSelectionSites(),
           fetchSiteSelectionDetails(),
           fetchFilterValues(),
+          fetchSiteFeasibilityApp()
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -460,11 +525,66 @@ export default function SiteSelectionDashboardPage() {
         )
       );
 
-      // Please call the send feasibility form API here when available
+      // Send feasibility form to the recipient organizations associated with selected sites
+      const selectedRowsData = sites.filter((row) =>
+        selectedSiteSelectionSiteIds.includes(Number(row.id))
+      );
 
-      // showSuccessToast(
-      //   `Sent "${selectedFeasibilityForm.label}" to ${selectedSiteSelectionSiteIds.length} site(s).`
-      // );
+      const responseOrgIds = Array.from(
+        new Set(
+          selectedRowsData
+            .flatMap((row: any) => row?.site?.organizations || [])
+            .map((org: any) => Number(org?.org_id))
+            .filter((n: number) => Number.isFinite(n) && n > 0)
+        )
+      );
+
+      if (responseOrgIds.length < 1) {
+        showErrorToast(
+          "No recipient organizations found for the selected sites."
+        );
+        return;
+      }
+
+      const sendPayload: any = {
+        form_uq_id: selectedFeasibilityForm.value,
+        response_org_ids: responseOrgIds,
+      };
+
+      const site_selection_id = Number(siteSelectionId);
+      if (Number.isFinite(site_selection_id) && site_selection_id > 0) {
+        sendPayload.site_selection_id = site_selection_id;
+      }
+
+      await addFeasibilityFormSent(sendPayload);
+
+      // Update org app access based on response_org_ids + siteFeasibilityApp config
+      try {
+        const appId = Number(siteFeasibilityApp?.id);
+        if (Number.isFinite(appId) && appId > 0) {
+          for (const orgId of responseOrgIds) {
+            await updateOrganizationAppAccess({
+              target_org_id: orgId,
+              target_apps: [
+                {
+                  app_id: appId,
+                  additional_config: siteFeasibilityApp?.app_config || {},
+                },
+              ],
+            });
+          }
+        } else {
+          console.warn(
+            "Unable to resolve Site Feasibility app id; skipping org app access update"
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Failed to update organization app access for feasibility recipients",
+          error
+        );
+      }
+
       handleCloseSendFeasibilityModal();
     } catch (error: any) {
       console.error(error);
@@ -992,9 +1112,8 @@ export default function SiteSelectionDashboardPage() {
         }
         loading={isSendingFeasibilityForm}
         onConfirm={handleConfirmSendFeasibilityForm}
-        confirmText="Confirm"
+        confirmText={isSendingFeasibilityForm ? "Sending..." : "Send Form"}
         cancelText="Cancel"
-        confirmLoadingEndIcon={<LoadingOutlined className="ml-2" />}
         disableBackdropClose={true}
       />
 

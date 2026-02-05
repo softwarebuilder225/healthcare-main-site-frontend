@@ -203,6 +203,12 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/site-selection",
   },
   {
+    label: "Site Feasibility",
+    href: "/site-feasibility",
+    id: "sife",
+    path: "/site-feasibility",
+  },
+  {
     label: "Trial Watch",
     href: "/trial-watch",
     id: "twat",
@@ -467,6 +473,12 @@ export const desktopAuthMenu: HeaderItem[] = [
     href: "/site-selection",
     id: "sise",
     path: "/site-selection",
+  },
+  {
+    label: "Site Feasibility",
+    href: "/site-feasibility",
+    id: "sife",
+    path: "/site-feasibility",
   },
   {
     label: "Trial Watch",
