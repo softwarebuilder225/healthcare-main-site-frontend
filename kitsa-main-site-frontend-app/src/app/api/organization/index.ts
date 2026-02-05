@@ -4,6 +4,24 @@ import apiClient from "@/app/api/client";
 import { AddUserForm, UpdateUserAPIForm, OrgUserRoleData } from "@/types/org";
 import { handleApiResponse, handleApiError } from "@/app/api/util";
 
+export interface OrgAppAccessConfigRequest {
+  app_id: number;
+  is_active?: boolean;
+  access_level?: string;
+  subscription_start?: string | Date | null;
+  subscription_end?: string | Date | null;
+  tags?: string[];
+  notes?: string | null;
+  additional_config?: Record<string, any>;
+  usage_metrics?: Record<string, any>;
+}
+
+export interface UpdateOrganizationAppAccessRequest {
+  // Note: backend overwrites this with the active org id
+  target_org_id?: number;
+  target_apps: OrgAppAccessConfigRequest[];
+}
+
 interface CustomOrgUsersRequest {
   page: number;
   limit: number;
@@ -49,6 +67,25 @@ const OrgUserRoleDataSchema = Yup.object().shape({
 // Get Organization Info Schema
 const GetOrgInfoSchema = Yup.object().shape({
   org_id: Yup.number().required("org_id is required").min(1),
+});
+
+// Organization App Access Schemas (Org-admin additive merge)
+const OrgAppAccessConfigSchema = Yup.object().shape({
+  app_id: Yup.number().required().min(1),
+  is_active: Yup.boolean().optional().default(true),
+  access_level: Yup.string().optional().default("basic"),
+  subscription_start: Yup.mixed().optional().nullable(),
+  subscription_end: Yup.mixed().optional().nullable(),
+  tags: Yup.array().of(Yup.string()).optional().default([]),
+  notes: Yup.string().optional().nullable(),
+  additional_config: Yup.object().optional().default({}),
+  usage_metrics: Yup.object().optional().default({}),
+});
+
+const UpdateOrganizationAppAccessSchema = Yup.object().shape({
+  // required by backend model, but ignored/overwritten by the endpoint
+  target_org_id: Yup.number().required().default(0),
+  target_apps: Yup.array().of(OrgAppAccessConfigSchema).required().min(1),
 });
 
 export const getOrgInfo = async (data: { org_id: number }) => {
@@ -177,5 +214,56 @@ export const deleteOrgUser = async (target_user_id: string | number) => {
     });
   } catch (error) {
     handleApiError(error, "An unexpected error occurred while deleting user");
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Organization App Access
+// ---------------------------------------------------------------------------
+
+export const updateOrganizationAppAccess = async (
+  data: UpdateOrganizationAppAccessRequest
+) => {
+  try {
+    const validated = await UpdateOrganizationAppAccessSchema.validate(data, {
+      stripUnknown: true,
+    });
+
+    const toIso = (value: unknown) => {
+      if (value == null) return null;
+      if (value instanceof Date) return value.toISOString();
+      if (typeof value === "string" && value.trim().length > 0) return value;
+      return null;
+    };
+
+    const body = {
+      target_org_id:
+        typeof validated.target_org_id === "number" ? validated.target_org_id : 0,
+      target_apps: (validated.target_apps || []).map((a: any) => ({
+        app_id: a.app_id,
+        is_active: typeof a.is_active === "boolean" ? a.is_active : true,
+        access_level: a.access_level || "basic",
+        subscription_start: toIso(a.subscription_start),
+        subscription_end: toIso(a.subscription_end),
+        tags: Array.isArray(a.tags) ? a.tags : [],
+        notes: a.notes ?? null,
+        additional_config: a.additional_config || {},
+        usage_metrics: a.usage_metrics || {},
+      })),
+    };
+
+    const response = await apiClient.post(
+      `/organization/app_access/update`,
+      body
+    );
+
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update organization app access",
+    });
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating organization app access"
+    );
   }
 };

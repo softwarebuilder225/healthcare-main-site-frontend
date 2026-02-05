@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { DeleteOutlined, LoadingOutlined, FileTextOutlined, SendOutlined } from "@ant-design/icons";
 
@@ -13,7 +13,10 @@ import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import {
+  agenticPlatformGeneralFilterValues,
+  websiteGeneralFilterValues,
+} from "@/app/api/common";
 import {
   getSiteSelectionSites,
   updateSiteSelectionSite,
@@ -25,6 +28,7 @@ import {
   addFeasibilityFormSent,
   type FeasibilityFormOrgListItem,
 } from "@/app/api/site-selection";
+import { updateOrganizationAppAccess } from "@/app/api/organization";
 import { convertSingleOptions } from "@/utils";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -50,6 +54,33 @@ export default function SiteSelectionDashboardPage() {
       return false;
     }
   }, [userData]);
+
+  // Load Site Feasibility app config on page load and log it
+  const [siteFeasibilityApp, setSiteFeasibilityApp] = useState<any | null>(null);
+  const loggedSifeConfigRef = useRef(false);
+
+  const fetchSiteFeasibilityApp = async () => {
+    try {
+      const data = await websiteGeneralFilterValues({
+        module: "all_app_list",
+        text_filter: "Site Feasibility",
+      });
+
+      const apps = data?.apps || [];
+      const sife = (apps || []).find(
+        (a: any) => String(a?.app_uq_name_id || "").toLowerCase() === "sife"
+      );
+
+      setSiteFeasibilityApp(sife || null);
+
+      if (!loggedSifeConfigRef.current) {
+        loggedSifeConfigRef.current = true;
+        console.log("Site Feasibility app config:", sife?.app_config);
+      }
+    } catch (error) {
+      console.error("Failed to load Site Feasibility app config", error);
+    }
+  };
 
   const defaultFilters: FilterField[] = [
     {
@@ -363,6 +394,7 @@ export default function SiteSelectionDashboardPage() {
           fetchSiteSelectionSites(),
           fetchSiteSelectionDetails(),
           fetchFilterValues(),
+          fetchSiteFeasibilityApp()
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -514,27 +546,44 @@ export default function SiteSelectionDashboardPage() {
         return;
       }
 
-      const resp = await addFeasibilityFormSent({
+      const sendPayload: any = {
         form_uq_id: selectedFeasibilityForm.value,
         response_org_ids: responseOrgIds,
-      });
+      };
 
-      const createdCount = Array.isArray(resp?.created) ? resp.created.length : 0;
-      const skippedCount = Array.isArray(resp?.skipped_response_org_ids)
-        ? resp.skipped_response_org_ids.length
-        : 0;
-
-      if (skippedCount > 0) {
-        console.log(
-          `Sent "${selectedFeasibilityForm.label}" to ${createdCount} org(s). Skipped ${skippedCount} org(s).`
-        );
-      } else {
-        console.log(
-          `Sent "${selectedFeasibilityForm.label}" to ${createdCount} org(s).`
-        );
+      const site_selection_id = Number(siteSelectionId);
+      if (Number.isFinite(site_selection_id) && site_selection_id > 0) {
+        sendPayload.site_selection_id = site_selection_id;
       }
 
-      // Please update org app access based on the response_org_ids by calling the updateOrgAppAccess api here.
+      await addFeasibilityFormSent(sendPayload);
+
+      // Update org app access based on response_org_ids + siteFeasibilityApp config
+      try {
+        const appId = Number(siteFeasibilityApp?.id);
+        if (Number.isFinite(appId) && appId > 0) {
+          for (const orgId of responseOrgIds) {
+            await updateOrganizationAppAccess({
+              target_org_id: orgId,
+              target_apps: [
+                {
+                  app_id: appId,
+                  additional_config: siteFeasibilityApp?.app_config || {},
+                },
+              ],
+            });
+          }
+        } else {
+          console.warn(
+            "Unable to resolve Site Feasibility app id; skipping org app access update"
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Failed to update organization app access for feasibility recipients",
+          error
+        );
+      }
 
       handleCloseSendFeasibilityModal();
     } catch (error: any) {
@@ -1063,9 +1112,8 @@ export default function SiteSelectionDashboardPage() {
         }
         loading={isSendingFeasibilityForm}
         onConfirm={handleConfirmSendFeasibilityForm}
-        confirmText="Confirm"
+        confirmText={isSendingFeasibilityForm ? "Sending..." : "Send Form"}
         cancelText="Cancel"
-        confirmLoadingEndIcon={<LoadingOutlined className="ml-2" />}
         disableBackdropClose={true}
       />
 

@@ -193,6 +193,7 @@ const listFeasibilityFormSentSchema = Yup.object().shape({
 const addFeasibilityFormSentSchema = Yup.object()
   .shape({
     form_uq_id: Yup.string().required().min(1),
+    site_selection_id: Yup.number().integer().min(1).nullable().optional(),
     response_org_ids: Yup.array()
       .of(Yup.number().integer().min(1).required())
       .required()
@@ -690,6 +691,7 @@ export interface FeasibilityFormOrgListResponse {
 export interface FeasibilityFormSentListItem {
   id: number;
   form_uq_id: string;
+  site_selection_id?: number | null;
   sender_org_id: number;
   response_org_id: number;
   status: string;
@@ -709,6 +711,7 @@ export interface FeasibilityFormSentListResponse {
 
 export type AddFeasibilityFormSentParams = {
   form_uq_id: string;
+  site_selection_id?: number | null;
   response_org_ids: number[];
   status?: string;
   sent_at?: string | Date;
@@ -1850,6 +1853,10 @@ export const addFeasibilityFormSent = async (
 
     if (body.response_org_ids.length < 1) {
       throw new Error("response_org_ids must contain at least one organization id");
+    }
+
+    if (typeof (validated as any).site_selection_id === "number") {
+      body.site_selection_id = (validated as any).site_selection_id;
     }
     if (validated.status) body.status = validated.status;
     if (validated.tags && validated.tags.length > 0) body.tags = validated.tags;
