@@ -55,9 +55,17 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [needsTruncation, setNeedsTruncation] = useState(false);
-  const contentRef = useRef<HTMLParagraphElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const postedAt = formatDate(post.created_at);
+
+  // Helper function to extract plain text from HTML
+  const getPlainText = (html: string): string => {
+    if (typeof window === "undefined") return html;
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = html;
+    return tempDiv.textContent || tempDiv.innerText || "";
+  };
 
   // Check if content needs truncation (3+ lines)
   useEffect(() => {
@@ -127,7 +135,7 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   };
 
   return (
-    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+    <Card className="bg-white border border-gray-200 shadow-sm overflow-visible">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -172,13 +180,12 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
       <CardContent className="pb-4 space-y-4">
         {/* Content */}
         <div>
-          <p
+          <div
             ref={contentRef}
-            className={`text-gray-900 whitespace-pre-wrap leading-relaxed ${!isExpanded && needsTruncation ? "line-clamp-3" : ""
+            className={`text-gray-900 leading-relaxed ${!isExpanded && needsTruncation ? "line-clamp-3" : ""
               }`}
-          >
-            {post.content}
-          </p>
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
 
           {/* More Button - LinkedIn style */}
           {needsTruncation && !isExpanded && (

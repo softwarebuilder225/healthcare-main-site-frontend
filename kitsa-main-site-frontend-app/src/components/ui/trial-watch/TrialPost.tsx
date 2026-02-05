@@ -69,11 +69,19 @@ const TrialPost = ({
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [needsTruncation, setNeedsTruncation] = useState(false);
-  const contentRef = useRef<HTMLParagraphElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const bgColor = "#f8e8ec";
   const initials = author.name.slice(0, 2).toUpperCase();
   const postedAt = formatDate(created_at);
+
+  // Helper function to extract plain text from HTML
+  const getPlainText = (html: string): string => {
+    if (typeof window === "undefined") return html;
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = html;
+    return tempDiv.textContent || tempDiv.innerText || "";
+  };
 
   // Check if content needs truncation (3+ lines)
   useEffect(() => {
@@ -180,13 +188,12 @@ const TrialPost = ({
         </div>
 
         {/* Description */}
-        <p
+        <div
           ref={contentRef}
           className={`text-gray-900 leading-relaxed ${!expanded && needsTruncation ? "line-clamp-3" : ""
             }`}
-        >
-          {content}
-        </p>
+          dangerouslySetInnerHTML={{ __html: content }}
+        />
 
         {/* Expanded Details */}
         {expanded && (
