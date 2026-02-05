@@ -18,6 +18,7 @@ import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
 import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { clearAccessibleAppsCache } from "@/utils/appPermissions";
+import { websiteWebSocketService } from "@/services/websocket";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -49,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (
           key?.endsWith("table-filters") ||
           key?.endsWith("column-visibility") ||
-          key?.endsWith("layout-mode") || 
+          key?.endsWith("layout-mode") ||
           key?.endsWith("sidebar-collapsed")
         ) {
           localStorage.removeItem(key);
@@ -171,14 +172,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initializeAuth();
   }, []);
 
-  // Set up periodic authentication check
+  // Set up periodic authentication check and connect websocket
   useEffect(() => {
     if (isAuthenticated) {
+      // Connect social feed websocket when authenticated (reset flag first to allow reconnection)
+      websiteWebSocketService.resetManualCloseFlag();
+      websiteWebSocketService.connect();
+
       authCheckIntervalRef.current = setInterval(
         checkAuthStatus,
         AUTH_CHECK_INTERVAL
       );
     } else {
+      // Disconnect websocket when not authenticated
+      websiteWebSocketService.disconnect();
+
       if (authCheckIntervalRef.current) {
         clearInterval(authCheckIntervalRef.current);
       }
@@ -248,6 +256,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(true);
       setUser(userData);
 
+      // Connect social feed websocket (reset flag first to allow reconnection after logout)
+      websiteWebSocketService.resetManualCloseFlag();
+      websiteWebSocketService.connect();
+
       // Close all Signin modals
       const event = new CustomEvent("closeSignInModal");
       window.dispatchEvent(event);
@@ -297,6 +309,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await fetchUserOrgData(userData.id);
       }
 
+      // Connect social feed websocket (reset flag first to allow reconnection after logout)
+      websiteWebSocketService.resetManualCloseFlag();
+      websiteWebSocketService.connect();
+
       // Close all Signin modals
       const event = new CustomEvent("closeSignInModal");
       window.dispatchEvent(event);
@@ -328,6 +344,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(false);
       setUser(null);
       setIsLoadingUserData(false);
+
+      // Disconnect social feed websocket
+      websiteWebSocketService.disconnect();
 
       // Clear all auth data from localStorage
       await clearLocalStorage();

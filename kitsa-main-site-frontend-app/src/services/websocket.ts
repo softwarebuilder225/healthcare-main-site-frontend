@@ -287,13 +287,40 @@ class WebSocketService {
   reconnect(): void {
     console.log("[WebSocketService] Manual reconnect requested");
     this.reconnectAttempts = 0;
+    
+    // Clear any pending reconnection
+    if (this.reconnectTimeout) {
+      clearTimeout(this.reconnectTimeout);
+      this.reconnectTimeout = null;
+    }
+
+    // Close existing connection if any (but don't set isManuallyClosed)
+    if (this.ws) {
+      this.connectionState = "closing";
+      this.notifyStateChange();
+      this.ws.close(1000, "Manual reconnect");
+      this.ws = null;
+    }
+
+    this.connectionState = "closed";
+    this.notifyStateChange();
+    
+    // Reset flag to allow reconnection
     this.isManuallyClosed = false;
-    this.disconnect();
 
     // Connect after a short delay
     setTimeout(() => {
       this.connect();
     }, 100);
+  }
+
+  /**
+   * Reset manual close flag to allow reconnection
+   * Useful when you want to reconnect after a logout/login cycle
+   */
+  resetManualCloseFlag(): void {
+    console.log("[WebSocketService] Resetting manual close flag");
+    this.isManuallyClosed = false;
   }
 
   /**
