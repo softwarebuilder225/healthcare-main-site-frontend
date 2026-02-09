@@ -39,6 +39,7 @@ import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 
 interface ResearchAgentProps {
   deliverableId: number;
+  sectionId: number;
   conversations: ConversationHistoryItem[];
   setConversations: (conversations: ConversationHistoryItem[]) => void;
   currentConversation: Conversation | null;
@@ -70,6 +71,7 @@ const RIGHT_SIDEBAR_COLLAPSED_KEY = "research-right-sidebar-collapsed";
 
 const ResearchAgent = ({
   deliverableId,
+  sectionId,
   conversations,
   setConversations,
   currentConversation,
@@ -287,7 +289,7 @@ const ResearchAgent = ({
     },
   ];
 
-  const webSocket = useProtocolChat(deliverableId, {
+  const webSocket = useProtocolChat(deliverableId, sectionId, {
     onError: (message: string) => {
       console.error(message);
       setSending(false);
@@ -370,8 +372,8 @@ const ResearchAgent = ({
 
         const mergedContent = isDelta
           ? (last.content === "Analyzing..."
-              ? ""
-              : String(last.content || "")) + incomingText
+            ? ""
+            : String(last.content || "")) + incomingText
           : incomingText;
 
         const mergedMetadata = mergeMetadata(
@@ -619,8 +621,8 @@ const ResearchAgent = ({
             layoutMode === "resultsOnly"
               ? "approvalOnly"
               : layoutMode === "chatOnly"
-              ? "chatOnly"
-              : "both"
+                ? "chatOnly"
+                : "both"
           }
           loading={loading}
           disableNewChat={sending || loading}
@@ -630,11 +632,10 @@ const ResearchAgent = ({
         <div className="flex-1 flex">
           {(layoutMode === "both" || layoutMode === "chatOnly") && (
             <div
-              className={`flex-1 flex flex-col ${
-                layoutMode === "both" && !rightSidebarCollapsed
-                  ? "w-1/2 border-r border-gray-200"
-                  : "w-full"
-              }`}
+              className={`flex-1 flex flex-col ${layoutMode === "both" && !rightSidebarCollapsed
+                ? "w-1/2 border-r border-gray-200"
+                : "w-full"
+                }`}
             >
               {loading || !currentConversation ? (
                 <ChatBoxSkeleton
@@ -668,8 +669,8 @@ const ResearchAgent = ({
                     loading
                       ? "Loading..."
                       : sending
-                      ? "Waiting for reply..."
-                      : "Ask anything..."
+                        ? "Waiting for reply..."
+                        : "Ask anything..."
                   }
                 />
               )}
@@ -678,306 +679,301 @@ const ResearchAgent = ({
 
           {((layoutMode === "both" && !rightSidebarCollapsed) ||
             layoutMode === "resultsOnly") && (
-            <div
-              className={`flex-1 flex flex-col ${
-                layoutMode === "both" ? "w-1/2" : "w-full"
-              }`}
-            >
-              {loading ? (
-                <ResearchResultsSkeleton />
-              ) : (
-                <>
-                  <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
-                    <button
-                      onClick={() => setMobileMenuOpen(true)}
-                      className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                    >
-                      <MenuOutlined className="text-xl" />
-                    </button>
-                    <div className="w-10" />
-                  </div>
+              <div
+                className={`flex-1 flex flex-col ${layoutMode === "both" ? "w-1/2" : "w-full"
+                  }`}
+              >
+                {loading ? (
+                  <ResearchResultsSkeleton />
+                ) : (
+                  <>
+                    <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
+                      <button
+                        onClick={() => setMobileMenuOpen(true)}
+                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                      >
+                        <MenuOutlined className="text-xl" />
+                      </button>
+                      <div className="w-10" />
+                    </div>
 
-                  <div className="h-[65px] p-3 border-b bg-white flex-shrink-0 flex items-center">
-                    <div className="flex items-center justify-between w-full">
-                      <div className="flex items-center gap-3 text-sm text-gray-500">
-                        <div className="hidden lg:flex items-center gap-2">
-                          {layoutMode === "both" && !rightSidebarCollapsed && (
-                            <button
-                              onClick={handleExpandResults}
-                              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                              title="Expand results"
-                            >
-                              <ExpandOutlined className="text-sm" />
-                            </button>
-                          )}
-                          {layoutMode === "resultsOnly" && (
-                            <button
-                              onClick={handleShowBoth}
-                              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
-                              title="Restore split view"
-                            >
-                              <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 20 20"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth={1.5}
+                    <div className="h-[65px] p-3 border-b bg-white flex-shrink-0 flex items-center">
+                      <div className="flex items-center justify-between w-full">
+                        <div className="flex items-center gap-3 text-sm text-gray-500">
+                          <div className="hidden lg:flex items-center gap-2">
+                            {layoutMode === "both" && !rightSidebarCollapsed && (
+                              <button
+                                onClick={handleExpandResults}
+                                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                                title="Expand results"
                               >
-                                <path d="M7 4l6 6-6 6" />
-                              </svg>
-                            </button>
-                          )}
+                                <ExpandOutlined className="text-sm" />
+                              </button>
+                            )}
+                            {layoutMode === "resultsOnly" && (
+                              <button
+                                onClick={handleShowBoth}
+                                className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                                title="Restore split view"
+                              >
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  viewBox="0 0 20 20"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth={1.5}
+                                >
+                                  <path d="M7 4l6 6-6 6" />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
+                          <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                            <span>Research Results</span>
+                          </h3>
                         </div>
-                        <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                          <span>Research Results</span>
-                        </h3>
+                        <div className="flex items-center" />
                       </div>
-                      <div className="flex items-center" />
                     </div>
-                  </div>
 
-                  <div className="border-b border-gray-200 p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-6 text-sm text-gray-500">
-                        <button
-                          onClick={() => setActiveTab("agent-results")}
-                          className={`flex items-center gap-2 pb-2 border-b-2 ${
-                            activeTab === "agent-results"
+                    <div className="border-b border-gray-200 p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-6 text-sm text-gray-500">
+                          <button
+                            onClick={() => setActiveTab("agent-results")}
+                            className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "agent-results"
                               ? "border-blue-600 text-blue-600"
                               : "border-transparent hover:text-gray-700"
-                          }`}
-                        >
-                          <span>Relevant Research Results</span>
-                        </button>
+                              }`}
+                          >
+                            <span>Relevant Research Results</span>
+                          </button>
 
-                        <button
-                          onClick={() => setActiveTab("kd-items")}
-                          className={`flex items-center gap-2 pb-2 border-b-2 ${
-                            activeTab === "kd-items"
+                          <button
+                            onClick={() => setActiveTab("kd-items")}
+                            className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "kd-items"
                               ? "border-blue-600 text-blue-600"
                               : "border-transparent hover:text-gray-700"
-                          }`}
-                        >
-                          <span>Existing Knowledge Base</span>
-                        </button>
-                      </div>
-
-                      <Button
-                        variant="tertiary"
-                        disabled={selectedAgentResults.length === 0 || saving}
-                        onClick={handleAddToKnowledgeBase}
-                        title="Save Changes"
-                        startIcon={saving ? <LoadingOutlined /> : null}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
-                    {activeTab === "agent-results" ? (
-                      loadingAgentResults ? (
-                        <div className="border border-gray-200 rounded-lg bg-white p-4">
-                          {Array.from({ length: 6 }).map((_, i) => (
-                            <div
-                              key={i}
-                              className="flex justify-between items-center py-3 border-b last:border-b-0"
-                            >
-                              <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" />
-                              <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
-                            </div>
-                          ))}
+                              }`}
+                          >
+                            <span>Existing Knowledge Base</span>
+                          </button>
                         </div>
-                      ) : (
-                        <div className="h-full overflow-auto">
-                          <table className="min-w-full border border-gray-200 rounded-lg">
-                            <thead className="bg-gray-50 sticky top-0 z-10">
-                              <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                                  Document Name
-                                </th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200 w-36">
-                                  Date
-                                </th>
-                                <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
-                                  In Knowledge Base
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {agentResults?.length === 0 ? (
+
+                        <Button
+                          variant="tertiary"
+                          disabled={selectedAgentResults.length === 0 || saving}
+                          onClick={handleAddToKnowledgeBase}
+                          title="Save Changes"
+                          startIcon={saving ? <LoadingOutlined /> : null}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
+                      {activeTab === "agent-results" ? (
+                        loadingAgentResults ? (
+                          <div className="border border-gray-200 rounded-lg bg-white p-4">
+                            {Array.from({ length: 6 }).map((_, i) => (
+                              <div
+                                key={i}
+                                className="flex justify-between items-center py-3 border-b last:border-b-0"
+                              >
+                                <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" />
+                                <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="h-full overflow-auto">
+                            <table className="min-w-full border border-gray-200 rounded-lg">
+                              <thead className="bg-gray-50 sticky top-0 z-10">
                                 <tr>
-                                  <td colSpan={3} className="text-center p-3">
-                                    No results
-                                  </td>
+                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
+                                    Document Name
+                                  </th>
+                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200 w-36">
+                                    Date
+                                  </th>
+                                  <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
+                                    In Knowledge Base
+                                  </th>
                                 </tr>
-                              ) : (
-                                agentResults.map((row) => {
-                                  const expanded = expandedResults.includes(
-                                    row.id
-                                  );
-                                  return (
-                                    <Fragment key={row.id}>
-                                      <tr
-                                        className={`hover:bg-gray-50 ${
-                                          expanded ? "bg-gray-50" : ""
-                                        }`}
-                                      >
-                                        <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                                          <div className="flex items-center gap-2">
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                handleExpandToggle(row.id)
-                                              }
-                                              className="text-gray-500 hover:text-gray-700 mt-0.5"
-                                              aria-label={
-                                                expanded
-                                                  ? "Collapse snippet"
-                                                  : "Expand snippet"
-                                              }
-                                            >
-                                              {expanded ? (
-                                                <UpOutlined className="text-xs" />
-                                              ) : (
-                                                <DownOutlined className="text-xs" />
-                                              )}
-                                            </button>
-                                            <div className="flex-1">
-                                              <a
-                                                href={row.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-blue-600 hover:text-blue-800 hover:underline no-underline font-medium"
-                                              >
-                                                {row.title}
-                                              </a>
-                                            </div>
-                                          </div>
-                                        </td>
-                                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
-                                          {formatDate(row.date || null)}
-                                        </td>
-                                        <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
-                                          <div className="flex justify-center items-center">
-                                            {row.in_kb ? (
-                                              <CheckOutlined />
-                                            ) : (
+                              </thead>
+                              <tbody>
+                                {agentResults?.length === 0 ? (
+                                  <tr>
+                                    <td colSpan={3} className="text-center p-3">
+                                      No results
+                                    </td>
+                                  </tr>
+                                ) : (
+                                  agentResults.map((row) => {
+                                    const expanded = expandedResults.includes(
+                                      row.id
+                                    );
+                                    return (
+                                      <Fragment key={row.id}>
+                                        <tr
+                                          className={`hover:bg-gray-50 ${expanded ? "bg-gray-50" : ""
+                                            }`}
+                                        >
+                                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
+                                            <div className="flex items-center gap-2">
                                               <button
-                                                disabled={saving}
-                                                onClick={() => {
-                                                  setSelectedAgentResults(
-                                                    (prev) =>
-                                                      prev.includes(row.id)
-                                                        ? prev.filter(
+                                                type="button"
+                                                onClick={() =>
+                                                  handleExpandToggle(row.id)
+                                                }
+                                                className="text-gray-500 hover:text-gray-700 mt-0.5"
+                                                aria-label={
+                                                  expanded
+                                                    ? "Collapse snippet"
+                                                    : "Expand snippet"
+                                                }
+                                              >
+                                                {expanded ? (
+                                                  <UpOutlined className="text-xs" />
+                                                ) : (
+                                                  <DownOutlined className="text-xs" />
+                                                )}
+                                              </button>
+                                              <div className="flex-1">
+                                                <a
+                                                  href={row.url}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="text-blue-600 hover:text-blue-800 hover:underline no-underline font-medium"
+                                                >
+                                                  {row.title}
+                                                </a>
+                                              </div>
+                                            </div>
+                                          </td>
+                                          <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                                            {formatDate(row.date || null)}
+                                          </td>
+                                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
+                                            <div className="flex justify-center items-center">
+                                              {row.in_kb ? (
+                                                <CheckOutlined />
+                                              ) : (
+                                                <button
+                                                  disabled={saving}
+                                                  onClick={() => {
+                                                    setSelectedAgentResults(
+                                                      (prev) =>
+                                                        prev.includes(row.id)
+                                                          ? prev.filter(
                                                             (i) => i !== row.id
                                                           )
-                                                        : [...prev, row.id]
-                                                  );
-                                                }}
-                                                className={`p-1 rounded-full ${
-                                                  selectedAgentResults.includes(
+                                                          : [...prev, row.id]
+                                                    );
+                                                  }}
+                                                  className={`p-1 rounded-full ${selectedAgentResults.includes(
                                                     row.id
                                                   )
                                                     ? "text-red-500 hover:text-red-700 hover:bg-red-100"
                                                     : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
-                                                }`}
-                                              >
-                                                {selectedAgentResults.includes(
-                                                  row.id
-                                                ) ? (
-                                                  <CheckOutlined
-                                                    className="w-4 h-4"
-                                                    title="deselect"
-                                                  />
-                                                ) : (
-                                                  <PlusOutlined
-                                                    className="w-4 h-4"
-                                                    title="add to knowledge base"
-                                                  />
-                                                )}
-                                              </button>
-                                            )}
-                                          </div>
-                                        </td>
-                                      </tr>
-                                      {expanded && (
-                                        <tr className="bg-gray-50">
-                                          <td
-                                            colSpan={3}
-                                            className="px-12 py-4 border-b border-gray-200"
-                                          >
-                                            <div className="p-4 bg-white border border-blue-100 rounded-md shadow-sm">
-                                              <h5 className="font-medium text-gray-800 mb-2">
-                                                Snippet
-                                              </h5>
-                                              <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
-                                                {row.snippet
-                                                  ? row.snippet
-                                                  : "No snippet available."}
-                                              </p>
+                                                    }`}
+                                                >
+                                                  {selectedAgentResults.includes(
+                                                    row.id
+                                                  ) ? (
+                                                    <CheckOutlined
+                                                      className="w-4 h-4"
+                                                      title="deselect"
+                                                    />
+                                                  ) : (
+                                                    <PlusOutlined
+                                                      className="w-4 h-4"
+                                                      title="add to knowledge base"
+                                                    />
+                                                  )}
+                                                </button>
+                                              )}
                                             </div>
                                           </td>
                                         </tr>
-                                      )}
-                                    </Fragment>
-                                  );
-                                })
-                              )}
-                            </tbody>
-                          </table>
+                                        {expanded && (
+                                          <tr className="bg-gray-50">
+                                            <td
+                                              colSpan={3}
+                                              className="px-12 py-4 border-b border-gray-200"
+                                            >
+                                              <div className="p-4 bg-white border border-blue-100 rounded-md shadow-sm">
+                                                <h5 className="font-medium text-gray-800 mb-2">
+                                                  Snippet
+                                                </h5>
+                                                <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
+                                                  {row.snippet
+                                                    ? row.snippet
+                                                    : "No snippet available."}
+                                                </p>
+                                              </div>
+                                            </td>
+                                          </tr>
+                                        )}
+                                      </Fragment>
+                                    );
+                                  })
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        )
+                      ) : (
+                        <div className="h-full overflow-auto">
+                          <Table
+                            id="knowledge-base-table"
+                            columns={kbColumns}
+                            data={kbItems}
+                            loading={kbTableLoading}
+                            searchValue={keyword}
+                            onSearch={setKeyword}
+                            pagination={kbPagination}
+                            filters={kbFilters}
+                            buttons={[]}
+                            onFilterChange={handleFilterChange}
+                            onApplyFilters={handleApplyFilters}
+                            onResetFilters={handleResetFilters}
+                            onRemoveFilter={handleRemoveFilter}
+                          />
                         </div>
-                      )
-                    ) : (
-                      <div className="h-full overflow-auto">
-                        <Table
-                          id="knowledge-base-table"
-                          columns={kbColumns}
-                          data={kbItems}
-                          loading={kbTableLoading}
-                          searchValue={keyword}
-                          onSearch={setKeyword}
-                          pagination={kbPagination}
-                          filters={kbFilters}
-                          buttons={[]}
-                          onFilterChange={handleFilterChange}
-                          onApplyFilters={handleApplyFilters}
-                          onResetFilters={handleResetFilters}
-                          onRemoveFilter={handleRemoveFilter}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
           {(layoutMode === "chatOnly" ||
             (layoutMode === "both" && rightSidebarCollapsed)) && (
-            <div className="hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out w-16">
-              <div className="flex flex-col h-full">
-                <div className="h-[65px] flex flex-col items-center p-4 border-b border-gray-200">
-                  <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
-                    <button
-                      onClick={
-                        layoutMode === "chatOnly"
-                          ? handleShowResultsFromSidebar
-                          : handleExpandResults
-                      }
-                      className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                      title={
-                        layoutMode === "chatOnly"
-                          ? "Show research results"
-                          : "Expand results"
-                      }
-                    >
-                      <FileSearchOutlined className="text-sm" />
-                    </button>
+              <div className="hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out w-16">
+                <div className="flex flex-col h-full">
+                  <div className="h-[65px] flex flex-col items-center p-4 border-b border-gray-200">
+                    <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
+                      <button
+                        onClick={
+                          layoutMode === "chatOnly"
+                            ? handleShowResultsFromSidebar
+                            : handleExpandResults
+                        }
+                        className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
+                        title={
+                          layoutMode === "chatOnly"
+                            ? "Show research results"
+                            : "Expand results"
+                        }
+                      >
+                        <FileSearchOutlined className="text-sm" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
       </MainCard>
 
@@ -1159,20 +1155,26 @@ function buildProgressLine(payload: any): string | null {
 
   // Friendly fallbacks by type when content is empty
   switch (type) {
-    case "tool_call_start":
-      return "Starting tool…";
-    case "tool_call":
-      // Try to extract tool name from metadata
-      if (payload?.metadata?.tool_name) {
-        return `Using tool: ${payload.metadata.tool_name}`;
-      }
-      return "Running tool…";
-    case "tool_result":
+    // AG-UI event types
+    case "TOOL_CALL_START":
+      const toolName = payload?.toolCallName || payload?.metadata?.toolCallName;
+      return toolName ? `Using tool: ${toolName}` : "Starting tool…";
+    case "TOOL_CALL_ARGS":
+      return "Preparing tool…";
+    case "TOOL_CALL_RESULT":
       return "Tool completed";
-    case "output":
-      return "Generating answer…";
-    case "done":
-      return "Finalizing…";
+    case "TEXT_DELTA":
+    case "TEXT_MESSAGE_CONTENT":
+    case "TEXT_MESSAGE_DELTA":
+      return "Generating response…";
+    case "RUN_STARTED":
+      return "Starting…";
+    case "RUN_FINISHED":
+      return "Complete";
+    case "RUN_ERROR":
+      return "Error occurred";
+    case "USAGE":
+      return "Processing…";
     case "status":
       return "Processing…";
     default:

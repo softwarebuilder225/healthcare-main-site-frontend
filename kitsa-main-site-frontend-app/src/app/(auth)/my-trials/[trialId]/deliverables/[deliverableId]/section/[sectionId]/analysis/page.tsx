@@ -205,11 +205,11 @@ export default function ProtocolFeasibilityAnalysisPage({
 
       const normalizedConversation =
         normalizeConversationResponse(conversationResponse);
-      
+
       // If user has manually selected a different conversation, don't switch to newest
       const manuallySelectedId = manuallySelectedConversationIdRef.current;
       const currentConversationId = currentConversationIdRef.current;
-      
+
       if (
         manuallySelectedId &&
         normalizedConversation?.conversation_id !== manuallySelectedId &&
@@ -301,7 +301,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   // WebSocket connection with improved lifecycle management
   // Uses unified WebSocketService with action-based routing
-  const webSocket = useProtocolChat(deliverableId, {
+  const webSocket = useProtocolChat(deliverableId, sectionId, {
     onError: (message: string) => {
       console.error(message);
       setSending(false);
@@ -396,8 +396,8 @@ export default function ProtocolFeasibilityAnalysisPage({
 
         const mergedContent = isDelta
           ? (last.content === "Analyzing..."
-              ? ""
-              : String(last.content || "")) + incomingText
+            ? ""
+            : String(last.content || "")) + incomingText
           : incomingText;
 
         const mergedMetadata = mergeMetadata(
@@ -1357,11 +1357,10 @@ export default function ProtocolFeasibilityAnalysisPage({
             {/* Chat Section */}
             {(layoutMode === "both" || layoutMode === "chatOnly") && (
               <div
-                className={`${
-                  layoutMode === "both"
-                    ? "w-1/2 border-r border-gray-200"
-                    : "w-full"
-                }`}
+                className={`${layoutMode === "both"
+                  ? "w-1/2 border-r border-gray-200"
+                  : "w-full"
+                  }`}
               >
                 {hasCoreData ? (
                   <ChatBox
@@ -1385,8 +1384,8 @@ export default function ProtocolFeasibilityAnalysisPage({
                       isAgentInitializing
                         ? "Initializing agent..."
                         : isAgentProcessing
-                        ? "Waiting for reply..."
-                        : undefined
+                          ? "Waiting for reply..."
+                          : undefined
                     }
                   />
                 ) : (

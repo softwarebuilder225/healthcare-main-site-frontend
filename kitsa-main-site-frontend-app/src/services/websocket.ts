@@ -380,6 +380,7 @@ class WebSocketService {
     conversationId: number,
     message: string,
     deliverableId: number,
+    sectionId: number,
     metadata?: Record<string, any>,
     requestId?: string
   ): boolean {
@@ -388,6 +389,7 @@ class WebSocketService {
       conversation_id: conversationId,
       message: message,
       deliverable_id: deliverableId,
+      section_id: sectionId,
       metadata: metadata || {},
       request_id: requestId,
     });

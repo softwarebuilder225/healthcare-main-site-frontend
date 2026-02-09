@@ -4,16 +4,16 @@ import { websocketService } from "@/services/websocket";
 // Message type definitions for type safety
 export interface ProtocolChatMessage {
   type:
-    | "error"
-    | "status"
-    | "data"
-    | "output"
-    | "tool_call_start"
-    | "tool_call"
-    | "tool_result"
-    | "thinking_delta"
-    | "conversation_status"
-    | "done";
+  | "error"
+  | "status"
+  | "data"
+  | "output"
+  | "tool_call_start"
+  | "tool_call"
+  | "tool_result"
+  | "thinking_delta"
+  | "conversation_status"
+  | "done";
   action: string;
   message?: string;
   content?: string;
@@ -45,6 +45,7 @@ export interface ConversationStatusMessage extends ProtocolChatMessage {
  */
 export function useProtocolChat(
   deliverableId: number,
+  sectionId: number,
   handlers: {
     onError?: (message: string) => void;
     onExpiredToken?: () => void;
@@ -285,10 +286,11 @@ export function useProtocolChat(
         conversationId,
         message,
         deliverableId,
+        sectionId,
         metadata
       );
     },
-    [deliverableId, isStuck, canSendMessage, handlers]
+    [deliverableId, sectionId, isStuck, canSendMessage, handlers]
   );
 
   return {
