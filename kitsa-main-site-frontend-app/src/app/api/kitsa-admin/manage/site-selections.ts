@@ -67,6 +67,7 @@ const deleteSiteSelectionTeamMemberSchema = Yup.object().shape({
  */
 export const adminCreateSiteSelection = async (data: {
   org_id: number;
+  user_id: number;
   trial_id: string;
   version_name: string;
   status?: "draft" | "in_progress" | "completed" | "archived";
