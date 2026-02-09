@@ -561,18 +561,15 @@ export default function SiteSelectionDashboardPage() {
       // Update org app access based on response_org_ids + siteFeasibilityApp config
       try {
         const appId = Number(siteFeasibilityApp?.id);
+
         if (Number.isFinite(appId) && appId > 0) {
-          for (const orgId of responseOrgIds) {
-            await updateOrganizationAppAccess({
-              target_org_id: orgId,
-              target_apps: [
-                {
-                  app_id: appId,
-                  additional_config: siteFeasibilityApp?.app_config || {},
-                },
-              ],
-            });
-          }
+          await updateOrganizationAppAccess({
+            target_org_ids: responseOrgIds, // <-- list of org ids in one request
+            target_app: {
+              app_id: appId,
+              additional_config: siteFeasibilityApp?.app_config || {},
+            },
+          });
         } else {
           console.warn(
             "Unable to resolve Site Feasibility app id; skipping org app access update"
