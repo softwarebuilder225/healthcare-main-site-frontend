@@ -33,6 +33,10 @@ import {
 export default function AdminSiteSelectionsPage() {
   const router = useRouter();
 
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const [data, setData] = useState<AdminSiteSelection[]>([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -209,6 +213,7 @@ export default function AdminSiteSelectionsPage() {
       } else {
         await adminCreateSiteSelection({
           org_id: data.org_id,
+          user_id: activeOrganization?.user_id,
           trial_id: data.trial_id,
           version_name: data.version_name,
           status: data.status,
