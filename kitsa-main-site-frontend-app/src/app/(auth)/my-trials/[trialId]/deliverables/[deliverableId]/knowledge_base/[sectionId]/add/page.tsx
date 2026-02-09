@@ -423,6 +423,7 @@ const KnowledgeBaseAdd = ({
           <TabPanel value={value} index={0}>
             <ResearchAgent
               deliverableId={deliverableId}
+              sectionId={sectionId}
               conversations={history}
               setConversations={setHistory}
               currentConversation={currentConversation as any}
