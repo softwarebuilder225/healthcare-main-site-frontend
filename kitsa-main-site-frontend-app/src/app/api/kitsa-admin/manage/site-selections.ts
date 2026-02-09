@@ -147,11 +147,12 @@ export const adminUpdateSiteSelection = async (data: {
  * Delete a site selection by ID
  */
 export const adminDeleteSiteSelection = async (
+  orgId: number,
   siteSelectionId: number
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/manage/site-selection/delete/${siteSelectionId}`
+      `/manage/site-selection/delete/${orgId}/${siteSelectionId}`
     );
 
     const responseData = response.data;

@@ -7,6 +7,8 @@ import {
   AdminSiteSelectionForm,
 } from "@/types/site-selection";
 import Autocomplete from "../Autocomplete";
+import Modal from "../Modal";
+import Button from "../Button";
 
 interface AdminSiteSelectionModalProps {
   isOpen: boolean;
@@ -25,12 +27,30 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
   onSave,
   mode,
 }) => {
-  const [formData, setFormData] = useState<AdminSiteSelectionForm>({
-    org_id: site?.org_id || 0,
-    trial_id: site?.trial_id || "",
-    version_name: site?.version_name || "",
-    status: site?.status || "in_progress",
-  });
+  const getInitialFormData = (
+    nextMode: "add" | "edit",
+    nextSite: AdminSiteSelection | null
+  ): AdminSiteSelectionForm => {
+    if (nextMode === "add" || !nextSite) {
+      return {
+        org_id: 0,
+        trial_id: "",
+        version_name: "",
+        status: "in_progress",
+      };
+    }
+
+    return {
+      org_id: nextSite.org_id ?? 0,
+      trial_id: nextSite.trial_id ?? "",
+      version_name: nextSite.version_name ?? "",
+      status: nextSite.status ?? "in_progress",
+    };
+  };
+
+  const [formData, setFormData] = useState<AdminSiteSelectionForm>(() =>
+    getInitialFormData(mode, site)
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedOrg, setSelectedOrg] = useState<AutocompleteOption | null>(
@@ -38,16 +58,23 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
   );
 
   useEffect(() => {
-    if (!site || orgOptions.length === 0) return;
+    if (!isOpen) return;
 
-    const found = orgOptions.find(
-      (item) => parseInt(item.value) === site.org_id
-    );
+    setError(null);
+    setSaving(false);
 
-    if (found) {
-      setSelectedOrg(found);
+    const nextFormData = getInitialFormData(mode, site);
+    setFormData(nextFormData);
+
+    if (mode === "edit" && site && orgOptions.length > 0) {
+      const found = orgOptions.find(
+        (item) => parseInt(String(item.value), 10) === site.org_id
+      );
+      setSelectedOrg(found ?? null);
+    } else {
+      setSelectedOrg(null);
     }
-  });
+  }, [isOpen, mode, site, orgOptions]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,18 +93,37 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
+  const formId = "admin-site-selection-form";
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-semibold mb-4">
-          {mode === "edit"
-            ? "Edit Site Selection"
-            : "Create New Site Selection"}
-        </h2>
-
-        <form onSubmit={handleSubmit}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={mode === "edit" ? "Edit Site Selection" : "Create New Site Selection"}
+      size="lg"
+      disableBackdropClose
+      disableEscapeClose
+      footer={
+        <div className="flex items-center justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+          />
+          <Button
+            title={saving ? "Saving..." : "Save"}
+            variant="secondary"
+            type="submit"
+            form={formId}
+            disabled={saving}
+          />
+        </div>
+      }
+    >
+      <div className="px-6 py-6">
+        <form id={formId} onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -88,10 +134,17 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
                 options={orgOptions}
                 value={selectedOrg}
                 onChange={(newValue) => {
+                  if (!newValue) {
+                    setSelectedOrg(null);
+                    setFormData((prev) => ({ ...prev, org_id: 0 }));
+                    return;
+                  }
+
                   setSelectedOrg(newValue);
+                  const orgId = parseInt(String(newValue.value), 10);
                   setFormData((prev) => ({
                     ...prev,
-                    org_id: parseInt(newValue.value),
+                    org_id: Number.isFinite(orgId) ? orgId : 0,
                   }));
                 }}
               />
@@ -158,27 +211,9 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
               {error}
             </div>
           )}
-
-          <div className="flex justify-end gap-3 mt-6">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save"}
-            </button>
-          </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 };
 
