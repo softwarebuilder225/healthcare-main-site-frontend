@@ -557,6 +557,7 @@ interface UpdateSiteSelectionActivityData {
 interface EditSiteSelectionActivityData {
   site_selection_site_id: number;
   activity_id: number;
+  activity_type: string;
   activity_detail?: string;
   activity_info?: Record<string, any>;
   priority?: "low" | "medium" | "high" | "urgent";
@@ -2251,7 +2252,6 @@ export const updateSiteSelectionActivity = async (
   }
 };
 
-// Update the editSiteSelectionActivity function with debugging
 export const editSiteSelectionActivity = async (
   data: EditSiteSelectionActivityData
 ) => {
@@ -2263,13 +2263,6 @@ export const editSiteSelectionActivity = async (
 
     // Build FormData
     const formData = buildEditActivityFormData(data);
-
-    // Debug: Log FormData contents
-    console.log("FormData contents:");
-    const entries = Array.from(formData.entries());
-    entries.forEach(([key, value]) => {
-      console.log(`${key}:`, value);
-    });
 
     // Send request without manually setting Content-Type
     const response = await apbApiClient.put(

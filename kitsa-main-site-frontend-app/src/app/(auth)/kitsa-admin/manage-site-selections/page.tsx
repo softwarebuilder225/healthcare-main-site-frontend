@@ -232,9 +232,10 @@ export default function AdminSiteSelectionsPage() {
     setLoading(true);
 
     try {
-      await adminDeleteSiteSelection(selectedSite.id);
+      await adminDeleteSiteSelection(selectedSite.org_id, selectedSite.id);
       setShowDeleteModal(false);
       await fetchSites(false);
+      setLoading(false);
     } catch (error) {
       console.error("Failed to delete site selection:", error);
       setLoading(false);

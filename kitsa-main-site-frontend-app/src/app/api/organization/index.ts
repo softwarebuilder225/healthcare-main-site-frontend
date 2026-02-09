@@ -17,9 +17,10 @@ export interface OrgAppAccessConfigRequest {
 }
 
 export interface UpdateOrganizationAppAccessRequest {
-  // Note: backend overwrites this with the active org id
-  target_org_id?: number;
-  target_apps: OrgAppAccessConfigRequest[];
+  // Multi-org batch add/merge (backend validates >0)
+  target_org_ids: number[];
+  // Single app config to add to all target orgs
+  target_app: OrgAppAccessConfigRequest;
 }
 
 interface CustomOrgUsersRequest {
@@ -83,9 +84,11 @@ const OrgAppAccessConfigSchema = Yup.object().shape({
 });
 
 const UpdateOrganizationAppAccessSchema = Yup.object().shape({
-  // required by backend model, but ignored/overwritten by the endpoint
-  target_org_id: Yup.number().required().default(0),
-  target_apps: Yup.array().of(OrgAppAccessConfigSchema).required().min(1),
+  target_org_ids: Yup.array()
+    .of(Yup.number().required().min(1))
+    .required()
+    .min(1),
+  target_app: OrgAppAccessConfigSchema.required(),
 });
 
 export const getOrgInfo = async (data: { org_id: number }) => {
@@ -236,10 +239,19 @@ export const updateOrganizationAppAccess = async (
       return null;
     };
 
+    const normalizedOrgIds = Array.from(
+      new Set(
+        (validated.target_org_ids || [])
+          .map((n: any) => Number(n))
+          .filter((n: number) => Number.isFinite(n) && n > 0)
+      )
+    );
+
+    const a: any = validated.target_app || {};
+
     const body = {
-      target_org_id:
-        typeof validated.target_org_id === "number" ? validated.target_org_id : 0,
-      target_apps: (validated.target_apps || []).map((a: any) => ({
+      target_org_ids: normalizedOrgIds,
+      target_app: {
         app_id: a.app_id,
         is_active: typeof a.is_active === "boolean" ? a.is_active : true,
         access_level: a.access_level || "basic",
@@ -249,8 +261,12 @@ export const updateOrganizationAppAccess = async (
         notes: a.notes ?? null,
         additional_config: a.additional_config || {},
         usage_metrics: a.usage_metrics || {},
-      })),
+      },
     };
+
+    if (!body.target_org_ids || body.target_org_ids.length < 1) {
+      throw new Error("target_org_ids must include at least one org id");
+    }
 
     const response = await apiClient.post(
       `/organization/app_access/update`,
