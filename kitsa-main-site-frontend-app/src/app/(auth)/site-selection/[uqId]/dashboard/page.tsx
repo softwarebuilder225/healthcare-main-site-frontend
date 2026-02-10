@@ -43,6 +43,10 @@ export default function SiteSelectionDashboardPage() {
 
   const FILTERS_STORAGE_KEY = "site-selection-dashboard-table-filters";
 
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const userData = localStorage.getItem("user-data");
 
   const isKitsaAdmin = useMemo(() => {
@@ -75,7 +79,6 @@ export default function SiteSelectionDashboardPage() {
 
       if (!loggedSifeConfigRef.current) {
         loggedSifeConfigRef.current = true;
-        console.log("Site Feasibility app config:", sife?.app_config);
       }
     } catch (error) {
       console.error("Failed to load Site Feasibility app config", error);
@@ -943,10 +946,17 @@ export default function SiteSelectionDashboardPage() {
         },
         {
           onClick: () => {
+            if ((activeOrganization?.org_uq_id === "ko-960b00de" || activeOrganization?.profile_id === "ernst-young-f0bfd0") && siteSelectionId == "12") {
+              router.push(
+                `/site-agent`
+              );
+            } else {
+              console.log("Site Agent is only available for this specific trial.");
+            }
             // router.push("/site-agent");
-            router.push(
-              `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
-            );
+            // router.push(
+            //   `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
+            // );
           },
           ariaLabel: "site-agent",
           title: "Site Agent",
