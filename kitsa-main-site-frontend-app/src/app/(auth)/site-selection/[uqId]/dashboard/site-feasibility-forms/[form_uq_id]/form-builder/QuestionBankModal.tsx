@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import Button from "@/components/ui/Button";
 import ChipItems from "@/components/ui/ChipItems";
@@ -8,6 +8,7 @@ import Modal from "@/components/ui/Modal";
 import Spin from "@/components/ui/Spin";
 import Table from "@/components/ui/table/Table";
 
+import type { FilterField } from "@/types";
 import type { FeasibilityFormQuestionListItem } from "@/app/api/site-selection";
 
 type QuestionBankModalProps = {
@@ -23,27 +24,157 @@ export default function QuestionBankModal({
   questions,
   loading = false,
 }: QuestionBankModalProps) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [search, setSearch] = useState("");
+
+  const questionTypeOptions = useMemo(() => {
+    const seen = new Set<string>();
+    for (const q of questions || []) {
+      const t = String(q?.question_type ?? "").trim();
+      if (t) seen.add(t);
+    }
+    return Array.from(seen)
+      .sort((a, b) => a.localeCompare(b))
+      .map((t) => ({ label: t, value: t }));
+  }, [questions]);
+
+  const defaultFilters = useMemo<FilterField[]>(
+    () => [
+      {
+        key: "question_type",
+        label: "Field Type",
+        chipLabel: "Type",
+        type: "select",
+        value: "",
+        options: questionTypeOptions,
+      },
+    ],
+    [questionTypeOptions]
+  );
+
+  const [filters, setFilters] = useState<FilterField[]>(defaultFilters);
+  const [appliedFilters, setAppliedFilters] = useState<FilterField[]>(defaultFilters);
+
+  useEffect(() => {
+    // Keep select options fresh if the question list changes.
+    setFilters((prev) =>
+      prev.map((f) =>
+        f.key === "question_type" ? { ...f, options: questionTypeOptions } : f
+      )
+    );
+    setAppliedFilters((prev) =>
+      prev.map((f) =>
+        f.key === "question_type" ? { ...f, options: questionTypeOptions } : f
+      )
+    );
+  }, [questionTypeOptions]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    // When reopening the modal, start on page 1.
+    setPage(1);
+    setSearch("");
+  }, [isOpen]);
+
+  useEffect(() => {
+    // Search should always start from the first page.
+    setPage(1);
+  }, [search]);
+
+  const handleApplyFilters = () => {
+    setAppliedFilters(filters);
+    setPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setFilters(defaultFilters);
+    setAppliedFilters(defaultFilters);
+    setPage(1);
+  };
+
+  const handleRemoveFilter = (key: string) => {
+    setFilters((prev) =>
+      prev.map((f) =>
+        f.key === key
+          ? {
+            ...f,
+            value:
+              f.type === "checkbox" ||
+                f.type === "autocomplete" ||
+                f.type === "creatableautocomplete" ||
+                f.type === "searchableautocomplete"
+                ? []
+                : "",
+          }
+          : f
+      )
+    );
+  };
+
+  const filteredQuestions = useMemo(() => {
+    const searchTerm = String(search ?? "").trim().toLowerCase();
+    const type = String(appliedFilters.find((f) => f.key === "question_type")?.value ?? "").trim();
+
+    return (questions || []).filter((q) => {
+      if (type && String(q.question_type ?? "").trim() !== type) return false;
+
+      if (searchTerm) {
+        const hay = [
+          q.id,
+          q.question_text,
+          q.question_type,
+          q.category,
+          Array.isArray(q.tags) ? q.tags.join(" ") : "",
+        ]
+          .map((x) => String(x ?? ""))
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(searchTerm)) return false;
+      }
+
+      return true;
+    });
+  }, [questions, appliedFilters, search]);
+
+  const total = filteredQuestions.length;
+  const maxPage = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, maxPage);
+  const pagedQuestions = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    const end = start + pageSize;
+    return filteredQuestions.slice(start, end);
+  }, [filteredQuestions, safePage, pageSize]);
+
+  useEffect(() => {
+    if (page !== safePage) setPage(safePage);
+  }, [page, safePage]);
+
   const columns = useMemo(
     () => [
       {
         label: "Question ID",
         accessor: "id",
         sortable: true,
+        searchable_columns: ["id", "question_text", "question_type", "category", "tags"],
       },
       {
         label: "Question",
         accessor: "question_text",
         sortable: true,
+        searchable_columns: ["id", "question_text", "question_type", "category", "tags"],
       },
       {
         label: "Type",
         accessor: "question_type",
         sortable: true,
+        searchable_columns: ["id", "question_text", "question_type", "category", "tags"],
       },
       {
         label: "Category",
         accessor: "category",
         sortable: true,
+        searchable_columns: ["id", "question_text", "question_type", "category", "tags"],
         renderCell: (_row: FeasibilityFormQuestionListItem, value: any) => (
           <span className="text-gray-700">{String(value ?? "")}</span>
         ),
@@ -51,6 +182,7 @@ export default function QuestionBankModal({
       {
         label: "Tags",
         accessor: "tags",
+        searchable_columns: ["id", "question_text", "question_type", "category", "tags"],
         renderCell: (row: FeasibilityFormQuestionListItem) => (
           <ChipItems
             items={(row.tags || []).filter(Boolean)}
@@ -88,17 +220,27 @@ export default function QuestionBankModal({
           <Table
             id="question-bank-table"
             columns={columns as any}
-            isBasicTable={true}
-            data={questions as any}
+            data={pagedQuestions as any}
             loading={loading}
-            filters={[]}
-            onFilterChange={() => { }}
-            onApplyFilters={() => { }}
-            onResetFilters={() => { }}
-            onRemoveFilter={() => { }}
-            searchPlaceholder=""
-            onSearch={() => { }}
-            isColumnVisibilityEnabled={false}
+            searchValue={search}
+            onSearch={setSearch}
+            searchPlaceholder="Search"
+            filters={filters}
+            onFilterChange={(next) => setFilters(next)}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+            pagination={{
+              page: safePage,
+              pageSize,
+              total,
+              onPageChange: (p) => setPage(p),
+              onPageSizeChange: (size) => {
+                setPageSize(size);
+                setPage(1);
+              },
+            }}
+            isColumnVisibilityEnabled={true}
           />
         )}
       </div>

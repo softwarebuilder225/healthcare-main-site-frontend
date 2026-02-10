@@ -693,7 +693,16 @@ export interface FeasibilityFormSentListItem {
   id: number;
   form_uq_id: string;
   site_selection_id?: number | null;
-  sender_org_id: number;
+  sender_org_info?: {
+    org_id: number;
+    org_uq_id: string;
+    org_name: string;
+    org_type?: string | null;
+    profile_id?: string | null;
+    profile_photo_original_url?: string | null;
+    profile_photo_thumbnail_url?: string | null;
+    profile_photo_medium_url?: string | null;
+  } | null;
   response_org_id: number;
   status: string;
   sent_at?: string | null;
@@ -701,6 +710,11 @@ export interface FeasibilityFormSentListItem {
   score?: number | null;
   tags: string[];
   notes?: string | null;
+  trial_id?: string | null;
+  version_name?: string | null;
+  trial_title?: string | null;
+  conditions?: string[] | null;
+  trial_info?: string | null;
   created_at: string; // ISO
   updated_at: string; // ISO
 }
