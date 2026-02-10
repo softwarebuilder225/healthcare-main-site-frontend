@@ -946,7 +946,7 @@ export default function SiteSelectionDashboardPage() {
         },
         {
           onClick: () => {
-            if ((activeOrganization?.org_uq_id === "ko-960b00de" || activeOrganization?.profile_id === "ernst-young-f0bfd0") && siteSelectionId == "12") {
+            if (siteSelectionId == "12") {
               router.push(
                 `/site-agent`
               );
