@@ -946,12 +946,17 @@ export default function SiteSelectionDashboardPage() {
         },
         {
           onClick: () => {
-            if ((activeOrganization?.org_uq_id === "ko-960b00de" || activeOrganization?.profile_id === "ernst-young-f0bfd0") && siteSelectionId == "12") {
-              router.push(
-                `/site-agent`
-              );
+            const hostname =
+              typeof window !== "undefined" ? window.location.hostname : "";
+            const allowedSiteSelectionId =
+              hostname === "dev.kitsa.site" ? "6" : "12";
+
+            if (siteSelectionId == allowedSiteSelectionId) {
+              router.push(`/site-agent`);
             } else {
-              console.log("Site Agent is only available for this specific trial.");
+              console.log(
+                `Site Agent is only available for site selection ${allowedSiteSelectionId} on this environment.`
+              );
             }
             // router.push("/site-agent");
             // router.push(

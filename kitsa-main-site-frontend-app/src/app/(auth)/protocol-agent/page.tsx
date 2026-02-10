@@ -413,7 +413,7 @@ export default function ProtocolWritingAgentPage() {
           <div className="h-full w-full overflow-hidden">
             <Image
               src={user.image}
-              alt="User avatar"
+              alt="U"
               width={32}
               height={32}
               className="h-full w-full object-cover"
