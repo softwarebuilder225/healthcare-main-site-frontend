@@ -145,9 +145,11 @@ export function LeftDrawer({
     <MainCard
       className={twMerge(
         "h-full bg-white transition-all duration-300",
-        open ? "w-80" : "w-0 z-[-1]"
+        open
+          ? "w-80 z-10"
+          : "w-0 z-[-1] overflow-hidden pointer-events-none opacity-0"
       )}
-      border={true}
+      border={open}
     >
       {/* <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
         <h2 className="text-lg font-semibold text-[#3E3E3E]">Filters</h2>

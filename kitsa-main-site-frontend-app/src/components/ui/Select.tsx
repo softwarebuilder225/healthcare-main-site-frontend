@@ -16,12 +16,22 @@ const Select: React.FC<SelectProps> = ({
   ...otherProps
 }) => {
   const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(
-    null
+    () => {
+      // If we're already on the client, initialize immediately so the first
+      // open of the menu inside modals isn't clipped by overflow/transform.
+      if (typeof window !== "undefined" && typeof document !== "undefined") {
+        return document.body;
+      }
+      return null;
+    }
   );
 
   useEffect(() => {
     // Avoid SSR issues; portal only when document is available.
-    setMenuPortalTarget(document.body);
+    // Keep as a fallback in case the body wasn't available at init.
+    if (typeof document !== "undefined") {
+      setMenuPortalTarget(document.body);
+    }
   }, []);
 
   // Base styles for the Select component
@@ -69,7 +79,7 @@ const Select: React.FC<SelectProps> = ({
     menuPortal: (provided: any) => ({
       ...provided,
       // Needs to be above modal/backdrop layers.
-      zIndex: 1000,
+      zIndex: 9999,
     }),
     menuList: (provided: any) => ({
       ...provided,

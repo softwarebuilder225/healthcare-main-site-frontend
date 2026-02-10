@@ -333,6 +333,7 @@ function FormControl({ item, value, onChange }: { item: BuiltItem; value: BuiltF
 
   return (
     <input
+      type={item.type === "text_field" && item.inputType === "number" ? "number" : "text"}
       className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
       placeholder={item.placeholder}
       required={item.required}

@@ -7,6 +7,7 @@ export type SearchableDropdownFieldOption = {
   label: string;
   key: string;
   options?: string[];
+  inputType?: "text" | "number";
 };
 
 type Props = {

@@ -25,6 +25,9 @@ export type BuiltItem = {
   type: PaletteElementType;
   title: string;
 
+  // For text_field only; defaults to "text".
+  inputType?: "text" | "number";
+
   label: string;
   placeholder: string;
   description: string;

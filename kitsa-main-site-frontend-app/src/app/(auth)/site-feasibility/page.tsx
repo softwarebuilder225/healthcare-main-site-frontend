@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import ProfileImage from "@/components/ui/ProfileImage";
 
 import type { BuiltItem, PaletteElementType } from "@/types/form-builder";
 import { uid } from "@/types/form-builder";
@@ -40,6 +42,7 @@ type FeasibilitySentRow = FeasibilityFormSentListItem & {
 };
 
 export default function SiteFeasibilityPage() {
+  const CLOUD_FRONT_BASE_URL = "https://d9fh0pf9gday6.cloudfront.net";
   const [data, setData] = useState<FeasibilitySentRow[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -174,6 +177,14 @@ export default function SiteFeasibilityPage() {
     }
   }, []);
 
+  const toTextFieldInputType = useCallback((rawType: any, raw: any): "text" | "number" => {
+    const t = String(rawType || "").toLowerCase();
+    if (t === "number") return "number";
+    const candidate = String(raw?.inputType ?? raw?.input_type ?? "").toLowerCase();
+    if (candidate === "number") return "number";
+    return "text";
+  }, []);
+
   const buildStepsFromFormStructure = useCallback((form_structure: any) => {
     const stepsRaw =
       (form_structure && Array.isArray(form_structure.steps) && form_structure.steps) ||
@@ -220,6 +231,10 @@ export default function SiteFeasibilityPage() {
           id: uid(),
           key,
           type,
+          inputType:
+            type === "text_field"
+              ? toTextFieldInputType(f?.type ?? f?.field_type ?? f?.question_type, f)
+              : undefined,
           title: String(f?.title || f?.label || f?.question_text || key),
           label: String(f?.label || f?.title || f?.question_text || ""),
           placeholder: String(f?.placeholder || ""),
@@ -232,7 +247,7 @@ export default function SiteFeasibilityPage() {
 
       return { id: stepId, heading, subheading, items };
     });
-  }, [toPaletteType]);
+  }, [toPaletteType, toTextFieldInputType]);
 
   const openFeasibilityForm = useCallback(async (row: FeasibilitySentRow) => {
     if (isLoadingForm) return;
@@ -316,26 +331,68 @@ export default function SiteFeasibilityPage() {
         width: "320px",
       },
       {
-        label: "Conditions",
-        accessor: "conditions",
+        label: "Sponsor",
+        accessor: "sender_org_info",
         sortable: false,
         renderCell: (row: FeasibilitySentRow) => {
-          const siteSelectionId = Number((row as any).site_selection_id);
-          const fromDetails =
-            Number.isFinite(siteSelectionId) && siteSelectionId > 0
-              ? siteSelectionInfoById[siteSelectionId]
-              : undefined;
-          const conditions =
-            (row as any).conditions || fromDetails?.conditions || (row as any).trial_conditions;
-          const text = Array.isArray(conditions)
-            ? conditions.filter(Boolean).join(", ")
-            : String(conditions || "").trim();
+          const orgInfo = (row as any)?.sender_org_info;
+          const name = String(orgInfo?.org_name || "").trim();
+          const profileId = String(orgInfo?.profile_id || "").trim();
+          const displayName = name || profileId || "—";
+          const rawImageUrl =
+            orgInfo?.profile_photo_thumbnail_url ||
+            orgInfo?.profile_photo_medium_url ||
+            orgInfo?.profile_photo_original_url ||
+            "";
+          const normalizedImageUrl = rawImageUrl
+            ? rawImageUrl.startsWith("http")
+              ? rawImageUrl
+              : rawImageUrl.startsWith("/")
+                ? `${CLOUD_FRONT_BASE_URL}${rawImageUrl}`
+                : `${CLOUD_FRONT_BASE_URL}/${rawImageUrl}`
+            : "";
+          const initial = (displayName || "").trim().charAt(0).toUpperCase() || "";
+          const hasThumb = Boolean(normalizedImageUrl);
+          const imageSrc = normalizedImageUrl
+            ? normalizedImageUrl.includes("/api/proxy/image-proxy?url=")
+              ? normalizedImageUrl
+              : `/api/proxy/image-proxy?url=${encodeURIComponent(normalizedImageUrl)}`
+            : "";
+
           return (
-            <span className="text-sm text-gray-700 max-w-[420px] truncate inline-block">
-              {text || "—"}
-            </span>
+            <div className="flex items-center gap-3 min-w-0">
+              {hasThumb ? (
+                <ProfileImage
+                  src={imageSrc}
+                  fallbackSrc="/images/profile.png"
+                  alt={displayName}
+                  className="w-8 h-8 rounded-full object-cover border"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-xs border">
+                  {initial || "—"}
+                </div>
+              )}
+              <div className="min-w-0">
+                {profileId ? (
+                  <Link
+                    href={`/o/${profileId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-medium text-primary-600 hover:underline truncate"
+                  >
+                    {displayName}
+                  </Link>
+                ) : (
+                  <span className="text-sm font-medium text-gray-800 truncate">
+                    {displayName}
+                  </span>
+                )}
+              </div>
+            </div>
           );
         },
+        width: "300px",
       },
       {
         label: "Sent Date",
