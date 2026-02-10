@@ -13,7 +13,19 @@ export interface ProtocolChatMessage {
   | "tool_result"
   | "thinking_delta"
   | "conversation_status"
-  | "done";
+  | "done"
+  | "RUN_STARTED"
+  | "RUN_ERROR"
+  | "RUN_FINISHED"
+  // AG-UI / Copilot-style text & tool events
+  | "TEXT_MESSAGE_START"
+  | "TEXT_MESSAGE_CONTENT"
+  | "TEXT_MESSAGE_END"
+  | "TOOL_CALL_START"
+  | "TOOL_CALL_ARGS"
+  | "TOOL_CALL_END"
+  | "TOOL_CALL_RESULT"
+  | "USAGE";
   action: string;
   message?: string;
   content?: string;
@@ -226,6 +238,130 @@ export function useProtocolChat(
       }
     );
 
+    // Text streaming from AG-UI: TEXT_MESSAGE_CONTENT (delta-based)
+    const unsubTextMessageContent = websocketService.on(
+      chatAction,
+      "TEXT_MESSAGE_CONTENT",
+      (data: ProtocolChatMessage) => {
+        const delta =
+          (data as any).delta ||
+          data.content ||
+          data.message ||
+          "";
+        if (!delta || !String(delta).trim()) return;
+
+        const jsonString = JSON.stringify({
+          content: delta,
+          metadata: data.metadata || {},
+          delta: true, // mark as delta so consumers append instead of replace
+        });
+        handlers.onStreamingReceived?.(jsonString);
+      }
+    );
+
+    // Optional: TEXT_MESSAGE_START / END as progress hooks
+    const unsubTextMessageStart = websocketService.on(
+      chatAction,
+      "TEXT_MESSAGE_START",
+      (data: ProtocolChatMessage) => {
+        // Surface as generic progress event; existing UI will render "Analyzing..."
+        handlers.onProgress?.({
+          ...data,
+          type: "status",
+          message: "processing",
+        });
+      }
+    );
+
+    const unsubTextMessageEnd = websocketService.on(
+      chatAction,
+      "TEXT_MESSAGE_END",
+      (data: ProtocolChatMessage) => {
+        handlers.onProgress?.({
+          ...data,
+          type: "done",
+        });
+      }
+    );
+
+    // AG-UI tool events -> normalize into existing progress types
+    const unsubAGToolCallStart = websocketService.on(
+      chatAction,
+      "TOOL_CALL_START",
+      (data: ProtocolChatMessage) => {
+        handlers.onProgress?.({
+          ...data,
+          type: "tool_call_start",
+          metadata: {
+            ...(data.metadata || {}),
+            tool_name:
+              (data as any).toolCallName ||
+              (data.metadata || {}).tool_name,
+          },
+        });
+      }
+    );
+
+    const unsubAGToolCallArgs = websocketService.on(
+      chatAction,
+      "TOOL_CALL_ARGS",
+      (data: ProtocolChatMessage) => {
+        handlers.onProgress?.({
+          ...data,
+          type: "tool_call",
+        });
+      }
+    );
+
+    const unsubAGToolCallResult = websocketService.on(
+      chatAction,
+      "TOOL_CALL_RESULT",
+      (data: ProtocolChatMessage) => {
+        handlers.onProgress?.({
+          ...data,
+          type: "tool_result",
+        });
+      }
+    );
+
+    // Handle RUN_STARTED (run lifecycle event)
+    const unsubRunStarted = websocketService.on(
+      chatAction,
+      "RUN_STARTED",
+      (data: ProtocolChatMessage) => {
+        handlers.onProcessingStart?.();
+      }
+    );
+
+    // Handle RUN_FINISHED (run lifecycle event)
+    const unsubRunFinished = websocketService.on(
+      chatAction,
+      "RUN_FINISHED",
+      (data: ProtocolChatMessage) => {
+        handlers.onProcessingComplete?.();
+      }
+    );
+
+    // Handle RUN_ERROR (run lifecycle event)
+    const unsubRunError = websocketService.on(
+      chatAction,
+      "RUN_ERROR",
+      (data: ProtocolChatMessage) => {
+        const errorMsg = data.message || data.content || "An error occurred";
+        // Check for token expiration errors
+        if (
+          errorMsg.includes("ExpiredTokenException") ||
+          errorMsg.includes("expired") ||
+          errorMsg.includes("token") ||
+          errorMsg.toLowerCase().includes("security token")
+        ) {
+          handlers.onExpiredToken?.();
+        } else {
+          handlers.onError?.(errorMsg);
+        }
+      }
+    );
+
     // Store unsubscribe functions
     unsubscribeRefs.current = [
       unsubState,
@@ -240,6 +376,15 @@ export function useProtocolChat(
       unsubToolResult,
       unsubDone,
       unsubData,
+      unsubTextMessageContent,
+      unsubTextMessageStart,
+      unsubTextMessageEnd,
+      unsubAGToolCallStart,
+      unsubAGToolCallArgs,
+      unsubAGToolCallResult,
+      unsubRunStarted,
+      unsubRunFinished,
+      unsubRunError,
     ];
 
     // Cleanup on unmount
