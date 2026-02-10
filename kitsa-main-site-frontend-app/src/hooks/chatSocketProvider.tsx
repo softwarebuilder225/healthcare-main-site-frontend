@@ -224,7 +224,19 @@ export function useProtocolChat(
       chatAction,
       "done",
       (data: ProtocolChatMessage) => {
+        // Keep existing progress behavior
         handlers.onProgress?.(data);
+
+        // Merge final metadata (e.g. follow_up_questions, references_list)
+        // into the latest agent message WITHOUT touching the accumulated content.
+        if (data.metadata && Object.keys(data.metadata).length > 0) {
+          const jsonString = JSON.stringify({
+            content: "", // no-op for content
+            metadata: data.metadata,
+            delta: true, // treat as delta so existing text is preserved
+          });
+          handlers.onStreamingReceived?.(jsonString);
+        }
       }
     );
 
