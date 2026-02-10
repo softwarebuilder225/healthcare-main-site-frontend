@@ -10,19 +10,16 @@ import {
 } from "@/types/site-agent";
 
 export default function SiteAgentPage() {
-  const activeOrganization = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
+  const hostname =
+    typeof window !== "undefined" ? window.location.hostname : "";
+  const idKitsaProd =
+    hostname === "dev.kitsa.site" ? false : true;
 
-  const isErnstYoungOrg =
-    activeOrganization?.org_uq_id === "ko-960b00de" ||
-    activeOrganization?.profile_id === "ernst-young-f0bfd0";
-
-  const strategyDocFileName = isErnstYoungOrg
+  const strategyDocFileName = idKitsaProd
     ? "KIT0021 - Site Selection Strategy.docx"
     : "Site Selection Strategy Document.docx";
 
-  const strategyDocPath = isErnstYoungOrg
+  const strategyDocPath = idKitsaProd
     ? "/data/KIT0021 - Site Selection Strategy.docx"
     : "/data/Site Selection Strategy Document.docx";
 
@@ -248,7 +245,7 @@ export default function SiteAgentPage() {
               "Excellent! Based on your protocol and demographic targeting requirements, here are the recommended sites with strong track records in diverse patient enrollment:",
               {
                 type: "site_list",
-                sites: isErnstYoungOrg
+                sites: idKitsaProd
                   ? [
                     {
                       name: "University of Louisville",
