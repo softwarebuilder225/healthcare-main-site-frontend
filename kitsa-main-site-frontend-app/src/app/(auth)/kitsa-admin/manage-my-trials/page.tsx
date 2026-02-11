@@ -137,7 +137,7 @@ export default function ManageMyTrialsPage() {
                   icon: <EditOutlined className="text-[#1890ff]" />,
                   onClick: () => {
                     router.push(
-                      `/kitsa-admin/manage-my-trials/${row.org_id}/${row.id}`
+                      `/kitsa-admin/manage-my-trials/${row.id}`
                     );
                   },
                   ariaLabel: "my-trials-edit",
