@@ -45,13 +45,8 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
           const orgType = getActiveOrgType();
           const accessibleApps = await getAccessibleApps();
 
-          const activeOrganization = localStorage.getItem("active-org")
-            ? JSON.parse(localStorage.getItem("active-org") || "{}")
-            : null;
-
-          if (activeOrganization?.org_uq_id === "ko-960b00de" || activeOrganization?.profile_id === "ernst-young-f0bfd0") {
-            accessibleApps.push("site-agent");
-          }
+          // Ensure "site-agent" is included for backward compatibility for Demo
+          accessibleApps.push("site-agent");
 
           const isAccessible = await isRouteAccessible(
             pathname,
