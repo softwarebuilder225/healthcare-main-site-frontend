@@ -20,6 +20,7 @@ export async function GET(request: Request) {
     const city = url.searchParams.get("city");
     const state = url.searchParams.get("state");
     const zip = url.searchParams.get("zip");
+    const country = url.searchParams.get("country");
     const studyPhase = url.searchParams.get("study_phase");
 
     // Get backend URL from environment variables
@@ -53,6 +54,7 @@ export async function GET(request: Request) {
     if (city) backendParams.append("city", city);
     if (state) backendParams.append("state", state);
     if (zip) backendParams.append("zip", zip);
+    if (country) backendParams.append("country", country);
     if (studyPhase) backendParams.append("study_phase", studyPhase);
 
     // Add params to the backend URL if we have any

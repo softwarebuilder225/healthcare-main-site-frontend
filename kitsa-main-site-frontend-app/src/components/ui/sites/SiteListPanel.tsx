@@ -39,7 +39,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
     pageSize: 20,
     total: 0,
   });
-  
+
   const [initiallyLoaded, setInitiallyLoaded] = useState(false);
 
   const fetchSites = useCallback(
@@ -58,6 +58,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
           south?: number;
           east?: number;
           north?: number;
+          country?: string;
         } = {
           conditions: filterState.condition || "",
           sponsors: filterState.sponsor || "",
@@ -65,6 +66,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
           nct_id: filterState.nctID || "",
           org_id: filterState.organizationId || "",
           site_tags: filterState.siteGroups?.join(",") || "",
+          country: filterState.country?.join(",") || "",
         };
 
         // Add map bounds if available
@@ -272,7 +274,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     {/* Site Name or Profile ID */}
-                    <div 
+                    <div
                       className="text-sm font-semibold text-gray-900 truncate"
                       title={site.name || site.profile_id}
                     >
@@ -385,11 +387,10 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                         setPagination((p) => ({ ...p, page: pageNum }))
                       }
                       disabled={loading}
-                      className={`px-3 py-1 text-sm rounded ${
-                        pagination.page === pageNum
-                          ? "bg-blue-500 text-white"
-                          : "text-gray-700 hover:bg-gray-100"
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
+                      className={`px-3 py-1 text-sm rounded ${pagination.page === pageNum
+                        ? "bg-blue-500 text-white"
+                        : "text-gray-700 hover:bg-gray-100"
+                        } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       {pageNum}
                     </button>

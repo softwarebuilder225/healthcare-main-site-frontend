@@ -20,6 +20,7 @@ const URL_PARAM_MAP = {
   t: "nctID",
   o: "organizationId",
   g: "siteGroups",
+  ct: "country",
 } as const;
 
 const REVERSE_URL_PARAM_MAP = {
@@ -29,6 +30,7 @@ const REVERSE_URL_PARAM_MAP = {
   nctID: "t",
   organizationId: "o",
   siteGroups: "g",
+  country: "ct",
 } as const;
 
 /**
@@ -66,6 +68,9 @@ export function filterStateToUrlParams(
       params.set("g", filterState.siteGroups.join(","));
     }
   }
+  if (filterState.country && filterState.country.length > 0) {
+    params.set("ct", filterState.country.join(","));
+  }
 
   return params;
 }
@@ -84,6 +89,7 @@ export function urlParamsToFilterState(
   const nctID = searchParams.get("t");
   const organizationId = searchParams.get("o");
   const siteGroups = searchParams.get("g");
+  const country = searchParams.get("ct");
 
   if (facilityName) {
     updates.facilityName = facilityName;
@@ -102,6 +108,9 @@ export function urlParamsToFilterState(
   }
   if (siteGroups) {
     updates.siteGroups = siteGroups.split(",").filter(Boolean);
+  }
+  if (country) {
+    updates.country = country.split(",").filter(Boolean);
   }
 
   return updates;
@@ -127,7 +136,7 @@ export function updateUrlWithFilters(
   const currentParams = new URLSearchParams(url.search);
 
   // Remove existing filter params
-  ["f", "s", "c", "t", "o", "g"].forEach((param) => {
+  ["f", "s", "c", "t", "o", "g", "ct"].forEach((param) => {
     currentParams.delete(param);
   });
 
@@ -218,7 +227,7 @@ export function getMapPositionFromUrl(): {
  * Check if URL has filter parameters
  */
 export function hasUrlFilters(searchParams: URLSearchParams): boolean {
-  return ["f", "s", "c", "t", "o", "g"].some((param) =>
+  return ["f", "s", "c", "t", "o", "g", "ct"].some((param) =>
     searchParams.has(param)
   );
 }

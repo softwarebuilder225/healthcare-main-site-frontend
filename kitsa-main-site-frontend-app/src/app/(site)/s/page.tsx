@@ -458,6 +458,17 @@ export default function SiteFinder() {
   }, [filterState, updateLoadingState]);
 
   const handleResetFilters = useCallback(() => {
+    // Clear filter params from URL first (before state update)
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      // Remove existing filter params
+      ["f", "s", "c", "t", "o", "g", "ct"].forEach((param) => {
+        url.searchParams.delete(param);
+      });
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    // Update filter state to default
     setFilterState(DEFAULT_FILTER_STATE);
 
     // Expand site list panel
@@ -466,11 +477,17 @@ export default function SiteFinder() {
     // Trigger list refresh
     setRefreshTrigger((prev) => prev + 1);
 
-    window.dispatchEvent(
-      new CustomEvent("map-search", {
-        detail: { type: "reset" },
-      })
-    );
+    // Dispatch map-search event after a small delay to ensure URL and state updates are complete
+    // Use requestAnimationFrame to ensure DOM/state updates have propagated
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        window.dispatchEvent(
+          new CustomEvent("map-search", {
+            detail: { type: "reset" },
+          })
+        );
+      }, 10);
+    });
   }, []);
 
   return (
