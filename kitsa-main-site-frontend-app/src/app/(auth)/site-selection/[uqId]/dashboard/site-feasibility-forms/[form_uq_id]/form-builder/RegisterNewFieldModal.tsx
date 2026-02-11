@@ -9,8 +9,11 @@ import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 
 import type { PaletteElementType } from "@/types/form-builder";
 
+type RegisterFieldTypeValue = PaletteElementType | "number";
+
 export type RegisterNewFieldFormData = {
   fieldType: PaletteElementType;
+  inputType?: "text" | "number";
   key: string;
   label: string;
   required: boolean;
@@ -32,7 +35,7 @@ export type RegisterNewFieldModalProps = {
     key: string;
   };
 
-  fieldTypeOptions: Array<{ value: PaletteElementType; label: string }>;
+  fieldTypeOptions: Array<{ value: RegisterFieldTypeValue; label: string }>;
   baseTagOptions: Array<{ value: string; label: string }>;
 
   existingKeys: Set<string>;
@@ -51,7 +54,7 @@ export function RegisterNewFieldModal({
   normalizeKey,
   onRegister,
 }: RegisterNewFieldModalProps) {
-  const [fieldType, setFieldType] = useState<PaletteElementType>(initial.fieldType);
+  const [fieldType, setFieldType] = useState<RegisterFieldTypeValue>(initial.fieldType);
   const [fieldKey, setFieldKey] = useState(initial.key);
   const [fieldLabel, setFieldLabel] = useState(initial.label);
   const [required, setRequired] = useState(false);
@@ -64,6 +67,12 @@ export function RegisterNewFieldModal({
   const [newOption, setNewOption] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const fieldTypeOptionsWithNumber = useMemo(() => {
+    const hasNumber = fieldTypeOptions.some((o) => o.value === "number");
+    if (hasNumber) return fieldTypeOptions;
+    return [...fieldTypeOptions, { value: "number", label: "Number Field" }];
+  }, [fieldTypeOptions]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -158,8 +167,17 @@ export function RegisterNewFieldModal({
               setError(null);
               setIsSubmitting(true);
               try {
+                const normalizedFieldType: PaletteElementType =
+                  fieldType === "number" ? "text_field" : fieldType;
+                const inputType: "text" | "number" | undefined =
+                  normalizedFieldType === "text_field"
+                    ? fieldType === "number"
+                      ? "number"
+                      : "text"
+                    : undefined;
                 const resp = await onRegister({
-                  fieldType,
+                  fieldType: normalizedFieldType,
+                  inputType,
                   label,
                   key: rawKey,
                   required,
@@ -222,10 +240,13 @@ export function RegisterNewFieldModal({
             </span>
           </div>
           <Select
-            options={fieldTypeOptions}
-            value={fieldTypeOptions.find((o) => o.value === fieldType) || fieldTypeOptions[0]}
+            options={fieldTypeOptionsWithNumber}
+            value={
+              fieldTypeOptionsWithNumber.find((o) => o.value === fieldType) ||
+              fieldTypeOptionsWithNumber[0]
+            }
             onChange={(opt: any) => {
-              const next = (opt?.value || "text_field") as PaletteElementType;
+              const next = (opt?.value || "text_field") as RegisterFieldTypeValue;
               setFieldType(next);
               if (next !== "radio" && next !== "checklist" && next !== "dropdown") {
                 setOptions([]);

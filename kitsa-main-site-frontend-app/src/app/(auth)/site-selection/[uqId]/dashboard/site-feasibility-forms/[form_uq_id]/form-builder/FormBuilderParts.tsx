@@ -300,106 +300,107 @@ export function SortableBuiltItem({
 
             <div className="mt-2 min-w-0">
               {item.type === "textarea" ? (
-                  React.createElement("textarea", {
-                    className:
-                      "w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none",
-                    placeholder: item.placeholder,
-                    rows: 4,
-                    disabled: true,
-                  })
-                ) : item.type === "date_picker" ? (
-                  <div className="relative">
-                    <input
-                      className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
-                      placeholder={item.placeholder}
-                      disabled
-                    />
-                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                      <CalendarOutlined style={{ fontSize: "12px" }} />
-                    </div>
-                  </div>
-                ) : item.type === "time" ? (
-                  <div className="relative">
-                    <input
-                      className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
-                      placeholder={item.placeholder}
-                      disabled
-                    />
-                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                      <ClockCircleOutlined style={{ fontSize: "12px" }} />
-                    </div>
-                  </div>
-                ) : item.type === "radio" ? (
-                  <div className="py-2 space-y-3">
-                    {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
-                      <label key={opt} className="flex items-start gap-3 text-sm text-gray-900">
-                        <input type="radio" className="mt-0.5 h-4 w-4 border-gray-300" disabled />
-                        <span className="min-w-0 break-words leading-tight">{opt}</span>
-                      </label>
-                    ))}
-                  </div>
-                ) : item.type === "checklist" ? (
-                  <div className="py-2 space-y-5">
-                    {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
-                      <label
-                        key={opt}
-                        className="flex items-start gap-3 text-sm text-gray-900"
-                      >
-                        <input
-                          type="checkbox"
-                          className="mt-0.5 h-4 w-4 rounded border-gray-300"
-                          disabled
-                        />
-                        <span className="min-w-0 break-words leading-tight">{opt}</span>
-                      </label>
-                    ))}
-                  </div>
-                ) : item.type === "toggle" ? (
-                  <div className="py-2">
-                    <Toggle checked disabled ariaLabel="Toggle preview" onChange={() => { }} />
-                  </div>
-                ) : item.type === "dropdown" ? (
-                  <div className="relative">
-                    <select
-                      className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
-                      disabled
-                      defaultValue={item.items?.[0] ?? ""}
-                    >
-                      <option value="" />
-                      {(item.items && item.items.length ? item.items : []).map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                      <DownOutlined style={{ fontSize: "12px" }} />
-                    </div>
-                  </div>
-                ) : item.type === "checkbox" ? (
-                  <div className="py-2">
-                    <label className="flex items-center gap-4 text-sm text-gray-900">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 rounded border-gray-300"
-                        disabled
-                      />
-                      <span className="min-w-0 break-words text-gray-400">{item.placeholder || ""}</span>
-                    </label>
-                  </div>
-                ) : item.type === "upload" ? (
-                  <div className="py-2">
-                    <div className="h-28 w-28 rounded-lg border border-gray-200 bg-white flex items-center justify-center">
-                      <CloudUploadOutlined className="text-3xl text-gray-800" />
-                    </div>
-                  </div>
-                ) : (
+                React.createElement("textarea", {
+                  className:
+                    "w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none",
+                  placeholder: item.placeholder,
+                  rows: 4,
+                  disabled: true,
+                })
+              ) : item.type === "date_picker" ? (
+                <div className="relative">
                   <input
-                    className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
+                    className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
                     placeholder={item.placeholder}
                     disabled
                   />
-                )}
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    <CalendarOutlined style={{ fontSize: "12px" }} />
+                  </div>
+                </div>
+              ) : item.type === "time" ? (
+                <div className="relative">
+                  <input
+                    className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                    placeholder={item.placeholder}
+                    disabled
+                  />
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    <ClockCircleOutlined style={{ fontSize: "12px" }} />
+                  </div>
+                </div>
+              ) : item.type === "radio" ? (
+                <div className="py-2 space-y-3">
+                  {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
+                    <label key={opt} className="flex items-start gap-3 text-sm text-gray-900">
+                      <input type="radio" className="mt-0.5 h-4 w-4 border-gray-300" disabled />
+                      <span className="min-w-0 break-words leading-tight">{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : item.type === "checklist" ? (
+                <div className="py-2 space-y-5">
+                  {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
+                    <label
+                      key={opt}
+                      className="flex items-start gap-3 text-sm text-gray-900"
+                    >
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 h-4 w-4 rounded border-gray-300"
+                        disabled
+                      />
+                      <span className="min-w-0 break-words leading-tight">{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : item.type === "toggle" ? (
+                <div className="py-2">
+                  <Toggle checked disabled ariaLabel="Toggle preview" onChange={() => { }} />
+                </div>
+              ) : item.type === "dropdown" ? (
+                <div className="relative">
+                  <select
+                    className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                    disabled
+                    defaultValue={item.items?.[0] ?? ""}
+                  >
+                    <option value="" />
+                    {(item.items && item.items.length ? item.items : []).map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    <DownOutlined style={{ fontSize: "12px" }} />
+                  </div>
+                </div>
+              ) : item.type === "checkbox" ? (
+                <div className="py-2">
+                  <label className="flex items-center gap-4 text-sm text-gray-900">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 rounded border-gray-300"
+                      disabled
+                    />
+                    <span className="min-w-0 break-words text-gray-400">{item.placeholder || ""}</span>
+                  </label>
+                </div>
+              ) : item.type === "upload" ? (
+                <div className="py-2">
+                  <div className="h-28 w-28 rounded-lg border border-gray-200 bg-white flex items-center justify-center">
+                    <CloudUploadOutlined className="text-3xl text-gray-800" />
+                  </div>
+                </div>
+              ) : (
+                <input
+                  type={item.type === "text_field" && item.inputType === "number" ? "number" : "text"}
+                  className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
+                  placeholder={item.placeholder}
+                  disabled
+                />
+              )}
             </div>
           </div>
 

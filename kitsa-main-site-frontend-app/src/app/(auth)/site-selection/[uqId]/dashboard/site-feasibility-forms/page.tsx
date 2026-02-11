@@ -91,6 +91,14 @@ export default function SiteFeasibilityForms() {
     }
   };
 
+  const toTextFieldInputType = (rawType: any, raw: any): "text" | "number" => {
+    const t = String(rawType || "").toLowerCase();
+    if (t === "number") return "number";
+    const candidate = String(raw?.inputType ?? raw?.input_type ?? "").toLowerCase();
+    if (candidate === "number") return "number";
+    return "text";
+  };
+
   const buildPreviewStepsFromFormStructure = (form_structure: any) => {
     const stepsRaw =
       (form_structure && Array.isArray(form_structure.steps) && form_structure.steps) ||
@@ -135,6 +143,7 @@ export default function SiteFeasibilityForms() {
           id: uid(),
           key,
           type,
+          inputType: type === "text_field" ? toTextFieldInputType(f?.type ?? f?.field_type ?? f?.question_type, f) : undefined,
           title: String(f?.title || f?.label || f?.question_text || key),
           label: String(f?.label || f?.title || f?.question_text || ""),
           placeholder: String(f?.placeholder || ""),

@@ -45,11 +45,16 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
           const orgType = getActiveOrgType();
           const accessibleApps = await getAccessibleApps();
 
+          // Ensure "site-agent" is included for backward compatibility for Demo
+          accessibleApps.push("site-agent");
+
           const isAccessible = await isRouteAccessible(
             pathname,
             orgType,
             accessibleApps
           );
+
+          console.log("Route access check:", { pathname, orgType, isAccessible, accessibleApps });
 
           if (!isAccessible) {
             console.log(

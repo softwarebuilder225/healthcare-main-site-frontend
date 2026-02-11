@@ -164,6 +164,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
         fields: s.items.map((f) => ({
           key: f.key,
           type: f.type,
+          inputType: f.type === "text_field" && f.inputType === "number" ? "number" : undefined,
           title: f.title,
           label: f.label,
           placeholder: f.placeholder,
@@ -176,6 +177,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
       fields: flatItems.map((f) => ({
         key: f.key,
         type: f.type,
+        inputType: f.type === "text_field" && f.inputType === "number" ? "number" : undefined,
         title: f.title,
         label: f.label,
         placeholder: f.placeholder,
@@ -242,6 +244,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
     }
   };
 
+  const toTextFieldInputType = (rawType: any, raw: any): "text" | "number" => {
+    const t = String(rawType || "").toLowerCase();
+    if (t === "number") return "number";
+    const candidate = String(raw?.inputType ?? raw?.input_type ?? "").toLowerCase();
+    if (candidate === "number") return "number";
+    return "text";
+  };
+
   const parseFormStructureToWorkflowSteps = (structure: any) => {
     if (!structure || typeof structure !== "object") return [] as WorkflowStep[];
 
@@ -259,6 +269,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
             id,
             key,
             type,
+            inputType: type === "text_field" ? toTextFieldInputType(f?.type, f) : undefined,
             title: String(f?.title || f?.label || "Field"),
             label: String(f?.label || f?.title || ""),
             placeholder: String(f?.placeholder || ""),
@@ -292,6 +303,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
             id,
             key,
             type,
+            inputType: type === "text_field" ? toTextFieldInputType(q?.type, q) : undefined,
             title: String(q?.title || q?.label || q?.id || "Field"),
             label: String(q?.label || q?.title || q?.id || ""),
             placeholder: String(q?.placeholder || ""),
@@ -372,6 +384,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const [draftKey, setDraftKey] = useState("");
   const [didSelectAvailableField, setDidSelectAvailableField] = useState(false);
   const [draftPlaceholder, setDraftPlaceholder] = useState("");
+  const [draftInputType, setDraftInputType] = useState<"text" | "number">("text");
   const [draftRequired, setDraftRequired] = useState(false);
   const [draftColSpan, setDraftColSpan] = useState<12 | 6 | 4 | 3>(12);
   const [draftItems, setDraftItems] = useState<string[]>([]);
@@ -486,10 +499,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
       const label = String((q as any).question_text || (q as any).label || "").trim();
       if (!key || !label) continue;
 
+      const rawQuestionType = String((q as any).question_type ?? "").toLowerCase();
+
       const opt: SearchableDropdownFieldOption = {
         key,
         label,
         options: extractQuestionOptions((q as any).options),
+        inputType:
+          paletteType === "text_field" && rawQuestionType === "number" ? "number" : undefined,
       };
 
       const existing = (next[paletteType] || []) as SearchableDropdownFieldOption[];
@@ -561,6 +578,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
       setDraftKey("");
       setDidSelectAvailableField(false);
       setDraftPlaceholder("");
+      setDraftInputType("text");
       setDraftRequired(false);
       setDraftColSpan(12);
       setDraftItems([]);
@@ -608,6 +626,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
     setDraftKey(selectedItem.key);
     setDidSelectAvailableField(false);
     setDraftPlaceholder(normalizePlaceholder(selectedItem.placeholder));
+    setDraftInputType(selectedItem.type === "text_field" ? (selectedItem.inputType ?? "text") : "text");
     setDraftRequired(selectedItem.required);
     setDraftColSpan(selectedItem.colSpan ?? 12);
     setDraftItems(normalizeListItems(selectedItem.items));
@@ -641,6 +660,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
           label: draftLabel,
           key: draftKey,
           colSpan: draftColSpan,
+          inputType: selectedItem.type === "text_field" ? draftInputType : x.inputType,
           placeholder:
             selectedItem.type === "text_field" ||
               selectedItem.type === "textarea" ||
@@ -673,6 +693,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
     draftLabel,
     draftKey,
     draftPlaceholder,
+    draftInputType,
     draftRequired,
     draftColSpan,
     draftItems,
@@ -719,7 +740,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
     const key = payload.key.trim();
     if (!label || !key) return { ok: false, error: "Field Label and Question ID are required." };
 
-    const questionType = payload.fieldType;
+    const questionType = payload.inputType === "number" ? "number" : payload.fieldType;
+    const paletteType = questionType === "number" ? "text_field" : payload.fieldType;
     const shouldSendOptions =
       questionType === "radio" || questionType === "checklist" || questionType === "dropdown";
 
@@ -775,10 +797,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
       await fetchFeasibilityQuestionBank();
 
       // Only auto-select into the currently-edited field if the types match.
-      if (selectedItem.type === questionType) {
+      if (selectedItem.type === paletteType) {
         setDraftLabel(label);
         setDraftKey(key);
         setDidSelectAvailableField(true);
+
+        if (questionType === "number") {
+          setDraftInputType("number");
+        }
 
         if (shouldSendOptions) {
           setDraftItems(normalizedOptions);
@@ -927,6 +953,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
       type: opts.itemType,
       title: opts.title,
 
+      inputType: opts.itemType === "text_field" ? "text" : undefined,
+
       label: defaults.label,
       placeholder: defaults.placeholder,
       description: defaults.description,
@@ -1000,6 +1028,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
             ...x,
             label: draftLabel,
             key: draftKey,
+            inputType: selectedItem.type === "text_field" ? draftInputType : x.inputType,
             placeholder:
               selectedItem.type === "text_field" ||
                 selectedItem.type === "textarea" ||
@@ -1741,6 +1770,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
                           setDraftLabel(opt.label);
                           setDraftKey(opt.key);
                           setDidSelectAvailableField(true);
+                          if (selectedItem.type === "text_field") {
+                            setDraftInputType(opt.inputType ?? "text");
+                          }
                           if (
                             selectedItem.type === "radio" ||
                             selectedItem.type === "checklist" ||
