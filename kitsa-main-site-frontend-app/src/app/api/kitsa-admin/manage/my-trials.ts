@@ -1,29 +1,61 @@
 import * as Yup from "yup";
 import { apbApiClient } from "../../client";
 
+export type AdminAddMyTrialRequest = {
+  // Canonical backend fields
+  trial_display_id?: string;
+  trial_version?: string;
+
+  // Optional MyTrial fields (backend supports these)
+  trial_identifiers?: string[];
+  trial_title?: string;
+  official_title?: string;
+  conditions?: string[];
+  interventions?: string[];
+  phase?: string;
+  study_type?: string;
+  primary_sponsors?: string[];
+  all_sponsors?: string[];
+  study_duration?: string;
+  target_enrollment?: number;
+  brief_summary?: string;
+  detailed_description?: string;
+
+  // Metadata
+  tags?: string[];
+  notes?: string;
+};
+
 // Schemas
-const addMyTrialSchema = Yup.object().shape({
-  org_id: Yup.number().required(),
-  trial_id: Yup.string().required(),
-  my_trials_version_name: Yup.string().required(),
+export const addMyTrialSchema = Yup.object()
+  .shape({
+    // Canonical fields
+    trial_display_id: Yup.string().required(),
+    trial_version: Yup.string().required(),
 
-  // Optional basic fields
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
-
-  // Optional MyTrialsInfo fields (only these 3 are supported)
-  trial_title: Yup.string().optional(),
-  conditions: Yup.array().of(Yup.string()).optional(),
-  trial_info: Yup.string().optional(),
-});
+    // Optional fields
+    trial_identifiers: Yup.array().of(Yup.string()).optional(),
+    trial_title: Yup.string().optional(),
+    official_title: Yup.string().optional(),
+    conditions: Yup.array().of(Yup.string()).optional(),
+    interventions: Yup.array().of(Yup.string()).optional(),
+    phase: Yup.string().optional(),
+    study_type: Yup.string().optional(),
+    primary_sponsors: Yup.array().of(Yup.string()).optional(),
+    all_sponsors: Yup.array().of(Yup.string()).optional(),
+    study_duration: Yup.string().optional(),
+    target_enrollment: Yup.number().integer().min(1).optional(),
+    brief_summary: Yup.string().optional(),
+    detailed_description: Yup.string().optional(),
+    tags: Yup.array().of(Yup.string()).optional(),
+    notes: Yup.string().optional(),
+  });
 
 const deleteMyTrialSchema = Yup.object().shape({
-  org_id: Yup.number().required(),
   trial_id: Yup.number().required(),
 });
 
 const listMyTrialsSchema = Yup.object().shape({
-  org_id: Yup.number().optional(),
   trial_id: Yup.string().optional(),
   status: Yup.array().of(Yup.string()).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
@@ -70,19 +102,31 @@ const deleteTeamMembersSchema = Yup.object().shape({
 });
 
 // Add a new my-trial
-export const adminAddMyTrial = async (data: {
-  org_id: number;
-  trial_id: string;
-  my_trials_version_name: string;
-  tags?: string[];
-  notes?: string;
-  trial_title?: string;
-  conditions?: string[];
-  trial_info?: string;
-}) => {
+export const adminAddMyTrial = async (data: AdminAddMyTrialRequest) => {
   try {
     await addMyTrialSchema.validate(data);
-    const response = await apbApiClient.post("/manage/my-trials/add", data);
+
+    const payload = {
+      trial_display_id: data.trial_display_id,
+      trial_version: data.trial_version,
+      trial_identifiers: data.trial_identifiers,
+      trial_title: data.trial_title,
+      official_title: data.official_title,
+      conditions: data.conditions,
+      interventions: data.interventions,
+      phase: data.phase,
+      study_type: data.study_type,
+      primary_sponsors: data.primary_sponsors,
+      all_sponsors: data.all_sponsors,
+      study_duration: data.study_duration,
+      target_enrollment: data.target_enrollment,
+      brief_summary: data.brief_summary,
+      detailed_description: data.detailed_description,
+      tags: data.tags,
+      notes: data.notes,
+    };
+
+    const response = await apbApiClient.post("/manage/my-trials/add", payload);
     const responseData = response.data;
 
     if (responseData?.status === "error") {
@@ -100,11 +144,11 @@ export const adminAddMyTrial = async (data: {
 };
 
 // Delete a my-trial by ID
-export const adminDeleteMyTrial = async (orgId: number, trialId: number) => {
+export const adminDeleteMyTrial = async (trialId: number) => {
   try {
-    await deleteMyTrialSchema.validate({ org_id: orgId, trial_id: trialId });
+    await deleteMyTrialSchema.validate({ trial_id: trialId });
     const response = await apbApiClient.delete(
-      `/manage/my-trials/delete/${orgId}/${trialId}`
+      `/manage/my-trials/delete/${trialId}`
     );
     const responseData = response.data;
 
@@ -124,7 +168,6 @@ export const adminDeleteMyTrial = async (orgId: number, trialId: number) => {
 
 // List my-trials with filters and pagination
 export const adminListMyTrials = async (params: {
-  org_id?: number;
   trial_id?: string;
   status?: string[];
   tags?: string[];
@@ -148,7 +191,7 @@ export const adminListMyTrials = async (params: {
       queryParams["tags[]"] = params.tags;
     }
 
-    const response = await apbApiClient.get("/manage/my-trials/list", {
+    const response = await apbApiClient.get("/my-trials/list", {
       params: queryParams,
     });
 
@@ -172,7 +215,7 @@ export const adminListMyTrials = async (params: {
 export const adminGetTrialDetail = async (my_trials_id: number) => {
   await trialDetailSchema.validate({ my_trials_id });
   const response = await apbApiClient.get(
-    `/manage/my-trials/detail/${my_trials_id}`
+    `/my-trials/detail/${my_trials_id}`
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to fetch trial detail");
@@ -184,20 +227,27 @@ export const adminGetTrialDetail = async (my_trials_id: number) => {
 export const adminEditTrial = async (
   my_trials_id: number,
   data: {
-    trial_id?: string;
-    my_trials_version_name?: string;
     status?: string;
     tags?: string[];
     notes?: string;
-    // MyTrialsInfo fields (only these 3 are supported by backend)
-    trial_title?: string;
+    trial_identifiers?: string[];
+    official_title?: string;
+    brief_title?: string;
     conditions?: string[];
-    trial_info?: string;
+    interventions?: string[];
+    phase?: string;
+    study_type?: string;
+    primary_sponsors?: string[];
+    all_sponsors?: string[];
+    study_duration?: string;
+    target_enrollment?: number;
+    brief_summary?: string;
+    detailed_description?: string;
   }
 ) => {
   await editTrialSchema.validate({ my_trials_id, ...data });
   const response = await apbApiClient.put(
-    `/manage/my-trials/edit/${my_trials_id}`,
+    `/my-trials/edit/${my_trials_id}`,
     data
   );
   if (response.data?.status === "error") {
@@ -210,8 +260,6 @@ export const adminEditTrial = async (
 export const adminUpdateTrial = async (
   my_trials_id: number,
   data: {
-    org_id?: number;
-    user_id?: number;
     tags?: string[];
     status?: string;
     notes?: string;
@@ -221,7 +269,7 @@ export const adminUpdateTrial = async (
   const payload = { my_trials_id, ...data };
   await updateTrialSchema.validate(payload);
   const response = await apbApiClient.put(
-    `/manage/my-trials/update/${my_trials_id}`,
+    `/my-trials/update/${my_trials_id}`,
     payload
   );
   if (response.data?.status === "error") {
