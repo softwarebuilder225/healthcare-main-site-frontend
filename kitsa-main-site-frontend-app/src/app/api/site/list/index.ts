@@ -13,6 +13,7 @@ const GetSiteListSchema = Yup.object().shape({
   city: Yup.string().optional(),
   state: Yup.string().optional(),
   zip: Yup.string().optional(),
+  country: Yup.string().optional(),
   org_id: Yup.string().optional(),
   site_tags: Yup.string().optional(),
   west: Yup.number().optional(),
@@ -50,6 +51,7 @@ export const getSiteList = async (
     if (data.city) params.city = data.city;
     if (data.state) params.state = data.state;
     if (data.zip) params.zip = data.zip;
+    if (data.country) params.country = data.country;
     if (data.org_id) params.org_id = data.org_id;
     if (data.site_tags) params.site_tags = data.site_tags;
 
@@ -65,6 +67,9 @@ export const getSiteList = async (
       params.east = data.east;
       params.north = data.north;
     }
+
+    console.log('data', data);
+    console.log('params', params);
 
     const response = await apiClient.get("/site/site_list_table", {
       params,

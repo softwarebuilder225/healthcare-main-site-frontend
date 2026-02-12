@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Map, Menu, X } from "lucide-react";
 import Select from "@/components/ui/Select";
 import Autocomplete from "@/components/ui/Autocomplete";
+import SearchableAutocomplete from "@/components/ui/SearchableAutocomplete";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
   FilterSidebarProps,
@@ -32,6 +33,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
   const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
   const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
+  const [countries, setCountries] = useState<string[]>([]);
+  const [isLoadingCountries, setIsLoadingCountries] = useState(false);
   const [isKitsa, setIsKitsa] = useState(false);
   const [mapPreviewPosition, setMapPreviewPosition] = useState<{
     latitude: number;
@@ -92,16 +95,18 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
   }, [organizations.length]);
 
-  // Fetch site groups
-  const fetchSiteGroups = useCallback(async () => {
-    if (siteGroups.length > 0) return; // Already loaded
+  // Fetch site groups and countries (same API call)
+  const fetchSiteGroupsAndCountries = useCallback(async () => {
+    if (siteGroups.length > 0 && countries.length > 0) return; // Already loaded
 
     setIsLoadingSiteGroups(true);
+    setIsLoadingCountries(true);
     try {
       const response = await websiteGeneralFilterValues({
         module: "site_curation_dashboard",
       });
 
+      // Set site groups
       const siteGroupsData = response?.site_tags || [];
       const siteGroupOptions: SelectOption[] = siteGroupsData.map(
         (group: string) => ({
@@ -109,20 +114,24 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           label: group,
         })
       );
-
       setSiteGroups(siteGroupOptions);
+
+      // Set countries
+      const countriesData = response?.countries || [];
+      setCountries(countriesData);
     } catch (error) {
-      console.error("Failed to fetch site groups:", error);
+      console.error("Failed to fetch site groups and countries:", error);
     } finally {
       setIsLoadingSiteGroups(false);
+      setIsLoadingCountries(false);
     }
-  }, [siteGroups.length]);
+  }, [siteGroups.length, countries.length]);
 
-  // Load organizations and site groups on mount
+  // Load organizations, site groups, and countries on mount
   useEffect(() => {
     fetchOrganizations();
-    fetchSiteGroups();
-  }, [fetchOrganizations, fetchSiteGroups]);
+    fetchSiteGroupsAndCountries();
+  }, [fetchOrganizations, fetchSiteGroupsAndCountries]);
 
   // Determine if active organization is kitsa
   const checkIsKitsa = useCallback(() => {
@@ -203,6 +212,14 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     [siteGroups, filterState.siteGroups]
   );
 
+  // Memoized selected countries
+  const selectedCountries = useMemo(() => {
+    return (filterState.country || []).map((country) => ({
+      value: country,
+      label: country,
+    }));
+  }, [filterState.country]);
+
   const getFieldValue = (fieldKey: string): string => {
     switch (fieldKey) {
       case "condition":
@@ -217,6 +234,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         return "";
       case "siteGroups":
         return ""; // This will be handled by the Autocomplete component
+      case "country":
+        return ""; // This will be handled by the SearchableAutocomplete component
       default:
         return "";
     }
@@ -253,6 +272,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const handleSiteGroupsChange = (selectedOptions: any) => {
     const values = selectedOptions?.map((option: any) => option.value) || [];
     updateFilterState({ siteGroups: values });
+  };
+
+  const handleCountryChange = (selectedOptions: any) => {
+    const values = selectedOptions?.map((option: any) => option.value) || [];
+    updateFilterState({ country: values });
   };
 
   // Update URL when filters change in map view
@@ -302,7 +326,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       window.addEventListener("popstate", updatePosition);
       // Also listen for hashchange if needed
       window.addEventListener("hashchange", updatePosition);
-      
+
       return () => {
         window.removeEventListener("popstate", updatePosition);
         window.removeEventListener("hashchange", updatePosition);
@@ -333,7 +357,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       const target = e.target as HTMLElement;
       const sidebar = document.querySelector('[data-filter-sidebar]');
       const toggleButton = document.querySelector('[data-filter-toggle]');
-      
+
       if (
         sidebar &&
         !sidebar.contains(target) &&
@@ -357,47 +381,45 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Sidebar - Always visible in list view, collapsible on mobile in map view */}
       <aside
         data-filter-sidebar
-        className={`bg-white flex flex-col relative z-10 border-r border-gray-200 transition-all duration-300 ${
-          isMobile && isMapView
-            ? `fixed left-0 bottom-0 overflow-hidden ${
-                isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-              }`
-            : ""
-        }`}
+        className={`bg-white flex flex-col relative z-10 border-r border-gray-200 transition-all duration-300 ${isMobile && isMapView
+          ? `fixed left-0 bottom-0 overflow-hidden ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`
+          : ""
+          }`}
         style={{
           width: isMobile && isMapView && !isSidebarOpen ? "0px" : "260px",
           height: `calc(100dvh - ${isMobile ? "44px" : "64px"})`,
         }}
       >
 
-         {/* Map Preview - Only show in list view */}
-         {!isMapView && isMobile &&  (
-           <div className="p-4 border-b border-gray-200">
-             <div className="relative w-full rounded-lg overflow-hidden border border-[#DDDDDD]">
-               <SiteLocationMap
-                 latitude={mapPreviewPosition.latitude}
-                 longitude={mapPreviewPosition.longitude}
-                 zoom={Math.max(1, mapPreviewPosition.zoom / 2)}
-                 height="h-[180px]"
-                 removeButtons={true}
-                 className="rounded-lg"
-               />
-               <div 
-                 className="absolute bottom-0 left-0 right-0 flex items-center justify-center pointer-events-none p-4" 
-                 style={{ zIndex: 9999 }}
-               >
-                 <Button
-                   title="Show on Map"
-                   variant="secondary"
-                   size="small"
-                   onClick={handleShowOnMap}
-                   startIcon={<Map className="w-4 h-4" />}
-                   className="pointer-events-auto"
-                 />
-               </div>
-             </div>
-           </div>
-         )}
+        {/* Map Preview - Only show in list view */}
+        {!isMapView && (
+          <div className="p-4 border-b border-gray-200">
+            <div className="relative w-full rounded-lg overflow-hidden border border-[#DDDDDD]">
+              <SiteLocationMap
+                latitude={mapPreviewPosition.latitude}
+                longitude={mapPreviewPosition.longitude}
+                zoom={Math.max(1, mapPreviewPosition.zoom / 2)}
+                height="h-[180px]"
+                removeButtons={true}
+                className="rounded-lg"
+              />
+              <div
+                className="absolute bottom-0 left-0 right-0 flex items-center justify-center pointer-events-none p-4"
+                style={{ zIndex: 9999 }}
+              >
+                <Button
+                  title="Show on Map"
+                  variant="secondary"
+                  size="small"
+                  onClick={handleShowOnMap}
+                  startIcon={<Map className="w-4 h-4" />}
+                  className="pointer-events-auto"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[60px]">
           <h2 className="text-sm font-medium text-gray-700">Filters</h2>
@@ -415,119 +437,130 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
         <div className="bg-white w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
           <div className="p-4 flex-1">
-          {/* Regular filter fields */}
-          {DEFAULT_FILTERS.filter((f) => {
-            const excludeKeys = ["state", "city", "zip"];
-            // Also exclude organizationId and siteGroups when not kitsa
-            if (!isKitsa) {
-              excludeKeys.push("organizationId", "siteGroups");
-            }
-            return !excludeKeys.includes(f.key);
-          }).map((field) => (
-            <div key={field.key} className="mb-6">
-              <label
-                htmlFor={`${field.key}-input`}
-                className="block text-sm font-medium text-[#3E3E3E] mb-2"
-              >
-                {field.label}
-              </label>
-              {field.key === "organizationId" && isKitsa ? (
-                <Select
-                  value={selectedOrgOption}
-                  onChange={(option: any) =>
-                    updateFilterState({
-                      organizationId: option?.value || undefined,
-                    })
-                  }
-                  options={organizations}
-                  isLoading={isLoadingOrgs}
-                  placeholder="Select Organization"
-                  isClearable
-                  placeholderFontSize="12px"
-                />
-              ) : field.key === "siteGroups" && isKitsa ? (
-                <Autocomplete
-                  value={selectedSiteGroups}
-                  onChange={handleSiteGroupsChange}
-                  options={siteGroups}
-                  loading={isLoadingSiteGroups}
-                  placeholder="Select Site Groups"
-                  isMulti
-                  placeholderFontSize="12px"
-                />
-              ) : (
-                <input
-                  id={`${field.key}-input`}
-                  name={field.key}
-                  type="text"
-                  placeholder={field.placeholder}
-                  value={getFieldValue(field.key)}
-                  onChange={(e) => handleInputChange(field.key, e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      onApply?.();
+            {/* Regular filter fields */}
+            {DEFAULT_FILTERS.filter((f) => {
+              const excludeKeys = ["state", "city", "zip"];
+              // Also exclude organizationId and siteGroups when not kitsa
+              if (!isKitsa) {
+                excludeKeys.push("organizationId", "siteGroups");
+              }
+              return !excludeKeys.includes(f.key);
+            }).map((field) => (
+              <div key={field.key} className="mb-6">
+                <label
+                  htmlFor={`${field.key}-input`}
+                  className="block text-sm font-medium text-[#3E3E3E] mb-2"
+                >
+                  {field.label}
+                </label>
+                {field.key === "organizationId" && isKitsa ? (
+                  <Select
+                    value={selectedOrgOption}
+                    onChange={(option: any) =>
+                      updateFilterState({
+                        organizationId: option?.value || undefined,
+                      })
                     }
-                  }}
-                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-xs focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
-                />
-              )}
+                    options={organizations}
+                    isLoading={isLoadingOrgs}
+                    placeholder="Select Organization"
+                    isClearable
+                    placeholderFontSize="12px"
+                  />
+                ) : field.key === "siteGroups" && isKitsa ? (
+                  <Autocomplete
+                    value={selectedSiteGroups}
+                    onChange={handleSiteGroupsChange}
+                    options={siteGroups}
+                    loading={isLoadingSiteGroups}
+                    placeholder="Select Site Groups"
+                    isMulti
+                    placeholderFontSize="12px"
+                  />
+                ) : field.key === "country" ? (
+                  <SearchableAutocomplete
+                    isMulti
+                    searchableOptions={countries}
+                    charLimit={2}
+                    value={selectedCountries}
+                    onChange={handleCountryChange}
+                    placeholder="Select Countries"
+                    className="w-full"
+                    isClearable={true}
+                    isSearchable={true}
+                  />
+                ) : (
+                  <input
+                    id={`${field.key}-input`}
+                    name={field.key}
+                    type="text"
+                    placeholder={field.placeholder}
+                    value={getFieldValue(field.key)}
+                    onChange={(e) => handleInputChange(field.key, e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        onApply?.();
+                      }
+                    }}
+                    className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-xs focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                  />
+                )}
+              </div>
+            ))}
+
+            {/* Action Buttons */}
+            <div className="flex flex-row gap-3 mt-6">
+              <button
+                onClick={() => {
+                  onReset?.();
+                }}
+                className="flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
+                style={{
+                  letterSpacing: 0,
+                }}
+                type="button"
+              >
+                Reset
+              </button>
+              <button
+                onClick={isFiltersLoading ? undefined : onApply}
+                disabled={isFiltersLoading}
+                className={`flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  }`}
+                style={{
+                  letterSpacing: 0,
+                }}
+                type="button"
+              >
+                {isFiltersLoading ? "Applying..." : "Apply"}
+              </button>
             </div>
-          ))}
 
-          {/* Action Buttons */}
-          <div className="flex flex-row gap-3 mt-6">
-            <button
-              onClick={() => {
-                onReset?.();
-              }}
-              className="flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
-              style={{
-                letterSpacing: 0,
-              }}
-              type="button"
-            >
-              Reset
-            </button>
-            <button
-              onClick={isFiltersLoading ? undefined : onApply}
-              disabled={isFiltersLoading}
-              className={`flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isFiltersLoading ? "opacity-80 cursor-wait" : ""
-              }`}
-              style={{
-                letterSpacing: 0,
-              }}
-              type="button"
-            >
-              {isFiltersLoading ? "Applying..." : "Apply"}
-            </button>
-          </div>
+            {/* Enhanced Register Site Section */}
+            <div className="flex mt-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
+              <div className="relative bg-[#F9FAFC] rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
+                <div className="relative z-10">
+                  {/* Content */}
+                  <div className="mb-4">
+                    <h3 className="text-base text-start text-[#133882] font-bold bg-clip-text mb-1">
+                      Register Site
+                    </h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      Can't find the site you're looking for?
+                    </p>
+                  </div>
 
-          {/* Enhanced Register Site Section */}
-          <div className="flex mt-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
-            <div className="relative bg-[#F9FAFC] rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
-              <div className="relative z-10">
-                {/* Content */}
-                <div className="mb-4">
-                  <h3 className="text-base text-start text-[#133882] font-bold bg-clip-text mb-1">
-                    Register Site
-                  </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">
-                    Can't find the site you're looking for?
-                  </p>
+                  {/* Button */}
+                  <Button
+                    title="Register Site"
+                    variant="secondary"
+                    onClick={() => router.push(`/register-site`)}
+                    className="w-full"
+                  />
                 </div>
-
-                {/* Button */}
-                <Button
-                  title="Register Site"
-                  variant="secondary"
-                  onClick={() => router.push(`/register-site`)}
-                  className="w-full"
-                />
               </div>
             </div>
-          </div>
           </div>
         </div>
       </aside>

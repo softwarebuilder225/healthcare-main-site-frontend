@@ -79,9 +79,8 @@ export default function ListViewPage() {
           });
 
           // Preserve any non-filter params (e.g., x/y/z)
-          const newUrl = `${url.pathname}${
-            currentParams.toString() ? `?${currentParams.toString()}` : ""
-          }`;
+          const newUrl = `${url.pathname}${currentParams.toString() ? `?${currentParams.toString()}` : ""
+            }`;
           window.history.replaceState({}, "", newUrl);
         }
         return newState;
@@ -234,7 +233,7 @@ export default function ListViewPage() {
 
     if (loading) return;
     fetchData();
-  }, [pagination.page, pagination.pageSize, filterState]);
+  }, [pagination.page, pagination.pageSize]);
 
   const fetchSites = async (isReset: boolean, page: number) => {
     try {
@@ -248,6 +247,7 @@ export default function ListViewPage() {
         state?: string;
         city?: string;
         zip?: string;
+        country?: string;
         west?: number;
         south?: number;
         east?: number;
@@ -257,13 +257,14 @@ export default function ListViewPage() {
       const payload: PayloadType = isReset
         ? {}
         : {
-            conditions: filterState.condition || "",
-            sponsors: filterState.sponsor || "",
-            facility_name: filterState.facilityName || "",
-            nct_id: filterState.nctID || "",
-            org_id: filterState.organizationId || "",
-            site_tags: filterState.siteGroups?.join(",") || "",
-          };
+          conditions: filterState.condition || undefined,
+          sponsors: filterState.sponsor || undefined,
+          facility_name: filterState.facilityName || undefined,
+          nct_id: filterState.nctID || undefined,
+          org_id: filterState.organizationId || undefined,
+          site_tags: filterState.siteGroups?.length ? filterState.siteGroups.join(",") : undefined,
+          country: filterState.country?.length ? filterState.country.join(",") : undefined,
+        };
 
       // Get bounds from localStorage, but only if URL has map position (x, y, z)
       if (typeof window !== "undefined") {
@@ -285,15 +286,26 @@ export default function ListViewPage() {
         }
       }
 
-      const responseData = await getSiteList({
+      // Build API payload, only including defined and non-empty values
+      const apiPayload: any = {
         page: page - 1,
         limit: pagination.pageSize,
-        ...{
-          ...payload,
-          org_id:
-            payload.org_id !== undefined ? String(payload.org_id) : undefined,
-        },
-      });
+      };
+
+      // Add filter parameters only if they have values
+      if (payload.conditions) apiPayload.conditions = payload.conditions;
+      if (payload.sponsors) apiPayload.sponsors = payload.sponsors;
+      if (payload.facility_name) apiPayload.facility_name = payload.facility_name;
+      if (payload.nct_id) apiPayload.nct_id = payload.nct_id;
+      if (payload.org_id !== undefined) apiPayload.org_id = String(payload.org_id);
+      if (payload.site_tags) apiPayload.site_tags = payload.site_tags;
+      if (payload.country) apiPayload.country = payload.country;
+      if (payload.west !== undefined) apiPayload.west = payload.west;
+      if (payload.south !== undefined) apiPayload.south = payload.south;
+      if (payload.east !== undefined) apiPayload.east = payload.east;
+      if (payload.north !== undefined) apiPayload.north = payload.north;
+
+      const responseData = await getSiteList(apiPayload);
 
       if (responseData.status === "error") {
         console.error(responseData.message || "Failed to fetch sites.");
@@ -328,7 +340,7 @@ export default function ListViewPage() {
       });
 
       // Clear filter params from URL
-      ["f", "s", "c", "t", "o", "g"].forEach((param) => {
+      ["f", "s", "c", "t", "o", "g", "ct"].forEach((param) => {
         url.searchParams.delete(param);
       });
 
@@ -378,7 +390,7 @@ export default function ListViewPage() {
       isMapView={false}
     >
       <div className="flex flex-1 h-full relative">
-       <div 
+        <div
           className="flex-1 flex-col w-full relative"
           style={{ height: "calc(100vh - 64px)" }}
         >
@@ -429,7 +441,7 @@ export default function ListViewPage() {
                           <span className="truncate">{formatAddress(site)}</span>
                         </div>
                       </div>
-                      
+
                       {/* Part 2: Statistics (20% - centered) */}
                       <div className="md:flex md:w-[20%] w-[50%] flex flex-row items-center justify-center gap-6">
                         <div className="text-center">
@@ -441,7 +453,7 @@ export default function ListViewPage() {
                           <p className="text-xs text-gray-500">Active Trials</p>
                         </div>
                       </div>
-                      
+
                       {/* Part 3: Sponsors & Conditions (40% - rest) */}
                       <div className="hidden md:flex flex-col gap-1 w-[40%] min-w-0">
                         {/* Sponsors */}
@@ -557,11 +569,10 @@ export default function ListViewPage() {
                             setPagination((p) => ({ ...p, page: pageNum }))
                           }
                           disabled={loading}
-                          className={`w-8 h-8 text-sm rounded-full flex items-center justify-center ${
-                            pagination.page === pageNum
-                              ? "bg-blue-500 text-white border-2 border-blue-500"
-                              : "text-gray-700 hover:bg-gray-100 border-2 border-transparent"
-                          } disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
+                          className={`w-8 h-8 text-sm rounded-full flex items-center justify-center ${pagination.page === pageNum
+                            ? "bg-blue-500 text-white border-2 border-blue-500"
+                            : "text-gray-700 hover:bg-gray-100 border-2 border-transparent"
+                            } disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
                         >
                           {pageNum}
                         </button>

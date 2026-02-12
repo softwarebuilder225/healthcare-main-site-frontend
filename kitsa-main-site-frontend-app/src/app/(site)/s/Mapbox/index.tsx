@@ -157,6 +157,7 @@ const Mapbox = ({
           ["nct_id", "nct_id"],
           ["organizationId", "org_id"],
           ["siteGroups", "site_tags"],
+          ["country", "country"],
         ] as const;
 
         filterParams.forEach(([filterKey, apiParam]) => {
@@ -173,6 +174,7 @@ const Mapbox = ({
                 ? urlFilters.organizationId.toString()
                 : undefined;
           else if (filterKey === "siteGroups") value = urlFilters.siteGroups;
+          else if (filterKey === "country") value = urlFilters.country;
 
           if (value) {
             // Handle array values (like siteGroups)
@@ -191,9 +193,8 @@ const Mapbox = ({
 
       // Add query parameters to endpoint
       if (queryParams.length > 0) {
-        tileEndpoint = `${tileEndpoint}${
-          tileEndpoint.includes("?") ? "&" : "?"
-        }${queryParams.join("&")}`;
+        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes("?") ? "&" : "?"
+          }${queryParams.join("&")}`;
       }
 
       // Only reload if different URL or forced refresh
@@ -212,8 +213,8 @@ const Mapbox = ({
       const message = searchQuery
         ? `Searching for "${searchQuery}"...`
         : loadingSource === "area"
-        ? "Searching this map area..."
-        : "Loading site data...";
+          ? "Searching this map area..."
+          : "Loading site data...";
 
       onLoadingStateChange(true, loadingType, message);
       mapStateRef.current.lastLoadTime = Date.now();
@@ -704,7 +705,7 @@ const Mapbox = ({
 
       {/* Search this area button - Mobile Optimized */}
       {showSearchAreaButton ||
-      (loadingState.isLoading && loadingState.type === "area") ? (
+        (loadingState.isLoading && loadingState.type === "area") ? (
         <button
           onClick={loadingState.isLoading ? undefined : handleSearchArea}
           disabled={loadingState.isLoading}

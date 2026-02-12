@@ -12,6 +12,7 @@ export const DEFAULT_FILTER_STATE: FilterState = {
   nctID: "",
   organizationId: undefined,
   siteGroups: [],
+  country: [],
   searchQuery: "",
 };
 
@@ -86,6 +87,15 @@ export const DEFAULT_FILTERS: FilterField[] = [
     chipLabel: "Zip",
     type: "text" as const,
     value: "",
+  },
+  {
+    key: "country" as keyof FilterState,
+    label: "Country",
+    chipLabel: "Country",
+    type: "searchableautocomplete" as const,
+    value: [],
+    searchableOptions: [],
+    charLimit: 2,
   },
 ];
 
