@@ -289,14 +289,14 @@ const MapControls: React.FC<MapControlsProps> = ({
       <div ref={dataLayersDropdownRef} className="relative">
         <button
           onClick={toggleDataLayers}
-          className={`flex items-center bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors gap-2 ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+          className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
             } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
           disabled={!mapLoaded || isLayerLoading}
         >
-          <span className="font-medium">Map Layers</span>
+          <span className="text-sm font-normal text-[#3E3E3E]">Map Layers</span>
           <Icon
             icon="mingcute:down-line"
-            color="#FFFFFF"
+            color="#3E3E3E"
             width="16"
             height="16"
           />
