@@ -401,11 +401,11 @@ export default function ListViewPage() {
             </div>
             <button
               onClick={() => handleToggleView("map")}
-              className="flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border border-gray-300 h-10 px-[14px]"
+              className="flex items-center bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
               title="Switch to map view"
             >
-              <Map className="w-4 h-4 mr-2 text-[#3E3E3E]" />
-              <span className="text-sm font-normal text-[#3E3E3E]">Map</span>
+              <Map className="w-4 h-4 mr-2" />
+              <span className="font-medium">Map</span>
             </button>
           </div>
 
