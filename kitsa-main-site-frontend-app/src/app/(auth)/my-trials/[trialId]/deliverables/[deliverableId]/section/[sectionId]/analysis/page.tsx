@@ -338,12 +338,17 @@ export default function ProtocolFeasibilityAnalysisPage({
         // After this mid-stream refresh completes, we want to avoid showing
         // the "Analyzing..." placeholder for this run in this tab.
         suppressAnalyzingRef.current = true;
+        setChatStatus("active");
 
-        refreshConversationData().then(() => {
-          // Ensure status stays "active" after refresh (backend might temporarily return "in_progress")
-          // This prevents "Analyzing..." placeholder from appearing in Browser B
-          setChatStatus("active");
-        });
+        // Delay refresh to allow backend time to commit final message to DB
+        // after all streaming events are transmitted (200-300ms is sufficient)
+        setTimeout(() => {
+          refreshConversationData().then(() => {
+            // Ensure status stays "active" after refresh (backend might temporarily return "in_progress")
+            // This prevents "Analyzing..." placeholder from appearing in Browser B
+            setChatStatus("active");
+          });
+        }, 250);
       } else {
         setChatStatus("active");
       }
