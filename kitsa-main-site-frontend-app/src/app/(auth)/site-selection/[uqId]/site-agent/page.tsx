@@ -495,24 +495,39 @@ export default function SiteAgentPage() {
     return `${hour12}:${minutes} ${ampm} | ${month} ${day}`;
   };
 
+  console.log('***************', user)
+
   const renderUserAvatar = () => {
     if (isAuthenticated && user) {
-      if (user.image) {
+      const firstName =
+        (user as { firstName?: string; user?: { firstName?: string } })
+          ?.firstName ||
+        (user as { user?: { firstName?: string } })?.user?.firstName;
+      const lastName =
+        (user as { lastName?: string; user?: { lastName?: string } })
+          ?.lastName ||
+        (user as { user?: { lastName?: string } })?.user?.lastName;
+      const fullName = user.name || user.user?.name || "";
+      const email = user.email || user.user?.email || "";
+      const nameForInitial =
+        firstName || lastName || fullName || email || "U";
+      const initial = nameForInitial.trim().charAt(0).toUpperCase() || "U";
+      const imageSrc = user.image?.trim() || user.user?.image?.trim();
+
+      if (imageSrc) {
         return (
           <div className="h-full w-full overflow-hidden">
             <ProfileImage
-              src={user.image}
-              alt="U"
+              src={imageSrc}
+              alt={initial}
               className="h-full w-full object-cover"
             />
           </div>
         );
-      } else {
-        return <>{user?.name ? user.name.charAt(0).toUpperCase() : "U"}</>;
       }
-    } else {
-      return "U";
+      return <>{initial}</>;
     }
+    return "U";
   };
 
   const renderResponseItem = (
