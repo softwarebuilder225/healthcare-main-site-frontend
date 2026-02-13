@@ -17,7 +17,9 @@ interface SiteLocationMapProps {
   height?: string; // Custom height override (e.g., "h-[200px]")
   className?: string;
   disableZoom?: boolean; // If true, disable all zoom functionality
+  disablePan?: boolean; // If true, disable pan/drag functionality
   removeButtons?: boolean; // If true, remove all buttons (NavigationControl and Edit button) except marker
+  removeMarker?: boolean; // If true, remove the marker from the map
 }
 
 export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
@@ -32,7 +34,9 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
   height,
   className = "",
   disableZoom = false,
+  disablePan = false,
   removeButtons = false,
+  removeMarker = false,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -86,6 +90,9 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
             touchZoomRotate: !disableZoom,
             boxZoom: !disableZoom,
             keyboard: !disableZoom,
+            // Disable pan/drag interactions if disablePan is true
+            dragPan: !disablePan,
+            dragRotate: !disablePan,
           });
 
           // Only add NavigationControl if removeButtons is false
@@ -102,17 +109,19 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
               const { lng, lat } = e.lngLat;
               onMapClick(lat, lng);
 
-              // Update marker position immediately
-              if (markerRef.current) {
-                markerRef.current.setLngLat([lng, lat]);
-              } else if (mapRef.current) {
-                // Create new marker if it doesn't exist
-                markerRef.current = new mapboxgl.Marker({
-                  color: "#FF5722",
-                  scale: 1.2,
-                })
-                  .setLngLat([lng, lat])
-                  .addTo(mapRef.current);
+              // Update marker position immediately (only if markers are enabled)
+              if (!removeMarker) {
+                if (markerRef.current) {
+                  markerRef.current.setLngLat([lng, lat]);
+                } else if (mapRef.current) {
+                  // Create new marker if it doesn't exist
+                  markerRef.current = new mapboxgl.Marker({
+                    color: "#FF5722",
+                    scale: 1.2,
+                  })
+                    .setLngLat([lng, lat])
+                    .addTo(mapRef.current);
+                }
               }
             });
           }
@@ -162,11 +171,18 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
         markerRef.current = null;
       }
     };
-  }, [validLatitude, validLongitude, zoom, onMapClick, disableZoom, removeButtons]);
+  }, [validLatitude, validLongitude, zoom, onMapClick, disableZoom, disablePan, removeButtons, removeMarker]);
 
   // Add/update marker
   useEffect(() => {
-    if (!mapRef.current || !validLatitude || !validLongitude) return;
+    if (!mapRef.current || !validLatitude || !validLongitude || removeMarker) {
+      // Remove marker if removeMarker is true
+      if (removeMarker && markerRef.current) {
+        markerRef.current.remove();
+        markerRef.current = null;
+      }
+      return;
+    }
 
     try {
       if (!markerRef.current) {
@@ -191,7 +207,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
     } catch (error) {
       console.error("Error updating marker position:", error);
     }
-  }, [validLatitude, validLongitude, siteName, onMapClick]);
+  }, [validLatitude, validLongitude, siteName, onMapClick, removeMarker]);
 
   // Determine height class
   const heightClass = height ? height : useFullHeight ? "h-full" : "h-[250px]";

@@ -946,19 +946,7 @@ export default function SiteSelectionDashboardPage() {
         },
         {
           onClick: () => {
-            const hostname =
-              typeof window !== "undefined" ? window.location.hostname : "";
-            const allowedSiteSelectionId =
-              hostname === "dev.kitsa.site" ? "6" : "12";
-
-            if (siteSelectionId == allowedSiteSelectionId) {
-              router.push(`/site-agent`);
-            } else {
-              console.log(
-                `Site Agent is only available for site selection ${allowedSiteSelectionId} on this environment.`
-              );
-            }
-            // router.push("/site-agent");
+            router.push(`/site-selection/${siteSelectionId || "KIT0021"}/site-agent`);
             // router.push(
             //   `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
             // );

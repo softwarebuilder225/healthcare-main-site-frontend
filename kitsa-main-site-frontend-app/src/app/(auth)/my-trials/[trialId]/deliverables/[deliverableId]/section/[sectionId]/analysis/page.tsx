@@ -165,6 +165,8 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [chatStatus, setChatStatus] = useState<string>("active");
   const statusCheckedRef = useRef<number | null>(null); // Track which conversation_id we've checked status for
   const isRefreshingRef = useRef(false); // Prevent concurrent refresh calls
+  const lastSentConversationIdRef = useRef<number | null>(null); // Track which conversation this tab last sent a message for
+  const suppressAnalyzingRef = useRef(false); // Suppress "Analyzing..." placeholder after mid-stream refresh
   const manuallySelectedConversationIdRef = useRef<number | null>(null); // Track manually selected conversation
   const currentConversationIdRef = useRef<number | null>(null); // Track current conversation ID for refresh logic
 
@@ -184,7 +186,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     );
   }, []);
 
-  const refreshConversationData = useCallback(async () => {
+  const refreshConversationData = useCallback(async (): Promise<void> => {
     // Prevent concurrent refresh calls
     if (isRefreshingRef.current) {
       return;
@@ -310,28 +312,53 @@ export default function ProtocolFeasibilityAnalysisPage({
       logout();
     },
     onProcessingStart: () => {
+      // This tab saw the run start; mark as processing
       setSending(true);
       setChatStatus("in_progress");
     },
     onProcessingComplete: () => {
       setSending(false);
-      setChatStatus("active");
+
+      const currentConversationId = currentConversationIdRef.current;
+      const lastSentConversationId = lastSentConversationIdRef.current;
+
+      // If this tab initiated the run for this conversation, do NOT auto-refresh.
+      if (
+        currentConversationId &&
+        lastSentConversationId &&
+        currentConversationId === lastSentConversationId
+      ) {
+        setChatStatus("active");
+        return;
+      }
+
+      // Tabs that did not initiate the run (including mid-stream joiners)
+      // should refresh once so their history/status matches the backend.
+      if (currentConversationId && !isRefreshingRef.current) {
+        // After this mid-stream refresh completes, we want to avoid showing
+        // the "Analyzing..." placeholder for this run in this tab.
+        suppressAnalyzingRef.current = true;
+        setChatStatus("active");
+
+        // Delay refresh to allow backend time to commit final message to DB
+        // after all streaming events are transmitted (200-300ms is sufficient)
+        setTimeout(() => {
+          refreshConversationData().then(() => {
+            // Ensure status stays "active" after refresh (backend might temporarily return "in_progress")
+            // This prevents "Analyzing..." placeholder from appearing in Browser B
+            setChatStatus("active");
+          });
+        }, 250);
+      } else {
+        setChatStatus("active");
+      }
     },
     onConversationStatus: (status) => {
       // Update chat status from WebSocket response
       setChatStatus(status.status || "active");
-      // Only refresh if conversation just became active (not stuck) and we're not already refreshing
-      // This prevents infinite loops when refreshConversationData updates currentConversation
-      if (
-        status.status === "active" &&
-        !status.is_stuck &&
-        !isRefreshingRef.current
-      ) {
-        // Use setTimeout to break the synchronous update cycle
-        setTimeout(() => {
-          refreshConversationData();
-        }, 100);
-      }
+      // NOTE: We intentionally do NOT trigger refresh here anymore.
+      // Refresh-on-complete is handled in onProcessingComplete based on
+      // whether this tab saw the run start.
     },
     onDataReceived: (msg: string) => {
       // Final message received at once (non-stream)
@@ -468,6 +495,11 @@ export default function ProtocolFeasibilityAnalysisPage({
   function buildProgressLine(payload: any): string | null {
     const type = payload?.type;
 
+    // Ignore handshake messages (not user-facing)
+    if (type === "handshake") {
+      return null;
+    }
+
     // Check if payload has content directly (new unified format)
     if (typeof payload?.content === "string" && payload.content.trim()) {
       return payload.content.trim();
@@ -511,14 +543,69 @@ export default function ProtocolFeasibilityAnalysisPage({
       }
     }
 
+    // Handle AG-UI event types with specific field extraction
+    if (type === "TOOL_CALL_START") {
+      const toolName = payload?.toolCallName || payload?.metadata?.tool_name;
+      if (toolName) {
+        // Format tool name for display (e.g., "get_knowledge_context" -> "Searching knowledge base...")
+        const friendlyNames: Record<string, string> = {
+          get_knowledge_context: "Searching knowledge base...",
+          display_follow_up_questions: "Preparing follow-up questions...",
+          draft_formal_section: "Drafting formal section...",
+        };
+        return friendlyNames[toolName] || `Using tool: ${toolName}`;
+      }
+      return "Starting tool…";
+    }
+
+    if (type === "TOOL_CALL_ARGS") {
+      return "Preparing tool arguments...";
+    }
+
+    if (type === "TOOL_CALL_RESULT") {
+      return "Tool completed";
+    }
+
+    if (type === "TEXT_MESSAGE_START") {
+      return "Generating response...";
+    }
+
+    if (type === "TEXT_MESSAGE_END") {
+      return null; // Don't show anything for end events
+    }
+
+    if (type === "RUN_STARTED") {
+      return "Starting analysis...";
+    }
+
+    if (type === "RUN_FINISHED") {
+      return null; // Don't show anything for finished events
+    }
+
     // Friendly fallbacks by type when content is empty
     switch (type) {
       case "tool_call_start":
+        // Try to extract tool name from metadata or payload
+        const toolName =
+          payload?.toolCallName ||
+          payload?.metadata?.tool_name ||
+          payload?.tool_name;
+        if (toolName) {
+          const friendlyNames: Record<string, string> = {
+            get_knowledge_context: "Searching knowledge base...",
+            display_follow_up_questions: "Preparing follow-up questions...",
+            draft_formal_section: "Drafting formal section...",
+          };
+          return friendlyNames[toolName] || `Using tool: ${toolName}`;
+        }
         return "Starting tool…";
       case "tool_call":
         // Try to extract tool name from metadata
-        if (payload?.metadata?.tool_name) {
-          return `Using tool: ${payload.metadata.tool_name}`;
+        if (payload?.metadata?.tool_name || payload?.toolCallName) {
+          return `Using tool: ${payload.metadata?.tool_name || payload.toolCallName}`;
+        }
+        if (payload?.message) {
+          return payload.message;
         }
         return "Running tool…";
       case "tool_result":
@@ -526,11 +613,22 @@ export default function ProtocolFeasibilityAnalysisPage({
       case "output":
         return "Generating answer…";
       case "done":
-        return "Finalizing…";
+        return null; // Don't show anything for done events (metadata is handled separately)
       case "status":
-        return "Processing…";
+        const statusMsg = payload?.message || payload?.content;
+        if (statusMsg === "processing") {
+          return "Processing...";
+        }
+        if (statusMsg === "complete") {
+          return null; // Don't show completion status
+        }
+        return statusMsg || "Processing…";
       default:
-        return "Processing…";
+        // For unknown types, try to extract any meaningful message
+        if (payload?.message) {
+          return payload.message;
+        }
+        return null; // Return null for truly unknown types to avoid noise
     }
   }
 
@@ -556,6 +654,12 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   useEffect(() => {
     if (!currentConversation) return;
+    // Don't add "Analyzing..." placeholder if we're currently refreshing
+    // (e.g., Browser B refreshing after completion - we don't want to show placeholder)
+    if (isRefreshingRef.current) return;
+    // Also skip if we've explicitly suppressed analyzing after a mid-stream refresh
+    if (suppressAnalyzingRef.current) return;
+
     if (chatStatus === "initializing" || chatStatus === "in_progress") {
       if (chatStatus === "in_progress") {
         setMessages((prev) => {
@@ -873,6 +977,12 @@ export default function ProtocolFeasibilityAnalysisPage({
       setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
       return;
     }
+
+    // Mark this conversation as the one initiated from this tab
+    lastSentConversationIdRef.current = currentConversation.conversation_id;
+
+    // New run from this tab: allow "Analyzing..." placeholder again
+    suppressAnalyzingRef.current = false;
 
     setQuery("");
     setChatStatus("in_progress");
@@ -1353,14 +1463,14 @@ export default function ProtocolFeasibilityAnalysisPage({
           />
 
           {/* Main Content Area */}
-          <div className="flex-1 flex">
+          <div className="flex-1 flex min-w-0">
             {/* Chat Section */}
             {(layoutMode === "both" || layoutMode === "chatOnly") && (
               <div
                 className={`${layoutMode === "both"
-                  ? "w-1/2 border-r border-gray-200"
-                  : "w-full"
-                  }`}
+                  ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
+                  : "w-full min-w-0"
+                  } flex flex-col overflow-hidden`}
               >
                 {hasCoreData ? (
                   <ChatBox
@@ -1401,7 +1511,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
             {/* Approval Content Section */}
             {(layoutMode === "both" || layoutMode === "approvalOnly") && (
-              <div className={`${layoutMode === "both" ? "w-1/2" : "w-full"}`}>
+              <div className={`${layoutMode === "both" ? "w-1/2 min-w-0 flex-shrink-0" : "w-full min-w-0"} flex flex-col overflow-hidden`}>
                 {hasCoreData && user ? (
                   <ApprovalContent
                     section={section!}

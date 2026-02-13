@@ -53,12 +53,18 @@ const MapControls: React.FC<MapControlsProps> = ({
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {
     if (!dataLayersDropdownRef.current || !isDataLayersOpen)
-      return { top: 0, left: 0 };
+      return { top: 0, right: 0 };
 
     const rect = dataLayersDropdownRef.current.getBoundingClientRect();
+    const dropdownWidth = 280; // w-[280px]
+    const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 0;
+
+    // Calculate right position to align dropdown's right edge with button's right edge
+    const rightPosition = viewportWidth - rect.right;
+
     return {
       top: rect.bottom + 8,
-      left: rect.left,
+      right: rightPosition,
     };
   }, [isDataLayersOpen]);
 
@@ -195,22 +201,20 @@ const MapControls: React.FC<MapControlsProps> = ({
         className="fixed bg-white map-layers-dropdown-panel w-[280px] rounded-2xl border border-[#DDDDDD] p-4 font-sans overflow-hidden z-[1000] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.06),0px_1px_3px_0px_rgba(0,0,0,0.1)]"
         style={{
           top: dropdownPosition.top,
-          left: dropdownPosition.left,
+          right: dropdownPosition.right,
         }}
       >
         <div className="space-y-0">
           {layers.map((layer: any, index: number) => (
             <div
               key={layer.id}
-              className={`transition-all duration-200 py-0.5 my-0.5 ${
-                index < layers.length - 1 ? "border-b border-[#DDDDDD]" : ""
-              }`}
+              className={`transition-all duration-200 py-0.5 my-0.5 ${index < layers.length - 1 ? "border-b border-[#DDDDDD]" : ""
+                }`}
             >
               <button
                 onClick={() => handleLayerToggle(layer)}
-                className={`flex items-center w-full text-left transition-colors duration-200 h-auto py-3 px-2 rounded-lg ${
-                  isLayerLoading ? "opacity-60 cursor-wait" : ""
-                }`}
+                className={`flex items-center w-full text-left transition-colors duration-200 h-auto py-3 px-2 rounded-lg ${isLayerLoading ? "opacity-60 cursor-wait" : ""
+                  }`}
                 disabled={isLayerLoading}
               >
                 <div className="flex items-start gap-2 w-full">
@@ -225,11 +229,10 @@ const MapControls: React.FC<MapControlsProps> = ({
                     height="16"
                   />
                   <span
-                    className={`text-xs md:text-sm font-normal leading-[18px] ${
-                      selectedLayer === layer.id
-                        ? "text-[#1677ff]"
-                        : "text-gray-700"
-                    }`}
+                    className={`text-xs md:text-sm font-normal leading-[18px] ${selectedLayer === layer.id
+                      ? "text-[#1677ff]"
+                      : "text-gray-700"
+                      }`}
                   >
                     {layer.name}
                   </span>
@@ -281,14 +284,13 @@ const MapControls: React.FC<MapControlsProps> = ({
   ]);
 
   return (
-    <div className={`absolute ${isMobile ? 'top-[10px]' : 'top-4'} right-4 z-10 flex items-center justify-between ${isMobile ? 'left-[40px]' : 'left-4'}`}>
+    <div className={`absolute ${isMobile ? 'top-[10px]' : 'top-4'} right-4 z-10 flex items-center gap-2`}>
       {/* Map Layers Button */}
       <div ref={dataLayersDropdownRef} className="relative">
         <button
           onClick={toggleDataLayers}
-          className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 ${
-            !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-          } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+          className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+            } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
           disabled={!mapLoaded || isLayerLoading}
         >
           <span className="text-sm font-normal text-[#3E3E3E]">Map Layers</span>
@@ -305,10 +307,10 @@ const MapControls: React.FC<MapControlsProps> = ({
       {/* List Button */}
       <button
         onClick={handleListViewToggle}
-        className="flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border border-gray-300 h-10 px-[14px]"
+        className="flex items-center bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors gap-2"
       >
-        <List className="w-4 h-4 mr-2 text-[#3E3E3E]" />
-        <span className="text-sm font-normal text-[#3E3E3E]">List</span>
+        <List className="w-4 h-4 mr-2" />
+        <span className="font-medium">List</span>
       </button>
     </div>
   );

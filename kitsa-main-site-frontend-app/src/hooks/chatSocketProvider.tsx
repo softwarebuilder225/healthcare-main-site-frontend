@@ -25,13 +25,23 @@ export interface ProtocolChatMessage {
   | "TOOL_CALL_ARGS"
   | "TOOL_CALL_END"
   | "TOOL_CALL_RESULT"
-  | "USAGE";
+  | "USAGE"
+  | "handshake";
   action: string;
   message?: string;
   content?: string;
+  delta?: string; // For TEXT_MESSAGE_CONTENT and TOOL_CALL_ARGS
   conversation_id?: number;
   deliverable_id?: number;
+  section_id?: number;
   metadata?: any;
+  // AG-UI specific fields
+  toolCallName?: string;
+  toolCallId?: string;
+  messageId?: string;
+  timestamp?: number;
+  threadId?: string;
+  runId?: string;
   [key: string]: any;
 }
 
@@ -271,12 +281,21 @@ export function useProtocolChat(
       }
     );
 
-    // Optional: TEXT_MESSAGE_START / END as progress hooks
+    // TEXT_MESSAGE_START: Create placeholder message for smooth streaming
     const unsubTextMessageStart = websocketService.on(
       chatAction,
       "TEXT_MESSAGE_START",
       (data: ProtocolChatMessage) => {
-        // Surface as generic progress event; existing UI will render "Analyzing..."
+        // Create placeholder message to ensure smooth streaming
+        // This ensures the message exists before TEXT_MESSAGE_CONTENT arrives
+        const jsonString = JSON.stringify({
+          content: "",
+          metadata: data.metadata || {},
+          delta: false, // Not a delta, just placeholder
+        });
+        handlers.onStreamingReceived?.(jsonString);
+
+        // Also surface as progress event
         handlers.onProgress?.({
           ...data,
           type: "status",
@@ -318,9 +337,25 @@ export function useProtocolChat(
       chatAction,
       "TOOL_CALL_ARGS",
       (data: ProtocolChatMessage) => {
+        // Extract delta if present (tool arguments being built)
+        const delta = (data as any).delta || "";
         handlers.onProgress?.({
           ...data,
           type: "tool_call",
+          message: delta ? `Building tool arguments...` : undefined,
+        });
+      }
+    );
+
+    // Handle TOOL_CALL_END (optional, for completeness)
+    const unsubAGToolCallEnd = websocketService.on(
+      chatAction,
+      "TOOL_CALL_END",
+      (data: ProtocolChatMessage) => {
+        handlers.onProgress?.({
+          ...data,
+          type: "tool_call",
+          message: "Tool call completed",
         });
       }
     );
@@ -393,6 +428,7 @@ export function useProtocolChat(
       unsubTextMessageEnd,
       unsubAGToolCallStart,
       unsubAGToolCallArgs,
+      unsubAGToolCallEnd,
       unsubAGToolCallResult,
       unsubRunStarted,
       unsubRunFinished,

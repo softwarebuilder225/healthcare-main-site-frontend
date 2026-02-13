@@ -46,7 +46,9 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
           const accessibleApps = await getAccessibleApps();
 
           // Ensure "site-agent" is included for backward compatibility for Demo
-          accessibleApps.push("site-agent");
+          if (!accessibleApps.includes("site-agent")) {
+            accessibleApps.push("site-agent");
+          }
 
           const isAccessible = await isRouteAccessible(
             pathname,

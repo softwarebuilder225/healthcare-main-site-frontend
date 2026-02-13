@@ -399,12 +399,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               <SiteLocationMap
                 latitude={mapPreviewPosition.latitude}
                 longitude={mapPreviewPosition.longitude}
-                zoom={Math.max(1, mapPreviewPosition.zoom / 2)}
+                zoom={Math.max(1, mapPreviewPosition.zoom / 2.7)}
                 height="h-[180px]"
                 removeButtons={true}
+                removeMarker={true}
                 className="rounded-lg"
+                disableZoom={true}
+                disablePan={true}
               />
-              <div
+              {/* <div
                 className="absolute bottom-0 left-0 right-0 flex items-center justify-center pointer-events-none p-4"
                 style={{ zIndex: 9999 }}
               >
@@ -416,7 +419,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   startIcon={<Map className="w-4 h-4" />}
                   className="pointer-events-auto"
                 />
-              </div>
+              </div> */}
             </div>
           </div>
         )}

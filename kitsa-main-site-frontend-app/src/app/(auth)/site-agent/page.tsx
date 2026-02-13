@@ -10,18 +10,8 @@ import {
 } from "@/types/site-agent";
 
 export default function SiteAgentPage() {
-  const hostname =
-    typeof window !== "undefined" ? window.location.hostname : "";
-  const idKitsaProd =
-    hostname === "dev.kitsa.site" ? false : true;
-
-  const strategyDocFileName = idKitsaProd
-    ? "KIT0021 - Site Selection Strategy.docx"
-    : "Site Selection Strategy Document.docx";
-
-  const strategyDocPath = idKitsaProd
-    ? "/data/KIT0021 - Site Selection Strategy.docx"
-    : "/data/Site Selection Strategy Document.docx";
+  const strategyDocFileName = "KIT0021 - Site Selection Strategy.docx"
+  const strategyDocPath = "/data/KIT0021 - Site Selection Strategy.docx"
 
   const { isAuthenticated, user } = useAuth();
   const [query, setQuery] = useState<string>("");
@@ -245,165 +235,164 @@ export default function SiteAgentPage() {
               "Excellent! Based on your protocol and demographic targeting requirements, here are the recommended sites with strong track records in diverse patient enrollment:",
               {
                 type: "site_list",
-                sites: idKitsaProd
-                  ? [
-                    {
-                      name: "University of Louisville",
-                      address: "2301, South 3rd Street Louisville, Kentucky, 40292",
-                      activeTrials: 79,
-                      pastTrials: 272,
-                      profileId: "university-of-l-louisville-kentucky-b07c81",
-                    },
-                    {
-                      name: "Atrium Health",
-                      address: "Charlotte, North Carolina, 28204",
-                      activeTrials: 9,
-                      pastTrials: 34,
-                      profileId: "atrium-health-charlotte-north-carolina-01566b",
-                    },
-                    {
-                      name: "Bon Secours at St. Mary's Hospital",
-                      address: "Richmond, Virginia, 23226",
-                      activeTrials: 46,
-                      pastTrials: 172,
-                      profileId: "bon-secours-at-richmond-virginia-9fb538",
-                    },
-                    {
-                      name: "Cleveland Clinic - Florida",
-                      address: "3100 Weston Road Weston, Florida, 33331",
-                      activeTrials: 55,
-                      pastTrials: 262,
-                      profileId: "cleveland-clini-weston-florida-b2367f",
-                    },
-                    {
-                      name: "Henry Ford Hospital - Detroit",
-                      address: "2799, West Grand Boulevard, Henry Ford, New Center Detroit, Michigan, 48202",
-                      activeTrials: 151,
-                      pastTrials: 777,
-                      profileId: "henry-ford-hosp-detroit-michigan-ffb553",
-                    },
-                    {
-                      name: "Intermountain Healthcare (Utah)",
-                      address: "3930, Parkway Boulevard West Valley City, Utah, 84120",
-                      activeTrials: 10,
-                      pastTrials: 22,
-                      profileId: "intermountain-h-salt-lake--utah-4c8808",
-                    },
-                    {
-                      name: "Loyola University medical Center - Maywood",
-                      address: "2160, South 1st Avenue, Proviso Township Maywood, Illinois, 60153",
-                      activeTrials: 98,
-                      pastTrials: 505,
-                      profileId: "loyola-universi-maywood-illinois-9cb679",
-                    },
-                    {
-                      name: "Saint Luke's Hospital of Kansas City",
-                      address: "4440, Wornall Road, Plaza-Westport, Westport Kansas City, Missouri, 64111",
-                      activeTrials: 41,
-                      pastTrials: 259,
-                      profileId: "saint-luke-s-ho-kansas-cit-missouri-b4f745",
-                    },
-                    {
-                      name: "Tulane Medical center",
-                      address: "1415, Tulane Avenue, Central Business District, Storyville New Orleans, Louisiana, 70112",
-                      activeTrials: 4,
-                      pastTrials: 52,
-                      profileId: "tulane-medical-new-orlean-louisiana-d3f534",
-                    },
-                  ]
-                  : [
-                    {
-                      name: "Louis Stokes VA Medical Center, Cleveland, OH",
-                      address: "10701 East Boulevard Cleveland, Ohio, 44106",
-                      activeTrials: 21,
-                      pastTrials: 36,
-                      profileId: "louis-stokes-va-cleveland-ohio-b06171",
-                    },
-                    {
-                      name: "FutureSearch Trials of Neurology",
-                      address: "Austin, Texas, 78746",
-                      activeTrials: 5,
-                      pastTrials: 58,
-                      profileId: "futuresearch-tr-austin-texas-ca1a80",
-                    },
-                    {
-                      name: "Manassas Clinical Research Center",
-                      address: "Manassas, Virginia, 20110",
-                      activeTrials: 8,
-                      pastTrials: 54,
-                      profileId: "manassas-clinic-manassas-virginia-3c24bc",
-                    },
-                    {
-                      name: "Eastern Virginia Medical School",
-                      address: "Norfolk, Virginia, 23507",
-                      activeTrials: 24,
-                      pastTrials: 88,
-                      profileId: "eastern-virgini-norfolk-virginia-1e604f",
-                    },
-                    {
-                      name: "Rush - Copley Medical Center",
-                      address: "Aurora, Illinois, 60506",
-                      activeTrials: 49,
-                      pastTrials: 270,
-                      profileId: "rush-copley-m-aurora-illinois-b0d000",
-                    },
-                    {
-                      name: "McFarland Clinic PC-Marshalltown",
-                      address: "Marshalltown, Iowa, 50158",
-                      activeTrials: 2,
-                      pastTrials: 60,
-                      profileId: "mcfarland-clini-marshallto-iowa-162381",
-                    },
-                    {
-                      name: "Lawrence Memorial Hospital",
-                      address: "Pinkney Lawrence, Kansas, 66044",
-                      activeTrials: 30,
-                      pastTrials: 263,
-                      profileId: "lawrence-memori-lawrence-kansas-fa32ff",
-                    },
-                    {
-                      name: "Saint Joseph London",
-                      address: "London, Kentucky, 40741",
-                      activeTrials: 27,
-                      pastTrials: 146,
-                      profileId: "saint-joseph-lo-london-kentucky-d6f551",
-                    },
-                    {
-                      name: "Oregon Health & Science University",
-                      address: "Portland, Oregon, 97239",
-                      activeTrials: 137,
-                      pastTrials: 540,
-                      profileId: "oregon-health-portland-oregon-d820ac",
-                    },
-                    {
-                      name: "Rocky Mountain Clinical Research",
-                      address: "Idaho Falls, Idaho, 83402",
-                      activeTrials: 4,
-                      pastTrials: 39,
-                      profileId: "rocky-mountain-idaho-fall-idaho-3baeab",
-                    },
-                    {
-                      name: "Sun Research Institute",
-                      address: "San Antonio, Texas, 78229",
-                      activeTrials: 6,
-                      pastTrials: 48,
-                      profileId: "sun-research-in-san-antoni-texas-778d0b",
-                    },
-                    {
-                      name: "Progressive Medical Research",
-                      address: "Orang, Florida, 32801",
-                      activeTrials: 15,
-                      pastTrials: 119,
-                      profileId: "progressive-med-port-orang-florida-31e43c",
-                    },
-                    {
-                      name: "Diablo Clinical Research Center",
-                      address: "Walnut Creek, California, 94596",
-                      activeTrials: 15,
-                      pastTrials: 113,
-                      profileId: "diablo-clinical-walnut-cre-california-00b67a",
-                    },
-                  ],
+                sites: [
+                  {
+                    name: "University of Louisville",
+                    address: "2301, South 3rd Street Louisville, Kentucky, 40292",
+                    activeTrials: 79,
+                    pastTrials: 272,
+                    profileId: "university-of-l-louisville-kentucky-b07c81",
+                  },
+                  {
+                    name: "Atrium Health",
+                    address: "Charlotte, North Carolina, 28204",
+                    activeTrials: 9,
+                    pastTrials: 34,
+                    profileId: "atrium-health-charlotte-north-carolina-01566b",
+                  },
+                  {
+                    name: "Bon Secours at St. Mary's Hospital",
+                    address: "Richmond, Virginia, 23226",
+                    activeTrials: 46,
+                    pastTrials: 172,
+                    profileId: "bon-secours-at-richmond-virginia-9fb538",
+                  },
+                  {
+                    name: "Cleveland Clinic - Florida",
+                    address: "3100 Weston Road Weston, Florida, 33331",
+                    activeTrials: 55,
+                    pastTrials: 262,
+                    profileId: "cleveland-clini-weston-florida-b2367f",
+                  },
+                  {
+                    name: "Henry Ford Hospital - Detroit",
+                    address: "2799, West Grand Boulevard, Henry Ford, New Center Detroit, Michigan, 48202",
+                    activeTrials: 151,
+                    pastTrials: 777,
+                    profileId: "henry-ford-hosp-detroit-michigan-ffb553",
+                  },
+                  {
+                    name: "Intermountain Healthcare (Utah)",
+                    address: "3930, Parkway Boulevard West Valley City, Utah, 84120",
+                    activeTrials: 10,
+                    pastTrials: 22,
+                    profileId: "intermountain-h-salt-lake--utah-4c8808",
+                  },
+                  {
+                    name: "Loyola University medical Center - Maywood",
+                    address: "2160, South 1st Avenue, Proviso Township Maywood, Illinois, 60153",
+                    activeTrials: 98,
+                    pastTrials: 505,
+                    profileId: "loyola-universi-maywood-illinois-9cb679",
+                  },
+                  {
+                    name: "Saint Luke's Hospital of Kansas City",
+                    address: "4440, Wornall Road, Plaza-Westport, Westport Kansas City, Missouri, 64111",
+                    activeTrials: 41,
+                    pastTrials: 259,
+                    profileId: "saint-luke-s-ho-kansas-cit-missouri-b4f745",
+                  },
+                  {
+                    name: "Tulane Medical center",
+                    address: "1415, Tulane Avenue, Central Business District, Storyville New Orleans, Louisiana, 70112",
+                    activeTrials: 4,
+                    pastTrials: 52,
+                    profileId: "tulane-medical-new-orlean-louisiana-d3f534",
+                  },
+                ]
+                // [
+                //   {
+                //     name: "Louis Stokes VA Medical Center, Cleveland, OH",
+                //     address: "10701 East Boulevard Cleveland, Ohio, 44106",
+                //     activeTrials: 21,
+                //     pastTrials: 36,
+                //     profileId: "louis-stokes-va-cleveland-ohio-b06171",
+                //   },
+                //   {
+                //     name: "FutureSearch Trials of Neurology",
+                //     address: "Austin, Texas, 78746",
+                //     activeTrials: 5,
+                //     pastTrials: 58,
+                //     profileId: "futuresearch-tr-austin-texas-ca1a80",
+                //   },
+                //   {
+                //     name: "Manassas Clinical Research Center",
+                //     address: "Manassas, Virginia, 20110",
+                //     activeTrials: 8,
+                //     pastTrials: 54,
+                //     profileId: "manassas-clinic-manassas-virginia-3c24bc",
+                //   },
+                //   {
+                //     name: "Eastern Virginia Medical School",
+                //     address: "Norfolk, Virginia, 23507",
+                //     activeTrials: 24,
+                //     pastTrials: 88,
+                //     profileId: "eastern-virgini-norfolk-virginia-1e604f",
+                //   },
+                //   {
+                //     name: "Rush - Copley Medical Center",
+                //     address: "Aurora, Illinois, 60506",
+                //     activeTrials: 49,
+                //     pastTrials: 270,
+                //     profileId: "rush-copley-m-aurora-illinois-b0d000",
+                //   },
+                //   {
+                //     name: "McFarland Clinic PC-Marshalltown",
+                //     address: "Marshalltown, Iowa, 50158",
+                //     activeTrials: 2,
+                //     pastTrials: 60,
+                //     profileId: "mcfarland-clini-marshallto-iowa-162381",
+                //   },
+                //   {
+                //     name: "Lawrence Memorial Hospital",
+                //     address: "Pinkney Lawrence, Kansas, 66044",
+                //     activeTrials: 30,
+                //     pastTrials: 263,
+                //     profileId: "lawrence-memori-lawrence-kansas-fa32ff",
+                //   },
+                //   {
+                //     name: "Saint Joseph London",
+                //     address: "London, Kentucky, 40741",
+                //     activeTrials: 27,
+                //     pastTrials: 146,
+                //     profileId: "saint-joseph-lo-london-kentucky-d6f551",
+                //   },
+                //   {
+                //     name: "Oregon Health & Science University",
+                //     address: "Portland, Oregon, 97239",
+                //     activeTrials: 137,
+                //     pastTrials: 540,
+                //     profileId: "oregon-health-portland-oregon-d820ac",
+                //   },
+                //   {
+                //     name: "Rocky Mountain Clinical Research",
+                //     address: "Idaho Falls, Idaho, 83402",
+                //     activeTrials: 4,
+                //     pastTrials: 39,
+                //     profileId: "rocky-mountain-idaho-fall-idaho-3baeab",
+                //   },
+                //   {
+                //     name: "Sun Research Institute",
+                //     address: "San Antonio, Texas, 78229",
+                //     activeTrials: 6,
+                //     pastTrials: 48,
+                //     profileId: "sun-research-in-san-antoni-texas-778d0b",
+                //   },
+                //   {
+                //     name: "Progressive Medical Research",
+                //     address: "Orang, Florida, 32801",
+                //     activeTrials: 15,
+                //     pastTrials: 119,
+                //     profileId: "progressive-med-port-orang-florida-31e43c",
+                //   },
+                //   {
+                //     name: "Diablo Clinical Research Center",
+                //     address: "Walnut Creek, California, 94596",
+                //     activeTrials: 15,
+                //     pastTrials: 113,
+                //     profileId: "diablo-clinical-walnut-cre-california-00b67a",
+                //   },
+                // ],
               },
             ],
             isUser: false,

@@ -3,13 +3,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Icon } from "@iconify/react";
 import { EnvironmentOutlined } from "@ant-design/icons";
-import { useRouter } from "next/navigation";
 
-import Spin from "@/components/ui/Spin";
-import { useAuth } from "@/components/contexts/AuthContext";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { getSiteList } from "@/app/api/site/list";
-import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { Site } from "@/types/sites/list";
 import { FilterState } from "@/types/sites/site-finder";
 
