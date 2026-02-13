@@ -497,20 +497,15 @@ export default function SiteAgentPage() {
 
   const renderUserAvatar = () => {
     if (isAuthenticated && user) {
-      const firstName =
-        (user as { firstName?: string; user?: { firstName?: string } })
-          ?.firstName ||
-        (user as { user?: { firstName?: string } })?.user?.firstName;
-      const lastName =
-        (user as { lastName?: string; user?: { lastName?: string } })
-          ?.lastName ||
-        (user as { user?: { lastName?: string } })?.user?.lastName;
       const fullName = user.name || user.user?.name || "";
       const email = user.email || user.user?.email || "";
-      const nameForInitial =
-        firstName || lastName || fullName || email || "U";
+      const nameForInitial = fullName || email || "U";
       const initial = nameForInitial.trim().charAt(0).toUpperCase() || "U";
-      const imageSrc = user.image?.trim() || user.user?.image?.trim();
+      const imageSrcRaw = user.image?.trim() || user.user?.image?.trim();
+      const imageSrc = imageSrcRaw &&
+        !["null", "undefined"].includes(imageSrcRaw.toLowerCase())
+          ? imageSrcRaw
+          : "";
 
       if (imageSrc) {
         return (
