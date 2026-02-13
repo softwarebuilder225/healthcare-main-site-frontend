@@ -31,6 +31,7 @@ interface GeneralFilterValuesData {
   text_filter?: string;
   kitsa_admin?: boolean;
   site_selection_id?: number;
+  trial_id?: number;
 }
 
 export const websiteGeneralFilterValues = async (
