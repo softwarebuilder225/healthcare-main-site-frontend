@@ -17,6 +17,7 @@ type AddSectionModalProps = {
   onClose: () => void;
   allSections: SectionCatalogItem[];
   selectedSections: string[];
+  addedSections?: string[];
   onToggleSelect: (id: string) => void;
   onRemoveSelected: (id: string) => void;
   searchValue: string;
@@ -34,6 +35,7 @@ export default function AddSectionModal({
   onClose,
   allSections,
   selectedSections,
+  addedSections,
   onToggleSelect,
   onRemoveSelected,
   searchValue,
@@ -62,6 +64,7 @@ export default function AddSectionModal({
       headerMeta={deliverableName ? `For deliverable: ${deliverableName}` : null}
       items={allSections}
       selectedIds={selectedSections}
+      addedIds={addedSections}
       getId={(item) => item.id}
       getSelectedLabel={(item) => (item.name || "").slice(0, 30)}
       selectedFallbackLabel={(id) => `Section ${id}`}

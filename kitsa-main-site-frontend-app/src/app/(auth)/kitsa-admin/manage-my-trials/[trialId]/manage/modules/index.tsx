@@ -253,6 +253,8 @@ export default function ModulesTab() {
   const [selectedDeliverableIds, setSelectedDeliverableIds] = useState<string[]>(
     []
   );
+  const [moduleSearchValue, setModuleSearchValue] = useState("");
+  const [selectedModuleIds, setSelectedModuleIds] = useState<string[]>([]);
   const [sectionSearchValue, setSectionSearchValue] = useState("");
   const [selectedSectionIds, setSelectedSectionIds] = useState<string[]>([]);
   const [stageSearchValue, setStageSearchValue] = useState("");
@@ -289,6 +291,25 @@ export default function ModulesTab() {
       )
     );
     return map;
+  }, [modules]);
+
+  const moduleCatalog = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; deliverables: number }>();
+    mockModules.forEach((module) => {
+      map.set(module.id, {
+        id: module.id,
+        name: module.name,
+        deliverables: module.deliverables.length,
+      });
+    });
+    modules.forEach((module) => {
+      map.set(module.id, {
+        id: module.id,
+        name: module.name,
+        deliverables: module.deliverables.length,
+      });
+    });
+    return Array.from(map.values());
   }, [modules]);
 
   const deliverableCatalog = useMemo(() => {
@@ -363,27 +384,19 @@ export default function ModulesTab() {
     });
   };
 
-  const handleAddModule = (name: string) => {
-    const moduleId =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `mod-${Date.now()}`;
+  const handleOpenAddModule: () => void = () => {
+    setSelectedModuleIds([]);
+    setModuleSearchValue("");
+    setIsAddModuleOpen(true);
+  };
 
-    const newModule: ModuleItem = {
-      id: moduleId,
-      name,
-      deliverables: [],
-    };
-
-    setModules((prev) => [...prev, newModule]);
-    setExpandedModules((prev) => new Set(prev).add(moduleId));
+  const handleCloseAddModule = () => {
     setIsAddModuleOpen(false);
   };
 
   const handleOpenAddDeliverable = (moduleId: string) => {
     setActiveModuleId(moduleId);
-    const module = modules.find((item) => item.id === moduleId);
-    setSelectedDeliverableIds(module?.deliverables.map((d) => d.id) ?? []);
+    setSelectedDeliverableIds([]);
     setDeliverableSearchValue("");
     setIsAddDeliverableOpen(true);
   };
@@ -395,10 +408,7 @@ export default function ModulesTab() {
 
   const handleOpenAddSection = (deliverableId: string) => {
     setActiveDeliverableId(deliverableId);
-    const deliverable = modules
-      .flatMap((module) => module.deliverables)
-      .find((item) => item.id === deliverableId);
-    setSelectedSectionIds(deliverable?.sections.map((s) => s.id) ?? []);
+    setSelectedSectionIds([]);
     setSectionSearchValue("");
     setIsAddSectionOpen(true);
   };
@@ -410,11 +420,7 @@ export default function ModulesTab() {
 
   const handleOpenAddStage = (sectionId: string) => {
     setActiveSectionId(sectionId);
-    const section = modules
-      .flatMap((module) => module.deliverables)
-      .flatMap((deliverable) => deliverable.sections)
-      .find((item) => item.id === sectionId);
-    setSelectedStageIds(section?.stages.map((s) => s.id) ?? []);
+    setSelectedStageIds([]);
     setStageSearchValue("");
     setIsAddStageOpen(true);
   };
@@ -422,6 +428,55 @@ export default function ModulesTab() {
   const handleCloseAddStage = () => {
     setIsAddStageOpen(false);
     setActiveSectionId(null);
+  };
+
+  const handleToggleModule = (id: string) => {
+    setSelectedModuleIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleRemoveSelectedModule = (id: string) => {
+    setSelectedModuleIds((prev) => prev.filter((item) => item !== id));
+  };
+
+  const handleSaveModules = () => {
+    setModules((prev) => {
+      const existingById = new Map(prev.map((module) => [module.id, module]));
+      const catalogById = new Map(
+        mockModules.map((module) => [module.id, module])
+      );
+
+      const nextModules = [...prev];
+
+      selectedModuleIds.forEach((moduleId) => {
+        if (existingById.has(moduleId)) return;
+
+        const catalogItem = catalogById.get(moduleId);
+        if (catalogItem) {
+          nextModules.push(catalogItem);
+          existingById.set(moduleId, catalogItem);
+          return;
+        }
+
+        const fallbackModule = {
+          id: moduleId,
+          name: `Module ${moduleId}`,
+          deliverables: [],
+        };
+        nextModules.push(fallbackModule);
+        existingById.set(moduleId, fallbackModule);
+      });
+
+      return nextModules;
+    });
+
+    setExpandedModules((prev) => {
+      const next = new Set(prev);
+      selectedModuleIds.forEach((id) => next.add(id));
+      return next;
+    });
+    handleCloseAddModule();
   };
 
   const handleToggleDeliverable = (id: string) => {
@@ -451,19 +506,21 @@ export default function ModulesTab() {
           deliverableCatalog.map((deliverable) => [deliverable.id, deliverable])
         );
 
-        const nextDeliverables: DeliverableItem[] = selectedDeliverableIds.map(
-          (deliverableId) => {
-            const existing = existingById.get(deliverableId);
-            if (existing) return existing;
+        const nextDeliverables: DeliverableItem[] = [...module.deliverables];
 
-            const catalogItem = catalogById.get(deliverableId);
-            return {
-              id: deliverableId,
-              name: catalogItem?.name ?? `Deliverable ${deliverableId}`,
-              sections: [],
-            };
-          }
-        );
+        selectedDeliverableIds.forEach((deliverableId) => {
+          if (existingById.has(deliverableId)) return;
+
+          const catalogItem = catalogById.get(deliverableId);
+          const nextItem = {
+            id: deliverableId,
+            name: catalogItem?.name ?? `Deliverable ${deliverableId}`,
+            sections: [],
+          };
+
+          nextDeliverables.push(nextItem);
+          existingById.set(deliverableId, nextItem);
+        });
 
         return {
           ...module,
@@ -507,19 +564,21 @@ export default function ModulesTab() {
             sectionCatalog.map((section) => [section.id, section])
           );
 
-          const nextSections: SectionItem[] = selectedSectionIds.map(
-            (sectionId) => {
-              const existing = existingById.get(sectionId);
-              if (existing) return existing;
+          const nextSections: SectionItem[] = [...deliverable.sections];
 
-              const catalogItem = catalogById.get(sectionId);
-              return {
-                id: sectionId,
-                name: catalogItem?.name ?? `Section ${sectionId}`,
-                stages: [],
-              };
-            }
-          );
+          selectedSectionIds.forEach((sectionId) => {
+            if (existingById.has(sectionId)) return;
+
+            const catalogItem = catalogById.get(sectionId);
+            const nextItem = {
+              id: sectionId,
+              name: catalogItem?.name ?? `Section ${sectionId}`,
+              stages: [],
+            };
+
+            nextSections.push(nextItem);
+            existingById.set(sectionId, nextItem);
+          });
 
           return {
             ...deliverable,
@@ -566,18 +625,20 @@ export default function ModulesTab() {
               stageCatalog.map((stage) => [stage.id, stage])
             );
 
-            const nextStages: WorkflowStage[] = selectedStageIds.map(
-              (stageId) => {
-                const existing = existingById.get(stageId);
-                if (existing) return existing;
+            const nextStages: WorkflowStage[] = [...section.stages];
 
-                const catalogItem = catalogById.get(stageId);
-                return {
-                  id: stageId,
-                  name: catalogItem?.name ?? `Stage ${stageId}`,
-                };
-              }
-            );
+            selectedStageIds.forEach((stageId) => {
+              if (existingById.has(stageId)) return;
+
+              const catalogItem = catalogById.get(stageId);
+              const nextItem = {
+                id: stageId,
+                name: catalogItem?.name ?? `Stage ${stageId}`,
+              };
+
+              nextStages.push(nextItem);
+              existingById.set(stageId, nextItem);
+            });
 
             return {
               ...section,
@@ -771,18 +832,29 @@ export default function ModulesTab() {
       <div>
         <button
           type="button"
-          onClick={() => setIsAddModuleOpen(true)}
+          onClick={handleOpenAddModule}
           className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 shadow-sm hover:bg-gray-50"
         >
           <PlusOutlined />
-          Add Module
+          Add Component
         </button>
       </div>
 
       <AddModuleModal
         isOpen={isAddModuleOpen}
-        onClose={() => setIsAddModuleOpen(false)}
-        onSubmit={handleAddModule}
+        onClose={handleCloseAddModule}
+        allModules={moduleCatalog}
+        selectedModules={selectedModuleIds}
+        addedModules={modules.map((module) => module.id)}
+        onToggleSelect={handleToggleModule}
+        onRemoveSelected={handleRemoveSelectedModule}
+        searchValue={moduleSearchValue}
+        onSearchChange={setModuleSearchValue}
+        onSave={handleSaveModules}
+        isSaving={false}
+        isLoading={false}
+        totalCount={moduleCatalog.length}
+        selectedCount={selectedModuleIds.length}
       />
 
       <AddDeliverableModal
@@ -790,6 +862,10 @@ export default function ModulesTab() {
         onClose={handleCloseAddDeliverable}
         allDeliverables={deliverableCatalog}
         selectedDeliverables={selectedDeliverableIds}
+        addedDeliverables={
+          modules.find((m) => m.id === activeModuleId)?.deliverables.map((d) => d.id) ??
+          []
+        }
         onToggleSelect={handleToggleDeliverable}
         onRemoveSelected={handleRemoveSelectedDeliverable}
         searchValue={deliverableSearchValue}
@@ -807,6 +883,12 @@ export default function ModulesTab() {
         onClose={handleCloseAddSection}
         allSections={sectionCatalog}
         selectedSections={selectedSectionIds}
+        addedSections={
+          modules
+            .flatMap((module) => module.deliverables)
+            .find((deliverable) => deliverable.id === activeDeliverableId)
+            ?.sections.map((section) => section.id) ?? []
+        }
         onToggleSelect={handleToggleSection}
         onRemoveSelected={handleRemoveSelectedSection}
         searchValue={sectionSearchValue}
@@ -826,6 +908,13 @@ export default function ModulesTab() {
         onClose={handleCloseAddStage}
         allStages={stageCatalog}
         selectedStages={selectedStageIds}
+        addedStages={
+          modules
+            .flatMap((module) => module.deliverables)
+            .flatMap((deliverable) => deliverable.sections)
+            .find((section) => section.id === activeSectionId)
+            ?.stages.map((stage) => stage.id) ?? []
+        }
         onToggleSelect={handleToggleStage}
         onRemoveSelected={handleRemoveSelectedStage}
         searchValue={stageSearchValue}

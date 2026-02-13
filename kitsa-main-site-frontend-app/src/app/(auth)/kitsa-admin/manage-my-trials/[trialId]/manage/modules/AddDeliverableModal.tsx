@@ -17,6 +17,7 @@ type AddDeliverableModalProps = {
   onClose: () => void;
   allDeliverables: DeliverableCatalogItem[];
   selectedDeliverables: string[];
+  addedDeliverables?: string[];
   onToggleSelect: (id: string) => void;
   onRemoveSelected: (id: string) => void;
   searchValue: string;
@@ -34,6 +35,7 @@ export default function AddDeliverableModal({
   onClose,
   allDeliverables,
   selectedDeliverables,
+  addedDeliverables,
   onToggleSelect,
   onRemoveSelected,
   searchValue,
@@ -62,6 +64,7 @@ export default function AddDeliverableModal({
       headerMeta={moduleName ? `For module: ${moduleName}` : null}
       items={allDeliverables}
       selectedIds={selectedDeliverables}
+      addedIds={addedDeliverables}
       getId={(item) => item.id}
       getSelectedLabel={(item) => (item.name || "").slice(0, 30)}
       selectedFallbackLabel={(id) => `Deliverable ${id}`}

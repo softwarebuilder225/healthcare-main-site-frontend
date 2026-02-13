@@ -17,6 +17,7 @@ type AddStageModalProps = {
   onClose: () => void;
   allStages: StageCatalogItem[];
   selectedStages: string[];
+  addedStages?: string[];
   onToggleSelect: (id: string) => void;
   onRemoveSelected: (id: string) => void;
   searchValue: string;
@@ -34,6 +35,7 @@ export default function AddStageModal({
   onClose,
   allStages,
   selectedStages,
+  addedStages,
   onToggleSelect,
   onRemoveSelected,
   searchValue,
@@ -62,6 +64,7 @@ export default function AddStageModal({
       headerMeta={sectionName ? `For section: ${sectionName}` : null}
       items={allStages}
       selectedIds={selectedStages}
+      addedIds={addedStages}
       getId={(item) => item.id}
       getSelectedLabel={(item) => (item.name || "").slice(0, 30)}
       selectedFallbackLabel={(id) => `Stage ${id}`}

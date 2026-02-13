@@ -30,6 +30,7 @@ export type CatalogSelectModalProps<T, Id extends string | number> = {
   size?: "sm" | "md" | "lg" | "xl";
   items: T[];
   selectedIds: Id[];
+  addedIds?: Id[];
   getId: (item: T) => Id;
   getSelectedLabel: (item: T) => string;
   selectedFallbackLabel: (id: Id) => string;
@@ -60,6 +61,7 @@ export default function CatalogSelectModal<T, Id extends string | number>({
   size = "xl",
   items,
   selectedIds,
+  addedIds,
   getId,
   getSelectedLabel,
   selectedFallbackLabel,
@@ -121,6 +123,11 @@ export default function CatalogSelectModal<T, Id extends string | number>({
   const selectedIdSet = useMemo(
     () => new Set(selectedIds.map((id) => String(id))),
     [selectedIds]
+  );
+
+  const addedIdSet = useMemo(
+    () => new Set((addedIds ?? []).map((id) => String(id))),
+    [addedIds]
   );
 
   const itemById = useMemo(() => {
@@ -274,7 +281,8 @@ export default function CatalogSelectModal<T, Id extends string | number>({
               <tbody className="bg-white divide-y divide-gray-200">
                 {sortedItems.map((item, index) => {
                   const id = getId(item);
-                  const added = selectedIdSet.has(String(id));
+                  const added =
+                    selectedIdSet.has(String(id)) || addedIdSet.has(String(id));
                   return (
                     <tr
                       key={`${String(id) || "no-id"}-${index}`}

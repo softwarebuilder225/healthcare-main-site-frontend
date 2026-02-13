@@ -1,78 +1,90 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Modal from "@/components/ui/Modal";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
+import React, { useMemo } from "react";
+import CatalogSelectModal, {
+  type CatalogSelectColumn,
+} from "@/components/ui/CatalogSelectModal";
+
+type ModuleCatalogItem = {
+  id: string;
+  name: string;
+  deliverables?: number;
+};
 
 type AddModuleModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (name: string) => void;
+  allModules: ModuleCatalogItem[];
+  selectedModules: string[];
+  addedModules?: string[];
+  onToggleSelect: (id: string) => void;
+  onRemoveSelected: (id: string) => void;
+  searchValue: string;
+  onSearchChange: (value: string) => void;
+  onSave: () => void;
+  isSaving?: boolean;
+  isLoading?: boolean;
+  totalCount?: number;
+  selectedCount?: number;
 };
 
 export default function AddModuleModal({
   isOpen,
   onClose,
-  onSubmit,
+  allModules,
+  selectedModules,
+  addedModules,
+  onToggleSelect,
+  onRemoveSelected,
+  searchValue,
+  onSearchChange,
+  onSave,
+  isSaving = false,
+  isLoading = false,
+  totalCount,
+  selectedCount,
 }: AddModuleModalProps) {
-  const [name, setName] = useState("");
-  const [touched, setTouched] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setName("");
-      setTouched(false);
-    }
-  }, [isOpen]);
-
-  const trimmedName = name.trim();
-  const hasError = touched && trimmedName.length === 0;
-
-  const handleSubmit = () => {
-    if (!trimmedName) {
-      setTouched(true);
-      return;
-    }
-
-    onSubmit(trimmedName);
-  };
+  const columns: CatalogSelectColumn<ModuleCatalogItem>[] = useMemo(
+    () => [
+      { key: "name", label: "Name", sortable: true },
+      {
+        key: "deliverables",
+        label: "Deliverables",
+        sortable: true,
+        sortValue: (item) => String(item.deliverables ?? 0),
+      },
+    ],
+    []
+  );
 
   return (
-    <Modal
+    <CatalogSelectModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Add Module"
-      size="md"
-      footer={
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="tertiary"
-            title="Cancel"
-            type="button"
-            onClick={onClose}
-          />
-          <Button
-            variant="secondary"
-            title="Add Module"
-            type="button"
-            onClick={handleSubmit}
-          />
-        </div>
+      title="Add Component"
+      items={allModules}
+      selectedIds={selectedModules}
+      addedIds={addedModules}
+      getId={(item) => item.id}
+      getSelectedLabel={(item) => (item.name || "").slice(0, 30)}
+      selectedFallbackLabel={(id) => `Component ${id}`}
+      columns={columns}
+      selectionLabel="Selected Components"
+      selectionEmptyText="No components selected"
+      searchPlaceholder="Search components by name, id..."
+      noResultsText="No components found."
+      searchValue={searchValue}
+      onSearchChange={onSearchChange}
+      filterPredicate={(item, kw) =>
+        (item.name || "").toLowerCase().includes(kw) ||
+        String(item.id).includes(kw)
       }
-    >
-      <div className="px-6 py-5">
-        <TextField
-          label="Module name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          onBlur={() => setTouched(true)}
-          placeholder="e.g., Regulatory Documents"
-          error={hasError}
-          helperText={hasError ? "Module name is required." : undefined}
-          fullWidth
-        />
-      </div>
-    </Modal>
+      onToggleSelect={onToggleSelect}
+      onRemoveSelected={onRemoveSelected}
+      onSave={onSave}
+      isSaving={isSaving}
+      isLoading={isLoading}
+      addedAriaLabel="component-added"
+    />
   );
 }

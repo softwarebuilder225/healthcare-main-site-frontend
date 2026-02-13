@@ -12,7 +12,7 @@ import AccessTab from "./access";
 import WorkflowTab from "./workflow";
 
 const tabs = [
-  { label: "Modules", index: 0 },
+  { label: "Components", index: 0 },
   { label: "Access", index: 1 },
   { label: "Workflow", index: 2 },
 ];
