@@ -1,51 +1,80 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeftOutlined } from "@ant-design/icons";
-import Button from "@/components/ui/Button";
+import React, { useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
+import { adminGetTrialDetail } from "@/app/api/kitsa-admin/manage/my-trials";
+import { showErrorToast } from "@/components/ui/Toast";
+import type { MyTrial } from "@/types/my-trials";
+import ModulesTab from "./modules";
+import AccessTab from "./access";
+import WorkflowTab from "./workflow";
 
 const tabs = [
   { label: "Modules", index: 0 },
-  { label: "Access Control", index: 1 },
+  { label: "Access", index: 1 },
+  { label: "Workflow", index: 2 },
 ];
 
 export default function ManageMyTrialTabsPage() {
-  const router = useRouter();
+  const params = useParams();
+  const trialId = Array.isArray(params.trialId)
+    ? params.trialId[0]
+    : (params.trialId as string | undefined);
   const [value, setValue] = useState(0);
+  const [trialDetails, setTrialDetails] = useState<
+    (MyTrial & { trial_display_id?: string | number }) | null
+  >(null);
 
   const handleTabChange = (index: number) => {
     setValue(index);
   };
 
+  useEffect(() => {
+    if (!trialId) return;
+    adminGetTrialDetail(Number(trialId))
+      .then((responseData: any) => {
+        setTrialDetails({
+          trial_id: responseData?.trial_display_id ?? "",
+          trial_title: responseData?.trial_title ?? "",
+          trial_display_id: responseData?.trial_display_id ?? "",
+        });
+      })
+      .catch((err: any) => {
+        showErrorToast(err?.message || "Failed to fetch trial detail");
+      });
+  }, [trialId]);
+
+  const breadcrumbTitle = useMemo(() => {
+    if (!trialDetails) return trialId ? String(trialId) : "";
+    return trialDetails.trial_title
+      ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
+      : trialDetails.trial_id || String(trialId);
+  }, [trialDetails, trialId]);
+
+  const breadcrumbLinks = [
+    { title: "My Trials", to: "/kitsa-admin/manage-my-trials" },
+    { title: trialDetails?.trial_id ?? (trialId ? String(trialId) : "") },
+  ];
   return (
     <div className="flex-1 min-h-0">
       <div className="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">
-            Manage My Trial
-          </h1>
-          <p className="text-sm text-gray-500">
-            Configure modules and access control for this trial.
-          </p>
-        </div>
-        <Button
-          title="Back"
-          variant="tertiary"
-          startIcon={<ArrowLeftOutlined />}
-          onClick={() => router.push("/kitsa-admin/manage-my-trials")}
+        <Breadcrumbs
+          links={breadcrumbLinks}
+          heading={breadcrumbTitle || undefined}
+          subheading={"KScribe Design Studio"}
         />
       </div>
-      <div className="mb-4 border-b border-gray-200">
-        <nav className="flex overflow-x-auto">
+      <div className="mb-4">
+        <nav className="inline-flex max-w-full overflow-x-auto rounded-lg bg-gray-100 p-1">
           {tabs.map((tab) => (
             <button
               key={tab.index}
               onClick={() => handleTabChange(tab.index)}
-              className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
-                ? "border-blue-500 text-blue-600"
-                : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+              className={`whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-colors duration-200 ${value === tab.index
+                ? "bg-white text-gray-900 shadow-sm border border-gray-200"
+                : "text-gray-700 hover:text-gray-900"
                 }`}
               {...a11yProps(tab.index)}
               type="button"
@@ -57,10 +86,13 @@ export default function ManageMyTrialTabsPage() {
       </div>
 
       <TabPanel value={value} index={0}>
-        <div className="text-sm text-gray-500">No data available yet.</div>
+        <ModulesTab />
       </TabPanel>
       <TabPanel value={value} index={1}>
-        <div className="text-sm text-gray-500">No data available yet.</div>
+        <AccessTab />
+      </TabPanel>
+      <TabPanel value={value} index={2}>
+        <WorkflowTab />
       </TabPanel>
     </div>
   );
