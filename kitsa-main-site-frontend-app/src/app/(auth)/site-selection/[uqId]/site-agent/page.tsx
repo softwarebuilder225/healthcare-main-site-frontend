@@ -497,22 +497,30 @@ export default function SiteAgentPage() {
 
   const renderUserAvatar = () => {
     if (isAuthenticated && user) {
-      if (user.image) {
+      const fullName = user.name || user.user?.name || "";
+      const email = user.email || user.user?.email || "";
+      const nameForInitial = fullName || email || "U";
+      const initial = nameForInitial.trim().charAt(0).toUpperCase() || "U";
+      const imageSrcRaw = user.image?.trim() || user.user?.image?.trim();
+      const imageSrc = imageSrcRaw &&
+        !["null", "undefined"].includes(imageSrcRaw.toLowerCase())
+          ? imageSrcRaw
+          : "";
+
+      if (imageSrc) {
         return (
           <div className="h-full w-full overflow-hidden">
             <ProfileImage
-              src={user.image}
-              alt="U"
+              src={imageSrc}
+              alt={initial}
               className="h-full w-full object-cover"
             />
           </div>
         );
-      } else {
-        return <>{user?.name ? user.name.charAt(0).toUpperCase() : "U"}</>;
       }
-    } else {
-      return "U";
+      return <>{initial}</>;
     }
+    return "U";
   };
 
   const renderResponseItem = (
