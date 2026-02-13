@@ -128,10 +128,10 @@ function MessageItem({
 
   const metadata:
     | {
-        references_list?: string[];
-        follow_up_questions?: string[];
-        progress_updates?: string[];
-      }
+      references_list?: string[];
+      follow_up_questions?: string[];
+      progress_updates?: string[];
+    }
     | undefined = (message as any)?.metadata;
 
   const hasRefs = Boolean(metadata?.references_list?.length);
@@ -157,9 +157,8 @@ function MessageItem({
   if (compact) {
     return (
       <div
-        className={`flex items-start gap-2 mb-3 ${
-          message.role === "user" ? "justify-end" : "justify-start"
-        }`}
+        className={`flex items-start gap-2 mb-3 ${message.role === "user" ? "justify-end" : "justify-start"
+          }`}
       >
         {message.role !== "user" && (
           <div className="w-6 h-6 mt-1 rounded flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
@@ -170,18 +169,16 @@ function MessageItem({
             />
           </div>
         )}
-        <div className="flex-1 max-w-[85%]">
+        <div className="flex-1 max-w-[85%] min-w-0">
           <div
-            className={`flex ${
-              message.role === "user" ? "justify-end" : "justify-start"
-            }`}
+            className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
+              }`}
           >
             <div
-              className={`px-3 py-2 rounded-lg text-sm max-w-full ${
-                message.role === "user"
-                  ? "bg-blue-500 text-white rounded-br-sm"
-                  : "bg-gray-100 text-gray-800 rounded-bl-sm"
-              } ${message.role !== "user" ? "relative group" : ""}`}
+              className={`px-3 py-2 rounded-lg text-sm max-w-full min-w-0 overflow-hidden ${message.role === "user"
+                ? "bg-blue-500 text-white rounded-br-sm"
+                : "bg-gray-100 text-gray-800 rounded-bl-sm"
+                } ${message.role !== "user" ? "relative group" : ""}`}
             >
               {/* Copy button for agent messages (top-right) */}
               {message.role !== "user" && !isWaiting && (
@@ -218,9 +215,9 @@ function MessageItem({
                   )}
                 </button>
               )}
-              <div className="leading-relaxed">
+              <div className="leading-relaxed break-words overflow-wrap-anywhere">
                 {message.role === "user" ? (
-                  message.content
+                  <span className="break-words overflow-wrap-anywhere">{message.content}</span>
                 ) : isWaiting ? (
                   <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
                     <span className="align-middle">{waitingLabel}</span>
@@ -228,7 +225,7 @@ function MessageItem({
                   </span>
                 ) : (
                   <>
-                    <div className="markdown-content">
+                    <div className="markdown-content break-words overflow-wrap-anywhere">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         rehypePlugins={[rehypeHighlight]}
@@ -251,8 +248,8 @@ function MessageItem({
                               typeof props.children === "string"
                                 ? props.children
                                 : Array.isArray(props.children)
-                                ? props.children.join("")
-                                : "";
+                                  ? props.children.join("")
+                                  : "";
                             // Some h3 headings have background highlight (like "Transparency Requirements")
                             const hasHighlight =
                               text.includes("Requirements") ||
@@ -261,11 +258,10 @@ function MessageItem({
                             return (
                               <h3
                                 {...props}
-                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
-                                  hasHighlight
-                                    ? "bg-gray-100 px-2 py-1 rounded inline-block"
-                                    : ""
-                                }`}
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${hasHighlight
+                                  ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                  : ""
+                                  }`}
                               />
                             );
                           },
@@ -337,10 +333,11 @@ function MessageItem({
                           ),
                           // Tables
                           table: ({ node, ...props }) => (
-                            <div className="my-4 overflow-x-auto">
+                            <div className="my-4 overflow-x-auto max-w-full">
                               <table
                                 {...props}
                                 className="min-w-full border-collapse border border-gray-300"
+                                style={{ tableLayout: "auto" }}
                               />
                             </div>
                           ),
@@ -400,9 +397,9 @@ function MessageItem({
                             return (
                               <code
                                 {...props}
-                                className={`${
-                                  className || ""
-                                } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono`}
+                                className={`${className || ""
+                                  } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono max-w-full break-words`}
+                                style={{ wordBreak: "break-word", overflowWrap: "anywhere" }}
                               >
                                 {children}
                               </code>
@@ -564,11 +561,10 @@ function MessageItem({
                     key={idx}
                     type="button"
                     onClick={() => onFollowUpClick?.(q)}
-                    className={`text-xs text-start px-2 py-1 rounded border ${
-                      message.role === "user"
-                        ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
-                        : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
-                    } transition-colors`}
+                    className={`text-xs text-start px-2 py-1 rounded border ${message.role === "user"
+                      ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
+                      : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
+                      } transition-colors`}
                     title={q}
                   >
                     {q}
@@ -579,9 +575,8 @@ function MessageItem({
           )}
           {timestampText && (
             <div
-              className={`text-xs text-gray-500 mt-1 ${
-                message.role === "user" ? "text-right" : "text-left"
-              }`}
+              className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"
+                }`}
             >
               {timestampText}
             </div>
@@ -599,27 +594,24 @@ function MessageItem({
   // Full version
   return (
     <div
-      className={`flex items-start gap-3 mb-6 ${
-        message.role === "user" ? "justify-end" : "justify-start"
-      }`}
+      className={`flex items-start gap-3 mb-6 ${message.role === "user" ? "justify-end" : "justify-start"
+        }`}
     >
       {message.role !== "user" && (
         <div className="w-8 h-8 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-sm font-medium">
           A
         </div>
       )}
-      <div className="flex-1 max-w-[80%]">
+      <div className="flex-1 max-w-[80%] min-w-0">
         <div
-          className={`flex ${
-            message.role === "user" ? "justify-end" : "justify-start"
-          }`}
+          className={`flex ${message.role === "user" ? "justify-end" : "justify-start"
+            }`}
         >
           <div
-            className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${
-              message.role === "user"
-                ? "bg-blue-500 text-white rounded-br-sm"
-                : "bg-gray-100 text-gray-800 rounded-bl-sm"
-            } ${message.role !== "user" ? "relative group" : ""}`}
+            className={`px-3 py-2 max-w-full min-w-0 w-fit rounded-2xl shadow-none border-none overflow-hidden ${message.role === "user"
+              ? "bg-blue-500 text-white rounded-br-sm"
+              : "bg-gray-100 text-gray-800 rounded-bl-sm"
+              } ${message.role !== "user" ? "relative group" : ""}`}
           >
             {/* Copy button for agent messages (top-right) */}
             {message.role !== "user" && !isWaiting && (
@@ -656,10 +648,10 @@ function MessageItem({
                 )}
               </button>
             )}
-            <div className="leading-relaxed text-sm">
+            <div className="leading-relaxed text-sm break-words overflow-wrap-anywhere">
               <div className={message.role === "user" ? "" : "mb-2"}>
                 {message.role === "user" ? (
-                  message.content
+                  <span className="break-words overflow-wrap-anywhere">{message.content}</span>
                 ) : isWaiting ? (
                   <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
                     <span className="align-middle">{waitingLabel}</span>
@@ -667,7 +659,7 @@ function MessageItem({
                   </span>
                 ) : (
                   <>
-                    <div className="markdown-content">
+                    <div className="markdown-content break-words overflow-wrap-anywhere">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         rehypePlugins={[rehypeHighlight]}
@@ -690,8 +682,8 @@ function MessageItem({
                               typeof props.children === "string"
                                 ? props.children
                                 : Array.isArray(props.children)
-                                ? props.children.join("")
-                                : "";
+                                  ? props.children.join("")
+                                  : "";
                             // Some h3 headings have background highlight (like "Transparency Requirements")
                             const hasHighlight =
                               text.includes("Requirements") ||
@@ -700,11 +692,10 @@ function MessageItem({
                             return (
                               <h3
                                 {...props}
-                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${
-                                  hasHighlight
-                                    ? "bg-gray-100 px-2 py-1 rounded inline-block"
-                                    : ""
-                                }`}
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${hasHighlight
+                                  ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                  : ""
+                                  }`}
                               />
                             );
                           },
@@ -776,10 +767,11 @@ function MessageItem({
                           ),
                           // Tables
                           table: ({ node, ...props }) => (
-                            <div className="my-4 overflow-x-auto">
+                            <div className="my-4 overflow-x-auto max-w-full">
                               <table
                                 {...props}
                                 className="min-w-full border-collapse border border-gray-300"
+                                style={{ tableLayout: "auto" }}
                               />
                             </div>
                           ),
@@ -839,9 +831,9 @@ function MessageItem({
                             return (
                               <code
                                 {...props}
-                                className={`${
-                                  className || ""
-                                } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono border border-gray-200`}
+                                className={`${className || ""
+                                  } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono max-w-full break-words border border-gray-200`}
+                                style={{ wordBreak: "break-word", overflowWrap: "anywhere" }}
                               >
                                 {children}
                               </code>
@@ -1008,9 +1000,8 @@ function MessageItem({
 
         {timestampText && (
           <div
-            className={`text-xs text-gray-500 mt-1 ${
-              message.role === "user" ? "text-right" : "text-left"
-            }`}
+            className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"
+              }`}
           >
             {timestampText}
           </div>

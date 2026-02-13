@@ -1463,14 +1463,14 @@ export default function ProtocolFeasibilityAnalysisPage({
           />
 
           {/* Main Content Area */}
-          <div className="flex-1 flex">
+          <div className="flex-1 flex min-w-0">
             {/* Chat Section */}
             {(layoutMode === "both" || layoutMode === "chatOnly") && (
               <div
                 className={`${layoutMode === "both"
-                  ? "w-1/2 border-r border-gray-200"
-                  : "w-full"
-                  }`}
+                  ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
+                  : "w-full min-w-0"
+                  } flex flex-col overflow-hidden`}
               >
                 {hasCoreData ? (
                   <ChatBox
@@ -1511,7 +1511,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
             {/* Approval Content Section */}
             {(layoutMode === "both" || layoutMode === "approvalOnly") && (
-              <div className={`${layoutMode === "both" ? "w-1/2" : "w-full"}`}>
+              <div className={`${layoutMode === "both" ? "w-1/2 min-w-0 flex-shrink-0" : "w-full min-w-0"} flex flex-col overflow-hidden`}>
                 {hasCoreData && user ? (
                   <ApprovalContent
                     section={section!}
