@@ -335,11 +335,12 @@ export default function PrescreeningDetailsPage({
     try {
       const {
         tags = [],
-        display_races = [],
-        display_ethnicities = [],
+        races = [],
+        ethnicities = [],
         status = [],
       } = await websiteGeneralFilterValues({
         module: "my_prescreening_volunteers",
+        trial_id: trialId,
       });
 
       setStatusOptions(status);
@@ -347,6 +348,11 @@ export default function PrescreeningDetailsPage({
       setFilters((prev) =>
         prev.map((f) => {
           switch (f.key) {
+            case "smart_match_status":
+              return {
+                ...f,
+                options: status,
+              };
             case "tags":
               return {
                 ...f,
@@ -355,12 +361,12 @@ export default function PrescreeningDetailsPage({
             case "race":
               return {
                 ...f,
-                options: convertSingleOptions(display_races),
+                options: convertSingleOptions(races),
               };
             case "ethnicity":
               return {
                 ...f,
-                options: convertSingleOptions(display_ethnicities),
+                options: convertSingleOptions(ethnicities),
               };
             default:
               return f;
@@ -455,6 +461,9 @@ export default function PrescreeningDetailsPage({
                   ?.map((v: any) => v.value) || [],
             }),
       };
+
+      console.log(filters);
+      debugger;
 
       const {
         data: { volunteers = [], total_count = 0 },
