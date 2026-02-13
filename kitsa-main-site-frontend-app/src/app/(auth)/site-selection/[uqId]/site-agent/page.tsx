@@ -495,8 +495,6 @@ export default function SiteAgentPage() {
     return `${hour12}:${minutes} ${ampm} | ${month} ${day}`;
   };
 
-  console.log('***************', user)
-
   const renderUserAvatar = () => {
     if (isAuthenticated && user) {
       const firstName =
