@@ -12,9 +12,11 @@ interface EditPhotosModalProps {
   maxPhotos?: number;
   onUploadPhotos?: (files: File[]) => Promise<void>;
   onDeletePhoto?: (photoId: string | number) => Promise<void>;
+  onSetPrimaryPhoto?: (photoId: string | number) => Promise<void>;
   onDeleteAllPhotos?: () => Promise<void>;
   isUploadingPhotos?: boolean;
   isDeletingPhotos?: boolean;
+  isSettingPrimary?: boolean;
 }
 
 export default function EditPhotosModal({
@@ -24,9 +26,11 @@ export default function EditPhotosModal({
   maxPhotos = 10,
   onUploadPhotos,
   onDeletePhoto,
+  onSetPrimaryPhoto,
   onDeleteAllPhotos,
   isUploadingPhotos = false,
   isDeletingPhotos = false,
+  isSettingPrimary = false,
 }: EditPhotosModalProps) {
   if (!isOpen) return null;
 
@@ -51,9 +55,11 @@ export default function EditPhotosModal({
               maxPhotos={maxPhotos}
               onUpload={onUploadPhotos}
               onDelete={onDeletePhoto || (() => Promise.resolve())}
+              onSetPrimary={onSetPrimaryPhoto}
               onDeleteAll={onDeleteAllPhotos}
               isUploading={isUploadingPhotos}
               isDeleting={isDeletingPhotos}
+              isSettingPrimary={isSettingPrimary}
             />
           )}
         </div>

@@ -5,6 +5,7 @@ import {
   PlusOutlined,
   UploadOutlined,
   CameraOutlined,
+  StarOutlined,
 } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import ProfileImage from "@/components/ui/ProfileImage";
@@ -24,9 +25,11 @@ interface PhotoManagementProps {
   maxPhotos?: number;
   onUpload: (files: File[]) => Promise<void>;
   onDelete: (photoId: string | number) => Promise<void>;
+  onSetPrimary?: (photoId: string | number) => Promise<void>;
   onDeleteAll?: () => Promise<void>;
   isUploading?: boolean;
   isDeleting?: boolean;
+  isSettingPrimary?: boolean;
   uploadLabel?: string;
 }
 
@@ -35,9 +38,11 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
   maxPhotos = 10,
   onUpload,
   onDelete,
+  onSetPrimary,
   onDeleteAll,
   isUploading = false,
   isDeleting = false,
+  isSettingPrimary = false,
   uploadLabel = "Add Photos",
 }) => {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -93,11 +98,10 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
           />
           <label
             htmlFor="photo-upload"
-            className={`flex items-center gap-2 px-4 py-2 text-white shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] text-sm cursor-pointer ${
-              photos.length >= maxPhotos || isUploading
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-[#007BFF] hover:bg-[#1677ff]"
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 text-white shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] text-sm cursor-pointer ${photos.length >= maxPhotos || isUploading
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-[#007BFF] hover:bg-[#1677ff]"
+              }`}
           >
             <PlusOutlined />
             {photos.length >= maxPhotos
@@ -141,15 +145,24 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
                   Primary
                 </div>
               )}
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
+              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                {!photo.is_primary && onSetPrimary && (
+                  <Button
+                    title="Make as Primary"
+                    variant="tertiary"
+                    size="small"
+                    onClick={() => onSetPrimary(photo.photo_id)}
+                    className="bg-blue-600 text-white hover:bg-blue-700"
+                    disabled={isSettingPrimary || isDeleting}
+                  />
+                )}
                 <Button
                   title="Delete"
                   variant="tertiary"
                   size="small"
                   onClick={() => onDelete(photo.photo_id)}
-                  startIcon={<DeleteOutlined />}
                   className="bg-red-600 text-white hover:bg-red-700"
-                  disabled={isDeleting}
+                  disabled={isDeleting || isSettingPrimary}
                 />
               </div>
             </div>

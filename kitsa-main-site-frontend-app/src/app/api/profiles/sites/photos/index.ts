@@ -19,6 +19,15 @@ const DeleteAllSitePhotosSchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
 });
 
+// Site Photo Set Primary schema
+const SetSitePhotoPrimarySchema = Yup.object().shape({
+  profile_id: Yup.string().required("Profile ID is required"),
+  photo_id: Yup.number()
+    .required("Photo ID is required")
+    .min(1, "Photo ID must be between 1 and 10")
+    .max(10, "Photo ID must be between 1 and 10"),
+});
+
 // Upload Site Photos
 export const uploadSitePhotos = async (data: {
   profile_id: string;
@@ -104,6 +113,30 @@ export const deleteAllSitePhotos = async (data: { profile_id: string }) => {
     handleApiError(
       error,
       "An unexpected error occurred while deleting all site photos"
+    );
+  }
+};
+
+// Set Site Photo as Primary
+export const setSitePhotoPrimary = async (data: {
+  profile_id: string;
+  photo_id: number;
+}) => {
+  try {
+    await SetSitePhotoPrimarySchema.validate(data);
+
+    const response = await apiClient.put(
+      `/profile/sites/${data.profile_id}/photos/${data.photo_id}/primary`,
+      {}
+    );
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to set photo as primary",
+    });
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while setting photo as primary"
     );
   }
 };
