@@ -346,7 +346,18 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   // Toggle sidebar on mobile
   const toggleSidebar = useCallback(() => {
-    setIsSidebarOpen((prev) => !prev);
+    setIsSidebarOpen((prev) => {
+      const newState = !prev;
+      // Dispatch event to notify parent components
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("filter-sidebar-state-changed", {
+            detail: { isOpen: newState },
+          })
+        );
+      }
+      return newState;
+    });
   }, []);
 
   // Listen for custom event to toggle sidebar from child components

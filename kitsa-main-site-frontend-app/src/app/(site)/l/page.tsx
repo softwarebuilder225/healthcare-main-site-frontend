@@ -403,11 +403,11 @@ export default function ListViewPage() {
                   onClick={() => {
                     window.dispatchEvent(new CustomEvent("toggle-filter-sidebar"));
                   }}
-                  className="md:hidden h-9 px-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors flex items-center gap-2"
+                  className="md:hidden flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 "
                   aria-label="Open filters"
                 >
                   <Filter className="h-4 w-4 text-gray-700" />
-                  <span className="text-sm font-medium text-gray-700">Filters</span>
+                  <span className="text-sm font-normal text-[#3E3E3E]">Filters</span>
                 </button>
               )}
               <span className="text-muted-foreground sm:inline">Showing</span>

@@ -24,6 +24,7 @@ import {
   getMapPositionFromUrl,
 } from "@/utils/urlFilters";
 import { useRouter } from "next/navigation";
+import { Filter } from "lucide-react";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -72,6 +73,7 @@ export default function SiteFinder() {
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
   const [isSiteListExpanded, setIsSiteListExpanded] = useState<boolean>(true);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState<boolean>(false);
   const [mapBounds, setMapBounds] = useState<{
     west?: number;
     south?: number;
@@ -385,8 +387,18 @@ export default function SiteFinder() {
       saveMapBounds(mapRef);
     };
 
+    // Handle mobile filter sidebar state changes
+    const handleFilterSidebarStateChanged = (event: CustomEvent) => {
+      if (isMobile) {
+        setIsMobileFiltersOpen(event.detail.isOpen);
+      }
+    };
+
     // Add event listeners
-    const events = [["toggle-map-to-list", handleToggleMapList]] as const;
+    const events = [
+      ["toggle-map-to-list", handleToggleMapList],
+      ["filter-sidebar-state-changed", handleFilterSidebarStateChanged],
+    ] as const;
 
     events.forEach(([event, handler]) => {
       window.addEventListener(event, handler as EventListener);
@@ -402,6 +414,7 @@ export default function SiteFinder() {
     updateLoadingState,
     updateFilterState,
     cancelFilterMetadataRequest,
+    isMobile,
   ]);
 
   // Panel animation management
@@ -503,15 +516,37 @@ export default function SiteFinder() {
       <div className="flex flex-1 h-full relative">
         {/* Map Area - Always takes full width minus filter sidebar */}
         <div className="relative flex-1 min-w-0">
-          {/* Site List Panel - Overlays on top of map, only show on desktop */}
-          {!isMobile && (
+          {/* Mobile Filters Button - Top Left */}
+          {isMobile && (
+            <button
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent("toggle-filter-sidebar"));
+              }}
+              className="absolute top-[10px] left-4 z-10 bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 flex items-center"
+              aria-label="Open filters"
+            >
+              <Filter className="h-4 w-4 text-gray-700" />
+              <span className="text-sm font-normal text-[#3E3E3E]">Filters</span>
+            </button>
+          )}
+
+          {/* Site List Panel - Show on desktop always, show on mobile when filters are open (collapsed) */}
+          {(!isMobile || (isMobile && isMobileFiltersOpen)) && (
             <>
               <div
                 style={{
-                  width: isSiteListExpanded ? "350px" : "0px",
+                  width: isMobile && isMobileFiltersOpen
+                    ? "0px" // Collapsed on mobile when filters are open
+                    : isSiteListExpanded
+                      ? "350px"
+                      : "0px",
                   background: "transparent"
                 }}
-                className={`absolute left-0 top-0 bottom-0 z-30 bg-white transition-all duration-300 overflow-hidden ${isSiteListExpanded ? "" : "opacity-0 pointer-events-none"
+                className={`absolute left-0 top-0 bottom-0 z-30 bg-white transition-all duration-300 overflow-hidden ${isMobile && isMobileFiltersOpen
+                  ? "opacity-0 pointer-events-none" // Hidden on mobile when filters are open
+                  : isSiteListExpanded
+                    ? ""
+                    : "opacity-0 pointer-events-none"
                   }`}
               >
                 <SiteListPanel
@@ -523,48 +558,50 @@ export default function SiteFinder() {
                   }}
                 />
               </div>
-              {/* Toggle Button */}
-              <button
-                onClick={() => setIsSiteListExpanded(!isSiteListExpanded)}
-                className="absolute top-1/2 -translate-y-1/2 z-40 bg-white border border-gray-300 rounded-lg p-2 shadow-md hover:bg-gray-50 transition-colors"
-                style={{
-                  left: isSiteListExpanded ? "350px" : "0px",
-                  transition: "left 0.3s ease-in-out",
-                }}
-                aria-label={isSiteListExpanded ? "Collapse site list" : "Expand site list"}
-              >
-                {isSiteListExpanded ? (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-gray-700"
-                  >
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-gray-700"
-                  >
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                )}
-              </button>
+              {/* Toggle Button - Only show on desktop */}
+              {!isMobile && (
+                <button
+                  onClick={() => setIsSiteListExpanded(!isSiteListExpanded)}
+                  className="absolute top-1/2 -translate-y-1/2 z-40 bg-white border border-gray-300 rounded-lg p-2 shadow-md hover:bg-gray-50 transition-colors"
+                  style={{
+                    left: isSiteListExpanded ? "350px" : "0px",
+                    transition: "left 0.3s ease-in-out",
+                  }}
+                  aria-label={isSiteListExpanded ? "Collapse site list" : "Expand site list"}
+                >
+                  {isSiteListExpanded ? (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="text-gray-700"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  ) : (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="text-gray-700"
+                    >
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  )}
+                </button>
+              )}
             </>
           )}
           {/* Map Controls */}
