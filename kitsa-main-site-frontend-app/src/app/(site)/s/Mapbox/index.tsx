@@ -756,7 +756,7 @@ const Mapbox = ({
             {loadingState.isLoading && loadingState.type === "area"
               ? "Searching..."
               : currentZoom < 3
-                ? "Please zoom more to see the dots"
+                ? "Please zoom more to see results"
                 : "Search this area"}
           </span>
         </button>
