@@ -241,8 +241,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
   };
 
-  // Handle input changes with proper mapping
-  const handleInputChange = (fieldKey: string, value: string) => {
+  // Handle input changes with proper mapping - memoized to prevent recreation
+  const handleInputChange = useCallback((fieldKey: string, value: string) => {
     const updates: Partial<FilterState> = {};
 
     switch (fieldKey) {
@@ -267,7 +267,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
 
     updateFilterState(updates);
-  };
+  }, [updateFilterState]);
 
   const handleSiteGroupsChange = (selectedOptions: any) => {
     const values = selectedOptions?.map((option: any) => option.value) || [];
@@ -400,7 +400,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   }, [isMobile, isSidebarOpen]);
 
   // Filter panel content component (reusable for both desktop and mobile)
-  const FilterPanelContent = () => (
+  // Using useCallback to prevent recreation on every render
+  const FilterPanelContent = useCallback(() => (
     <>
       <div className="bg-white w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
         <div className="p-4 flex-1">
@@ -458,6 +459,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 />
               ) : (
                 <input
+                  key={`input-${field.key}`}
                   id={`${field.key}-input`}
                   name={field.key}
                   type="text"
@@ -531,7 +533,26 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </div>
       </div>
     </>
-  );
+  ), [
+    isKitsa,
+    selectedOrgOption,
+    organizations,
+    isLoadingOrgs,
+    selectedSiteGroups,
+    siteGroups,
+    isLoadingSiteGroups,
+    selectedCountries,
+    countries,
+    isFiltersLoading,
+    onReset,
+    onApply,
+    updateFilterState,
+    handleSiteGroupsChange,
+    handleCountryChange,
+    handleInputChange,
+    getFieldValue,
+    router,
+  ]);
 
   return (
     <div
@@ -553,7 +574,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             Filters
           </h2>
         </div>
-        <FilterPanelContent />
+        {FilterPanelContent()}
       </aside>
 
       {/* Mobile Sheet/Drawer - Only visible on mobile when open */}
@@ -587,7 +608,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 <X className="w-5 h-5 text-gray-700" />
               </button>
             </div>
-            <FilterPanelContent />
+            {FilterPanelContent()}
           </aside>
         </>
       )}
