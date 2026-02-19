@@ -222,8 +222,17 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
       ) : (
         <div className="mb-3 px-4 py-3 bg-white border-b border-gray-200 h-[60px] flex items-center">
           <div className="text-sm font-medium text-gray-700">
-            Showing <span className="font-semibold">{pagination.total}</span>{" "}
-            sites
+            {pagination.total > 100000 ? (
+              <>
+                Showing <span className="font-semibold">more than 100,000</span>{" "}
+                sites
+              </>
+            ) : (
+              <>
+                Showing <span className="font-semibold">{pagination.total}</span>{" "}
+                sites
+              </>
+            )}
           </div>
         </div>
       )}

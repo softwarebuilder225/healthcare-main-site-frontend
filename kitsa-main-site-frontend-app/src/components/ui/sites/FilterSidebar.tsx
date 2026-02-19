@@ -393,7 +393,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       >
 
         {/* Map Preview - Only show in list view */}
-        {!isMapView && (
+        {/* {!isMapView && (
           <div className="p-4 border-b border-gray-200">
             <div className="relative w-full rounded-lg overflow-hidden border border-[#DDDDDD]">
               <SiteLocationMap
@@ -407,22 +407,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 disableZoom={true}
                 disablePan={true}
               />
-              {/* <div
-                className="absolute bottom-0 left-0 right-0 flex items-center justify-center pointer-events-none p-4"
-                style={{ zIndex: 9999 }}
-              >
-                <Button
-                  title="Show on Map"
-                  variant="secondary"
-                  size="small"
-                  onClick={handleShowOnMap}
-                  startIcon={<Map className="w-4 h-4" />}
-                  className="pointer-events-auto"
-                />
-              </div> */}
             </div>
           </div>
-        )}
+        )} */}
 
         <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[60px]">
           <h2 className="text-sm font-medium text-gray-700">Filters</h2>

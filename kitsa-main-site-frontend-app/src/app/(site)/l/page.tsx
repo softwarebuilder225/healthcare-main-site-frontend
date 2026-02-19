@@ -397,7 +397,11 @@ export default function ListViewPage() {
           {/* Header with White Background and Bottom Border */}
           <div className={`bg-white border-b border-[#E0E0E0] ${isMobile ? 'pl-[40px]' : 'pl-3'} pr-4 py-3 h-[60px] flex items-center justify-between`}>
             <div className="text-sm font-medium text-gray-700">
-              Showing <span className="font-semibold">{pagination.total}</span> sites
+              {pagination.total > 100000 ? (
+                <>Showing <span className="font-semibold">more than 100,000</span> sites</>
+              ) : (
+                <>Showing <span className="font-semibold">{pagination.total}</span> sites</>
+              )}
             </div>
             <button
               onClick={() => handleToggleView("map")}
