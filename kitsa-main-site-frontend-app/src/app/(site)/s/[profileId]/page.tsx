@@ -108,7 +108,7 @@ export default function SiteViewPage() {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
     } else {
-      router.push("/s");
+      router.push("/l");
     }
   };
 
@@ -396,21 +396,19 @@ export default function SiteViewPage() {
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "site-details"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
               ? "text-gray-900 bg-gray-100"
               : "text-gray-500"
-          }`}
+            }`}
         >
           Site Details
         </button>
         <button
           onClick={() => setActiveTab("trials")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "trials"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
               ? "text-gray-900 bg-gray-100"
               : "text-gray-500"
-          }`}
+            }`}
         >
           Trials
         </button>
@@ -437,48 +435,48 @@ export default function SiteViewPage() {
             primaryContact?.role ||
             primaryContact?.email ||
             primaryContact?.phone) && (
-            <MainCard
-              className="p-4"
-              border={true}
-              boxShadow={true}
-              rounded="rounded-lg"
-            >
-              <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
-                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
-                <h2 className="text-base font-medium text-[#133882]">
-                  Primary Contact
-                </h2>
-              </div>
+              <MainCard
+                className="p-4"
+                border={true}
+                boxShadow={true}
+                rounded="rounded-lg"
+              >
+                <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
+                  <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
+                  <h2 className="text-base font-medium text-[#133882]">
+                    Primary Contact
+                  </h2>
+                </div>
 
-              <div className="space-y-4">
-                {/* Primary Contact */}
-                {primaryContact?.name && (
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                    >
-                      {getInitials(primaryContact.name)}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-gray-800">
-                          {primaryContact.name}
-                        </h3>
-                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                          Primary
-                        </span>
+                <div className="space-y-4">
+                  {/* Primary Contact */}
+                  {primaryContact?.name && (
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                      >
+                        {getInitials(primaryContact.name)}
                       </div>
-                      {primaryContact.role && (
-                        <p className="text-sm text-gray-500">
-                          {primaryContact.role}
-                        </p>
-                      )}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-medium text-gray-800">
+                            {primaryContact.name}
+                          </h3>
+                          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
+                            Primary
+                          </span>
+                        </div>
+                        {primaryContact.role && (
+                          <p className="text-sm text-gray-500">
+                            {primaryContact.role}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            </MainCard>
-          )}
+                  )}
+                </div>
+              </MainCard>
+            )}
 
           {/* Conditions */}
           {formattedConditions.length > 0 && (

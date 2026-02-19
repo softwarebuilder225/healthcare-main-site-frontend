@@ -217,7 +217,7 @@ const Header: React.FC = () => {
 
   const handleClickSiteFinder = useCallback(() => {
     if (navbarOpen) setNavbarOpen(false);
-    router.push("/s");
+    router.push("/l");
   }, [navbarOpen, router]);
 
   const handleLogout = useCallback(async () => {

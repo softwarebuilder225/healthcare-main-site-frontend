@@ -112,7 +112,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/s"
+                    href="/l"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Site Finder
@@ -286,7 +286,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/s"
+                    href="/l"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Site Finder

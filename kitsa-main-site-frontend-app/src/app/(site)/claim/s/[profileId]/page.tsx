@@ -182,7 +182,7 @@ const ClaimSite = () => {
       });
 
       showSuccessToast("Site Claim submitted");
-      router.push("/s");
+      router.push("/l");
     } catch (error: any) {
       console.error(error?.message || "Error claiming site");
     } finally {
@@ -262,16 +262,16 @@ const ClaimSite = () => {
                         <span className="text-base font-medium text-green-700 dark:text-white">
                           {siteDetails?.locations?.[0]?.address ||
                             "" +
-                              " " +
-                              [
-                                siteDetails?.locations?.[0]?.city,
-                                siteDetails?.locations?.[0]?.state,
-                                siteDetails?.locations?.[0]?.zip,
-                              ]
-                                .filter(Boolean)
-                                .join(", ") +
-                              " " +
-                              siteDetails?.locations?.[0]?.country ||
+                            " " +
+                            [
+                              siteDetails?.locations?.[0]?.city,
+                              siteDetails?.locations?.[0]?.state,
+                              siteDetails?.locations?.[0]?.zip,
+                            ]
+                              .filter(Boolean)
+                              .join(", ") +
+                            " " +
+                            siteDetails?.locations?.[0]?.country ||
                             "" ||
                             "N/A"}
                         </span>
