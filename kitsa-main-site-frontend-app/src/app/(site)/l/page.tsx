@@ -4,7 +4,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
 import { EnvironmentOutlined } from "@ant-design/icons";
-import { Map } from "lucide-react";
+import { Map, Filter } from "lucide-react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import ChipItems from "@/components/ui/ChipItems";
@@ -395,13 +395,24 @@ export default function ListViewPage() {
           style={{ height: "calc(100vh - 64px)" }}
         >
           {/* Header with White Background and Bottom Border */}
-          <div className={`bg-white border-b border-[#E0E0E0] ${isMobile ? 'pl-[40px]' : 'pl-3'} pr-4 py-3 h-[60px] flex items-center justify-between`}>
-            <div className="text-sm font-medium text-gray-700">
-              {pagination.total > 100000 ? (
-                <>Showing <span className="font-semibold">more than 100,000</span> sites</>
-              ) : (
-                <>Showing <span className="font-semibold">{pagination.total}</span> sites</>
+          <div className={`bg-white border-b border-[#E0E0E0] ${isMobile ? 'pl-3' : 'pl-3'} pr-4 py-3 h-[60px] flex items-center justify-between gap-3`}>
+            <div className="flex items-center gap-2 text-sm">
+              {/* Mobile filter trigger */}
+              {isMobile && (
+                <button
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent("toggle-filter-sidebar"));
+                  }}
+                  className="md:hidden h-9 px-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors flex items-center gap-2"
+                  aria-label="Open filters"
+                >
+                  <Filter className="h-4 w-4 text-gray-700" />
+                  <span className="text-sm font-medium text-gray-700">Filters</span>
+                </button>
               )}
+              <span className="text-muted-foreground sm:inline">Showing</span>
+              <span className="font-semibold text-gray-700">{pagination.total > 100000 ? "100,000+" : pagination.total}</span>
+              <span className="text-muted-foreground sm:inline">sites</span>
             </div>
             <button
               onClick={() => handleToggleView("map")}
@@ -409,7 +420,7 @@ export default function ListViewPage() {
               title="Switch to map view"
             >
               <Map className="w-4 h-4 mr-2" />
-              <span className="font-medium">Map</span>
+              <span className="font-medium hidden sm:inline">Map</span>
             </button>
           </div>
 
@@ -428,26 +439,63 @@ export default function ListViewPage() {
                 {data.map((site) => (
                   <div
                     key={site.id}
-                    className="bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50"
+                    className="bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50 cursor-pointer relative"
                     onClick={(e) => {
                       e.stopPropagation();
                       window.open(`/s/${site.profile_id}`, "_blank");
                     }}
                   >
-                    <div className="flex flex-row items-center gap-4">
-                      {/* Part 1: Name + Location (40%) */}
-                      <div className="md:w-[40%] w-[50%] min-w-0">
-                        <h2 className="text-[#262626] text-sm font-semibold truncate">
+                    {/* Cards stack vertically on < 1024px, row layout on desktop */}
+                    <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
+                      {/* Part 1: Name + Location (40% on desktop) */}
+                      <div className="lg:w-[40%] w-full min-w-0">
+                        <h2 className="text-[#262626] text-sm font-semibold line-clamp-2 lg:truncate">
                           {site.name || site.profile_id}
                         </h2>
                         <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
                           <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
                           <span className="truncate">{formatAddress(site)}</span>
                         </div>
+
+                        {/* Mobile / tablet stats row */}
+                        <div className="flex items-center gap-3 mt-2 lg:hidden text-xs">
+                          <div className="flex items-center gap-1">
+                            <span className="font-bold text-[#1677FF]">{site.recruiting_trials_count || 0}</span>
+                            <span className="text-gray-500">Active</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span className="font-bold text-[#262626]">{site.total_trials_count || 0}</span>
+                            <span className="text-gray-500">Total</span>
+                          </div>
+                        </div>
+
+                        {/* Mobile / tablet sponsors & conditions */}
+                        <div className="flex flex-wrap items-center gap-1 mt-1.5 lg:hidden">
+                          {site.all_sponsors && site.all_sponsors.length > 0 && (
+                            <div className="flex items-center gap-1">
+                              <ChipItems
+                                items={site.all_sponsors}
+                                size="small"
+                                chipColor="sponsor"
+                                maxVisible={2}
+                              />
+                            </div>
+                          )}
+                          {site.all_conditions && site.all_conditions.length > 0 && (
+                            <div className="flex items-center gap-1">
+                              <ChipItems
+                                items={site.all_conditions}
+                                size="small"
+                                chipColor="condition"
+                                maxVisible={2}
+                              />
+                            </div>
+                          )}
+                        </div>
                       </div>
 
-                      {/* Part 2: Statistics (20% - centered) */}
-                      <div className="md:flex md:w-[20%] w-[50%] flex flex-row items-center justify-center gap-6">
+                      {/* Part 2: Statistics (20% on desktop - centered) */}
+                      <div className="hidden lg:flex lg:w-[20%] items-center justify-center gap-6 flex-shrink-0">
                         <div className="text-center">
                           <p className="font-bold text-[#262626]">{site.total_trials_count || 0}</p>
                           <p className="text-xs text-gray-500">Total Trials</p>
@@ -458,8 +506,8 @@ export default function ListViewPage() {
                         </div>
                       </div>
 
-                      {/* Part 3: Sponsors & Conditions (40% - rest) */}
-                      <div className="hidden md:flex flex-col gap-1 w-[40%] min-w-0">
+                      {/* Part 3: Sponsors & Conditions (40% on desktop - rest) */}
+                      <div className="hidden lg:flex flex-col gap-1 lg:w-[40%] min-w-0">
                         {/* Sponsors */}
                         {site.all_sponsors && site.all_sponsors.length > 0 && (
                           <div className="flex items-center gap-1.5">
@@ -484,8 +532,8 @@ export default function ListViewPage() {
                         )}
                       </div>
 
-                      {/* Right Section: Action Icons */}
-                      <div className="flex flex-row items-center gap-2 flex-shrink-0">
+                      {/* Right Section: Action Icons - Part of flex row on desktop, absolute on mobile */}
+                      <div className="absolute top-4 right-4 lg:relative lg:top-auto lg:right-auto flex flex-row items-center gap-2 flex-shrink-0">
                         {/* Favorite Button */}
                         <button
                           onClick={(e) => {
