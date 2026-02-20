@@ -62,13 +62,6 @@ type SectionItem = {
   stages: WorkflowStage[];
 };
 
-type StageCatalogItem = {
-  id: string;
-  name: string;
-  stageCount?: number;
-  stages?: { id: string; name: string; type: string | null; order: number | null }[];
-};
-
 type AvailableWorkflowItem = {
   workflow_id: number;
   is_added: boolean;
@@ -91,20 +84,6 @@ type DeliverableItem = {
   name: string;
   deliverableId?: number;
   sections: SectionItem[];
-};
-
-type SectionCatalogItem = {
-  id: string;
-  name: string;
-  deliverable?: string;
-  stage?: string;
-};
-
-type DeliverableCatalogItem = {
-  id: string;
-  name: string;
-  category?: string;
-  stage?: string;
 };
 
 type ModuleItem = {

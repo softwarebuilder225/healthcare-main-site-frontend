@@ -26,6 +26,13 @@ export type AdminAddMyTrialRequest = {
   notes?: string;
 };
 
+export type PermissionComponent = {
+  component_type: "trial" | "module" | "deliverable" | "section";
+  component_id: number;
+  access_level?: "view" | "member" | "admin" | "deny" | null;
+  parent_id?: number | null;
+};
+
 // Schemas
 export const addMyTrialSchema = Yup.object()
   .shape({
@@ -213,6 +220,81 @@ const updateModuleSchema = Yup.object().shape({
 
 const deleteModuleSchema = Yup.object().shape({
   module_id: Yup.number().required(),
+});
+
+const listUsersSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+});
+
+const addUserSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  target_user_id: Yup.number().required(),
+  target_org_id: Yup.number().required(),
+  role: Yup.string().optional(),
+  is_owner: Yup.boolean().optional(),
+});
+
+const removeUserSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  target_user_id: Yup.number().required(),
+  target_org_id: Yup.number().required(),
+});
+
+const createTeamSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  name: Yup.string().min(1).max(200).required(),
+  description: Yup.string().optional(),
+});
+
+const listTeamsSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  include_members: Yup.boolean().optional(),
+});
+
+const teamDetailSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  team_id: Yup.number().required(),
+});
+
+const updateTeamSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  team_id: Yup.number().required(),
+  name: Yup.string().min(1).max(200).optional(),
+  description: Yup.string().optional(),
+});
+
+const deleteTeamSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  team_id: Yup.number().required(),
+});
+
+const addTeamMemberSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  team_id: Yup.number().required(),
+  target_user_id: Yup.number().required(),
+  target_org_id: Yup.number().required(),
+});
+
+const removeTeamMemberSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  team_id: Yup.number().required(),
+  target_user_id: Yup.number().required(),
+  target_org_id: Yup.number().required(),
+});
+
+const permissionsScopeSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  target_user_id: Yup.number().optional(),
+  target_org_id: Yup.number().optional(),
+  target_team_id: Yup.number().optional(),
+});
+
+const setPermissionsSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  components: Yup.array().min(1).required(),
+  target_user_id: Yup.number().optional(),
+  target_org_id: Yup.number().optional(),
+  target_team_id: Yup.number().optional(),
 });
 
 const trialComponentsSchema = Yup.object().shape({
@@ -934,6 +1016,231 @@ export const adminDeleteModule = async (module_id: number) => {
   return response.data?.data;
 };
 
+// List all users granted access to a trial
+export const adminListTrialUsers = async (trial_id: number) => {
+  await listUsersSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get("/manage/access/users/list", {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list trial users");
+  }
+
+  return response.data?.data;
+};
+
+// Grant a user access to a trial
+export const adminAddTrialUser = async (
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number,
+  options?: { role?: string; is_owner?: boolean }
+) => {
+  await addUserSchema.validate({ trial_id, target_user_id, target_org_id, ...options });
+
+  const response = await apbApiClient.post("/manage/access/users/add", {
+    trial_id,
+    target_user_id,
+    target_org_id,
+    role: options?.role,
+    is_owner: options?.is_owner ?? false,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add trial user");
+  }
+
+  return response.data?.data;
+};
+
+// Revoke a user's access to a trial (soft delete)
+export const adminRemoveTrialUser = async (
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number
+) => {
+  await removeUserSchema.validate({ trial_id, target_user_id, target_org_id });
+
+  const response = await apbApiClient.delete("/manage/access/users/remove", {
+    data: { trial_id, target_user_id, target_org_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to remove trial user");
+  }
+
+  return response.data?.data;
+};
+
+// Create a new team for a trial
+export const adminCreateTeam = async (
+  trial_id: number,
+  name: string,
+  description?: string
+) => {
+  await createTeamSchema.validate({ trial_id, name, description });
+
+  const response = await apbApiClient.post("/manage/access/teams/create", {
+    trial_id,
+    name,
+    description,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create team");
+  }
+
+  return response.data?.data;
+};
+
+// List all teams for a trial
+export const adminListTeams = async (trial_id: number, include_members?: boolean) => {
+  await listTeamsSchema.validate({ trial_id, include_members });
+
+  const response = await apbApiClient.get("/manage/access/teams/list", {
+    params: { trial_id, ...(include_members !== undefined && { include_members }) },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list teams");
+  }
+
+  return response.data?.data;
+};
+
+// Get a team with its full member list
+export const adminGetTeam = async (team_id: number, trial_id: number) => {
+  await teamDetailSchema.validate({ trial_id, team_id });
+
+  const response = await apbApiClient.get(`/manage/access/teams/${team_id}`, {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get team");
+  }
+
+  return response.data?.data;
+};
+
+// Update a team's name and/or description
+export const adminUpdateTeam = async (
+  team_id: number,
+  trial_id: number,
+  data: { name?: string; description?: string }
+) => {
+  await updateTeamSchema.validate({ trial_id, team_id, ...data });
+
+  const response = await apbApiClient.put(`/manage/access/teams/${team_id}`, {
+    trial_id,
+    ...data,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update team");
+  }
+
+  return response.data?.data;
+};
+
+// Delete a team (soft-delete)
+export const adminDeleteTeam = async (team_id: number, trial_id: number) => {
+  await deleteTeamSchema.validate({ trial_id, team_id });
+
+  const response = await apbApiClient.delete(
+    `/manage/access/teams/${team_id}?trial_id=${trial_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete team");
+  }
+
+  return response.data?.data;
+};
+
+// Add a user to a team
+export const adminAddTeamMember = async (
+  team_id: number,
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number
+) => {
+  await addTeamMemberSchema.validate({ trial_id, team_id, target_user_id, target_org_id });
+
+  const response = await apbApiClient.post(
+    `/manage/access/teams/${team_id}/members/add`,
+    { trial_id, team_id, target_user_id, target_org_id }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add team member");
+  }
+
+  return response.data?.data;
+};
+
+// Remove a user from a team (soft delete)
+export const adminRemoveTeamMember = async (
+  team_id: number,
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number
+) => {
+  await removeTeamMemberSchema.validate({ trial_id, team_id, target_user_id, target_org_id });
+
+  const response = await apbApiClient.delete(
+    `/manage/access/teams/${team_id}/members/remove`,
+    { data: { trial_id, team_id, target_user_id, target_org_id } }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to remove team member");
+  }
+
+  return response.data?.data;
+};
+
+// Get the full permissions-by-scope hierarchy for a user or team
+export const adminGetPermissionsScope = async (
+  trial_id: number,
+  options?: { target_user_id?: number; target_org_id?: number; target_team_id?: number }
+) => {
+  await permissionsScopeSchema.validate({ trial_id, ...options });
+
+  const response = await apbApiClient.get("/manage/access/permissions/scope", {
+    params: { trial_id, ...options },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get permissions scope");
+  }
+
+  return response.data?.data;
+};
+
+// Batch-update permissions for a user or team across the full scope hierarchy
+export const adminSetPermissions = async (
+  trial_id: number,
+  components: PermissionComponent[],
+  options?: { target_user_id?: number; target_org_id?: number; target_team_id?: number }
+) => {
+  await setPermissionsSchema.validate({ trial_id, components, ...options });
+
+  const response = await apbApiClient.post("/manage/access/permissions/set", {
+    trial_id,
+    components,
+    ...options,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to set permissions");
+  }
+
+  return response.data?.data;
+};
+
 //////////////////////////////////////
 // General Manage APIs
 //////////////////////////////////////
@@ -1389,6 +1696,231 @@ export const deleteModule = async (module_id: number) => {
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete module");
+  }
+
+  return response.data?.data;
+};
+
+// List all users granted access to a trial
+export const listTrialUsers = async (trial_id: number) => {
+  await listUsersSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get("/my-trials/access/users/list", {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list trial users");
+  }
+
+  return response.data?.data;
+};
+
+// Grant a user access to a trial
+export const addTrialUser = async (
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number,
+  options?: { role?: string; is_owner?: boolean }
+) => {
+  await addUserSchema.validate({ trial_id, target_user_id, target_org_id, ...options });
+
+  const response = await apbApiClient.post("/my-trials/access/users/add", {
+    trial_id,
+    target_user_id,
+    target_org_id,
+    role: options?.role,
+    is_owner: options?.is_owner ?? false,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add trial user");
+  }
+
+  return response.data?.data;
+};
+
+// Revoke a user's access to a trial (soft delete)
+export const removeTrialUser = async (
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number
+) => {
+  await removeUserSchema.validate({ trial_id, target_user_id, target_org_id });
+
+  const response = await apbApiClient.delete("/my-trials/access/users/remove", {
+    data: { trial_id, target_user_id, target_org_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to remove trial user");
+  }
+
+  return response.data?.data;
+};
+
+// Create a new team for a trial
+export const createTeam = async (
+  trial_id: number,
+  name: string,
+  description?: string
+) => {
+  await createTeamSchema.validate({ trial_id, name, description });
+
+  const response = await apbApiClient.post("/my-trials/access/teams/create", {
+    trial_id,
+    name,
+    description,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create team");
+  }
+
+  return response.data?.data;
+};
+
+// List all teams for a trial
+export const listTeams = async (trial_id: number, include_members?: boolean) => {
+  await listTeamsSchema.validate({ trial_id, include_members });
+
+  const response = await apbApiClient.get("/my-trials/access/teams/list", {
+    params: { trial_id, ...(include_members !== undefined && { include_members }) },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list teams");
+  }
+
+  return response.data?.data;
+};
+
+// Get a team with its full member list
+export const getTeam = async (team_id: number, trial_id: number) => {
+  await teamDetailSchema.validate({ trial_id, team_id });
+
+  const response = await apbApiClient.get(`/my-trials/access/teams/${team_id}`, {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get team");
+  }
+
+  return response.data?.data;
+};
+
+// Update a team's name and/or description
+export const updateTeam = async (
+  team_id: number,
+  trial_id: number,
+  data: { name?: string; description?: string }
+) => {
+  await updateTeamSchema.validate({ trial_id, team_id, ...data });
+
+  const response = await apbApiClient.put(`/my-trials/access/teams/${team_id}`, {
+    trial_id,
+    ...data,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update team");
+  }
+
+  return response.data?.data;
+};
+
+// Delete a team (soft-delete)
+export const deleteTeam = async (team_id: number, trial_id: number) => {
+  await deleteTeamSchema.validate({ trial_id, team_id });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/access/teams/${team_id}?trial_id=${trial_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete team");
+  }
+
+  return response.data?.data;
+};
+
+// Add a user to a team
+export const addTeamMember = async (
+  team_id: number,
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number
+) => {
+  await addTeamMemberSchema.validate({ trial_id, team_id, target_user_id, target_org_id });
+
+  const response = await apbApiClient.post(
+    `/my-trials/access/teams/${team_id}/members/add`,
+    { trial_id, team_id, target_user_id, target_org_id }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add team member");
+  }
+
+  return response.data?.data;
+};
+
+// Remove a user from a team (soft delete)
+export const removeTeamMember = async (
+  team_id: number,
+  trial_id: number,
+  target_user_id: number,
+  target_org_id: number
+) => {
+  await removeTeamMemberSchema.validate({ trial_id, team_id, target_user_id, target_org_id });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/access/teams/${team_id}/members/remove`,
+    { data: { trial_id, team_id, target_user_id, target_org_id } }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to remove team member");
+  }
+
+  return response.data?.data;
+};
+
+// Get the full permissions-by-scope hierarchy for a user or team
+export const getPermissionsScope = async (
+  trial_id: number,
+  options?: { target_user_id?: number; target_org_id?: number; target_team_id?: number }
+) => {
+  await permissionsScopeSchema.validate({ trial_id, ...options });
+
+  const response = await apbApiClient.get("/my-trials/access/permissions/scope", {
+    params: { trial_id, ...options },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get permissions scope");
+  }
+
+  return response.data?.data;
+};
+
+// Batch-update permissions for a user or team across the full scope hierarchy
+export const setPermissions = async (
+  trial_id: number,
+  components: PermissionComponent[],
+  options?: { target_user_id?: number; target_org_id?: number; target_team_id?: number }
+) => {
+  await setPermissionsSchema.validate({ trial_id, components, ...options });
+
+  const response = await apbApiClient.post("/my-trials/access/permissions/set", {
+    trial_id,
+    components,
+    ...options,
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to set permissions");
   }
 
   return response.data?.data;

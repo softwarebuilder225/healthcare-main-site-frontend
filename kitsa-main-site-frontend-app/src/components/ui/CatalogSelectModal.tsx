@@ -281,8 +281,8 @@ export default function CatalogSelectModal<T, Id extends string | number>({
               <tbody className="bg-white divide-y divide-gray-200">
                 {sortedItems.map((item, index) => {
                   const id = getId(item);
-                  const added =
-                    selectedIdSet.has(String(id)) || addedIdSet.has(String(id));
+                  const isAdded = addedIdSet.has(String(id));
+                  const isSelected = !isAdded && selectedIdSet.has(String(id));
                   return (
                     <tr
                       key={`${String(id) || "no-id"}-${index}`}
@@ -301,7 +301,7 @@ export default function CatalogSelectModal<T, Id extends string | number>({
                         </td>
                       ))}
                       <td className="px-4 py-2">
-                        {added ? (
+                        {isAdded ? (
                           <span
                             className="inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-medium bg-green-100 text-green-700"
                             aria-label={addedAriaLabel}
@@ -309,6 +309,15 @@ export default function CatalogSelectModal<T, Id extends string | number>({
                           >
                             <CheckOutlined className="text-[10px]" /> {addedLabel}
                           </span>
+                        ) : isSelected ? (
+                          <button
+                            type="button"
+                            onClick={() => onToggleSelect(id)}
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors"
+                            title="Click to deselect"
+                          >
+                            <CheckOutlined className="text-[10px]" /> Selected
+                          </button>
                         ) : (
                           <Button
                             variant="primary"
