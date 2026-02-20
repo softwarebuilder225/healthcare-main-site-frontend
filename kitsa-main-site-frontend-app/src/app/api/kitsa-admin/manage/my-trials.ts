@@ -101,6 +101,124 @@ const deleteTeamMembersSchema = Yup.object().shape({
   user_ids: Yup.array().of(Yup.number().required()).required(),
 });
 
+const availableModulesSchema = Yup.object().shape({
+  trial_id: Yup.number().optional(),
+});
+
+const availableDeliverablesSchema = Yup.object().shape({
+  module_uq_id: Yup.string().optional(),
+  module_id: Yup.number().optional(),
+});
+
+const availableSectionsSchema = Yup.object().shape({
+  deliverable_uq_id: Yup.string().required(),
+  deliverable_id: Yup.number().optional(),
+});
+
+const listModulesSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+});
+
+const createModulesSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  modules: Yup.array().of(Yup.string().required()).min(1).required(),
+});
+
+const createDeliverablesSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverables: Yup.array().of(Yup.string().required()).min(1).required(),
+});
+
+const listDeliverablesSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().optional(),
+});
+
+const deliverableDetailSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+});
+
+const updateDeliverableSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  deliverable_name: Yup.string().min(1).max(255).optional(),
+  deliverable_description: Yup.string().optional(),
+  stage: Yup.string().optional(),
+  category: Yup.string().optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  module_id: Yup.number().optional(),
+});
+
+const deleteDeliverableSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+});
+
+const reorderDeliverablesSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  deliverable_ids: Yup.array().of(Yup.number().required()).min(1).required(),
+});
+
+const reorderSectionsSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
+  section_ids: Yup.array().of(Yup.number().required()).min(1).required(),
+});
+
+const createSectionsSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
+  sections: Yup.array().of(Yup.string().required()).min(1).required(),
+});
+
+const updateSectionSchema = Yup.object().shape({
+  section_id: Yup.number().required(),
+  section_name: Yup.string().min(1).max(255).optional(),
+  section_description: Yup.string().optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const deleteSectionSchema = Yup.object().shape({
+  section_id: Yup.number().required(),
+});
+
+const availableWorkflowStagesSchema = Yup.object().shape({
+  section_id: Yup.number().optional(),
+});
+
+const createWorkflowStageSchema = Yup.object().shape({
+  section_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
+  workflow_id: Yup.number().required(),
+});
+
+const moduleDetailSchema = Yup.object().shape({
+  module_id: Yup.number().required(),
+});
+
+const updateModuleSchema = Yup.object().shape({
+  module_id: Yup.number().required(),
+  module_name: Yup.string().min(1).max(255).optional(),
+  module_description: Yup.string().optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const deleteModuleSchema = Yup.object().shape({
+  module_id: Yup.number().required(),
+});
+
+const trialComponentsSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+});
+
 // Add a new my-trial
 export const adminAddMyTrial = async (data: AdminAddMyTrialRequest) => {
   try {
@@ -346,5 +464,932 @@ export const adminDeleteTeamMembers = async (
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete team members");
   }
+  return response.data?.data;
+};
+
+
+//////////////////////////////////////
+// Kitsa Admin Manage APIs
+//////////////////////////////////////
+// Get available modules (with is_added flag) for a trial
+export const adminGetAvailableModules = async (trial_id?: number) => {
+  await availableModulesSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get(
+    "/manage/components/modules/available",
+    {
+      params: typeof trial_id === "number" ? { trial_id } : undefined,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available modules"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get trial components dashboard (hierarchical structure)
+export const adminGetTrialComponentsDashboard = async (trial_id: number) => {
+  await trialComponentsSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get(
+    "/manage/components/dashboard",
+    {
+      params: { trial_id },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch trial components"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get available deliverables (with is_added flag) for a module
+export const adminGetAvailableDeliverables = async (
+  module_uq_id?: string,
+  module_id?: number
+) => {
+  await availableDeliverablesSchema.validate({ module_uq_id, module_id });
+
+  const response = await apbApiClient.get(
+    "/manage/components/deliverables/available",
+    {
+      params: {
+        ...(module_uq_id !== undefined && { module_uq_id }),
+        ...(typeof module_id === "number" && { module_id }),
+      },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get available sections (with is_added flag) for a deliverable
+export const adminGetAvailableSections = async (
+  deliverable_uq_id: string,
+  deliverable_id?: number
+) => {
+  await availableSectionsSchema.validate({ deliverable_uq_id, deliverable_id });
+
+  const response = await apbApiClient.get(
+    "/manage/components/sections/available",
+    {
+      params: {
+        deliverable_uq_id,
+        ...(typeof deliverable_id === "number" && { deliverable_id }),
+      },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available sections"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// List modules for a trial
+export const adminGetModulesList = async (trial_id: number) => {
+  await listModulesSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get(
+    "/manage/components/modules/list",
+    {
+      params: { trial_id },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list modules");
+  }
+
+  return response.data?.data;
+};
+
+// Create modules for a trial
+export const adminCreateModules = async (
+  trial_id: number,
+  modules: string[]
+) => {
+  await createModulesSchema.validate({ trial_id, modules });
+
+  const response = await apbApiClient.post(
+    "/manage/components/modules/create",
+    {
+      trial_id,
+      modules,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create modules");
+  }
+
+  return response.data?.data;
+};
+
+// Create deliverables for a module
+export const adminCreateDeliverables = async (
+  trial_id: number,
+  module_id: number,
+  deliverables: string[]
+) => {
+  await createDeliverablesSchema.validate({ trial_id, module_id, deliverables });
+
+  const response = await apbApiClient.post(
+    "/manage/components/deliverables/create",
+    {
+      trial_id,
+      module_id,
+      deliverables,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to create deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// List deliverables for a trial (optionally filtered by module)
+export const adminListDeliverables = async (
+  trial_id: number,
+  module_id?: number
+) => {
+  await listDeliverablesSchema.validate({ trial_id, module_id });
+
+  const response = await apbApiClient.get(
+    "/manage/components/deliverables/list",
+    {
+      params: { trial_id, module_id },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list deliverables");
+  }
+
+  return response.data?.data;
+};
+
+// Get deliverable detail
+export const adminGetDeliverableDetail = async (deliverable_id: number) => {
+  await deliverableDetailSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.get(
+    `/manage/components/deliverables/${deliverable_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to get deliverable detail"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update deliverable
+export const adminUpdateDeliverable = async (
+  deliverable_id: number,
+  data: {
+    deliverable_name?: string;
+    deliverable_description?: string;
+    stage?: string;
+    category?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+    module_id?: number;
+  }
+) => {
+  await updateDeliverableSchema.validate({ deliverable_id, ...data });
+
+  const response = await apbApiClient.put(
+    `/manage/components/deliverables/${deliverable_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update deliverable"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Delete deliverable
+export const adminDeleteDeliverable = async (deliverable_id: number) => {
+  await deleteDeliverableSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.delete(
+    `/manage/components/deliverables/${deliverable_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to delete deliverable"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Reorder deliverables for a trial
+export const adminReorderDeliverables = async (
+  trial_id: number,
+  deliverable_ids: number[]
+) => {
+  await reorderDeliverablesSchema.validate({ trial_id, deliverable_ids });
+
+  const response = await apbApiClient.put(
+    `/manage/components/deliverables/${trial_id}/reorder`,
+    { trial_id, deliverable_ids }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to reorder deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Reorder sections for a deliverable
+export const adminReorderSections = async (
+  trial_id: number,
+  deliverable_id: number,
+  section_ids: number[]
+) => {
+  await reorderSectionsSchema.validate({ trial_id, deliverable_id, section_ids });
+
+  const response = await apbApiClient.put(
+    `/manage/components/sections/${deliverable_id}/reorder`,
+    { trial_id, deliverable_id, section_ids },
+    { params: { trial_id } }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to reorder sections"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Create sections for a deliverable
+export const adminCreateSections = async (
+  trial_id: number,
+  module_id: number,
+  deliverable_id: number,
+  sections: string[]
+) => {
+  await createSectionsSchema.validate({
+    trial_id,
+    module_id,
+    deliverable_id,
+    sections,
+  });
+
+  const response = await apbApiClient.post(
+    "/manage/components/sections/create",
+    {
+      trial_id,
+      module_id,
+      deliverable_id,
+      sections,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create sections");
+  }
+
+  return response.data?.data;
+};
+
+// Update section
+export const adminUpdateSection = async (
+  section_id: number,
+  data: {
+    section_name?: string;
+    section_description?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+  }
+) => {
+  await updateSectionSchema.validate({ section_id, ...data });
+
+  const response = await apbApiClient.put(
+    `/manage/components/sections/${section_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update section");
+  }
+
+  return response.data?.data;
+};
+
+// Delete section
+export const adminDeleteSection = async (section_id: number) => {
+  await deleteSectionSchema.validate({ section_id });
+
+  const response = await apbApiClient.delete(
+    `/manage/components/sections/${section_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete section");
+  }
+
+  return response.data?.data;
+};
+
+// Get available workflow stages (with is_added flag) for a section
+export const adminGetAvailableWorkflowStages = async (section_id?: number) => {
+  await availableWorkflowStagesSchema.validate({ section_id });
+
+  const response = await apbApiClient.get(
+    "/manage/components/workflow-stages/available",
+    {
+      params: typeof section_id === "number" ? { section_id } : undefined,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available workflow stages"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Create workflow stages for a section (adds all stages for the given workflow)
+export const adminCreateWorkflowStage = async (
+  section_id: number,
+  trial_id: number,
+  module_id: number,
+  deliverable_id: number,
+  workflow_id: number
+) => {
+  await createWorkflowStageSchema.validate({
+    section_id,
+    trial_id,
+    module_id,
+    deliverable_id,
+    workflow_id,
+  });
+
+  const response = await apbApiClient.post(
+    "/manage/components/workflow-stages/create",
+    { section_id, trial_id, module_id, deliverable_id, workflow_id }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to create workflow stages"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get module detail
+export const adminGetModuleDetail = async (module_id: number) => {
+  await moduleDetailSchema.validate({ module_id });
+
+  const response = await apbApiClient.get(
+    `/manage/components/modules/${module_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get module detail");
+  }
+
+  return response.data?.data;
+};
+
+// Update module
+export const adminUpdateModule = async (
+  module_id: number,
+  data: {
+    module_name?: string;
+    module_description?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+  }
+) => {
+  await updateModuleSchema.validate({ module_id, ...data });
+
+  const response = await apbApiClient.put(
+    `/manage/components/modules/${module_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update module");
+  }
+
+  return response.data?.data;
+};
+
+// Delete module
+export const adminDeleteModule = async (module_id: number) => {
+  await deleteModuleSchema.validate({ module_id });
+
+  const response = await apbApiClient.delete(
+    `/manage/components/modules/${module_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete module");
+  }
+
+  return response.data?.data;
+};
+
+//////////////////////////////////////
+// General Manage APIs
+//////////////////////////////////////
+// Get available modules (with is_added flag) for a trial
+export const getAvailableModules = async (trial_id?: number) => {
+  await availableModulesSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get(
+    "/my-trials/components/modules/available",
+    {
+      params: typeof trial_id === "number" ? { trial_id } : undefined,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available modules"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get trial components dashboard (hierarchical structure)
+export const getTrialComponentsDashboard = async (trial_id: number) => {
+  await trialComponentsSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get("/my-trials/components/dashboard", {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch trial components"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get available deliverables (with is_added flag) for a module
+export const getAvailableDeliverables = async (
+  module_uq_id?: string,
+  module_id?: number
+) => {
+  await availableDeliverablesSchema.validate({ module_uq_id, module_id });
+
+  const response = await apbApiClient.get(
+    "/my-trials/components/deliverables/available",
+    {
+      params: {
+        ...(module_uq_id !== undefined && { module_uq_id }),
+        ...(typeof module_id === "number" && { module_id }),
+      },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get available sections (with is_added flag) for a deliverable
+export const getAvailableSections = async (
+  deliverable_uq_id: string,
+  deliverable_id?: number
+) => {
+  await availableSectionsSchema.validate({ deliverable_uq_id, deliverable_id });
+
+  const response = await apbApiClient.get(
+    "/my-trials/components/sections/available",
+    {
+      params: {
+        deliverable_uq_id,
+        ...(typeof deliverable_id === "number" && { deliverable_id }),
+      },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available sections"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// List modules for a trial
+export const getModulesList = async (trial_id: number) => {
+  await listModulesSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get("/my-trials/components/modules/list", {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list modules");
+  }
+
+  return response.data?.data;
+};
+
+// Create modules for a trial
+export const createModules = async (
+  trial_id: number,
+  modules: string[]
+) => {
+  await createModulesSchema.validate({ trial_id, modules });
+
+  const response = await apbApiClient.post(
+    "/my-trials/components/modules/create",
+    {
+      trial_id,
+      modules,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create modules");
+  }
+
+  return response.data?.data;
+};
+
+// Create deliverables for a module
+export const createDeliverables = async (
+  trial_id: number,
+  module_id: number,
+  deliverables: string[]
+) => {
+  await createDeliverablesSchema.validate({ trial_id, module_id, deliverables });
+
+  const response = await apbApiClient.post(
+    "/my-trials/components/deliverables/create",
+    {
+      trial_id,
+      module_id,
+      deliverables,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to create deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// List deliverables for a trial (optionally filtered by module)
+export const listDeliverables = async (
+  trial_id: number,
+  module_id?: number
+) => {
+  await listDeliverablesSchema.validate({ trial_id, module_id });
+
+  const response = await apbApiClient.get(
+    "/my-trials/components/deliverables/list",
+    {
+      params: { trial_id, module_id },
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to list deliverables");
+  }
+
+  return response.data?.data;
+};
+
+// Get deliverable detail
+export const getDeliverableDetail = async (deliverable_id: number) => {
+  await deliverableDetailSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/components/deliverables/${deliverable_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to get deliverable detail"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Update deliverable
+export const updateDeliverable = async (
+  deliverable_id: number,
+  data: {
+    deliverable_name?: string;
+    deliverable_description?: string;
+    stage?: string;
+    category?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+    module_id?: number;
+  }
+) => {
+  await updateDeliverableSchema.validate({ deliverable_id, ...data });
+
+  const response = await apbApiClient.put(
+    `/my-trials/components/deliverables/${deliverable_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update deliverable"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Delete deliverable
+export const deleteDeliverable = async (deliverable_id: number) => {
+  await deleteDeliverableSchema.validate({ deliverable_id });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/components/deliverables/${deliverable_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to delete deliverable"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Reorder deliverables for a trial
+export const reorderDeliverables = async (
+  trial_id: number,
+  deliverable_ids: number[]
+) => {
+  await reorderDeliverablesSchema.validate({ trial_id, deliverable_ids });
+
+  const response = await apbApiClient.put(
+    `/my-trials/components/deliverables/${trial_id}/reorder`,
+    { trial_id, deliverable_ids }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to reorder deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Reorder sections for a deliverable
+export const reorderSections = async (
+  trial_id: number,
+  deliverable_id: number,
+  section_ids: number[]
+) => {
+  await reorderSectionsSchema.validate({ trial_id, deliverable_id, section_ids });
+
+  const response = await apbApiClient.put(
+    `/my-trials/components/sections/${deliverable_id}/reorder`,
+    { trial_id, deliverable_id, section_ids },
+    { params: { trial_id } }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to reorder sections"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Create sections for a deliverable
+export const createSections = async (
+  trial_id: number,
+  module_id: number,
+  deliverable_id: number,
+  sections: string[]
+) => {
+  await createSectionsSchema.validate({
+    trial_id,
+    module_id,
+    deliverable_id,
+    sections,
+  });
+
+  const response = await apbApiClient.post(
+    "/my-trials/components/sections/create",
+    {
+      trial_id,
+      module_id,
+      deliverable_id,
+      sections,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to create sections");
+  }
+
+  return response.data?.data;
+};
+
+// Update section
+export const updateSection = async (
+  section_id: number,
+  data: {
+    section_name?: string;
+    section_description?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+  }
+) => {
+  await updateSectionSchema.validate({ section_id, ...data });
+
+  const response = await apbApiClient.put(
+    `/my-trials/components/sections/${section_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update section");
+  }
+
+  return response.data?.data;
+};
+
+// Delete section
+export const deleteSection = async (section_id: number) => {
+  await deleteSectionSchema.validate({ section_id });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/components/sections/${section_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete section");
+  }
+
+  return response.data?.data;
+};
+
+// Get available workflow stages (with is_added flag) for a section
+export const getAvailableWorkflowStages = async (section_id?: number) => {
+  await availableWorkflowStagesSchema.validate({ section_id });
+
+  const response = await apbApiClient.get(
+    "/my-trials/components/workflow-stages/available",
+    {
+      params: typeof section_id === "number" ? { section_id } : undefined,
+    }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch available workflow stages"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Create workflow stages for a section (adds all stages for the given workflow)
+export const createWorkflowStage = async (
+  section_id: number,
+  trial_id: number,
+  module_id: number,
+  deliverable_id: number,
+  workflow_id: number
+) => {
+  await createWorkflowStageSchema.validate({
+    section_id,
+    trial_id,
+    module_id,
+    deliverable_id,
+    workflow_id,
+  });
+
+  const response = await apbApiClient.post(
+    "/my-trials/components/workflow-stages/create",
+    { section_id, trial_id, module_id, deliverable_id, workflow_id }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to create workflow stages"
+    );
+  }
+
+  return response.data?.data;
+};
+
+// Get module detail
+export const getModuleDetail = async (module_id: number) => {
+  await moduleDetailSchema.validate({ module_id });
+
+  const response = await apbApiClient.get(
+    `/my-trials/components/modules/${module_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get module detail");
+  }
+
+  return response.data?.data;
+};
+
+// Update module
+export const updateModule = async (
+  module_id: number,
+  data: {
+    module_name?: string;
+    module_description?: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+  }
+) => {
+  await updateModuleSchema.validate({ module_id, ...data });
+
+  const response = await apbApiClient.put(
+    `/my-trials/components/modules/${module_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to update module");
+  }
+
+  return response.data?.data;
+};
+
+// Delete module
+export const deleteModule = async (module_id: number) => {
+  await deleteModuleSchema.validate({ module_id });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/components/modules/${module_id}`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to delete module");
+  }
+
   return response.data?.data;
 };

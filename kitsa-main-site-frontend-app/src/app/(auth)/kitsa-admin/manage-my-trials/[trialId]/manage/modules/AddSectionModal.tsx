@@ -60,7 +60,7 @@ export default function AddSectionModal({
     <CatalogSelectModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Add Section"
+      title="Add Sections"
       headerMeta={deliverableName ? `For deliverable: ${deliverableName}` : null}
       items={allSections}
       selectedIds={selectedSections}

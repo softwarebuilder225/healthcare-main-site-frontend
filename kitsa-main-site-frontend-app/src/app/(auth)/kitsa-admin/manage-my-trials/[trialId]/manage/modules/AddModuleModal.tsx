@@ -61,7 +61,7 @@ export default function AddModuleModal({
     <CatalogSelectModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Add Component"
+      title="Add Components"
       items={allModules}
       selectedIds={selectedModules}
       addedIds={addedModules}

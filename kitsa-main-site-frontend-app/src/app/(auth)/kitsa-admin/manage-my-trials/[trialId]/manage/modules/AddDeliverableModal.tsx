@@ -60,7 +60,7 @@ export default function AddDeliverableModal({
     <CatalogSelectModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Add Deliverable"
+      title="Add Deliverables"
       headerMeta={moduleName ? `For module: ${moduleName}` : null}
       items={allDeliverables}
       selectedIds={selectedDeliverables}
