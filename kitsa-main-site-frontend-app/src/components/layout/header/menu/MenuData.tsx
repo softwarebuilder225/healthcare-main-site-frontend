@@ -422,9 +422,9 @@ export const desktopNonAuthMenu: HeaderItem[] = [
 export const desktopAuthMenu: HeaderItem[] = [
   {
     label: "Site Finder",
-    href: "/s",
+    href: "/l",
     id: "site-finder",
-    path: "/s",
+    path: "/l",
   },
   {
     label: "Saved Sites",

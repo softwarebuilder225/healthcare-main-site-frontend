@@ -36,6 +36,7 @@ import {
   deleteSitePhoto,
   deleteAllSitePhotos,
   uploadSitePhotos,
+  setSitePhotoPrimary,
 } from "@/app/api/profiles/sites/photos";
 import {
   getSiteQADefinitions,
@@ -82,6 +83,7 @@ export default function SiteManagePage() {
   const [isDeleteAllPhotosModalOpen, setIsDeleteAllPhotosModalOpen] =
     useState(false);
   const [isAllPhotosDeleting, setIsAllPhotosDeleting] = useState(false);
+  const [isSettingPrimary, setIsSettingPrimary] = useState(false);
   const [isEditPhotosModalOpen, setIsEditPhotosModalOpen] = useState(false);
 
   // QA form state
@@ -608,6 +610,34 @@ export default function SiteManagePage() {
     }
   };
 
+  const handleSetPrimaryPhoto = async (photoId: string | number) => {
+    try {
+      setIsSettingPrimary(true);
+
+      const response = await setSitePhotoPrimary({
+        profile_id: String(profileId),
+        photo_id: Number(photoId),
+      });
+
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Photo set as primary successfully!"
+        );
+        await fetchSitePhotos();
+      } else {
+        showErrorToast(
+          response?.message || "Failed to set photo as primary."
+        );
+      }
+    } catch (error: any) {
+      showErrorToast(
+        error?.message || "Failed to set photo as primary. Please try again."
+      );
+    } finally {
+      setIsSettingPrimary(false);
+    }
+  };
+
   const handleConfirmDeleteAllPhotos = async () => {
     if (!profileId) {
       showErrorToast("Profile ID is missing. Please refresh the page.");
@@ -863,6 +893,7 @@ export default function SiteManagePage() {
 
   // Get primary photo or use initials
   const siteName = siteDetails?.locations?.[0]?.name || "Site";
+  const isVerified = siteDetails?.is_verified;
 
   const getGroupTitle = (groupName: string) => {
     const titleMap: Record<string, string> = {
@@ -1046,6 +1077,7 @@ export default function SiteManagePage() {
               websiteUrl={siteDetails?.website_url}
               socialProfiles={formData}
               isManagePage={true}
+              isVerified={isVerified}
               onViewProfile={() => {
                 window.open(`/s/${profileId}`, "_blank");
               }}
@@ -1097,8 +1129,8 @@ export default function SiteManagePage() {
         <button
           onClick={() => setActiveTab("site-details")}
           className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+            ? "text-gray-900 bg-gray-100"
+            : "text-gray-500"
             }`}
         >
           Site Details
@@ -1106,8 +1138,8 @@ export default function SiteManagePage() {
         <button
           onClick={() => setActiveTab("trials")}
           className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+            ? "text-gray-900 bg-gray-100"
+            : "text-gray-500"
             }`}
         >
           Trials
@@ -1498,6 +1530,7 @@ export default function SiteManagePage() {
           }
         }}
         onDeletePhoto={handleDeletePhoto}
+        onSetPrimaryPhoto={handleSetPrimaryPhoto}
         onDeleteAllPhotos={async () => {
           if (!profileId) {
             showErrorToast("Profile ID is missing. Please refresh the page.");
@@ -1518,6 +1551,7 @@ export default function SiteManagePage() {
         }}
         isUploadingPhotos={isUploadingPhotos}
         isDeletingPhotos={isAllPhotosDeleting}
+        isSettingPrimary={isSettingPrimary}
       />
     </div>
   );

@@ -66,6 +66,7 @@ const Mapbox = ({
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [showSearchAreaButton, setShowSearchAreaButton] =
     useState<boolean>(false);
+  const [currentZoom, setCurrentZoom] = useState<number>(0);
 
   // Memoized vector tile endpoint
   const vectorTileEndpoint = useMemo(() => {
@@ -349,6 +350,9 @@ const Mapbox = ({
           try {
             const center = mapRef.current?.getCenter();
             const zoom = mapRef.current?.getZoom();
+            if (zoom !== undefined) {
+              setCurrentZoom(zoom); // Initialize zoom state
+            }
             if (
               center &&
               zoom !== undefined &&
@@ -408,6 +412,7 @@ const Mapbox = ({
       try {
         const center = map.getCenter();
         const zoom = map.getZoom();
+        setCurrentZoom(zoom); // Track current zoom level
         if (typeof window !== "undefined" && window.updateUrlWithMapPosition) {
           window.updateUrlWithMapPosition({
             x: center.lng,
@@ -425,6 +430,7 @@ const Mapbox = ({
       try {
         const center = map.getCenter();
         const zoom = map.getZoom();
+        setCurrentZoom(zoom); // Track current zoom level
         if (typeof window !== "undefined" && window.updateUrlWithMapPosition) {
           window.updateUrlWithMapPosition({
             x: center.lng,
@@ -707,11 +713,16 @@ const Mapbox = ({
       {showSearchAreaButton ||
         (loadingState.isLoading && loadingState.type === "area") ? (
         <button
-          onClick={loadingState.isLoading ? undefined : handleSearchArea}
-          disabled={loadingState.isLoading}
+          onClick={
+            loadingState.isLoading || currentZoom < 3
+              ? undefined
+              : handleSearchArea
+          }
+          disabled={loadingState.isLoading || currentZoom < 3}
           className="absolute left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
             rounded-full shadow-lg z-10 flex items-center
-            transition-all duration-400 ease-in-out opacity-100 scale-100"
+            transition-all duration-400 ease-in-out opacity-100 scale-100
+            disabled:cursor-not-allowed"
           style={searchButtonStyles}
         >
           {loadingState.isLoading && loadingState.type === "area" ? (
@@ -723,7 +734,7 @@ const Mapbox = ({
                   : 16
               }
             />
-          ) : (
+          ) : currentZoom >= 3 ? (
             <Search
               className="text-blue-500"
               size={
@@ -732,9 +743,9 @@ const Mapbox = ({
                   : 16
               }
             />
-          )}
+          ) : null}
           <span
-            className="font-medium ml-2"
+            className={`font-medium ${currentZoom >= 3 && !loadingState.isLoading ? "ml-2" : ""}`}
             style={{
               fontSize:
                 typeof window !== "undefined" && window.innerWidth < 768
@@ -744,7 +755,9 @@ const Mapbox = ({
           >
             {loadingState.isLoading && loadingState.type === "area"
               ? "Searching..."
-              : "Search this area"}
+              : currentZoom < 3
+                ? "Please zoom more to see results"
+                : "Search this area"}
           </span>
         </button>
       ) : (

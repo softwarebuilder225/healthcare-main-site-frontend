@@ -277,7 +277,7 @@ const Overview = () => {
             title="Get discovered on the map!"
             variant="secondary"
             onClick={() => {
-              router.push("/s");
+              router.push("/l");
             }}
           />
         </div>

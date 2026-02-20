@@ -160,7 +160,7 @@ const DiversityOutcomesCTA = () => {
             title="Claim your site NOW!"
             variant="secondary"
             onClick={() => {
-              router.push("/s");
+              router.push("/l");
             }}
           />
         </div>

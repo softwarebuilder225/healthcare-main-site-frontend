@@ -105,8 +105,8 @@ const BenefitsSection = () => {
               >
                 <div
                   className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
-                      ? "shadow-lg transform scale-105"
-                      : "shadow-sm"
+                    ? "shadow-lg transform scale-105"
+                    : "shadow-sm"
                     }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
@@ -175,8 +175,8 @@ const BenefitsSection = () => {
               >
                 <div
                   className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index + 3
-                      ? "shadow-lg transform scale-105"
-                      : "shadow-sm"
+                    ? "shadow-lg transform scale-105"
+                    : "shadow-sm"
                     }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
@@ -219,7 +219,7 @@ const BenefitsSection = () => {
         <div className="text-center">
           <button
             className="bg-white hover:bg-secondary-50 active:bg-secondary-100 text-sm text-[#133882] rounded-full transition-colors duration-200 inline-flex items-center border-[1px] border-gray-300 shadow-[0px_7px_14px_0px_rgba(0,0,0,0.1)] h-10 px-[22px]"
-            onClick={() => router.push("/s")}
+            onClick={() => router.push("/l")}
           >
             Launch Search
           </button>
