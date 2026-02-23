@@ -506,7 +506,7 @@ export default function SiteManagePage() {
         await updateSiteContact(String(profileId), {
           website_url: updates.contact.website_url,
           phone: updates.contact.phone,
-          email: updates.contact.email,
+          email: updates.contact.email === "" || updates.contact.email === undefined ? null : updates.contact.email,
           primary_contact_info: siteDetails.primary_contact_info || {},
         });
         setSiteDetails((prev: any) => ({
@@ -567,7 +567,7 @@ export default function SiteManagePage() {
       const updateData = {
         website_url: siteDetails.website_url || undefined,
         phone: siteDetails.phone || undefined,
-        email: siteDetails.email || undefined,
+        email: siteDetails.email === "" || siteDetails.email === undefined ? null : siteDetails.email,
         primary_contact_info: {
           name: data.primary_contact_name?.trim() || undefined,
           role: data.primary_contact_role?.trim() || undefined,

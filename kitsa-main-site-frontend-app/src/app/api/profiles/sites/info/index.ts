@@ -24,7 +24,13 @@ const UpdateSiteContactSchema = Yup.object().shape({
     .max(512, "Website URL must not exceed 512 characters")
     .optional(),
   phone: Yup.string().max(50, "Phone must not exceed 50 characters").optional(),
-  email: Yup.string().email("Must be a valid email").optional(),
+  email: Yup.string()
+    .nullable()
+    .optional()
+    .test("email-format", "Must be a valid email", function (value) {
+      if (value === null || value === undefined || value === "") return true;
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }),
   primary_contact_info: Yup.object().optional(),
   secondary_contact_info: Yup.object().optional(),
 });
