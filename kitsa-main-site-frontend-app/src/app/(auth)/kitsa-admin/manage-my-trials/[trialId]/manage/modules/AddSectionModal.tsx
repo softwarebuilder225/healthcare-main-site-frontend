@@ -4,31 +4,7 @@ import React, { useMemo } from "react";
 import CatalogSelectModal, {
   type CatalogSelectColumn,
 } from "@/components/ui/CatalogSelectModal";
-
-type SectionCatalogItem = {
-  id: string;
-  name: string;
-  deliverable?: string;
-  stage?: string;
-};
-
-type AddSectionModalProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  allSections: SectionCatalogItem[];
-  selectedSections: string[];
-  addedSections?: string[];
-  onToggleSelect: (id: string) => void;
-  onRemoveSelected: (id: string) => void;
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  onSave: () => void;
-  isSaving?: boolean;
-  isLoading?: boolean;
-  totalCount?: number;
-  selectedCount?: number;
-  deliverableName?: string;
-};
+import type { SectionCatalogItem, AddSectionModalProps } from "@/types/my-trial-manage";
 
 export default function AddSectionModal({
   isOpen,
