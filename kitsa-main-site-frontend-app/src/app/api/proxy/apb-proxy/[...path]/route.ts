@@ -353,6 +353,12 @@ export async function DELETE(request: NextRequest) {
       Cookie: request.headers.get("cookie") || "",
     });
 
+    // Forward Content-Type if the request carries a body
+    const contentType = request.headers.get("content-type");
+    if (contentType) {
+      headers.set("Content-Type", contentType);
+    }
+
     // Forward device fingerprinting headers to backend
     const realIp = request.headers.get("X-Real-IP");
     if (realIp) {
@@ -384,11 +390,21 @@ export async function DELETE(request: NextRequest) {
       headers.set("X-Forwarded-Host", forwardedHost);
     }
 
+    // Read body if present (DELETE requests may carry a JSON body)
+    let body: string | undefined;
+    try {
+      const text = await request.text();
+      if (text) body = text;
+    } catch {
+      // no body
+    }
+
     // Create fetch options
     const fetchOptions: RequestInit = {
       method: "DELETE",
       headers,
       cache: "no-cache",
+      ...(body ? { body } : {}),
     };
 
     console.log(`Proxying request to: ${backendPath}`);

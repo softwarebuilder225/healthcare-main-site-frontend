@@ -8,6 +8,17 @@ export interface MyTrial {
   tags?: string[];
   notes?: string;
   trial_documentation?: any[];
+  trial_identifiers?: string[];
+  official_title?: string;
+  interventions?: string[];
+  phase?: string;
+  study_type?: string;
+  primary_sponsors?: string[];
+  all_sponsors?: string[];
+  study_duration?: string;
+  target_enrollment?: number | string;
+  brief_summary?: string;
+  detailed_description?: string;
 }
 
 export interface MyTrialFormProps {

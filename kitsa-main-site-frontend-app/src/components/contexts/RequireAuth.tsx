@@ -56,8 +56,6 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
             accessibleApps
           );
 
-          console.log("Route access check:", { pathname, orgType, isAccessible, accessibleApps });
-
           if (!isAccessible) {
             console.log(
               "Route not accessible based on app permissions:",
