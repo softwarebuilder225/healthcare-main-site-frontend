@@ -75,14 +75,15 @@ export default function ProtocolFeasibilityPage() {
       renderCell: (row: DeliverableSection) => {
         return (
           <Button
-            variant="tertiary"
+            variant="quaternary"
+            size="small"
             title={row.title}
             onClick={() => {
               router.push(
                 `/my-trials/${trialId}/deliverables/${deliverableId}/section/${row.id}/analysis`
               );
             }}
-            className="text-black text-[0.75rem] py-[0.25rem]"
+            className="whitespace-nowrap shadow-md"
           />
         );
       },

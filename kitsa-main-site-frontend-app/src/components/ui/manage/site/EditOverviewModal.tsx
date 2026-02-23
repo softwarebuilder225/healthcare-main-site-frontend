@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
@@ -31,10 +31,12 @@ export default function EditOverviewModal({
   loading,
 }: EditOverviewModalProps) {
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
+  const prevIsOpenRef = useRef<boolean>(false);
 
-  // Initialize local form data only when modal opens
-  React.useEffect(() => {
-    if (isOpen) {
+  // Initialize local form data only when modal first opens (not when formData changes)
+  useEffect(() => {
+    // Only initialize when modal transitions from closed to open
+    if (isOpen && !prevIsOpenRef.current) {
       const sectionData: Record<string, any> = {};
       questions
         .filter(
@@ -47,6 +49,7 @@ export default function EditOverviewModal({
         });
       setLocalFormData(sectionData);
     }
+    prevIsOpenRef.current = isOpen;
   }, [isOpen, questions, formData]);
 
   // Local input change handler
@@ -323,25 +326,15 @@ export default function EditOverviewModal({
             <label className="block text-sm text-link-100 mb-2">{label}</label>
             <TiptapEditor
               value={value || ""}
-              onChange={(htmlContent) => {
-                // Strip HTML tags to count actual text characters
-                const textContent = htmlContent ? htmlContent.replace(/<[^>]*>/g, '') : '';
-                if (isOverviewField && textContent.length > 2600) {
-                  return; // Prevent input beyond limit
-                }
-                handleLocalInputChange(question_id, htmlContent);
-              }}
+              onChange={(htmlContent) =>
+                handleLocalInputChange(question_id, htmlContent)
+              }
               readOnly={false}
               setSelectedText={() => { }}
               setSelectedRange={() => { }}
               selectedComment={null}
               removeToolbars={true}
             />
-            {isOverviewField && (
-              <div className="mt-1 text-sm text-gray-500">
-                {value ? value.replace(/<[^>]*>/g, '').length : 0} / {maxLength} characters
-              </div>
-            )}
           </div>
         );
 
