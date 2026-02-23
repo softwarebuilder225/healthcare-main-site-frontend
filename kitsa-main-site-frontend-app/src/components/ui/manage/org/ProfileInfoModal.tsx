@@ -293,7 +293,7 @@ export default function ProfileInfoModal({
         updates.contact = {
           website: data.website?.trim() || "",
           phone: data.phone?.trim() || "",
-          email: data.email?.trim() || "",
+          email: data.email?.trim() || undefined,
         };
       }
 
@@ -412,37 +412,37 @@ export default function ProfileInfoModal({
                 watch("city") ||
                 watch("state") ||
                 watch("postal_code")) && (
-                <div className="mb-4">
-                  <div className="flex items-center mb-1 h-6">
-                    <label className="block text-sm text-link-100">
-                      Organization Address
-                    </label>
-                    <span className="text-red-600 ml-1" aria-label="required">
-                      *
-                    </span>
+                  <div className="mb-4">
+                    <div className="flex items-center mb-1 h-6">
+                      <label className="block text-sm text-link-100">
+                        Organization Address
+                      </label>
+                      <span className="text-red-600 ml-1" aria-label="required">
+                        *
+                      </span>
+                    </div>
+                    <GeocoderSearchbox
+                      className="w-full"
+                      placeholder="Search by address, city, or Zip Code"
+                      style={{
+                        height: 40,
+                        borderRadius: 32,
+                        paddingRight: 28,
+                        paddingLeft: 12,
+                        gap: 12,
+                        fontSize: 14,
+                        position: "relative",
+                        zIndex: 10,
+                      }}
+                      onSelect={handleGeocoderSelect}
+                      closeOnSelect={true}
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Start typing your address to auto-fill the location fields
+                      below
+                    </p>
                   </div>
-                  <GeocoderSearchbox
-                    className="w-full"
-                    placeholder="Search by address, city, or Zip Code"
-                    style={{
-                      height: 40,
-                      borderRadius: 32,
-                      paddingRight: 28,
-                      paddingLeft: 12,
-                      gap: 12,
-                      fontSize: 14,
-                      position: "relative",
-                      zIndex: 10,
-                    }}
-                    onSelect={handleGeocoderSelect}
-                    closeOnSelect={true}
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Start typing your address to auto-fill the location fields
-                    below
-                  </p>
-                </div>
-              )}
+                )}
 
               {/* Address Details and Map - Only show after address is selected or if fields already have values */}
               {(watch("city") || watch("state") || watch("postal_code")) && (

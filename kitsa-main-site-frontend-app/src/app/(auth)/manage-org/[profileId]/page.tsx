@@ -342,7 +342,7 @@ export default function InformationPage() {
       if (updates.contact) {
         await updateOrgContact({
           org_id: orgDetails.org_id,
-          email: updates.contact.email,
+          email: updates.contact.email === "" || updates.contact.email === undefined ? null : updates.contact.email,
           website_url: updates.contact.website,
           phone: updates.contact.phone,
         });
@@ -423,13 +423,13 @@ export default function InformationPage() {
         primary_contact_info?: {
           name: string;
           role: string;
-          email: string;
+          email: string | null;
           phone: string;
         };
         secondary_contact_info?: {
           name: string;
           role: string;
-          email: string;
+          email: string | null;
           phone: string;
         };
       } = {};
@@ -439,7 +439,7 @@ export default function InformationPage() {
         contactUpdates.primary_contact_info = {
           name: updates.primary.primary_contact_name?.trim() || "",
           role: updates.primary.primary_contact_role?.trim() || "",
-          email: updates.primary.primary_contact_email?.trim() || "",
+          email: updates.primary.primary_contact_email?.trim() || null,
           phone: updates.primary.primary_contact_phone?.trim() || "",
         };
       }
@@ -449,7 +449,7 @@ export default function InformationPage() {
         contactUpdates.secondary_contact_info = {
           name: updates.secondary.secondary_contact_name?.trim() || "",
           role: updates.secondary.secondary_contact_role?.trim() || "",
-          email: updates.secondary.secondary_contact_email?.trim() || "",
+          email: updates.secondary.secondary_contact_email?.trim() || null,
           phone: updates.secondary.secondary_contact_phone?.trim() || "",
         };
       }
@@ -910,8 +910,8 @@ export default function InformationPage() {
                     fallbackSrc="/images/profile.png"
                     alt={orgDetails?.name || "Organization"}
                     className={`w-full h-full object-cover transition-all duration-200 ${isUploadingLogo || isDeletingLogo
-                        ? "cursor-not-allowed opacity-50"
-                        : "cursor-pointer"
+                      ? "cursor-not-allowed opacity-50"
+                      : "cursor-pointer"
                       }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
@@ -921,8 +921,8 @@ export default function InformationPage() {
                   />
                   <div
                     className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 ${isUploadingLogo || isDeletingLogo
-                        ? "cursor-not-allowed"
-                        : "cursor-pointer"
+                      ? "cursor-not-allowed"
+                      : "cursor-pointer"
                       }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
@@ -943,8 +943,8 @@ export default function InformationPage() {
                     }}
                     disabled={isUploadingLogo || isDeletingLogo}
                     className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all duration-200 shadow-md z-10 ${isUploadingLogo || isDeletingLogo
-                        ? "opacity-50 cursor-not-allowed"
-                        : "opacity-90 hover:opacity-100 cursor-pointer"
+                      ? "opacity-50 cursor-not-allowed"
+                      : "opacity-90 hover:opacity-100 cursor-pointer"
                       }`}
                     title="Delete logo"
                     aria-label="Delete organization logo"
@@ -956,8 +956,8 @@ export default function InformationPage() {
                 <div className="w-24 h-24 rounded-lg relative">
                   <div
                     className={`w-full h-full rounded-lg bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md transition-all duration-200 ${isUploadingLogo || isDeletingLogo
-                        ? "cursor-not-allowed opacity-50"
-                        : "cursor-pointer"
+                      ? "cursor-not-allowed opacity-50"
+                      : "cursor-pointer"
                       }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
@@ -971,8 +971,8 @@ export default function InformationPage() {
                   </div>
                   <div
                     className={`absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 rounded-lg ${isUploadingLogo || isDeletingLogo
-                        ? "cursor-not-allowed"
-                        : "cursor-pointer"
+                      ? "cursor-not-allowed"
+                      : "cursor-pointer"
                       }`}
                     onClick={() => {
                       if (!isUploadingLogo && !isDeletingLogo) {
@@ -1055,8 +1055,8 @@ export default function InformationPage() {
         <button
           onClick={() => setActiveTab("about")}
           className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+            ? "text-gray-900 bg-gray-100"
+            : "text-gray-500"
             }`}
         >
           About
@@ -1065,8 +1065,8 @@ export default function InformationPage() {
           <button
             onClick={() => setActiveTab("sites")}
             className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites"
-                ? "text-gray-900 bg-gray-100"
-                : "text-gray-500"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
               }`}
           >
             Sites

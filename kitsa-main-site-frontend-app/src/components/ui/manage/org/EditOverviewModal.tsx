@@ -82,6 +82,9 @@ export default function EditOverviewModal({
   const renderFormField = (question: any) => {
     const { question_id, label, form_field_type, allowed_values } = question;
     const value = localFormData[question_id];
+    const isOverviewField = question_id === "org_overview";
+    const maxLength = isOverviewField ? 2600 : undefined;
+    const currentLength = value ? (typeof value === 'string' ? value.length : String(value).length) : 0;
 
     switch (form_field_type) {
       case "number":
@@ -115,12 +118,22 @@ export default function EditOverviewModal({
               multiple={true}
               rows={4}
               value={value || ""}
-              onChange={(e) =>
-                handleLocalInputChange(question_id, e.target.value)
-              }
+              onChange={(e) => {
+                const newValue = e.target.value;
+                if (isOverviewField && newValue.length > 2600) {
+                  return; // Prevent input beyond limit
+                }
+                handleLocalInputChange(question_id, newValue);
+              }}
               placeholder={`Enter ${label.toLowerCase()}`}
               fullWidth
+              maxLength={maxLength}
             />
+            {isOverviewField && (
+              <div className="mt-1 text-sm text-gray-500">
+                {currentLength} / {maxLength} characters
+              </div>
+            )}
           </div>
         );
 
@@ -153,11 +166,11 @@ export default function EditOverviewModal({
               value={
                 value
                   ? value.map((v: string) => ({
-                      label:
-                        multiselectOptions.find((opt: any) => opt.value === v)
-                          ?.label || v,
-                      value: v,
-                    }))
+                    label:
+                      multiselectOptions.find((opt: any) => opt.value === v)
+                        ?.label || v,
+                    value: v,
+                  }))
                   : []
               }
               onChange={(selected) => {
@@ -326,15 +339,25 @@ export default function EditOverviewModal({
             <label className="block text-sm text-link-100 mb-2">{label}</label>
             <TiptapEditor
               value={value || ""}
-              onChange={(htmlContent) =>
-                handleLocalInputChange(question_id, htmlContent)
-              }
+              onChange={(htmlContent) => {
+                // Strip HTML tags to count actual text characters
+                const textContent = htmlContent ? htmlContent.replace(/<[^>]*>/g, '') : '';
+                if (isOverviewField && textContent.length > 2600) {
+                  return; // Prevent input beyond limit
+                }
+                handleLocalInputChange(question_id, htmlContent);
+              }}
               readOnly={false}
-              setSelectedText={() => {}}
-              setSelectedRange={() => {}}
+              setSelectedText={() => { }}
+              setSelectedRange={() => { }}
               selectedComment={null}
               removeToolbars={true}
             />
+            {isOverviewField && (
+              <div className="mt-1 text-sm text-gray-500">
+                {value ? value.replace(/<[^>]*>/g, '').length : 0} / {maxLength} characters
+              </div>
+            )}
           </div>
         );
 
@@ -345,12 +368,22 @@ export default function EditOverviewModal({
               label={label}
               type="text"
               value={value || ""}
-              onChange={(e) =>
-                handleLocalInputChange(question_id, e.target.value)
-              }
+              onChange={(e) => {
+                const newValue = e.target.value;
+                if (isOverviewField && newValue.length > 2600) {
+                  return; // Prevent input beyond limit
+                }
+                handleLocalInputChange(question_id, newValue);
+              }}
               placeholder={`Enter ${label.toLowerCase()}`}
               fullWidth
+              maxLength={maxLength}
             />
+            {isOverviewField && (
+              <div className="mt-1 text-sm text-gray-500">
+                {currentLength} / {maxLength} characters
+              </div>
+            )}
           </div>
         );
     }
