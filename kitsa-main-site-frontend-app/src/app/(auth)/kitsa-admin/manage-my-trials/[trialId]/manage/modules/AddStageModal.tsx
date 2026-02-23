@@ -4,31 +4,7 @@ import React, { useMemo } from "react";
 import CatalogSelectModal, {
   type CatalogSelectColumn,
 } from "@/components/ui/CatalogSelectModal";
-
-type StageCatalogItem = {
-  id: string;
-  name: string;
-  stageCount?: number;
-  stages?: { id: string; name: string; type: string | null; order: number | null }[];
-};
-
-type AddStageModalProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  allStages: StageCatalogItem[];
-  selectedStages: string[];
-  addedStages?: string[];
-  onToggleSelect: (id: string) => void;
-  onRemoveSelected: (id: string) => void;
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  onSave: () => void;
-  isSaving?: boolean;
-  isLoading?: boolean;
-  totalCount?: number;
-  selectedCount?: number;
-  sectionName?: string;
-};
+import type { StageCatalogItem, AddStageModalProps } from "@/types/my-trial-manage";
 
 export default function AddStageModal({
   isOpen,

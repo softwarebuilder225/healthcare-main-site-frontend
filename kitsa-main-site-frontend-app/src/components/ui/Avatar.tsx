@@ -1,28 +1,45 @@
+import React from "react";
 import ProfileImage from "@/components/ui/ProfileImage";
+import { getInitials } from "@/types/my-trial-manage";
 
 interface UserAvatarProps {
-  isAuthenticated: boolean;
+  isAuthenticated?: boolean;
   user?: { name?: string; image?: string | null } | null;
+  size?: "sm" | "md" | "lg";
+  colorClass?: string;
 }
 
 export const UserAvatar: React.FC<UserAvatarProps> = ({
   isAuthenticated,
   user,
+  size = "md",
+  colorClass = "bg-blue-100 text-blue-600",
 }) => {
+  const dim =
+    size === "sm"
+      ? "h-8 w-8 text-xs"
+      : size === "lg"
+        ? "h-11 w-11 text-sm"
+        : "h-10 w-10 text-sm";
+
   if (isAuthenticated && user) {
     if (user.image) {
       return (
-        <div className="h-full w-full overflow-hidden">
-          <ProfileImage
-            src={user.image || "/images/profile.png"}
-            fallbackSrc="/images/profile.png"
-            alt="Profile"
-            className={`rounded-full object-cover transition-all duration-200`}
-          />
-        </div>
+        <ProfileImage
+          src={user.image}
+          fallbackSrc="/images/profile.png"
+          alt={user.name || "Profile"}
+          className={`${dim} rounded-full object-cover flex-shrink-0 transition-all duration-200`}
+        />
       );
     }
-    return <>{user?.name ? user.name.charAt(0).toUpperCase() : "U"}</>;
+    return (
+      <div
+        className={`${dim} flex items-center justify-center rounded-full font-semibold flex-shrink-0 ${colorClass}`}
+      >
+        {getInitials(user.name)}
+      </div>
+    );
   }
 
   return (

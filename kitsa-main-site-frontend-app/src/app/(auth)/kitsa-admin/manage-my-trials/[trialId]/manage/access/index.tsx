@@ -5,16 +5,10 @@ import { useParams } from "next/navigation";
 import {
   UserOutlined,
   TeamOutlined,
-  SearchOutlined,
-  PlusOutlined,
-  CloseOutlined,
   CheckOutlined,
   FileTextOutlined,
-  LoadingOutlined,
-  DeleteOutlined,
 } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -29,95 +23,10 @@ import {
   adminSetPermissions,
 } from "@/app/api/kitsa-admin/manage/my-trials";
 import type { PermissionComponent } from "@/app/api/kitsa-admin/manage/my-trials";
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-type ApiUser = {
-  id: number;
-  user_id: number;
-  org_id: number;
-  name?: string;
-  full_name?: string;
-  initials?: string;
-  email?: string;
-  org_name?: string;
-  profile_photo_thumbnail_url?: string | null;
-  role?: string;
-  is_owner?: boolean;
-  added_at?: string;
-};
-
-type ApiTeamMember = {
-  id?: number;
-  user_id: number;
-  org_id: number;
-  name?: string;
-  full_name?: string;
-  initials?: string;
-  email?: string;
-  org_name?: string;
-  profile_photo_thumbnail_url?: string | null;
-  added_at?: string;
-};
-
-type ApiTeam = {
-  id: number;
-  name: string;
-  description?: string;
-  members: ApiTeamMember[];
-};
-
-type ScopeComponent = {
-  component_type: "trial" | "module" | "deliverable" | "section";
-  component_id: number;
-  component_name: string;
-  parent_id: number | null;
-  depth: number;
-  access_level: "view" | "member" | "admin" | "deny" | null;
-};
-
-type PermissionLevel = "view" | "member" | "admin" | "deny";
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function getInitials(name?: string): string {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-// ── Avatar ───────────────────────────────────────────────────────────────────
-
-const Avatar = ({
-  photoUrl,
-  initials,
-  name,
-  size = "md",
-  colorClass = "bg-blue-100 text-blue-600",
-}: {
-  photoUrl?: string | null;
-  initials?: string;
-  name?: string;
-  size?: "sm" | "md" | "lg";
-  colorClass?: string;
-}) => {
-  const dim = size === "sm" ? "h-8 w-8 text-xs" : size === "lg" ? "h-11 w-11 text-sm" : "h-10 w-10 text-sm";
-  const label = initials || getInitials(name);
-  return photoUrl ? (
-    <img
-      src={photoUrl}
-      alt={name || ""}
-      className={`${dim} rounded-full object-cover flex-shrink-0`}
-    />
-  ) : (
-    <div className={`${dim} flex items-center justify-center rounded-full font-semibold flex-shrink-0 ${colorClass}`}>
-      {label}
-    </div>
-  );
-};
+import type { ApiUser, ApiTeamMember, ApiTeam, ScopeComponent, PermissionLevel } from "../../../../../../../types/my-trial-manage";
+import { UserAvatar } from "@/components/ui/Avatar";
+import UsersTab from "./tabs/Users";
+import TeamsTab from "./tabs/Teams";
 
 // ── PermissionCheck ───────────────────────────────────────────────────────────
 
@@ -159,12 +68,10 @@ export default function AccessTab() {
   // ── Users state ───────────────────────────────────────────────────────────
   const [users, setUsers] = useState<ApiUser[]>([]);
   const [isUsersLoading, setIsUsersLoading] = useState(false);
-  const [userSearch, setUserSearch] = useState("");
 
   // ── Teams state ───────────────────────────────────────────────────────────
   const [teams, setTeams] = useState<ApiTeam[]>([]);
   const [isTeamsLoading, setIsTeamsLoading] = useState(false);
-  const [teamSearch, setTeamSearch] = useState("");
   const [creatingTeam, setCreatingTeam] = useState(false);
   const [newTeamName, setNewTeamName] = useState("");
   const [isCreatingTeam, setIsCreatingTeam] = useState(false);
@@ -258,24 +165,6 @@ export default function AccessTab() {
   }, [loadUsers, loadTeams]);
 
   // ── Derived ───────────────────────────────────────────────────────────────
-
-  const filteredUsers = useMemo(() => {
-    const kw = userSearch.toLowerCase().trim();
-    if (!kw) return users;
-    return users.filter(
-      (u) =>
-        u.name?.toLowerCase().includes(kw) ||
-        u.full_name?.toLowerCase().includes(kw) ||
-        u.email?.toLowerCase().includes(kw) ||
-        u.org_name?.toLowerCase().includes(kw)
-    );
-  }, [userSearch, users]);
-
-  const filteredTeams = useMemo(() => {
-    const kw = teamSearch.toLowerCase().trim();
-    if (!kw) return teams;
-    return teams.filter((t) => t.name.toLowerCase().includes(kw));
-  }, [teamSearch, teams]);
 
   const selectedUser = users.find(
     (u) => u.user_id === selectedUserId && u.org_id === selectedUserOrgId
@@ -466,250 +355,35 @@ export default function AccessTab() {
             </button>
           </div>
 
-          {/* Search */}
-          <div className="mt-4">
-            <TextField
-              placeholder={activeTab === "users" ? "Search users..." : "Search teams..."}
-              value={activeTab === "users" ? userSearch : teamSearch}
-              onChange={(e) =>
-                activeTab === "users"
-                  ? setUserSearch(e.target.value)
-                  : setTeamSearch(e.target.value)
-              }
-              variant="primary"
-              className="w-full"
-              icon={<SearchOutlined />}
-            />
-          </div>
-
-          {/* Users list */}
           {activeTab === "users" ? (
-            <div className="mt-4 flex flex-col gap-2">
-              {isUsersLoading ? (
-                <div className="flex justify-center py-8">
-                  <Spin />
-                </div>
-              ) : filteredUsers.length === 0 ? (
-                <div className="py-6 text-center text-sm text-gray-400">
-                  {users.length === 0
-                    ? "No users have trial access yet"
-                    : "No users match your search"}
-                </div>
-              ) : (
-                filteredUsers.map((user) => (
-                  <button
-                    key={`${user.user_id}:${user.org_id}`}
-                    type="button"
-                    onClick={() => handleSelectUser(user)}
-                    className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${selectedUserId === user.user_id && selectedUserOrgId === user.org_id
-                      ? "border-blue-200 bg-blue-50"
-                      : "border-transparent hover:bg-gray-50"
-                      }`}
-                  >
-                    <Avatar
-                      photoUrl={user.profile_photo_thumbnail_url}
-                      initials={user.initials}
-                      name={user.name || user.full_name}
-                      size="md"
-                    />
-                    <div>
-                      <div className="text-sm font-semibold text-gray-900">
-                        {user.name || user.full_name || `User ${user.user_id}`}
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {user.org_name || user.email || `Org ${user.org_id}`}
-                      </div>
-                    </div>
-                  </button>
-                ))
-              )}
-            </div>
+            <UsersTab
+              users={users}
+              isUsersLoading={isUsersLoading}
+              selectedUserId={selectedUserId}
+              selectedUserOrgId={selectedUserOrgId}
+              onSelectUser={handleSelectUser}
+            />
           ) : (
-            /* Teams list */
-            <div className="mt-4 flex flex-col gap-2">
-              {isTeamsLoading ? (
-                <div className="flex justify-center py-8">
-                  <Spin />
-                </div>
-              ) : (
-                <>
-                  {filteredTeams.length === 0 && !creatingTeam && (
-                    <div className="py-6 text-center text-sm text-gray-400">
-                      {teams.length === 0 ? "No teams yet" : "No teams match your search"}
-                    </div>
-                  )}
-
-                  {filteredTeams.map((team) => (
-                    <div key={team.id} className="flex flex-col gap-2">
-                      <div
-                        className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition ${selectedTeamId === team.id
-                          ? "border-blue-200 bg-blue-50"
-                          : "border-transparent hover:bg-gray-50"
-                          }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleSelectTeam(team)}
-                          className="flex flex-1 items-center gap-3 text-left"
-                        >
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-600">
-                            <TeamOutlined />
-                          </div>
-                          <div>
-                            <div className="text-sm font-semibold text-gray-900">
-                              {team.name}
-                            </div>
-                            <div className="text-xs text-gray-500">
-                              {team.members.length} member
-                              {team.members.length !== 1 ? "s" : ""}
-                            </div>
-                          </div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTeamToDelete(team)}
-                          className="flex h-6 w-6 items-center justify-center rounded-full border border-red-200 text-red-400 hover:border-red-400 hover:text-red-600"
-                        >
-                          <DeleteOutlined className="text-[10px]" />
-                        </button>
-                      </div>
-
-                      {selectedTeamId === team.id && (
-                        <div className="ml-3 border-l border-gray-200 pl-4">
-                          {team.members.map((member) => {
-                            const memberKey = `${member.user_id}:${member.org_id}`;
-                            const isRemoving = removingMemberId === memberKey;
-                            return (
-                              <div
-                                key={memberKey}
-                                className="flex items-center justify-between py-1"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <Avatar
-                                    photoUrl={member.profile_photo_thumbnail_url}
-                                    initials={member.initials}
-                                    name={member.name || member.full_name}
-                                    size="sm"
-                                  />
-                                  <div>
-                                    <div className="text-xs font-medium text-gray-700">
-                                      {member.name || member.full_name || `User ${member.user_id}`}
-                                    </div>
-                                    {member.email && (
-                                      <div className="text-[10px] text-gray-400">{member.email}</div>
-                                    )}
-                                  </div>
-                                </div>
-                                <button
-                                  type="button"
-                                  disabled={isRemoving}
-                                  onClick={() => handleRemoveMemberFromTeam(member)}
-                                  className="flex h-4 w-4 items-center justify-center rounded-full border border-red-300 text-red-500 disabled:opacity-40 mr-4"
-                                >
-                                  {isRemoving ? (
-                                    <LoadingOutlined className="text-[8px]" />
-                                  ) : (
-                                    <CloseOutlined className="text-[8px]" />
-                                  )}
-                                </button>
-                              </div>
-                            );
-                          })}
-
-                          <button
-                            type="button"
-                            onClick={() => setShowAddMembers((prev) => !prev)}
-                            className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-blue-600"
-                          >
-                            <PlusOutlined className="px-2" />Add Member
-                          </button>
-
-                          {showAddMembers && (
-                            <div className="mt-2 space-y-2 rounded-lg bg-gray-50 px-3 py-2">
-                              {availableTeamMembers.length === 0 ? (
-                                <p className="text-xs text-gray-400">No users available</p>
-                              ) : (
-                                availableTeamMembers.map((user) => {
-                                  const key = `${user.user_id}:${user.org_id}`;
-                                  const isAdding = addingMemberId === key;
-                                  return (
-                                    <button
-                                      key={key}
-                                      type="button"
-                                      disabled={isAdding}
-                                      onClick={() => handleAddMemberToTeam(user)}
-                                      className="flex items-center gap-2 text-xs text-gray-700 disabled:opacity-40 w-full"
-                                    >
-                                      {isAdding ? (
-                                        <LoadingOutlined className="text-[8px]" />
-                                      ) : (
-                                        <PlusOutlined className="text-[8px] text-blue-500" />
-                                      )}
-                                      <div className="text-left">
-                                        <div className="text-xs font-medium text-gray-700">
-                                          {user.name || user.full_name || `User ${user.user_id}`}
-                                        </div>
-                                      </div>
-                                    </button>
-                                  );
-                                })
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-
-                  <div className="mt-2 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setCreatingTeam(true)}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-blue-600"
-                    >
-                      <PlusOutlined /> Create New Team
-                    </button>
-                  </div>
-
-                  {creatingTeam && (
-                    <div className="mt-3 flex w-full items-center gap-2">
-                      <div className="flex-1">
-                        <TextField
-                          placeholder="Team name"
-                          value={newTeamName}
-                          onChange={(e) => setNewTeamName(e.target.value)}
-                          variant="primary"
-                          className="w-full"
-                        />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          title={isCreatingTeam ? "Adding..." : "Add"}
-                          variant="secondary"
-                          onClick={handleCreateTeam}
-                          disabled={isCreatingTeam}
-                          endIcon={
-                            isCreatingTeam ? (
-                              <Spin size="small" color="white" />
-                            ) : undefined
-                          }
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCreatingTeam(false);
-                            setNewTeamName("");
-                          }}
-                          className="text-gray-400 hover:text-gray-600"
-                        >
-                          <CloseOutlined />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+            <TeamsTab
+              teams={teams}
+              isTeamsLoading={isTeamsLoading}
+              selectedTeamId={selectedTeamId}
+              onSelectTeam={handleSelectTeam}
+              availableTeamMembers={availableTeamMembers}
+              showAddMembers={showAddMembers}
+              setShowAddMembers={setShowAddMembers}
+              addingMemberId={addingMemberId}
+              removingMemberId={removingMemberId}
+              onAddMember={handleAddMemberToTeam}
+              onRemoveMember={handleRemoveMemberFromTeam}
+              creatingTeam={creatingTeam}
+              setCreatingTeam={setCreatingTeam}
+              newTeamName={newTeamName}
+              setNewTeamName={setNewTeamName}
+              isCreatingTeam={isCreatingTeam}
+              onCreateTeam={handleCreateTeam}
+              onRequestDeleteTeam={setTeamToDelete}
+            />
           )}
         </div>
 
@@ -721,10 +395,12 @@ export default function AccessTab() {
               <div className="border-b border-gray-200 p-4">
                 <div className="flex items-center gap-3">
                   {selectedUser ? (
-                    <Avatar
-                      photoUrl={selectedUser.profile_photo_thumbnail_url}
-                      initials={selectedUser.initials}
-                      name={selectedUser.name || selectedUser.full_name}
+                    <UserAvatar
+                      isAuthenticated={true}
+                      user={{
+                        image: selectedUser.profile_photo_thumbnail_url,
+                        name: selectedUser.name || selectedUser.full_name,
+                      }}
                       size="lg"
                     />
                   ) : (

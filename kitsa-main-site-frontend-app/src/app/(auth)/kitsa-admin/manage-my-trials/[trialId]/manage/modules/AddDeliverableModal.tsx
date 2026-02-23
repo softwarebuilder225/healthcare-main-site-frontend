@@ -4,31 +4,7 @@ import React, { useMemo } from "react";
 import CatalogSelectModal, {
   type CatalogSelectColumn,
 } from "@/components/ui/CatalogSelectModal";
-
-type DeliverableCatalogItem = {
-  id: string;
-  name: string;
-  category?: string;
-  stage?: string;
-};
-
-type AddDeliverableModalProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  allDeliverables: DeliverableCatalogItem[];
-  selectedDeliverables: string[];
-  addedDeliverables?: string[];
-  onToggleSelect: (id: string) => void;
-  onRemoveSelected: (id: string) => void;
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  onSave: () => void;
-  isSaving?: boolean;
-  isLoading?: boolean;
-  totalCount?: number;
-  selectedCount?: number;
-  moduleName?: string;
-};
+import type { DeliverableCatalogItem, AddDeliverableModalProps } from "@/types/my-trial-manage";
 
 export default function AddDeliverableModal({
   isOpen,

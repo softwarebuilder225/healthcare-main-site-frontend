@@ -48,83 +48,16 @@ import AddModuleModal from "./AddModuleModal";
 import AddDeliverableModal from "./AddDeliverableModal";
 import AddSectionModal from "./AddSectionModal";
 import AddStageModal from "./AddStageModal";
-
-type WorkflowStage = {
-  id: string;
-  name: string;
-  editable?: boolean;
-};
-
-type SectionItem = {
-  id: string;
-  name: string;
-  sectionId?: number;
-  stages: WorkflowStage[];
-};
-
-type AvailableWorkflowItem = {
-  workflow_id: number;
-  is_added: boolean;
-  stage_count: number;
-  stages: {
-    stage_uq_id: string;
-    stage_name: string;
-    stage_type: string | null;
-    sequence_order: number | null;
-    description: string | null;
-    is_required: boolean;
-    can_skip: boolean;
-    min_approvers: number | null;
-    max_approvers: number | null;
-  }[];
-};
-
-type DeliverableItem = {
-  id: string;
-  name: string;
-  deliverableId?: number;
-  sections: SectionItem[];
-};
-
-type ModuleItem = {
-  id: string;
-  name: string;
-  moduleId?: number;
-  deliverables: DeliverableItem[];
-};
-
-type AvailableModuleItem = {
-  module_uq_id: string;
-  name: string;
-  description?: string | null;
-  sequence_order?: number | null;
-  is_added: boolean;
-  module_id?: number | null;
-};
-
-type AvailableSectionItem = {
-  section_uq_id: string;
-  section_type: string;
-  title: string;
-  description?: string | null;
-  sequence_order?: number | null;
-  section_number?: string | null;
-  is_virtual: boolean;
-  is_added: boolean;
-  section_id?: number | null;
-};
-
-type AvailableDeliverableItem = {
-  deliverable_uq_id: string;
-  module_uq_id: string;
-  name: string;
-  description?: string | null;
-  stage?: string | null;
-  category?: string | null;
-  sequence_order?: number | null;
-  is_added: boolean;
-  deliverable_id?: number | null;
-};
+import type {
+  WorkflowStage,
+  SectionItem,
+  DeliverableItem,
+  ModuleItem,
+  AvailableWorkflowItem,
+  AvailableModuleItem,
+  AvailableSectionItem,
+  AvailableDeliverableItem,
+} from "@/types/my-trial-manage";
 
 const CountPill = ({ count, label }: { count: number; label: string }) => (
   <span className="ml-2 inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
