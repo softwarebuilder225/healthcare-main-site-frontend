@@ -297,6 +297,38 @@ const setPermissionsSchema = Yup.object().shape({
   target_team_id: Yup.number().optional(),
 });
 
+const workflowStagesScopeSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+});
+
+const workflowStageMemberAddSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  stage_id: Yup.number().required(),
+  members: Yup.array()
+    .of(
+      Yup.object().shape({
+        user_id: Yup.number().required(),
+        org_id: Yup.number().required(),
+      })
+    )
+    .min(1)
+    .required(),
+});
+
+const workflowStageMemberRemoveSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  stage_id: Yup.number().required(),
+  members: Yup.array()
+    .of(
+      Yup.object().shape({
+        user_id: Yup.number().required(),
+        org_id: Yup.number().required(),
+      })
+    )
+    .min(1)
+    .required(),
+});
+
 const trialComponentsSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
 });
@@ -1241,6 +1273,61 @@ export const adminSetPermissions = async (
   return response.data?.data;
 };
 
+// Get all workflow stages for a trial with full hierarchy context and assigned members
+export const adminGetWorkflowStagesScope = async (trial_id: number) => {
+  await workflowStagesScopeSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get("/manage/access/workflows/stages", {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get workflow stages scope");
+  }
+
+  return response.data?.data;
+};
+
+// Assign one or more members to a workflow stage
+export const adminAddWorkflowStageMember = async (
+  stage_id: number,
+  trial_id: number,
+  members: { user_id: number; org_id: number }[]
+) => {
+  await workflowStageMemberAddSchema.validate({ trial_id, stage_id, members });
+
+  const response = await apbApiClient.post(
+    `/manage/access/workflows/stages/${stage_id}/members/add`,
+    { trial_id, stage_id, members }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add workflow stage members");
+  }
+
+  return response.data?.data;
+};
+
+// Remove one or more members from a workflow stage (soft delete)
+export const adminRemoveWorkflowStageMember = async (
+  stage_id: number,
+  trial_id: number,
+  members: { user_id: number; org_id: number }[]
+) => {
+  await workflowStageMemberRemoveSchema.validate({ trial_id, stage_id, members });
+
+  const response = await apbApiClient.delete(
+    `/manage/access/workflows/stages/${stage_id}/members/remove`,
+    { data: { trial_id, stage_id, members } }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to remove workflow stage members");
+  }
+
+  return response.data?.data;
+};
+
 //////////////////////////////////////
 // General Manage APIs
 //////////////////////////////////////
@@ -1921,6 +2008,61 @@ export const setPermissions = async (
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to set permissions");
+  }
+
+  return response.data?.data;
+};
+
+// Get all workflow stages for a trial with full hierarchy context and assigned members
+export const getWorkflowStagesScope = async (trial_id: number) => {
+  await workflowStagesScopeSchema.validate({ trial_id });
+
+  const response = await apbApiClient.get("/my-trials/access/workflows/stages", {
+    params: { trial_id },
+  });
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to get workflow stages scope");
+  }
+
+  return response.data?.data;
+};
+
+// Assign one or more members to a workflow stage
+export const addWorkflowStageMember = async (
+  stage_id: number,
+  trial_id: number,
+  members: { user_id: number; org_id: number }[]
+) => {
+  await workflowStageMemberAddSchema.validate({ trial_id, stage_id, members });
+
+  const response = await apbApiClient.post(
+    `/my-trials/access/workflows/stages/${stage_id}/members/add`,
+    { trial_id, stage_id, members }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to add workflow stage members");
+  }
+
+  return response.data?.data;
+};
+
+// Remove one or more members from a workflow stage (soft delete)
+export const removeWorkflowStageMember = async (
+  stage_id: number,
+  trial_id: number,
+  members: { user_id: number; org_id: number }[]
+) => {
+  await workflowStageMemberRemoveSchema.validate({ trial_id, stage_id, members });
+
+  const response = await apbApiClient.delete(
+    `/my-trials/access/workflows/stages/${stage_id}/members/remove`,
+    { data: { trial_id, stage_id, members } }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to remove workflow stage members");
   }
 
   return response.data?.data;
