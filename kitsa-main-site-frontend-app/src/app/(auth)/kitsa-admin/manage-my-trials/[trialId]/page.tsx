@@ -14,7 +14,7 @@ export default function KitsaManagementEditMyTrialPage() {
   const router = useRouter();
 
   const params = useParams();
-  const { orgId, trialId } = params;
+  const { trialId } = params;
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -29,6 +29,17 @@ export default function KitsaManagementEditMyTrialPage() {
     tags: [],
     notes: "",
     trial_documentation: [],
+    trial_identifiers: [],
+    official_title: "",
+    interventions: [],
+    phase: "",
+    study_type: "",
+    primary_sponsors: [],
+    all_sponsors: [],
+    study_duration: "",
+    target_enrollment: "",
+    brief_summary: "",
+    detailed_description: "",
   });
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
@@ -39,15 +50,26 @@ export default function KitsaManagementEditMyTrialPage() {
     adminGetTrialDetail(parseInt(trialId as string))
       .then((responseData: any) => {
         setMyTrial({
-          trial_id: responseData.trial_id || "",
+          trial_id: responseData.trial_display_id || "",
           trial_title: responseData.trial_title || "",
-          my_trials_version_name: responseData.my_trials_version_name || "",
+          my_trials_version_name: responseData.trial_version || "",
           conditions: responseData.conditions || [],
-          trial_info: responseData.trial_info || "",
+          trial_info: "",
           status: responseData.status || "",
           tags: responseData.tags || [],
           notes: responseData.notes || "",
-          trial_documentation: responseData.trial_documentation || [],
+          trial_documentation: [],
+          trial_identifiers: responseData.trial_identifiers || [],
+          official_title: responseData.official_title || "",
+          interventions: responseData.interventions || [],
+          phase: responseData.phase || "",
+          study_type: responseData.study_type || "",
+          primary_sponsors: responseData.primary_sponsors || [],
+          all_sponsors: responseData.all_sponsors || [],
+          study_duration: responseData.study_duration || "",
+          target_enrollment: responseData.target_enrollment ?? "",
+          brief_summary: responseData.brief_summary || "",
+          detailed_description: responseData.detailed_description || "",
         });
       })
       .catch((err: any) => {
@@ -63,14 +85,26 @@ export default function KitsaManagementEditMyTrialPage() {
       setIsSaving(true);
 
       const payload = {
-        trial_id: myTrial.trial_id,
-        my_trials_version_name: myTrial.my_trials_version_name,
         status: myTrial.status,
         tags: myTrial.tags,
         notes: myTrial.notes,
-        trial_title: myTrial.trial_title,
+        brief_title: myTrial.trial_title,
         conditions: myTrial.conditions,
-        trial_info: myTrial.trial_info,
+        trial_identifiers: myTrial.trial_identifiers,
+        official_title: myTrial.official_title,
+        interventions: myTrial.interventions,
+        phase: myTrial.phase,
+        study_type: myTrial.study_type,
+        primary_sponsors: myTrial.primary_sponsors,
+        all_sponsors: myTrial.all_sponsors,
+        study_duration: myTrial.study_duration,
+        target_enrollment:
+          myTrial.target_enrollment === "" ||
+            myTrial.target_enrollment === undefined
+            ? undefined
+            : Number(myTrial.target_enrollment),
+        brief_summary: myTrial.brief_summary,
+        detailed_description: myTrial.detailed_description,
       };
 
       await adminEditTrial(parseInt(trialId as string), payload);
@@ -149,7 +183,7 @@ export default function KitsaManagementEditMyTrialPage() {
                 />
                 <Button
                   variant="primary"
-                  title="Update Trial"
+                  title="Save"
                   onClick={handleSave}
                   disabled={isSaving || !changed}
                   endIcon={isSaving ? <LoadingOutlined /> : null}

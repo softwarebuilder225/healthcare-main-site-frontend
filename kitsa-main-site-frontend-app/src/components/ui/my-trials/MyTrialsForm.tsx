@@ -47,24 +47,22 @@ export default function MyTrialsForm({
         </div>
 
         {/* Trial Title */}
-        {(isAddMode || !isAdmin) && (
-          <>
-            <div className="col-span-3">
-              <label className="block text-sm font-medium text-gray-900 mb-2">
-                Trial Title
-              </label>
-            </div>
-            <div className="col-span-9">
-              <TextField
-                placeholder="Enter your Trial Title here"
-                value={trial.trial_title || ""}
-                onChange={onChange("trial_title")}
-                variant="primary"
-                className="w-full"
-              />
-            </div>
-          </>
-        )}
+        <>
+          <div className="col-span-3">
+            <label className="block text-sm font-medium text-gray-900 mb-2">
+              Trial Title
+            </label>
+          </div>
+          <div className="col-span-9">
+            <TextField
+              placeholder="Enter your Trial Title here"
+              value={trial.trial_title || ""}
+              onChange={onChange("trial_title")}
+              variant="primary"
+              className="w-full"
+            />
+          </div>
+        </>
 
         {/* My Trials Version Name */}
         <div className="col-span-3">
@@ -78,6 +76,46 @@ export default function MyTrialsForm({
             value={trial.my_trials_version_name || ""}
             onChange={onChange("my_trials_version_name")}
             variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Official Title */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Official Title
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter the official title"
+            value={trial.official_title || ""}
+            onChange={onChange("official_title")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Trial Identifiers */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Trial Identifiers
+          </label>
+        </div>
+        <div className="col-span-9">
+          <CreatableAutocomplete
+            isMulti
+            options={[]}
+            value={(trial.trial_identifiers || []).map((value: string) => ({
+              label: value,
+              value,
+            }))}
+            onChange={(newValues) =>
+              onChange("trial_identifiers")(
+                (newValues || []).map((v: any) => v.value)
+              )
+            }
+            placeholder="Enter trial identifiers"
             className="w-full"
           />
         </div>
@@ -100,6 +138,180 @@ export default function MyTrialsForm({
               onChangeConditions((newValues || []).map((v: any) => v.value))
             }
             placeholder="Enter conditions"
+            className="w-full"
+          />
+        </div>
+
+        {/* Interventions */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Interventions
+          </label>
+        </div>
+        <div className="col-span-9">
+          <CreatableAutocomplete
+            isMulti
+            options={[]}
+            value={(trial.interventions || []).map((value: string) => ({
+              label: value,
+              value,
+            }))}
+            onChange={(newValues) =>
+              onChange("interventions")(
+                (newValues || []).map((v: any) => v.value)
+              )
+            }
+            placeholder="Enter interventions"
+            className="w-full"
+          />
+        </div>
+
+        {/* Phase */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Phase
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter trial phase"
+            value={trial.phase || ""}
+            onChange={onChange("phase")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Study Type */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Study Type
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter study type"
+            value={trial.study_type || ""}
+            onChange={onChange("study_type")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Primary Sponsors */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Primary Sponsors
+          </label>
+        </div>
+        <div className="col-span-9">
+          <CreatableAutocomplete
+            isMulti
+            options={[]}
+            value={(trial.primary_sponsors || []).map((value: string) => ({
+              label: value,
+              value,
+            }))}
+            onChange={(newValues) =>
+              onChange("primary_sponsors")(
+                (newValues || []).map((v: any) => v.value)
+              )
+            }
+            placeholder="Enter primary sponsors"
+            className="w-full"
+          />
+        </div>
+
+        {/* All Sponsors */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            All Sponsors
+          </label>
+        </div>
+        <div className="col-span-9">
+          <CreatableAutocomplete
+            isMulti
+            options={[]}
+            value={(trial.all_sponsors || []).map((value: string) => ({
+              label: value,
+              value,
+            }))}
+            onChange={(newValues) =>
+              onChange("all_sponsors")(
+                (newValues || []).map((v: any) => v.value)
+              )
+            }
+            placeholder="Enter all sponsors"
+            className="w-full"
+          />
+        </div>
+
+        {/* Study Duration */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Study Duration
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            placeholder="Enter study duration"
+            value={trial.study_duration || ""}
+            onChange={onChange("study_duration")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Target Enrollment */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Target Enrollment
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            type="number"
+            min={1}
+            placeholder="Enter target enrollment"
+            value={trial.target_enrollment ?? ""}
+            onChange={onChange("target_enrollment")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Brief Summary */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Brief Summary
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            multiple
+            rows={2}
+            placeholder="Enter brief summary"
+            value={trial.brief_summary || ""}
+            onChange={onChange("brief_summary")}
+            variant="primary"
+            className="w-full"
+          />
+        </div>
+
+        {/* Detailed Description */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Detailed Description
+          </label>
+        </div>
+        <div className="col-span-9">
+          <TextField
+            multiple
+            rows={5}
+            placeholder="Enter detailed description"
+            value={trial.detailed_description || ""}
+            onChange={onChange("detailed_description")}
+            variant="primary"
             className="w-full"
           />
         </div>
@@ -148,32 +360,32 @@ export default function MyTrialsForm({
                 />
               </div>
             </div>
-
-            {/* Status */}
-            <div className="col-span-3">
-              <label className="block text-sm font-medium text-gray-900 mb-2">
-                Status
-              </label>
-            </div>
-            <div className="col-span-9">
-              <select
-                value={trial.status || "draft"}
-                onChange={(e) =>
-                  onChange("status")({
-                    target: { value: e.target.value },
-                  } as any)
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-              >
-                {statusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           </>
         )}
+
+        {/* Status */}
+        <div className="col-span-3">
+          <label className="block text-sm font-medium text-gray-900 mb-2">
+            Status
+          </label>
+        </div>
+        <div className="col-span-9">
+          <select
+            value={trial.status || "draft"}
+            onChange={(e) =>
+              onChange("status")({
+                target: { value: e.target.value },
+              } as any)
+            }
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            {statusOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
         {/* Tags */}
         <div className="col-span-3">

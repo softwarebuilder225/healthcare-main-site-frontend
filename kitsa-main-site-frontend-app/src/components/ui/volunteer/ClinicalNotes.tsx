@@ -6,11 +6,18 @@ import MainCard from "@/components/ui/MainCard";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
 import { VolunteerComment } from "@/types/volunteers";
+import { downloadVolunteersReport } from "@/app/api/volunteer";
+
+interface DocumentInfo {
+  s3_key: string;
+  doc_filetype: string;
+}
 
 interface ClinicalNotesData {
   clinical_notes_date?: string;
   clinical_notes_text?: string;
   clinical_notes_display_id?: string;
+  document?: DocumentInfo;
 }
 
 interface ClinicalNotesProps {
@@ -45,6 +52,39 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
   const [isSavingObservation, setIsSavingObservation] = useState(false);
   const [observation, setObservation] = useState("");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [downloadingDocs, setDownloadingDocs] = useState<string[]>([]);
+
+  const onOpenDocument = async (record: DocumentInfo) => {
+    if (!record.s3_key) {
+      console.error("Document key not found");
+      return;
+    }
+
+    setDownloadingDocs([...downloadingDocs, record.s3_key]);
+
+    try {
+      const { data } = await downloadVolunteersReport({
+        s3_key: record.s3_key,
+      });
+      const { presigned_url } = data;
+
+      // Create a temporary anchor element and trigger click
+      const link = document.createElement("a");
+      link.href = presigned_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err: any) {
+      console.error(err);
+      console.error("Failed to open document");
+    }
+
+    setDownloadingDocs(
+      downloadingDocs.filter((item) => item === record.s3_key)
+    );
+  };
 
   useEffect(() => {
     if (searchText && textRef.current) {
@@ -155,6 +195,27 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                     ref={textRef}
                   >
                     <MainCard bgColor="bg-gray-100">
+                      {currentNotesData?.document && (
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          className={`flex items-center cursor-pointer select-none text-blue-600 hover:underline`}
+                          onClick={() =>
+                            onOpenDocument(currentNotesData.document!)
+                          }
+                        >
+                          {downloadingDocs.indexOf(
+                            currentNotesData.document.s3_key
+                          ) > -1 && (
+                            <span className="mr-2 flex items-center">
+                              <LoadingOutlined className="text-[#39e75f] text-sm" />
+                            </span>
+                          )}
+                          <span className="underline">
+                            {`View the source document (${currentNotesData.document.doc_filetype})`}
+                          </span>
+                        </div>
+                      )}
                       <HighlightWithinTextarea
                         highlight={searchText || null}
                         value={formatText(currentNotesData)}
@@ -211,6 +272,27 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                     ref={textRef}
                   >
                     <MainCard>
+                      {currentNotesData?.document && (
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          className={`flex items-center cursor-pointer select-none text-blue-600 hover:underline`}
+                          onClick={() =>
+                            onOpenDocument(currentNotesData.document!)
+                          }
+                        >
+                          {downloadingDocs.indexOf(
+                            currentNotesData.document.s3_key
+                          ) > -1 && (
+                            <span className="mr-2 flex items-center">
+                              <LoadingOutlined className="text-[#39e75f] text-sm" />
+                            </span>
+                          )}
+                          <span className="underline">
+                            {`View the source document (${currentNotesData.document.doc_filetype})`}
+                          </span>
+                        </div>
+                      )}
                       <HighlightWithinTextarea
                         highlight={searchText || null}
                         value={formatText(currentNotesData)}
