@@ -7,10 +7,14 @@ import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
 import { VolunteerComment } from "@/types/volunteers";
 import { downloadVolunteersReport } from "@/app/api/volunteer";
+import DocumentInfoBox from "@/components/ui/volunteer/DocumentInfoBox";
 
 interface DocumentInfo {
   s3_key: string;
   doc_filetype: string;
+  doc_title?: string;
+  doc_type?: string;
+  doc_date?: string;
 }
 
 interface ClinicalNotesData {
@@ -54,18 +58,16 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [downloadingDocs, setDownloadingDocs] = useState<string[]>([]);
 
-  const onOpenDocument = async (record: DocumentInfo) => {
-    if (!record.s3_key) {
+  const onOpenDocument = async (s3_key: string) => {
+    if (!s3_key) {
       console.error("Document key not found");
       return;
     }
 
-    setDownloadingDocs([...downloadingDocs, record.s3_key]);
+    setDownloadingDocs([...downloadingDocs, s3_key]);
 
     try {
-      const { data } = await downloadVolunteersReport({
-        s3_key: record.s3_key,
-      });
+      const { data } = await downloadVolunteersReport({ s3_key });
       const { presigned_url } = data;
 
       // Create a temporary anchor element and trigger click
@@ -81,9 +83,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
       console.error("Failed to open document");
     }
 
-    setDownloadingDocs(
-      downloadingDocs.filter((item) => item === record.s3_key)
-    );
+    setDownloadingDocs(downloadingDocs.filter((item) => item === s3_key));
   };
 
   useEffect(() => {
@@ -195,26 +195,14 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                     ref={textRef}
                   >
                     <MainCard bgColor="bg-gray-100">
-                      {currentNotesData?.document && (
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          className={`flex items-center cursor-pointer select-none text-blue-600 hover:underline`}
-                          onClick={() =>
-                            onOpenDocument(currentNotesData.document!)
-                          }
-                        >
-                          {downloadingDocs.indexOf(
+                      {currentNotesData?.document?.s3_key && (
+                        <DocumentInfoBox
+                          document={currentNotesData.document}
+                          isDownloading={downloadingDocs.includes(
                             currentNotesData.document.s3_key
-                          ) > -1 && (
-                            <span className="mr-2 flex items-center">
-                              <LoadingOutlined className="text-[#39e75f] text-sm" />
-                            </span>
                           )}
-                          <span className="underline">
-                            {`View the source document (${currentNotesData.document.doc_filetype})`}
-                          </span>
-                        </div>
+                          onOpenDocument={onOpenDocument}
+                        />
                       )}
                       <HighlightWithinTextarea
                         highlight={searchText || null}
@@ -272,26 +260,14 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                     ref={textRef}
                   >
                     <MainCard>
-                      {currentNotesData?.document && (
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          className={`flex items-center cursor-pointer select-none text-blue-600 hover:underline`}
-                          onClick={() =>
-                            onOpenDocument(currentNotesData.document!)
-                          }
-                        >
-                          {downloadingDocs.indexOf(
+                      {currentNotesData?.document?.s3_key && (
+                        <DocumentInfoBox
+                          document={currentNotesData.document}
+                          isDownloading={downloadingDocs.includes(
                             currentNotesData.document.s3_key
-                          ) > -1 && (
-                            <span className="mr-2 flex items-center">
-                              <LoadingOutlined className="text-[#39e75f] text-sm" />
-                            </span>
                           )}
-                          <span className="underline">
-                            {`View the source document (${currentNotesData.document.doc_filetype})`}
-                          </span>
-                        </div>
+                          onOpenDocument={onOpenDocument}
+                        />
                       )}
                       <HighlightWithinTextarea
                         highlight={searchText || null}
