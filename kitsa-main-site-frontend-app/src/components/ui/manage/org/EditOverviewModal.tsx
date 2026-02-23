@@ -48,6 +48,9 @@ export default function EditOverviewModal({
 }: EditOverviewModalProps) {
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
 
+  console.log(questions);
+  console.log(formData);
+
   // Initialize local form data only when modal opens
   React.useEffect(() => {
     if (isOpen) {
@@ -55,8 +58,7 @@ export default function EditOverviewModal({
       questions
         .filter(
           (question: any) =>
-            question.question_id !== "year_established" &&
-            !question.label?.toLowerCase().includes("year established")
+            question.question_id !== "year_established" && question.question_id !== "site_overview"
         )
         .forEach((question) => {
           sectionData[question.question_id] = formData[question.question_id];
@@ -339,25 +341,15 @@ export default function EditOverviewModal({
             <label className="block text-sm text-link-100 mb-2">{label}</label>
             <TiptapEditor
               value={value || ""}
-              onChange={(htmlContent) => {
-                // Strip HTML tags to count actual text characters
-                const textContent = htmlContent ? htmlContent.replace(/<[^>]*>/g, '') : '';
-                if (isOverviewField && textContent.length > 2600) {
-                  return; // Prevent input beyond limit
-                }
-                handleLocalInputChange(question_id, htmlContent);
-              }}
+              onChange={(htmlContent) =>
+                handleLocalInputChange(question_id, htmlContent)
+              }
               readOnly={false}
               setSelectedText={() => { }}
               setSelectedRange={() => { }}
               selectedComment={null}
               removeToolbars={true}
             />
-            {isOverviewField && (
-              <div className="mt-1 text-sm text-gray-500">
-                {value ? value.replace(/<[^>]*>/g, '').length : 0} / {maxLength} characters
-              </div>
-            )}
           </div>
         );
 
@@ -410,8 +402,7 @@ export default function EditOverviewModal({
             {questions
               .filter(
                 (question: any) =>
-                  question.question_id !== "year_established" &&
-                  !question.label?.toLowerCase().includes("year established")
+                  question.question_id !== "year_established" && question.question_id !== "site_overview"
               )
               .map((question: any) => renderFormField(question))}
           </div>
