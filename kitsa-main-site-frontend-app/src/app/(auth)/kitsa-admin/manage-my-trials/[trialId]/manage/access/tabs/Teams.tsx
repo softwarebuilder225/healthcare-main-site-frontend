@@ -356,12 +356,13 @@ export default function TeamsTab({
                                 {member.name ||
                                   member.full_name ||
                                   `User ${member.user_id}`}
+                                {member.email ? (
+                                  <span className="text-[10px] font-normal text-gray-400">{` (${member.email})`}</span>
+                                ) : null}
                               </div>
-                              {member.email && (
-                                <div className="text-[10px] text-gray-400">
-                                  {member.email}
-                                </div>
-                              )}
+                              <div className="text-[10px] text-gray-400">
+                                {member.org_name || `Org ${member.org_id}`}
+                              </div>
                             </div>
                           </div>
                           <button

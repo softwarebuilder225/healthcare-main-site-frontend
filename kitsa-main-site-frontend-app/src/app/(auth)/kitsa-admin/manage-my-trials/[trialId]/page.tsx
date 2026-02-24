@@ -88,7 +88,7 @@ export default function KitsaManagementEditMyTrialPage() {
         status: myTrial.status,
         tags: myTrial.tags,
         notes: myTrial.notes,
-        brief_title: myTrial.trial_title,
+        trial_title: myTrial.trial_title,
         conditions: myTrial.conditions,
         trial_identifiers: myTrial.trial_identifiers,
         official_title: myTrial.official_title,
@@ -183,7 +183,7 @@ export default function KitsaManagementEditMyTrialPage() {
                 />
                 <Button
                   variant="primary"
-                  title="Save"
+                  title={isSaving ? "Saving..." : "Save"}
                   onClick={handleSave}
                   disabled={isSaving || !changed}
                   endIcon={isSaving ? <LoadingOutlined /> : null}

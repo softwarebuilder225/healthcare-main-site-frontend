@@ -104,9 +104,12 @@ export default function UsersTab({
                     <div>
                       <div className="text-sm font-semibold text-gray-900">
                         {user.name || user.full_name || `User ${user.user_id}`}
+                        {user.email ? (
+                          <span className="text-xs font-normal text-gray-400">{` (${user.email})`}</span>
+                        ) : null}
                       </div>
                       <div className="text-xs text-gray-500">
-                        {user.org_name || user.email || `Org ${user.org_id}`}
+                        {user.org_name || `Org ${user.org_id}`}
                       </div>
                     </div>
                   </button>

@@ -15,10 +15,8 @@ import {
   adminGetWorkflowStagesScope,
   adminAddWorkflowStageMember,
   adminRemoveWorkflowStageMember,
-  adminListTrialUsers,
 } from "@/app/api/kitsa-admin/manage/my-trials";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
-import type { ApiUser } from "@/types/my-trial-manage";
 
 // ─── Local types ─────────────────────────────────────────────────────────────
 
@@ -72,7 +70,6 @@ export default function WorkflowTab() {
   const trialId = Number(params?.trialId);
 
   const [rows, setRows] = useState<WorkflowRow[]>([]);
-  const [allUsers, setAllUsers] = useState<ApiUser[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeRowStageId, setActiveRowStageId] = useState<number | null>(null);
   const [searchValue, setSearchValue] = useState("");
@@ -94,19 +91,7 @@ export default function WorkflowTab() {
     if (!trialId) return;
     setIsLoading(true);
     try {
-      const [stagesData, usersData] = await Promise.all([
-        adminGetWorkflowStagesScope(trialId),
-        adminListTrialUsers(trialId),
-      ]);
-
-      const usersList: ApiUser[] = Array.isArray(usersData?.users)
-        ? usersData.users
-        : Array.isArray(usersData)
-          ? usersData
-          : [];
-      setAllUsers(usersList);
-
-      const userMap = new Map(usersList.map((u) => [u.user_id, u]));
+      const stagesData = await adminGetWorkflowStagesScope(trialId);
 
       const stages: any[] = Array.isArray(stagesData?.stages)
         ? stagesData.stages
@@ -120,11 +105,10 @@ export default function WorkflowTab() {
           sectionPath: buildSectionPath(s),
           stage: s.stage_name,
           assigned: (s.assigned_members ?? []).map((m: any) => {
-            const user = userMap.get(m.user_id);
             return {
               user_id: m.user_id,
               org_id: m.org_id,
-              name: user?.name || user?.full_name || `User ${m.user_id}`,
+              name: m.name || m.full_name || `User ${m.user_id}`,
             };
           }),
         }))
