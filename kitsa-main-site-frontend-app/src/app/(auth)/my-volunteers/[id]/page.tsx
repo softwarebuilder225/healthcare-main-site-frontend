@@ -115,10 +115,15 @@ export default function VolunteerDetailPage({
     }
   };
 
-  const breadcrumbLinks = [
-    { title: "My Volunteers", to: "/my-volunteers" },
-    { title: id.toString() },
-  ];
+  const breadcrumbLinks = volunteerData
+    ? [
+        { title: "My Volunteers", to: "/my-volunteers" },
+        { title: volunteerData.source_id },
+      ]
+    : [
+        { title: "My Volunteers", to: "/my-volunteers" },
+        { title: id.toString() },
+      ];
 
   if (!loaded) {
     return (
