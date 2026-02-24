@@ -369,13 +369,7 @@ export default function EditOverviewModal({
               }}
               placeholder={`Enter ${label.toLowerCase()}`}
               fullWidth
-              maxLength={maxLength}
             />
-            {isOverviewField && (
-              <div className="mt-1 text-sm text-gray-500">
-                {currentLength} / {maxLength} characters
-              </div>
-            )}
           </div>
         );
     }
