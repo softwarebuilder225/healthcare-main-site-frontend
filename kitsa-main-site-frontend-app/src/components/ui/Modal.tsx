@@ -32,8 +32,11 @@ export interface ModalProps {
   /** Custom CSS class for the modal backdrop */
   className?: string;
 
-  /** Custom CSS class for the modal content */
+  /** Custom CSS class for the modal panel (outer wrapper) */
   contentClassName?: string;
+
+  /** Custom CSS class for the modal body (inner scrollable div) */
+  bodyClassName?: string;
 
   /** Custom CSS class for the modal header */
   headerClassName?: string;
@@ -63,6 +66,7 @@ export default function Modal({
   disableEscapeClose = false,
   className = "",
   contentClassName = "",
+  bodyClassName = "",
   headerClassName = "",
   footer,
   showHeader = true,
@@ -193,7 +197,7 @@ export default function Modal({
         )}
 
         {/* Modal Content - Scrollable */}
-        <div className="flex-1 overflow-y-auto">
+        <div className={`flex-1 overflow-y-auto ${bodyClassName}`}>
           {children}
         </div>
 

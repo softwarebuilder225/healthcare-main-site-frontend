@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { SearchOutlined } from "@ant-design/icons";
+import {
+  SearchOutlined,
+  PlusOutlined,
+  DeleteOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { UserAvatar } from "@/components/ui/Avatar";
@@ -13,6 +18,9 @@ type Props = {
   selectedUserId: number | null;
   selectedUserOrgId: number | null;
   onSelectUser: (user: ApiUser) => void;
+  removingUserId: string | null;
+  onRemoveUser: (user: ApiUser) => void;
+  onOpenAddModal: () => void;
 };
 
 export default function UsersTab({
@@ -21,6 +29,9 @@ export default function UsersTab({
   selectedUserId,
   selectedUserOrgId,
   onSelectUser,
+  removingUserId,
+  onRemoveUser,
+  onOpenAddModal,
 }: Props) {
   const [userSearch, setUserSearch] = useState("");
 
@@ -54,42 +65,77 @@ export default function UsersTab({
           <div className="flex justify-center py-8">
             <Spin />
           </div>
-        ) : filteredUsers.length === 0 ? (
-          <div className="py-6 text-center text-sm text-gray-400">
-            {users.length === 0
-              ? "No users have trial access yet"
-              : "No users match your search"}
-          </div>
         ) : (
-          filteredUsers.map((user) => (
-            <button
-              key={`${user.user_id}:${user.org_id}`}
-              type="button"
-              onClick={() => onSelectUser(user)}
-              className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${selectedUserId === user.user_id &&
-                  selectedUserOrgId === user.org_id
-                  ? "border-blue-200 bg-blue-50"
-                  : "border-transparent hover:bg-gray-50"
-                }`}
-            >
-              <UserAvatar
-                isAuthenticated={true}
-                user={{
-                  image: user.profile_photo_thumbnail_url,
-                  name: user.name || user.full_name,
-                }}
-                size="md"
-              />
-              <div>
-                <div className="text-sm font-semibold text-gray-900">
-                  {user.name || user.full_name || `User ${user.user_id}`}
-                </div>
-                <div className="text-xs text-gray-500">
-                  {user.org_name || user.email || `Org ${user.org_id}`}
-                </div>
+          <>
+            {filteredUsers.length === 0 && (
+              <div className="py-6 text-center text-sm text-gray-400">
+                {users.length === 0
+                  ? "No users have trial access yet"
+                  : "No users match your search"}
               </div>
-            </button>
-          ))
+            )}
+
+            {filteredUsers.map((user) => {
+              const userKey = `${user.user_id}:${user.org_id}`;
+              const isRemoving = removingUserId === userKey;
+              return (
+                <div
+                  key={userKey}
+                  className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition ${
+                    selectedUserId === user.user_id &&
+                    selectedUserOrgId === user.org_id
+                      ? "border-blue-200 bg-blue-50"
+                      : "border-transparent hover:bg-gray-50"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectUser(user)}
+                    className="flex flex-1 items-center gap-3 text-left"
+                  >
+                    <UserAvatar
+                      isAuthenticated={true}
+                      user={{
+                        image: user.profile_photo_thumbnail_url,
+                        name: user.name || user.full_name,
+                      }}
+                      size="md"
+                    />
+                    <div>
+                      <div className="text-sm font-semibold text-gray-900">
+                        {user.name || user.full_name || `User ${user.user_id}`}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {user.org_name || user.email || `Org ${user.org_id}`}
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isRemoving}
+                    onClick={() => onRemoveUser(user)}
+                    className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-red-200 text-red-400 hover:border-red-400 hover:text-red-600 disabled:opacity-40"
+                  >
+                    {isRemoving ? (
+                      <LoadingOutlined className="text-[10px]" />
+                    ) : (
+                      <DeleteOutlined className="text-[10px]" />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+
+            <div className="mt-2 flex justify-center">
+              <button
+                type="button"
+                onClick={onOpenAddModal}
+                className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800"
+              >
+                <PlusOutlined /> Add User
+              </button>
+            </div>
+          </>
         )}
       </div>
     </>

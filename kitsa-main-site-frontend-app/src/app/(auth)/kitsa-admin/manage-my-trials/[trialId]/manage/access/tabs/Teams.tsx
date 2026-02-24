@@ -204,13 +204,13 @@ export default function TeamsTab({
                                 {isAdding ? (
                                   <LoadingOutlined className="text-[8px]" />
                                 ) : (
-                                  <PlusOutlined className="text-[8px] text-blue-500" />
+                                  <PlusOutlined className="text-[8px] text-blue-700" />
                                 )}
                                 <div className="text-left">
                                   <div className="text-xs font-medium text-gray-700">
                                     {user.name ||
                                       user.full_name ||
-                                      `User ${user.user_id}`}
+                                      `User ${user.user_id}`} <span className="text-gray-400">{`(${user.email})`}</span>
                                   </div>
                                 </div>
                               </button>

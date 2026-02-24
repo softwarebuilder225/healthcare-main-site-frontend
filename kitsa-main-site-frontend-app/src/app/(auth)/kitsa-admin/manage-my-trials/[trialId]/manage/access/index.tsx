@@ -21,12 +21,15 @@ import {
   adminRemoveTeamMember,
   adminGetPermissionsScope,
   adminSetPermissions,
+  adminAddTrialUser,
+  adminRemoveTrialUser,
 } from "@/app/api/kitsa-admin/manage/my-trials";
 import type { PermissionComponent } from "@/app/api/kitsa-admin/manage/my-trials";
 import type { ApiUser, ApiTeamMember, ApiTeam, ScopeComponent, PermissionLevel } from "../../../../../../../types/my-trial-manage";
 import { UserAvatar } from "@/components/ui/Avatar";
 import UsersTab from "./tabs/Users";
 import TeamsTab from "./tabs/Teams";
+import AddUserModal from "./tabs/AddUserModal";
 
 // ── PermissionCheck ───────────────────────────────────────────────────────────
 
@@ -80,6 +83,10 @@ export default function AccessTab() {
   const [showAddMembers, setShowAddMembers] = useState(false);
   const [addingMemberId, setAddingMemberId] = useState<string | null>(null);
   const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
+
+  // ── Add/remove user state ─────────────────────────────────────────────────
+  const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
+  const [removingUserId, setRemovingUserId] = useState<string | null>(null);
 
   // ── Selection + tab state ─────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<"users" | "teams">("users");
@@ -262,6 +269,31 @@ export default function AccessTab() {
     }
   };
 
+  const handleUserAdded = async () => {
+    showSuccessToast("User added");
+    await loadUsers();
+  };
+
+  const handleRemoveUser = async (user: ApiUser) => {
+    if (!trialId) return;
+    const key = `${user.user_id}:${user.org_id}`;
+    setRemovingUserId(key);
+    try {
+      await adminRemoveTrialUser(trialId, user.user_id, user.org_id);
+      showSuccessToast("User removed");
+      if (selectedUserId === user.user_id && selectedUserOrgId === user.org_id) {
+        setSelectedUserId(null);
+        setSelectedUserOrgId(null);
+        setPendingComponents([]);
+      }
+      await loadUsers();
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to remove user");
+    } finally {
+      setRemovingUserId(null);
+    }
+  };
+
   const updatePermission = (
     componentType: ScopeComponent["component_type"],
     componentId: number,
@@ -362,6 +394,9 @@ export default function AccessTab() {
               selectedUserId={selectedUserId}
               selectedUserOrgId={selectedUserOrgId}
               onSelectUser={handleSelectUser}
+              removingUserId={removingUserId}
+              onRemoveUser={handleRemoveUser}
+              onOpenAddModal={() => setIsAddUserModalOpen(true)}
             />
           ) : (
             <TeamsTab
@@ -523,6 +558,14 @@ export default function AccessTab() {
           )}
         </div>
       </div>
+
+      {/* Add user modal */}
+      <AddUserModal
+        isOpen={isAddUserModalOpen}
+        trialId={trialId}
+        onClose={() => setIsAddUserModalOpen(false)}
+        onSuccess={handleUserAdded}
+      />
 
       {/* Delete team confirm modal */}
       {teamToDelete && (

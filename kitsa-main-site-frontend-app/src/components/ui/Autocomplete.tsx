@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 import { twMerge } from "tailwind-merge";
-import { default as ReactSelect } from "react-select";
+import { default as ReactSelect, components } from "react-select";
 import Spin from "./Spin";
 
 // Update AutocompleteProps
@@ -19,12 +19,16 @@ interface AutocompleteProps {
   loading?: boolean;
   getOptionLabel?: (option: any) => string;
   onInputChange?: (query: string) => void;
+  inputValue?: string;
   onSelect?: (option: any) => void;
   minLength?: number;
   renderOption?: (option: any) => React.ReactNode;
   menuPortalTarget?: HTMLElement | null;
   styles?: any;
   placeholderFontSize?: string | number; // Font size for placeholder text (default: 14px)
+  onMenuScrollToBottom?: () => void;
+  menuFooter?: React.ReactNode;
+  filterOption?: (option: any, inputValue: string) => boolean;
 }
 
 // Simple spinner
@@ -53,6 +57,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       menuPortalTarget,
       styles,
       placeholderFontSize = "14px",
+      menuFooter,
       ...otherProps
     },
     ref
@@ -217,6 +222,17 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
         </div>
       ) : null;
 
+    const MenuList = (props: any) => (
+      <components.MenuList {...props}>
+        {props.children}
+        {menuFooter ? (
+          <div className="px-3 py-2 border-t border-gray-100">
+            {menuFooter}
+          </div>
+        ) : null}
+      </components.MenuList>
+    );
+
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
@@ -239,6 +255,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
             ClearIndicator: () => null,
             LoadingIndicator,
             Option,
+            MenuList,
           }}
           isLoading={loading}
           isDisabled={isDisabled}
