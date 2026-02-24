@@ -24,6 +24,7 @@ const ListVolunteersSchema = Yup.object().shape({
   medications_not: Yup.boolean().optional().nullable(),
   last_seen_days: Yup.number().optional().nullable(),
   volunteer_name: Yup.string().optional().nullable(),
+  volunteer_id: Yup.string().optional().nullable(),
 });
 
 const ExecuteVolunteersQueriesSchema = Yup.object().shape({
@@ -123,6 +124,7 @@ export const listVolunteers = async (data: any) => {
       medications_not: data?.medications_not,
       last_seen_days: data?.last_seen_days,
       volunteer_name: data?.volunteer_name,
+      volunteer_id: data?.volunteer_id,
     };
     const response = await apiClient.get("/volunteers/list", { params });
     return handleApiResponse(response);
