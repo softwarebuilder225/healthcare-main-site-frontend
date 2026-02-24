@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   UserOutlined,
@@ -16,12 +16,12 @@ import {
   adminListTrialUsers,
   adminListTeams,
   adminCreateTeam,
+  adminUpdateTeam,
   adminDeleteTeam,
   adminAddTeamMember,
   adminRemoveTeamMember,
   adminGetPermissionsScope,
   adminSetPermissions,
-  adminAddTrialUser,
   adminRemoveTrialUser,
 } from "@/app/api/kitsa-admin/manage/my-trials";
 import type { PermissionComponent } from "@/app/api/kitsa-admin/manage/my-trials";
@@ -178,14 +178,6 @@ export default function AccessTab() {
   );
   const selectedTeam = teams.find((t) => t.id === selectedTeamId);
 
-  const availableTeamMembers = useMemo(() => {
-    if (!selectedTeam) return [];
-    const memberKeys = new Set(
-      selectedTeam.members.map((m) => `${m.user_id}:${m.org_id}`)
-    );
-    return users.filter((u) => !memberKeys.has(`${u.user_id}:${u.org_id}`));
-  }, [selectedTeam, users]);
-
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleSelectUser = (user: ApiUser) => {
@@ -196,6 +188,7 @@ export default function AccessTab() {
   };
 
   const handleSelectTeam = (team: ApiTeam) => {
+    if (selectedTeamId === team.id) return;
     setSelectedTeamId(team.id);
     setSelectedUserId(null);
     setSelectedUserOrgId(null);
@@ -216,6 +209,19 @@ export default function AccessTab() {
       showErrorToast(err?.message || "Failed to create team");
     } finally {
       setIsCreatingTeam(false);
+    }
+  };
+
+  const handleUpdateTeamName = async (teamId: number, name: string) => {
+    if (!trialId) return;
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    try {
+      await adminUpdateTeam(teamId, trialId, { name: trimmed });
+      showSuccessToast("Team updated successfully");
+      await loadTeams();
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to update team");
     }
   };
 
@@ -404,7 +410,7 @@ export default function AccessTab() {
               isTeamsLoading={isTeamsLoading}
               selectedTeamId={selectedTeamId}
               onSelectTeam={handleSelectTeam}
-              availableTeamMembers={availableTeamMembers}
+              onUpdateTeamName={handleUpdateTeamName}
               showAddMembers={showAddMembers}
               setShowAddMembers={setShowAddMembers}
               addingMemberId={addingMemberId}

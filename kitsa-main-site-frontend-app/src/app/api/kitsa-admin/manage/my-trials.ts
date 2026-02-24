@@ -1167,6 +1167,7 @@ export const adminUpdateTeam = async (
 
   const response = await apbApiClient.put(`/manage/access/teams/${team_id}`, {
     trial_id,
+    team_id,
     ...data,
   });
 

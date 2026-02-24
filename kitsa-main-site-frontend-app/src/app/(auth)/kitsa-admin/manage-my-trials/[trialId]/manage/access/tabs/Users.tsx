@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import {
   SearchOutlined,
   PlusOutlined,
-  DeleteOutlined,
+  CloseOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
 import TextField from "@/components/ui/TextField";
@@ -114,12 +114,12 @@ export default function UsersTab({
                     type="button"
                     disabled={isRemoving}
                     onClick={() => onRemoveUser(user)}
-                    className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-red-200 text-red-400 hover:border-red-400 hover:text-red-600 disabled:opacity-40"
+                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-red-200 text-red-400 hover:border-red-400 hover:text-red-600 disabled:opacity-40"
                   >
                     {isRemoving ? (
                       <LoadingOutlined className="text-[10px]" />
                     ) : (
-                      <DeleteOutlined className="text-[10px]" />
+                      <CloseOutlined className="text-[10px]" />
                     )}
                   </button>
                 </div>
