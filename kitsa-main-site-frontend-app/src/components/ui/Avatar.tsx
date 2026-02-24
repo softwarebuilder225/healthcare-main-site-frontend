@@ -22,11 +22,29 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         ? "h-11 w-11 text-sm"
         : "h-10 w-10 text-sm";
 
+  const resolvedImage = user?.image || "";
+  const normalizedImage =
+    resolvedImage && !/^(https?:)?\/\//.test(resolvedImage)
+      ? `/${resolvedImage.replace(/^\/+/, "")}`
+      : resolvedImage;
+  const shouldProxyImage =
+    !!normalizedImage &&
+    !normalizedImage.startsWith("/api/proxy/image-proxy?url=") &&
+    !normalizedImage.startsWith("data:") &&
+    !normalizedImage.startsWith("blob:") &&
+    (normalizedImage.includes("/public/") ||
+      normalizedImage.includes("/authenticated/") ||
+      normalizedImage.includes("cloudfront.net") ||
+      /^(https?:)?\/\//.test(normalizedImage));
+  const imageSrc = shouldProxyImage
+    ? `/api/proxy/image-proxy?url=${encodeURIComponent(normalizedImage)}`
+    : normalizedImage;
+
   if (isAuthenticated && user) {
     if (user.image) {
       return (
         <ProfileImage
-          src={user.image}
+          src={imageSrc}
           fallbackSrc="/images/profile.png"
           alt={user.name || "Profile"}
           className={`${dim} rounded-full object-cover flex-shrink-0 transition-all duration-200`}

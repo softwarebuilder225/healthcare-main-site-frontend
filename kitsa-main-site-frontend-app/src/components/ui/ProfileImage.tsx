@@ -31,13 +31,23 @@ export default function ProfileImage({
       return;
     }
 
-    // Check if this is a CloudFront authenticated URL
-    if (
-      src.includes("cloudfront.net") &&
-      (src.includes("/authenticated/") || src.includes("/public/"))
-    ) {
-      // Route through our image proxy for authenticated CloudFront URLs
-      const proxyUrl = `/api/proxy/image-proxy?url=${encodeURIComponent(src)}`;
+    const normalizedSrc =
+      src && !/^(https?:)?\/\//.test(src)
+        ? `/${src.replace(/^\/+/, "")}`
+        : src;
+
+    // Check if this should be routed through the image proxy
+    const shouldProxyImage =
+      (normalizedSrc.includes("/authenticated/") ||
+        normalizedSrc.includes("/public/") ||
+        normalizedSrc.includes("cloudfront.net")) &&
+      !normalizedSrc.startsWith("/api/proxy/image-proxy?url=") &&
+      !normalizedSrc.startsWith("data:") &&
+      !normalizedSrc.startsWith("blob:");
+
+    if (shouldProxyImage) {
+      // Route through our image proxy for authenticated/public URLs
+      const proxyUrl = `/api/proxy/image-proxy?url=${encodeURIComponent(normalizedSrc)}`;
 
       fetch(proxyUrl, {
         credentials: "include", // Include cookies for authentication
@@ -84,7 +94,7 @@ export default function ProfileImage({
         });
     } else {
       // Use the URL directly for non-authenticated images
-      setImageSrc(src);
+      setImageSrc(normalizedSrc);
       setLoading(false);
     }
 
