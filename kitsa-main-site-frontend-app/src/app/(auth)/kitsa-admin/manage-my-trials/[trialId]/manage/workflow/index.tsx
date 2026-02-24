@@ -15,9 +15,8 @@ import {
   adminGetWorkflowStagesScope,
   adminAddWorkflowStageMember,
   adminRemoveWorkflowStageMember,
-  adminListTrialUsers,
 } from "@/app/api/kitsa-admin/manage/my-trials";
-import type { ApiUser } from "@/types/my-trial-manage";
+import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 
 // ─── Local types ─────────────────────────────────────────────────────────────
 
@@ -32,6 +31,26 @@ type WorkflowRow = {
   sectionPath: string;
   stage: string;
   assigned: WorkflowAssignee[];
+};
+
+type OrgWithUsers = {
+  org_id: number | string;
+  name: string;
+  users: {
+    user_id: number;
+    name?: string;
+    full_name?: string;
+    email?: string;
+  }[];
+};
+
+type OrgUser = {
+  user_id: number;
+  org_id: number;
+  org_name?: string;
+  name?: string;
+  full_name?: string;
+  email?: string;
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -51,7 +70,6 @@ export default function WorkflowTab() {
   const trialId = Number(params?.trialId);
 
   const [rows, setRows] = useState<WorkflowRow[]>([]);
-  const [allUsers, setAllUsers] = useState<ApiUser[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeRowStageId, setActiveRowStageId] = useState<number | null>(null);
   const [searchValue, setSearchValue] = useState("");
@@ -60,6 +78,12 @@ export default function WorkflowTab() {
   const [addingKey, setAddingKey] = useState<string | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
+  const [orgUsers, setOrgUsers] = useState<OrgUser[]>([]);
+  const [isOrgUsersLoading, setIsOrgUsersLoading] = useState(false);
+  const [orgUsersPage, setOrgUsersPage] = useState(0);
+  const [orgUsersHasNext, setOrgUsersHasNext] = useState(false);
+  const [isOrgUsersLoadingMore, setIsOrgUsersLoadingMore] = useState(false);
+
   const activeRow = rows.find((r) => r.stageId === activeRowStageId) ?? null;
 
   // ── Load stages + users in parallel ────────────────────────────────────────
@@ -67,19 +91,7 @@ export default function WorkflowTab() {
     if (!trialId) return;
     setIsLoading(true);
     try {
-      const [stagesData, usersData] = await Promise.all([
-        adminGetWorkflowStagesScope(trialId),
-        adminListTrialUsers(trialId),
-      ]);
-
-      const usersList: ApiUser[] = Array.isArray(usersData?.users)
-        ? usersData.users
-        : Array.isArray(usersData)
-          ? usersData
-          : [];
-      setAllUsers(usersList);
-
-      const userMap = new Map(usersList.map((u) => [u.user_id, u]));
+      const stagesData = await adminGetWorkflowStagesScope(trialId);
 
       const stages: any[] = Array.isArray(stagesData?.stages)
         ? stagesData.stages
@@ -93,11 +105,10 @@ export default function WorkflowTab() {
           sectionPath: buildSectionPath(s),
           stage: s.stage_name,
           assigned: (s.assigned_members ?? []).map((m: any) => {
-            const user = userMap.get(m.user_id);
             return {
               user_id: m.user_id,
               org_id: m.org_id,
-              name: user?.name || user?.full_name || `User ${m.user_id}`,
+              name: m.name || m.full_name || `User ${m.user_id}`,
             };
           }),
         }))
@@ -116,15 +127,64 @@ export default function WorkflowTab() {
   // ── Available users for the add-assignee dropdown ──────────────────────────
   const availableAssignees = useMemo(() => {
     if (!activeRow) return [];
-    const assignedIds = new Set(activeRow.assigned.map((a) => a.user_id));
-    const kw = searchValue.toLowerCase().trim();
-    return allUsers.filter((u) => {
-      if (assignedIds.has(u.user_id)) return false;
-      const name = (u.name || u.full_name || "").toLowerCase();
-      if (kw && !name.includes(kw)) return false;
-      return true;
-    });
-  }, [activeRow, allUsers, searchValue]);
+    const assignedKeys = new Set(
+      activeRow.assigned.map((a) => `${a.user_id}:${a.org_id}`)
+    );
+    return orgUsers.filter((u) => !assignedKeys.has(`${u.user_id}:${u.org_id}`));
+  }, [activeRow, orgUsers]);
+
+  const loadOrgUsers = useCallback(
+    async (pageNum: number, append: boolean, keyword: string) => {
+      if (append) setIsOrgUsersLoadingMore(true);
+      else setIsOrgUsersLoading(true);
+      try {
+        const params: any = { page: pageNum, limit: 10, kitsa_admin: true };
+        const trimmed = keyword.trim();
+        if (trimmed) params.name = trimmed;
+        const res = await getOrgUsers(params);
+        const data = res?.data as {
+          organizations?: OrgWithUsers[];
+          pagination?: { has_next: boolean };
+        };
+        const organizations = Array.isArray(data?.organizations)
+          ? data.organizations
+          : [];
+        const entries: OrgUser[] = [];
+        for (const org of organizations) {
+          if (org.org_id === "no_org") continue;
+          const orgId =
+            typeof org.org_id === "number" ? org.org_id : Number(org.org_id);
+          if (!orgId) continue;
+          for (const user of org.users || []) {
+            entries.push({
+              user_id: user.user_id,
+              org_id: orgId,
+              org_name: org.name,
+              name: user.name,
+              full_name: user.full_name,
+              email: user.email,
+            });
+          }
+        }
+        const seen = new Set<string>();
+        const deduped = entries.filter((e) => {
+          const key = `${e.user_id}:${e.org_id}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        setOrgUsers((prev) => (append ? [...prev, ...deduped] : deduped));
+        setOrgUsersHasNext(Boolean(data?.pagination?.has_next));
+        setOrgUsersPage(pageNum);
+      } catch (err: any) {
+        console.error("Failed to load users:", err);
+      } finally {
+        if (append) setIsOrgUsersLoadingMore(false);
+        else setIsOrgUsersLoading(false);
+      }
+    },
+    []
+  );
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleRemoveAssignment = async (
@@ -150,8 +210,8 @@ export default function WorkflowTab() {
     }
   };
 
-  const handleAddAssignment = async (stageId: number, user: ApiUser) => {
-    const key = `${stageId}-${user.user_id}`;
+  const handleAddAssignment = async (stageId: number, user: OrgUser) => {
+    const key = `${stageId}-${user.user_id}:${user.org_id}`;
     setAddingKey(key);
     try {
       await adminAddWorkflowStageMember(stageId, trialId, [
@@ -185,6 +245,27 @@ export default function WorkflowTab() {
   const toggleAddAssignee = (stageId: number) => {
     setActiveRowStageId((prev) => (prev === stageId ? null : stageId));
     setSearchValue("");
+    setOrgUsers([]);
+    setOrgUsersPage(0);
+    setOrgUsersHasNext(false);
+  };
+
+  useEffect(() => {
+    if (!activeRowStageId) return;
+    const handle = setTimeout(() => {
+      loadOrgUsers(0, false, searchValue);
+    }, 300);
+    return () => clearTimeout(handle);
+  }, [activeRowStageId, searchValue, loadOrgUsers]);
+
+  const handleUsersScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    if (isOrgUsersLoading || isOrgUsersLoadingMore || !orgUsersHasNext) return;
+    const target = event.currentTarget;
+    const nearBottom =
+      target.scrollTop + target.clientHeight >= target.scrollHeight - 8;
+    if (nearBottom) {
+      loadOrgUsers(orgUsersPage + 1, true, searchValue);
+    }
   };
 
   // ── Click-outside / Escape for dropdown ────────────────────────────────────
@@ -302,7 +383,7 @@ export default function WorkflowTab() {
                         </button>
 
                         {activeRowStageId === row.stageId ? (
-                          <div className="absolute left-0 top-full z-20 mt-2 w-[240px] rounded-xl border border-gray-200 bg-white shadow-lg">
+                          <div className="absolute left-0 top-full z-20 mt-2 w-[300px] rounded-xl border border-gray-200 bg-white shadow-lg">
                             <div className="p-2">
                               <TextField
                                 placeholder="Search..."
@@ -313,33 +394,58 @@ export default function WorkflowTab() {
                                 icon={<SearchOutlined />}
                               />
                             </div>
-                            <div className="max-h-48 overflow-y-auto border-t border-gray-100 py-1">
-                              {availableAssignees.length === 0 ? (
+                            <div
+                              className="max-h-48 overflow-y-auto border-t border-gray-100 py-1"
+                              onScroll={handleUsersScroll}
+                            >
+                              {isOrgUsersLoading ? (
+                                <div className="flex justify-center px-3 py-2">
+                                  <Spin size="small" />
+                                </div>
+                              ) : availableAssignees.length === 0 ? (
                                 <div className="px-3 py-2 text-xs text-gray-500">
                                   No matches found.
                                 </div>
                               ) : (
-                                availableAssignees.map((user) => {
-                                  const isAdding = addingKey === `${row.stageId}-${user.user_id}`;
-                                  return (
-                                    <button
-                                      key={user.user_id}
-                                      type="button"
-                                      onClick={() => handleAddAssignment(row.stageId, user)}
-                                      disabled={addingKey !== null}
-                                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                                    >
-                                      {isAdding ? (
-                                        <LoadingOutlined className="animate-spin text-blue-500" />
-                                      ) : (
-                                        <UserOutlined className="text-blue-500" />
-                                      )}
-                                      <span>
-                                        {user.name || user.full_name || `User ${user.user_id}`}
-                                      </span>
-                                    </button>
-                                  );
-                                })
+                                <>
+                                  {availableAssignees.map((user) => {
+                                    const isAdding =
+                                      addingKey === `${row.stageId}-${user.user_id}:${user.org_id}`;
+                                    return (
+                                      <button
+                                        key={`${user.user_id}:${user.org_id}`}
+                                        type="button"
+                                        onClick={() => handleAddAssignment(row.stageId, user)}
+                                        disabled={addingKey !== null}
+                                        className="flex w-full items-start gap-2 px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                                      >
+                                        {isAdding ? (
+                                          <LoadingOutlined className="animate-spin text-blue-500 mt-0.5" />
+                                        ) : (
+                                          <PlusOutlined className="text-blue-500 mt-0.5" />
+                                        )}
+                                        <span className="flex flex-col">
+                                          <span>
+                                            {user.name || user.full_name || `User ${user.user_id}`}
+                                            {user.email ? (
+                                              <span className="text-gray-400">{` (${user.email})`}</span>
+                                            ) : null}
+                                          </span>
+                                          {user.org_name ? (
+                                            <span className="text-[10px] text-gray-400">
+                                              {user.org_name}
+                                            </span>
+                                          ) : null}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                  {isOrgUsersLoadingMore ? (
+                                    <div className="flex justify-center px-3 py-2">
+                                      <Spin size="small" />
+                                    </div>
+                                  ) : null}
+                                </>
                               )}
                             </div>
                           </div>

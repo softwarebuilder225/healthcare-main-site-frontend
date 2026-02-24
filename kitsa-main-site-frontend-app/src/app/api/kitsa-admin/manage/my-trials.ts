@@ -423,7 +423,7 @@ export const adminListMyTrials = async (params: {
       queryParams["tags[]"] = params.tags;
     }
 
-    const response = await apbApiClient.get("/my-trials/list", {
+    const response = await apbApiClient.get("/manage/my-trials/list", {
       params: queryParams,
     });
 
@@ -447,7 +447,7 @@ export const adminListMyTrials = async (params: {
 export const adminGetTrialDetail = async (my_trials_id: number) => {
   await trialDetailSchema.validate({ my_trials_id });
   const response = await apbApiClient.get(
-    `/my-trials/detail/${my_trials_id}`
+    `/manage/my-trials/detail/${my_trials_id}`
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to fetch trial detail");
@@ -463,6 +463,7 @@ export const adminEditTrial = async (
     tags?: string[];
     notes?: string;
     trial_identifiers?: string[];
+    trial_title?: string;
     official_title?: string;
     brief_title?: string;
     conditions?: string[];
@@ -477,10 +478,11 @@ export const adminEditTrial = async (
     detailed_description?: string;
   }
 ) => {
-  await editTrialSchema.validate({ my_trials_id, ...data });
+  const payload = { my_trials_id, ...data };
+  await editTrialSchema.validate(payload);
   const response = await apbApiClient.put(
-    `/my-trials/edit/${my_trials_id}`,
-    data
+    `/manage/my-trials/edit/${my_trials_id}`,
+    payload
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to edit trial");
@@ -501,7 +503,7 @@ export const adminUpdateTrial = async (
   const payload = { my_trials_id, ...data };
   await updateTrialSchema.validate(payload);
   const response = await apbApiClient.put(
-    `/my-trials/update/${my_trials_id}`,
+    `/manage/my-trials/update/${my_trials_id}`,
     payload
   );
   if (response.data?.status === "error") {
@@ -1167,6 +1169,7 @@ export const adminUpdateTeam = async (
 
   const response = await apbApiClient.put(`/manage/access/teams/${team_id}`, {
     trial_id,
+    team_id,
     ...data,
   });
 
