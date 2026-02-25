@@ -16,16 +16,18 @@ const contactEntrySchema = Yup.object({
     .max(100, "Name must not exceed 100 characters")
     .optional(),
   role: Yup.string()
-    .max(100, "Role must not exceed 100 characters")
+    .max(50, "Role must not exceed 50 characters")
     .optional(),
   email: Yup.string()
+    .max(50, "Email must not exceed 50 characters")
     .test("email-format", "Must be a valid email address", function (value) {
       if (!value || !value.trim()) return true;
       return validateEmail(value);
     })
     .optional(),
   phone: Yup.string()
-    .max(50, "Phone must not exceed 50 characters")
+    .max(15, "Phone must not exceed 15 digits")
+    .matches(/^\d*$/, "Phone must contain numbers only")
     .optional(),
 });
 

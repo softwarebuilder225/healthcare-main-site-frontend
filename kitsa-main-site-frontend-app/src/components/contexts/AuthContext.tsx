@@ -19,6 +19,7 @@ import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { clearAccessibleAppsCache } from "@/utils/appPermissions";
 import { websiteWebSocketService } from "@/services/websocket";
+import { dispatchActiveOrgUpdated } from "@/utils/activeOrgEvent";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -96,9 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }))
         )
       );
-      // Dispatch event to notify Header component to update
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+        dispatchActiveOrgUpdated();
       }
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
@@ -121,9 +121,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoadingUserData(false);
     await clearLocalStorage();
 
-    // Dispatch event to notify Header component to clear active org state
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+      dispatchActiveOrgUpdated();
     }
   };
 

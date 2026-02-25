@@ -48,9 +48,6 @@ export default function EditOverviewModal({
 }: EditOverviewModalProps) {
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
 
-  console.log(questions);
-  console.log(formData);
-
   // Initialize local form data only when modal opens
   React.useEffect(() => {
     if (isOpen) {

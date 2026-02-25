@@ -46,8 +46,6 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   const orgOverview =
     qaData?.basic_information?.org_overview || qaData?.org_overview;
 
-  console.log(qaData);
-
   // Check if coordinates are valid
   const hasValidCoordinates = useMemo(() => {
     return (
@@ -244,11 +242,10 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
               <button
                 key={index}
                 onClick={() => goToSlide(index)}
-                className={`w-2 h-2 rounded-full transition-all duration-200 ${
-                  index === currentIndex
+                className={`w-2 h-2 rounded-full transition-all duration-200 ${index === currentIndex
                     ? "bg-white scale-125"
                     : "bg-white/50 hover:bg-white/75"
-                }`}
+                  }`}
                 aria-label={`Go to slide ${index + 1}`}
               />
             ))}
