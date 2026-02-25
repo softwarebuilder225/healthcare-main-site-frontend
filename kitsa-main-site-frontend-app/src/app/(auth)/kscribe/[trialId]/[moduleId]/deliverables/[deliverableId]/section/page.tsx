@@ -2,35 +2,29 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  DeleteOutlined,
   SaveOutlined,
   LoadingOutlined,
-  TeamOutlined,
 } from "@ant-design/icons";
-import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import { getKScribeSections } from "@/app/api/kscribe";
 import {
   getTrialDetail,
   getTrialDeliverables,
   updateDeliverable,
-  getSectionsForDeliverable,
   updateSection,
-  deleteSection,
 } from "@/app/api/my-trials/apb";
 import type { MyTrial } from "@/types/my-trials";
 import { DeliverableSection } from "@/types/my-trials";
-import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 
@@ -39,6 +33,7 @@ export default function ProtocolFeasibilityPage() {
   const params = useParams();
 
   const trialId = params.trialId as string;
+  const moduleId = params.moduleId as string;
   const deliverableId = params.deliverableId as string;
 
   const [myTrialDetails, setMyTrialDetails] = useState<MyTrial | null>(null);
@@ -46,10 +41,6 @@ export default function ProtocolFeasibilityPage() {
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<DeliverableSection[]>([]);
-  const [selectedSection, setSelectedSection] =
-    useState<DeliverableSection | null>(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
   const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
@@ -80,7 +71,7 @@ export default function ProtocolFeasibilityPage() {
             title={row.title}
             onClick={() => {
               router.push(
-                `/kscribe/${trialId}/deliverables/${deliverableId}/section/${row.id}/analysis`
+                `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section/${row.id}/analysis`
               );
             }}
             className="whitespace-nowrap shadow-md"
@@ -139,53 +130,6 @@ export default function ProtocolFeasibilityPage() {
         />
       ),
       width: "300px",
-    },
-    {
-      label: "Action",
-      accessor: "action",
-      renderCell: (row: DeliverableSection) => {
-        const buttons = [
-          {
-            icon: (
-              <Icon
-                icon="bi:pencil-square"
-                color="#1890ff"
-                width="14"
-                height="14"
-              />
-            ),
-            onClick: () => {
-              router.push(
-                `/kscribe/${trialId}/deliverables/${deliverableId}/section/${row.id}`
-              );
-            },
-            ariaLabel: "section-edit",
-            title: "Edit Section",
-          },
-          {
-            icon: <TeamOutlined className="text-[#1890ff]" />,
-            onClick: () => {
-              router.push(
-                `/kscribe/${trialId}/deliverables/${deliverableId}/section/${row.id}/workflow`
-              );
-            },
-            ariaLabel: "workflow-edit",
-            title: "Manage Workflow",
-          },
-        ];
-        if (isKitsaAdmin) {
-          buttons.push({
-            icon: <DeleteOutlined className="text-[#EF4444]" />,
-            onClick: () => {
-              setSelectedSection(row);
-              setShowDeleteModal(true);
-            },
-            ariaLabel: "section-delete",
-            title: "Delete Section",
-          });
-        }
-        return <ActionCell buttons={buttons} />;
-      },
     },
   ];
 
@@ -248,11 +192,28 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchMyTrialsSectionDashboard = async () => {
     try {
-      const responseData = await getSectionsForDeliverable(
-        parseInt(deliverableId, 10)
-      );
-      setSections((responseData?.content as DeliverableSection[]) || []);
-      const knowledgeBaseSection = responseData?.virtual?.find(
+      const responseData = await getKScribeSections({
+        trial_id: parseInt(trialId, 10),
+        module_id: parseInt(moduleId, 10),
+        deliverable_id: parseInt(deliverableId, 10),
+      });
+
+      const mappedSections: DeliverableSection[] = (responseData?.sections || [])
+        .map((section: any) => ({
+          id: section.id,
+          deliverable_id: parseInt(deliverableId, 10),
+          section_type: section.section_type,
+          section_number: section.sequence_order?.toString() || "",
+          title: section.section_name,
+          status: section.status,
+          tags: section.tags || [],
+          notes: section.section_description ?? null,
+          created_at: "",
+          updated_at: "",
+        }));
+
+      setSections(mappedSections);
+      const knowledgeBaseSection = mappedSections.find(
         (section: DeliverableSection) =>
           section.section_type === "knowledge_base"
       );
@@ -284,65 +245,12 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const handleDeleteSection = async () => {
-    if (!selectedSection) return;
-    setIsDeleting(true);
-    deleteSection(parseInt(deliverableId, 10), selectedSection.id)
-      .then(
-        ({
-          deleted_section_id: sectionId,
-          deleted_section_title: sectionTitle,
-        }) => {
-          setSections((prev) => prev.filter((s) => s.id !== sectionId));
-          showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
-        }
-      )
-      .catch((error) => {
-        console.error(error?.message || "Failed to delete section.");
-      })
-      .finally(() => {
-        setIsDeleting(false);
-        setShowDeleteModal(false);
-      });
-  };
-
-  const downloadProtocolFile = async (id: string, title: string) => {
-    try {
-      let response;
-
-      if (trialId === "1" && deliverableId === "15") {
-        response = await fetch("/data/KIT-188_Complete_CSR.docx");
-      } else if (trialId === "1" && deliverableId === "29") {
-        response = await fetch("/data/KIT188_Complete_Clinical_Protocol.docx");
-      } else {
-        response = await fetch("/data/Protocol_Template.docx");
-      }
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch the protocol file");
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${id}-${title}.docx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      showSuccessToast("Protocol file downloaded successfully");
-    } catch (error: any) {
-      console.error("Failed to download protocol file: " + error.message);
-    }
-  };
 
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: (myTrialDetails?.trial_id ?? String(trialId)) + " (Deliverables)",
-      to: `/kscribe/${trialId}/deliverables`,
+      title: (myTrialDetails?.trial_id || myTrialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     {
       title: "Sections",
@@ -361,8 +269,8 @@ export default function ProtocolFeasibilityPage() {
             !myTrialDetails
               ? undefined
               : myTrialDetails.trial_title
-                ? `${myTrialDetails.trial_id}: ${myTrialDetails.trial_title}`
-                : myTrialDetails.trial_id
+                ? `${myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)}: ${myTrialDetails.trial_title}`
+                : myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)
           }
           subheading={currentDeliverable?.name || ""}
         />
@@ -402,17 +310,7 @@ export default function ProtocolFeasibilityPage() {
                 title="Add Context"
                 onClick={() => {
                   router.push(
-                    `/kscribe/${trialId}/deliverables/${deliverableId}/trial-contexts`
-                  );
-                }}
-              />
-
-              <Button
-                variant="primary"
-                title="Add Section"
-                onClick={() => {
-                  router.push(
-                    `/kscribe/${trialId}/deliverables/${deliverableId}/section/new`
+                    `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/trial-contexts`
                   );
                 }}
               />
@@ -423,7 +321,7 @@ export default function ProtocolFeasibilityPage() {
                 onClick={() => {
                   if (knowledgeBaseId) {
                     router.push(
-                      `/kscribe/${trialId}/deliverables/${deliverableId}/knowledge_base/${knowledgeBaseId}`
+                      `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/knowledge_base/${knowledgeBaseId}`
                     );
                   } else {
                     console.error("Knowledge Base section not found");
@@ -510,16 +408,6 @@ export default function ProtocolFeasibilityPage() {
           onRemoveFilter={() => { }}
         />
       </MainCard>
-      {selectedSection && (
-        <ConfirmModal
-          isOpen={showDeleteModal}
-          onClose={() => setShowDeleteModal(false)}
-          title="Confirm to delete"
-          description={`Are you sure to delete the ${selectedSection.title} section?`}
-          loading={isDeleting}
-          onConfirm={handleDeleteSection}
-        />
-      )}
     </div>
   );
 }
