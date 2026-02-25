@@ -91,9 +91,9 @@ export default function MyTrialDeliverablesPage() {
           id: d.id,
           deliverable_uq_id: String(d.id),
           name: d.deliverable_name,
-          description: d.description,
+          description: d.deliverable_description ?? d.description,
           stage: d.stage,
-          category: d.deliverable_type,
+          category: d.category,
           notes: d.notes ?? null,
           tags: d.tags || [],
           status: d.status,
@@ -187,17 +187,19 @@ export default function MyTrialDeliverablesPage() {
           />
         );
       },
-      width: "320px",
+      width: "220px",
       sortable: true,
     },
     {
       label: "Description",
       accessor: "description",
-      renderCell: (row: DeliverableRow) => (
-        <span className="text-sm text-gray-800">{row.description || ""}</span>
+      renderCell: (row: DeliverableRow, value: any) => (
+        <span className="text-sm text-gray-800">
+          {value || (row as any).deliverable_description || row.description || ""}
+        </span>
       ),
       sortable: true,
-      width: "320px",
+      width: "450px",
     },
     {
       label: "Regulatory Stage",
@@ -206,7 +208,6 @@ export default function MyTrialDeliverablesPage() {
         <span className="text-sm text-gray-800">{row.stage || ""}</span>
       ),
       sortable: true,
-      width: "120px",
     },
     {
       label: "Category",
@@ -215,7 +216,7 @@ export default function MyTrialDeliverablesPage() {
         <span className="text-sm text-gray-800">{row.category || ""}</span>
       ),
       sortable: true,
-      width: "100px",
+      width: "150px",
     },
     {
       label: "Status",
@@ -267,7 +268,7 @@ export default function MyTrialDeliverablesPage() {
         />
       ),
       sortable: true,
-      width: "450px",
+      width: "250px",
     },
     {
       label: "Tags",
