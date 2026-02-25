@@ -199,7 +199,7 @@ export default function MyTrialDeliverablesPage() {
         </span>
       ),
       sortable: true,
-      width: "500px",
+      width: "450px",
     },
     {
       label: "Regulatory Stage",
@@ -208,7 +208,6 @@ export default function MyTrialDeliverablesPage() {
         <span className="text-sm text-gray-800">{row.stage || ""}</span>
       ),
       sortable: true,
-      width: "120px",
     },
     {
       label: "Category",
@@ -217,7 +216,7 @@ export default function MyTrialDeliverablesPage() {
         <span className="text-sm text-gray-800">{row.category || ""}</span>
       ),
       sortable: true,
-      width: "100px",
+      width: "150px",
     },
     {
       label: "Status",
@@ -269,7 +268,7 @@ export default function MyTrialDeliverablesPage() {
         />
       ),
       sortable: true,
-      width: "450px",
+      width: "250px",
     },
     {
       label: "Tags",
