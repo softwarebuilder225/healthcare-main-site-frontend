@@ -46,8 +46,9 @@ const UpdateOrgContactSchema = Yup.object().shape({
       if (value === null || value === undefined || value === "") return true;
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     }),
-  primary_contact_info: Yup.object().optional(),
-  secondary_contact_info: Yup.object().optional(),
+  // Accept array of contacts or single object (legacy) for backward compatibility
+  primary_contact_info: Yup.mixed().optional(),
+  secondary_contact_info: Yup.mixed().optional(),
 });
 
 const UpdateOrgInfoSchema = Yup.object().shape({
@@ -166,8 +167,9 @@ export const updateOrgContact = async (data: {
   website_url?: string;
   phone?: string;
   email?: string | null;
-  primary_contact_info?: Record<string, any>;
-  secondary_contact_info?: Record<string, any>;
+  // JSON object with numeric keys only, e.g. { "0": { name, role, email, phone }, "1": {...} }
+  primary_contact_info?: Record<string, { name?: string; role?: string; email?: string | null; phone?: string }>;
+  secondary_contact_info?: Record<string, { name?: string; role?: string; email?: string | null; phone?: string }>;
 }) => {
   try {
     const { org_id, ...contactData } = data;

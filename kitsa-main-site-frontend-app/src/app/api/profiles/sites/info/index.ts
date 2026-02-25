@@ -31,8 +31,9 @@ const UpdateSiteContactSchema = Yup.object().shape({
       if (value === null || value === undefined || value === "") return true;
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     }),
-  primary_contact_info: Yup.object().optional(),
-  secondary_contact_info: Yup.object().optional(),
+  // JSON object with numeric keys only, e.g. { "0": { name, role, email, phone }, "1": {...} }
+  primary_contact_info: Yup.mixed().optional(),
+  secondary_contact_info: Yup.mixed().optional(),
 });
 
 const UpdateSiteProfileIdSchema = Yup.object().shape({
