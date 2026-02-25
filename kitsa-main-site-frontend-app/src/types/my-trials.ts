@@ -1,6 +1,6 @@
 export interface MyTrial {
   trial_id: string;
-  trial_uq_id?: string;
+  trial_display_id?: string;
   trial_title?: string;
   my_trials_version_name?: string;
   conditions?: string[];
