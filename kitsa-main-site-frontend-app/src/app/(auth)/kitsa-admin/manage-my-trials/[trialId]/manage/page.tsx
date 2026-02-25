@@ -54,7 +54,7 @@ export default function ManageMyTrialTabsPage() {
   }, [trialDetails, trialId]);
 
   const breadcrumbLinks = [
-    { title: "My Trials", to: "/kitsa-admin/manage-my-trials" },
+    { title: "Kitsa Manage My Trials", to: "/kitsa-admin/manage-my-trials" },
     { title: trialDetails?.trial_id ?? (trialId ? String(trialId) : "") },
   ];
   return (

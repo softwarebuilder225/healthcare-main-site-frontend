@@ -33,7 +33,7 @@ export default function robots(): MetadataRoute.Robots {
           "/account-settings/",
           "/kitsa-admin/",
           "/manage-sites/",
-          "/my-trials/",
+          "/kscribe/",
           "/my-volunteers/",
           "/prescreening/",
           "/protocol-agent/",
