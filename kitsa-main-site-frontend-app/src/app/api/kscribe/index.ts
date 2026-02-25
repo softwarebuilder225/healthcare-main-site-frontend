@@ -16,6 +16,12 @@ const kscribeDeliverableListSchema = Yup.object().shape({
   module_id: Yup.number().required(),
 });
 
+const kscribeSectionListSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
+});
+
 export const getKScribeTrialList = async (params: {
   search?: string;
   status?: string[];
@@ -63,6 +69,26 @@ export const getKScribeDeliverables = async (params: {
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message || "Failed to fetch KScribe deliverables"
+    );
+  }
+
+  return response.data?.data;
+};
+
+export const getKScribeSections = async (params: {
+  trial_id: number;
+  module_id: number;
+  deliverable_id: number;
+}) => {
+  await kscribeSectionListSchema.validate(params);
+
+  const response = await apbApiClient.get(
+    `/kscribe/trials/${params.trial_id}/modules/${params.module_id}/deliverables/${params.deliverable_id}/sections`
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch KScribe sections"
     );
   }
 

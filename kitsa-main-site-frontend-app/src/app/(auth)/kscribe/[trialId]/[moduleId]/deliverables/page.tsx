@@ -2,14 +2,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
-import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
@@ -25,7 +23,6 @@ import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import EditDeliverableModal from "./EditDeliverableModal";
 
 export default function MyTrialDeliverablesPage() {
   const router = useRouter();
@@ -46,10 +43,6 @@ export default function MyTrialDeliverablesPage() {
   const [visibleDeliverables, setVisibleDeliverables] = useState<
     DeliverableRow[]
   >([]);
-  // keep full list for client-side pagination
-  const [allDeliverables, setAllDeliverables] = useState<DeliverableRow[]>([]);
-
-  const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
 
   const userData =
     typeof window !== "undefined" ? localStorage.getItem("user-data") : null;
@@ -84,7 +77,6 @@ export default function MyTrialDeliverablesPage() {
   const fetchDeliverables = async (): Promise<DeliverableRow[]> => {
     try {
       if (!Number.isFinite(numericTrialId) || !Number.isFinite(numericModuleId)) {
-        setAllDeliverables([]);
         setVisibleDeliverables([]);
         return [];
       }
@@ -113,7 +105,6 @@ export default function MyTrialDeliverablesPage() {
 
       const sorted = sortByDisplayOrder(deliverables);
 
-      setAllDeliverables(sorted);
       setVisibleDeliverables(sorted); // show all, no pagination
 
       return sorted;
@@ -152,17 +143,6 @@ export default function MyTrialDeliverablesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [numericTrialId]);
 
-  // Refresh helper after mutations: refetch full list, then slice current page
-  const refreshCurrentPage = async () => {
-    setLoading(true);
-    try {
-      const latest = await fetchDeliverables();
-      setVisibleDeliverables(latest); // ensure we use the latest data
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // ---- notes handlers ----
 
   const handleChangeNotes = (
@@ -184,38 +164,6 @@ export default function MyTrialDeliverablesPage() {
     }
   };
 
-  const [showEditDeliverableModal, setShowEditDeliverableModal] =
-    useState(false);
-  const [editingDeliverable, setEditingDeliverable] =
-    useState<DeliverableRow | null>(null);
-
-  const handleOpenEditDeliverable = (row: DeliverableRow) => {
-    setEditingDeliverable(row);
-    setShowEditDeliverableModal(true);
-  };
-
-  const handleSaveEditDeliverable = async (payload: {
-    description?: string;
-    stage?: string;
-    category?: string;
-    notes?: string;
-    status?: string;
-    tags?: string[];
-  }) => {
-    if (!editingDeliverable) return;
-    setIsSavingEditDocument(true);
-    try {
-      await updateDeliverable(editingDeliverable.id, payload);
-      await refreshCurrentPage();
-      showSuccessToast("Deliverable updated successfully.");
-      setShowEditDeliverableModal(false);
-      setEditingDeliverable(null);
-    } catch (err: any) {
-      console.error(err?.message || "Failed to update deliverable");
-    } finally {
-      setIsSavingEditDocument(false);
-    }
-  };
 
   // ---- table columns & header ----
   const columns = [
@@ -231,7 +179,7 @@ export default function MyTrialDeliverablesPage() {
             title={displayTitle}
             onClick={() => {
               window.open(
-                `/kscribe/${trialId}/deliverables/${row.id}/section`,
+                `/kscribe/${trialId}/${moduleId}/deliverables/${row.id}/section`,
                 "_blank"
               );
             }}
@@ -348,28 +296,6 @@ export default function MyTrialDeliverablesPage() {
       ),
       width: "100px",
     },
-    {
-      label: "Action",
-      accessor: "action",
-      renderCell: (row: DeliverableRow) => {
-        const buttons = [
-          {
-            icon: (
-              <Icon
-                icon="bi:pencil-square"
-                color="#1890ff"
-                width="14"
-                height="14"
-              />
-            ),
-            onClick: () => handleOpenEditDeliverable(row),
-            ariaLabel: "trial-edit",
-            title: "Edit Deliverable",
-          },
-        ];
-        return <ActionCell buttons={buttons} />;
-      },
-    },
   ];
 
   const tableButtons: any[] = [];
@@ -479,26 +405,13 @@ export default function MyTrialDeliverablesPage() {
                 title: "Data Hub",
                 variant: "secondary",
                 onClick: () => {
-                  router.push(`/kscribe/${trialId}/data-hub`);
+                  router.push(`/kscribe/${trialId}/${moduleId}/data-hub`);
                 },
               }
               : undefined
           }
         />
       </MainCard>
-
-      <EditDeliverableModal
-        isOpen={showEditDeliverableModal}
-        onClose={() => {
-          setShowEditDeliverableModal(false);
-          setEditingDeliverable(null);
-        }}
-        deliverable={editingDeliverable}
-        isSaving={isSavingEditDocument}
-        statusOptions={statusOptions}
-        availableTags={availableTags}
-        onSave={handleSaveEditDeliverable}
-      />
     </div>
   );
 }
