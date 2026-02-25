@@ -41,6 +41,8 @@ const statusStyles: Record<string, string> = {
   Completed: "bg-purple-100 text-purple-800",
   archived: "bg-slate-100 text-slate-600",
   Archived: "bg-slate-100 text-slate-600",
+  initialized: "bg-blue-100 text-blue-800",
+  Initialized: "bg-blue-100 text-blue-800",
 
   verified: "bg-green-100 text-green-800",
   unverified: "bg-red-100 text-red-800",

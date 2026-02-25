@@ -14,7 +14,6 @@ import TagCell from "@/components/ui/table/cell/TagCell";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getKScribeTrialList } from "@/app/api/kscribe";
-import { updateTrial } from "@/app/api/my-trials/apb";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 
 type KScribeTrialListItem = {
@@ -26,7 +25,10 @@ type KScribeTrialListItem = {
   status?: string | null;
   conditions?: string[];
   tags?: string[];
-  kscribe_module?: Record<string, any>;
+  kscribe_module?: {
+    module_id?: number;
+    status?: string | null;
+  };
 };
 
 export default function KScribeDashboardPage() {
@@ -84,14 +86,23 @@ export default function KScribeDashboardPage() {
     {
       label: "Trial ID",
       accessor: "trial_display_id",
-      renderCell: (row: KScribeTrialListItem) => (
-        <Link
-          href={`/kscribe/${row.id}/deliverables`}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
-        >
-          {row.trial_display_id || row.trial_uq_id || row.id}
-        </Link>
-      ),
+      renderCell: (row: KScribeTrialListItem) => {
+        const moduleId = row.kscribe_module?.module_id;
+        const label = row.trial_display_id || row.trial_uq_id || row.id;
+
+        if (!moduleId) {
+          return <span className="text-gray-500">{label}</span>;
+        }
+
+        return (
+          <Link
+            href={`/kscribe/${row.id}/${moduleId}/deliverables`}
+            className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+          >
+            {label}
+          </Link>
+        );
+      },
       sortable: true,
       width: "150px",
     },
@@ -133,12 +144,7 @@ export default function KScribeDashboardPage() {
       ) => (
         <TagCell
           row={row}
-          api={async (payload: any) => {
-            await updateTrial(row.id, { tags: payload.tags });
-          }}
-          buildPayload={(row: KScribeTrialListItem, tags: any) => ({ tags })}
-          tagOptions={availableTags.map((t: any) => t.value ?? t)}
-          onSave={onEdit}
+          readonly={true}
           value={row.tags || []}
         />
       ),
