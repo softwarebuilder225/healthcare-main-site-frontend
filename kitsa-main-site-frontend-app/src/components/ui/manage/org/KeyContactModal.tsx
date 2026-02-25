@@ -1,7 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { CloseOutlined } from "@ant-design/icons";
+import React, { useEffect, useRef, useState } from "react";
+import { CloseOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import * as Yup from "yup";
 
 import Button from "@/components/ui/Button";
@@ -10,73 +8,84 @@ import Spin from "@/components/ui/Spin";
 
 import { validateEmail } from "@/utils";
 
-const keyContactSchema = Yup.object({
-  primary_contact_name: Yup.string()
+const MAX_PRIMARY = 5;
+const MAX_SECONDARY = 5;
+
+const contactEntrySchema = Yup.object({
+  name: Yup.string()
     .max(100, "Name must not exceed 100 characters")
     .optional(),
-  primary_contact_role: Yup.string()
+  role: Yup.string()
     .max(100, "Role must not exceed 100 characters")
     .optional(),
-  primary_contact_email: Yup.string()
+  email: Yup.string()
     .test("email-format", "Must be a valid email address", function (value) {
-      if (!value) return true;
+      if (!value || !value.trim()) return true;
       return validateEmail(value);
     })
     .optional(),
-  primary_contact_phone: Yup.string()
-    .max(50, "Phone must not exceed 50 characters")
-    .optional(),
-  secondary_contact_name: Yup.string()
-    .max(100, "Name must not exceed 100 characters")
-    .optional(),
-  secondary_contact_role: Yup.string()
-    .max(100, "Role must not exceed 100 characters")
-    .optional(),
-  secondary_contact_email: Yup.string()
-    .test("email-format", "Must be a valid email address", function (value) {
-      if (!value) return true;
-      return validateEmail(value);
-    })
-    .optional(),
-  secondary_contact_phone: Yup.string()
+  phone: Yup.string()
     .max(50, "Phone must not exceed 50 characters")
     .optional(),
 });
 
-type KeyContactFormValues = {
-  primary_contact_name?: string;
-  primary_contact_role?: string;
-  primary_contact_email?: string;
-  primary_contact_phone?: string;
-  secondary_contact_name?: string;
-  secondary_contact_role?: string;
-  secondary_contact_email?: string;
-  secondary_contact_phone?: string;
+export type KeyContactEntry = {
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
 };
+
+function normalizeContactEntry(raw: Record<string, unknown> | null | undefined): KeyContactEntry {
+  if (!raw || typeof raw !== "object") {
+    return { name: "", role: "", email: "", phone: "" };
+  }
+  return {
+    name: typeof raw.name === "string" ? raw.name : "",
+    role: typeof raw.role === "string" ? raw.role : "",
+    email: typeof raw.email === "string" ? raw.email : "",
+    phone: typeof raw.phone === "string" ? raw.phone : "",
+  };
+}
+
+/** Normalize API value to array of contact entries. Handles single object, array, or object with numeric keys. */
+export function normalizeContactInfo(
+  value: Record<string, unknown> | unknown[] | null | undefined
+): KeyContactEntry[] {
+  if (value == null) return [];
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeContactEntry(item as Record<string, unknown>));
+  }
+  if (typeof value === "object" && value !== null) {
+    const obj = value as Record<string, unknown>;
+    const keys = Object.keys(obj).filter((k) => /^\d+$/.test(k) || ["name", "role", "email", "phone"].includes(k));
+    if (keys.some((k) => ["name", "role", "email", "phone"].includes(k))) {
+      return [normalizeContactEntry(obj)];
+    }
+    const indices = Object.keys(obj)
+      .filter((k) => /^\d+$/.test(k))
+      .map(Number)
+      .sort((a, b) => a - b);
+    return indices.map((i) => normalizeContactEntry(obj[String(i)] as Record<string, unknown>));
+  }
+  return [];
+}
 
 interface KeyContactModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (data: {
-    primary?: KeyContactFormValues;
-    secondary?: KeyContactFormValues;
+    primary?: KeyContactEntry[];
+    secondary?: KeyContactEntry[];
   }) => Promise<void>;
   currentData: {
-    primary_contact_info?: {
-      name?: string;
-      role?: string;
-      email?: string;
-      phone?: string;
-    };
-    secondary_contact_info?: {
-      name?: string;
-      role?: string;
-      email?: string;
-      phone?: string;
-    };
+    primary_contact_info?: Record<string, unknown> | unknown[] | null;
+    secondary_contact_info?: Record<string, unknown> | unknown[] | null;
   };
   loading: boolean;
 }
+
+const emptyEntry: KeyContactEntry = { name: "", role: "", email: "", phone: "" };
 
 export default function KeyContactModal({
   isOpen,
@@ -86,112 +95,215 @@ export default function KeyContactModal({
   loading,
 }: KeyContactModalProps) {
   const prevIsOpenRef = useRef(false);
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isDirty },
-    clearErrors,
-  } = useForm<KeyContactFormValues>({
-    resolver: yupResolver(keyContactSchema) as any,
-    defaultValues: {
-      primary_contact_name: "",
-      primary_contact_role: "",
-      primary_contact_email: "",
-      primary_contact_phone: "",
-      secondary_contact_name: "",
-      secondary_contact_role: "",
-      secondary_contact_email: "",
-      secondary_contact_phone: "",
-    },
-    mode: "onChange",
-  });
+  const [primaryContacts, setPrimaryContacts] = useState<KeyContactEntry[]>([]);
+  const [secondaryContacts, setSecondaryContacts] = useState<KeyContactEntry[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
-      reset({
-        primary_contact_name: currentData.primary_contact_info?.name || "",
-        primary_contact_role: currentData.primary_contact_info?.role || "",
-        primary_contact_email: currentData.primary_contact_info?.email || "",
-        primary_contact_phone: currentData.primary_contact_info?.phone || "",
-        secondary_contact_name: currentData.secondary_contact_info?.name || "",
-        secondary_contact_role: currentData.secondary_contact_info?.role || "",
-        secondary_contact_email:
-          currentData.secondary_contact_info?.email || "",
-        secondary_contact_phone:
-          currentData.secondary_contact_info?.phone || "",
-      });
-      clearErrors();
+      const primary = normalizeContactInfo(currentData.primary_contact_info);
+      const secondary = normalizeContactInfo(currentData.secondary_contact_info);
+      setPrimaryContacts(primary.length > 0 ? primary : [emptyEntry]);
+      setSecondaryContacts(secondary.length > 0 ? secondary : [emptyEntry]);
+      setErrors({});
+      setIsDirty(false);
     }
-
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, reset, clearErrors, currentData]);
+  }, [isOpen, currentData]);
 
-  const onSubmit = async (data: KeyContactFormValues) => {
-    const updates: {
-      primary?: KeyContactFormValues;
-      secondary?: KeyContactFormValues;
-    } = {};
+  const updatePrimary = (index: number, field: keyof KeyContactEntry, value: string) => {
+    setPrimaryContacts((prev) =>
+      prev.map((c, i) => (i === index ? { ...c, [field]: value } : c))
+    );
+    setIsDirty(true);
+    setErrors((e) => {
+      const next = { ...e };
+      delete next[`primary_${index}_${field}`];
+      return next;
+    });
+  };
 
-    const primaryChanged =
-      data.primary_contact_name !== currentData.primary_contact_info?.name ||
-      data.primary_contact_role !== currentData.primary_contact_info?.role ||
-      data.primary_contact_email !== currentData.primary_contact_info?.email ||
-      data.primary_contact_phone !== currentData.primary_contact_info?.phone;
+  const updateSecondary = (index: number, field: keyof KeyContactEntry, value: string) => {
+    setSecondaryContacts((prev) =>
+      prev.map((c, i) => (i === index ? { ...c, [field]: value } : c))
+    );
+    setIsDirty(true);
+    setErrors((e) => {
+      const next = { ...e };
+      delete next[`secondary_${index}_${field}`];
+      return next;
+    });
+  };
 
-    if (primaryChanged) {
-      updates.primary = {
-        primary_contact_name: data.primary_contact_name?.trim() || "",
-        primary_contact_role: data.primary_contact_role?.trim() || "",
-        primary_contact_email: data.primary_contact_email?.trim() || "",
-        primary_contact_phone: data.primary_contact_phone?.trim() || "",
-      };
-    }
+  const addPrimary = () => {
+    if (primaryContacts.length >= MAX_PRIMARY) return;
+    setPrimaryContacts((prev) => [...prev, { ...emptyEntry }]);
+    setIsDirty(true);
+  };
 
-    const secondaryChanged =
-      data.secondary_contact_name !==
-        currentData.secondary_contact_info?.name ||
-      data.secondary_contact_role !==
-        currentData.secondary_contact_info?.role ||
-      data.secondary_contact_email !==
-        currentData.secondary_contact_info?.email ||
-      data.secondary_contact_phone !==
-        currentData.secondary_contact_info?.phone;
+  const addSecondary = () => {
+    if (secondaryContacts.length >= MAX_SECONDARY) return;
+    setSecondaryContacts((prev) => [...prev, { ...emptyEntry }]);
+    setIsDirty(true);
+  };
 
-    if (secondaryChanged) {
-      updates.secondary = {
-        secondary_contact_name: data.secondary_contact_name?.trim() || "",
-        secondary_contact_role: data.secondary_contact_role?.trim() || "",
-        secondary_contact_email: data.secondary_contact_email?.trim() || "",
-        secondary_contact_phone: data.secondary_contact_phone?.trim() || "",
-      };
-    }
+  const removePrimary = (index: number) => {
+    if (primaryContacts.length <= 1) return;
+    setPrimaryContacts((prev) => prev.filter((_, i) => i !== index));
+    setIsDirty(true);
+    setErrors((e) => {
+      const next = { ...e };
+      Object.keys(next).forEach((k) => {
+        if (k.startsWith("primary_")) delete next[k];
+      });
+      return next;
+    });
+  };
 
-    await onConfirm(updates);
+  const removeSecondary = (index: number) => {
+    if (secondaryContacts.length <= 1) return;
+    setSecondaryContacts((prev) => prev.filter((_, i) => i !== index));
+    setIsDirty(true);
+    setErrors((e) => {
+      const next = { ...e };
+      Object.keys(next).forEach((k) => {
+        if (k.startsWith("secondary_")) delete next[k];
+      });
+      return next;
+    });
+  };
+
+  const validateContacts = (contacts: KeyContactEntry[], prefix: string): boolean => {
+    let valid = true;
+    const next: Record<string, string> = {};
+    contacts.forEach((c, i) => {
+      try {
+        contactEntrySchema.validateSync(c, { abortEarly: false });
+      } catch (err: any) {
+        if (err.inner) {
+          err.inner.forEach((e: { path?: string; message: string }) => {
+            const field = (e.path as string) || "";
+            next[`${prefix}_${i}_${field}`] = e.message;
+            valid = false;
+          });
+        }
+      }
+    });
+    setErrors((prev) => ({ ...prev, ...next }));
+    return valid;
+  };
+
+  const onSubmit = async () => {
+    setErrors({});
+    const primaryValid = validateContacts(primaryContacts, "primary");
+    const secondaryValid = validateContacts(secondaryContacts, "secondary");
+    if (!primaryValid || !secondaryValid) return;
+
+    const primaryPayload: KeyContactEntry[] = primaryContacts
+      .map((c) => ({
+        name: c.name.trim(),
+        role: c.role.trim(),
+        email: c.email.trim() || "",
+        phone: c.phone.trim(),
+      }))
+      .filter((c) => c.name || c.role || c.email || c.phone);
+
+    const secondaryPayload: KeyContactEntry[] = secondaryContacts
+      .map((c) => ({
+        name: c.name.trim(),
+        role: c.role.trim(),
+        email: c.email.trim() || "",
+        phone: c.phone.trim(),
+      }))
+      .filter((c) => c.name || c.role || c.email || c.phone);
+
+    await onConfirm({
+      primary: primaryPayload.length > 0 ? primaryPayload : [],
+      secondary: secondaryPayload.length > 0 ? secondaryPayload : [],
+    });
   };
 
   const handleClose = () => {
-    reset({
-      primary_contact_name: "",
-      primary_contact_role: "",
-      primary_contact_email: "",
-      primary_contact_phone: "",
-      secondary_contact_name: "",
-      secondary_contact_role: "",
-      secondary_contact_email: "",
-      secondary_contact_phone: "",
-    });
-    clearErrors();
+    setPrimaryContacts([emptyEntry]);
+    setSecondaryContacts([emptyEntry]);
+    setErrors({});
+    setIsDirty(false);
     prevIsOpenRef.current = false;
     onClose();
   };
+
+  const renderRow = (
+    contact: KeyContactEntry,
+    index: number,
+    type: "primary" | "secondary",
+    update: (index: number, field: keyof KeyContactEntry, value: string) => void,
+    onRemove: (index: number) => void,
+    canRemove: boolean
+  ) => (
+    <div key={index} className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-end">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 flex-1 min-w-0">
+        <TextField
+          label="Contact Person"
+          fullWidth
+          placeholder="Enter contact person"
+          disabled={loading}
+          value={contact.name}
+          onChange={(e) => update(index, "name", e.target.value)}
+          error={!!errors[`${type}_${index}_name`]}
+          helperText={errors[`${type}_${index}_name`]}
+        />
+        <TextField
+          label="Role"
+          fullWidth
+          placeholder="Enter role"
+          disabled={loading}
+          value={contact.role}
+          onChange={(e) => update(index, "role", e.target.value)}
+          error={!!errors[`${type}_${index}_role`]}
+          helperText={errors[`${type}_${index}_role`]}
+        />
+        <TextField
+          label="Email"
+          type="email"
+          fullWidth
+          placeholder="Email"
+          disabled={loading}
+          value={contact.email}
+          onChange={(e) => update(index, "email", e.target.value)}
+          error={!!errors[`${type}_${index}_email`]}
+          helperText={errors[`${type}_${index}_email`]}
+        />
+        <TextField
+          label="Phone"
+          fullWidth
+          placeholder="Phone"
+          disabled={loading}
+          value={contact.phone}
+          onChange={(e) => update(index, "phone", e.target.value)}
+          error={!!errors[`${type}_${index}_phone`]}
+          helperText={errors[`${type}_${index}_phone`]}
+        />
+      </div>
+      <div className="flex sm:flex-shrink-0 items-center">
+        <button
+          type="button"
+          onClick={() => onRemove(index)}
+          disabled={!canRemove || loading}
+          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+          aria-label="Remove contact"
+        >
+          <DeleteOutlined />
+        </button>
+      </div>
+    </div>
+  );
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 bg-white z-10">
           <h2 className="text-xl font-semibold">Key Contacts</h2>
           <button
@@ -203,126 +315,56 @@ export default function KeyContactModal({
           </button>
         </div>
 
-        <div className="p-6">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
-                Primary Contact
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextField
-                  label="Contact Person"
-                  fullWidth
-                  placeholder="Enter contact person"
-                  disabled={loading}
-                  error={!!errors.primary_contact_name}
-                  helperText={errors.primary_contact_name?.message}
-                  {...register("primary_contact_name")}
-                  onChange={(e) => {
-                    register("primary_contact_name").onChange(e);
-                  }}
-                />
-                <TextField
-                  label="Role"
-                  fullWidth
-                  placeholder="Enter role"
-                  disabled={loading}
-                  error={!!errors.primary_contact_role}
-                  helperText={errors.primary_contact_role?.message}
-                  {...register("primary_contact_role")}
-                  onChange={(e) => {
-                    register("primary_contact_role").onChange(e);
-                  }}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextField
-                  label="Email"
-                  type="email"
-                  fullWidth
-                  placeholder="Enter email address"
-                  disabled={loading}
-                  error={!!errors.primary_contact_email}
-                  helperText={errors.primary_contact_email?.message}
-                  {...register("primary_contact_email")}
-                  onChange={(e) => {
-                    register("primary_contact_email").onChange(e);
-                  }}
-                />
-                <TextField
-                  label="Phone"
-                  fullWidth
-                  placeholder="Enter phone number"
-                  disabled={loading}
-                  error={!!errors.primary_contact_phone}
-                  helperText={errors.primary_contact_phone?.message}
-                  {...register("primary_contact_phone")}
-                  onChange={(e) => {
-                    register("primary_contact_phone").onChange(e);
-                  }}
-                />
-              </div>
+        <div className="p-6 space-y-6">
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Primary Contact</h3>
+            <div className="space-y-3">
+              {primaryContacts.map((contact, index) =>
+                renderRow(
+                  contact,
+                  index,
+                  "primary",
+                  updatePrimary,
+                  removePrimary,
+                  primaryContacts.length > 1
+                )
+              )}
             </div>
+            {primaryContacts.length < MAX_PRIMARY && (
+              <Button
+                title="Add New"
+                variant="secondary"
+                onClick={addPrimary}
+                startIcon={<PlusOutlined />}
+                disabled={loading}
+              />
+            )}
+          </div>
 
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
-                Secondary Contact
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextField
-                  label="Contact Person"
-                  fullWidth
-                  placeholder="Enter contact person"
-                  disabled={loading}
-                  error={!!errors.secondary_contact_name}
-                  helperText={errors.secondary_contact_name?.message}
-                  {...register("secondary_contact_name")}
-                  onChange={(e) => {
-                    register("secondary_contact_name").onChange(e);
-                  }}
-                />
-                <TextField
-                  label="Role"
-                  fullWidth
-                  placeholder="Enter role"
-                  disabled={loading}
-                  error={!!errors.secondary_contact_role}
-                  helperText={errors.secondary_contact_role?.message}
-                  {...register("secondary_contact_role")}
-                  onChange={(e) => {
-                    register("secondary_contact_role").onChange(e);
-                  }}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextField
-                  label="Email"
-                  type="email"
-                  fullWidth
-                  placeholder="Enter email address"
-                  disabled={loading}
-                  error={!!errors.secondary_contact_email}
-                  helperText={errors.secondary_contact_email?.message}
-                  {...register("secondary_contact_email")}
-                  onChange={(e) => {
-                    register("secondary_contact_email").onChange(e);
-                  }}
-                />
-                <TextField
-                  label="Phone"
-                  fullWidth
-                  placeholder="Enter phone number"
-                  disabled={loading}
-                  error={!!errors.secondary_contact_phone}
-                  helperText={errors.secondary_contact_phone?.message}
-                  {...register("secondary_contact_phone")}
-                  onChange={(e) => {
-                    register("secondary_contact_phone").onChange(e);
-                  }}
-                />
-              </div>
+          <div className="space-y-4">
+            <h3 className="text-md font-medium">Secondary Contact</h3>
+            <div className="space-y-3">
+              {secondaryContacts.map((contact, index) =>
+                renderRow(
+                  contact,
+                  index,
+                  "secondary",
+                  updateSecondary,
+                  removeSecondary,
+                  secondaryContacts.length > 1
+                )
+              )}
             </div>
-          </form>
+            {secondaryContacts.length < MAX_SECONDARY && (
+              <Button
+                title="Add New"
+                variant="secondary"
+                onClick={addSecondary}
+                startIcon={<PlusOutlined />}
+                disabled={loading}
+              />
+            )}
+          </div>
         </div>
 
         <div className="flex justify-end gap-3 p-4 border-t sticky bottom-0 bg-white">
@@ -337,7 +379,7 @@ export default function KeyContactModal({
             title="Save"
             variant="secondary"
             size="large"
-            onClick={handleSubmit(onSubmit)}
+            onClick={onSubmit}
             disabled={loading || !isDirty}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />

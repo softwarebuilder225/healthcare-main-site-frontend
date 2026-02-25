@@ -17,7 +17,10 @@ import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileInfoModal from "@/components/ui/manage/org/ProfileInfoModal";
 import ProfileIdModal from "@/components/ui/manage/org/ProfileIdModal";
-import KeyContactModal from "@/components/ui/manage/org/KeyContactModal";
+import KeyContactModal, {
+  normalizeContactInfo,
+  type KeyContactEntry,
+} from "@/components/ui/manage/org/KeyContactModal";
 import SitesList from "@/components/ui/manage/org/SitesList";
 import OverviewCard from "@/components/ui/manage/org/OverviewCard";
 import OverviewEditModal from "@/components/ui/manage/org/EditOverviewModal";
@@ -397,20 +400,11 @@ export default function InformationPage() {
     }
   };
 
-  // Combined handler for KeyContactModal
+  // Combined handler for KeyContactModal (supports up to 5 primary + 5 secondary).
+  // Backend accepts JSON only: primary_contact_info / secondary_contact_info as objects with numeric keys, e.g. { "0": {...}, "1": {...} }.
   const handleUpdateKeyContacts = async (updates: {
-    primary?: {
-      primary_contact_name?: string;
-      primary_contact_role?: string;
-      primary_contact_email?: string;
-      primary_contact_phone?: string;
-    };
-    secondary?: {
-      secondary_contact_name?: string;
-      secondary_contact_role?: string;
-      secondary_contact_email?: string;
-      secondary_contact_phone?: string;
-    };
+    primary?: KeyContactEntry[];
+    secondary?: KeyContactEntry[];
   }) => {
     if (!orgDetails?.org_id) {
       showErrorToast("Organization ID is missing. Please refresh the page.");
@@ -419,49 +413,47 @@ export default function InformationPage() {
     try {
       setModalLoading(true);
 
+      type ContactEntry = {
+        name: string;
+        role: string;
+        email: string | null;
+        phone: string;
+      };
       const contactUpdates: {
-        primary_contact_info?: {
-          name: string;
-          role: string;
-          email: string | null;
-          phone: string;
-        };
-        secondary_contact_info?: {
-          name: string;
-          role: string;
-          email: string | null;
-          phone: string;
-        };
+        primary_contact_info?: Record<string, ContactEntry>;
+        secondary_contact_info?: Record<string, ContactEntry>;
       } = {};
 
-      // Prepare primary contact update if changed
-      if (updates.primary) {
-        contactUpdates.primary_contact_info = {
-          name: updates.primary.primary_contact_name?.trim() || "",
-          role: updates.primary.primary_contact_role?.trim() || "",
-          email: updates.primary.primary_contact_email?.trim() || null,
-          phone: updates.primary.primary_contact_phone?.trim() || "",
-        };
+      if (updates.primary && updates.primary.length > 0) {
+        const arr = updates.primary.map((c) => ({
+          name: c.name?.trim() || "",
+          role: c.role?.trim() || "",
+          email: c.email?.trim() || null,
+          phone: c.phone?.trim() || "",
+        }));
+        contactUpdates.primary_contact_info = Object.fromEntries(
+          arr.map((c, i) => [String(i), c])
+        );
       }
 
-      // Prepare secondary contact update if changed
-      if (updates.secondary) {
-        contactUpdates.secondary_contact_info = {
-          name: updates.secondary.secondary_contact_name?.trim() || "",
-          role: updates.secondary.secondary_contact_role?.trim() || "",
-          email: updates.secondary.secondary_contact_email?.trim() || null,
-          phone: updates.secondary.secondary_contact_phone?.trim() || "",
-        };
+      if (updates.secondary && updates.secondary.length > 0) {
+        const arr = updates.secondary.map((c) => ({
+          name: c.name?.trim() || "",
+          role: c.role?.trim() || "",
+          email: c.email?.trim() || null,
+          phone: c.phone?.trim() || "",
+        }));
+        contactUpdates.secondary_contact_info = Object.fromEntries(
+          arr.map((c, i) => [String(i), c])
+        );
       }
 
-      // Update both contacts in a single API call
       if (Object.keys(contactUpdates).length > 0) {
         await updateOrgContact({
           org_id: orgDetails.org_id,
           ...contactUpdates,
         });
 
-        // Update state with both contacts at once
         setOrgDetails((prev: any) => ({
           ...prev,
           contact: {
@@ -813,24 +805,15 @@ export default function InformationPage() {
     ]
   );
 
-  const primaryContact = useMemo(
-    () => contactInfo?.primary_contact_info || {},
-    [
-      contactInfo?.primary_contact_info?.name,
-      contactInfo?.primary_contact_info?.role,
-      contactInfo?.primary_contact_info?.email,
-      contactInfo?.primary_contact_info?.phone,
-    ]
+  // Normalize to arrays for display (API may return single object or array)
+  const primaryContactsList = useMemo(
+    () => normalizeContactInfo(contactInfo?.primary_contact_info as any),
+    [contactInfo?.primary_contact_info]
   );
 
-  const secondaryContact = useMemo(
-    () => contactInfo?.secondary_contact_info || {},
-    [
-      contactInfo?.secondary_contact_info?.name,
-      contactInfo?.secondary_contact_info?.role,
-      contactInfo?.secondary_contact_info?.email,
-      contactInfo?.secondary_contact_info?.phone,
-    ]
+  const secondaryContactsList = useMemo(
+    () => normalizeContactInfo(contactInfo?.secondary_contact_info as any),
+    [contactInfo?.secondary_contact_info]
   );
 
   const [activeTab, setActiveTab] = useState<"about" | "sites">("about");
@@ -1112,58 +1095,59 @@ export default function InformationPage() {
             </div>
 
             <div className="space-y-4">
-              {/* Primary Contact */}
-              {primaryContact?.name && (
-                <div className="flex items-start gap-4">
+              {primaryContactsList
+                .filter((c) => c.name || c.role || c.email || c.phone)
+                .map((contact, index) => (
                   <div
-                    className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                    key={`primary-${index}`}
+                    className="flex items-start gap-4"
                   >
-                    {getInitials(primaryContact.name)}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-medium text-gray-800">
-                        {primaryContact.name}
-                      </h3>
-                      <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                        Primary
-                      </span>
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500 flex-shrink-0">
+                      {getInitials(contact.name || "?")}
                     </div>
-                    {primaryContact.role && (
-                      <p className="text-sm text-gray-500">
-                        {primaryContact.role}
-                      </p>
-                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-medium text-gray-800">
+                          {contact.name || "—"}
+                        </h3>
+                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl flex-shrink-0">
+                          Primary
+                        </span>
+                      </div>
+                      {contact.role && (
+                        <p className="text-sm text-gray-500">{contact.role}</p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                ))}
 
-              {/* Secondary Contact */}
-              {secondaryContact?.name && (
-                <div className="flex items-start gap-4">
+              {secondaryContactsList
+                .filter((c) => c.name || c.role || c.email || c.phone)
+                .map((contact, index) => (
                   <div
-                    className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                    key={`secondary-${index}`}
+                    className="flex items-start gap-4"
                   >
-                    {getInitials(secondaryContact.name)}
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500 flex-shrink-0">
+                      {getInitials(contact.name || "?")}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-gray-800 mb-1">
+                        {contact.name || "—"}
+                      </h3>
+                      {contact.role && (
+                        <p className="text-sm text-gray-500">{contact.role}</p>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-medium text-gray-800 mb-1">
-                      {secondaryContact.name}
-                    </h3>
-                    {secondaryContact.role && (
-                      <p className="text-sm text-gray-500">
-                        {secondaryContact.role}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
+                ))}
 
-              {!primaryContact?.name && !secondaryContact?.name && (
-                <p className="text-sm text-gray-500">
-                  Click "Edit" to add contacts.
-                </p>
-              )}
+              {primaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 &&
+                secondaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 && (
+                  <p className="text-sm text-gray-500">
+                    Click "Edit" to add contacts.
+                  </p>
+                )}
             </div>
           </MainCard>
         </div>
@@ -1242,15 +1226,15 @@ export default function InformationPage() {
         />
       )}
 
-      {/* KeyContactModal - Combined modal for primary and secondary contacts */}
+      {/* KeyContactModal - Up to 5 primary + 5 secondary contacts */}
       {orgDetails && (
         <KeyContactModal
           isOpen={isKeyContactModalOpen}
           onClose={() => setIsKeyContactModalOpen(false)}
           onConfirm={handleUpdateKeyContacts}
           currentData={{
-            primary_contact_info: contactInfo?.primary_contact_info || {},
-            secondary_contact_info: contactInfo?.secondary_contact_info || {},
+            primary_contact_info: contactInfo?.primary_contact_info ?? null,
+            secondary_contact_info: contactInfo?.secondary_contact_info ?? null,
           }}
           loading={modalLoading}
         />
