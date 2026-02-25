@@ -15,27 +15,25 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 import {
   getTrialDetail,
   updateTrial,
-  getTrialDeliverables,
-  updateTrialDeliverables,
-  getAvailableDeliverables,
   updateDeliverable,
-  reorderTrialDeliverables,
 } from "@/app/api/my-trials/apb";
 import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import AddDeliverableModal from "./AddDeliverableModal";
 import EditDeliverableModal from "./EditDeliverableModal";
 
 export default function MyTrialDeliverablesPage() {
   const router = useRouter();
   const params = useParams();
   const trialId = params.trialId as string;
+  const moduleId = params.moduleId as string;
   const numericTrialId = Number(trialId);
+  const numericModuleId = Number(moduleId);
 
   const [trialDetails, setTrialDetails] = useState<
     (MyTrial & { id?: number }) | null
@@ -51,26 +49,6 @@ export default function MyTrialDeliverablesPage() {
   // keep full list for client-side pagination
   const [allDeliverables, setAllDeliverables] = useState<DeliverableRow[]>([]);
 
-  // Selection (IDs)
-  const [selectedDeliverables, setSelectedDeliverables] = useState<number[]>(
-    []
-  );
-
-  // Add Deliverable modal state
-  const [showAddDeliverableModal, setShowAddDeliverableModal] = useState(false);
-  const [isSavingDeliverables, setIsSavingDeliverables] = useState(false);
-  const [searchDeliverables, setSearchDeliverables] = useState("");
-  const [isLoadingAvailableDocs, setIsLoadingAvailableDocs] = useState(false);
-
-  // Raw available-deliverables response cache
-  const [availableDeliverablesRaw, setAvailableDeliverablesRaw] = useState<
-    any[] | null
-  >(null);
-  const [availableSummary, setAvailableSummary] = useState<{
-    total_available: number;
-    total_added: number;
-  } | null>(null);
-
   const [isSavingEditDocument, setIsSavingEditDocument] = useState(false);
 
   const userData =
@@ -83,31 +61,6 @@ export default function MyTrialDeliverablesPage() {
       return false;
     }
   }, [userData]);
-
-  // Derived docs for modal (memoized)
-  const availableDeliverablesForModal = useMemo<DeliverableRow[]>(() => {
-    if (!availableDeliverablesRaw) return [];
-    const mapped = availableDeliverablesRaw.map((d: any, idx: number) => ({
-      id: d.deliverable_id != null ? d.deliverable_id : -(idx + 1),
-      deliverable_uq_id: d.deliverable_uq_id,
-      name: d.name,
-      description: d.description,
-      stage: d.stage,
-      category: d.category,
-      notes: d.notes,
-      tags: d.tags || [],
-      status: undefined,
-      created_at: undefined,
-      updated_at: undefined,
-      display_order: d.display_order,
-    }));
-    // Default order: by display_order
-    return mapped.sort((a, b) => {
-      const ao = a.display_order ?? Number.MAX_SAFE_INTEGER;
-      const bo = b.display_order ?? Number.MAX_SAFE_INTEGER;
-      return ao - bo;
-    });
-  }, [availableDeliverablesRaw]);
 
   // ---- helpers: fetch detail, deliverables, filters ----
 
@@ -130,9 +83,34 @@ export default function MyTrialDeliverablesPage() {
 
   const fetchDeliverables = async (): Promise<DeliverableRow[]> => {
     try {
-      const resp = await getTrialDeliverables(numericTrialId);
-      const deliverables: DeliverableRow[] = (resp?.deliverables ||
-        []) as DeliverableRow[];
+      if (!Number.isFinite(numericTrialId) || !Number.isFinite(numericModuleId)) {
+        setAllDeliverables([]);
+        setVisibleDeliverables([]);
+        return [];
+      }
+
+      const resp = await getKScribeDeliverables({
+        trial_id: numericTrialId,
+        module_id: numericModuleId,
+      });
+
+      const deliverables: DeliverableRow[] = (resp?.deliverables || []).map(
+        (d: any) => ({
+          id: d.id,
+          deliverable_uq_id: String(d.id),
+          name: d.deliverable_name,
+          description: d.description,
+          stage: d.stage,
+          category: d.deliverable_type,
+          notes: d.notes ?? null,
+          tags: d.tags || [],
+          status: d.status,
+          created_at: d.created_at,
+          updated_at: d.updated_at,
+          display_order: d.sequence_order,
+        })
+      );
+
       const sorted = sortByDisplayOrder(deliverables);
 
       setAllDeliverables(sorted);
@@ -140,7 +118,7 @@ export default function MyTrialDeliverablesPage() {
 
       return sorted;
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch trial deliverables");
+      console.error(err?.message || "Failed to fetch KScribe deliverables");
       return [];
     }
   };
@@ -203,66 +181,6 @@ export default function MyTrialDeliverablesPage() {
       console.error(err?.message || "Failed to update notes");
     } finally {
       setIsNoteUpdating(false);
-    }
-  };
-
-  // ---- modal logic: load available deliverables, select, save ----
-
-  const openAddDeliverableModal = async () => {
-    setShowAddDeliverableModal(true);
-    try {
-      setIsLoadingAvailableDocs(true);
-      const resp = await getAvailableDeliverables(numericTrialId);
-      const raw = (resp?.deliverables || []) as any[];
-
-      // Ensure modal list is ordered by display_order by default
-      const rawSorted = raw.slice().sort((a, b) => {
-        const ao = a.display_order ?? Number.MAX_SAFE_INTEGER;
-        const bo = b.display_order ?? Number.MAX_SAFE_INTEGER;
-        return ao - bo;
-      });
-
-      setAvailableDeliverablesRaw(rawSorted);
-      setAvailableSummary(resp?.summary ?? null);
-
-      const initialSelectedIds = rawSorted
-        .filter((d: any) => d.is_added && d.deliverable_id != null)
-        .map((d: any) => d.deliverable_id as number);
-      setSelectedDeliverables(initialSelectedIds);
-    } catch (err: any) {
-      console.error(err?.message || "Failed to fetch available deliverables");
-    } finally {
-      setIsLoadingAvailableDocs(false);
-    }
-  };
-
-  const toggleSelectDeliverable = (id: number) => {
-    setSelectedDeliverables((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  };
-
-  const removeDeliverable = (id: number) => {
-    setSelectedDeliverables((prev) => prev.filter((x) => x !== id));
-  };
-
-  const handleSaveDeliverables = async () => {
-    setIsSavingDeliverables(true);
-    try {
-      const selected = availableDeliverablesForModal.filter((d) =>
-        selectedDeliverables.includes(d.id)
-      );
-      const deliverable_uq_ids = selected.map((d) => d.deliverable_uq_id);
-      await updateTrialDeliverables(numericTrialId, deliverable_uq_ids);
-
-      await refreshCurrentPage(); // table data count updates here
-
-      showSuccessToast("Deliverables selection saved.");
-      setShowAddDeliverableModal(false);
-    } catch (err: any) {
-      console.error(err?.message || "Failed to save deliverables selection");
-    } finally {
-      setIsSavingDeliverables(false);
     }
   };
 
@@ -454,58 +372,14 @@ export default function MyTrialDeliverablesPage() {
     },
   ];
 
-  const tableButtons = isKitsaAdmin
-    ? [
-        {
-          onClick: openAddDeliverableModal,
-          ariaLabel: "add-deliverable",
-          title: "Add Deliverable",
-          variant: "primary" as const,
-        },
-      ]
-    : [];
+  const tableButtons: any[] = [];
 
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetails?.trial_id ?? String(trialId),
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId),
     },
   ];
-
-  // Persist reordered rows
-  const [reorderingRowIds, setReorderingRowIds] = useState<
-    Array<string | number>
-  >([]);
-  const handleReorderDeliverables = async (
-    nextOrder: { id: string | number; row: DeliverableRow }[],
-    meta?: { draggedId: string | number }
-  ) => {
-    const prev = allDeliverables;
-    const nextIds = nextOrder.map((x) => Number(x.row.id));
-
-    // show spinner on dragged row, and disable DnD globally (Table does this when any loadingRowIds exist)
-    const draggedId = meta?.draggedId ?? nextOrder[0]?.id;
-    setReorderingRowIds([draggedId as any]); // type-agnostic; Table compares as strings
-
-    // optimistic UI
-    const nextVisible = nextOrder.map((x, idx) => ({
-      ...x.row,
-      display_order: idx + 1,
-    }));
-    setAllDeliverables(nextVisible);
-    setVisibleDeliverables(nextVisible);
-
-    try {
-      await reorderTrialDeliverables(numericTrialId, nextIds);
-      await fetchDeliverables();
-    } catch (e) {
-      console.error("Failed to reorder deliverables", e);
-      setAllDeliverables(prev);
-      setVisibleDeliverables(prev);
-    } finally {
-      setReorderingRowIds([]); // re-enable DnD
-    }
-  };
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -519,8 +393,8 @@ export default function MyTrialDeliverablesPage() {
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-              ? `${trialDetails.trial_id || trialDetails?.trial_uq_id}: ${trialDetails.trial_title}`
-              : trialDetails.trial_id || trialDetails?.trial_uq_id
+                ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
+                : trialDetails.trial_id || trialDetails?.trial_display_id
           }
           subheading={"KScribe Design Studio"}
         />
@@ -595,43 +469,23 @@ export default function MyTrialDeliverablesPage() {
           loading={loading}
           filters={[]}
           buttons={tableButtons}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
-          isRowDraggable
-          getRowId={(row) => row.id}
-          onReorderRows={handleReorderDeliverables}
-          loadingRowIds={reorderingRowIds}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
           headerButton={
             isKitsaAdmin
               ? {
-                  title: "Data Hub",
-                  variant: "secondary",
-                  onClick: () => {
-                    router.push(`/kscribe/${trialId}/data-hub`);
-                  },
-                }
+                title: "Data Hub",
+                variant: "secondary",
+                onClick: () => {
+                  router.push(`/kscribe/${trialId}/data-hub`);
+                },
+              }
               : undefined
           }
         />
       </MainCard>
-
-      <AddDeliverableModal
-        isOpen={showAddDeliverableModal}
-        onClose={() => setShowAddDeliverableModal(false)}
-        allDeliverables={availableDeliverablesForModal}
-        selectedDeliverables={selectedDeliverables}
-        onToggleSelect={toggleSelectDeliverable}
-        onRemoveSelected={removeDeliverable}
-        searchValue={searchDeliverables}
-        onSearchChange={setSearchDeliverables}
-        onSave={handleSaveDeliverables}
-        isSaving={isSavingDeliverables}
-        isLoading={isLoadingAvailableDocs}
-        totalCount={availableSummary?.total_available}
-        selectedCount={availableSummary?.total_added}
-      />
 
       <EditDeliverableModal
         isOpen={showEditDeliverableModal}
