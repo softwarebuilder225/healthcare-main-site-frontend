@@ -17,29 +17,13 @@ import Spin from "@/components/ui/Spin";
 import { UserAvatar } from "@/components/ui/Avatar";
 import { showErrorToast } from "@/components/ui/Toast";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
-import type { ApiUser, ApiTeamMember, ApiTeam } from "@/types/my-trial-manage";
-
-type OrgWithUsers = {
-  org_id: number | string;
-  name: string;
-  users: {
-    user_id: number;
-    name?: string;
-    full_name?: string;
-    email?: string;
-    profile_photo_thumbnail_url?: string | null;
-  }[];
-};
-
-type OrgUser = {
-  user_id: number;
-  org_id: number;
-  org_name?: string;
-  name?: string;
-  full_name?: string;
-  email?: string;
-  profile_photo_thumbnail_url?: string | null;
-};
+import type {
+  ApiUser,
+  ApiTeamMember,
+  ApiTeam,
+  OrgWithUsers,
+  OrgUser,
+} from "@/types/my-trial-manage";
 
 type Props = {
   teams: ApiTeam[];

@@ -1,3 +1,4 @@
+/// <reference types="react" />
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,6 +18,7 @@ import {
   adminRemoveWorkflowStageMember,
 } from "@/app/api/kitsa-admin/manage/my-trials";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
+import type { OrgWithUsers, OrgUser } from "@/types/my-trial-manage";
 
 // ─── Local types ─────────────────────────────────────────────────────────────
 
@@ -31,26 +33,6 @@ type WorkflowRow = {
   sectionPath: string;
   stage: string;
   assigned: WorkflowAssignee[];
-};
-
-type OrgWithUsers = {
-  org_id: number | string;
-  name: string;
-  users: {
-    user_id: number;
-    name?: string;
-    full_name?: string;
-    email?: string;
-  }[];
-};
-
-type OrgUser = {
-  user_id: number;
-  org_id: number;
-  org_name?: string;
-  name?: string;
-  full_name?: string;
-  email?: string;
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -77,6 +59,10 @@ export default function WorkflowTab() {
   const [removingKeys, setRemovingKeys] = useState<Record<string, boolean>>({});
   const [addingKey, setAddingKey] = useState<string | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const dropdownMenuRef = useRef<HTMLDivElement | null>(null);
+  const [dropdownStyle, setDropdownStyle] = useState<
+    React.CSSProperties | undefined
+  >(undefined);
 
   const [orgUsers, setOrgUsers] = useState<OrgUser[]>([]);
   const [isOrgUsersLoading, setIsOrgUsersLoading] = useState(false);
@@ -258,6 +244,52 @@ export default function WorkflowTab() {
     return () => clearTimeout(handle);
   }, [activeRowStageId, searchValue, loadOrgUsers]);
 
+  useEffect(() => {
+    if (!activeRowStageId) return;
+
+    const updatePosition = () => {
+      const trigger = dropdownRefs.current[activeRowStageId];
+      const menu = dropdownMenuRef.current;
+      if (!trigger || !menu) return;
+
+      const rect = trigger.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const menuWidth = 300;
+      const menuHeight = menuRect.height || 260;
+      const margin = 8;
+
+      const spaceAbove = rect.top;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const placeBelow = spaceBelow >= menuHeight || spaceBelow >= spaceAbove;
+
+      let top = placeBelow
+        ? rect.bottom + margin
+        : rect.top - menuHeight - margin;
+      top = Math.max(margin, Math.min(top, window.innerHeight - menuHeight - margin));
+
+      let left = rect.left;
+      left = Math.max(margin, Math.min(left, window.innerWidth - menuWidth - margin));
+
+      setDropdownStyle({
+        position: "fixed",
+        top,
+        left,
+        width: menuWidth,
+        zIndex: 50,
+      });
+    };
+
+    const handle = window.setTimeout(updatePosition, 0);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+
+    return () => {
+      window.clearTimeout(handle);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [activeRowStageId]);
+
   const handleUsersScroll = (event: React.UIEvent<HTMLDivElement>) => {
     if (isOrgUsersLoading || isOrgUsersLoadingMore || !orgUsersHasNext) return;
     const target = event.currentTarget;
@@ -383,7 +415,11 @@ export default function WorkflowTab() {
                         </button>
 
                         {activeRowStageId === row.stageId ? (
-                          <div className="absolute left-0 top-full z-20 mt-2 w-[300px] rounded-xl border border-gray-200 bg-white shadow-lg">
+                          <div
+                            ref={dropdownMenuRef}
+                            style={dropdownStyle}
+                            className="rounded-xl border border-gray-200 bg-white shadow-lg"
+                          >
                             <div className="p-2">
                               <TextField
                                 placeholder="Search..."

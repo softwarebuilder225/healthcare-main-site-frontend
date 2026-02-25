@@ -35,6 +35,35 @@ export type ApiTeam = {
   members: ApiTeamMember[];
 };
 
+export type OrgWithUsers = {
+  org_id: number | string;
+  name: string;
+  users: {
+    user_id: number;
+    name?: string;
+    full_name?: string;
+    email?: string;
+    role?: string | null;
+    is_email_verified?: boolean;
+    profile_photo_thumbnail_url?: string | null;
+  }[];
+};
+
+export type OrgUsersPagination = {
+  has_next: boolean;
+  current_page: number;
+};
+
+export type OrgUser = {
+  user_id: number;
+  org_id: number;
+  org_name?: string;
+  name?: string;
+  full_name?: string;
+  email?: string;
+  profile_photo_thumbnail_url?: string | null;
+};
+
 export type ScopeComponent = {
   component_type: "trial" | "module" | "deliverable" | "section";
   component_id: number;
