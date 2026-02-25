@@ -26,6 +26,7 @@ import ProfileImage from "@/components/ui/ProfileImage";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { updateOrgProfileId } from "@/app/api/profiles/org/info";
+import { dispatchActiveOrgUpdated } from "@/utils/activeOrgEvent";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 
@@ -123,6 +124,18 @@ export default function OrganizationManagementPage() {
         await addOrg(formData);
         setIsAddModalOpen(false);
         showSuccessToast("Organization added successfully!");
+
+        if (user?.id) {
+          try {
+            // Refresh the active organization data after we create organization
+            await fetchUserOrgData(user.id);
+            dispatchActiveOrgUpdated();
+          } catch (error) {
+            console.error("Failed to refresh active organization:", error);
+            // Don't show error toast as the main update was successful
+          }
+        }
+
       } else {
         const updatedOrgUqId = selectedOrganization.org_uq_id;
         await updateOrg(updatedOrgUqId, formData);
@@ -134,8 +147,7 @@ export default function OrganizationManagementPage() {
           try {
             // Refresh the active organization data to get updated logo_url
             await fetchUserOrgData(user.id);
-            // Dispatch event to notify Header component to update
-            window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+            dispatchActiveOrgUpdated();
           } catch (error) {
             console.error("Failed to refresh active organization:", error);
             // Don't show error toast as the main update was successful
@@ -393,8 +405,8 @@ export default function OrganizationManagementPage() {
             );
             // if active org matches, refresh active org data to keep header in sync
             if (activeOrganization?.org_uq_id === row.org_uq_id && user?.id) {
-              fetchUserOrgData(user.id).catch(() => { });
-              window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+              fetchUserOrgData(user.id).catch(() => {});
+              dispatchActiveOrgUpdated();
             }
           }}
         />

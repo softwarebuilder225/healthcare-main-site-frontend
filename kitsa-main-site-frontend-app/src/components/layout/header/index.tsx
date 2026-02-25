@@ -27,6 +27,10 @@ import {
   getAccessibleApps,
   clearAccessibleAppsCache,
 } from "@/utils/appPermissions";
+import {
+  ACTIVE_ORG_UPDATED,
+  dispatchActiveOrgUpdated,
+} from "@/utils/activeOrgEvent";
 
 interface ModalMessage {
   message: string;
@@ -68,19 +72,44 @@ const Header: React.FC = () => {
   >([]);
   const [isLoadingMenus, setIsLoadingMenus] = useState(true);
 
-  // Listen for active-org updates from localStorage
+  // Listen for active-org updates from localStorage (use document so event is received when dispatched from any client component)
   useEffect(() => {
     const handleActiveOrgUpdate = () => {
-      const stored = localStorage.getItem("active-org");
-      const newActiveOrg = stored ? JSON.parse(stored) : null;
+      // Update active organization
+      const storedActiveOrg = localStorage.getItem("active-org");
+      const newActiveOrg = storedActiveOrg ? JSON.parse(storedActiveOrg) : null;
       setActiveOrganization(newActiveOrg);
+
+      // Also update available organizations from localStorage
+      const userData = localStorage.getItem("user-data");
+
+      let kitsa_admin = false;
+      if (userData) {
+        try {
+          kitsa_admin = JSON.parse(userData).kitsa_admin;
+        } catch (error) {
+          kitsa_admin = false;
+        }
+      }
+
+      const storageKey = kitsa_admin ? "all-orgs" : "available-orgs";
+      const next = localStorage.getItem(storageKey)
+        ? (JSON.parse(localStorage.getItem(storageKey) || "[]") as UserOrg[])
+        : ([] as UserOrg[]);
+
+      setAvailableOrganizations((prev) => {
+        const prevStr = JSON.stringify(prev);
+        const nextStr = JSON.stringify(next);
+        return prevStr === nextStr ? prev : next;
+      });
     };
 
-    // Listen for custom event when active-org is updated
-    window.addEventListener("activeOrgUpdated", handleActiveOrgUpdate);
+    document.addEventListener(ACTIVE_ORG_UPDATED, handleActiveOrgUpdate);
+    window.addEventListener(ACTIVE_ORG_UPDATED, handleActiveOrgUpdate);
 
     return () => {
-      window.removeEventListener("activeOrgUpdated", handleActiveOrgUpdate);
+      document.removeEventListener(ACTIVE_ORG_UPDATED, handleActiveOrgUpdate);
+      window.removeEventListener(ACTIVE_ORG_UPDATED, handleActiveOrgUpdate);
     };
   }, []);
 
@@ -204,7 +233,7 @@ const Header: React.FC = () => {
         setShowOrgSwitcher(false); // Go back to main view after selection
 
         // Dispatch event to notify other components
-        window.dispatchEvent(new CustomEvent("activeOrgUpdated"));
+        dispatchActiveOrgUpdated();
 
         // Navigate to home page and reload
         window.location.href = "/";

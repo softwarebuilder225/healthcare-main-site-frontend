@@ -21,11 +21,15 @@ const GetSiteProfileIdSchema = Yup.object().shape({
 
 const UpdateSiteContactSchema = Yup.object().shape({
   website_url: Yup.string()
-    .max(512, "Website URL must not exceed 512 characters")
+    .max(100, "Website URL must not exceed 100 characters")
     .optional(),
-  phone: Yup.string().max(50, "Phone must not exceed 50 characters").optional(),
+  phone: Yup.string()
+    .max(15, "Phone must not exceed 15 digits")
+    .matches(/^\d*$/, "Phone must contain numbers only")
+    .optional(),
   email: Yup.string()
     .nullable()
+    .max(50, "Email must not exceed 50 characters")
     .optional()
     .test("email-format", "Must be a valid email", function (value) {
       if (value === null || value === undefined || value === "") return true;
