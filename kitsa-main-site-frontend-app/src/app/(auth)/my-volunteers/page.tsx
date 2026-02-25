@@ -127,6 +127,13 @@ export default function MyVolunteersPage() {
       type: "text" as const,
       value: "",
     },
+    {
+      key: "volunteer_id",
+      label: "Volunteer ID",
+      chipLabel: "Volunteer ID",
+      type: "text" as const,
+      value: "",
+    },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -351,6 +358,7 @@ export default function MyVolunteersPage() {
             medications: "",
             medications_not: false,
             volunteer_name: "",
+            volunteer_id: "",
           }
         : {
             last_seen_days:
@@ -411,6 +419,10 @@ export default function MyVolunteersPage() {
             volunteer_name:
               filters
                 .filter((f) => f.key === "volunteer_name")
+                .map((f) => f.value)[0] || "",
+            volunteer_id:
+              filters
+                .filter((f) => f.key === "volunteer_id")
                 .map((f) => f.value)[0] || "",
           };
       const { data } = await listVolunteers({
