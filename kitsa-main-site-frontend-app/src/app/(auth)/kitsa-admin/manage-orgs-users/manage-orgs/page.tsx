@@ -179,6 +179,18 @@ export default function OrganizationManagementPage() {
 
       // After successful API call, refresh the data
       await fetchOrganizationData(false);
+
+      if (user?.id) {
+        try {
+          // Refresh the active organization data after we delete organization
+          await fetchUserOrgData(user.id);
+          dispatchActiveOrgUpdated();
+        } catch (error) {
+          console.error("Failed to refresh active organization:", error);
+          // Don't show error toast as the main update was successful
+        }
+      }
+
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to delete organization");
     } finally {
@@ -405,7 +417,7 @@ export default function OrganizationManagementPage() {
             );
             // if active org matches, refresh active org data to keep header in sync
             if (activeOrganization?.org_uq_id === row.org_uq_id && user?.id) {
-              fetchUserOrgData(user.id).catch(() => {});
+              fetchUserOrgData(user.id).catch(() => { });
               dispatchActiveOrgUpdated();
             }
           }}
