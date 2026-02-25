@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -93,12 +93,11 @@ const toHubRow = (
 export default function MyTrialDataHubPage({
   params,
 }: {
-  params: { trialId: number };
+  params: { trialId: number, moduleId: string };
 }) {
   const router = useRouter();
 
-  const { trialId } = params;
-
+  const { trialId, moduleId } = params;
   // deliverableId may be absent or literally the string "undefined"/"null" in bad routes
   const deliverableIdParam = (params as any)?.deliverableId as
     | string
@@ -671,8 +670,8 @@ export default function MyTrialDataHubPage({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetails?.trial_id ?? String(trialId),
-      to: `/kscribe/${trialId}/deliverables`,
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId),
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     { title: "Data Hub" },
   ];
@@ -709,8 +708,8 @@ export default function MyTrialDataHubPage({
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id
+                ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
+                : trialDetails.trial_id || trialDetails?.trial_display_id
           }
           subheading="Data Hub"
         />
@@ -726,8 +725,8 @@ export default function MyTrialDataHubPage({
                   type="button"
                   onClick={() => handleTabClick(t.key as "deliverable" | "all")}
                   className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
-                      ? "border-blue-500 text-blue-600"
-                      : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
                     }`}
                 >
                   {t.label}
@@ -778,7 +777,7 @@ export default function MyTrialDataHubPage({
                     variant: "secondary",
                     onClick: () => {
                       router.push(
-                        `/kscribe/${trialId}/deliverables/data-hub`
+                        `/kscribe/${trialId}/${moduleId}/deliverables/data-hub`
                       );
                     },
                   }}

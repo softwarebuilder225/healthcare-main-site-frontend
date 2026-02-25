@@ -50,6 +50,7 @@ import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
+import type { MyTrial } from "@/types/my-trials";
 import { OAuthUser } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";
 import { getCustomerOrgUsers } from "@/app/api/organization";
@@ -66,10 +67,10 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 export default function ProtocolFeasibilityAnalysisPage({
   params,
 }: {
-  params: { trialId: number; deliverableId: number; sectionId: number };
+  params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
 }) {
   const { isAuthenticated, user, logout } = useAuth();
-  const { trialId, deliverableId, sectionId } = params;
+  const { trialId, moduleId, deliverableId, sectionId } = params;
 
   // Replace the single loading flag with staged loading flags
   const [coreLoading, setCoreLoading] = useState(true);
@@ -137,7 +138,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [protocol, setProtocol] = useState<Protocol | null>(null);
+  const [trialDetails, setTrialDetails] = useState<MyTrial | null>(null);
   const [section, setSection] = useState<ProtocolSection | null>(null);
   const [sectionContent, setSectionContent] =
     useState<ProtocolSectionContent | null>(null);
@@ -894,30 +895,75 @@ export default function ProtocolFeasibilityAnalysisPage({
     (async () => {
       setCoreLoading(true);
       try {
-        const [
-          protocolData,
-          sectionData,
-          sectionContentData,
-          { workflow_stages = [] },
-          { content_versions_feedbacks = [] },
-        ] = await Promise.all([
-          myTrialsDetail({ trial_id: trialId }),
-          retrieveMyTrialsSection(deliverableId, sectionId),
-          retrieveProtocolSectionContent(deliverableId, sectionId),
-          retrieveWorkflowDetails(deliverableId, sectionId),
-          getFeedbacks(deliverableId, sectionId),
+        if (!trialId) return;
+        const results = await Promise.allSettled([
+          myTrialsDetail({ trial_id: String(trialId) }) as Promise<MyTrial>,
+          retrieveMyTrialsSection(
+            deliverableId,
+            sectionId
+          ) as Promise<ProtocolSection>,
+          retrieveProtocolSectionContent(
+            deliverableId,
+            sectionId
+          ) as Promise<ProtocolSectionContent>,
+          retrieveWorkflowDetails(
+            deliverableId,
+            sectionId
+          ) as Promise<{ workflow_stages?: WorkflowStage[] }>,
+          getFeedbacks(
+            deliverableId,
+            sectionId
+          ) as Promise<{ content_versions_feedbacks?: any[] }>,
         ]);
+
+        const trialResult = results[0];
+        const sectionResult = results[1];
+        const sectionContentResult = results[2];
+        const workflowResult = results[3];
+        const feedbacksResult = results[4];
 
         if (cancelled) return;
 
-        setProtocol(protocolData);
-        setSection(sectionData);
-        setSectionContent(sectionContentData);
-        setContentVersions([sectionContentData]);
-        setWorkflowStages(workflow_stages);
-        setFeedbackItems(
-          content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
-        );
+        if (trialResult.status === "fulfilled") {
+          setTrialDetails(trialResult.value as MyTrial);
+        } else {
+          console.error("Failed to load trial details", trialResult.reason);
+        }
+
+        if (sectionResult.status === "fulfilled") {
+          setSection(sectionResult.value as ProtocolSection);
+        } else {
+          console.error("Failed to load section", sectionResult.reason);
+        }
+
+        if (sectionContentResult.status === "fulfilled") {
+          const content = sectionContentResult.value as ProtocolSectionContent;
+          setSectionContent(content);
+          setContentVersions([content]);
+        } else {
+          console.error(
+            "Failed to load section content",
+            sectionContentResult.reason
+          );
+        }
+
+        if (workflowResult.status === "fulfilled") {
+          const { workflow_stages = [] } =
+            (workflowResult.value as { workflow_stages?: WorkflowStage[] }) || {};
+          setWorkflowStages(workflow_stages);
+        } else {
+          console.error("Failed to load workflow details", workflowResult.reason);
+        }
+
+        if (feedbacksResult.status === "fulfilled") {
+          const { content_versions_feedbacks = [] } =
+            (feedbacksResult.value as { content_versions_feedbacks?: any[] }) || {};
+          setFeedbackItems(
+            content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
+          );
+        } else {
+          console.error("Failed to load feedbacks", feedbacksResult.reason);
+        }
 
         const { events } = await retrieveWorkflowActivities(
           deliverableId,
@@ -936,7 +982,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     return () => {
       cancelled = true;
     };
-  }, [deliverableId, sectionId]);
+  }, [trialId, deliverableId, sectionId]);
 
   // Set current workflow stage
   useEffect(() => {
@@ -1406,18 +1452,18 @@ export default function ProtocolFeasibilityAnalysisPage({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: (protocol?.trial_id ?? String(trialId)) + " (Deliverables)",
-      to: `/kscribe/${trialId}/deliverables`,
+      title: (trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     {
       title: `Section`,
-      to: `/kscribe/${trialId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
     },
     { title: "Workspace" },
   ];
 
   const hasCoreData = Boolean(
-    protocol && section && sectionContent && currentWorkflowStage
+    trialDetails && section && sectionContent && currentWorkflowStage
   );
 
   const isAgentInitializing = chatStatus === "initializing";
