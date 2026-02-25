@@ -173,10 +173,10 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/site-agent",
   },
   {
-    label: "My Trials",
-    href: "/my-trials",
-    id: "myt",
-    path: "/my-trials",
+    label: "KScribe",
+    href: "/kscribe",
+    id: "kscr",
+    path: "/kscribe",
   },
   {
     label: "My PreScreenings",
@@ -440,10 +440,10 @@ export const desktopAuthMenu: HeaderItem[] = [
     path: "/site-agent",
   },
   {
-    label: "My Trials",
-    href: "/my-trials",
-    id: "myt",
-    path: "/my-trials",
+    label: "KScribe",
+    href: "/kscribe",
+    id: "kscr",
+    path: "/kscribe",
   },
   {
     label: "My PreScreenings",
