@@ -10,26 +10,9 @@ import Autocomplete from "@/components/ui/Autocomplete";
 import { showErrorToast } from "@/components/ui/Toast";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { adminAddTrialUser } from "@/app/api/kitsa-admin/manage/my-trials";
+import type { OrgWithUsers, OrgUsersPagination } from "@/types/my-trial-manage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-
-type OrgWithUsers = {
-  org_id: number | string;
-  org_uq_id: string;
-  name: string;
-  users: {
-    user_id: number;
-    name: string;
-    email: string;
-    role: string | null;
-    is_email_verified: boolean;
-  }[];
-};
-
-type OrgUsersPagination = {
-  has_next: boolean;
-  current_page: number;
-};
 
 // Option shape fed to Autocomplete
 type UserOption = {
@@ -37,8 +20,8 @@ type UserOption = {
   label: string;        // display label (name)
   user_id: number;
   org_id: number;
-  name: string;
-  email: string;
+  name?: string;
+  email?: string;
   org_name: string;
 };
 
@@ -74,10 +57,10 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
       for (const user of org.users) {
         entries.push({
           value: `${user.user_id}:${org_id}`,
-          label: user.name,
+          label: user.name || user.full_name || `User ${user.user_id}`,
           user_id: user.user_id,
           org_id,
-          name: user.name,
+          name: user.name || user.full_name || `User ${user.user_id}`,
           email: user.email,
           org_name: org.name,
         });
@@ -206,10 +189,14 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
           </label>
           <Autocomplete
             fullWidth
+            isMulti
             placeholder="Search by name"
             options={options}
-            value={selected}
-            onChange={(opt) => setSelected(opt as UserOption | null)}
+            value={selected ? [selected] : []}
+            onChange={(opt) => {
+              const next = Array.isArray(opt) ? opt[0] : null;
+              setSelected((next as UserOption) || null);
+            }}
             getOptionLabel={(opt: UserOption) => opt.label}
             renderOption={renderOption}
             loading={isLoading || isLoadingMore}
@@ -220,7 +207,7 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
               if (!data) return false;
               const kw = inputValue.toLowerCase().trim();
               if (!kw) return true;
-              return data.name.toLowerCase().includes(kw);
+              return (data.name || "").toLowerCase().includes(kw);
             }}
             menuPortalTarget={typeof document !== "undefined" ? document.body : null}
             styles={{ menuPortal: (base: any) => ({ ...base, zIndex: 9999 }) }}
