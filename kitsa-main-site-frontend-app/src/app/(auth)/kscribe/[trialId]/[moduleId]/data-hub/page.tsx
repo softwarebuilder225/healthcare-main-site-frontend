@@ -20,13 +20,13 @@ import DocumentViewer from "@/components/ui/DocumentViewer";
 
 import {
   getTrialDetail,
-  getTrialDeliverables,
   listDataHubItems,
   addDataHubItem,
   patchDataHubItem,
   deleteDataHubItem,
   updateDataHubItem,
 } from "@/app/api/my-trials/apb";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
 
@@ -77,7 +77,7 @@ const toHubRow = (
       new Date().toISOString()
     ).slice(0, 10),
     title: item.title || item.file_name || `Item #${item.id}`,
-    category: item.category || "General",
+    category: item.category || "",
     notes: item.notes || "",
     tags: Array.isArray(item.tags) ? item.tags : [],
     file_name: item.file_name || undefined,
@@ -113,6 +113,7 @@ export default function MyTrialDataHubPage({
     : Number(deliverableIdParam);
 
   const numericTrialId = Number(trialId);
+  const numericModuleId = Number(moduleId);
 
   const [trialDetails, setTrialDetails] = useState<
     (MyTrial & { id?: number }) | null
@@ -154,20 +155,29 @@ export default function MyTrialDataHubPage({
   // Fetch deliverables and map to options; then fetch ALL Data Hub rows
   const fetchVisibleDeliverables = async () => {
     try {
-      const resp = await getTrialDeliverables(numericTrialId);
+      if (!Number.isFinite(numericTrialId) || !Number.isFinite(numericModuleId)) {
+        setDeliverableOptions([]);
+        setHubRows([]);
+        return;
+      }
+
+      const resp = await getKScribeDeliverables({
+        trial_id: numericTrialId,
+        module_id: numericModuleId,
+      });
       const deliverables = resp?.deliverables || [];
 
       // Map to options with label/value to satisfy Autocomplete typings
       const options: DeliverableOption[] = deliverables.map((d: any) => {
         const id = Number(d.id);
-        const name = d.name || `Deliverable #${d.id}`;
+        const name = d.deliverable_name || d.name || `Deliverable #${d.id}`;
         return { id, name, label: name, value: id };
       });
       setDeliverableOptions(options);
 
       // Always fetch ALL items (do not filter by associated_deliverable_id here)
       const hubResp = await listDataHubItems({
-        trial_id: trialId,
+        my_trials_id: numericTrialId,
         page: 1,
         page_size: 10,
       });
@@ -225,12 +235,17 @@ export default function MyTrialDataHubPage({
       setActiveTab("deliverable");
       (async () => {
         try {
-          const responseData = await getTrialDeliverables(Number(trialId));
+          const responseData = await getKScribeDeliverables({
+            trial_id: Number(trialId),
+            module_id: Number(moduleId),
+          });
           const deliverable = responseData?.deliverables?.find(
             (d: any) => d.id === deliverableId
           );
           setDeliverableName(
-            deliverable?.name || `Deliverable #${deliverableId}`
+            deliverable?.deliverable_name ||
+            deliverable?.name ||
+            `Deliverable #${deliverableId}`
           );
         } catch {
           setDeliverableName(`Deliverable #${deliverableId}`);
@@ -267,7 +282,7 @@ export default function MyTrialDataHubPage({
   const refreshHubRows = async (options = deliverableOptions) => {
     try {
       const hubResp = await listDataHubItems({
-        trial_id: trialId,
+        my_trials_id: numericTrialId,
         page: 1,
         page_size: 10,
       });
@@ -359,7 +374,7 @@ export default function MyTrialDataHubPage({
           return {
             entry,
             payload: {
-              my_trials_id: trialId,
+              my_trials_id: numericTrialId,
               source_id_hash: `${entry.title}-${entry.id}`,
               source_content_hash: `${entry.title}-${entry.id}-hash`,
               upload_file: entry.file!, // multipart file
@@ -851,7 +866,7 @@ export default function MyTrialDataHubPage({
             </>
           }
           loading={isDeleting}
-          confirmText="Delete"
+          confirmText={isDeleting ? "Deleting..." : "Delete"}
           cancelText="Cancel"
         />
       )}
