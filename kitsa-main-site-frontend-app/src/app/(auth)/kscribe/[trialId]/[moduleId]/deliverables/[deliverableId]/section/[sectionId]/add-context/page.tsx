@@ -1,0 +1,263 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import {
+  ArrowLeftOutlined,
+  DeleteOutlined,
+  LoadingOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
+
+import MainCard from "@/components/ui/MainCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { myTrialsDetail } from "@/app/api/my-protocols";
+import type { MyTrial } from "@/types/my-trials";
+
+interface SectionContext {
+  id?: number;
+  context_type: string;
+  section_info: string;
+  source?: string;
+  notes?: string;
+  tags?: string[];
+}
+
+export default function SectionContextPage() {
+  const router = useRouter();
+  const params = useParams();
+
+  const { trialId, moduleId, deliverableId, sectionId } = params;
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const [contexts, setContexts] = useState<SectionContext[]>([]);
+  const [trialDetail, setTrialDetail] = useState<MyTrial | null>(null);
+  const [sectionTitle, setSectionTitle] = useState<string>("");
+
+  useEffect(() => {
+    fetchTrialDetail();
+    fetchSectionContexts();
+  }, [sectionId]);
+
+  const fetchTrialDetail = async () => {
+    try {
+      const responseData = await myTrialsDetail({
+        trial_id: trialId,
+      });
+      setTrialDetail(responseData);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial detail");
+    }
+  };
+
+  const fetchSectionContexts = async () => {
+    // TODO: replace with real API call once backend is implemented
+    // GET /my-trials/section/{section_id}/section-contexts
+    setContexts([{ context_type: "", section_info: "" }]);
+  };
+
+  const handleBack = () => {
+    router.back();
+  };
+
+  const handleContextChange = (
+    index: number,
+    field: "context_type" | "section_info",
+    value: string
+  ) => {
+    setContexts((prev) =>
+      prev.map((ctx, i) => (i === index ? { ...ctx, [field]: value } : ctx))
+    );
+    setChanged(true);
+  };
+
+  const handleAddRow = () => {
+    setContexts((prev) => [...prev, { context_type: "", section_info: "" }]);
+    setChanged(true);
+  };
+
+  const handleRemoveRow = (index: number) => {
+    if (contexts.length > 1) {
+      setContexts((prev) => prev.filter((_, i) => i !== index));
+      setChanged(true);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      setIsSaving(true);
+
+      const validContexts = contexts
+        .filter((ctx) => ctx.section_info.trim() !== "")
+        .map((ctx) => ({
+          context_type: ctx.context_type.trim() || undefined,
+          section_info: ctx.section_info.trim(),
+          source: ctx.source?.trim() || undefined,
+          notes: ctx.notes?.trim() || undefined,
+          tags: ctx.tags && ctx.tags.length > 0 ? ctx.tags : undefined,
+        }));
+
+      if (validContexts.length === 0) {
+        showErrorToast("Please add at least one context with information");
+        return;
+      }
+
+      // TODO: replace with real API call once backend is implemented
+      // PUT /my-trials/section/{section_id}/section-contexts
+      // await updateSectionContexts(parseInt(sectionId as string), validContexts);
+      console.log("Section contexts to save:", validContexts);
+
+      showSuccessToast("Successfully updated section contexts.");
+      setChanged(false);
+      await fetchSectionContexts();
+    } catch (err: any) {
+      console.error(err?.message || "Failed to update section contexts");
+      showErrorToast(err?.message || "Failed to update section contexts");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const breadcrumbLinks = [
+    { title: "KScribe", to: "/kscribe" },
+    {
+      title:
+        trialDetail?.trial_id ||
+        trialDetail?.trial_display_id ||
+        String(trialId) + " (Deliverables)",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+    },
+    {
+      title: "Section",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
+    },
+    { title: "Section Contexts" },
+  ];
+
+  return (
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <Breadcrumbs links={breadcrumbLinks} />
+
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 mb-8 border border-blue-100">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                Section Contexts
+              </h1>
+              <p className="text-gray-600 text-base leading-relaxed">
+                Manage context information for{" "}
+                {sectionTitle || "this section"}
+              </p>
+            </div>
+            <div className="flex gap-3 flex-shrink-0">
+              <Button
+                title="Back"
+                variant="tertiary"
+                startIcon={<ArrowLeftOutlined />}
+                onClick={handleBack}
+                className="px-4"
+              />
+              <Button
+                variant="primary"
+                title="Save Changes"
+                onClick={handleSave}
+                disabled={isSaving || !changed}
+                endIcon={
+                  isSaving ? (
+                    <LoadingOutlined className="animate-spin" />
+                  ) : null
+                }
+                className="px-6"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="max-w-[95%] mx-auto">
+          {/* Table Header */}
+          <div className="grid grid-cols-12 gap-4 mb-4 pb-3 border-b border-gray-200">
+            <div className="col-span-5">
+              <label className="block text-sm font-semibold text-gray-900">
+                Type
+              </label>
+            </div>
+            <div className="col-span-6">
+              <label className="block text-sm font-semibold text-gray-900">
+                Information
+              </label>
+            </div>
+            <div className="col-span-1"></div>
+          </div>
+
+          {/* Table Rows */}
+          <div className="space-y-3">
+            {contexts.map((context, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-12 gap-4 items-start"
+              >
+                <div className="col-span-5">
+                  <TextField
+                    placeholder="Enter context type..."
+                    value={context.context_type}
+                    onChange={(e) =>
+                      handleContextChange(index, "context_type", e.target.value)
+                    }
+                    variant="primary"
+                    className="w-full"
+                    fullWidth
+                  />
+                </div>
+                <div className="col-span-6">
+                  <TextField
+                    placeholder="Enter section information..."
+                    value={context.section_info}
+                    onChange={(e) =>
+                      handleContextChange(index, "section_info", e.target.value)
+                    }
+                    variant="primary"
+                    className="w-full"
+                    fullWidth
+                    multiple
+                    rows={3}
+                    required
+                  />
+                </div>
+                <div className="col-span-1 flex justify-center pt-2">
+                  <button
+                    onClick={() => handleRemoveRow(index)}
+                    disabled={contexts.length === 1}
+                    className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                    aria-label="Remove row"
+                  >
+                    <DeleteOutlined />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Add Row Button */}
+          <div className="mt-6">
+            <Button
+              title="Add Row"
+              variant="secondary"
+              onClick={handleAddRow}
+              startIcon={<PlusOutlined />}
+              className="mt-2"
+            />
+          </div>
+        </div>
+      </MainCard>
+    </div>
+  );
+}

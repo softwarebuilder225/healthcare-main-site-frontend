@@ -16,7 +16,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { getTrialContexts, updateTrialContexts } from "@/app/api/my-trials/apb";
 import { myTrialsDetail } from "@/app/api/my-protocols";
-import { ProtocolDetails } from "@/types/protocol-agent";
+import type { MyTrial } from "@/types/my-trials";
 
 interface TrialContext {
   id?: number; // Only present for existing contexts
@@ -38,30 +38,30 @@ export default function TrialContextsPage() {
   const router = useRouter();
   const params = useParams();
 
-  const { trialId, deliverableId } = params;
+  const { trialId, moduleId, deliverableId } = params;
 
   const [loading, setLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [changed, setChanged] = useState(false);
   const [contexts, setContexts] = useState<TrialContext[]>([]);
-  const [protocolDetails, setProtocolDetails] =
-    useState<ProtocolDetails | null>(null);
+  const [trialDetail, setTrialDetail] =
+    useState<MyTrial | null>(null);
   const [deliverableName, setDeliverableName] = useState<string>("");
 
   useEffect(() => {
-    fetchProtocolDetail();
+    fetchTrialDetail();
     fetchTrialContexts();
   }, [deliverableId]);
 
-  const fetchProtocolDetail = async () => {
+  const fetchTrialDetail = async () => {
     try {
       const responseData = await myTrialsDetail({
         trial_id: trialId,
       });
-      setProtocolDetails(responseData);
+      setTrialDetail(responseData);
     } catch (err: any) {
       console.error(
-        err?.message || "Failed to fetch protocol sponsor trial detail"
+        err?.message || "Failed to fetch trial detail"
       );
     }
   };
@@ -77,13 +77,13 @@ export default function TrialContextsPage() {
       setContexts(
         response.trial_contexts.length > 0
           ? response.trial_contexts.map((ctx) => ({
-              id: ctx.id,
-              context_type: ctx.context_type || "",
-              trial_info: ctx.trial_info || "",
-              source: ctx.source,
-              notes: ctx.notes,
-              tags: ctx.tags,
-            }))
+            id: ctx.id,
+            context_type: ctx.context_type || "",
+            trial_info: ctx.trial_info || "",
+            source: ctx.source,
+            notes: ctx.notes,
+            tags: ctx.tags,
+          }))
           : [{ context_type: "", trial_info: "" }]
       );
     } catch (err: any) {
@@ -164,16 +164,12 @@ export default function TrialContextsPage() {
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: protocolDetails?.trial_id ?? String(trialId),
-      to: `/kscribe/${trialId}`,
-    },
-    {
-      title: "Deliverables",
-      to: `/kscribe/${trialId}/deliverables`,
+      title: trialDetail?.trial_id || trialDetail?.trial_display_id || String(trialId) + " (Deliverables)",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     {
       title: "Section",
-      to: `/kscribe/${trialId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
     },
     { title: "Trial Contexts" },
   ];

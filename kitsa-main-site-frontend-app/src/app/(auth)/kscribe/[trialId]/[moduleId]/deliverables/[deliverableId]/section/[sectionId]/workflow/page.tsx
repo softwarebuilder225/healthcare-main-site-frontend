@@ -12,7 +12,7 @@ import {
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import WorkflowStageItem from "@/components/ui/protocols/workflow/WorkflowStageItem";
 import {
@@ -23,22 +23,21 @@ import {
 } from "@/types/protocol-agent";
 import { getCustomerOrgUsers } from "@/app/api/organization";
 import Spin from "@/components/ui/Spin";
-import { UserOrg } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";
 import { AutocompleteOption } from "@/types/pipelines";
 
 export default function SectionWorkflowPage({
   params,
 }: {
-  params: { trialId: string; deliverableId: number; sectionId: number };
+  params: { trialId: string; moduleId: string; deliverableId: number; sectionId: number };
 }) {
-  const { trialId, deliverableId, sectionId } = params;
+  const { trialId, moduleId, deliverableId, sectionId } = params;
 
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
   const [changed, setChanged] = useState<boolean>(false);
-  const [protocol, setProtocol] = useState<Protocol | null>(null);
-  const [protocolSection, setProtocolSection] =
+  const [trialDetail, setTrialDetail] = useState<Protocol | null>(null);
+  const [sectionDetail, setSectionDetail] =
     useState<ProtocolSection | null>(null);
   const [workflowStages, setWorkflowStages] = useState<WorkflowStage[]>([]);
   const [originalWorkflowStages, setOriginalWorkflowStages] = useState<
@@ -51,10 +50,6 @@ export default function SectionWorkflowPage({
   const [protocolMemberOptions, setProtocolMemberOptions] = useState<
     AutocompleteOption[]
   >([]);
-
-  const activeOrganization: UserOrg | null = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
 
   useEffect(() => {
     if (!originalWorkflowStages.length || !workflowStages.length) return;
@@ -95,7 +90,7 @@ export default function SectionWorkflowPage({
       try {
         const [
           sectionData,
-          protocolData,
+          trialData,
           {
             data: { users = [] },
           },
@@ -110,10 +105,10 @@ export default function SectionWorkflowPage({
           retrieveWorkflowDetails(deliverableId, sectionId),
         ]);
 
-        setProtocolSection(sectionData);
+        setSectionDetail(sectionData);
         setOrgUsers(users);
-        setProtocol(protocolData);
-        setProtocolMembers(protocolData.team_members);
+        setTrialDetail(trialData);
+        setProtocolMembers(trialData.team_members);
         setWorkflowStages(workflow_stages);
         setOriginalWorkflowStages(workflow_stages);
       } catch (error: any) {
@@ -207,12 +202,12 @@ export default function SectionWorkflowPage({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: (protocol?.trial_id ?? String(trialId)) + " (Deliverables)",
-      to: `/kscribe/${trialId}/deliverables`,
+      title: (trialDetail?.trial_id ?? String(trialId)) + " (Deliverables)",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     {
       title: `Section`,
-      to: `/kscribe/${trialId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
     },
     { title: "Workflow" },
   ];
@@ -238,7 +233,7 @@ export default function SectionWorkflowPage({
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={protocolSection ? protocolSection.title : "Edit Workflow"}
+          heading={sectionDetail ? sectionDetail.title : "Edit Workflow"}
         />
 
         <div className="mt-6">

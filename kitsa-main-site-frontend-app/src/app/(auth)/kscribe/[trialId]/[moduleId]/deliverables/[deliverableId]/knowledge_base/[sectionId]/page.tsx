@@ -26,10 +26,10 @@ import { AutocompleteOption } from "@/types/pipelines";
 export default function KnowledgeBasePage({
   params,
 }: {
-  params: { trialId: number; deliverableId: number; sectionId: number };
+  params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
 }) {
   const router = useRouter();
-  const { trialId, deliverableId, sectionId } = params;
+  const { trialId, moduleId, deliverableId, sectionId } = params;
 
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
 
@@ -71,7 +71,7 @@ export default function KnowledgeBasePage({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -257,28 +257,28 @@ export default function KnowledgeBasePage({
     try {
       const payload = isReset
         ? {
-            document_name: "",
-            source_type: "",
-            tags: [],
-            notes: "",
-          }
+          document_name: "",
+          source_type: "",
+          tags: [],
+          notes: "",
+        }
         : {
-            document_name:
-              filters.filter((f) => f.key === "title").map((f) => f.value)[0] ||
-              "",
-            source_type:
-              filters
-                .filter((f) => f.key === "source_type")
-                .map((f) => f.value)[0] || "",
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            notes:
-              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-              "",
-          };
+          document_name:
+            filters.filter((f) => f.key === "title").map((f) => f.value)[0] ||
+            "",
+          source_type:
+            filters
+              .filter((f) => f.key === "source_type")
+              .map((f) => f.value)[0] || "",
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          notes:
+            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+            "",
+        };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
         await filterKnowledgeBase({
@@ -344,14 +344,14 @@ export default function KnowledgeBasePage({
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -382,12 +382,12 @@ export default function KnowledgeBasePage({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetails?.trial_id ?? trialId,
-      to: `/kscribe/${trialId}`,
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId + " (Deliverables)",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     {
-      title: "Deliverables",
-      to: `/kscribe/${trialId}/deliverables`,
+      title: "Sections",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
     },
     { title: "Knowledge Base" },
   ];
@@ -397,7 +397,7 @@ export default function KnowledgeBasePage({
       icon: <PlusOutlined />,
       onClick: () => {
         router.push(
-          `/kscribe/${trialId}/deliverables/${deliverableId}/knowledge_base/${sectionId}/add`
+          `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/knowledge_base/${sectionId}/add`
         );
       },
       ariaLabel: "add-knowledge-base",
