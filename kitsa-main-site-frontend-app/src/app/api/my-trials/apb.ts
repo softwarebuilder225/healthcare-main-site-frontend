@@ -167,17 +167,21 @@ const addDataHubItemSchema = Yup.object().shape({
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+  associated_module_ids: Yup.array().of(Yup.number()).optional(),
+  associated_trial_ids: Yup.array().of(Yup.number()).optional(),
 });
 
 // List Data Hub items schema
 const listDataHubItemsSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
+  my_trials_id: Yup.number().required(),
   category: Yup.string().optional(),
   source: Yup.string().optional(),
   file_type: Yup.string().optional(),
   search: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   associated_deliverable_id: Yup.number().optional(),
+  associated_module_id: Yup.number().optional(),
+  associated_trial_id: Yup.number().optional(),
   page: Yup.number().min(1).default(1),
   page_size: Yup.number().min(1).max(200).default(25),
 });
@@ -207,6 +211,8 @@ const patchDataHubItemSchema = Yup.object().shape({
   notes: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   associated_deliverable_ids: Yup.array().of(Yup.number()).optional(),
+  associated_module_ids: Yup.array().of(Yup.number()).optional(),
+  associated_trial_ids: Yup.array().of(Yup.number()).optional(),
 });
 
 // API Functions
@@ -791,6 +797,8 @@ export const addDataHubItem = async (data: {
   notes?: string;
   tags?: string[];
   associated_deliverable_ids?: number[];
+  associated_module_ids?: number[];
+  associated_trial_ids?: number[];
 }) => {
   await addDataHubItemSchema.validate(data);
 
@@ -839,6 +847,18 @@ export const addDataHubItem = async (data: {
       JSON.stringify(data.associated_deliverable_ids)
     );
   }
+  if (Array.isArray(data.associated_module_ids)) {
+    form.append(
+      "associated_module_ids",
+      JSON.stringify(data.associated_module_ids)
+    );
+  }
+  if (Array.isArray(data.associated_trial_ids)) {
+    form.append(
+      "associated_trial_ids",
+      JSON.stringify(data.associated_trial_ids)
+    );
+  }
 
   // Do not set Content-Type manually; let axios set multipart boundary
   const response = await apbApiClient.post(
@@ -855,19 +875,21 @@ export const addDataHubItem = async (data: {
 
 // List Data Hub items
 export const listDataHubItems = async (params: {
-  trial_id: number;
+  my_trials_id: number;
   category?: string;
   source?: string;
   file_type?: string;
   search?: string;
   tags?: string[];
   associated_deliverable_id?: number;
+  associated_module_id?: number;
+  associated_trial_id?: number;
   page?: number;
   page_size?: number;
 }) => {
   await listDataHubItemsSchema.validate(params);
 
-  const { trial_id } = params;
+  const { my_trials_id } = params;
 
   // Map tags -> tags[] for FastAPI list handling
   const queryParams: any = { ...params };
@@ -877,7 +899,7 @@ export const listDataHubItems = async (params: {
   }
 
   const response = await apbApiClient.get(
-    `/my-trials/data_hub/list/${trial_id}`,
+    `/my-trials/data_hub/list/${my_trials_id}`,
     {
       params: queryParams,
     }
@@ -979,6 +1001,8 @@ export const patchDataHubItem = async (
     notes?: string;
     tags?: string[];
     associated_deliverable_ids?: number[];
+    associated_module_ids?: number[];
+    associated_trial_ids?: number[];
   }
 ) => {
   const payload = { id, ...data };
