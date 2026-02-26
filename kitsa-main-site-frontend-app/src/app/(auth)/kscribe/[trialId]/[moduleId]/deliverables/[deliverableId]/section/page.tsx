@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Icon } from "@iconify/react";
 import {
   SaveOutlined,
   LoadingOutlined,
@@ -12,14 +13,14 @@ import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import { getKScribeSections } from "@/app/api/kscribe";
+import { getKScribeDeliverables, getKScribeSections } from "@/app/api/kscribe";
 import {
   getTrialDetail,
-  getTrialDeliverables,
   updateDeliverable,
   updateSection,
 } from "@/app/api/my-trials/apb";
@@ -87,6 +88,7 @@ export default function ProtocolFeasibilityPage() {
         <StatusCell availableStatus={statusOptions} row={row} readonly />
       ),
       sortable: true,
+      width: "140px",
     },
     {
       label: "Notes",
@@ -131,6 +133,32 @@ export default function ProtocolFeasibilityPage() {
       ),
       width: "300px",
     },
+    {
+      label: "Action",
+      accessor: "action",
+      renderCell: (row: DeliverableSection) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: <Icon
+                icon="bi:pencil-square"
+                color="#1890ff"
+                width="14"
+                height="14"
+              />,
+              onClick: () => {
+                router.push(
+                  `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section/${row.id}/add-context`
+                );
+              },
+              ariaLabel: "edit-section",
+              title: "Edit",
+            },
+          ]}
+        />
+      ),
+      width: "120px",
+    },
   ];
 
   // Initialize data
@@ -165,7 +193,10 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchMyTrialsDeliverables = async () => {
     try {
-      const responseData = await getTrialDeliverables(Number(trialId));
+      const responseData = await getKScribeDeliverables({
+        trial_id: Number(trialId),
+        module_id: Number(moduleId),
+      });
       const deliverable =
         responseData?.deliverables.find(
           (d: any) => d.id === Number(deliverableId)
@@ -272,7 +303,9 @@ export default function ProtocolFeasibilityPage() {
                 ? `${myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)}: ${myTrialDetails.trial_title}`
                 : myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)
           }
-          subheading={currentDeliverable?.name || ""}
+          subheading={
+            currentDeliverable?.deliverable_name || currentDeliverable?.name || ""
+          }
         />
 
         {/* Trial Header Section */}
@@ -281,12 +314,14 @@ export default function ProtocolFeasibilityPage() {
           <div className="col-span-12 sm:col-span-4 md:col-span-5 lg:col-span-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                {isKitsaAdmin && myTrialDetails?.trial_id && (
+                {isKitsaAdmin && (myTrialDetails?.trial_id || myTrialDetails?.trial_display_id) && (
                   <Button
                     variant="primary"
                     title="Data Hub"
                     onClick={() =>
-                      router.push(`/kscribe/${trialId}/deliverables/${deliverableId}/data-hub`,)
+                      router.push(
+                        `/kscribe/${trialId}/${moduleId}/data-hub?deliverableId=${deliverableId}`
+                      )
                     }
                   />
                 )}

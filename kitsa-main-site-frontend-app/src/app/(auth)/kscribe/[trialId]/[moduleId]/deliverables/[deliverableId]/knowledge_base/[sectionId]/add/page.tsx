@@ -41,9 +41,9 @@ import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 const KnowledgeBaseAdd = ({
   params,
 }: {
-  params: { trialId: number; deliverableId: number; sectionId: number };
+  params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
 }) => {
-  const { trialId, deliverableId, sectionId } = params;
+  const { trialId, moduleId, deliverableId, sectionId } = params;
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
   const defaultKBFilters: FilterField[] = [
     {
@@ -368,16 +368,16 @@ const KnowledgeBaseAdd = ({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetails?.trial_id ?? trialId,
-      to: `/kscribe/${trialId}`,
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId + " (Deliverables)",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     {
-      title: "Deliverables",
-      to: `/kscribe/${trialId}/deliverables`,
+      title: "Sections",
+      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
     },
     {
       title: "Knowledge Base",
-      to: `/kscribe/${trialId}/deliverables/${deliverableId}/knowledge_base/${sectionId}`,
+      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/knowledge_base/${sectionId}`,
     },
     {
       title: "Add",
@@ -408,8 +408,8 @@ const KnowledgeBaseAdd = ({
                   key={tab.index}
                   onClick={(e) => handleTabChange(e, tab.index)}
                   className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
-                      ? "border-blue-500 text-blue-600"
-                      : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
                     }`}
                   {...a11yProps(tab.index)}
                 >

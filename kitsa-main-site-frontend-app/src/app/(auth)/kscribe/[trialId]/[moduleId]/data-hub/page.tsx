@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -93,15 +93,14 @@ const toHubRow = (
 export default function MyTrialDataHubPage({
   params,
 }: {
-  params: { trialId: number, moduleId: string };
+  params: { trialId: number; moduleId: string };
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const { trialId, moduleId } = params;
   // deliverableId may be absent or literally the string "undefined"/"null" in bad routes
-  const deliverableIdParam = (params as any)?.deliverableId as
-    | string
-    | undefined;
+  const deliverableIdParam = searchParams.get("deliverableId") || undefined;
   const isDeliverableIdMissing =
     !deliverableIdParam ||
     deliverableIdParam.trim() === "" ||
@@ -685,7 +684,7 @@ export default function MyTrialDataHubPage({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId),
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId) + " (Deliverables)",
       to: `/kscribe/${trialId}/${moduleId}/deliverables`,
     },
     { title: "Data Hub" },
@@ -792,7 +791,7 @@ export default function MyTrialDataHubPage({
                     variant: "secondary",
                     onClick: () => {
                       router.push(
-                        `/kscribe/${trialId}/${moduleId}/deliverables/data-hub`
+                        `/kscribe/${trialId}/${moduleId}/data-hub`
                       );
                     },
                   }}

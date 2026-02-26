@@ -38,6 +38,7 @@ export default function MyTrialKnowledgeBasePage() {
   const router = useRouter();
   const params = useParams();
   const trialId = params.trialId as string;
+  const moduleId = params.moduleId as string;
   const numericTrialId = Number(trialId);
 
   const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
@@ -361,7 +362,7 @@ export default function MyTrialKnowledgeBasePage() {
 
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
-    { title: trialDetails?.trial_id ?? String(trialId), to: `/kscribe/${trialId}/deliverables` },
+    { title: trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId), to: `/kscribe/${trialId}/${moduleId}/deliverables` },
     { title: "Knowledge Base" },
   ];
 
@@ -377,8 +378,8 @@ export default function MyTrialKnowledgeBasePage() {
             !trialDetails
               ? undefined
               : trialDetails.trial_title
-                ? `${trialDetails.trial_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id
+                ? `${trialDetails.trial_id || trialDetails.trial_display_id}: ${trialDetails.trial_title}`
+                : trialDetails.trial_id || trialDetails.trial_display_id
           }
           subheading={"Knowledge Base"}
         />
