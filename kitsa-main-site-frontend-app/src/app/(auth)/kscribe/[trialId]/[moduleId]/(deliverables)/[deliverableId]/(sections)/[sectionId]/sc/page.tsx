@@ -25,7 +25,7 @@ interface SectionContext {
   tags?: string[];
 }
 
-export default function SectionContextPage() {
+export default function MyTrialDeliverableSectionContextPage() {
   const router = useRouter();
   const params = useParams();
 
@@ -128,11 +128,11 @@ export default function SectionContextPage() {
         trialDetail?.trial_id ||
         trialDetail?.trial_display_id ||
         String(trialId) + " (Deliverables)",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+      to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
       title: "Section",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Section Contexts" },
   ];

@@ -64,7 +64,7 @@ import ApprovalSkeleton from "@/components/ui/protocols/chat/ApprovalSkeleton";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
-export default function ProtocolFeasibilityAnalysisPage({
+export default function MyTrialDeliverableSectionResearchWorkflowPage({
   params,
 }: {
   params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
@@ -1453,11 +1453,11 @@ export default function ProtocolFeasibilityAnalysisPage({
     { title: "KScribe", to: "/kscribe" },
     {
       title: (trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+      to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
       title: `Section`,
-      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Workspace" },
   ];

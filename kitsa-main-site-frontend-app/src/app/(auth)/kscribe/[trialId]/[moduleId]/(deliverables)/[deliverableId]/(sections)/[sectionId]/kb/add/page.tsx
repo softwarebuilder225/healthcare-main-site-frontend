@@ -36,9 +36,9 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import { OAuthUser } from "@/types/auth";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 
-// ===========================|| MY PROTOCOL - SECTION DASHBOARD - KNOWLEDGE BASE- ADD ||=========================== //
+// ===========================|| MY TRIAL - DELIVERABLE - SECTION - KNOWLEDGE BASE - ADD ||=========================== //
 
-const KnowledgeBaseAdd = ({
+const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
   params,
 }: {
   params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
@@ -369,15 +369,15 @@ const KnowledgeBaseAdd = ({
     { title: "KScribe", to: "/kscribe" },
     {
       title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId + " (Deliverables)",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+      to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
       title: "Sections",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     {
       title: "Knowledge Base",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/knowledge_base/${sectionId}`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}/${sectionId}/kb`,
     },
     {
       title: "Add",
@@ -464,4 +464,4 @@ const KnowledgeBaseAdd = ({
   );
 };
 
-export default KnowledgeBaseAdd;
+export default MyTrialDeliverableSectionKnowledgeBaseAdd;

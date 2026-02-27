@@ -34,7 +34,7 @@ interface TrialContextsResponse {
   trial_contexts: TrialContext[];
 }
 
-export default function TrialContextsPage() {
+export default function MyTrialDeliverableTrialContextPage() {
   const router = useRouter();
   const params = useParams();
 
@@ -165,11 +165,11 @@ export default function TrialContextsPage() {
     { title: "KScribe", to: "/kscribe" },
     {
       title: trialDetail?.trial_id || trialDetail?.trial_display_id || String(trialId) + " (Deliverables)",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+      to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
       title: "Section",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Trial Contexts" },
   ];
