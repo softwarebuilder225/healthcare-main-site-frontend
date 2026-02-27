@@ -777,7 +777,6 @@ export default function SiteSelectionDashboardPage() {
         status = [],
       } = await agenticPlatformGeneralFilterValues({
         module: "site_selection_dashboard",
-        site_selection_id: parseInt(siteSelectionId),
       });
 
       setFilters((prev) =>
