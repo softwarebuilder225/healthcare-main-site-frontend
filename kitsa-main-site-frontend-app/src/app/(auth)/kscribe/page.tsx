@@ -88,7 +88,7 @@ export default function KScribeDashboardPage() {
 
         return (
           <Link
-            href={`/kscribe/${row.id}/${moduleId}/deliverables`}
+            href={`/kscribe/${row.id}/${moduleId}`}
             className="text-[#1677FF] hover:underline cursor-pointer font-normal"
           >
             {label}

@@ -179,7 +179,7 @@ export default function MyTrialDeliverablesPage() {
             title={displayTitle}
             onClick={() => {
               window.open(
-                `/kscribe/${trialId}/${moduleId}/deliverables/${row.id}/section`,
+                `/kscribe/${trialId}/${moduleId}/${row.id}`,
                 "_blank"
               );
             }}
@@ -406,7 +406,7 @@ export default function MyTrialDeliverablesPage() {
                 title: "Data Hub",
                 variant: "secondary",
                 onClick: () => {
-                  router.push(`/kscribe/${trialId}/${moduleId}/data-hub`);
+                  router.push(`/kscribe/${trialId}/${moduleId}/dh`);
                 },
               }
               : undefined

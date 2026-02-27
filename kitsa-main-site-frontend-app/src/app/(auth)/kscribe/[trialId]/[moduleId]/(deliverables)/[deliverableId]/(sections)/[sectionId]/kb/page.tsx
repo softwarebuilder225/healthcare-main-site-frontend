@@ -23,7 +23,7 @@ import { KnowledgeBase } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
 
-export default function KnowledgeBasePage({
+export default function MyTrialDeliverableSectionKnowledgeBasePage({
   params,
 }: {
   params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
@@ -383,11 +383,11 @@ export default function KnowledgeBasePage({
     { title: "KScribe", to: "/kscribe" },
     {
       title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId + " (Deliverables)",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+      to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
       title: "Sections",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Knowledge Base" },
   ];
@@ -397,7 +397,7 @@ export default function KnowledgeBasePage({
       icon: <PlusOutlined />,
       onClick: () => {
         router.push(
-          `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/knowledge_base/${sectionId}/add`
+          `/kscribe/${trialId}/${moduleId}/${deliverableId}/${sectionId}/kb/add`
         );
       },
       ariaLabel: "add-knowledge-base",

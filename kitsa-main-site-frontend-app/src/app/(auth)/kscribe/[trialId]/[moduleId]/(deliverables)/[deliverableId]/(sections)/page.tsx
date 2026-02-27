@@ -29,7 +29,7 @@ import { DeliverableSection } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 
-export default function ProtocolFeasibilityPage() {
+export default function MyTrialDeliverableSectionsPage() {
   const router = useRouter();
   const params = useParams();
 
@@ -72,7 +72,7 @@ export default function ProtocolFeasibilityPage() {
             title={row.title}
             onClick={() => {
               router.push(
-                `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section/${row.id}/analysis`
+                `/kscribe/${trialId}/${moduleId}/${deliverableId}/${row.id}/rw`
               );
             }}
             className="whitespace-nowrap shadow-md"
@@ -148,7 +148,7 @@ export default function ProtocolFeasibilityPage() {
               />,
               onClick: () => {
                 router.push(
-                  `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/section/${row.id}/add-context`
+                  `/kscribe/${trialId}/${moduleId}/${deliverableId}/${row.id}/sc`
                 );
               },
               ariaLabel: "edit-section",
@@ -212,8 +212,7 @@ export default function ProtocolFeasibilityPage() {
   const fetchStatusOptions = async () => {
     try {
       const { status = [] } = await agenticPlatformGeneralFilterValues({
-        module: "sections_dashboard",
-        deliverable_id: parseInt(deliverableId, 10),
+        module: "my_trials_dashboard",
       });
       setStatusOptions(status);
     } catch (err: any) {
@@ -221,7 +220,7 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const fetchMyTrialsSectionDashboard = async () => {
+  const fetchMyTrialsSectionDashboard: () => Promise<void> = async () => {
     try {
       const responseData = await getKScribeSections({
         trial_id: parseInt(trialId, 10),
@@ -281,7 +280,7 @@ export default function ProtocolFeasibilityPage() {
     { title: "KScribe", to: "/kscribe" },
     {
       title: (myTrialDetails?.trial_id || myTrialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+      to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
       title: "Sections",
@@ -320,7 +319,7 @@ export default function ProtocolFeasibilityPage() {
                     title="Data Hub"
                     onClick={() =>
                       router.push(
-                        `/kscribe/${trialId}/${moduleId}/data-hub?deliverableId=${deliverableId}`
+                        `/kscribe/${trialId}/${moduleId}/${deliverableId}/dh`
                       )
                     }
                   />
@@ -345,7 +344,7 @@ export default function ProtocolFeasibilityPage() {
                 title="Add Context"
                 onClick={() => {
                   router.push(
-                    `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/trial-contexts`
+                    `/kscribe/${trialId}/${moduleId}/${deliverableId}/dc`
                   );
                 }}
               />
@@ -356,7 +355,7 @@ export default function ProtocolFeasibilityPage() {
                 onClick={() => {
                   if (knowledgeBaseId) {
                     router.push(
-                      `/kscribe/${trialId}/${moduleId}/deliverables/${deliverableId}/knowledge_base/${knowledgeBaseId}`
+                      `/kscribe/${trialId}/${moduleId}/${deliverableId}/${knowledgeBaseId}/kb`
                     );
                   } else {
                     console.error("Knowledge Base section not found");

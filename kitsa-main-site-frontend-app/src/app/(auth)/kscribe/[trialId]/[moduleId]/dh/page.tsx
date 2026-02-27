@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -96,20 +96,8 @@ export default function MyTrialDataHubPage({
   params: { trialId: number; moduleId: string };
 }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const { trialId, moduleId } = params;
-  // deliverableId may be absent or literally the string "undefined"/"null" in bad routes
-  const deliverableIdParam = searchParams.get("deliverableId") || undefined;
-  const isDeliverableIdMissing =
-    !deliverableIdParam ||
-    deliverableIdParam.trim() === "" ||
-    deliverableIdParam.trim().toLowerCase() === "undefined" ||
-    deliverableIdParam.trim().toLowerCase() === "null";
-
-  const deliverableId = isDeliverableIdMissing
-    ? undefined
-    : Number(deliverableIdParam);
 
   const numericTrialId = Number(trialId);
   const numericModuleId = Number(moduleId);
@@ -120,8 +108,6 @@ export default function MyTrialDataHubPage({
   const [loading, setLoading] = useState(false);
 
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
-  const [activeTab, setActiveTab] = useState<"deliverable" | "all">("all");
-  const [deliverableName, setDeliverableName] = useState<string>("");
 
   const [hubRows, setHubRows] = useState<HubRow[]>([]);
   // Options for Associated Deliverables selector
@@ -197,17 +183,6 @@ export default function MyTrialDataHubPage({
     return hubRows.slice(start, end);
   }, [hubRows, hubPagination.page, hubPagination.pageSize]);
 
-  // Filter rows for the dynamic deliverable tab (use full rows; no pagination slicing)
-  const deliverableRows = useMemo(() => {
-    if (deliverableId === undefined || Number.isNaN(deliverableId)) return [];
-    // Show only uploaded files that are associated with the current deliverableId
-    return hubRows.filter((row) =>
-      (row.associatedDeliverables || []).some(
-        (opt) => Number(opt?.value ?? opt?.id) === deliverableId
-      )
-    );
-  }, [hubRows, deliverableId]);
-
   // init
   useEffect(() => {
     const initializeData = async () => {
@@ -227,35 +202,6 @@ export default function MyTrialDataHubPage({
     initializeData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trialId]);
-
-  // Set tabs and resolve deliverable name via backend when deliverableId is valid
-  useEffect(() => {
-    if (deliverableId !== undefined && !Number.isNaN(deliverableId)) {
-      setActiveTab("deliverable");
-      (async () => {
-        try {
-          const responseData = await getKScribeDeliverables({
-            trial_id: Number(trialId),
-            module_id: Number(moduleId),
-          });
-          const deliverable = responseData?.deliverables?.find(
-            (d: any) => d.id === deliverableId
-          );
-          setDeliverableName(
-            deliverable?.deliverable_name ||
-            deliverable?.name ||
-            `Deliverable #${deliverableId}`
-          );
-        } catch {
-          setDeliverableName(`Deliverable #${deliverableId}`);
-        }
-      })();
-    } else {
-      // Keep both tabs available; default to "all"
-      setActiveTab("all");
-      setDeliverableName("");
-    }
-  }, [deliverableId, trialId]);
 
   const fetchTrialDetail = async () => {
     try {
@@ -363,12 +309,9 @@ export default function MyTrialDataHubPage({
           return true;
         })
         .map((entry) => {
-          const associatedIds =
-            deliverableId !== undefined && !Number.isNaN(deliverableId)
-              ? [Number(deliverableId)]
-              : (entry.associatedDeliverables || [])
-                .map((opt) => Number(opt?.value ?? opt?.id))
-                .filter((n) => !Number.isNaN(n));
+          const associatedIds = (entry.associatedDeliverables || [])
+            .map((opt) => Number(opt?.value ?? opt?.id))
+            .filter((n) => !Number.isNaN(n));
 
           return {
             entry,
@@ -676,39 +619,14 @@ export default function MyTrialDataHubPage({
     },
   ];
 
-  // Same as hubColumnsAll but without Associated Deliverables column
-  const hubColumnsDeliverable = hubColumnsAll.filter(
-    (col) => col.accessor !== "associatedDeliverables"
-  );
-
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
       title: trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId) + " (Deliverables)",
-      to: `/kscribe/${trialId}/${moduleId}/deliverables`,
+      to: `/kscribe/${trialId}/${moduleId}`,
     },
     { title: "Data Hub" },
   ];
-
-  // Tabs UI
-  const showDeliverableTab =
-    deliverableId !== undefined && !Number.isNaN(deliverableId);
-
-  const tabs = showDeliverableTab
-    ? [
-      {
-        key: "deliverable",
-        label: deliverableName || "Deliverable",
-        count: deliverableRows.length,
-      },
-      { key: "all", label: "All Data", count: hubRows.length },
-    ]
-    : [{ key: "all", label: "All Data", count: hubRows.length }];
-
-  // Only update local state on tab click; DO NOT navigate (prevents reload and losing deliverableId)
-  const handleTabClick = (key: "deliverable" | "all") => {
-    setActiveTab(key);
-  };
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -731,30 +649,13 @@ export default function MyTrialDataHubPage({
         {/* Tabs header */}
         <div className="">
           <nav className="flex space-x-8 overflow-x-auto" aria-label="Tabs">
-            {tabs.map((t) => {
-              const isActive = activeTab === (t.key as "deliverable" | "all");
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => handleTabClick(t.key as "deliverable" | "all")}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                    }`}
-                >
-                  {t.label}
-                  {typeof t.count === "number" && (
-                    <span
-                      className={`ml-2 text-xs ${isActive ? "text-blue-500" : "text-gray-400"
-                        }`}
-                    >
-                      ({t.count})
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              className="py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 border-blue-500 text-blue-600"
+            >
+              All Data
+              <span className="ml-2 text-xs text-blue-500">({hubRows.length})</span>
+            </button>
           </nav>
         </div>
 
@@ -773,50 +674,25 @@ export default function MyTrialDataHubPage({
             </div>
             {/* Tab content */}
             <section className="border border-gray-200 rounded-lg p-4">
-              {activeTab === "all" && (
-                <Table
-                  id="document-hub-table-all"
-                  columns={hubColumnsAll}
-                  data={pagedHubRows}
-                  loading={false}
-                  filters={[]}
-                  onFilterChange={() => { }}
-                  onApplyFilters={() => { }}
-                  onResetFilters={() => { }}
-                  onRemoveFilter={() => { }}
-                  pagination={hubPagination}
-                  // Optional top-right header button slot
-                  headerButton={{
-                    title: "Data Hub",
-                    variant: "secondary",
-                    onClick: () => {
-                      router.push(
-                        `/kscribe/${trialId}/${moduleId}/data-hub`
-                      );
-                    },
-                  }}
-                />
-              )}
-
-              {activeTab === "deliverable" && (
-                <div className="space-y-2">
-                  <Table
-                    id="document-hub-table-deliverable"
-                    columns={hubColumnsDeliverable}
-                    data={deliverableRows} // NOT using pagedDeliverableRows
-                    loading={false}
-                    filters={[]}
-                    onFilterChange={() => { }}
-                    onApplyFilters={() => { }}
-                    onResetFilters={() => { }}
-                    onRemoveFilter={() => { }}
-                    pagination={{
-                      ...hubPagination,
-                      total: deliverableRows.length,
-                    }}
-                  />
-                </div>
-              )}
+              <Table
+                id="document-hub-table-all"
+                columns={hubColumnsAll}
+                data={pagedHubRows}
+                loading={false}
+                filters={[]}
+                onFilterChange={() => { }}
+                onApplyFilters={() => { }}
+                onResetFilters={() => { }}
+                onRemoveFilter={() => { }}
+                pagination={hubPagination}
+                headerButton={{
+                  title: "Data Hub",
+                  variant: "secondary",
+                  onClick: () => {
+                    router.push(`/kscribe/${trialId}/${moduleId}/dh`);
+                  },
+                }}
+              />
             </section>
           </div>
         )}
