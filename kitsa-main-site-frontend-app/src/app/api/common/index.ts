@@ -86,11 +86,21 @@ export const portalGeneralFilterValues = async (
   }
 };
 
+const AgenticPlatformFilterValuesSchema = Yup.object().shape({
+  module: Yup.string().required("Module is required"),
+  deliverable_id: Yup.number().optional(),
+});
+
+interface AgenticPlatformFilterValuesData {
+  module: string;
+  deliverable_id?: number;
+}
+
 export const agenticPlatformGeneralFilterValues = async (
-  data: GeneralFilterValuesData
+  data: AgenticPlatformFilterValuesData
 ) => {
   try {
-    await GeneralFilterValuesSchema.validate(data);
+    await AgenticPlatformFilterValuesSchema.validate(data);
     const response = await apbApiClient.get("/general/filter_values", {
       params: data,
     });
