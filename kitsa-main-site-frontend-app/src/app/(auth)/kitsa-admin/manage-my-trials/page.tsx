@@ -15,13 +15,12 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   adminListMyTrials,
   adminAddMyTrial,
   adminDeleteMyTrial,
 } from "@/app/api/kitsa-admin/manage/my-trials";
-import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
+
 import AddMyTrialModal from "./AddMyTrialModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
@@ -37,26 +36,8 @@ export default function ManageMyTrialsPage() {
       type: "text" as const,
       value: "",
     },
-    {
-      key: "status",
-      label: "Status",
-      chipLabel: "Status",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "tags",
-      label: "Tags",
-      chipLabel: "Tags",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
   ];
 
-  const [availableTags, setAvailableTags] = useState<any[]>([]);
-  const [statusOptions, setStatusOptions] = useState<any[]>([]);
   const [showNewModal, setShowNewModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -188,10 +169,7 @@ export default function ManageMyTrialsPage() {
   useEffect(() => {
     const initializeData = async () => {
       try {
-        await Promise.all([
-          fetchFilterValues(),
-          fetchTrials(false),
-        ]);
+        await fetchTrials(false);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -212,37 +190,6 @@ export default function ManageMyTrialsPage() {
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
-
-  const fetchFilterValues = async () => {
-    try {
-      const responseData = await agenticPlatformGeneralFilterValues({
-        module: "my_trials_dashboard",
-      });
-
-      setFilters((prev) =>
-        prev.map((f) => {
-          switch (f.key) {
-            case "status":
-              return {
-                ...f,
-                options: convertStatusFilterOptions(responseData?.status || []),
-              };
-            case "tags":
-              return {
-                ...f,
-                options: convertSingleOptions(responseData?.tags || []),
-              };
-            default:
-              return f;
-          }
-        })
-      );
-      setAvailableTags(convertSingleOptions(responseData?.tags || []));
-      setStatusOptions(convertStatusFilterOptions(responseData?.status || []));
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch filter values");
-    }
-  };
 
   const fetchTrials = async (isReset: boolean) => {
     try {
@@ -319,18 +266,7 @@ export default function ManageMyTrialsPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        value: f.key === "status" || f.key === "tags" ? [] : null,
-        options:
-          f.key === "status"
-            ? statusOptions
-            : f.key === "tags"
-              ? availableTags
-              : [],
-      }))
-    );
+    setFilters(defaultFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }

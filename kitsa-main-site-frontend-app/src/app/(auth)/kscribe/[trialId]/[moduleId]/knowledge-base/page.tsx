@@ -153,7 +153,7 @@ export default function MyTrialKnowledgeBasePage() {
   const fetchFilterOptions = async () => {
     try {
       const resp = await agenticPlatformGeneralFilterValues({
-        module: "my_protocol_dashboard",
+        module: "my_trials_dashboard",
       });
       setAvailableTags(convertSingleOptions(resp?.tags || []));
     } catch (err: any) {
