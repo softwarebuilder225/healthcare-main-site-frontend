@@ -221,7 +221,7 @@ export default function ProtocolFeasibilityPage() {
     }
   };
 
-  const fetchMyTrialsSectionDashboard = async () => {
+  const fetchMyTrialsSectionDashboard: () => Promise<void> = async () => {
     try {
       const responseData = await getKScribeSections({
         trial_id: parseInt(trialId, 10),
