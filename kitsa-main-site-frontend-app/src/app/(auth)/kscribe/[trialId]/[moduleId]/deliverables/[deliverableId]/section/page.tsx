@@ -212,8 +212,7 @@ export default function ProtocolFeasibilityPage() {
   const fetchStatusOptions = async () => {
     try {
       const { status = [] } = await agenticPlatformGeneralFilterValues({
-        module: "sections_dashboard",
-        deliverable_id: parseInt(deliverableId, 10),
+        module: "my_trials_dashboard",
       });
       setStatusOptions(status);
     } catch (err: any) {
