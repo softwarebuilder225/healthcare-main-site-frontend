@@ -69,30 +69,17 @@ export default function FilterChips({
       !(f.type === "date" && (!f.value || f.value === ""))
   );
 
-  const showLabel =
-    sticky ||
-    activeFilters.length > 0 ||
-    Boolean(advancedFilterQuery);
-
-  const showButtons =
-    sticky ||
-    activeFilters.length > 0 ||
-    Boolean(advancedFilterQuery);
-
   return (
     <div className="mb-2">
-      <div className="flex items-center justify-between">
+      <div className="flex gap-4">
         {/* Left: label + chips */}
         <div className="flex flex-wrap items-center gap-2">
-          {showLabel && (
-            <span className="text-[#212121]">Filters added:</span>
-          )}
+          <span className="text-[#212121]">Filters added:</span>
 
           {/* Default message when sticky and no filters */}
-          {sticky &&
-            activeFilters.length === 0 &&
+          {activeFilters.length === 0 &&
             !advancedFilterQuery && (
-              <span className="text-[#6b7280] text-[0.8125rem] italic">
+              <span className="text-gray-400 text-sm">
                 No filters applied
               </span>
             )}
@@ -251,65 +238,63 @@ export default function FilterChips({
         </div>
 
         {/* Right: action buttons */}
-        {showButtons && (
-          <div className="flex items-center gap-2">
-            {sticky ? (
-              <>
-                <button
-                  className={
-                    sticky
-                      ? "text-[#6b7280] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#212121] transition-colors"
-                      : "text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                  }
-                  onClick={() => {
-                    onReset();
-                  }}
-                  type="button"
-                >
-                  Clear
-                </button>
-                <button
-                  className={
-                    sticky
-                      ? "bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
-                      : "text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                  }
-                  onClick={onApply}
-                  type="button"
-                >
-                  Apply
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  className={
-                    sticky
-                      ? "bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
-                      : "text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                  }
-                  onClick={onApply}
-                  type="button"
-                >
-                  Apply
-                </button>
-                <button
-                  className={
-                    sticky
-                      ? "text-[#6b7280] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#212121] transition-colors"
-                      : "text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                  }
-                  onClick={() => {
-                    onReset();
-                  }}
-                  type="button"
-                >
-                  Clear
-                </button>
-              </>
-            )}
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          {sticky ? (
+            <>
+              <button
+                className={
+                  sticky
+                    ? "text-[#6b7280] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#212121] transition-colors"
+                    : "text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+                }
+                onClick={() => {
+                  onReset();
+                }}
+                type="button"
+              >
+                Clear
+              </button>
+              <button
+                className={
+                  sticky
+                    ? "bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
+                    : "text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+                }
+                onClick={onApply}
+                type="button"
+              >
+                Apply
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className={
+                  sticky
+                    ? "bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
+                    : "text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+                }
+                onClick={onApply}
+                type="button"
+              >
+                Apply
+              </button>
+              <button
+                className={
+                  sticky
+                    ? "text-[#6b7280] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#212121] transition-colors"
+                    : "text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+                }
+                onClick={() => {
+                  onReset();
+                }}
+                type="button"
+              >
+                Clear
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
