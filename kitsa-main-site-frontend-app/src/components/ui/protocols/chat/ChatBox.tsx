@@ -130,7 +130,7 @@ export default function ChatBox({
               onClick={onSwitchToApproval}
               className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
             >
-              Switch to Approval Content
+              Approval Workflow
             </button>
           ) : (
             <div className="w-10 flex-shrink-0" />
