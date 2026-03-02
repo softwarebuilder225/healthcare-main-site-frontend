@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { DeleteOutlined } from "@ant-design/icons";
 
 import Button from "../Button";
@@ -6,15 +6,17 @@ import TextField from "../TextField";
 import CreatableAutocomplete from "../CreatableAutocomplete";
 import FileUploader from "../FileUploader";
 import { MyTrialFormProps } from "@/types/my-trials";
+import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 
-const statusOptions = [
-  { label: "Draft", value: "draft" },
-  { label: "In Progress", value: "in_progress" },
-  { label: "In Review", value: "in_review" },
-  { label: "Approved", value: "approved" },
-  { label: "Finalized", value: "finalized" },
-  { label: "Archived", value: "archived" },
-];
+interface FilterValues {
+  tags: string[];
+  trial_identifiers: string[];
+  conditions: string[];
+  interventions: string[];
+  primary_sponsors: string[];
+  all_sponsors: string[];
+  status: { value: string; label: string }[];
+}
 
 export default function MyTrialsForm({
   trial,
@@ -27,6 +29,26 @@ export default function MyTrialsForm({
   onRemoveDocFile,
   onChangeConditions,
 }: MyTrialFormProps) {
+  const [filterValues, setFilterValues] = useState<FilterValues>({
+    tags: [],
+    trial_identifiers: [],
+    conditions: [],
+    interventions: [],
+    primary_sponsors: [],
+    all_sponsors: [],
+    status: [],
+  });
+
+  useEffect(() => {
+    agenticPlatformGeneralFilterValues({ module: "my_trials_dashboard" })
+      .then((data) => {
+        if (data) {
+          setFilterValues(data);
+        }
+      })
+      .catch(console.error);
+  }, []);
+
   return (
     <div className="max-w-[83%] mx-auto">
       <div className="grid grid-cols-12 gap-6">
@@ -105,7 +127,7 @@ export default function MyTrialsForm({
         <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
-            options={[]}
+            options={filterValues.trial_identifiers.map((v) => ({ label: v, value: v }))}
             value={(trial.trial_identifiers || []).map((value: string) => ({
               label: value,
               value,
@@ -129,7 +151,7 @@ export default function MyTrialsForm({
         <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
-            options={[]}
+            options={filterValues.conditions.map((v) => ({ label: v, value: v }))}
             value={(trial.conditions || []).map((condition: string) => ({
               label: condition,
               value: condition,
@@ -151,7 +173,7 @@ export default function MyTrialsForm({
         <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
-            options={[]}
+            options={filterValues.interventions.map((v) => ({ label: v, value: v }))}
             value={(trial.interventions || []).map((value: string) => ({
               label: value,
               value,
@@ -207,7 +229,7 @@ export default function MyTrialsForm({
         <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
-            options={[]}
+            options={filterValues.primary_sponsors.map((v) => ({ label: v, value: v }))}
             value={(trial.primary_sponsors || []).map((value: string) => ({
               label: value,
               value,
@@ -231,7 +253,7 @@ export default function MyTrialsForm({
         <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
-            options={[]}
+            options={filterValues.all_sponsors.map((v) => ({ label: v, value: v }))}
             value={(trial.all_sponsors || []).map((value: string) => ({
               label: value,
               value,
@@ -379,7 +401,7 @@ export default function MyTrialsForm({
             }
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
           >
-            {statusOptions.map((option) => (
+            {filterValues.status.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -396,7 +418,7 @@ export default function MyTrialsForm({
         <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
-            options={[]}
+            options={filterValues.tags.map((v) => ({ label: v, value: v }))}
             value={(trial.tags || []).map((tag: string) => ({
               label: tag,
               value: tag,
