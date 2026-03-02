@@ -5,6 +5,8 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
 interface ChatBoxSkeletonProps {
   setMobileMenuOpen: (value: boolean) => void;
+  /** When provided, hamburger opens left sidebar expanded */
+  onOpenMobileMenu?: () => void;
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
@@ -12,6 +14,7 @@ interface ChatBoxSkeletonProps {
 
 export default function ChatBoxSkeleton({
   setMobileMenuOpen,
+  onOpenMobileMenu,
   onExpand,
   onShowBoth,
   layoutMode,
@@ -21,7 +24,9 @@ export default function ChatBoxSkeleton({
       {/* Mobile Header */}
       <div className="lg:hidden flex items-center justify-between p-3 pb-4 bg-white border-b">
         <button
-          onClick={() => setMobileMenuOpen(true)}
+          onClick={() =>
+            onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)
+          }
           className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
         >
           <MenuOutlined className="text-xl" />

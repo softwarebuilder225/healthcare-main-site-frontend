@@ -14,6 +14,10 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 interface ChatRightSidebarProps {
   rightSidebarCollapsed: boolean;
   setRightSidebarCollapsed: (value: boolean) => void;
+  /** When true and mobileSidebarTarget === "right", show as overlay on mobile */
+  mobileMenuOpen?: boolean;
+  mobileSidebarTarget?: "left" | "right" | null;
+  onCloseMobileMenu?: () => void;
   comments: SectionComment[];
   selectedComment: SectionComment | null;
   setSelectedComment: (item: SectionComment) => void;
@@ -37,6 +41,9 @@ interface ChatRightSidebarProps {
 export default function ChatRightSideBar({
   rightSidebarCollapsed,
   setRightSidebarCollapsed,
+  mobileMenuOpen = false,
+  mobileSidebarTarget = null,
+  onCloseMobileMenu,
   comments,
   selectedComment,
   setSelectedComment,
@@ -95,11 +102,19 @@ export default function ChatRightSideBar({
     }
   };
 
+  const showAsMobileOverlay =
+    mobileMenuOpen && mobileSidebarTarget === "right";
   return (
     <div
-      className={`hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out ${
+      className={`bg-white border-l border-gray-200 transition-transform duration-300 ease-in-out ${
         rightSidebarCollapsed ? "w-16" : "w-96"
-      }`}
+      } fixed right-0 inset-y-0 z-50 transform lg:relative lg:translate-x-0 ${
+        showAsMobileOverlay ? "translate-x-0" : "translate-x-full"
+      } ${
+        showAsMobileOverlay
+          ? "pointer-events-auto"
+          : "pointer-events-none lg:pointer-events-auto"
+      } block`}
     >
       <div className="flex flex-col h-full">
         {/* Sidebar Header */}

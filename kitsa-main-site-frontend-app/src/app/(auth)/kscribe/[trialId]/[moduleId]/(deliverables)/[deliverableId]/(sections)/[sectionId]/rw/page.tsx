@@ -122,6 +122,13 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     }
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSidebarTarget, setMobileSidebarTarget] = useState<
+    "left" | "right" | null
+  >(null);
+  const [mobileActiveSection, setMobileActiveSection] = useState<
+    "chat" | "approval"
+  >("chat");
+  const [isNarrowMobile, setIsNarrowMobile] = useState(false);
 
   // Modal states
   const [showStartModal, setShowStartModal] = useState(false);
@@ -285,6 +292,19 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
       String(rightSidebarCollapsed)
     );
   }, [rightSidebarCollapsed]);
+
+  // Track very small screens (< 768px) to show only one main section
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleResize = () => {
+      setIsNarrowMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   useEffect(() => {
     getCustomerOrgUsers({
@@ -899,7 +919,6 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
         const results = await Promise.allSettled([
           myTrialsDetail({ trial_id: String(trialId) }) as Promise<MyTrial>,
           retrieveMyTrialsSection(
-            deliverableId,
             sectionId
           ) as Promise<ProtocolSection>,
           retrieveProtocolSectionContent(
@@ -1040,6 +1059,35 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     handlerSendMessage();
   };
 
+  const handleOpenMobileMenuFromChat = () => {
+    // On mobile, show the left sidebar expanded
+    setLeftSidebarCollapsed(false);
+    setMobileSidebarTarget("left");
+    setMobileMenuOpen(true);
+  };
+
+  const handleOpenMobileMenuFromApproval = () => {
+    // On mobile, show the right sidebar expanded
+    setRightSidebarCollapsed(false);
+    setMobileSidebarTarget("right");
+    setMobileMenuOpen(true);
+  };
+
+  const handleCloseMobileMenu = () => {
+    setMobileMenuOpen(false);
+    setMobileSidebarTarget(null);
+    setLeftSidebarCollapsed(true);
+    setRightSidebarCollapsed(true);
+  };
+
+  const handleSwitchToApproval = () => {
+    setMobileActiveSection("approval");
+  };
+
+  const handleSwitchToChat = () => {
+    setMobileActiveSection("chat");
+  };
+
   const handleHistoryClick = (conversation: ConversationHistoryItem) => {
     if (
       !currentConversation ||
@@ -1049,7 +1097,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
       manuallySelectedConversationIdRef.current = conversation.conversation_id;
       fetchConversation(conversation.conversation_id);
     }
-    setMobileMenuOpen(false);
+    handleCloseMobileMenu();
     setShowHistoryModal(false);
   };
 
@@ -1487,7 +1535,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
           {mobileMenuOpen && (
             <div
               className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={handleCloseMobileMenu}
             />
           )}
 
@@ -1495,8 +1543,9 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
           <ChatLeftSideBar
             leftSidebarCollapsed={leftSidebarCollapsed}
             mobileMenuOpen={mobileMenuOpen}
+            mobileSidebarTarget={mobileSidebarTarget}
             setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-            setMobileMenuOpen={setMobileMenuOpen}
+            setMobileMenuOpen={handleCloseMobileMenu}
             setShowStartModal={setShowStartModal}
             conversations={history}
             onSelectConversation={handleHistoryClick}
@@ -1510,97 +1559,119 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
 
           {/* Main Content Area */}
           <div className="flex-1 flex min-w-0">
-            {/* Chat Section */}
-            {(layoutMode === "both" || layoutMode === "chatOnly") && (
-              <div
-                className={`${layoutMode === "both"
-                  ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
-                  : "w-full min-w-0"
-                  } flex flex-col overflow-hidden`}
-              >
-                {hasCoreData ? (
-                  <ChatBox
-                    setMobileMenuOpen={setMobileMenuOpen}
-                    loading={coreLoading || chatLoading}
-                    sending={sending}
-                    messages={messages}
-                    onSendMessage={handlerSendMessage}
-                    onSubmit={handleSubmit}
-                    isAuthenticated={isAuthenticated}
-                    user={user}
-                    title={currentConversation?.title || ""}
-                    query={query}
-                    setQuery={setQuery}
-                    showApprovalContent={handleShowApprovalFromSidebar}
-                    onExpand={handleExpandChat}
-                    onShowBoth={handleShowBoth}
-                    layoutMode={layoutMode}
-                    inputDisabled={chatActionsDisabled}
-                    inputPlaceholder={
-                      isAgentInitializing
-                        ? "Initializing agent..."
-                        : isAgentProcessing
-                          ? "Waiting for reply..."
-                          : undefined
-                    }
-                  />
-                ) : (
-                  <ChatBoxSkeleton
-                    setMobileMenuOpen={setMobileMenuOpen}
-                    layoutMode={layoutMode}
-                    onExpand={handleExpandChat}
-                    onShowBoth={handleShowBoth}
-                  />
-                )}
-              </div>
-            )}
+            {/* Chat Section - hidden on narrow mobile when approval is active */}
+            {((!isNarrowMobile &&
+              (layoutMode === "both" || layoutMode === "chatOnly")) ||
+              (isNarrowMobile && mobileActiveSection === "chat")) && (
+                <div
+                  className={`${!isNarrowMobile && layoutMode === "both"
+                    ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
+                    : "w-full min-w-0"
+                    } flex flex-col overflow-hidden`}
+                >
+                  {hasCoreData ? (
+                    <ChatBox
+                      setMobileMenuOpen={handleCloseMobileMenu}
+                      onOpenMobileMenu={handleOpenMobileMenuFromChat}
+                      isNarrowMobile={isNarrowMobile}
+                      mobileActiveSection={mobileActiveSection}
+                      onSwitchToApproval={() => setMobileActiveSection("approval")}
+                      loading={coreLoading || chatLoading}
+                      sending={sending}
+                      messages={messages}
+                      onSendMessage={handlerSendMessage}
+                      onSubmit={handleSubmit}
+                      isAuthenticated={isAuthenticated}
+                      user={user}
+                      title={currentConversation?.title || ""}
+                      query={query}
+                      setQuery={setQuery}
+                      showApprovalContent={handleShowApprovalFromSidebar}
+                      onExpand={handleExpandChat}
+                      onShowBoth={handleShowBoth}
+                      layoutMode={layoutMode}
+                      inputDisabled={chatActionsDisabled}
+                      inputPlaceholder={
+                        isAgentInitializing
+                          ? "Initializing agent..."
+                          : isAgentProcessing
+                            ? "Waiting for reply..."
+                            : undefined
+                      }
+                    />
+                  ) : (
+                    <ChatBoxSkeleton
+                      setMobileMenuOpen={handleCloseMobileMenu}
+                      onOpenMobileMenu={handleOpenMobileMenuFromChat}
+                      layoutMode={layoutMode}
+                      onExpand={handleExpandChat}
+                      onShowBoth={handleShowBoth}
+                    />
+                  )}
+                </div>
+              )}
 
-            {/* Approval Content Section */}
-            {(layoutMode === "both" || layoutMode === "approvalOnly") && (
-              <div className={`${layoutMode === "both" ? "w-1/2 min-w-0 flex-shrink-0" : "w-full min-w-0"} flex flex-col overflow-hidden`}>
-                {hasCoreData && user ? (
-                  <ApprovalContent
-                    section={section!}
-                    sectionContent={sectionContent!}
-                    feedbackItems={feedbackItems}
-                    saving={saving}
-                    setMobileMenuOpen={setMobileMenuOpen}
-                    user={user as OAuthUser}
-                    orgUsers={orgMembers}
-                    stages={workflowStages}
-                    currentStage={currentWorkflowStage!}
-                    updateLockStatus={handleContentLockStatusUpdate}
-                    updateContent={handleContentUpdate}
-                    updateWorkflowStatus={handleUpdateWorkflowStatus}
-                    addFeedback={handleAddComment("feedback")}
-                    editFeedback={handleEditComment("feedback")}
-                    resolveFeedback={handleResolveComment("feedback")}
-                    unresolveFeedback={handleUnresolveComment("feedback")}
-                    deleteFeedback={handleDeleteComment("feedback")}
-                    setSelectedRange={setSelectedRange}
-                    setSelectedText={setSelectedText}
-                    onExpand={handleExpandApproval}
-                    onShowBoth={handleShowBoth}
-                    layoutMode={layoutMode}
-                    selectedComment={selectedComment}
-                    comments={comments}
-                  />
-                ) : (
-                  <ApprovalSkeleton
-                    setMobileMenuOpen={setMobileMenuOpen}
-                    layoutMode={layoutMode}
-                    onExpand={handleExpandApproval}
-                    onShowBoth={handleShowBoth}
-                  />
-                )}
-              </div>
-            )}
+            {/* Approval Content Section - hidden on narrow mobile when chat is active */}
+            {((!isNarrowMobile &&
+              (layoutMode === "both" || layoutMode === "approvalOnly")) ||
+              (isNarrowMobile && mobileActiveSection === "approval")) && (
+                <div
+                  className={`${!isNarrowMobile && layoutMode === "both"
+                    ? "w-1/2 min-w-0 flex-shrink-0"
+                    : "w-full min-w-0"
+                    } flex flex-col overflow-hidden`}
+                >
+                  {hasCoreData && user ? (
+                    <ApprovalContent
+                      section={section!}
+                      sectionContent={sectionContent!}
+                      feedbackItems={feedbackItems}
+                      saving={saving}
+                      setMobileMenuOpen={handleCloseMobileMenu}
+                      onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                      isNarrowMobile={isNarrowMobile}
+                      mobileActiveSection={mobileActiveSection}
+                      onSwitchToChat={() => setMobileActiveSection("chat")}
+                      user={user as OAuthUser}
+                      orgUsers={orgMembers}
+                      stages={workflowStages}
+                      currentStage={currentWorkflowStage!}
+                      updateLockStatus={handleContentLockStatusUpdate}
+                      updateContent={handleContentUpdate}
+                      updateWorkflowStatus={handleUpdateWorkflowStatus}
+                      addFeedback={handleAddComment("feedback")}
+                      editFeedback={handleEditComment("feedback")}
+                      resolveFeedback={handleResolveComment("feedback")}
+                      unresolveFeedback={handleUnresolveComment("feedback")}
+                      deleteFeedback={handleDeleteComment("feedback")}
+                      setSelectedRange={setSelectedRange}
+                      setSelectedText={setSelectedText}
+                      onExpand={handleExpandApproval}
+                      onShowBoth={handleShowBoth}
+                      layoutMode={layoutMode}
+                      selectedComment={selectedComment}
+                      comments={comments}
+                    />
+                  ) : (
+                    <ApprovalSkeleton
+                      setMobileMenuOpen={handleCloseMobileMenu}
+                      onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                      layoutMode={layoutMode}
+                      onExpand={handleExpandApproval}
+                      onShowBoth={handleShowBoth}
+                    />
+                  )}
+                </div>
+              )}
           </div>
 
           {/* Right Sidebar - Comments */}
           <ChatRightSideBar
             rightSidebarCollapsed={rightSidebarCollapsed}
             setRightSidebarCollapsed={setRightSidebarCollapsed}
+            mobileMenuOpen={mobileMenuOpen}
+            mobileSidebarTarget={mobileSidebarTarget}
+            onCloseMobileMenu={handleCloseMobileMenu}
             comments={comments}
             currentUser={user}
             events={events}

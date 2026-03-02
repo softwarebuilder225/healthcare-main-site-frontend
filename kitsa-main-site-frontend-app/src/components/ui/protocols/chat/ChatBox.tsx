@@ -15,6 +15,12 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly" | "resultsOnly";
 
 interface ChatBoxProps {
   setMobileMenuOpen: (value: boolean) => void;
+  /** When hamburger is clicked, open left sidebar expanded (optional, for <1024px) */
+  onOpenMobileMenu?: () => void;
+  /** When true (<768px), show single-section view and "Approval Content" switch */
+  isNarrowMobile?: boolean;
+  mobileActiveSection?: "chat" | "approval";
+  onSwitchToApproval?: () => void;
   title: string;
   messages: Message[];
   isAuthenticated?: boolean;
@@ -35,6 +41,10 @@ interface ChatBoxProps {
 
 export default function ChatBox({
   setMobileMenuOpen,
+  onOpenMobileMenu,
+  isNarrowMobile = false,
+  mobileActiveSection = "chat",
+  onSwitchToApproval,
   messages,
   title,
   isAuthenticated,
@@ -54,6 +64,8 @@ export default function ChatBox({
 }: ChatBoxProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  console.log('onSwitchToApproval', onSwitchToApproval)
 
   // Memoize the follow-up click handler to prevent unnecessary re-renders
   const handleFollowUpClick = useCallback(
@@ -103,14 +115,26 @@ export default function ChatBox({
     <>
       <div className="flex-1 flex flex-col h-full">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between p-3 pb-4 bg-white border-b">
+        <div className="lg:hidden flex items-center justify-between gap-2 p-3 pb-4 bg-white border-b">
           <button
-            onClick={() => setMobileMenuOpen(true)}
+            onClick={() =>
+              onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)
+            }
             className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+            aria-label="Open menu"
           >
             <MenuOutlined className="text-xl" />
           </button>
-          <div className="w-10" />
+          {isNarrowMobile && onSwitchToApproval ? (
+            <button
+              onClick={onSwitchToApproval}
+              className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+            >
+              Switch to Approval Content
+            </button>
+          ) : (
+            <div className="w-10 flex-shrink-0" />
+          )}
         </div>
 
         {/* Chat Header */}

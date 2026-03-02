@@ -96,7 +96,7 @@ export default function SectionWorkflowPage({
           },
           { workflow_stages = [] },
         ] = await Promise.all([
-          retrieveMyTrialsSection(deliverableId, sectionId),
+          retrieveMyTrialsSection(sectionId),
           myTrialsDetail({ trial_id: trialId }),
           getCustomerOrgUsers({
             page: 0,

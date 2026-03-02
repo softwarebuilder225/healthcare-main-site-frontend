@@ -5,6 +5,8 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
 interface ApprovalSkeletonProps {
   setMobileMenuOpen: (value: boolean) => void;
+  /** When provided, hamburger opens right sidebar */
+  onOpenMobileMenu?: () => void;
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
@@ -12,6 +14,7 @@ interface ApprovalSkeletonProps {
 
 export default function ApprovalSkeleton({
   setMobileMenuOpen,
+  onOpenMobileMenu,
   onExpand,
   onShowBoth,
   layoutMode,
@@ -21,8 +24,10 @@ export default function ApprovalSkeleton({
       {/* Mobile Header */}
       <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
         <button
-          onClick={() => setMobileMenuOpen(true)}
-          className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+          onClick={() =>
+            onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)
+          }
+          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
         >
           <MenuOutlined className="text-xl" />
         </button>
