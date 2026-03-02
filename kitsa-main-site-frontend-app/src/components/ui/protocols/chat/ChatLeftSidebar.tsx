@@ -79,7 +79,7 @@ export default function ConversationSidebar({
 
   return (
     <div
-      className={`fixed lg:relative inset-y-0 left-0 z-50 bg-white border-r border-gray-200 transform transition-all duration-300 ease-in-out ${showOnMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+      className={`fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto bg-white border-r border-gray-200 transform transition-all duration-300 ease-in-out ${showOnMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         } ${leftSidebarCollapsed ? "lg:w-16" : "lg:w-80"} w-80 h-full`}
     >
       <div className="flex flex-col h-full overflow-hidden">

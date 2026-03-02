@@ -108,7 +108,7 @@ export default function ChatRightSideBar({
     <div
       className={`bg-white border-l border-gray-200 transition-transform duration-300 ease-in-out ${
         rightSidebarCollapsed ? "w-16" : "w-96"
-      } fixed right-0 inset-y-0 z-50 transform lg:relative lg:translate-x-0 ${
+      } fixed right-0 inset-y-0 z-50 lg:z-auto transform lg:relative lg:translate-x-0 ${
         showAsMobileOverlay ? "translate-x-0" : "translate-x-full"
       } ${
         showAsMobileOverlay
