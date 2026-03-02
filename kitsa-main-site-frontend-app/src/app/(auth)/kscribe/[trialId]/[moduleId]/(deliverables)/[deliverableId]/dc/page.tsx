@@ -88,8 +88,7 @@ export default function MyTrialDeliverableTrialContextPage() {
       );
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial contexts");
-      showErrorToast(err?.message || "Failed to fetch trial contexts");
-      // Initialize with empty row on error
+      // Initialize with empty row on error (API not yet implemented)
       setContexts([{ context_type: "", trial_info: "" }]);
     } finally {
       setLoading(false);
