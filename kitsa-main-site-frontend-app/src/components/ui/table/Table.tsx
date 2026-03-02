@@ -509,8 +509,8 @@ export function LeftDrawer({
                 filter.options.length > 0 && (
                   <div
                     className={`flex ${filter.horizontal
-                        ? "flex-wrap justify-between flex-row gap-4"
-                        : "flex-col gap-2"
+                      ? "flex-wrap justify-between flex-row gap-4"
+                      : "flex-col gap-2"
                       } mt-1`}
                   >
                     {filter.options.map((opt, optIdx) => (
@@ -565,8 +565,8 @@ export function LeftDrawer({
                     >
                       <span
                         className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${filter.value === true
-                            ? "translate-x-6"
-                            : "translate-x-1"
+                          ? "translate-x-6"
+                          : "translate-x-1"
                           }`}
                         style={{ marginTop: "2px" }}
                       />
@@ -983,14 +983,14 @@ export default function Table<T extends object>({
                     />
                   )}
 
-                  {onSearch && (
+                  {/* {onSearch && (
                     <DebouncedInput
                       value={searchValue || ""}
                       onChange={onSearch}
                       placeholder={searchPlaceholder || "Search"}
                       className="h-[40px] rounded-[48px]"
                     />
-                  )}
+                  )} */}
 
                   {advancedFilter}
 
@@ -1165,17 +1165,17 @@ export default function Table<T extends object>({
                           <span className="flex flex-col ml-1 gap-[2px]">
                             <CaretUpOutlined
                               className={`text-xs ${sortBy === col.accessor &&
-                                  sortDirection === "asc"
-                                  ? "text-[#D9D9D9] font-semibold"
-                                  : "text-[#8C8C8C]"
+                                sortDirection === "asc"
+                                ? "text-[#D9D9D9] font-semibold"
+                                : "text-[#8C8C8C]"
                                 }`}
                               style={{ fontSize: "10px" }}
                             />
                             <CaretDownOutlined
                               className={`text-xs -mt-1 ${sortBy === col.accessor &&
-                                  sortDirection === "desc"
-                                  ? "text-[#D9D9D9] font-semibold"
-                                  : "text-[#8C8C8C]"
+                                sortDirection === "desc"
+                                ? "text-[#D9D9D9] font-semibold"
+                                : "text-[#8C8C8C]"
                                 }`}
                               style={{ fontSize: "10px" }}
                             />
@@ -1263,8 +1263,8 @@ export default function Table<T extends object>({
                           {isRowDraggable && (
                             <td
                               className={`px-2 py-2 select-none ${rowIsLoading || disableDnDGlobal
-                                  ? "cursor-not-allowed"
-                                  : "cursor-grab"
+                                ? "cursor-not-allowed"
+                                : "cursor-grab"
                                 }`}
                               title={
                                 rowIsLoading
