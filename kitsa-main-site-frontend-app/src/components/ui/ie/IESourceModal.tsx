@@ -652,6 +652,7 @@ export default function IESourceModal({
                 fullWidth
                 multiple
                 rows={8}
+                scrollable
                 required
                 error={!!errors.eligibility_criteria}
                 helperText={errors.eligibility_criteria?.message}
