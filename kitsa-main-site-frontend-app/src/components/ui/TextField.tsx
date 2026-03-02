@@ -17,6 +17,7 @@ interface BaseTextFieldProps {
   icon?: React.ReactNode;
   onIconClick?: () => void;
   showArrow?: boolean;
+  scrollable?: boolean;
 }
 
 interface InputTextFieldProps
@@ -55,6 +56,7 @@ const TextField = forwardRef<
       icon,
       onIconClick,
       showArrow = true,
+      scrollable = false,
       value,
       defaultValue,
       onChange,
@@ -122,12 +124,12 @@ const TextField = forwardRef<
 
     // Auto-resize textarea on mount and when value changes
     useEffect(() => {
-      if (multiple && internalRef.current) {
+      if (multiple && !scrollable && internalRef.current) {
         const textarea = internalRef.current as HTMLTextAreaElement;
         textarea.style.height = "auto";
         textarea.style.height = `${textarea.scrollHeight}px`;
       }
-    }, [multiple, value]);
+    }, [multiple, scrollable, value]);
 
     // Handle input changes
     const handleChange = (
@@ -137,7 +139,7 @@ const TextField = forwardRef<
       setCurrentLength(newLength);
 
       // Auto-resize textarea: simple approach - just set height to scrollHeight
-      if (multiple && e.target instanceof HTMLTextAreaElement) {
+      if (multiple && !scrollable && e.target instanceof HTMLTextAreaElement) {
         e.target.style.height = "auto";
         e.target.style.height = `${e.target.scrollHeight}px`;
       }
@@ -205,7 +207,11 @@ const TextField = forwardRef<
     })();
 
     // Add overflow-hidden for textarea to prevent scrollbars when auto-resizing
-    const overflowStyle = multiple ? "overflow-hidden resize-none" : "";
+    const overflowStyle = multiple
+      ? scrollable
+        ? "overflow-y-auto resize-none"
+        : "overflow-hidden resize-none"
+      : "";
 
     // Combine all classes
     const inputClasses = twMerge(
