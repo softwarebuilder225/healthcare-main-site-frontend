@@ -43,10 +43,6 @@ export default function SiteSelectionDashboardPage() {
 
   const FILTERS_STORAGE_KEY = "site-selection-dashboard-table-filters";
 
-  const activeOrganization = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
-
   const userData = localStorage.getItem("user-data");
 
   const isKitsaAdmin = useMemo(() => {

@@ -18,6 +18,7 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import { convertSingleOptions } from "@/utils";
 import { getKScribeDeliverables, getKScribeSections } from "@/app/api/kscribe";
 import {
   getTrialDetail,
@@ -44,6 +45,7 @@ export default function MyTrialDeliverableSectionsPage() {
   const [sections, setSections] = useState<DeliverableSection[]>([]);
 
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
+  const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -126,7 +128,7 @@ export default function MyTrialDeliverableSectionsPage() {
             await updateSection(row.deliverable_id, row.id, payload);
           }}
           buildPayload={(row: DeliverableSection, tags: any) => ({ tags })}
-          tagOptions={[]}
+          tagOptions={availableTags.map((t) => t.value as string)}
           onSave={onEdit}
           value={row.tags || []}
         />
@@ -202,6 +204,15 @@ export default function MyTrialDeliverableSectionsPage() {
           (d: any) => d.id === Number(deliverableId)
         ) || {};
       setCurrentDeliverable(deliverable);
+
+      const knowledgeBaseSection = deliverable?.sections?.find(
+        (section: DeliverableSection) =>
+          section.section_type === "knowledge_base"
+      );
+      if (knowledgeBaseSection) {
+        setKnowledgeBaseId(knowledgeBaseSection.id);
+      }
+
       // Set notes from the current deliverable
       setNotes(deliverable?.notes || "");
     } catch (err: any) {
@@ -211,10 +222,11 @@ export default function MyTrialDeliverableSectionsPage() {
 
   const fetchStatusOptions = async () => {
     try {
-      const { status = [] } = await agenticPlatformGeneralFilterValues({
+      const resp = await agenticPlatformGeneralFilterValues({
         module: "my_trials_dashboard",
       });
-      setStatusOptions(status);
+      setStatusOptions(resp?.status || []);
+      setAvailableTags(convertSingleOptions(resp?.tags || []));
     } catch (err: any) {
       console.error("Failed to fetch status options:", err);
     }
@@ -243,13 +255,6 @@ export default function MyTrialDeliverableSectionsPage() {
         }));
 
       setSections(mappedSections);
-      const knowledgeBaseSection = mappedSections.find(
-        (section: DeliverableSection) =>
-          section.section_type === "knowledge_base"
-      );
-      if (knowledgeBaseSection) {
-        setKnowledgeBaseId(knowledgeBaseSection.id);
-      }
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch sections");
     }
