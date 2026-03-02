@@ -24,7 +24,7 @@ const protocolTeamMemberSchema = Yup.object().shape({
           can_edit: Yup.boolean().required(),
           can_manage_team: Yup.boolean().required(),
         })
-        .required()
+        .required(),
     )
     .required(),
 });
@@ -73,7 +73,7 @@ const updateProtocolSectionMemberSchema = Yup.object().shape({
       Yup.object().shape({
         stage_id: Yup.number().required(),
         member_ids: Yup.array().of(Yup.number().required()),
-      })
+      }),
     )
     .required(),
 });
@@ -146,7 +146,7 @@ export const myTrialsEdit = async (data: MyTrialsEditData) => {
     const { trial_id } = data;
     const response = await apbApiClient.put(
       `/my-trials/edit/${trial_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -175,7 +175,7 @@ export const myTrialsUpdate = async (data: any) => {
     const { trial_id } = data;
     const response = await apbApiClient.put(
       `/my-trials/update/${trial_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -220,7 +220,7 @@ export const myTrialsDetail = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials details"
+        "An unexpected error occurred while fetching my trials details",
       );
     }
   }
@@ -232,7 +232,7 @@ export const createProtocolMember = async (data: any) => {
     const { protocol_id: protocolId } = data;
     const response = await apbApiClient.post(
       `/my-trials/team/${protocolId}/add`,
-      data
+      data,
     );
     const responseData = response.data;
 
@@ -250,7 +250,7 @@ export const createProtocolMember = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while adding member to protocol"
+        "An unexpected error occurred while adding member to protocol",
       );
     }
   }
@@ -262,7 +262,7 @@ export const updateProtocolMember = async (data: any) => {
     const { protocol_id: protocolId } = data;
     const response = await apbApiClient.put(
       `/my-trials/team/${protocolId}/update`,
-      data
+      data,
     );
     const responseData = response.data;
 
@@ -280,7 +280,7 @@ export const updateProtocolMember = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while updating member from my trials"
+        "An unexpected error occurred while updating member from my trials",
       );
     }
   }
@@ -292,7 +292,7 @@ export const deleteProtocolMember = async (data: any) => {
     const { protocol_id: protocolId } = data;
     const response = await apbApiClient.put(
       `/my-trials/team/${protocolId}/delete`,
-      data
+      data,
     );
     const responseData = response.data;
 
@@ -310,7 +310,7 @@ export const deleteProtocolMember = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while deleting member from my trials"
+        "An unexpected error occurred while deleting member from my trials",
       );
     }
   }
@@ -320,7 +320,7 @@ export const deleteProtocolMember = async (data: any) => {
 export const listMyTrialsSections = async (deliverableId: number) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/section/list/${deliverableId}`
+      `/my-trials/section/list/${deliverableId}`,
     );
 
     const responseData = response.data;
@@ -339,7 +339,7 @@ export const listMyTrialsSections = async (deliverableId: number) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials sections"
+        "An unexpected error occurred while fetching my trials sections",
       );
     }
   }
@@ -366,19 +366,16 @@ export const createMyTrialsSection = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while creating the new protocol section"
+        "An unexpected error occurred while creating the new protocol section",
       );
     }
   }
 };
 
-export const retrieveMyTrialsSection = async (
-  deliverableId: number,
-  sectionId: number
-) => {
+export const retrieveMyTrialsSection = async (sectionId: number) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/section/detail/${deliverableId}/${sectionId}`
+      `/my-trials/components/sections/${sectionId}`,
     );
 
     const responseData = response.data;
@@ -397,7 +394,7 @@ export const retrieveMyTrialsSection = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials section details"
+        "An unexpected error occurred while fetching my trials section details",
       );
     }
   }
@@ -409,7 +406,7 @@ export const editMyTrialsSection = async (data: any) => {
     const { deliverable_id, section_id } = data;
     const response = await apbApiClient.put(
       `/my-trials/section/edit/${deliverable_id}/${section_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -428,7 +425,7 @@ export const editMyTrialsSection = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while updating protocol section"
+        "An unexpected error occurred while updating protocol section",
       );
     }
   }
@@ -440,7 +437,7 @@ export const updateMyTrialsSection = async (data: any) => {
     const { deliverable_id, section_id } = data;
     const response = await apbApiClient.put(
       `/my-trials/section/update/${deliverable_id}/${section_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -459,7 +456,7 @@ export const updateMyTrialsSection = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while updating my trials section"
+        "An unexpected error occurred while updating my trials section",
       );
     }
   }
@@ -471,7 +468,7 @@ export const updateProtocolSectionMembers = async (data: any) => {
     const { deliverable_id, section_id } = data;
     const response = await apbApiClient.put(
       `/my-trials/section/update-members/${deliverable_id}/${section_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -490,7 +487,7 @@ export const updateProtocolSectionMembers = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while updating my trials section members"
+        "An unexpected error occurred while updating my trials section members",
       );
     }
   }
@@ -498,11 +495,11 @@ export const updateProtocolSectionMembers = async (data: any) => {
 
 export const deleteMyTrialsSection = async (
   deliverableId: number,
-  sectionId: number
+  sectionId: number,
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/section/delete/${deliverableId}/${sectionId}`
+      `/my-trials/section/delete/${deliverableId}/${sectionId}`,
     );
 
     const responseData = response.data;
@@ -521,7 +518,7 @@ export const deleteMyTrialsSection = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while deleting my trials section"
+        "An unexpected error occurred while deleting my trials section",
       );
     }
   }
@@ -531,13 +528,13 @@ export const deleteMyTrialsSection = async (
 export const retrieveProtocolSectionContent = async (
   deliverableId: number,
   sectionId: number,
-  versionId: number | null = null
+  versionId: number | null = null,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/content/detail/${deliverableId}/${sectionId}${
+      `/my-trials/workflow/content/detail/${deliverableId}/${sectionId}${
         versionId ? "?content_version_id=" + versionId : ""
-      }`
+      }`,
     );
 
     const responseData = response.data;
@@ -556,7 +553,7 @@ export const retrieveProtocolSectionContent = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials section content details"
+        "An unexpected error occurred while fetching my trials section content details",
       );
     }
   }
@@ -569,7 +566,7 @@ export const updateProtocolSectionContentLock = async (data: any) => {
     const { deliverable_id, section_id, content_version_id, action } = data;
     const response = await apbApiClient.put(
       `/my-trials/content/lock-status/${deliverable_id}/${section_id}/${content_version_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -588,7 +585,7 @@ export const updateProtocolSectionContentLock = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        `An unexpected error occurred while updating my trials content lock status.`
+        `An unexpected error occurred while updating my trials content lock status.`,
       );
     }
   }
@@ -601,7 +598,7 @@ export const updateProtocolSectionContent = async (data: any) => {
     const { deliverable_id, section_id, content_version_id } = data;
     const response = await apbApiClient.put(
       `/my-trials/content/update/${deliverable_id}/${section_id}/${content_version_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -620,7 +617,7 @@ export const updateProtocolSectionContent = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        `An unexpected error occurred while updating my trials content status.`
+        `An unexpected error occurred while updating my trials content status.`,
       );
     }
   }
@@ -629,11 +626,11 @@ export const updateProtocolSectionContent = async (data: any) => {
 /** Workflow management */
 export const retrieveWorkflowDetails = async (
   deliverableId: number,
-  sectionId: number
+  sectionId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/detail/${deliverableId}/${sectionId}`
+      `/my-trials/workflow/stage/detail/${deliverableId}/${sectionId}`,
     );
 
     const responseData = response.data;
@@ -652,7 +649,7 @@ export const retrieveWorkflowDetails = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while retrieving my trials workflow details"
+        "An unexpected error occurred while retrieving my trials workflow details",
       );
     }
   }
@@ -665,7 +662,7 @@ export const updateWorkflowStatus = async (data: any) => {
     const { deliverable_id, section_id, content_version_id } = data;
     const response = await apbApiClient.put(
       `/my-trials/workflow/status-update/${deliverable_id}/${section_id}/${content_version_id}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -684,7 +681,7 @@ export const updateWorkflowStatus = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        `An unexpected error occurred while updating my trials workflow status status.`
+        `An unexpected error occurred while updating my trials workflow status status.`,
       );
     }
   }
@@ -694,7 +691,7 @@ export const updateWorkflowStageEditability = async (
   deliverableId: number,
   sectionId: number,
   stageId: number,
-  isEditable: boolean
+  isEditable: boolean,
 ) => {
   try {
     const response = await apbApiClient.put(
@@ -704,7 +701,7 @@ export const updateWorkflowStageEditability = async (
         section_id: sectionId,
         workflow_stage_id: stageId,
         is_editable: isEditable,
-      }
+      },
     );
 
     const responseData = response.data;
@@ -714,7 +711,7 @@ export const updateWorkflowStageEditability = async (
         throw new Error(responseData.message);
       } else {
         throw new Error(
-          `Failed to update my trials workflow stage editability`
+          `Failed to update my trials workflow stage editability`,
         );
       }
     }
@@ -725,7 +722,7 @@ export const updateWorkflowStageEditability = async (
       throw error;
     } else {
       throw new Error(
-        `An unexpected error occurred while updating my trials workflow stage editability.`
+        `An unexpected error occurred while updating my trials workflow stage editability.`,
       );
     }
   }
@@ -733,11 +730,11 @@ export const updateWorkflowStageEditability = async (
 
 export const retrieveWorkflowActivities = async (
   deliverableId: number,
-  sectionId: number
+  sectionId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/event-logs/${deliverableId}/${sectionId}`
+      `/my-trials/workflow/stage/event-logs/${deliverableId}/${sectionId}`,
     );
 
     const responseData = response.data;
@@ -756,7 +753,7 @@ export const retrieveWorkflowActivities = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while retrieving my trials workflow activities"
+        "An unexpected error occurred while retrieving my trials workflow activities",
       );
     }
   }
@@ -768,7 +765,7 @@ export const filterProtocolSectionChatHistory = async (data: any) => {
     await filterChatHistorySchema.validate(data);
     const { deliverable_id, section_id } = data;
     const response = await apbApiClient.get(
-      `/my-trials/chat/history/${deliverable_id}/${section_id}`
+      `/my-trials/chat/history/${deliverable_id}/${section_id}`,
     );
 
     const responseData = response.data;
@@ -787,7 +784,7 @@ export const filterProtocolSectionChatHistory = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials chat history"
+        "An unexpected error occurred while fetching my trials chat history",
       );
     }
   }
@@ -799,7 +796,7 @@ export const enterProtocolSectionChat = async (data: any) => {
 
     const { deliverable_id, section_id } = data;
     const response = await apbApiClient.get(
-      `/my-trials/chat/enter/${deliverable_id}/${section_id}`
+      `/my-trials/chat/enter/${deliverable_id}/${section_id}`,
     );
 
     const responseData = response.data;
@@ -818,7 +815,7 @@ export const enterProtocolSectionChat = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while entering my trials chat"
+        "An unexpected error occurred while entering my trials chat",
       );
     }
   }
@@ -826,11 +823,11 @@ export const enterProtocolSectionChat = async (data: any) => {
 
 export const getProtocolConverstion = async (
   deliverableId: number,
-  conversationID: number
+  conversationID: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/chat/detail/${deliverableId}/${conversationID}`
+      `/my-trials/chat/detail/${deliverableId}/${conversationID}`,
     );
 
     const responseData = response.data;
@@ -849,7 +846,7 @@ export const getProtocolConverstion = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials chat"
+        "An unexpected error occurred while fetching my trials chat",
       );
     }
   }
@@ -862,7 +859,7 @@ export const streamConversation = async (data: any) => {
     const { conversation_id: conversationId } = data;
     const response = await apbApiClient.post(
       `/my-trials/chat/stream/${conversationId}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -881,7 +878,7 @@ export const streamConversation = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while starting chat streaming."
+        "An unexpected error occurred while starting chat streaming.",
       );
     }
   }
@@ -896,7 +893,7 @@ export const startNewChat = async (data: any) => {
       `/my-trials/chat/start/${deliverable_id}/${section_id}?force_new=${
         data.force_new
       }&title=${data?.title || ""}&message_limit=${data.message_limit}`,
-      {}
+      {},
     );
 
     const responseData = response.data;
@@ -915,7 +912,7 @@ export const startNewChat = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while starting my trials chat streaming."
+        "An unexpected error occurred while starting my trials chat streaming.",
       );
     }
   }
@@ -923,11 +920,11 @@ export const startNewChat = async (data: any) => {
 
 export const deleteConversation = async (
   deliverableId: number,
-  conversationId: number
+  conversationId: number,
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/chat/delete/${deliverableId}/${conversationId}`
+      `/my-trials/chat/delete/${deliverableId}/${conversationId}`,
     );
 
     const responseData = response.data;
@@ -946,7 +943,7 @@ export const deleteConversation = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while deleting a my trials conversation."
+        "An unexpected error occurred while deleting a my trials conversation.",
       );
     }
   }
@@ -954,11 +951,11 @@ export const deleteConversation = async (
 
 export const checkConversationStatus = async (
   deliverableId: number,
-  conversationId: number
+  conversationId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/chat/status/${deliverableId}/${conversationId}`
+      `/my-trials/chat/status/${deliverableId}/${conversationId}`,
     );
 
     const responseData = response.data;
@@ -977,7 +974,7 @@ export const checkConversationStatus = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while checking my trials conversation status"
+        "An unexpected error occurred while checking my trials conversation status",
       );
     }
   }
@@ -990,7 +987,7 @@ export const sendMessage = async (data: any) => {
     const { conversation_id: conversationId } = data;
     const response = await apbApiClient.post(
       `/my-trials/chat/send/${conversationId}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -1009,7 +1006,7 @@ export const sendMessage = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while sending my trials message."
+        "An unexpected error occurred while sending my trials message.",
       );
     }
   }

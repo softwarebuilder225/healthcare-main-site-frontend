@@ -17,7 +17,7 @@ const addCommentSchema = Yup.object({
 
       // Allow anything (or null) if it's feedback
       return Yup.mixed().notRequired();
-    }
+    },
   ),
 });
 
@@ -54,11 +54,11 @@ const updateFeedbackSchema = Yup.object().shape({
 export const getComments = async (
   deliverableId: number,
   sectionId: number,
-  contentVersionId: number
+  contentVersionId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/comments/detail/${deliverableId}/${sectionId}/${contentVersionId}`
+      `/my-trials/workflow/comments/detail/${deliverableId}/${sectionId}/${contentVersionId}`,
     );
 
     const responseData = response.data;
@@ -73,7 +73,7 @@ export const getComments = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials comments details"
+        "An unexpected error occurred while fetching my trials comments details",
       );
     }
   }
@@ -83,7 +83,7 @@ export const addComment = async (
   deliverableId: number,
   sectionId: number,
   contentVersionId: number,
-  data: any
+  data: any,
 ) => {
   try {
     await addCommentSchema.validate(data);
@@ -94,7 +94,7 @@ export const addComment = async (
         section_id: sectionId,
         content_version_id: contentVersionId,
         ...data,
-      }
+      },
     );
 
     const responseData = response.data;
@@ -109,7 +109,7 @@ export const addComment = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while adding my trials comment"
+        "An unexpected error occurred while adding my trials comment",
       );
     }
   }
@@ -119,7 +119,7 @@ export const replyComment = async (
   deliverableId: number,
   sectionId: number,
   parentCommentId: number,
-  data: any
+  data: any,
 ) => {
   try {
     await replyCommentSchema.validate(data);
@@ -130,7 +130,7 @@ export const replyComment = async (
         section_id: sectionId,
         parent_comment_id: parentCommentId,
         ...data,
-      }
+      },
     );
 
     const responseData = response.data;
@@ -145,7 +145,7 @@ export const replyComment = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while adding my trials comment reply"
+        "An unexpected error occurred while adding my trials comment reply",
       );
     }
   }
@@ -156,7 +156,7 @@ export const editComment = async (
   sectionId: number,
   contentVersionId: number,
   commentId: number,
-  data: any
+  data: any,
 ) => {
   try {
     await editCommentSchema.validate(data);
@@ -168,7 +168,7 @@ export const editComment = async (
         content_version_id: contentVersionId,
         comment_id: commentId,
         ...data,
-      }
+      },
     );
 
     const responseData = response.data;
@@ -183,7 +183,7 @@ export const editComment = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while editing my trials comment"
+        "An unexpected error occurred while editing my trials comment",
       );
     }
   }
@@ -193,11 +193,11 @@ export const deleteComment = async (
   deliverableId: number,
   sectionId: number,
   contentVersionId: number,
-  commentId: number
+  commentId: number,
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/comments/delete/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`
+      `/my-trials/comments/delete/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
     );
 
     const responseData = response.data;
@@ -212,7 +212,7 @@ export const deleteComment = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while deleting my trials comment"
+        "An unexpected error occurred while deleting my trials comment",
       );
     }
   }
@@ -220,11 +220,11 @@ export const deleteComment = async (
 
 export const getFeedbacks = async (
   deliverableId: number,
-  sectionId: number
+  sectionId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/feedback/detail/${deliverableId}/${sectionId}`
+      `/my-trials/workflow/feedback/detail/${deliverableId}/${sectionId}`,
     );
 
     const responseData = response.data;
@@ -239,7 +239,7 @@ export const getFeedbacks = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials feedback details"
+        "An unexpected error occurred while fetching my trials feedback details",
       );
     }
   }
@@ -249,13 +249,13 @@ export const updateFeedback = async (
   deliverableId: number,
   sectionId: number,
   feedbackId: number,
-  data: any
+  data: any,
 ) => {
   try {
     await updateFeedbackSchema.validate(data);
     const response = await apbApiClient.patch(
       `/my-trials/feedback/update/${deliverableId}/${sectionId}/${feedbackId}`,
-      data
+      data,
     );
 
     const responseData = response.data;
@@ -270,7 +270,7 @@ export const updateFeedback = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while editing my trials feedback"
+        "An unexpected error occurred while editing my trials feedback",
       );
     }
   }
@@ -279,11 +279,11 @@ export const updateFeedback = async (
 export const deleteFeedback = async (
   deliverableId: number,
   sectionId: number,
-  feedbackId: number
+  feedbackId: number,
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`
+      `/my-trials/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`,
     );
 
     const responseData = response.data;
@@ -298,7 +298,7 @@ export const deleteFeedback = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while deleting my trials feedback"
+        "An unexpected error occurred while deleting my trials feedback",
       );
     }
   }

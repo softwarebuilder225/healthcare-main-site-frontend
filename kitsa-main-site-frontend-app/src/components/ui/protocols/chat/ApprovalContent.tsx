@@ -25,6 +25,12 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
 interface ApprovalContentProps {
   setMobileMenuOpen: (value: boolean) => void;
+  /** When hamburger is clicked, open right sidebar (optional, for <1024px) */
+  onOpenMobileMenu?: () => void;
+  /** When true (<768px), show single-section view and "Chat" switch */
+  isNarrowMobile?: boolean;
+  mobileActiveSection?: "chat" | "approval";
+  onSwitchToChat?: () => void;
   section: ProtocolSection;
   sectionContent: ProtocolSectionContent;
   feedbackItems: SectionComment[];
@@ -56,6 +62,10 @@ interface ApprovalContentProps {
 
 export default function ApprovalContent({
   setMobileMenuOpen,
+  onOpenMobileMenu,
+  isNarrowMobile = false,
+  mobileActiveSection = "approval",
+  onSwitchToChat,
   section,
   sectionContent,
   feedbackItems,
@@ -111,14 +121,26 @@ export default function ApprovalContent({
     <>
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
+        <div className="lg:hidden flex items-center justify-between gap-2 p-4 bg-white border-b flex-shrink-0">
           <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+            onClick={() =>
+              onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)
+            }
+            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+            aria-label="Open menu"
           >
             <MenuOutlined className="text-xl" />
           </button>
-          <div className="w-10" />
+          {isNarrowMobile && onSwitchToChat ? (
+            <button
+              onClick={onSwitchToChat}
+              className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+            >
+              Switch to Chat
+            </button>
+          ) : (
+            <div className="w-10 flex-shrink-0" />
+          )}
         </div>
 
         {/* Document Header */}
