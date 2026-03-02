@@ -65,8 +65,6 @@ const StatusCell: React.FC<StatusCellProps> = ({
     [status, availableStatus]
   );
 
-  console.log('********************** avalibleOptions', availableStatus, row);
-
   const updateMenuPosition = useCallback(() => {
     if (typeof window === "undefined") return;
 
