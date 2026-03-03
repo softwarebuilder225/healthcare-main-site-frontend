@@ -36,6 +36,7 @@ type FormTouchedFields = {
 
 const initialProfile: PersonalInfoFormData = {
   name: "",
+  profile_photo_medium_url: "",
   email: "",
   company_name: "",
   date_of_birth: "",
@@ -50,6 +51,7 @@ const initialProfile: PersonalInfoFormData = {
 
 const initialErrors: FormValidationErrors = {
   name: { error: false, message: "" },
+  profile_photo_medium_url: { error: false, message: "" },
   email: { error: false, message: "" },
   company_name: { error: false, message: "" },
   date_of_birth: { error: false, message: "" },
@@ -64,6 +66,7 @@ const initialErrors: FormValidationErrors = {
 
 const initialTouched: FormTouchedFields = {
   name: false,
+  profile_photo_medium_url: false,
   email: false,
   company_name: false,
   date_of_birth: false,
@@ -457,6 +460,7 @@ export default function UserSettingsPage() {
       updateUser({
         ...user,
         name: profile.name,
+        image: profile.profile_photo_medium_url,
       });
     }
   }, [profile]);
@@ -511,6 +515,7 @@ export default function UserSettingsPage() {
       setFormData({
         name: profile.name || "",
         email: profile.email || "",
+        profile_photo_medium_url: profile.profile_photo_medium_url || "",
         company_name: profile.company_name || "",
         date_of_birth: profile.date_of_birth || "",
         phone_primary: profile.phone_primary || "",
@@ -534,6 +539,7 @@ export default function UserSettingsPage() {
     setFormData({
       name: profile.name || "",
       email: profile.email || "",
+      profile_photo_medium_url: profile.profile_photo_medium_url || "",
       company_name: profile.company_name || "",
       date_of_birth: profile.date_of_birth || "",
       phone_primary: profile.phone_primary || "",
@@ -556,6 +562,7 @@ export default function UserSettingsPage() {
     setFormData({
       name: profile.name || "",
       email: profile.email || "",
+      profile_photo_medium_url: profile.profile_photo_medium_url || "",
       company_name: profile.company_name || "",
       date_of_birth: profile.date_of_birth || "",
       phone_primary: profile.phone_primary || "",
@@ -899,18 +906,18 @@ export default function UserSettingsPage() {
   // For set password, we don't need current password validation
   const allRequirementsMet = shouldShowSetPassword
     ? passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch
     : passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch &&
-      currentPassword !== "";
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch &&
+    currentPassword !== "";
 
   if (loading) {
     return (

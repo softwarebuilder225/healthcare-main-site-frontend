@@ -75,15 +75,6 @@ export type ScopeComponent = {
 
 export type PermissionLevel = "view" | "member" | "admin" | "deny";
 
-export function getInitials(name?: string): string {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 // ── Modules ───────────────────────────────────────────────────────────────────
 
 export type WorkflowStage = {
@@ -189,7 +180,12 @@ export type StageCatalogItem = {
   id: string;
   name: string;
   stageCount?: number;
-  stages?: { id: string; name: string; type: string | null; order: number | null }[];
+  stages?: {
+    id: string;
+    name: string;
+    type: string | null;
+    order: number | null;
+  }[];
 };
 
 // ── Modal prop types ──────────────────────────────────────────────────────────
