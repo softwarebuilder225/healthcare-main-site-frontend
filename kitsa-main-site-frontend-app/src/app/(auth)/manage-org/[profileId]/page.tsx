@@ -63,6 +63,7 @@ import {
   formatSocialProfileValue,
   getInitials,
 } from "@/utils/index";
+import { dispatchActiveOrgUpdated } from '@/utils/activeOrgEvent';
 
 export default function InformationPage() {
   const { profileId } = useParams();
@@ -144,6 +145,22 @@ export default function InformationPage() {
       if (responseData.status === "success") {
         const details = responseData.data;
         setOrgDetails(details);
+
+        // This is temporary, once we implement permission in the backend, we can remove this code
+        // Update active-org in localStorage with new logo URL
+        try {
+          const activeOrg = localStorage.getItem("active-org");
+          if (activeOrg) {
+            const orgData = JSON.parse(activeOrg);
+            if (orgData.profile_id === String(profileId)) {
+              orgData.logo_url = details.logo_url || details.profile_photo_medium_url || details.profile_photo_thumbnail_url;
+              localStorage.setItem("active-org", JSON.stringify(orgData));
+              dispatchActiveOrgUpdated();
+            }
+          }
+        } catch (error) {
+          console.error("Error updating active-org in localStorage:", error);
+        }
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch organization details.");
@@ -286,6 +303,7 @@ export default function InformationPage() {
           orgData.profile_id = newProfileId;
           localStorage.setItem("active-org", JSON.stringify(orgData));
         }
+        dispatchActiveOrgUpdated();
       } catch (error) {
         console.error("Error updating active-org in localStorage:", error);
       }
@@ -320,6 +338,22 @@ export default function InformationPage() {
           ...prev,
           name: updates.name,
         }));
+
+        // This is temporary, once we implement permission in the backend, we can remove this code
+        // Update active-org in localStorage with new profile_id
+        try {
+          const activeOrg = localStorage.getItem("active-org");
+          if (activeOrg) {
+            const orgData = JSON.parse(activeOrg);
+            if (orgData.profile_id === String(profileId)) {
+              orgData.name = updates.name;
+              localStorage.setItem("active-org", JSON.stringify(orgData));
+              dispatchActiveOrgUpdated();
+            }
+          }
+        } catch (error) {
+          console.error("Error updating active-org in localStorage:", error);
+        }
       }
 
       // Update address if changed
@@ -493,9 +527,6 @@ export default function InformationPage() {
     if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
     setLogoPreviewUrl(URL.createObjectURL(croppedImageBlob));
 
-    setShowLogoCropModal(false);
-    setSelectedLogoImage(null);
-
     // Upload immediately
     if (!orgDetails?.org_id) {
       showErrorToast("Organization ID is missing. Please refresh the page.");
@@ -517,6 +548,8 @@ export default function InformationPage() {
       showErrorToast(error?.message || "Failed to upload profile photo");
       // Keep the preview on error so user can see what they selected
     } finally {
+      setShowLogoCropModal(false);
+      setSelectedLogoImage(null);
       setIsUploadingLogo(false);
     }
   };

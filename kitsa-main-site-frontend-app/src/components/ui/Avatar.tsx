@@ -1,6 +1,6 @@
 import React from "react";
 import ProfileImage from "@/components/ui/ProfileImage";
-import { getInitials } from "@/types/my-trial-manage";
+import { getInitials } from "@/utils/index";
 
 interface UserAvatarProps {
   isAuthenticated?: boolean;
@@ -55,7 +55,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       <div
         className={`${dim} flex items-center justify-center rounded-full font-semibold flex-shrink-0 ${colorClass}`}
       >
-        {getInitials(user.name)}
+        {getInitials(user.name || "")}
       </div>
     );
   }
