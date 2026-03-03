@@ -663,6 +663,7 @@ export default function Table<T extends object>({
   headerButton,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [expandedRows, setExpandedRows] = useState<
     Record<number | string, boolean>
   >({});
@@ -874,6 +875,17 @@ export default function Table<T extends object>({
     }
   }, [isIndeterminate]);
 
+  // Track viewport width for mobile (<768px) behaviors
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   useEffect(() => {
     onFilteredDataChange?.(searchedAndSortedData);
   }, [searchedAndSortedData, onFilteredDataChange]);
@@ -939,8 +951,8 @@ export default function Table<T extends object>({
 
   return (
     <div className={`flex w-full ${drawerOpen ? "gap-2" : ""} `}>
-      {/* LeftDrawer */}
-      {filters.length > 0 && (
+      {/* Filters: desktop inline drawer, mobile overlay drawer */}
+      {filters.length > 0 && !isMobile && (
         <LeftDrawer
           loading={loading || false}
           open={drawerOpen}
@@ -949,6 +961,26 @@ export default function Table<T extends object>({
           onApply={onApplyFilters}
           onReset={onResetFilters}
         />
+      )}
+
+      {/* Mobile overlay for filters */}
+      {filters.length > 0 && isMobile && drawerOpen && (
+        <>
+          <div
+            className="fixed inset-0 bg-black/40 z-40 md:hidden"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div className="fixed inset-y-0 left-0 w-[80%] max-w-xs z-50 md:hidden">
+            <LeftDrawer
+              loading={loading || false}
+              open={true}
+              filters={filters}
+              onChange={onFilterChange}
+              onApply={onApplyFilters}
+              onReset={onResetFilters}
+            />
+          </div>
+        </>
       )}
 
       {/* Main Content */}
