@@ -17,6 +17,7 @@ import Button from "@/components/ui/Button";
 import Autocomplete from "@/components/ui/Autocomplete";
 import Modal from "@/components/ui/Modal";
 import DocumentViewer from "@/components/ui/DocumentViewer";
+import ToggleSwitch from "@/components/ui/ToggleSwitch";
 
 import {
   getTrialDetail,
@@ -52,6 +53,7 @@ type HubRow = {
   tags: string[];
   file_name?: string;
   s3_url?: string;
+  in_knowledge_base?: boolean;
   associatedDeliverables?: Array<{
     id: number;
     name: string;
@@ -82,6 +84,7 @@ const toHubRow = (
     tags: Array.isArray(item.tags) ? item.tags : [],
     file_name: item.file_name || undefined,
     s3_url: item.s3_url || undefined,
+    in_knowledge_base: item.in_knowledge_base ?? false,
     associatedDeliverables: Array.isArray(item.associated_deliverables)
       ? (item.associated_deliverables
         .map((dId: number) => pick(Number(dId)))
@@ -122,6 +125,10 @@ export default function MyTrialDataHubPage({
   const [rowToDelete, setRowToDelete] = useState<HubRow | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // KB remove confirm state
+  const [rowToRemoveFromKB, setRowToRemoveFromKB] = useState<HubRow | null>(null);
+  const [showKBRemoveModal, setShowKBRemoveModal] = useState(false);
 
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [uploadModalMode, setUploadModalMode] = useState<"add" | "edit">("add");
@@ -622,6 +629,7 @@ export default function MyTrialDataHubPage({
       label: "Action",
       accessor: "action",
       renderCell: (row: HubRow) => {
+        const isInKB = row.in_knowledge_base ?? false;
         const buttons = [
           {
             icon: (
@@ -641,6 +649,38 @@ export default function MyTrialDataHubPage({
             title: "Edit",
           },
           {
+            icon: null,
+            onClick: () => { },
+            ariaLabel: "toggle-knowledge-base",
+            render: (
+              <div
+                title={isInKB ? "Added to Knowledge Base" : "Add to Knowledge Base"}
+                className="flex items-center"
+              >
+                <ToggleSwitch
+                  checked={isInKB}
+                  onChange={() => {
+                    if (isInKB) {
+                      // Switching OFF — ask for confirmation first
+                      setRowToRemoveFromKB(row);
+                      setShowKBRemoveModal(true);
+                    } else {
+                      // Switching ON — flip immediately
+                      setHubRows((prev) =>
+                        prev.map((r) =>
+                          r.id === row.id
+                            ? { ...r, in_knowledge_base: true }
+                            : r
+                        )
+                      );
+                    }
+                  }}
+                  className="h-4 w-8"
+                />
+              </div>
+            ),
+          },
+          {
             icon: <DeleteOutlined className="text-[#EF4444]" />,
             onClick: () => {
               setRowToDelete(row);
@@ -652,7 +692,7 @@ export default function MyTrialDataHubPage({
         ];
         return <ActionCell buttons={buttons} />;
       },
-      width: "140px",
+      width: "180px",
     },
   ];
 
@@ -841,6 +881,35 @@ export default function MyTrialDataHubPage({
           }
           loading={isDeleting}
           confirmText={isDeleting ? "Deleting..." : "Delete"}
+          cancelText="Cancel"
+        />
+      )}
+
+      {rowToRemoveFromKB && (
+        <ConfirmModal
+          isOpen={showKBRemoveModal}
+          onClose={() => {
+            setShowKBRemoveModal(false);
+            setRowToRemoveFromKB(null);
+          }}
+          onConfirm={() => {
+            setHubRows((prev) =>
+              prev.map((r) =>
+                r.id === rowToRemoveFromKB.id
+                  ? { ...r, in_knowledge_base: false }
+                  : r
+              )
+            );
+            setShowKBRemoveModal(false);
+            setRowToRemoveFromKB(null);
+          }}
+          title="Remove from Knowledge Base"
+          description={
+            <>
+              Are you sure you want to remove <b>{rowToRemoveFromKB.title}</b> from the Knowledge Base?
+            </>
+          }
+          confirmText="Remove"
           cancelText="Cancel"
         />
       )}

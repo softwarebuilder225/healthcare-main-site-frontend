@@ -1037,3 +1037,133 @@ export const deleteDataHubItem = async (id: number) => {
 
   return response.data?.data; // { id }
 };
+
+const kscribeKnowledgeBaseListSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().optional(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
+  document_name: Yup.string().optional(),
+  source_type: Yup.string()
+    .oneOf(["research_agent", "ctgov", "data_hub"])
+    .optional(),
+  page: Yup.number().min(0).default(0),
+  limit: Yup.number().min(1).max(100).default(20),
+  sort_by: Yup.string().default("id"),
+  sort_dir: Yup.string().oneOf(["asc", "desc"]).default("desc"),
+});
+
+export const getKnowledgeBaseList = async (params: {
+  trial_id: number;
+  module_id?: number;
+  deliverable_id?: number;
+  section_id?: number;
+  document_name?: string;
+  source_type?: "research_agent" | "ctgov" | "data_hub";
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+}) => {
+  await kscribeKnowledgeBaseListSchema.validate(params);
+
+  const { trial_id, ...queryParams } = params;
+
+  const response = await apbApiClient.get(
+    `/my-trials/kb/list/${trial_id}`,
+    { params: queryParams }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch knowledge base entries"
+    );
+  }
+
+  return response.data?.data;
+};
+
+const updateKnowledgeBaseSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  kb_id: Yup.number().required(),
+  module_id: Yup.number().optional(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
+
+// Update tags and/or notes for a Knowledge Base association
+export const updateKnowledgeBase = async (params: {
+  trial_id: number;
+  kb_id: number;
+  module_id?: number;
+  deliverable_id?: number;
+  section_id?: number;
+  tags?: string[];
+  notes?: string;
+}) => {
+  await updateKnowledgeBaseSchema.validate(params);
+
+  const { trial_id, kb_id, module_id, deliverable_id, section_id, tags, notes } = params;
+
+  const queryParams: Record<string, string | number> = {};
+  if (module_id !== undefined) queryParams.module_id = module_id;
+  if (deliverable_id !== undefined) queryParams.deliverable_id = deliverable_id;
+  if (section_id !== undefined) queryParams.section_id = section_id;
+  if (tags !== undefined) queryParams.tags = tags.join(",");
+  if (notes !== undefined) queryParams.notes = notes;
+
+  const response = await apbApiClient.patch(
+    `/my-trials/kb/update/${trial_id}/${kb_id}`,
+    null,
+    { params: queryParams }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to update knowledge base association"
+    );
+  }
+
+  return response.data?.data;
+};
+
+const deleteKnowledgeBaseSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  kb_id: Yup.number().required(),
+  module_id: Yup.number().optional(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
+});
+
+// Delete a Knowledge Base association
+export const deleteKnowledgeBase = async (params: {
+  trial_id: number;
+  kb_id: number;
+  module_id?: number;
+  deliverable_id?: number;
+  section_id?: number;
+}) => {
+  await deleteKnowledgeBaseSchema.validate(params);
+
+  const { trial_id, kb_id, module_id, deliverable_id, section_id } = params;
+
+  const queryParams: Record<string, number> = {};
+  if (module_id !== undefined) queryParams.module_id = module_id;
+  if (deliverable_id !== undefined) queryParams.deliverable_id = deliverable_id;
+  if (section_id !== undefined) queryParams.section_id = section_id;
+
+  const response = await apbApiClient.delete(
+    `/my-trials/kb/delete/${trial_id}/${kb_id}`,
+    { params: queryParams }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to delete knowledge base association"
+    );
+  }
+
+  return response.data?.data;
+};

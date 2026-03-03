@@ -1,27 +1,44 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
-import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import NoteCell from "@/components/ui/table/cell/NoteCell";
-import { showSuccessToast } from "@/components/ui/Toast";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  filterKnowledgeBase,
-  updateKnowledgeBase,
+  getTrialDetail,
+  getKnowledgeBaseList,
   deleteKnowledgeBase,
-} from "@/app/api/my-protocols/kb";
-import { myTrialsDetail } from "@/app/api/my-protocols";
+  updateKnowledgeBase,
+} from "@/app/api/my-trials/apb";
 import { convertSingleOptions } from "@/utils";
-import { KnowledgeBase } from "@/types/protocol-agent";
-import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
+import { MyTrial } from "@/types/my-trials";
+
+interface KnowledgeBaseItem {
+  id: number;
+  kb_id: number;
+  trial_id: number;
+  module_id: number | null;
+  deliverable_id: number | null;
+  section_id: number | null;
+  scope: string;
+  source_type: string;
+  title: string | null;
+  url: string | null;
+  nct_id: string | null;
+  file_name: string | null;
+  tags: string[] | null;
+  notes: string | null;
+}
 
 export default function MyTrialDeliverableSectionKnowledgeBasePage({
   params,
@@ -44,23 +61,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     {
       key: "source_type",
       label: "Source Type",
-      chipLabel: "source",
+      chipLabel: "Source",
       type: "autocomplete" as const,
-      value: "",
-    },
-    {
-      key: "tags",
-      label: "Tags",
-      chipLabel: "Tags",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "notes",
-      label: "Search Notes",
-      chipLabel: "Notes",
-      type: "text" as const,
       value: "",
     },
   ];
@@ -77,19 +79,25 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     return defaultFilters;
   });
 
-  const [trialDetails, setTrialDetails] = useState<any>(null);
-  const [knowledgeBaseData, setKnowledgeBaseData] = useState<KnowledgeBase[]>(
-    []
-  );
-  const [selectedKnowledgeBase, setSelectedKnowledgeBase] =
-    useState<KnowledgeBase | null>(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [trialDetails, setTrialDetails] = useState<MyTrial | null>(null);
+  const [knowledgeBaseData, setKnowledgeBaseData] = useState<KnowledgeBaseItem[]>([]);
 
   const [filterTags, setFilterTags] = useState<AutocompleteOption[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+  // Delete state
+  const [rowToDelete, setRowToDelete] = useState<KnowledgeBaseItem | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Edit (update tags/notes) state
+  const [rowToEdit, setRowToEdit] = useState<KnowledgeBaseItem | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editNotes, setEditNotes] = useState("");
+  const [editTags, setEditTags] = useState("");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -105,7 +113,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
       label: "Title",
       accessor: "title",
       sortable: true,
-      renderCell: (row: KnowledgeBase) =>
+      renderCell: (row: KnowledgeBaseItem) =>
         row.url ? (
           <a
             href={row.url}
@@ -129,67 +137,54 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     {
       label: "Notes",
       accessor: "notes",
-      editable: true,
-      renderCell: (
-        row: KnowledgeBase,
-        value: any,
-        onEdit: (val: any) => void
-      ) => (
-        <NoteCell
-          row={row}
-          value={value}
-          api={updateKnowledgeBase}
-          buildPayload={(row: KnowledgeBase, notes) => ({
-            deliverable_id: deliverableId,
-            knowledge_base_id: row.id,
-            notes,
-          })}
-        />
-      ),
       sortable: true,
+      renderCell: (row: KnowledgeBaseItem) => (
+        <span className="text-sm text-gray-700">{row.notes ?? ""}</span>
+      ),
       width: "400px",
     },
     {
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (
-        row: KnowledgeBase,
-        value: any,
-        onEdit: (val: any) => void
-      ) => (
-        <TagCell
-          row={row}
-          api={updateKnowledgeBase}
-          buildPayload={(row: KnowledgeBase, tags: any) => ({
-            deliverable_id: deliverableId,
-            knowledge_base_id: row.id,
-            tags: tags,
-          })}
-          tagOptions={[]}
-          onSave={onEdit}
-          value={row.tags || []}
-        />
+      renderCell: (row: KnowledgeBaseItem) => (
+        <span className="text-sm text-gray-700">
+          {row.tags?.join(", ") ?? ""}
+        </span>
       ),
-      width: "400px",
+      width: "300px",
     },
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: any) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: <DeleteOutlined className="text-[#EF4444]" />,
-              onClick: () => {
-                setSelectedKnowledgeBase(row);
-                setShowDeleteModal(true);
-              },
-              ariaLabel: "protocol-delete",
+      renderCell: (row: KnowledgeBaseItem) => {
+        const buttons = [
+          {
+            icon: (
+              <Icon icon="bi:pencil-square" color="#1890ff" width="14" height="14" />
+            ),
+            onClick: () => {
+              setRowToEdit(row);
+              setEditNotes(row.notes ?? "");
+              setEditTags((row.tags ?? []).join(", "));
+              setShowEditModal(true);
             },
-          ]}
-        />
-      ),
+            ariaLabel: "edit-knowledge-base",
+            title: "Edit",
+          },
+          {
+            icon: <DeleteOutlined className="text-[#EF4444]" />,
+            onClick: () => {
+              setRowToDelete(row);
+              setShowDeleteModal(true);
+            },
+            ariaLabel: "delete-knowledge-base",
+            title: "Delete",
+          },
+        ];
+        return <ActionCell buttons={buttons} />;
+      },
+      width: "100px",
     },
   ];
 
@@ -234,19 +229,6 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
         deliverable_id: deliverableId,
       });
 
-      setFilters((prev) =>
-        prev.map((f) => {
-          switch (f.key) {
-            case "tags":
-              return {
-                ...f,
-                options: convertSingleOptions(tags),
-              };
-            default:
-              return f;
-          }
-        })
-      );
       setFilterTags(convertSingleOptions(tags));
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch filter values");
@@ -257,34 +239,27 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     try {
       const payload = isReset
         ? {
-          document_name: "",
-          source_type: "",
-          tags: [],
-          notes: "",
+          document_name: undefined,
+          source_type: undefined,
         }
         : {
           document_name:
-            filters.filter((f) => f.key === "title").map((f) => f.value)[0] ||
-            "",
+            (filters.find((f) => f.key === "title")?.value as string) ||
+            undefined,
           source_type:
-            filters
-              .filter((f) => f.key === "source_type")
-              .map((f) => f.value)[0] || "",
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          notes:
-            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-            "",
+            ((filters.find((f) => f.key === "source_type")?.value as string) ||
+            undefined) as "research_agent" | "ctgov" | "data_hub" | undefined,
         };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
-        await filterKnowledgeBase({
+        await getKnowledgeBaseList({
+          trial_id: Number(trialId),
+          deliverable_id: Number(deliverableId),
+          section_id: Number(sectionId),
           page: pagination.page - 1,
           limit: pagination.pageSize,
-          deliverable_id: deliverableId,
+          sort_by: "id",
+          sort_dir: "desc",
           ...payload,
         });
 
@@ -294,20 +269,70 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
         total: paginationResponse.total_items || 0,
       }));
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch my protocols");
+      console.error(err?.message || "Failed to fetch knowledge base entries");
     }
   };
 
   const fetchMyTrialsDetail = async () => {
     try {
-      const responseData = await myTrialsDetail({
-        trial_id: trialId,
-      });
+      const responseData = await getTrialDetail(Number(trialId));
       setTrialDetails(responseData);
     } catch (err: any) {
-      console.error(
-        err?.message || "Failed to fetch protocol sponsor trial detail"
+      console.error(err?.message || "Failed to fetch trial detail");
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!rowToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteKnowledgeBase({
+        trial_id: Number(trialId),
+        kb_id: rowToDelete.kb_id,
+        module_id: moduleId ? Number(moduleId) : undefined,
+        deliverable_id: deliverableId ? Number(deliverableId) : undefined,
+        section_id: sectionId ? Number(sectionId) : undefined,
+      });
+      setKnowledgeBaseData((prev) => prev.filter((r) => r.id !== rowToDelete.id));
+    } catch (err: any) {
+      console.error(err?.message || "Failed to delete knowledge base entry");
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteModal(false);
+      setRowToDelete(null);
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!rowToEdit) return;
+    setIsSavingEdit(true);
+    try {
+      const tagsArray = editTags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+      await updateKnowledgeBase({
+        trial_id: Number(trialId),
+        kb_id: rowToEdit.kb_id,
+        module_id: moduleId ? Number(moduleId) : undefined,
+        deliverable_id: deliverableId ? Number(deliverableId) : undefined,
+        section_id: sectionId ? Number(sectionId) : undefined,
+        tags: tagsArray.length ? tagsArray : undefined,
+        notes: editNotes || undefined,
+      });
+      setKnowledgeBaseData((prev) =>
+        prev.map((r) =>
+          r.id === rowToEdit.id
+            ? { ...r, notes: editNotes, tags: tagsArray }
+            : r
+        )
       );
+      setShowEditModal(false);
+      setRowToEdit(null);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to update knowledge base entry");
+    } finally {
+      setIsSavingEdit(false);
     }
   };
 
@@ -325,12 +350,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
   };
 
   const handleResetFilters = async () => {
-    setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        options: f.key === "tags" ? filterTags : f.options,
-      }))
-    );
+    setFilters(defaultFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -357,32 +377,10 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     );
   };
 
-  const handleDeleteKnowledgeBase = async () => {
-    if (!selectedKnowledgeBase) return;
-
-    setIsDeleting(true);
-    deleteKnowledgeBase(deliverableId, selectedKnowledgeBase.id)
-      .then(({ knowledge_base_id: knowledgeBaseId, title: kbTitle }) => {
-        setKnowledgeBaseData((prev) =>
-          prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
-        );
-        showSuccessToast(
-          `Successfully deleted the Knowldge Base (${kbTitle}).`
-        );
-      })
-      .catch((error) => {
-        console.error(error?.message || "Failed to delete knowledge base.");
-      })
-      .finally(() => {
-        setIsDeleting(false);
-        setShowDeleteModal(false);
-      });
-  };
-
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId + " (Deliverables)",
+      title: (trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
@@ -430,23 +428,86 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
           onRemoveFilter={handleRemoveFilter}
         />
       </MainCard>
-      {selectedKnowledgeBase && (
+
+      {rowToDelete && (
         <ConfirmModal
           isOpen={showDeleteModal}
-          onClose={() => setShowDeleteModal(false)}
-          title="Confirm to delete"
+          onClose={() => {
+            if (!isDeleting) {
+              setShowDeleteModal(false);
+              setRowToDelete(null);
+            }
+          }}
+          onConfirm={handleConfirmDelete}
+          title="Confirm Delete"
           description={
             <>
-              <h4>Are you sure to delete the Knowledge Base?</h4>
-              <p>
-                <strong>{selectedKnowledgeBase.title}</strong>
-              </p>
+              Are you sure you want to delete <b>{rowToDelete.title || `KB #${rowToDelete.kb_id}`}</b> from the knowledge base?
             </>
           }
           loading={isDeleting}
-          onConfirm={handleDeleteKnowledgeBase}
+          confirmText={isDeleting ? "Deleting..." : "Delete"}
+          cancelText="Cancel"
         />
       )}
+
+      <Modal
+        isOpen={showEditModal}
+        onClose={() => {
+          if (!isSavingEdit) {
+            setShowEditModal(false);
+            setRowToEdit(null);
+          }
+        }}
+        title="Edit Knowledge Base Entry"
+        size="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="secondary"
+              title="Cancel"
+              onClick={() => {
+                setShowEditModal(false);
+                setRowToEdit(null);
+              }}
+              disabled={isSavingEdit}
+            />
+            <Button
+              variant="primary"
+              title={isSavingEdit ? "Saving..." : "Save"}
+              onClick={handleSaveEdit}
+              disabled={isSavingEdit}
+            />
+          </div>
+        }
+      >
+        <div className="px-4 py-4 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Tags <span className="text-gray-400 font-normal">(comma-separated)</span>
+            </label>
+            <input
+              type="text"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={editTags}
+              onChange={(e) => setEditTags(e.target.value)}
+              placeholder="e.g. oncology, phase-3"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Notes
+            </label>
+            <textarea
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              rows={4}
+              value={editNotes}
+              onChange={(e) => setEditNotes(e.target.value)}
+              placeholder="Add notes..."
+            />
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
