@@ -94,3 +94,5 @@ export const getKScribeSections = async (params: {
 
   return response.data?.data;
 };
+
+
