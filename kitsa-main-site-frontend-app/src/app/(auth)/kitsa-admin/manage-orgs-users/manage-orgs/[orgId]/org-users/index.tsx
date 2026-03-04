@@ -31,7 +31,7 @@ import {
   updateOrgUserProfile,
 } from "@/app/api/kitsa-admin/users";
 import { OrganizationData } from "@/types/org";
-import { USER_ROLE_TYPES } from "@/constants/orgs";
+import { USER_ROLE_TYPES } from "@/constants";
 
 export default function UserManagementSection({
   activeOrganization,

@@ -41,7 +41,7 @@ import {
 import { filterPrescreeningTrials } from "@/app/api/pre-screening";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { SmartMatchDetails } from "@/types/smartmatch";
-import { weightOptions } from "@/constants/prescreening";
+import { weightOptions } from "@/constants";
 import Spin from "@/components/ui/Spin";
 import { PreScreeningDetails } from "@/types/prescreenings";
 import SmartMatchSimpleCriteriaCard from "@/components/ui/prescreening/smartmatch/SmartMatchSimpleCriteriaCard";
@@ -510,18 +510,18 @@ const SmartMatchDetailPage = ({
             { title: "My PreScreenings", to: "/prescreening" },
             ...(preScreening
               ? [
-                  {
-                    title: preScreening.trial_identifier,
-                    to: `/prescreening/${trialId}/volunteers`,
-                  },
-                ]
+                {
+                  title: preScreening.trial_identifier,
+                  to: `/prescreening/${trialId}/volunteers`,
+                },
+              ]
               : []),
             ...(volunteerDetails?.source_id
               ? [
-                  {
-                    title: volunteerDetails.source_id,
-                  },
-                ]
+                {
+                  title: volunteerDetails.source_id,
+                },
+              ]
               : []),
           ]}
         />
@@ -569,9 +569,8 @@ const SmartMatchDetailPage = ({
                     >
                       <button
                         type="button"
-                        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg bg-white focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${
-                          statusDropdownOpen ? "ring-2 ring-blue-400" : ""
-                        }`}
+                        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg bg-white focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${statusDropdownOpen ? "ring-2 ring-blue-400" : ""
+                          }`}
                         onClick={() =>
                           !statusSaving && setStatusDropdownOpen((v) => !v)
                         }
@@ -589,9 +588,8 @@ const SmartMatchDetailPage = ({
                             <LoadingOutlined className="animate-spin" />
                           ) : (
                             <CaretDownOutlined
-                              className={`transition-transform ${
-                                statusDropdownOpen ? "rotate-180" : ""
-                              }`}
+                              className={`transition-transform ${statusDropdownOpen ? "rotate-180" : ""
+                                }`}
                             />
                           )}
                         </span>
@@ -600,9 +598,8 @@ const SmartMatchDetailPage = ({
                         <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-2 max-h-60 overflow-auto animate-fade-in">
                           <button
                             type="button"
-                            className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
-                              !currentStatus ? "bg-blue-50" : ""
-                            }`}
+                            className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${!currentStatus ? "bg-blue-50" : ""
+                              }`}
                             onClick={() => handleStatusSelect(null)}
                             tabIndex={0}
                           >
@@ -613,11 +610,10 @@ const SmartMatchDetailPage = ({
                               <button
                                 key={idx}
                                 type="button"
-                                className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
-                                  currentStatus?.value === status.value
+                                className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${currentStatus?.value === status.value
                                     ? "bg-blue-50"
                                     : ""
-                                }`}
+                                  }`}
                                 onClick={() => handleStatusSelect(status.value)}
                                 tabIndex={0}
                               >
@@ -747,11 +743,10 @@ const SmartMatchDetailPage = ({
                         <div className="w-[33.33%] pt-1">
                           <div>
                             <p
-                              className={`${
-                                expandedRows[item?.criteria_id]
+                              className={`${expandedRows[item?.criteria_id]
                                   ? ""
                                   : "line-clamp-3"
-                              } pr-2`}
+                                } pr-2`}
                             >
                               {item?.criteria_display_id}.{item?.criteria_text}
                             </p>
@@ -799,21 +794,20 @@ const SmartMatchDetailPage = ({
                         <div className="w-[37.5%] pt-1">
                           <div>
                             <p
-                              className={`${
-                                expandedRows[item?.criteria_id]
+                              className={`${expandedRows[item?.criteria_id]
                                   ? ""
                                   : "line-clamp-3"
-                              } pr-2`}
+                                } pr-2`}
                             >
                               {Array.isArray(item?.match_detail)
                                 ? item.match_detail.map(
-                                    (line: string, idx: number) => (
-                                      <React.Fragment key={idx}>
-                                        {line}
-                                        <br />
-                                      </React.Fragment>
-                                    )
+                                  (line: string, idx: number) => (
+                                    <React.Fragment key={idx}>
+                                      {line}
+                                      <br />
+                                    </React.Fragment>
                                   )
+                                )
                                 : item?.match_detail}
                             </p>
                             <div className="flex justify-between items-center mt-1">
@@ -826,13 +820,12 @@ const SmartMatchDetailPage = ({
                                         1
                                       )
                                     }
-                                    className={`px-2 py-1 ${
-                                      ratings[
+                                    className={`px-2 py-1 ${ratings[
                                         `inclusion-${item?.criteria_id}`
                                       ] === 1
                                         ? "bg-green-100"
                                         : ""
-                                    }`}
+                                      }`}
                                   >
                                     <Image
                                       src={"/images/Portal/Icons/thumbs-up.png"}
@@ -848,13 +841,12 @@ const SmartMatchDetailPage = ({
                                         -1
                                       )
                                     }
-                                    className={`ml-2 px-2 py-1 ${
-                                      ratings[
+                                    className={`ml-2 px-2 py-1 ${ratings[
                                         `inclusion-${item?.criteria_id}`
                                       ] === -1
                                         ? "bg-red-100"
                                         : ""
-                                    }`}
+                                      }`}
                                   >
                                     <Image
                                       src={
@@ -899,7 +891,7 @@ const SmartMatchDetailPage = ({
                           <VerifiedDropdown
                             initialValue={
                               item?.verified &&
-                              item?.verified !== "not-verified"
+                                item?.verified !== "not-verified"
                                 ? item?.verified
                                 : item?.match
                             }
@@ -992,11 +984,10 @@ const SmartMatchDetailPage = ({
                         <div className="w-[33.33%] pt-1">
                           <div>
                             <p
-                              className={`${
-                                expandedRows[item?.criteria_id]
+                              className={`${expandedRows[item?.criteria_id]
                                   ? ""
                                   : "line-clamp-3"
-                              } pr-2`}
+                                } pr-2`}
                             >
                               {item?.criteria_display_id}.{item?.criteria_text}
                             </p>
@@ -1044,21 +1035,20 @@ const SmartMatchDetailPage = ({
                         <div className="w-[37.5%] pt-1">
                           <div>
                             <p
-                              className={`${
-                                expandedRows[item?.criteria_id]
+                              className={`${expandedRows[item?.criteria_id]
                                   ? ""
                                   : "line-clamp-3"
-                              } pr-2`}
+                                } pr-2`}
                             >
                               {Array.isArray(item?.match_detail)
                                 ? item.match_detail.map(
-                                    (line: string, idx: number) => (
-                                      <React.Fragment key={idx}>
-                                        {line}
-                                        <br />
-                                      </React.Fragment>
-                                    )
+                                  (line: string, idx: number) => (
+                                    <React.Fragment key={idx}>
+                                      {line}
+                                      <br />
+                                    </React.Fragment>
                                   )
+                                )
                                 : item?.match_detail}
                             </p>
                             <div className="flex justify-between items-center mt-1">
@@ -1071,13 +1061,12 @@ const SmartMatchDetailPage = ({
                                         1
                                       )
                                     }
-                                    className={`px-2 py-1 ${
-                                      ratings[
+                                    className={`px-2 py-1 ${ratings[
                                         `exclusion-${item?.criteria_id}`
                                       ] === 1
                                         ? "bg-green-100"
                                         : ""
-                                    }`}
+                                      }`}
                                   >
                                     <Image
                                       src={"/images/Portal/Icons/thumbs-up.png"}
@@ -1093,13 +1082,12 @@ const SmartMatchDetailPage = ({
                                         -1
                                       )
                                     }
-                                    className={`ml-2 px-2 py-1 ${
-                                      ratings[
+                                    className={`ml-2 px-2 py-1 ${ratings[
                                         `exclusion-${item?.criteria_id}`
                                       ] === -1
                                         ? "bg-red-100"
                                         : ""
-                                    }`}
+                                      }`}
                                   >
                                     <Image
                                       src={
@@ -1142,7 +1130,7 @@ const SmartMatchDetailPage = ({
                           <VerifiedDropdown
                             initialValue={
                               item?.verified &&
-                              item?.verified !== "not-verified"
+                                item?.verified !== "not-verified"
                                 ? item?.verified
                                 : item?.match
                             }

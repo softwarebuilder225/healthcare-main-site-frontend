@@ -3,7 +3,7 @@
 import React from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
-import { weightOptions } from "@/constants/prescreening";
+import { weightOptions } from "@/constants";
 
 interface WeightInfoModalProps {
   open: boolean;

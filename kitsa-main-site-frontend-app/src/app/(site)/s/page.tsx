@@ -13,11 +13,6 @@ import InfoPanel from "@/components/ui/sites/InfoPanel";
 import SiteListPanel from "@/components/ui/sites/SiteListPanel";
 import MapControls from "@/components/ui/sites/MapControls";
 import {
-  DEFAULT_LAYERS,
-  CANCER_TYPES,
-  DEFAULT_FILTER_STATE,
-} from "@/constants/sites";
-import {
   urlParamsToFilterState,
   hasUrlFilters,
   updateUrlWithMapPosition,
@@ -59,6 +54,47 @@ const getAnimationClass = (
       return "";
   }
 };
+
+const DEFAULT_FILTER_STATE: FilterState = {
+  condition: "",
+  sponsor: "",
+  facilityName: "",
+  nctID: "",
+  organizationId: undefined,
+  siteGroups: [],
+  country: [],
+  searchQuery: "",
+};
+
+const DEFAULT_LAYERS = [
+  { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
+  {
+    id: "2016-2020-county-cancer-profile",
+    name: "2016 - 2020 County Cancer Profile",
+  },
+];
+
+const CANCER_TYPES = [
+  "Breast",
+  "Bladder",
+  "Brain",
+  "Cervix",
+  "Childhood",
+  "Colon",
+  "Esophagus",
+  "Kidney",
+  "Leukemia",
+  "Liver",
+  "Lung",
+  "Skin",
+  "Oral",
+  "Ovary",
+  "Pancreas",
+  "Prostate",
+  "Stomach",
+  "Thyroid",
+  "Uterus",
+];
 
 export default function SiteFinder() {
   const router = useRouter();

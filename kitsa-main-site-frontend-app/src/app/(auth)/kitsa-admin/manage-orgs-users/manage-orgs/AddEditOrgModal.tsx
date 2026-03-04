@@ -12,7 +12,7 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { OrganizationData, AdminOrganizationFormData } from "@/types/org";
-import { ORGANIZATION_TYPES } from "@/constants/orgs";
+import { ORGANIZATION_TYPES } from "@/constants";
 import ProfileImage from "@/components/ui/ProfileImage";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import Select from "@/components/ui/Select";

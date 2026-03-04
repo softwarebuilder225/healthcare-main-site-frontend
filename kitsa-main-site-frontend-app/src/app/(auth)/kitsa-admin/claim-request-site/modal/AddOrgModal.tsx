@@ -9,7 +9,7 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import Select from "@/components/ui/Select";
 import { OrganizationAPIData } from "@/types/org";
-import { ORGANIZATION_TYPES } from "@/constants/orgs";
+import { ORGANIZATION_TYPES } from "@/constants";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { validateEmail } from "@/utils";
 

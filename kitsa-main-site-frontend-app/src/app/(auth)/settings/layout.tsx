@@ -18,7 +18,7 @@ const tabs = [
     name: "Organization Management",
     href: "/settings/user-management",
     icon: <SolutionOutlined />,
-    shortName: "Users",
+    shortName: "Organization",
   },
 ];
 
@@ -66,10 +66,9 @@ export default function SettingsLayout({
                 <Link key={tab.name} href={tab.href} legacyBehavior>
                   <a
                     className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-medium flex items-center space-x-1.5 sm:space-x-2 transition-colors whitespace-nowrap flex-shrink-0 min-h-[40px] sm:min-h-[44px]
-                      ${
-                        pathname?.startsWith(tab.href)
-                          ? "bg-blue-100 text-blue-700"
-                          : "text-gray-700 bg-gray-100 hover:bg-blue-100 active:bg-gray-50"
+                      ${pathname?.startsWith(tab.href)
+                        ? "bg-blue-100 text-blue-700"
+                        : "text-gray-700 bg-gray-100 hover:bg-blue-100 active:bg-gray-50"
                       }
                     `}
                   >

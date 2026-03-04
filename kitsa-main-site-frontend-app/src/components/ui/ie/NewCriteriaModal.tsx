@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import MainCard from "../MainCard";
-import { weightOptions } from "@/constants/prescreening";
+import { weightOptions } from "@/constants";
 import { AutocompleteOption } from "@/types/pipelines";
 import Autocomplete from "../Autocomplete";
 
