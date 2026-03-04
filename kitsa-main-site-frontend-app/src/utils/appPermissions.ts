@@ -28,7 +28,7 @@ export const NON_AUTH_ROUTES = [
  */
 export const isPublicRoute = (pathname: string): boolean => {
   return NON_AUTH_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`)
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 };
 
@@ -147,12 +147,14 @@ export const getActiveOrgProfileId = (): string | undefined => {
 export const isRouteAccessible = async (
   pathname: string,
   orgType?: string,
-  accessibleApps?: string[]
+  accessibleApps?: string[],
 ): Promise<boolean> => {
   // Check if it's a non-auth route
   if (isPublicRoute(pathname)) {
     return true;
   }
+
+  const activeOrgRole = getActiveOrgRole();
 
   // Special handling for /manage-org/{profile_id}/ routes
   // Only admin/superadmin of the org with matching profile_id can access
@@ -164,11 +166,12 @@ export const isRouteAccessible = async (
     // Kitsa orgs can access everything
     if (orgType === "kitsa") {
       // No need to check app accessibility
-      return true;
+      if (activeOrgRole === "admin" || activeOrgRole === "superadmin") {
+        return true;
+      }
     } else {
       // For non-kitsa orgs, check if user is admin/superadmin of the matching org
       const activeOrgProfileId = getActiveOrgProfileId();
-      const activeOrgRole = getActiveOrgRole();
 
       // Must match profile_id and be admin or superadmin
       if (
@@ -177,6 +180,27 @@ export const isRouteAccessible = async (
       ) {
         return false;
       } else {
+        return true;
+      }
+    }
+  }
+
+  if (orgType === "kitsa") {
+    if (activeOrgRole === "admin" || activeOrgRole === "superadmin") {
+      return true;
+    } else {
+      if (
+        pathname.startsWith("/kitsa-admin/manage-orgs-users") ||
+        pathname.startsWith("/kitsa-admin/manage-apps") ||
+        pathname.startsWith("/kitsa-admin/claim-request-site") ||
+        pathname.startsWith("/kitsa-admin/manage-layers") ||
+        pathname.startsWith("/kitsa-admin/manage-ie") ||
+        pathname.startsWith("/kitsa-admin/manage-my-trials") ||
+        pathname.startsWith("/kitsa-admin/pipelines")
+      ) {
+        return false;
+      }
+      if (pathname.startsWith("/kitsa-admin/site-curation")) {
         return true;
       }
     }
@@ -224,7 +248,7 @@ export const isRouteAccessible = async (
 export const isAppAccessible = async (
   appId: string,
   orgType?: string,
-  accessibleApps?: string[]
+  accessibleApps?: string[],
 ): Promise<boolean> => {
   // Always accessible apps
   if (ALWAYS_ACCESSIBLE_APPS.includes(appId)) {
@@ -233,7 +257,15 @@ export const isAppAccessible = async (
 
   // Kitsa orgs can access everything
   if (orgType === "kitsa") {
-    return true;
+    const activeOrgRole = getActiveOrgRole();
+    if (activeOrgRole === "admin" || activeOrgRole === "superadmin") {
+      return true;
+    } else {
+      if (appId === "ksad" || appId === "trfi" || appId === "twat") {
+        return true;
+      }
+      return false;
+    }
   }
 
   // For non-kitsa orgs, check if app is in accessible apps
@@ -242,15 +274,19 @@ export const isAppAccessible = async (
   return isAccessible;
 };
 
+/** Id of the Site Curation submenu item under Kitsa Management */
+const KITSA_ADMIN_SITE_CURATION_ID = "kitsa-admin-site-curation";
+
 /**
  * Filter menu items based on app permissions
  */
 export const filterMenuByApps = async (
   menuItems: HeaderItem[],
   orgType?: string,
-  accessibleApps?: string[]
+  accessibleApps?: string[],
 ): Promise<HeaderItem[]> => {
   const apps = accessibleApps || (await getAccessibleApps());
+  const activeRole = getActiveOrgRole();
 
   const filteredItems = await Promise.all(
     menuItems.map(async (item) => {
@@ -258,11 +294,25 @@ export const filterMenuByApps = async (
       if (!item.id) return item;
 
       // Check if item is accessible
-      if (await isAppAccessible(item.id, orgType, apps)) {
-        return item;
+      if (!(await isAppAccessible(item.id, orgType, apps))) {
+        return null;
       }
-      return null;
-    })
+
+      // Kitsa Management: for kitsa user with member/viewer role, show only Site Curation submenu
+      if (
+        item.id === "ksad" &&
+        item.submenu?.length &&
+        orgType === "kitsa" &&
+        (activeRole === "member" || activeRole === "viewer")
+      ) {
+        const siteCurationOnly = item.submenu.filter(
+          (sub) => sub.id === KITSA_ADMIN_SITE_CURATION_ID,
+        );
+        return { ...item, submenu: siteCurationOnly };
+      }
+
+      return item;
+    }),
   );
 
   return filteredItems.filter((item): item is HeaderItem => item !== null);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
@@ -136,7 +137,11 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             {/* Avatar */}
-            <div className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
+            <Link
+              href={`/o/${post.author.username_or_slug}`}
+              className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0 block hover:opacity-90 transition-opacity"
+              aria-label={`View ${post.author.name}'s profile`}
+            >
               {post.author.profile_photo_url ? (
                 <ProfileImage
                   src={post.author.profile_photo_url}
@@ -149,7 +154,7 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
                   {initials}
                 </div>
               )}
-            </div>
+            </Link>
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-gray-900">
