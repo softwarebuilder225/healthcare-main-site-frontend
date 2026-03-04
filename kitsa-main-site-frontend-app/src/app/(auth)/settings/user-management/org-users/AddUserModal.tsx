@@ -12,13 +12,7 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AddUserForm } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-
-// Email validation function
-const validateEmail = (email: string): boolean => {
-  if (!email.trim()) return false;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  return emailRegex.test(email) && email.length <= 254;
-};
+import { validateEmail } from "@/utils";
 
 // Validation schema
 const addUserSchema = Yup.object({

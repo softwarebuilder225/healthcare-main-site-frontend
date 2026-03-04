@@ -15,13 +15,7 @@ import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { checkUserEmail } from "@/app/api/kitsa-admin/users";
-
-// Email validation function
-const validateEmail = (email: string): boolean => {
-  if (!email.trim()) return false;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  return emailRegex.test(email) && email.length <= 254;
-};
+import { validateEmail } from "@/utils";
 
 // Validation schema
 const addUserSchema = Yup.object({
@@ -310,11 +304,11 @@ export default function AddUserModal({
                       value={
                         orgs.find((org) => org.id === selectedOrg)
                           ? {
-                              label: orgs.find((org) => org.id === selectedOrg)!
-                                .name,
-                              value: orgs.find((org) => org.id === selectedOrg)!
-                                .id,
-                            }
+                            label: orgs.find((org) => org.id === selectedOrg)!
+                              .name,
+                            value: orgs.find((org) => org.id === selectedOrg)!
+                              .id,
+                          }
                           : null
                       }
                       onChange={(selected: any) => {
@@ -379,11 +373,10 @@ export default function AddUserModal({
                     </div>
                     {emailVerificationResult && (
                       <div
-                        className={`text-sm p-2 rounded ${
-                          emailVerificationResult.email_exists
+                        className={`text-sm p-2 rounded ${emailVerificationResult.email_exists
                             ? "bg-green-50 text-green-700 border border-green-200"
                             : "bg-green-50 text-green-700 border border-green-200"
-                        }`}
+                          }`}
                       >
                         {emailVerificationResult.email_exists
                           ? `Email already exists.`
@@ -423,13 +416,13 @@ export default function AddUserModal({
                       value={
                         roles.find((role) => role.value === formValues.role)
                           ? {
-                              label: roles.find(
-                                (role) => role.value === formValues.role
-                              )!.label,
-                              value: roles.find(
-                                (role) => role.value === formValues.role
-                              )!.value,
-                            }
+                            label: roles.find(
+                              (role) => role.value === formValues.role
+                            )!.label,
+                            value: roles.find(
+                              (role) => role.value === formValues.role
+                            )!.value,
+                          }
                           : null
                       }
                       onChange={(selected: any) => {

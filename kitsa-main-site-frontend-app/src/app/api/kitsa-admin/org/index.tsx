@@ -1,7 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
-import { AxiosError } from "axios";
-import { validateEmail } from "@/utils/validateEmail";
+import { validateEmail } from "@/utils";
 import { GetOrgsData, OrganizationFormData } from "@/types/org";
 
 const GetOrgsDataSchema = Yup.object().shape({

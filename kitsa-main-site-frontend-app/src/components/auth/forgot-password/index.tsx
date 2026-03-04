@@ -6,7 +6,7 @@ import Logo from "@/components/layout/header/logo";
 import TextField from "@/components/ui/TextField";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { forgotPassword } from "@/app/api/auth/forgot-password";
-import { validateEmail } from "@/utils/validateEmail"; // Ensure this utility is available
+import { validateEmail } from "@/utils";
 
 // Types for form data and validation
 type ForgotPasswordFormData = {
@@ -272,9 +272,8 @@ const ForgotPassword: React.FC = () => {
           <button
             type="submit"
             disabled={loader}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
-              loader ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loader ? "opacity-70 cursor-not-allowed" : ""
+              }`}
           >
             {loader ? <Loader /> : "Continue"}
           </button>

@@ -2,6 +2,7 @@
 import React, { useState, FormEvent } from "react";
 import { MessageCircleMore, X } from "lucide-react";
 import { submitContactForm } from "@/app/api/common/contact";
+import { validateEmail } from "@/utils";
 
 // Types
 interface GetinTouchFormData {
@@ -79,12 +80,6 @@ const StickyTalkButton = () => {
       setMessage("");
       setMessageType("");
     }
-  };
-
-  // Validate email format
-  const validateEmail = (email: string): boolean => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
   };
 
   // Validate single field
@@ -381,11 +376,10 @@ const StickyTalkButton = () => {
 
       {/* Drawer */}
       <div
-        className={`fixed bottom-20 right-6 w-96 h-[710px] bg-white shadow-xl rounded-lg transform transition-all duration-300 ease-in-out z-50 flex flex-col ${
-          isDrawerOpen
+        className={`fixed bottom-20 right-6 w-96 h-[710px] bg-white shadow-xl rounded-lg transform transition-all duration-300 ease-in-out z-50 flex flex-col ${isDrawerOpen
             ? "translate-y-0 opacity-100"
             : "translate-y-8 opacity-0 pointer-events-none"
-        }`}
+          }`}
       >
         {/* Header */}
         <div className="border-b border-gray-200 p-4 flex items-center justify-between flex-shrink-0">
@@ -420,11 +414,10 @@ const StickyTalkButton = () => {
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 onBlur={() => handleBlur("name")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  touched.name && errors.name.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.name && errors.name.error
                     ? "border-red-500"
                     : "border-gray-300"
-                }`}
+                  }`}
                 placeholder="Your full name"
               />
               {touched.name && errors.name.error && (
@@ -450,11 +443,10 @@ const StickyTalkButton = () => {
                 value={formData.company_name}
                 onChange={(e) => handleChange("company_name", e.target.value)}
                 onBlur={() => handleBlur("company_name")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  touched.company_name && errors.company_name.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.company_name && errors.company_name.error
                     ? "border-red-500"
                     : "border-gray-300"
-                }`}
+                  }`}
                 placeholder="Your company name"
               />
               {touched.company_name && errors.company_name.error && (
@@ -480,11 +472,10 @@ const StickyTalkButton = () => {
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
                 onBlur={() => handleBlur("email")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  touched.email && errors.email.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.email && errors.email.error
                     ? "border-red-500"
                     : "border-gray-300"
-                }`}
+                  }`}
                 placeholder="your.email@example.com"
               />
               {touched.email && errors.email.error && (
@@ -510,11 +501,10 @@ const StickyTalkButton = () => {
                   onChange={(e) => handleChange("role", e.target.value)}
                   onBlur={() => handleBlur("role")}
                   required
-                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none ${
-                    touched.role && errors.role.error
+                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none ${touched.role && errors.role.error
                       ? "border-red-500"
                       : "border-gray-300"
-                  }`}
+                    }`}
                 >
                   <option value="" disabled>
                     Select your role
@@ -562,11 +552,10 @@ const StickyTalkButton = () => {
                 value={formData.message}
                 onChange={(e) => handleChange("message", e.target.value)}
                 onBlur={() => handleBlur("message")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none ${
-                  touched.message && errors.message.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none ${touched.message && errors.message.error
                     ? "border-red-500"
                     : "border-gray-300"
-                }`}
+                  }`}
                 placeholder="Tell us how we can help you..."
               />
               {touched.message && errors.message.error && (
@@ -581,11 +570,10 @@ const StickyTalkButton = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full font-medium py-2.5 px-4 rounded-full transition-colors duration-200 ${
-                  loading
+                className={`w-full font-medium py-2.5 px-4 rounded-full transition-colors duration-200 ${loading
                     ? "bg-gray-400 cursor-not-allowed"
                     : "bg-blue-500 hover:bg-blue-600"
-                } text-white`}
+                  } text-white`}
               >
                 {loading ? "Sending..." : "Send Message"}
               </button>

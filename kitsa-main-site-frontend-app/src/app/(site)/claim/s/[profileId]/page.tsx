@@ -18,13 +18,7 @@ import { getSiteSimplified } from "@/app/api/profiles/sites/info";
 import { getUserProfile } from "@/app/api/user/profile";
 
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
-
-// Email validation function
-const validateEmail = (email: string): boolean => {
-  if (!email.trim()) return false;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  return emailRegex.test(email) && email.length <= 254;
-};
+import { validateEmail } from "@/utils";
 
 // Simple CAPTCHA generation
 const generateCaptcha = () => {

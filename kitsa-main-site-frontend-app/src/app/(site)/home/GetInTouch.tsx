@@ -13,6 +13,7 @@ import {
 } from "@/types/contact";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
+import { validateEmail } from "@/utils";
 
 const GetInTouch = () => {
   const router = useRouter();
@@ -60,12 +61,6 @@ const GetInTouch = () => {
       setMessage("");
       setMessageType("");
     }
-  };
-
-  // Validate email format
-  const validateEmail = (email: string): boolean => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
   };
 
   // Validate single field

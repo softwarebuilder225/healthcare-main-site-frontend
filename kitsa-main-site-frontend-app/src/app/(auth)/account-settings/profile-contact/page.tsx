@@ -20,6 +20,7 @@ import countryList from "react-select-country-list";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 import Spin from "@/components/ui/Spin";
+import { validateEmail } from "@/utils";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -238,12 +239,6 @@ export default function AccountProfileContactPage() {
         setIsLoading(false);
       }
     }
-  };
-
-  // Validate email format
-  const validateEmail = (email: string): boolean => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
   };
 
   // Updated: Phone number validation to only allow numeric values
@@ -928,8 +923,8 @@ export default function AccountProfileContactPage() {
                           backgroundColor: state.isSelected
                             ? "#EFF6FF"
                             : state.isFocused
-                            ? "#F9FAFB"
-                            : "white",
+                              ? "#F9FAFB"
+                              : "white",
                           color: state.isSelected ? "#1E40AF" : "#4B5563",
                           "&:active": {
                             backgroundColor: "#EFF6FF",

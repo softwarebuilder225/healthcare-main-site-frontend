@@ -16,6 +16,7 @@ import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import ProfileImage from "@/components/ui/ProfileImage";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import Select from "@/components/ui/Select";
+import { validateEmail } from "@/utils";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -112,13 +113,6 @@ export default function OrganizationModal({
   // Determine if we're in add or edit mode
   const isEditMode = mode === "edit" && organization;
   const isAddMode = mode === "add" || !organization;
-
-  // Validate email format
-  const validateEmail = (email: string): boolean => {
-    if (!email.trim()) return true; // Optional field
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    return emailRegex.test(email) && email.length <= 254;
-  };
 
   // Validate website format
   const validateWebsite = (website: string): boolean => {

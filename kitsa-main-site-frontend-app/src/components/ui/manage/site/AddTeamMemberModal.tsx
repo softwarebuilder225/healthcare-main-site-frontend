@@ -10,12 +10,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Spin from "@/components/ui/Spin";
 
-// Email validation function
-const validateEmail = (email: string): boolean => {
-  if (!email.trim()) return false;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  return emailRegex.test(email) && email.length <= 254;
-};
+import { validateEmail } from "@/utils";
 
 // Validation schema
 const addTeamMemberSchema = Yup.object({
@@ -202,7 +197,7 @@ export default function AddTeamMemberModal({
     } catch (error: any) {
       console.log(
         error?.message ||
-          "Failed to prepare team member data. Please try again."
+        "Failed to prepare team member data. Please try again."
       );
     }
   };
@@ -395,8 +390,8 @@ export default function AddTeamMemberModal({
               onChange={(selected: any) => {
                 const values = selected
                   ? selected
-                      .map((item: any) => item.value)
-                      .filter((v: any) => v !== undefined)
+                    .map((item: any) => item.value)
+                    .filter((v: any) => v !== undefined)
                   : [];
                 setValue("credentials", values);
               }}
@@ -416,8 +411,8 @@ export default function AddTeamMemberModal({
               onChange={(selected: any) => {
                 const values = selected
                   ? selected
-                      .map((item: any) => item.value)
-                      .filter((v: any) => v !== undefined)
+                    .map((item: any) => item.value)
+                    .filter((v: any) => v !== undefined)
                   : [];
                 setValue("tags", values);
               }}
@@ -437,8 +432,8 @@ export default function AddTeamMemberModal({
               onChange={(selected: any) => {
                 const values = selected
                   ? selected
-                      .map((item: any) => item.value)
-                      .filter((v: any) => v !== undefined)
+                    .map((item: any) => item.value)
+                    .filter((v: any) => v !== undefined)
                   : [];
                 setQualifications(values);
               }}

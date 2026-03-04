@@ -23,7 +23,7 @@ import { CountrySelect } from "@/components/ui/CountrySelect";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
 import { PersonalInfoFormData, Profile } from "@/types/user";
-import { getCountryOptions, getCountryName } from "@/utils";
+import { getCountryOptions, getCountryName, validateEmail } from "@/utils";
 import ContactInfo from "@/components/ui/profile/ContactInfo";
 
 type FormValidationErrors = {
@@ -159,12 +159,6 @@ export default function UserSettingsPage() {
       setMessage("");
       setMessageType("");
     }
-  };
-
-  // Validate email format
-  const validateEmail = (email: string): boolean => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
   };
 
   // Validate phone format

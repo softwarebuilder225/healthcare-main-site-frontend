@@ -11,13 +11,7 @@ import Select from "@/components/ui/Select";
 import { OrganizationAPIData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-
-// Email validation function
-const validateEmail = (email: string): boolean => {
-  if (!email.trim()) return true; // Optional field
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  return emailRegex.test(email) && email.length <= 254;
-};
+import { validateEmail } from "@/utils";
 
 // Phone validation function
 const validatePhone = (phone: string): boolean => {

@@ -24,7 +24,7 @@ import {
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-
+import { validateEmail } from "@/utils";
 interface TeamMemberModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -33,43 +33,6 @@ interface TeamMemberModalProps {
   siteId?: number | string;
   onSaved?: () => void | Promise<void>;
 }
-
-type FormState = {
-  first_name: string;
-  last_name: string;
-  role: string;
-  job_title: string;
-  department: string;
-  email: string;
-  phone: string;
-  mobile_phone: string;
-  is_active: boolean;
-  credentials: string; // comma-separated
-  tags: string; // comma-separated
-  notes: string;
-};
-
-const initialFormState: FormState = {
-  first_name: "",
-  last_name: "",
-  role: "",
-  job_title: "",
-  department: "",
-  email: "",
-  phone: "",
-  mobile_phone: "",
-  is_active: true,
-  credentials: "",
-  tags: "",
-  notes: "",
-};
-
-// Email validation function (reused from attached modals)
-const validateEmail = (email: string): boolean => {
-  if (!email?.trim()) return false;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  return emailRegex.test(email) && email.length <= 254;
-};
 
 // Validation schemas aligned with attached Add/Edit modals
 const addSchema = Yup.object({

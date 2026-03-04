@@ -12,6 +12,7 @@ import {
   TouchedFields,
 } from "@/types/contact";
 import Spin from "@/components/ui/Spin";
+import { validateEmail } from "@/utils";
 
 const Contact = () => {
   const router = useRouter();
@@ -57,12 +58,6 @@ const Contact = () => {
       setMessage("");
       setMessageType("");
     }
-  };
-
-  // Validate email format
-  const validateEmail = (email: string): boolean => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
   };
 
   // Validate text field is not empty
@@ -242,19 +237,19 @@ const Contact = () => {
   // Handle form change
   const handleChange =
     (field: keyof ContactFormState) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-      setFormData({
-        ...formData,
-        [field]: e.target.value,
-      });
+      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+        setFormData({
+          ...formData,
+          [field]: e.target.value,
+        });
 
-      // Clear any existing messages when user starts typing
-      clearMessage();
+        // Clear any existing messages when user starts typing
+        clearMessage();
 
-      if (touched[field as keyof TouchedFields]) {
-        validateField(field as keyof ValidationErrors, e.target.value);
-      }
-    };
+        if (touched[field as keyof TouchedFields]) {
+          validateField(field as keyof ValidationErrors, e.target.value);
+        }
+      };
 
   // Handle role select change
   const handleRoleChange = (option: any): void => {
