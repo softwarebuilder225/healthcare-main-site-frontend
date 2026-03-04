@@ -423,7 +423,7 @@ export const getAvailableDeliverables = async (my_trials_id: number) => {
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-        "Failed to fetch available deliverables for trial"
+      "Failed to fetch available deliverables for trial"
     );
   }
 
@@ -771,7 +771,7 @@ export const updateWorkflowStageInstance = async (
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-        "Failed to update workflow stage instance editability"
+      "Failed to update workflow stage instance editability"
     );
   }
 
@@ -1166,4 +1166,95 @@ export const deleteKnowledgeBase = async (params: {
   }
 
   return response.data?.data;
+};
+
+const addCtgovToKnowledgeBaseSchema = Yup.object().shape({
+  nct_ids: Yup.array().of(Yup.string().required()).min(1).required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
+});
+
+// Add CTGov trials to the Knowledge Base
+export const addCtgovToKnowledgeBase = async (params: {
+  nct_ids: string[];
+  trial_id: number;
+  module_id: number;
+  deliverable_id?: number;
+  section_id?: number;
+}) => {
+  await addCtgovToKnowledgeBaseSchema.validate(params);
+
+  const { nct_ids, trial_id, module_id, deliverable_id, section_id } = params;
+
+  // Build query string manually so nct_ids is repeated without brackets:
+  // nct_ids=NCT1&nct_ids=NCT2 (FastAPI List[str] expects this format)
+  const searchParams = new URLSearchParams();
+  nct_ids.forEach((id) => searchParams.append("nct_ids", id));
+  searchParams.append("trial_id", String(trial_id));
+  searchParams.append("module_id", String(module_id));
+  if (deliverable_id !== undefined)
+    searchParams.append("deliverable_id", String(deliverable_id));
+  if (section_id !== undefined)
+    searchParams.append("section_id", String(section_id));
+
+  const response = await apbApiClient.post(
+    `/my-trials/kb/ctgov/add?${searchParams.toString()}`,
+    null
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to add CTGov trials to knowledge base"
+    );
+  }
+
+  return response.data?.data;
+};
+
+const addDataHubToKnowledgeBaseSchema = Yup.object().shape({
+  data_hub_ids: Yup.array().of(Yup.number().required()).min(1).required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
+});
+
+// Add Data Hub documents to the Knowledge Base (background, returns 202)
+export const addDataHubToKnowledgeBase = async (params: {
+  data_hub_ids: number[];
+  trial_id: number;
+  module_id: number;
+  deliverable_id?: number;
+  section_id?: number;
+}) => {
+  await addDataHubToKnowledgeBaseSchema.validate(params);
+
+  const { data_hub_ids, trial_id, module_id, deliverable_id, section_id } = params;
+
+  // Build query string manually so data_hub_ids is repeated without brackets:
+  // data_hub_ids=1&data_hub_ids=2 (FastAPI List[int] expects this format)
+  const searchParams = new URLSearchParams();
+  data_hub_ids.forEach((id) => searchParams.append("data_hub_ids", String(id)));
+  searchParams.append("trial_id", String(trial_id));
+  searchParams.append("module_id", String(module_id));
+  if (deliverable_id !== undefined)
+    searchParams.append("deliverable_id", String(deliverable_id));
+  if (section_id !== undefined)
+    searchParams.append("section_id", String(section_id));
+
+  const response = await apbApiClient.post(
+    `/my-trials/kb/data-hub/add?${searchParams.toString()}`,
+    null
+  );
+
+  // Backend returns 202 with { status: "queued", message, data_hub_ids }
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to queue data hub items for knowledge base"
+    );
+  }
+
+  return response.data;
 };
