@@ -26,7 +26,9 @@ import {
   patchDataHubItem,
   deleteDataHubItem,
   updateDataHubItem,
+  addDataHubToKnowledgeBase,
 } from "@/app/api/my-trials/apb";
+import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 import { getKScribeDeliverables } from "@/app/api/kscribe";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
@@ -439,6 +441,9 @@ export default function MyTrialDataHubPage({
   // Add state to control UI during association save
   const [assocSavingIds, setAssocSavingIds] = useState<Set<number>>(new Set());
 
+  // Track which rows are being added to the KB
+  const [kbSavingIds, setKbSavingIds] = useState<Set<number>>(new Set());
+
   const handleAssocDeliverablesSave = async (row: HubRow, next: any[]) => {
     try {
       setAssocSavingIds((prev) => {
@@ -454,6 +459,32 @@ export default function MyTrialDataHubPage({
       console.error(err?.message || "Failed to update associations");
     } finally {
       setAssocSavingIds((prev) => {
+        const s = new Set(prev);
+        s.delete(row.id);
+        return s;
+      });
+    }
+  };
+
+  const handleAddToKnowledgeBase = async (row: HubRow) => {
+    setKbSavingIds((prev) => new Set(prev).add(row.id));
+    try {
+      await addDataHubToKnowledgeBase({
+        data_hub_ids: [row.id],
+        trial_id: numericTrialId,
+        module_id: numericModuleId,
+        deliverable_id: deliverableId,
+      });
+      setHubRows((prev) =>
+        prev.map((r) =>
+          r.id === row.id ? { ...r, in_knowledge_base: true } : r
+        )
+      );
+      showSuccessToast(`"${row.title}" queued for knowledge base ingestion`);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to add to knowledge base");
+    } finally {
+      setKbSavingIds((prev) => {
         const s = new Set(prev);
         s.delete(row.id);
         return s;
@@ -649,38 +680,6 @@ export default function MyTrialDataHubPage({
             title: "Edit",
           },
           {
-            icon: null,
-            onClick: () => { },
-            ariaLabel: "toggle-knowledge-base",
-            render: (
-              <div
-                title={isInKB ? "Added to Knowledge Base" : "Add to Knowledge Base"}
-                className="flex items-center"
-              >
-                <ToggleSwitch
-                  checked={isInKB}
-                  onChange={() => {
-                    if (isInKB) {
-                      // Switching OFF — ask for confirmation first
-                      setRowToRemoveFromKB(row);
-                      setShowKBRemoveModal(true);
-                    } else {
-                      // Switching ON — flip immediately
-                      setHubRows((prev) =>
-                        prev.map((r) =>
-                          r.id === row.id
-                            ? { ...r, in_knowledge_base: true }
-                            : r
-                        )
-                      );
-                    }
-                  }}
-                  className="h-4 w-8"
-                />
-              </div>
-            ),
-          },
-          {
             icon: <DeleteOutlined className="text-[#EF4444]" />,
             onClick: () => {
               setRowToDelete(row);
@@ -692,7 +691,51 @@ export default function MyTrialDataHubPage({
         ];
         return <ActionCell buttons={buttons} />;
       },
-      width: "180px",
+      width: "120px",
+    },
+    {
+      label: "Knowledge Base",
+      accessor: "knowledge_base",
+      renderCell: (row: HubRow) => {
+        const isInKB = row.in_knowledge_base ?? false;
+        const isSaving = kbSavingIds.has(row.id);
+        const buttons = [
+          {
+            icon: null,
+            onClick: () => { },
+            ariaLabel: "toggle-knowledge-base",
+            render: (
+              <div
+                title={isInKB ? "Added to Knowledge Base" : "Add to Knowledge Base"}
+                className="flex items-center gap-1"
+              >
+                <ToggleSwitch
+                  checked={isInKB}
+                  disabled={isSaving}
+                  onChange={() => {
+                    if (isInKB) {
+                      // Switching OFF — ask for confirmation first
+                      setRowToRemoveFromKB(row);
+                      setShowKBRemoveModal(true);
+                    } else {
+                      // Switching ON — call the API
+                      handleAddToKnowledgeBase(row);
+                    }
+                  }}
+                  className="h-4 w-8"
+                />
+                {isSaving && (
+                  <span className="animate-spin text-[#1677ff] text-xs">
+                    <Icon icon="mdi:loading" width="14" height="14" />
+                  </span>
+                )}
+              </div>
+            ),
+          },
+        ];
+        return <ActionCell buttons={buttons} />;
+      },
+      width: "140px",
     },
   ];
 
