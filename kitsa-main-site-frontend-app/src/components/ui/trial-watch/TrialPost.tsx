@@ -8,15 +8,14 @@ import {
   CheckCircle2,
   Clock,
   DollarSign,
-  Bookmark,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
-import MoreButton from "./MoreButton";
-import Engagement from "./Engagement";
-import { formatDate } from "@/utils/datetime";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import MoreButton from "@/components/ui/trial-watch/MoreButton";
+import Engagement from "@/components/ui/trial-watch/Engagement";
+import { formatRelativeTime } from "@/utils";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 
 interface TrialPostProps {
@@ -73,7 +72,7 @@ const TrialPost = ({
 
   const bgColor = "#f8e8ec";
   const initials = author.name.slice(0, 2).toUpperCase();
-  const postedAt = formatDate(created_at);
+  const postedAt = formatRelativeTime(created_at);
 
   // Helper function to extract plain text from HTML
   const getPlainText = (html: string): string => {

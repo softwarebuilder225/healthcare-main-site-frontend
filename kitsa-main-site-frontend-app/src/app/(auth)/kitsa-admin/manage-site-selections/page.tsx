@@ -18,7 +18,7 @@ import {
 } from "@/types/site-selection";
 import { AdminOrganization } from "@/types/user";
 import { FilterField } from "@/types";
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 import AdminSiteSelectionModal from "@/components/ui/site-selection/AdminSiteSelectionModal";
 import AdminSiteSelectionDeleteConfirmModal from "@/components/ui/site-selection/AdminSiteSelectionDeleteConfirmModal";
 
@@ -352,7 +352,7 @@ export default function AdminSiteSelectionsPage() {
       label: "Created At",
       accessor: "created_at",
       sortable: true,
-      renderCell: (row: AdminSiteSelection, value: string) => formatDate(value),
+      renderCell: (row: AdminSiteSelection, value: string) => formatRelativeTime(value),
     },
     {
       label: "Actions",

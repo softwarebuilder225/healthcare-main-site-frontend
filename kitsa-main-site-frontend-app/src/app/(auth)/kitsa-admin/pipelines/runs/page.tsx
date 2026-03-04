@@ -17,7 +17,7 @@ import {
 } from "@/types/pipelines";
 import RerunModal from "./RerunModal";
 import RunDetailsModal from "./RunDetailsModal";
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 
 export default function PipelineRunsPage() {
   const [data, setData] = useState<PipelineRun[]>([]);
@@ -43,7 +43,7 @@ export default function PipelineRunsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -147,9 +147,9 @@ export default function PipelineRunsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );
@@ -305,7 +305,7 @@ export default function PipelineRunsPage() {
       sortable: true,
       renderCell: (row: PipelineRun) => {
         if (!row.started_at) return "Not started";
-        return formatDate(row.started_at);
+        return formatRelativeTime(row.started_at);
       },
     },
     {
@@ -327,12 +327,12 @@ export default function PipelineRunsPage() {
             },
             ...(row.status === "running" || row.status === "queued"
               ? [
-                  {
-                    icon: <StopOutlined className="text-red-500" />,
-                    onClick: () => handleCancelRun(row),
-                    ariaLabel: "cancel-run",
-                  },
-                ]
+                {
+                  icon: <StopOutlined className="text-red-500" />,
+                  onClick: () => handleCancelRun(row),
+                  ariaLabel: "cancel-run",
+                },
+              ]
               : []),
             ...[
               {

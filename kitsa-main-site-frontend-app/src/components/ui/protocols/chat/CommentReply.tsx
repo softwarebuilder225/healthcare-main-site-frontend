@@ -1,6 +1,6 @@
 import React from "react";
 import { SectionComment } from "@/types/protocol-agent";
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 import Button from "../../Button";
 import ProfileImage from "../../ProfileImage";
 import { getInitials } from "@/utils";
@@ -49,7 +49,7 @@ export default function CommentReply({
               {reply.commenter_details.name}
             </span>
             <span className="text-xs text-gray-500">
-              {formatDate(reply.updated_at)}
+              {formatRelativeTime(reply.updated_at)}
             </span>
           </div>
 

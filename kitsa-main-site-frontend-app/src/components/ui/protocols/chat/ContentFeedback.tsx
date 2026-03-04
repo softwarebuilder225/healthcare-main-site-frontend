@@ -10,7 +10,7 @@ import {
 } from "@ant-design/icons";
 import { SectionComment } from "@/types/protocol-agent";
 
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 import Button from "../../Button";
 import NewFeedbackModal from "./NewFeedbackModal";
 import EditFeedbackModal from "./EditFeedbackModal";
@@ -83,9 +83,8 @@ export default function ContentFeedback({
                 : `${activeFeedbackItems.length} active`}
             </span>
             <svg
-              className={`w-4 h-4 transition-transform ${
-                feedbackCollapsed ? "rotate-180" : ""
-              }`}
+              className={`w-4 h-4 transition-transform ${feedbackCollapsed ? "rotate-180" : ""
+                }`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -108,21 +107,19 @@ export default function ContentFeedback({
               <div className="flex items-center gap-4">
                 <button
                   onClick={() => setFeedbackTab("active")}
-                  className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
-                    feedbackTab === "active"
+                  className={`text-sm font-medium pb-2 border-b-2 transition-colors ${feedbackTab === "active"
                       ? "text-blue-600 border-blue-600"
                       : "text-gray-500 border-transparent hover:text-gray-700"
-                  }`}
+                    }`}
                 >
                   Active ({activeFeedbackItems.length})
                 </button>
                 <button
                   onClick={() => setFeedbackTab("resolved")}
-                  className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
-                    feedbackTab === "resolved"
+                  className={`text-sm font-medium pb-2 border-b-2 transition-colors ${feedbackTab === "resolved"
                       ? "text-blue-600 border-blue-600"
                       : "text-gray-500 border-transparent hover:text-gray-700"
-                  }`}
+                    }`}
                 >
                   Resolved ({resolvedFeedbackItems.length})
                 </button>
@@ -167,7 +164,7 @@ export default function ContentFeedback({
                     className="grid grid-cols-12 gap-4 items-start py-3 border-b border-gray-100 last:border-b-0"
                   >
                     <div className="col-span-2 text-sm text-gray-600">
-                      {formatDate(feedback.updated_at)}
+                      {formatRelativeTime(feedback.updated_at)}
                     </div>
                     <div className="col-span-3 flex items-center gap-2">
                       <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-medium text-blue-600">
@@ -237,19 +234,19 @@ export default function ContentFeedback({
                           </button>
                           {parseInt(currentUser.id) ===
                             feedback.commenter_id && (
-                            <button
-                              className="p-1 text-red-500 transition-colors"
-                              onClick={() => {
-                                setSelectedFeedback(feedback);
-                                setShowDeleteModal(true);
-                              }}
-                            >
-                              <DeleteOutlined
-                                title="delete feedback"
-                                className="text-xs"
-                              />
-                            </button>
-                          )}
+                              <button
+                                className="p-1 text-red-500 transition-colors"
+                                onClick={() => {
+                                  setSelectedFeedback(feedback);
+                                  setShowDeleteModal(true);
+                                }}
+                              >
+                                <DeleteOutlined
+                                  title="delete feedback"
+                                  className="text-xs"
+                                />
+                              </button>
+                            )}
                         </>
                       )}
                     </div>

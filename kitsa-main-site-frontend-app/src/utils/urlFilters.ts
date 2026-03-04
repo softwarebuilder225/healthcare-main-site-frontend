@@ -12,32 +12,11 @@ function isKitsaActiveOrg(): boolean {
   }
 }
 
-// URL parameter mapping
-const URL_PARAM_MAP = {
-  f: "facilityName",
-  s: "sponsor",
-  c: "condition",
-  t: "nctID",
-  o: "organizationId",
-  g: "siteGroups",
-  ct: "country",
-} as const;
-
-const REVERSE_URL_PARAM_MAP = {
-  facilityName: "f",
-  sponsor: "s",
-  condition: "c",
-  nctID: "t",
-  organizationId: "o",
-  siteGroups: "g",
-  country: "ct",
-} as const;
-
 /**
  * Convert FilterState to URL search parameters
  */
 export function filterStateToUrlParams(
-  filterState: FilterState
+  filterState: FilterState,
 ): URLSearchParams {
   const params = new URLSearchParams();
 
@@ -79,7 +58,7 @@ export function filterStateToUrlParams(
  * Convert URL search parameters to FilterState
  */
 export function urlParamsToFilterState(
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
 ): Partial<FilterState> {
   const updates: Partial<FilterState> = {};
 
@@ -122,7 +101,7 @@ export function urlParamsToFilterState(
 export function updateUrlWithFilters(
   filterState: FilterState,
   isMapView: boolean = true,
-  mapPosition?: { x?: number; y?: number; z?: number }
+  mapPosition?: { x?: number; y?: number; z?: number },
 ) {
   if (typeof window === "undefined" || !isMapView) return;
 
@@ -228,6 +207,6 @@ export function getMapPositionFromUrl(): {
  */
 export function hasUrlFilters(searchParams: URLSearchParams): boolean {
   return ["f", "s", "c", "t", "o", "g", "ct"].some((param) =>
-    searchParams.has(param)
+    searchParams.has(param),
   );
 }

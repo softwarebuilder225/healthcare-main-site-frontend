@@ -44,7 +44,7 @@ import PipelineParameterModal from "./ParameterModal";
 import StartModal from "./StartModal";
 import { PipelineTemplate } from "@/types/pipeline_templates";
 import { AdminOrganization } from "@/types/user";
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 import RecurringRunModal from "./RecurringRunModal";
 
 export default function PipelineDefinitionsPage() {
@@ -80,7 +80,7 @@ export default function PipelineDefinitionsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -146,9 +146,9 @@ export default function PipelineDefinitionsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );
@@ -404,7 +404,7 @@ export default function PipelineDefinitionsPage() {
       label: "Created At",
       accessor: "created_at",
       sortable: true,
-      renderCell: (row: Object, value: string) => formatDate(value),
+      renderCell: (row: Object, value: string) => formatRelativeTime(value),
     },
     {
       label: "Actions",

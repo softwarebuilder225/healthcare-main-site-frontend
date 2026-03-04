@@ -1,20 +1,16 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import {
-  Bookmark,
-} from "lucide-react";
-import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import EditPostModal from "./EditPostModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import MoreButton from "./MoreButton";
 import Engagement from "./Engagement";
 import { deletePost } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 import { useAuth } from "@/components/contexts/AuthContext";
 
 interface GeneralPostProps {
@@ -57,7 +53,7 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   const [needsTruncation, setNeedsTruncation] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const postedAt = formatDate(post.created_at);
+  const postedAt = formatRelativeTime(post.created_at);
 
   // Helper function to extract plain text from HTML
   const getPlainText = (html: string): string => {

@@ -10,7 +10,7 @@ import {
 } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import { PipelineRun } from "@/types/pipelines";
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 
 interface RunDetailsModalProps {
   runDetails: PipelineRun;
@@ -182,7 +182,7 @@ export default function RunDetailsModal({
                     <div className="text-gray-500 text-xs">Started</div>
                     <div>
                       {runDetails.started_at
-                        ? formatDate(runDetails.started_at)
+                        ? formatRelativeTime(runDetails.started_at)
                         : "-"}
                     </div>
                   </div>
@@ -190,7 +190,7 @@ export default function RunDetailsModal({
                     <div className="text-gray-500 text-xs">Completed</div>
                     <div>
                       {runDetails.completed_at
-                        ? formatDate(runDetails.completed_at)
+                        ? formatRelativeTime(runDetails.completed_at)
                         : "-"}
                     </div>
                   </div>
@@ -199,9 +199,9 @@ export default function RunDetailsModal({
                     <div>
                       {runDetails.started_at && runDetails.completed_at
                         ? formatDuration(
-                            runDetails.started_at,
-                            runDetails.completed_at
-                          )
+                          runDetails.started_at,
+                          runDetails.completed_at
+                        )
                         : "-"}
                     </div>
                   </div>
@@ -281,7 +281,7 @@ export default function RunDetailsModal({
                             <div className="text-gray-500">Started</div>
                             <div>
                               {stage.started_at
-                                ? formatDate(stage.started_at)
+                                ? formatRelativeTime(stage.started_at)
                                 : "-"}
                             </div>
                           </div>
@@ -289,7 +289,7 @@ export default function RunDetailsModal({
                             <div className="text-gray-500">Completed</div>
                             <div>
                               {stage.completed_at
-                                ? formatDate(stage.completed_at)
+                                ? formatRelativeTime(stage.completed_at)
                                 : "-"}
                             </div>
                           </div>
@@ -298,9 +298,9 @@ export default function RunDetailsModal({
                             <div>
                               {stage.started_at && stage.completed_at
                                 ? formatDuration(
-                                    stage.started_at,
-                                    stage.completed_at
-                                  )
+                                  stage.started_at,
+                                  stage.completed_at
+                                )
                                 : "-"}
                             </div>
                           </div>

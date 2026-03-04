@@ -8,7 +8,7 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 import { SectionComment } from "@/types/protocol-agent";
-import { formatDate } from "@/utils/datetime";
+import { formatRelativeTime } from "@/utils";
 import Button from "../../Button";
 import CommentReply from "./CommentReply";
 import ConfirmModal from "../../ConfirmModal";
@@ -78,11 +78,10 @@ export default function CommentItem({
 
   return (
     <div
-      className={`space-y-4 p-3 rounded-xl transition-all duration-200 cursor-pointer ${
-        isSelected
+      className={`space-y-4 p-3 rounded-xl transition-all duration-200 cursor-pointer ${isSelected
           ? "border-2 border-blue-500 bg-blue-50 shadow-md"
           : "border border-secondary-100 hover:border-gray-300 hover:shadow-sm"
-      }`}
+        }`}
       onClick={handleCommentClick}
     >
       {/* Main Comment */}
@@ -107,7 +106,7 @@ export default function CommentItem({
                 {comment.commenter_details.name}
               </span>
               <span className="text-xs text-gray-500">
-                {formatDate(comment.created_at)}
+                {formatRelativeTime(comment.created_at)}
               </span>
               {comment.is_resolved && (
                 <div className="flex items-center gap-1">
@@ -125,9 +124,8 @@ export default function CommentItem({
               <button
                 onClick={handleResolve}
                 disabled={saving}
-                className={`p-1 rounded hover:bg-gray-100 transition-colors ${
-                  comment.is_resolved ? "text-green-600" : "text-gray-500"
-                }`}
+                className={`p-1 rounded hover:bg-gray-100 transition-colors ${comment.is_resolved ? "text-green-600" : "text-gray-500"
+                  }`}
                 title={
                   comment.is_resolved
                     ? "Mark as unresolved"
