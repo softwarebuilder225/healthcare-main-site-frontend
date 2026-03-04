@@ -450,7 +450,12 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
             <DataSources />
           </TabPanel> */}
           <TabPanel value={value} index={2}>
-            <Ctgov />
+            <Ctgov
+              trial_id={trialId}
+              module_id={moduleId}
+              deliverable_id={deliverableId}
+              section_id={sectionId}
+            />
           </TabPanel>
         </div>
       </MainCard>

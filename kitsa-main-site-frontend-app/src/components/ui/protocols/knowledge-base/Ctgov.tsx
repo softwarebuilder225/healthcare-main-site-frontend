@@ -1,11 +1,19 @@
 "use client";
 import React, { useState } from "react";
-import { PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, LoadingOutlined } from "@ant-design/icons";
 import TrialFinderCommon from "@/components/ui/trial-finder/CommonComponent";
 import { FilterField } from "@/types";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
+import { addCtgovToKnowledgeBase } from "@/app/api/my-trials/apb";
 
-export default function Ctgov() {
+interface CtgovProps {
+  trial_id: number;
+  module_id: number;
+  deliverable_id?: number;
+  section_id?: number;
+}
+
+export default function Ctgov({ trial_id, module_id, deliverable_id, section_id }: CtgovProps) {
   const FILTERS_STORAGE_KEY = "trial-finder-table-filters";
 
   const defaultFilters: FilterField[] = [
@@ -169,17 +177,19 @@ export default function Ctgov() {
 
     setIsAddingToKB(true);
     try {
-      // TODO: Replace with actual API call to add trials to knowledge base
-      // Example: await addTrialsToKnowledgeBase({ nct_ids: nctIds });
-
-      // Placeholder for now
-      console.log("Adding trials to knowledge base:", nctIds);
+      await addCtgovToKnowledgeBase({
+        nct_ids: nctIds,
+        trial_id,
+        module_id,
+        deliverable_id,
+        section_id,
+      });
 
       showSuccessToast(
         `Successfully added ${nctIds.length} trial(s) to knowledge base`
       );
     } catch (error: any) {
-      console.error(
+      showErrorToast(
         error?.message || "Failed to add trials to knowledge base"
       );
     } finally {
@@ -271,16 +281,17 @@ export default function Ctgov() {
 
     const buttons = [
       {
-        icon: <PlusOutlined />,
+        icon: isAddingToKB ? <LoadingOutlined spin /> : <PlusOutlined />,
         onClick: () => {
-          if (hasSelection) {
+          if (hasSelection && !isAddingToKB) {
             handleAddToKnowledgeBase(selectedRows, data);
           }
         },
         ariaLabel: "add-to-knowledge-base",
         title: "Add to Knowledge Base",
         variant: "primary" as const,
-        disabled: !hasSelection,
+        disabled: !hasSelection || isAddingToKB,
+        isLoading: isAddingToKB,
       },
     ];
 
