@@ -2,18 +2,6 @@ import * as Yup from "yup";
 import { apbApiClient } from "@/app/api/client";
 
 // Schema definitions
-const siteSelectionListSchema = Yup.object().shape({
-  org_id: Yup.number().optional(),
-  trial_id: Yup.string().optional(),
-  status: Yup.array().of(Yup.string()).optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
-  page: Yup.number().required(),
-  limit: Yup.number().required(),
-  sort_by: Yup.string().optional(),
-  sort_dir: Yup.string().optional(),
-});
-
 const siteSelectionDetailSchema = Yup.object().shape({
   site_selection_id: Yup.number().required(),
 });
@@ -34,13 +22,6 @@ const siteSelectionEditSchema = Yup.object().shape({
   intervention_model: Yup.string().nullable(),
   primary_purpose: Yup.string().nullable(),
   study_design: Yup.object().nullable(),
-});
-
-const siteSelectionUpdateSchema = Yup.object().shape({
-  site_selection_id: Yup.number().required(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
-  status: Yup.string().optional(),
 });
 
 const siteSelectionTeamMemberSchema = Yup.object().shape({
@@ -422,17 +403,25 @@ const ListMySiteTeamMembersSchema = Yup.object().shape({
   credentials: Yup.array(Yup.string()).optional(),
 });
 
+const siteSelectionDashboardTrialListSchema = Yup.object().shape({
+  search: Yup.string().optional(),
+  status: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  page: Yup.number().min(0).optional(),
+  limit: Yup.number().min(1).max(100).optional(),
+  sort_by: Yup.string().optional(),
+  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional(),
+});
+
 // Interface definitions
-interface SiteSelectionListData {
-  org_id?: number;
-  trial_id?: string;
+interface SiteSelectionDashboardTrialListData {
+  search?: string;
   status?: string[];
   tags?: string[];
-  notes?: string;
-  page: number;
-  limit: number;
+  page?: number;
+  limit?: number;
   sort_by?: string;
-  sort_dir?: string;
+  sort_dir?: "asc" | "desc";
 }
 
 interface SiteSelectionDetailData {
@@ -455,13 +444,6 @@ interface SiteSelectionEditData {
   intervention_model?: string;
   primary_purpose?: string;
   study_design?: Record<string, any>;
-}
-
-interface SiteSelectionUpdateData {
-  site_selection_id: number;
-  tags?: string[];
-  notes?: string;
-  status?: string;
 }
 
 interface SiteSelectionTeamMemberData {
@@ -961,23 +943,30 @@ const buildEditActivityFormData = (
   return formData;
 };
 
-// API functions
-export const getSiteSelections = async (data: SiteSelectionListData) => {
+export const getSiteSelectionDashboardTrials = async (
+  data: SiteSelectionDashboardTrialListData = {}
+) => {
   try {
-    await siteSelectionListSchema.validate(data);
-    const { ...queryParams } = data;
-    const response = await apbApiClient.get("/site-selection/list", {
+    await siteSelectionDashboardTrialListSchema.validate(data);
+    const { status, tags, ...rest } = data;
+    const response = await apbApiClient.get("/site-selection/dashboard/trials", {
       params: {
-        ...queryParams,
-        sort_by: queryParams.sort_by || "created_at",
-        sort_dir: queryParams.sort_dir || "desc",
+        ...rest,
+        ...(status && status.length > 0 ? { "status[]": status } : {}),
+        ...(tags && tags.length > 0 ? { "tags[]": tags } : {}),
+        page: rest.page ?? 0,
+        limit: rest.limit ?? 20,
+        sort_by: rest.sort_by || "updated_at",
+        sort_dir: rest.sort_dir || "desc",
       },
     });
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch site selections");
+      throw new Error(
+        responseData?.message || "Failed to fetch Site Selection trials"
+      );
     }
 
     return responseData?.data;
@@ -986,12 +975,13 @@ export const getSiteSelections = async (data: SiteSelectionListData) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching site selections"
+        "An unexpected error occurred while fetching Site Selection dashboard trials"
       );
     }
   }
 };
 
+// API functions
 export const getSiteSelectionDetail = async (data: SiteSelectionDetailData) => {
   try {
     await siteSelectionDetailSchema.validate(data);
@@ -1069,33 +1059,6 @@ export const editSiteSelection = async (data: SiteSelectionEditData) => {
     } else {
       throw new Error(
         "An unexpected error occurred while editing site selection"
-      );
-    }
-  }
-};
-
-export const updateSiteSelection = async (data: SiteSelectionUpdateData) => {
-  try {
-    await siteSelectionUpdateSchema.validate(data);
-    const { site_selection_id, ...updateData } = data;
-    const response = await apbApiClient.patch(
-      `/site-selection/update/${site_selection_id}`,
-      updateData
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to update site selection");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating site selection"
       );
     }
   }
