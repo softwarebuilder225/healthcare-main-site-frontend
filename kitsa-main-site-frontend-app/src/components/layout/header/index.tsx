@@ -20,7 +20,6 @@ import Logo from "./logo";
 import HeaderLink from "./navigation/HeaderLink";
 import { useAuth } from "@/components/contexts/AuthContext";
 import Button from "@/components/ui/Button";
-import { FILTERS_STORAGE_KEY } from "@/constants/sites";
 import {
   filterMenuByApps,
   getActiveOrgType,
@@ -56,6 +55,7 @@ const Header: React.FC = () => {
     }
     return null;
   });
+  const FILTERS_STORAGE_KEY = "list-view-table-filters";
   const [availableOrganizations, setAvailableOrganizations] = useState<
     UserOrg[]
   >([]);

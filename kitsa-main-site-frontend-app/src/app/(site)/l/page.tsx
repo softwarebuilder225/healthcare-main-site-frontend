@@ -15,12 +15,23 @@ import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { getSiteList } from "@/app/api/site/list";
 import { Site } from "@/types/sites/list";
 import FilterSidebar from "@/components/ui/sites/FilterSidebar";
-import { DEFAULT_FILTER_STATE } from "@/constants/sites";
 import {
   filterStateToUrlParams,
   urlParamsToFilterState,
   hasUrlFilters,
 } from "@/utils/urlFilters";
+
+
+const DEFAULT_FILTER_STATE: FilterState = {
+  condition: "",
+  sponsor: "",
+  facilityName: "",
+  nctID: "",
+  organizationId: undefined,
+  siteGroups: [],
+  country: [],
+  searchQuery: "",
+};
 
 export default function ListViewPage() {
   const { user, isAuthenticated } = useAuth();

@@ -35,7 +35,6 @@ import {
   ConversationHistoryItem,
   SectionComment,
   ProtocolSection,
-  Protocol,
   ProtocolSectionContent,
   WorkflowStage,
   SectionEvent,

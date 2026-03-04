@@ -12,7 +12,7 @@ import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
-import { USER_ROLE_TYPES } from "@/constants/orgs";
+import { USER_ROLE_TYPES } from "@/constants";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { checkUserEmail } from "@/app/api/kitsa-admin/users";
 import { validateEmail } from "@/utils";
@@ -374,8 +374,8 @@ export default function AddUserModal({
                     {emailVerificationResult && (
                       <div
                         className={`text-sm p-2 rounded ${emailVerificationResult.email_exists
-                            ? "bg-green-50 text-green-700 border border-green-200"
-                            : "bg-green-50 text-green-700 border border-green-200"
+                          ? "bg-green-50 text-green-700 border border-green-200"
+                          : "bg-green-50 text-green-700 border border-green-200"
                           }`}
                       >
                         {emailVerificationResult.email_exists

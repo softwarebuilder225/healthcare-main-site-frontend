@@ -13,9 +13,8 @@ import {
   SelectOption,
 } from "@/types/sites/site-finder";
 import Button from "@/components/ui/Button";
-import { DEFAULT_FILTERS } from "@/constants/sites";
+import { FilterField } from "@/types";
 import { updateUrlWithFilters, getMapPositionFromUrl } from "@/utils/urlFilters";
-import SiteLocationMap from "@/components/ui/SiteLocationMap";
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,
@@ -70,6 +69,87 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
     return { latitude, longitude, zoom };
   });
+
+  const DEFAULT_FILTERS: FilterField[] = [
+    {
+      key: "condition" as keyof FilterState,
+      label: "Condition",
+      chipLabel: "Condition",
+      type: "text" as const,
+      value: "",
+      placeholder: "Filter Conditions",
+    },
+    {
+      key: "sponsor" as keyof FilterState,
+      label: "Sponsor",
+      chipLabel: "Sponsor",
+      type: "text" as const,
+      value: "",
+      placeholder: "Filter Sponsors",
+    },
+    {
+      key: "facility_name" as keyof FilterState,
+      label: "Facility Name",
+      chipLabel: "Facility Name",
+      type: "text" as const,
+      value: "",
+      placeholder: "Filter Facility Name",
+    },
+    {
+      key: "nct_id" as keyof FilterState,
+      label: "NCT ID",
+      chipLabel: "NCT ID",
+      type: "text" as const,
+      value: "",
+      placeholder: "Filter NCT ID",
+    },
+    {
+      key: "organizationId" as keyof FilterState,
+      label: "Organization",
+      chipLabel: "Organization",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
+      key: "siteGroups" as keyof FilterState,
+      label: "Site Groups",
+      chipLabel: "Site Groups",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "state",
+      label: "State",
+      chipLabel: "State",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "city",
+      label: "City",
+      chipLabel: "City",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "zip",
+      label: "Zip",
+      chipLabel: "Zip",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "country" as keyof FilterState,
+      label: "Country",
+      chipLabel: "Country",
+      type: "searchableautocomplete" as const,
+      value: [],
+      searchableOptions: [],
+      charLimit: 2,
+    },
+  ];
 
   // Fetch organizations
   const fetchOrganizations = useCallback(async () => {

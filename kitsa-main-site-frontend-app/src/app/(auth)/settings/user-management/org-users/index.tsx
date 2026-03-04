@@ -30,7 +30,7 @@ import {
   updateOrgUserRole,
   updateOrgUserProfile,
 } from "@/app/api/organization";
-import { USER_ROLE_TYPES } from "@/constants/orgs";
+import { USER_ROLE_TYPES } from "@/constants";
 
 export default function UserManagementSection({
   activeOrganization,
@@ -83,7 +83,7 @@ export default function UserManagementSection({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -441,11 +441,10 @@ export default function UserManagementSection({
       sortable: true,
       renderCell: (row: OrgUserData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.is_email_verified
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
               ? "bg-green-100 text-green-800"
               : "bg-red-100 text-red-800"
-          }`}
+            }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
@@ -553,20 +552,20 @@ export default function UserManagementSection({
 
       const payload = isReset
         ? {
-            user_id: user.id,
-            active_org_id: activeOrganization.id,
-            page: pagination.page - 1, // Convert to 0-based indexing
-            limit: pagination.pageSize,
-          }
+          user_id: user.id,
+          active_org_id: activeOrganization.id,
+          page: pagination.page - 1, // Convert to 0-based indexing
+          limit: pagination.pageSize,
+        }
         : {
-            user_id: user.id,
-            active_org_id: activeOrganization.id,
-            role: getFilterValue("role"),
-            email: getFilterValue("email"),
-            name: getFilterValue("name"),
-            page: pagination.page - 1, // Convert to 0-based indexing
-            limit: pagination.pageSize,
-          };
+          user_id: user.id,
+          active_org_id: activeOrganization.id,
+          role: getFilterValue("role"),
+          email: getFilterValue("email"),
+          name: getFilterValue("name"),
+          page: pagination.page - 1, // Convert to 0-based indexing
+          limit: pagination.pageSize,
+        };
 
       // Remove undefined values to clean up the payload but ensure user_id is always included
       const cleanPayload = Object.fromEntries(
@@ -640,9 +639,9 @@ export default function UserManagementSection({
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );

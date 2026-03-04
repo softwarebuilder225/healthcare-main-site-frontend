@@ -34,7 +34,7 @@ import {
 } from "@/app/api/kitsa-admin/users";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { SelectOption } from "@/types/sites/site-finder";
-import { USER_ROLE_TYPES } from "@/constants/orgs";
+import { USER_ROLE_TYPES } from "@/constants";
 import { showSuccessToast } from "@/components/ui/Toast";
 
 export default function UserManagementPage() {

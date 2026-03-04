@@ -11,7 +11,7 @@ import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AddUserForm } from "@/types/org";
 import { UserOrg } from "@/types/auth";
-import { USER_ROLE_TYPES } from "@/constants/orgs";
+import { USER_ROLE_TYPES } from "@/constants";
 import { validateEmail } from "@/utils";
 
 // Validation schema
