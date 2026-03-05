@@ -13,11 +13,10 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import { getKScribeDeliverables } from "@/app/api/kscribe";
+import { getKScribeDeliverables, KscribeDeliverableUpdate } from "@/app/api/kscribe";
 import {
   getTrialDetail,
   updateTrial,
-  updateDeliverable,
 } from "@/app/api/my-trials/apb";
 import type { MyTrial, DeliverableRow } from "@/types/my-trials";
 import { AutocompleteOption } from "@/types/pipelines";
@@ -226,7 +225,7 @@ export default function MyTrialDeliverablesPage() {
           key={`${row.id}-${row.status}`}
           row={row}
           api={async (payload: any) => {
-            await updateDeliverable(row.id, payload);
+            await KscribeDeliverableUpdate(numericTrialId, numericModuleId, row.id, payload);
           }}
           buildPayload={(_row: any, status: string) => ({ status })}
           availableStatus={statusOptions}
@@ -255,7 +254,7 @@ export default function MyTrialDeliverablesPage() {
           row={row}
           value={value}
           api={async (payload: any) => {
-            await updateDeliverable(row.id, payload);
+            await KscribeDeliverableUpdate(numericTrialId, numericModuleId, row.id, payload);
           }}
           buildPayload={(_row: any, notes: string) => ({ notes })}
           // Optimistically reflect saved notes in parent state too
@@ -282,7 +281,7 @@ export default function MyTrialDeliverablesPage() {
         <TagCell
           row={row}
           api={async (payload: any) => {
-            await updateDeliverable(row.id, payload);
+            await KscribeDeliverableUpdate(numericTrialId, numericModuleId, row.id, payload);
           }}
           buildPayload={(_row: any, tags: string[]) => ({ tags })}
           tagOptions={availableTags.map((t) => t.value as string)}

@@ -19,11 +19,9 @@ import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
-import { getKScribeDeliverables, getKScribeSections } from "@/app/api/kscribe";
+import { getKScribeDeliverables, getKScribeSections, KscribeDeliverableUpdate, KscribeSectionUpdate } from "@/app/api/kscribe";
 import {
   getTrialDetail,
-  updateDeliverable,
-  updateSection,
 } from "@/app/api/my-trials/apb";
 import type { MyTrial } from "@/types/my-trials";
 import { DeliverableSection } from "@/types/my-trials";
@@ -105,7 +103,7 @@ export default function MyTrialDeliverableSectionsPage() {
           row={row}
           value={value}
           api={async (payload: any) => {
-            await updateSection(row.deliverable_id, row.id, payload);
+            await KscribeSectionUpdate(Number(trialId), Number(moduleId), row.deliverable_id, row.id, payload);
           }}
           buildPayload={(row: DeliverableSection, notes) => ({ notes })}
         />
@@ -125,7 +123,7 @@ export default function MyTrialDeliverableSectionsPage() {
         <TagCell
           row={row}
           api={async (payload: any) => {
-            await updateSection(row.deliverable_id, row.id, payload);
+            await KscribeSectionUpdate(Number(trialId), Number(moduleId), row.deliverable_id, row.id, payload);
           }}
           buildPayload={(row: DeliverableSection, tags: any) => ({ tags })}
           tagOptions={availableTags.map((t) => t.value as string)}
@@ -269,7 +267,7 @@ export default function MyTrialDeliverableSectionsPage() {
   const handleUpdateNotes = async () => {
     setIsNoteUpdating(true);
     try {
-      await updateDeliverable(Number(deliverableId), { notes }); // save notes on deliverable
+      await KscribeDeliverableUpdate(Number(trialId), Number(moduleId), Number(deliverableId), { notes }); // save notes on deliverable
       showSuccessToast("Notes updated successfully");
       // Optionally refresh deliverable to reflect latest notes in breadcrumb/subheading
       await fetchMyTrialsDeliverables();

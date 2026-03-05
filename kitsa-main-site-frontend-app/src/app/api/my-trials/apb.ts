@@ -66,14 +66,6 @@ const sectionDetailIdSchema = Yup.object().shape({
   section_id: Yup.number().required(),
 });
 
-const updateSectionSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-  section_id: Yup.number().required(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  status: Yup.string().optional(),
-  notes: Yup.string().optional(),
-});
-
 // Add (or update) schema if missing
 const editSectionSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
@@ -112,16 +104,6 @@ const updateWorkflowStageInstanceSchema = Yup.object().shape({
 
 const availableDeliverablesSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
-});
-
-const updateDeliverableSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-  description: Yup.string().optional(),
-  stage: Yup.string().optional(),
-  category: Yup.string().optional(),
-  status: Yup.string().optional(),
-  notes: Yup.string().optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
 });
 
 const reorderDeliverablesSchema = Yup.object().shape({
@@ -469,46 +451,6 @@ export const updateTrialDeliverables = async (
   return response.data?.data;
 };
 
-// Update a single deliverable (description, stage, category, status, notes, tags)
-export const updateDeliverable = async (
-  deliverable_id: number,
-  data: {
-    description?: string;
-    stage?: string;
-    category?: string;
-    status?: string;
-    notes?: string;
-    tags?: string[];
-  }
-) => {
-  const payload = { deliverable_id, ...data };
-  await updateDeliverableSchema.validate(payload);
-
-  // user_id and org_id are filled from CurrentUserContext on the backend
-  const response = await apbApiClient.put(
-    `/my-trials/deliverable/${deliverable_id}`,
-    data
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update deliverable");
-  }
-
-  // data: {
-  //   deliverable_id,
-  //   deliverable_uq_id,
-  //   name,
-  //   description,
-  //   stage,
-  //   category,
-  //   status,
-  //   notes,
-  //   tags,
-  //   updated_at
-  // }
-  return response.data?.data;
-};
-
 // Reorder deliverables for a trial (admin-only backend)
 export const reorderTrialDeliverables = async (
   my_trials_id: number,
@@ -636,34 +578,6 @@ export const getSectionDetail = async (
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message || "Failed to fetch deliverable section details"
-    );
-  }
-
-  return response.data?.data;
-};
-
-// Update a section's tags, status, and/or notes
-export const updateSection = async (
-  deliverable_id: number,
-  section_id: number,
-  data: {
-    tags?: string[];
-    status?: string;
-    notes?: string;
-  }
-) => {
-  const payload = { deliverable_id, section_id, ...data };
-  await updateSectionSchema.validate(payload);
-
-  // Backend validates body as UpdateSectionForm (needs deliverable_id & section_id)
-  const response = await apbApiClient.put(
-    `/my-trials/section/update/${deliverable_id}/${section_id}`,
-    payload
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to update deliverable section"
     );
   }
 
@@ -1047,6 +961,8 @@ const kscribeKnowledgeBaseListSchema = Yup.object().shape({
   source_type: Yup.string()
     .oneOf(["research_agent", "ctgov", "data_hub"])
     .optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
   page: Yup.number().min(0).default(0),
   limit: Yup.number().min(1).max(100).default(20),
   sort_by: Yup.string().default("id"),
@@ -1060,6 +976,8 @@ export const getKnowledgeBaseList = async (params: {
   section_id?: number;
   document_name?: string;
   source_type?: "research_agent" | "ctgov" | "data_hub";
+  tags?: string[];
+  notes?: string;
   page?: number;
   limit?: number;
   sort_by?: string;
@@ -1067,7 +985,13 @@ export const getKnowledgeBaseList = async (params: {
 }) => {
   await kscribeKnowledgeBaseListSchema.validate(params);
 
-  const { trial_id, ...queryParams } = params;
+  const { trial_id, ...rest } = params;
+  const queryParams: any = { ...rest };
+
+  if (params.tags && params.tags.length > 0) {
+    delete queryParams.tags;
+    queryParams["tags[]"] = params.tags;
+  }
 
   const response = await apbApiClient.get(
     `/my-trials/kb/list/${trial_id}`,

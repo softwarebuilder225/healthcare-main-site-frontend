@@ -66,6 +66,21 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
       value: [],
       options: [],
     },
+    {
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "notes",
+      label: "Notes",
+      chipLabel: "Notes",
+      type: "text" as const,
+      value: "",
+    },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -291,10 +306,15 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
 
       setFilterTags(convertSingleOptions(tags));
 
+      const tagOptions = convertSingleOptions(tags);
       const sourceOptions = sources.map((s: string) => ({ label: s, value: s }));
       setFilters((prev) =>
         prev.map((f) =>
-          f.key === "source_type" ? { ...f, options: sourceOptions } : f
+          f.key === "source_type"
+            ? { ...f, options: sourceOptions }
+            : f.key === "tags"
+              ? { ...f, options: tagOptions }
+              : f
         )
       );
     } catch (err: any) {
@@ -308,6 +328,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
         ? {
           document_name: undefined,
           source_type: undefined,
+          tags: undefined,
+          notes: undefined,
         }
         : {
           document_name:
@@ -322,6 +344,17 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
               Array.isArray(val) ? val.map((v: any) => v.value)[0] : undefined
             ) as "research_agent" | "ctgov" | "data_hub" | undefined || undefined;
           })(),
+          tags: (() => {
+            const val = filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0];
+            const arr = Array.isArray(val) ? val.map((v: any) => v.value) : [];
+            return arr.length > 0 ? arr : undefined;
+          })(),
+          notes:
+            (filters
+              .filter((f) => f.key === "notes")
+              .map((f) => f.value)[0] as string) || undefined,
         };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
@@ -334,13 +367,37 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
           limit: pagination.pageSize,
           sort_by: "id",
           sort_dir: "desc",
-          ...payload,
+          document_name: payload.document_name,
+          source_type: payload.source_type,
         });
 
-      setKnowledgeBaseData(knowledge_base_items);
+      // Apply client-side filtering for tags and notes (not supported server-side)
+      const filterTagValues: string[] = isReset ? [] : (() => {
+        const val = filters.filter((f) => f.key === "tags").map((f) => f.value)[0];
+        return Array.isArray(val) ? val.map((v: any) => v.value) : [];
+      })();
+      const filterNotesValue: string = isReset ? "" : (
+        (filters.filter((f) => f.key === "notes").map((f) => f.value)[0] as string) || ""
+      );
+
+      const filtered = knowledge_base_items.filter((item: KnowledgeBaseItem) => {
+        if (filterTagValues.length > 0) {
+          const itemTags = item.tags || [];
+          if (!filterTagValues.every((t) => itemTags.includes(t))) return false;
+        }
+        if (filterNotesValue.trim()) {
+          const itemNotes = (item.notes || "").toLowerCase();
+          if (!itemNotes.includes(filterNotesValue.trim().toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      setKnowledgeBaseData(filtered);
       setPagination((p) => ({
         ...p,
-        total: paginationResponse.total_items || 0,
+        total: (filterTagValues.length > 0 || filterNotesValue.trim())
+          ? filtered.length
+          : paginationResponse.total_items || 0,
       }));
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch knowledge base entries");
