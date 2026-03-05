@@ -7,7 +7,8 @@ import Modal from "@/components/ui/Modal";
 import TextField from "@/components/ui/TextField";
 import Table from "@/components/ui/table/Table";
 import FilterChips from "@/components/ui/table/FilterChips";
-import { addSiteToSiteSelection, searchSites } from "@/app/api/site-selection";
+import { addSiteToSiteSelection } from "@/app/api/site-selection";
+import { getSiteList } from "@/app/api/site/list";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import Chip from "@/components/ui/Chip";
@@ -20,7 +21,7 @@ type SiteRow = {
   location?: string;
   verified?: boolean;
   ehr_connected?: boolean;
-  active_trials?: number;
+  recruiting_trials_count?: number;
   total_trials?: number;
   is_parent?: boolean;
 
@@ -189,10 +190,8 @@ export default function AddNewSiteModal({
 
     setIsLoading(true);
     try {
-      const resp = await searchSites({
-        site_name: appliedFilters.siteName || undefined,
-        kitsa_id: appliedFilters.kitsaId || undefined,
-        profile_id: appliedFilters.profileId || undefined,
+      const resp = await getSiteList({
+        facility_name: appliedFilters.siteName || undefined,
         conditions: appliedFilters.conditions || undefined,
         sponsors: appliedFilters.sponsors || undefined,
         nct_id: appliedFilters.nctId || undefined,
@@ -201,26 +200,27 @@ export default function AddNewSiteModal({
         zip: appliedFilters.zip || undefined,
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        sort_by: "site_name",
+        sort_by: "name",
         sort_dir: "asc",
       });
 
-      const mapped: SiteRow[] = resp.sites.map((s) => ({
-        id: s.site_id,
+      const sites = resp?.data?.sites ?? [];
+      const mapped: SiteRow[] = sites.map((s: any) => ({
+        id: s.id,
         kitsa_id: s.kitsa_id,
-        name: s.site_name,
+        name: s.name,
         location: makeLocation(s.city, s.state, s.zip, s.country),
         verified: s.is_verified,
         ehr_connected: s.is_ehr_connected,
-        active_trials: s.active_trials_count,
+        recruiting_trials_count: s.recruiting_trials_count,
         total_trials: s.total_trials_count,
         profile_id: s.profile_id,
-        site_id: s.site_id,
+        site_id: s.id,
         is_parent: s.is_parent,
       }));
       setRows(mapped);
 
-      const p = resp.pagination as any;
+      const p = resp?.data?.pagination as any;
       const total =
         p?.total_items ?? p?.total_count ?? p?.total ?? p?.totalCount ?? mapped.length;
       setPagination((prev) => ({ ...prev, total: Number(total) || 0 }));
@@ -345,10 +345,10 @@ export default function AddNewSiteModal({
       { label: "Location", accessor: "location", sortable: true, width: "420px" },
       {
         label: "Active Trials",
-        accessor: "active_trials",
+        accessor: "recruiting_trials_count",
         sortable: true,
         width: "160px",
-        renderCell: (row: SiteRow) => <span>{row.active_trials ?? "-"}</span>,
+        renderCell: (row: SiteRow) => <span>{row.recruiting_trials_count ?? "-"}</span>,
       },
       {
         label: "Total Trials",
@@ -624,18 +624,6 @@ export default function AddNewSiteModal({
                 <div className="col-span-12 md:col-span-3">
                   <div className="text-xs font-semibold text-gray-500">PROFILE ID</div>
                   <div className="text-gray-900">{row.profile_id ?? "-"}</div>
-                </div>
-                <div className="col-span-12 md:col-span-2">
-                  <div className="text-xs font-semibold text-gray-500">SITE ID</div>
-                  <div className="text-gray-900">{row.site_id ?? "-"}</div>
-                </div>
-                <div className="col-span-12 md:col-span-2">
-                  <div className="text-xs font-semibold text-gray-500">PARENT</div>
-                  <Chip
-                    label={row.is_parent ? "Yes" : "No"}
-                    status={row.is_parent ? "yes" : "no"}
-                    className="mt-1"
-                  />
                 </div>
                 <div className="col-span-12 md:col-span-2">
                   <div className="text-xs font-semibold text-gray-500">VERIFIED</div>
