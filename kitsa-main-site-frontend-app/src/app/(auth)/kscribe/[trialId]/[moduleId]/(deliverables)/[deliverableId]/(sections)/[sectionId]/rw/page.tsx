@@ -1509,7 +1509,11 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     { title: "Workspace" },
   ];
 
-  const hasCoreData = Boolean(
+  const hasWorkflowStages = workflowStages && workflowStages.length > 0;
+  const hasCoreDataForChat = Boolean(
+    trialDetails && section && sectionContent
+  );
+  const hasCoreDataForApprove = Boolean(
     trialDetails && section && sectionContent && currentWorkflowStage
   );
 
@@ -1558,17 +1562,21 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
 
           {/* Main Content Area */}
           <div className="flex-1 flex min-w-0">
-            {/* Chat Section - hidden on narrow mobile when approval is active */}
+            {/* Chat Section - hidden on narrow mobile when approval is active.
+                If there are no workflow stages, ChatBox should take full width. */}
             {((!isNarrowMobile &&
               (layoutMode === "both" || layoutMode === "chatOnly")) ||
               (isNarrowMobile && mobileActiveSection === "chat")) && (
                 <div
-                  className={`${!isNarrowMobile && layoutMode === "both"
-                    ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
-                    : "w-full min-w-0"
-                    } flex flex-col overflow-hidden`}
+                  className={`${
+                    !isNarrowMobile &&
+                    layoutMode === "both" &&
+                    hasWorkflowStages
+                      ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
+                      : "w-full min-w-0"
+                  } flex flex-col overflow-hidden`}
                 >
-                  {hasCoreData ? (
+                  {hasCoreDataForChat ? (
                     <ChatBox
                       setMobileMenuOpen={handleCloseMobileMenu}
                       onOpenMobileMenu={handleOpenMobileMenuFromChat}
@@ -1610,86 +1618,89 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
                 </div>
               )}
 
-            {/* Approval Content Section - hidden on narrow mobile when chat is active */}
-            {((!isNarrowMobile &&
-              (layoutMode === "both" || layoutMode === "approvalOnly")) ||
-              (isNarrowMobile && mobileActiveSection === "approval")) && (
-                <div
-                  className={`${!isNarrowMobile && layoutMode === "both"
-                    ? "w-1/2 min-w-0 flex-shrink-0"
-                    : "w-full min-w-0"
-                    } flex flex-col overflow-hidden`}
-                >
-                  {hasCoreData && user ? (
-                    <ApprovalContent
-                      section={section!}
-                      sectionContent={sectionContent!}
-                      feedbackItems={feedbackItems}
-                      saving={saving}
-                      setMobileMenuOpen={handleCloseMobileMenu}
-                      onOpenMobileMenu={handleOpenMobileMenuFromApproval}
-                      isNarrowMobile={isNarrowMobile}
-                      mobileActiveSection={mobileActiveSection}
-                      onSwitchToChat={() => setMobileActiveSection("chat")}
-                      user={user as OAuthUser}
-                      orgUsers={orgMembers}
-                      stages={workflowStages}
-                      currentStage={currentWorkflowStage!}
-                      updateLockStatus={handleContentLockStatusUpdate}
-                      updateContent={handleContentUpdate}
-                      updateWorkflowStatus={handleUpdateWorkflowStatus}
-                      addFeedback={handleAddComment("feedback")}
-                      editFeedback={handleEditComment("feedback")}
-                      resolveFeedback={handleResolveComment("feedback")}
-                      unresolveFeedback={handleUnresolveComment("feedback")}
-                      deleteFeedback={handleDeleteComment("feedback")}
-                      setSelectedRange={setSelectedRange}
-                      setSelectedText={setSelectedText}
-                      onExpand={handleExpandApproval}
-                      onShowBoth={handleShowBoth}
-                      layoutMode={layoutMode}
-                      selectedComment={selectedComment}
-                      comments={comments}
-                    />
-                  ) : (
-                    <ApprovalSkeleton
-                      setMobileMenuOpen={handleCloseMobileMenu}
-                      onOpenMobileMenu={handleOpenMobileMenuFromApproval}
-                      layoutMode={layoutMode}
-                      onExpand={handleExpandApproval}
-                      onShowBoth={handleShowBoth}
-                    />
-                  )}
-                </div>
-              )}
+            {/* Approval Content Section - only if workflow stages exist */}
+            {hasWorkflowStages &&
+              (((!isNarrowMobile &&
+                (layoutMode === "both" || layoutMode === "approvalOnly")) ||
+                (isNarrowMobile && mobileActiveSection === "approval")) && (
+                  <div
+                    className={`${!isNarrowMobile && layoutMode === "both"
+                      ? "w-1/2 min-w-0 flex-shrink-0"
+                      : "w-full min-w-0"
+                      } flex flex-col overflow-hidden`}
+                  >
+                    {hasCoreDataForApprove && user ? (
+                      <ApprovalContent
+                        section={section!}
+                        sectionContent={sectionContent!}
+                        feedbackItems={feedbackItems}
+                        saving={saving}
+                        setMobileMenuOpen={handleCloseMobileMenu}
+                        onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                        isNarrowMobile={isNarrowMobile}
+                        mobileActiveSection={mobileActiveSection}
+                        onSwitchToChat={() => setMobileActiveSection("chat")}
+                        user={user as OAuthUser}
+                        orgUsers={orgMembers}
+                        stages={workflowStages}
+                        currentStage={currentWorkflowStage!}
+                        updateLockStatus={handleContentLockStatusUpdate}
+                        updateContent={handleContentUpdate}
+                        updateWorkflowStatus={handleUpdateWorkflowStatus}
+                        addFeedback={handleAddComment("feedback")}
+                        editFeedback={handleEditComment("feedback")}
+                        resolveFeedback={handleResolveComment("feedback")}
+                        unresolveFeedback={handleUnresolveComment("feedback")}
+                        deleteFeedback={handleDeleteComment("feedback")}
+                        setSelectedRange={setSelectedRange}
+                        setSelectedText={setSelectedText}
+                        onExpand={handleExpandApproval}
+                        onShowBoth={handleShowBoth}
+                        layoutMode={layoutMode}
+                        selectedComment={selectedComment}
+                        comments={comments}
+                      />
+                    ) : (
+                      <ApprovalSkeleton
+                        setMobileMenuOpen={handleCloseMobileMenu}
+                        onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                        layoutMode={layoutMode}
+                        onExpand={handleExpandApproval}
+                        onShowBoth={handleShowBoth}
+                      />
+                    )}
+                  </div>
+                ))}
           </div>
 
-          {/* Right Sidebar - Comments */}
-          <ChatRightSideBar
-            rightSidebarCollapsed={rightSidebarCollapsed}
-            setRightSidebarCollapsed={setRightSidebarCollapsed}
-            mobileMenuOpen={mobileMenuOpen}
-            mobileSidebarTarget={mobileSidebarTarget}
-            onCloseMobileMenu={handleCloseMobileMenu}
-            comments={comments}
-            currentUser={user}
-            events={events}
-            onShowEventDetails={onShowEventDetails}
-            onAddComment={handleAddComment("comment")}
-            onDeleteComment={handleDeleteComment("comment")}
-            onResolveComment={handleResolveComment("comment")}
-            onUnresolveComment={handleUnresolveComment("comment")}
-            replyToComment={replyToComment}
-            onReplyComment={handleReplyComment}
-            setReplyToComment={setReplyToComment}
-            selectedText={selectedText}
-            saving={saving}
-            selectedComment={selectedComment}
-            setSelectedComment={setSelectedComment}
-            loading={coreLoading || saving}
-            layoutMode={layoutMode}
-            showApprovalContent={handleShowApprovalFromSidebar}
-          />
+          {/* Right Sidebar - Comments (only if workflow stages exist) */}
+          {hasWorkflowStages && (
+            <ChatRightSideBar
+              rightSidebarCollapsed={rightSidebarCollapsed}
+              setRightSidebarCollapsed={setRightSidebarCollapsed}
+              mobileMenuOpen={mobileMenuOpen}
+              mobileSidebarTarget={mobileSidebarTarget}
+              onCloseMobileMenu={handleCloseMobileMenu}
+              comments={comments}
+              currentUser={user}
+              events={events}
+              onShowEventDetails={onShowEventDetails}
+              onAddComment={handleAddComment("comment")}
+              onDeleteComment={handleDeleteComment("comment")}
+              onResolveComment={handleResolveComment("comment")}
+              onUnresolveComment={handleUnresolveComment("comment")}
+              replyToComment={replyToComment}
+              onReplyComment={handleReplyComment}
+              setReplyToComment={setReplyToComment}
+              selectedText={selectedText}
+              saving={saving}
+              selectedComment={selectedComment}
+              setSelectedComment={setSelectedComment}
+              loading={coreLoading || saving}
+              layoutMode={layoutMode}
+              showApprovalContent={handleShowApprovalFromSidebar}
+            />
+          )}
         </MainCard>
       </MainCard>
 

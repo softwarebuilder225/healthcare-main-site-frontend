@@ -23,6 +23,7 @@ import {
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import { PreScreeningDetails } from "@/types/prescreenings";
 import WeightSelector from "@/components/ui/ie/WeightSelector";
+import { TabPanel } from "@/components/ui/TabPanel";
 
 // Types
 interface BasicCriteria {
@@ -118,6 +119,7 @@ const TrialEligibilityPage = ({
 
   // Query builder state
   const [isSaving, setIsSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
   const [queryData, setQueryData] = useState<QueryData>({
     query_title: "Interim Criteria Local",
     query: {
@@ -435,8 +437,19 @@ const TrialEligibilityPage = ({
           title: preScreening.trial_identifier,
           to: `/prescreening/${trialId}`,
         },
+        {
+          title: "Trial Eligibility",
+        },
       ]
-    : [{ title: "My PreScreenings", to: "/prescreening" }];
+    : [
+        {
+          title: "My PreScreenings",
+          to: "/prescreening",
+        },
+        {
+          title: "Trial Eligibility",
+        },
+      ];
 
   // Show single loading state
   if (isLoading) {
@@ -482,9 +495,26 @@ const TrialEligibilityPage = ({
           </div>
 
           {/* Criteria sections */}
-          <div className="space-y-6">
-            {/* Save Weights Button */}
-            <div className="flex justify-end">
+          <div className="space-y-4">
+            {/* Tabs + Save Weights Button */}
+            <div className="flex items-center justify-between border-b border-gray-200">
+              <div className="flex">
+                {["Inclusion Criteria", "Exclusion Criteria"].map(
+                  (label, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveTab(idx)}
+                      className={`px-5 py-2 text-sm font-medium transition-colors focus:outline-none ${
+                        activeTab === idx
+                          ? "border-b-2 border-blue-600 text-blue-600"
+                          : "text-gray-500 hover:text-gray-700"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  )
+                )}
+              </div>
               <Button
                 variant="primary"
                 title="Save Weights"
@@ -495,163 +525,135 @@ const TrialEligibilityPage = ({
               </Button>
             </div>
 
-            {/* Inclusion Criteria */}
-            <div className="space-y-4">
-              <h3 className="text-base font-medium text-gray-900">
-                Inclusion Criteria
-              </h3>
-
-              {/* Header Row */}
-              <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
-                <div className="col-span-1">
-                  <h4 className="text-sm font-medium text-gray-900">Weights</h4>
-                </div>
-                <div className="col-span-4">
-                  <h4 className="text-sm font-medium text-gray-900">
-                    Criteria Text
-                  </h4>
-                </div>
-                <div className="col-span-2">
-                  <h4 className="text-sm font-medium text-gray-900">
-                    Query Mapping Relation
-                  </h4>
-                </div>
-                <div className="col-span-5">
-                  <h4 className="text-sm font-medium text-gray-900 text-center">
-                    Queries
-                  </h4>
-                </div>
+            {/* Header Row */}
+            <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
+              <div className="col-span-1">
+                <h4 className="text-sm font-medium text-gray-900">Weights</h4>
               </div>
+              <div className="col-span-4">
+                <h4 className="text-sm font-medium text-gray-900">
+                  Criteria Text
+                </h4>
+              </div>
+              <div className="col-span-2">
+                <h4 className="text-sm font-medium text-gray-900">
+                  Query Mapping Relation
+                </h4>
+              </div>
+              <div className="col-span-5">
+                <h4 className="text-sm font-medium text-gray-900 text-center">
+                  Queries
+                </h4>
+              </div>
+            </div>
 
-              {/* Criteria Items */}
-              {updatedInCriteriaList?.map((criteria, index) => (
-                <MainCard key={index} className="p-4">
-                  <div className="grid grid-cols-12 gap-4">
-                    <div className="col-span-1">
-                      <WeightSelector
-                        value={criteria.criteria_weight_category || ""}
-                        onChange={(newWeight) =>
-                          handleInclusionWeightChange(
-                            newWeight,
-                            criteria?.criteria_id
-                          )
-                        }
-                      />
+            {/* Inclusion Criteria Tab */}
+            <TabPanel value={activeTab} index={0}>
+              <div className="space-y-2">
+                {updatedInCriteriaList?.map((criteria, index) => (
+                  <MainCard key={index} className="p-4">
+                    <div className="grid grid-cols-12 gap-4">
+                      <div className="col-span-1">
+                        <WeightSelector
+                          value={criteria.criteria_weight_category || ""}
+                          onChange={(newWeight) =>
+                            handleInclusionWeightChange(
+                              newWeight,
+                              criteria?.criteria_id
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div className="col-span-4">
+                        <p className="text-sm text-gray-700 pr-5">
+                          {criteria?.criteria_text}
+                        </p>
+                      </div>
+
+                      <div className="col-span-2">
+                        <p className="text-sm text-gray-700 pr-5 line-clamp-3">
+                          {criteria?.query_map}
+                        </p>
+                      </div>
+
+                      <div className="col-span-5">
+                        <div className="space-y-2">
+                          {criteria?.queries.map((query, idx) => (
+                            <div key={idx}>
+                              <p className="text-sm text-gray-700">
+                                {query.query_display_id && (
+                                  <span className="font-semibold">
+                                    {query.query_display_id}.
+                                  </span>
+                                )}{" "}
+                                {query.query_text}
+                              </p>
+                              {idx < criteria.queries.length - 1 && (
+                                <hr className="my-2 border-gray-200" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
+                  </MainCard>
+                ))}
+              </div>
+            </TabPanel>
 
-                    <div className="col-span-4">
-                      <p className="text-sm text-gray-700 pr-5">
-                        {criteria?.criteria_text}
-                      </p>
-                    </div>
+            {/* Exclusion Criteria Tab */}
+            <TabPanel value={activeTab} index={1}>
+              <div className="space-y-2">
+                {updatedExCriteriaList?.map((criteria, index) => (
+                  <MainCard key={index} className="p-4">
+                    <div className="grid grid-cols-12 gap-4">
+                      <div className="col-span-1">
+                        <WeightSelector
+                          value={criteria.criteria_weight_category || ""}
+                          onChange={(newWeight) =>
+                            handleExclusionWeightChange(
+                              newWeight,
+                              criteria?.criteria_id
+                            )
+                          }
+                        />
+                      </div>
 
-                    <div className="col-span-2">
-                      <p className="text-sm text-gray-700 pr-5 line-clamp-3">
-                        {criteria?.query_map}
-                      </p>
-                    </div>
+                      <div className="col-span-4">
+                        <p className="text-sm text-gray-700 pr-5">
+                          {criteria?.criteria_text}
+                        </p>
+                      </div>
 
-                    <div className="col-span-5">
-                      <div className="space-y-2">
-                        {criteria?.queries.map((query, idx) => (
-                          <div key={idx}>
-                            <p className="text-sm text-gray-700">
-                              {query.query_display_id && (
+                      <div className="col-span-2">
+                        <p className="text-sm text-gray-700 pr-5 line-clamp-3">
+                          {criteria?.query_map}
+                        </p>
+                      </div>
+
+                      <div className="col-span-5">
+                        <div className="space-y-2">
+                          {criteria?.queries.map((query, idx) => (
+                            <div key={idx}>
+                              <p className="text-sm text-gray-700">
                                 <span className="font-semibold">
-                                  {query.query_display_id}.
+                                  {query.query_display_id}
                                 </span>
-                              )}{" "}
-                              {query.query_text}
-                            </p>
-                            {idx < criteria.queries.length - 1 && (
-                              <hr className="my-2 border-gray-200" />
-                            )}
-                          </div>
-                        ))}
+                                . {query.query_text}
+                              </p>
+                              {idx < criteria.queries.length - 1 && (
+                                <hr className="my-2 border-gray-200" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </MainCard>
-              ))}
-            </div>
-
-            {/* Exclusion Criteria */}
-            <div className="space-y-4">
-              <h3 className="text-base font-medium text-gray-900">
-                Exclusion Criteria
-              </h3>
-
-              {/* Header Row */}
-              <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
-                <div className="col-span-1">
-                  <h4 className="text-sm font-medium text-gray-900">Weights</h4>
-                </div>
-                <div className="col-span-4">
-                  <h4 className="text-sm font-medium text-gray-900">
-                    Criteria Text
-                  </h4>
-                </div>
-                <div className="col-span-2">
-                  <h4 className="text-sm font-medium text-gray-900">
-                    Query Mapping Relation
-                  </h4>
-                </div>
-                <div className="col-span-5">
-                  <h4 className="text-sm font-medium text-gray-900 text-center">
-                    Queries
-                  </h4>
-                </div>
+                  </MainCard>
+                ))}
               </div>
-
-              {/* Criteria Items */}
-              {updatedExCriteriaList?.map((criteria, index) => (
-                <MainCard key={index} className="p-4">
-                  <div className="grid grid-cols-12 gap-4">
-                    <div className="col-span-1">
-                      <WeightSelector
-                        value={criteria.criteria_weight_category || ""}
-                        onChange={(newWeight) =>
-                          handleExclusionWeightChange(
-                            newWeight,
-                            criteria?.criteria_id
-                          )
-                        }
-                      />
-                    </div>
-
-                    <div className="col-span-4">
-                      <p className="text-sm text-gray-700 pr-5">
-                        {criteria?.criteria_text}
-                      </p>
-                    </div>
-
-                    <div className="col-span-2">
-                      <p className="text-sm text-gray-700 pr-5 line-clamp-3">
-                        {criteria?.query_map}
-                      </p>
-                    </div>
-
-                    <div className="col-span-5">
-                      <div className="space-y-2">
-                        {criteria?.queries.map((query, idx) => (
-                          <div key={idx}>
-                            <p className="text-sm text-gray-700">
-                              <span className="font-semibold">
-                                {query.query_display_id}
-                              </span>
-                              . {query.query_text}
-                            </p>
-                            {idx < criteria.queries.length - 1 && (
-                              <hr className="my-2 border-gray-200" />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </MainCard>
-              ))}
-            </div>
+            </TabPanel>
           </div>
         </div>
       </MainCard>
