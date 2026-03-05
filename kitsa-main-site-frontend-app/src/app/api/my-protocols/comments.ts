@@ -254,7 +254,7 @@ export const updateFeedback = async (
   try {
     await updateFeedbackSchema.validate(data);
     const response = await apbApiClient.patch(
-      `/my-trials/feedback/update/${deliverableId}/${sectionId}/${feedbackId}`,
+      `/my-trials/workflow/feedback/update/${deliverableId}/${sectionId}/${feedbackId}`,
       data,
     );
 
@@ -283,7 +283,7 @@ export const deleteFeedback = async (
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`,
+      `/my-trials/workflow/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`,
     );
 
     const responseData = response.data;
