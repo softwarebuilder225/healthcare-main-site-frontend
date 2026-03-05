@@ -88,7 +88,7 @@ export const addComment = async (
   try {
     await addCommentSchema.validate(data);
     const response = await apbApiClient.post(
-      `/my-trials/comments/add/${deliverableId}/${sectionId}/${contentVersionId}`,
+      `/my-trials/workflow/comments/add/${deliverableId}/${sectionId}/${contentVersionId}`,
       {
         deliverable_id: deliverableId,
         section_id: sectionId,
@@ -124,7 +124,7 @@ export const replyComment = async (
   try {
     await replyCommentSchema.validate(data);
     const response = await apbApiClient.post(
-      `/my-trials/comments/reply/${deliverableId}/${sectionId}/${parentCommentId}`,
+      `/my-trials/workflow/comments/reply/${deliverableId}/${sectionId}/${parentCommentId}`,
       {
         deliverable_id: deliverableId,
         section_id: sectionId,
@@ -161,7 +161,7 @@ export const editComment = async (
   try {
     await editCommentSchema.validate(data);
     const response = await apbApiClient.put(
-      `/my-trials/comments/edit/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
+      `/my-trials/workflow/comments/edit/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
       {
         deliverable_id: deliverableId,
         section_id: sectionId,
@@ -197,7 +197,7 @@ export const deleteComment = async (
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/comments/delete/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
+      `/my-trials/workflow/comments/delete/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
     );
 
     const responseData = response.data;
@@ -254,7 +254,7 @@ export const updateFeedback = async (
   try {
     await updateFeedbackSchema.validate(data);
     const response = await apbApiClient.patch(
-      `/my-trials/feedback/update/${deliverableId}/${sectionId}/${feedbackId}`,
+      `/my-trials/workflow/feedback/update/${deliverableId}/${sectionId}/${feedbackId}`,
       data,
     );
 
@@ -283,7 +283,7 @@ export const deleteFeedback = async (
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`,
+      `/my-trials/workflow/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`,
     );
 
     const responseData = response.data;

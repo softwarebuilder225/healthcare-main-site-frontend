@@ -597,7 +597,7 @@ export const updateProtocolSectionContent = async (data: any) => {
 
     const { deliverable_id, section_id, content_version_id } = data;
     const response = await apbApiClient.put(
-      `/my-trials/content/update/${deliverable_id}/${section_id}/${content_version_id}`,
+      `/my-trials/workflow/content/update/${deliverable_id}/${section_id}/${content_version_id}`,
       data,
     );
 

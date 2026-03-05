@@ -10,10 +10,10 @@ import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 import {
   filterResearchAgentChatHistory,
   enterResearchAgentChat,
-  getKnowledgeBaseAgentResults,
+  getResearchAgentResults,
   filterKnowledgeBase,
   deleteKnowledgeBase,
-  addAgentResultsToKnowledgeBase,
+  addResearchAgentoToKB,
   sendMessageToResearchAgent,
 } from "@/app/api/my-protocols/kb";
 import {
@@ -58,7 +58,11 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       label: "Source Type",
       chipLabel: "source",
       type: "autocomplete" as const,
-      value: "",
+      value: ["research_agent"],
+      options: [
+        { label: "Research Agent", value: "research_agent" },
+        { label: "Clinicaltrials.gov", value: "clinicaltrials.gov" },
+      ],
     },
     {
       key: "tags",
@@ -145,7 +149,11 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
 
   const fetchAgentResearchResult = async (conversationId: number) => {
     try {
-      return await getKnowledgeBaseAgentResults(deliverableId, conversationId);
+      return await getResearchAgentResults({
+        section_id: sectionId,
+        deliverable_id: deliverableId,
+        conversation_id: conversationId,
+      });
     } catch (error: any) {
       console.error(error?.message || "Failed to get agent results");
       // Re-throw the error so the promise chain in refreshAgentResults can handle it
@@ -187,6 +195,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
           page: kbItemsPagination.page - 1,
           limit: kbItemsPagination.pageSize,
           deliverable_id: deliverableId,
+          trial_id: trialId,
           ...payload,
         });
 
@@ -330,11 +339,11 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
     }
   };
 
-  const handleAddToKnowledgeBase = async (agentResultIds: number[]) => {
+  const handleAddResearchAgentoToKB = async (agentResultIds: number[]) => {
     if (!currentConversation) return;
 
     try {
-      await addAgentResultsToKnowledgeBase({
+      await addResearchAgentoToKB({
         deliverable_id: deliverableId,
         conversation_id: currentConversation.conversation_id,
         agent_result_ids: agentResultIds,
@@ -436,7 +445,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
               isAuthenticated={isAuthenticated}
               logout={logout}
               setShowStartModal={setShowStartModal}
-              onAddToKB={handleAddToKnowledgeBase}
+              onAddToKB={handleAddResearchAgentoToKB}
               onDeleteKB={handleDeleteKnowledgBase}
               onSelectConversation={handleSelectConversation}
               fetchAgentResults={fetchAgentResearchResult}
