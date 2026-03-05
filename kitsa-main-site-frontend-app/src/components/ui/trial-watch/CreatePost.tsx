@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Video, Image, FileText } from "lucide-react";
+import Link from "next/link";
+
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card } from "@/components/ui/Card";
 import CreatePostModal from "./CreatePostModal";
@@ -13,13 +14,20 @@ interface CreatePostBoxProps {
 }
 
 const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
-  const { user } = useAuth();
+  const [activeOrganization, setActiveOrganization] = useState(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("active-org");
+      return stored ? JSON.parse(stored) : null;
+    }
+    return null;
+  });
+
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const initials = user?.name
-    ? user.name
+  const initials = activeOrganization?.name
+    ? activeOrganization.name
       .split(" ")
-      .map((n) => n[0])
+      .map((n: any) => n[0])
       .join("")
       .toUpperCase()
       .slice(0, 2)
@@ -41,18 +49,22 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
       <Card className="p-4 mb-4">
         <div className="flex items-center gap-3">
           <div className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
-            {user?.image ? (
-              <ProfileImage
-                src={user.image}
-                alt={user.name || "User"}
-                className="w-full h-full object-cover"
-                fallbackSrc=""
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center font-semibold text-sm bg-gray-100 text-gray-600">
-                {initials}
-              </div>
-            )}
+            <Link
+              href={`/o/${activeOrganization?.profile_id}`}
+              className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0 block hover:opacity-90 transition-opacity">
+              {activeOrganization?.logo_url ? (
+                <ProfileImage
+                  src={activeOrganization.logo_url}
+                  alt={activeOrganization.name || "Organization"}
+                  className="w-full h-full object-cover"
+                  fallbackSrc=""
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center font-semibold text-sm bg-gray-100 text-gray-600">
+                  {initials}
+                </div>
+              )}
+            </Link>
           </div>
 
           <Button

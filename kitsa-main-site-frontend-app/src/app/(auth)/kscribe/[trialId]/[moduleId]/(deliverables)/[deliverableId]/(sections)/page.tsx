@@ -207,7 +207,7 @@ export default function MyTrialDeliverableSectionsPage() {
 
       const knowledgeBaseSection = deliverable?.sections?.find(
         (section: DeliverableSection) =>
-          section.section_type === "knowledge_base"
+          section.section_type === "kb_research_agent"
       );
       if (knowledgeBaseSection) {
         setKnowledgeBaseId(knowledgeBaseSection.id);
