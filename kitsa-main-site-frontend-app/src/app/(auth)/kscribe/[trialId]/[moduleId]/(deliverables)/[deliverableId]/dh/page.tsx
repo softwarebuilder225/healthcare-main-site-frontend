@@ -55,7 +55,7 @@ type HubRow = {
   tags: string[];
   file_name?: string;
   s3_url?: string;
-  in_knowledge_base?: boolean;
+  in_kb?: boolean;
   associatedDeliverables?: Array<{
     id: number;
     name: string;
@@ -86,7 +86,7 @@ const toHubRow = (
     tags: Array.isArray(item.tags) ? item.tags : [],
     file_name: item.file_name || undefined,
     s3_url: item.s3_url || undefined,
-    in_knowledge_base: item.in_knowledge_base ?? false,
+    in_kb: item.in_kb ?? false,
     associatedDeliverables: Array.isArray(item.associated_deliverables)
       ? (item.associated_deliverables
         .map((dId: number) => pick(Number(dId)))
@@ -477,7 +477,7 @@ export default function MyTrialDataHubPage({
       });
       setHubRows((prev) =>
         prev.map((r) =>
-          r.id === row.id ? { ...r, in_knowledge_base: true } : r
+          r.id === row.id ? { ...r, in_kb: true } : r
         )
       );
       showSuccessToast(`"${row.title}" queued for knowledge base ingestion`);
@@ -660,7 +660,6 @@ export default function MyTrialDataHubPage({
       label: "Action",
       accessor: "action",
       renderCell: (row: HubRow) => {
-        const isInKB = row.in_knowledge_base ?? false;
         const buttons = [
           {
             icon: (
@@ -697,7 +696,7 @@ export default function MyTrialDataHubPage({
       label: "Knowledge Base",
       accessor: "knowledge_base",
       renderCell: (row: HubRow) => {
-        const isInKB = row.in_knowledge_base ?? false;
+        const isInKB = row.in_kb ?? false;
         const isSaving = kbSavingIds.has(row.id);
         const buttons = [
           {
@@ -939,7 +938,7 @@ export default function MyTrialDataHubPage({
             setHubRows((prev) =>
               prev.map((r) =>
                 r.id === rowToRemoveFromKB.id
-                  ? { ...r, in_knowledge_base: false }
+                  ? { ...r, in_kb: false }
                   : r
               )
             );
