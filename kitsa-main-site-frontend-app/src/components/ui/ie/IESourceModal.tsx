@@ -36,11 +36,29 @@ const ieSourceSchema = Yup.object({
     .required("Eligibility criteria is required")
     .trim(),
   minimum_age: Yup.number()
+    .transform((value, originalValue) =>
+      originalValue === "" ||
+      originalValue === null ||
+      originalValue === undefined
+        ? null
+        : isNaN(value)
+        ? null
+        : value
+    )
     .optional()
     .nullable()
     .min(0, "Minimum age must be at least 0")
     .max(120, "Minimum age must not exceed 120"),
   maximum_age: Yup.number()
+    .transform((value, originalValue) =>
+      originalValue === "" ||
+      originalValue === null ||
+      originalValue === undefined
+        ? null
+        : isNaN(value)
+        ? null
+        : value
+    )
     .optional()
     .nullable()
     .min(0, "Maximum age must be at least 0")
