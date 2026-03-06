@@ -141,6 +141,7 @@ export interface PipelineRunStage {
   pipeline_stage_key: string;
   pipeline_stage_name: string;
   stage_status: string;
+  details: object;
   run_count: number;
   stage_order: number;
   started_at?: string;
