@@ -263,7 +263,7 @@ export default function SectionWorkflowPage({
           {/* Workflow Stages Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
             {workflowStages
-              .sort((a, b) => a.stage_order - b.stage_order)
+              .sort((a, b) => (a.stage_order ?? 0) - (b.stage_order ?? 0))
               .map((stage, index) => (
                 <div key={stage.stage_instance_id || index} className="h-full">
                   <WorkflowStageItem
