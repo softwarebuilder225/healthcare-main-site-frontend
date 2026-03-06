@@ -199,9 +199,9 @@ export default function RunDetailsModal({
                     <div>
                       {runDetails.started_at && runDetails.completed_at
                         ? formatDuration(
-                          runDetails.started_at,
-                          runDetails.completed_at
-                        )
+                            runDetails.started_at,
+                            runDetails.completed_at
+                          )
                         : "-"}
                     </div>
                   </div>
@@ -298,9 +298,9 @@ export default function RunDetailsModal({
                             <div>
                               {stage.started_at && stage.completed_at
                                 ? formatDuration(
-                                  stage.started_at,
-                                  stage.completed_at
-                                )
+                                    stage.started_at,
+                                    stage.completed_at
+                                  )
                                 : "-"}
                             </div>
                           </div>
@@ -331,6 +331,19 @@ export default function RunDetailsModal({
                             </div>
                           </div>
                         )}
+                        {stage.details &&
+                          Object.entries(stage.details).length > 0 && (
+                            <div className="grid grid-cols-3 gap-2 text-xs mt-2">
+                              {Object.entries(stage.details).map(
+                                ([key, value]) => (
+                                  <div key={key}>
+                                    <div className="text-gray-500">{key}</div>
+                                    <div>{String(value)}</div>
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          )}
                       </div>
                     ))}
                   </div>
