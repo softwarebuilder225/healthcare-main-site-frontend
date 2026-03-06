@@ -526,21 +526,21 @@ const TrialEligibilityPage = ({
             </div>
 
             {/* Header Row */}
-            <div className="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
-              <div className="col-span-1">
+            <div className="flex gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
+              <div className="w-[160px] shrink-0">
                 <h4 className="text-sm font-medium text-gray-900">Weights</h4>
               </div>
-              <div className="col-span-4">
+              <div className="flex-1">
                 <h4 className="text-sm font-medium text-gray-900">
                   Criteria Text
                 </h4>
               </div>
-              <div className="col-span-2">
+              <div className="w-[60px] shrink-0">
                 <h4 className="text-sm font-medium text-gray-900">
                   Query Mapping Relation
                 </h4>
               </div>
-              <div className="col-span-5">
+              <div className="flex-[2]">
                 <h4 className="text-sm font-medium text-gray-900 text-center">
                   Queries
                 </h4>
@@ -552,8 +552,8 @@ const TrialEligibilityPage = ({
               <div className="space-y-2">
                 {updatedInCriteriaList?.map((criteria, index) => (
                   <MainCard key={index} className="p-4">
-                    <div className="grid grid-cols-12 gap-4">
-                      <div className="col-span-1">
+                    <div className="flex gap-4">
+                      <div className="w-[160px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
                           onChange={(newWeight) =>
@@ -565,19 +565,19 @@ const TrialEligibilityPage = ({
                         />
                       </div>
 
-                      <div className="col-span-4">
+                      <div className="flex-1">
                         <p className="text-sm text-gray-700 pr-5">
                           {criteria?.criteria_text}
                         </p>
                       </div>
 
-                      <div className="col-span-2">
-                        <p className="text-sm text-gray-700 pr-5 line-clamp-3">
+                      <div className="w-[60px] shrink-0">
+                        <p className="text-sm text-gray-700 text-center">
                           {criteria?.query_map}
                         </p>
                       </div>
 
-                      <div className="col-span-5">
+                      <div className="flex-[2]">
                         <div className="space-y-2">
                           {criteria?.queries.map((query, idx) => (
                             <div key={idx}>
@@ -607,8 +607,8 @@ const TrialEligibilityPage = ({
               <div className="space-y-2">
                 {updatedExCriteriaList?.map((criteria, index) => (
                   <MainCard key={index} className="p-4">
-                    <div className="grid grid-cols-12 gap-4">
-                      <div className="col-span-1">
+                    <div className="flex gap-4">
+                      <div className="w-[160px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
                           onChange={(newWeight) =>
@@ -620,19 +620,19 @@ const TrialEligibilityPage = ({
                         />
                       </div>
 
-                      <div className="col-span-4">
+                      <div className="flex-1">
                         <p className="text-sm text-gray-700 pr-5">
                           {criteria?.criteria_text}
                         </p>
                       </div>
 
-                      <div className="col-span-2">
-                        <p className="text-sm text-gray-700 pr-5 line-clamp-3">
+                      <div className="w-[60px] shrink-0">
+                        <p className="text-sm text-gray-700 text-center">
                           {criteria?.query_map}
                         </p>
                       </div>
 
-                      <div className="col-span-5">
+                      <div className="flex-[2]">
                         <div className="space-y-2">
                           {criteria?.queries.map((query, idx) => (
                             <div key={idx}>
