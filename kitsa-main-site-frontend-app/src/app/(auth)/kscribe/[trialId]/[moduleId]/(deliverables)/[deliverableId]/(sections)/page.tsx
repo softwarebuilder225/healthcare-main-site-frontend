@@ -247,7 +247,7 @@ export default function MyTrialDeliverableSectionsPage() {
           title: section.section_name,
           status: section.status,
           tags: section.tags || [],
-          notes: section.section_description ?? null,
+          notes: section.notes ?? null,
           created_at: "",
           updated_at: "",
         }));
