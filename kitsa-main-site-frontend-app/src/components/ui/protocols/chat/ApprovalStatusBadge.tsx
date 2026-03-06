@@ -48,12 +48,12 @@ export default function ApprovalStatusBadge({
   stages,
   currentStage,
 }: ApprovalStatusBadgeProps) {
-  const backwardAction: WorkflowStageAction | undefined =
-    currentStage.workflow_actions?.backward_stage;
-  const currentStageAction: WorkflowStageAction | undefined =
-    currentStage.workflow_actions?.current_stage;
-  const forwardAction: WorkflowStageAction | undefined =
-    currentStage.workflow_actions?.forward_stage;
+  console.log("currentStage", currentStage);
+  console.log("stages", stages);
+  console.log("sectionContent", sectionContent);
+  const workflowActions: [string, WorkflowStageAction][] = Object.entries(
+    (currentStage.workflow_actions || {}) as Record<string, WorkflowStageAction>
+  );
 
   const handleEditClick = () => {
     if (!currentStage.is_editable) {
@@ -106,101 +106,76 @@ export default function ApprovalStatusBadge({
   );
 
   const getActionButtons = () => {
-    if (currentStage.member_ids.includes(parseInt(user.id))) {
-      if (isEditing && changed) {
-        return (
-          <>
-            <Button
-              variant="quaternary"
-              title="Cancel"
-              size="small"
-              disabled={saving}
-              onClick={() => {
-                setContent(sectionContent.content);
-              }}
-            />
-            <Button
-              variant="quaternary"
-              title="Save Changes"
-              size="small"
-              disabled={saving}
-              onClick={() => {
-                updateContent(content);
-              }}
-            />
-          </>
-        );
-      } else {
-        return (
-          <>
-            {currentStage.is_editable && (
-              <>
-                {sectionContent.is_locked ? (
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    disabled={saving}
-                    onClick={handleFinishUpdate}
-                    title={"Finish Editing"}
-                  />
-                ) : (
-                  <Button
-                    size="small"
-                    variant="quaternary"
-                    title="Edit"
-                    disabled={saving}
-                    onClick={handleEditClick}
-                  />
-                )}
-              </>
-            )}
-            {!sectionContent.is_locked && (
-              <>
-                {backwardAction && (
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    disabled={saving}
-                    onClick={() =>
-                      updateWorkflowStatus("backward_stage", backwardAction, "")
-                    }
-                    title={backwardAction.label}
-                  />
-                )}
-                {currentStageAction && (
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    disabled={saving}
-                    onClick={() =>
-                      updateWorkflowStatus(
-                        "current_stage",
-                        currentStageAction,
-                        ""
-                      )
-                    }
-                    title={currentStageAction.label}
-                  />
-                )}
-                {forwardAction && (
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    disabled={saving}
-                    onClick={() =>
-                      updateWorkflowStatus("forward_stage", forwardAction, "")
-                    }
-                    title={forwardAction.label}
-                  />
-                )}
-              </>
-            )}
-          </>
-        );
-      }
+    //if (currentStage.member_ids.includes(parseInt(user.id))) {
+    if (isEditing && changed) {
+      return (
+        <>
+          <Button
+            variant="quaternary"
+            title="Cancel"
+            size="small"
+            disabled={saving}
+            onClick={() => {
+              setContent(sectionContent.content);
+            }}
+          />
+          <Button
+            variant="quaternary"
+            title="Save Changes"
+            size="small"
+            disabled={saving}
+            onClick={() => {
+              updateContent(content);
+            }}
+          />
+        </>
+      );
     } else {
-      return null;
+      return (
+        <>
+          {currentStage.is_editable && (
+            <>
+              {sectionContent.is_locked ? (
+                <Button
+                  variant="quaternary"
+                  size="small"
+                  disabled={saving}
+                  onClick={handleFinishUpdate}
+                  title={"Finish Editing"}
+                />
+              ) : (
+                <Button
+                  size="small"
+                  variant="quaternary"
+                  title="Edit"
+                  disabled={saving}
+                  onClick={handleEditClick}
+                />
+              )}
+            </>
+          )}
+          {!sectionContent.is_locked && (
+            <>
+              {workflowActions.map(([actionType, action]) => (
+                <Button
+                  key={actionType}
+                  variant="quaternary"
+                  size="small"
+                  disabled={saving}
+                  onClick={() =>
+                    updateWorkflowStatus(actionType, action, "")
+                  }
+                  title={action.label}
+                />
+              ))}
+            </>
+          )}
+        </>
+      );
     }
+    // } else {
+    //   return null;
+    // }
   };
 
   switch (sectionContent.status) {

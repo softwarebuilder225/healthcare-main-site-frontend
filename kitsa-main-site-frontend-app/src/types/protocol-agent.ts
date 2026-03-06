@@ -145,26 +145,33 @@ export interface ProtocolSectionContent {
 
 export interface WorkflowStageAction {
   label: string;
-  stage_id: number;
+  stage_id?: number;
   stage_name: string;
+  requires_comment?: boolean;
 }
 
 export interface WorkflowStage {
-  stage_instance_id: number;
-  workflow_stage_id: number;
+  // New workflow identifiers
+  stage_id?: number;
+  workflow_id?: number;
+
+  // Legacy / instance identifiers (kept for compatibility)
+  stage_instance_id?: number;
+  workflow_stage_id?: number;
+
   stage_name: string;
   stage_type: string;
-  stage_order: number;
+
+  // Order fields (API may use either)
+  stage_order?: number;
+  sequence_order?: number;
+
   description: string;
   is_current: boolean;
   is_editable: boolean;
   status: string;
   member_ids: number[];
-  workflow_actions: {
-    forward_stage?: WorkflowStageAction;
-    backward_stage?: WorkflowStageAction;
-    current_stage?: WorkflowStageAction;
-  };
+  workflow_actions: Record<string, WorkflowStageAction>;
   user_is_assigned: boolean;
   min_approvers: number;
   max_approvers: number;

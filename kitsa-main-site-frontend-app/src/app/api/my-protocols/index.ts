@@ -661,7 +661,7 @@ export const updateWorkflowStatus = async (data: any) => {
 
     const { deliverable_id, section_id, content_version_id } = data;
     const response = await apbApiClient.put(
-      `/my-trials/workflow/status-update/${deliverable_id}/${section_id}/${content_version_id}`,
+      `/my-trials/workflow/stage/status-update/${deliverable_id}/${section_id}/${content_version_id}`,
       data,
     );
 
