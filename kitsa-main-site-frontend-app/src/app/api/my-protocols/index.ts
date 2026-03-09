@@ -110,7 +110,7 @@ const updateContentSchema = Yup.object().shape({
   section_id: Yup.number().required(),
   stage_id: Yup.number().required(),
   content_id: Yup.number().required(),
-  content: Yup.string().required(),
+  content_text: Yup.string().required(),
 });
 
 const advanceStageSchema = Yup.object().shape({
@@ -569,7 +569,7 @@ export const lockStage = async (data: any) => {
     await lockStageSchema.validate(data);
 
     const { deliverable_id, section_id, stage_id } = data;
-    const response = await apbApiClient.put(
+    const response = await apbApiClient.post(
       `/my-trials/workflow/stage/lock/${deliverable_id}/${section_id}/${stage_id}`,
       data,
     );

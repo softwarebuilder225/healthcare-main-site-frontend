@@ -53,7 +53,7 @@ import {
   ProtocolSection,
   ProtocolSectionContent,
   WorkflowStage,
-  SectionEvent,
+  WorkflowActivity,
   WorkflowStageAction,
 } from "@/types/protocol-agent";
 import type { MyTrial } from "@/types/my-trials";
@@ -168,7 +168,7 @@ export default function ResearchWorkflowPage({
   const [selectedComment, setSelectedComment] = useState<SectionComment | null>(
     null
   );
-  const [events, setEvents] = useState<SectionEvent[]>([]);
+  const [activities, setActivities] = useState<WorkflowActivity[]>([]);
   const [contentVersions, setContentVersions] = useState<
     ProtocolSectionContent[]
   >([]);
@@ -659,9 +659,9 @@ export default function ResearchWorkflowPage({
     }
   };
 
-  const onShowEventDetails = (event: SectionEvent) => {
+  const onShowActivityDetails = (activity: WorkflowActivity) => {
     const found = contentVersions.find(
-      (item) => item.id === event.content_version_id
+      (item) => item.id === activity.association_id
     );
 
     if (found) {
@@ -676,7 +676,7 @@ export default function ResearchWorkflowPage({
     getContentDetail(
       deliverableId,
       sectionId,
-      event.content_version_id
+      activity.association_id
     )
       .then((data) => {
         console.log("contentVersion: ", data);
@@ -841,7 +841,7 @@ export default function ResearchWorkflowPage({
 
     const fetchContentAndFeedbacks = async () => {
       try {
-        const [contentData, feedbacksData, eventsData] = await Promise.all([
+        const [contentData, feedbacksData, activitiesData] = await Promise.all([
           getContentDetail(deliverableId, sectionId, stageId),
           getSectionFeedbacks(sectionId, stageId, trialId),
           getActivityList(sectionId, stageId, trialId),
@@ -857,8 +857,8 @@ export default function ResearchWorkflowPage({
             )
           );
         }
-        if (eventsData) {
-          setEvents(eventsData);
+        if (activitiesData) {
+          setActivities(activitiesData.activities);
         }
       } catch (error: any) {
         console.error(
@@ -999,23 +999,17 @@ export default function ResearchWorkflowPage({
 
     setSaving(true);
     try {
-      const { is_locked, locked_by } = await lockStage({
+      const response = await lockStage({
         deliverable_id: deliverableId,
         section_id: sectionId,
         stage_id: currentStage?.stage_id
       });
 
-      setSectionContent({ ...sectionContent, is_locked, locked_by });
+      setCurrentStage((prev: WorkflowStage | null) => ({ ...prev, ...{ is_locked: response.is_locked, locked_by: response.locked_by } }) as WorkflowStage);
 
-      if (is_locked) {
-        showSuccessToast(
-          "Successfully locked the content so others can not edit."
-        );
-      } else {
-        showSuccessToast(
-          "Successfully unlocked the content so you can submit or others can edit now."
-        );
-      }
+      showSuccessToast(
+        "Successfully locked the content so others can not edit."
+      );
     } catch (error: any) {
       console.error(error?.message || "Failed to lock stage.");
     } finally {
@@ -1028,13 +1022,15 @@ export default function ResearchWorkflowPage({
 
     setSaving(true);
     try {
-      await unlockStage({
+      const response = await unlockStage({
         deliverable_id: deliverableId,
         section_id: sectionId,
         stage_id: currentStage?.stage_id
       });
 
       showSuccessToast("Successfully unlocked the content.");
+
+      setCurrentStage((prev: WorkflowStage | null) => ({ ...prev, ...{ is_locked: response.is_locked, locked_by: response.locked_by } }) as WorkflowStage);
     } catch (error: any) {
       console.error(error?.message || "Failed to unlock stage.");
     } finally {
@@ -1051,7 +1047,8 @@ export default function ResearchWorkflowPage({
         deliverable_id: deliverableId,
         section_id: sectionId,
         stage_id: currentStage?.stage_id,
-        content_id: sectionContent.id,
+        content_id: sectionContent.content_id,
+        content_text: content,
       });
 
       setSectionContent({ ...sectionContent, content });
@@ -1080,9 +1077,10 @@ export default function ResearchWorkflowPage({
         comments,
       });
 
-      showSuccessToast(response.message || "Stage advanced successfully");
       const { workflow_stages = [] } = await getStageList(deliverableId, sectionId);
       setWorkflowStages(workflow_stages);
+
+      showSuccessToast(response.message || "Stage advanced successfully");
     } catch (error: any) {
       console.error(error?.message || "Failed to save content.");
     }
@@ -1090,11 +1088,11 @@ export default function ResearchWorkflowPage({
 
   const handleAddComment =
     (comment_type: string) => async (comment_text: string) => {
-      if (!comment_text.trim() || !sectionContent) return;
+      if (!comment_text.trim() || !sectionContent || sectionContent.content_id == null) return;
 
       setSaving(true);
       try {
-        await addComment(deliverableId, sectionId, sectionContent.id, {
+        await addComment(deliverableId, sectionId, sectionContent.content_id, {
           comment_text: comment_text,
           comment_type: comment_type,
           ...(comment_type === "comment" && {
@@ -1138,7 +1136,7 @@ export default function ResearchWorkflowPage({
 
   const handleEditComment =
     (comment_type: string) => async (commentId: number, comment: string) => {
-      if (!sectionContent) {
+      if (!sectionContent || sectionContent.content_id == null) {
         console.error("No content version is selected.");
         return;
       }
@@ -1148,7 +1146,7 @@ export default function ResearchWorkflowPage({
           await editComment(
             deliverableId,
             sectionId,
-            sectionContent.id,
+            sectionContent.content_id,
             commentId,
             {
               comment_text: comment,
@@ -1170,7 +1168,7 @@ export default function ResearchWorkflowPage({
 
   const handleResolveComment =
     (comment_type: string) => async (comment_id: number) => {
-      if (!sectionContent) {
+      if (!sectionContent || sectionContent.content_id == null) {
         console.error("No content version is selected.");
         return;
       }
@@ -1180,7 +1178,7 @@ export default function ResearchWorkflowPage({
           await editComment(
             deliverableId,
             sectionId,
-            sectionContent.id,
+            sectionContent.content_id,
             comment_id,
             {
               is_resolved: true,
@@ -1203,7 +1201,7 @@ export default function ResearchWorkflowPage({
 
   const handleUnresolveComment =
     (comment_type: string) => async (comment_id: number) => {
-      if (!sectionContent) {
+      if (!sectionContent || sectionContent.content_id == null) {
         console.error("No content version is selected.");
         return;
       }
@@ -1214,7 +1212,7 @@ export default function ResearchWorkflowPage({
           await editComment(
             deliverableId,
             sectionId,
-            sectionContent.id,
+            sectionContent.content_id,
             comment_id,
             {
               is_resolved: false,
@@ -1236,7 +1234,7 @@ export default function ResearchWorkflowPage({
 
   const handleDeleteComment =
     (comment_type: string) => async (comment_id: number) => {
-      if (!sectionContent) {
+      if (!sectionContent || sectionContent.content_id == null) {
         console.error("No content version is selected.");
         return;
       }
@@ -1247,7 +1245,7 @@ export default function ResearchWorkflowPage({
           await deleteComment(
             deliverableId,
             sectionId,
-            sectionContent.id,
+            sectionContent.content_id,
             comment_id
           );
 
@@ -1373,7 +1371,7 @@ export default function ResearchWorkflowPage({
       >
         <ChatHeader
           links={breadcrumbLinks}
-          title={section ? section.title : undefined}
+          title={section ? section.section_name : undefined}
         />
 
         {/* Always render the full layout; show skeletons while loading */}
@@ -1527,8 +1525,8 @@ export default function ResearchWorkflowPage({
               onCloseMobileMenu={handleCloseMobileMenu}
               comments={comments}
               currentUser={user}
-              events={events}
-              onShowEventDetails={onShowEventDetails}
+              activities={activities}
+              onShowActivityDetails={onShowActivityDetails}
               onAddComment={handleAddComment("comment")}
               onDeleteComment={handleDeleteComment("comment")}
               onResolveComment={handleResolveComment("comment")}
