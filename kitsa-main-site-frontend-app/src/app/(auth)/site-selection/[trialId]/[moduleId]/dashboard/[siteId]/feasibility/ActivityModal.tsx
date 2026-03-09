@@ -13,7 +13,10 @@ import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import Chip from "@/components/ui/Chip";
 import CreateEditableAutocomplete from "@/components/ui/CreateEditableAutocomplete";
-import { addSiteSelectionActivity, editSiteSelectionActivity } from "@/app/api/site-selection";
+import {
+  addSiteSelectionActivity,
+  editSiteSelectionActivity,
+} from "@/app/api/site-selection";
 import { showErrorToast } from "@/components/ui/Toast";
 
 interface ActivityModalProps {
@@ -45,7 +48,16 @@ interface ExistingDocument {
   markedForDeletion?: boolean;
 }
 
-const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png'];
+const ALLOWED_EXTENSIONS = [
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".xls",
+  ".xlsx",
+  ".jpg",
+  ".jpeg",
+  ".png",
+];
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 const ActivityModal: React.FC<ActivityModalProps> = ({
@@ -64,9 +76,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const [activityDate, setActivityDate] = useState<string>("");
   const [priority, setPriority] = useState<string>("medium");
   const [notes, setNotes] = useState("");
-  const [activityInfoFields, setActivityInfoFields] = useState<ActivityInfoField[]>([]);
+  const [activityInfoFields, setActivityInfoFields] = useState<
+    ActivityInfoField[]
+  >([]);
   const [documents, setDocuments] = useState<DocumentUpload[]>([]);
-  const [existingDocuments, setExistingDocuments] = useState<ExistingDocument[]>([]);
+  const [existingDocuments, setExistingDocuments] = useState<
+    ExistingDocument[]
+  >([]);
   const [isSaving, setIsSaving] = useState(false);
 
   // Refs for priority select
@@ -81,7 +97,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (!dateString) return "";
     try {
       const date = new Date(dateString);
-      return date.toISOString().split('T')[0];
+      return date.toISOString().split("T")[0];
     } catch {
       return "";
     }
@@ -89,14 +105,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   // Helper function to get today's date in YYYY-MM-DD format
   const getTodayDate = (): string => {
-    return new Date().toISOString().split('T')[0];
+    return new Date().toISOString().split("T")[0];
   };
 
   // Helper function to get tomorrow's date in YYYY-MM-DD format (minimum selectable date)
   const getTomorrowDate = (): string => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    return tomorrow.toISOString().split('T')[0];
+    return tomorrow.toISOString().split("T")[0];
   };
 
   // Initialize form based on mode
@@ -123,9 +139,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         }
 
         // Convert activity_info object to fields array (excluding date if present)
-        if (activity.activity_info && typeof activity.activity_info === "object") {
+        if (
+          activity.activity_info &&
+          typeof activity.activity_info === "object"
+        ) {
           const infoFields = Object.entries(activity.activity_info)
-            .filter(([key]) => key !== 'date') // Exclude date as it has its own field
+            .filter(([key]) => key !== "date") // Exclude date as it has its own field
             .map(([key, value], index) => ({
               id: `${Date.now()}-${index}`,
               key,
@@ -138,12 +157,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
         // Set existing documents for edit mode
         if (mode === "edit" && activity.documents) {
-          setExistingDocuments(activity.documents.map((doc: any) => ({
-            document_id: doc.document_id,
-            file_name: doc.file_name,
-            file_path: doc.file_path,
-            markedForDeletion: false
-          })));
+          setExistingDocuments(
+            activity.documents.map((doc: any) => ({
+              document_id: doc.document_id,
+              file_name: doc.file_name,
+              file_path: doc.file_path,
+              markedForDeletion: false,
+            }))
+          );
         } else {
           setExistingDocuments([]);
         }
@@ -154,7 +175,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   }, [isOpen, mode, activity]);
 
   const handleToggleExistingDocumentDeletion = (index: number) => {
-    setExistingDocuments(prevDocs => {
+    setExistingDocuments((prevDocs) => {
       const updatedDocs = [...prevDocs];
       const doc = updatedDocs[index];
 
@@ -170,14 +191,20 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const validateFile = (file: File): string | null => {
     const fileName = file.name.toLowerCase();
-    const hasValidExtension = ALLOWED_EXTENSIONS.some(ext => fileName.endsWith(ext));
+    const hasValidExtension = ALLOWED_EXTENSIONS.some((ext) =>
+      fileName.endsWith(ext)
+    );
 
     if (!hasValidExtension) {
-      return `Invalid file type. Allowed types: ${ALLOWED_EXTENSIONS.join(', ')}`;
+      return `Invalid file type. Allowed types: ${ALLOWED_EXTENSIONS.join(
+        ", "
+      )}`;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return `File size exceeds maximum limit of ${MAX_FILE_SIZE / (1024 * 1024)}MB`;
+      return `File size exceeds maximum limit of ${
+        MAX_FILE_SIZE / (1024 * 1024)
+      }MB`;
     }
 
     return null;
@@ -188,10 +215,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       console.error("Maximum of 10 documents allowed per activity");
       return;
     }
-    setDocuments([
-      ...documents,
-      { id: Date.now().toString(), file: null },
-    ]);
+    setDocuments([...documents, { id: Date.now().toString(), file: null }]);
   };
 
   const handleRemoveDocument = (id: string) => {
@@ -208,9 +232,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
 
     setDocuments(
-      documents.map((doc) =>
-        doc.id === id ? { ...doc, file } : doc
-      )
+      documents.map((doc) => (doc.id === id ? { ...doc, file } : doc))
     );
   };
 
@@ -259,11 +281,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
     // Build data object matching the API interface
     const activityData = {
+      trial_id: parseInt(activity.trial_id),
+      site_selection_id: parseInt(activity.module_id),
       site_selection_site_id: parseInt(siteId),
       activity_type: activityType,
       activity_detail: activityDetail.trim(),
-      activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
-      priority: priority as 'low' | 'medium' | 'high' | 'urgent',
+      activity_info:
+        Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
+      priority: priority as "low" | "medium" | "high" | "urgent",
       notes: notes.trim() || undefined,
       files: files.length > 0 ? files : undefined,
     };
@@ -299,8 +324,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
     // Get IDs of documents marked for deletion
     const documentsToDelete = existingDocuments
-      .filter(doc => doc.markedForDeletion && doc.document_id)
-      .map(doc => doc.document_id!);
+      .filter((doc) => doc.markedForDeletion && doc.document_id)
+      .map((doc) => doc.document_id!);
 
     // Build data object for edit
     const editData = {
@@ -308,11 +333,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       activity_id: activity.id,
       activity_type: activityType, // Now included in edit
       activity_detail: activityDetail.trim() || undefined,
-      activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
-      priority: priority as 'low' | 'medium' | 'high' | 'urgent',
+      activity_info:
+        Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
+      priority: priority as "low" | "medium" | "high" | "urgent",
       notes: notes.trim() || undefined,
       files: files.length > 0 ? files : undefined,
-      delete_document_ids: documentsToDelete.length > 0 ? documentsToDelete : undefined,
+      delete_document_ids:
+        documentsToDelete.length > 0 ? documentsToDelete : undefined,
     };
 
     await editSiteSelectionActivity(editData);
@@ -339,11 +366,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   // Add this helper function at the top of the component
   const normalizeNewlines = (text: string): string => {
-    return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   };
 
   // Update the handleActivityDetailChange function
-  const handleActivityDetailChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleActivityDetailChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>
+  ) => {
     const newValue = e.target.value;
     setActivityDetail(newValue);
 
@@ -351,7 +380,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     const normalizedLength = normalizeNewlines(newValue).length;
 
     if (normalizedLength > 10000) {
-      setActivityDetailError(`Activity detail exceeds maximum length of 10,000 characters (current: ${normalizedLength})`);
+      setActivityDetailError(
+        `Activity detail exceeds maximum length of 10,000 characters (current: ${normalizedLength})`
+      );
     } else {
       setActivityDetailError("");
     }
@@ -444,7 +475,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 Priority
               </label>
               <Chip
-                label={activity.priority.charAt(0).toUpperCase() + activity.priority.slice(1)}
+                label={
+                  activity.priority.charAt(0).toUpperCase() +
+                  activity.priority.slice(1)
+                }
                 status={getPriorityStatus(activity.priority)}
               />
             </div>
@@ -550,10 +584,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           options={activityTypeOptions}
           value={
             activityTypeOptions.find((t) => t.value === activityType) ||
-            (activityType ? {
-              value: activityType,
-              label: activityType
-            } : null)
+            (activityType
+              ? {
+                  value: activityType,
+                  label: activityType,
+                }
+              : null)
           }
           onChange={(selected: any) => {
             if (selected) {
@@ -613,10 +649,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       {existingDocuments.length > 0 && (
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Existing Documents ({existingDocuments.filter(d => !d.markedForDeletion).length})
-            {existingDocuments.some(d => d.markedForDeletion) && (
+            Existing Documents (
+            {existingDocuments.filter((d) => !d.markedForDeletion).length})
+            {existingDocuments.some((d) => d.markedForDeletion) && (
               <span className="text-red-500 text-xs ml-2">
-                ({existingDocuments.filter(d => d.markedForDeletion).length} marked for deletion)
+                ({existingDocuments.filter((d) => d.markedForDeletion).length}{" "}
+                marked for deletion)
               </span>
             )}
           </label>
@@ -624,21 +662,29 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             {existingDocuments.map((doc, index) => (
               <div
                 key={index}
-                className={`border rounded-lg p-3 transition-all ${doc.markedForDeletion
-                  ? 'bg-red-50 border-red-300 opacity-60'
-                  : 'bg-gray-50 border-gray-200'
-                  }`}
+                className={`border rounded-lg p-3 transition-all ${
+                  doc.markedForDeletion
+                    ? "bg-red-50 border-red-300 opacity-60"
+                    : "bg-gray-50 border-gray-200"
+                }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     <FileOutlined
-                      className={doc.markedForDeletion ? "text-red-400" : "text-green-600"}
+                      className={
+                        doc.markedForDeletion
+                          ? "text-red-400"
+                          : "text-green-600"
+                      }
                     />
                     <div className="min-w-0 flex-1">
-                      <p className={`text-sm font-medium truncate ${doc.markedForDeletion
-                        ? "text-red-700 line-through"
-                        : "text-gray-900"
-                        }`}>
+                      <p
+                        className={`text-sm font-medium truncate ${
+                          doc.markedForDeletion
+                            ? "text-red-700 line-through"
+                            : "text-gray-900"
+                        }`}
+                      >
                         {doc.file_name}
                       </p>
                       {doc.markedForDeletion && (
@@ -651,12 +697,21 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                   <button
                     onClick={() => handleToggleExistingDocumentDeletion(index)}
                     disabled={isSaving}
-                    className={`p-2 rounded transition-colors flex-shrink-0 ml-3 ${doc.markedForDeletion
-                      ? "text-blue-600 hover:bg-blue-50"
-                      : "text-red-500 hover:bg-red-50"
-                      }`}
-                    aria-label={doc.markedForDeletion ? "Restore document" : "Remove document"}
-                    title={doc.markedForDeletion ? "Restore document" : "Remove document"}
+                    className={`p-2 rounded transition-colors flex-shrink-0 ml-3 ${
+                      doc.markedForDeletion
+                        ? "text-blue-600 hover:bg-blue-50"
+                        : "text-red-500 hover:bg-red-50"
+                    }`}
+                    aria-label={
+                      doc.markedForDeletion
+                        ? "Restore document"
+                        : "Remove document"
+                    }
+                    title={
+                      doc.markedForDeletion
+                        ? "Restore document"
+                        : "Remove document"
+                    }
                   >
                     {doc.markedForDeletion ? (
                       <span className="text-sm font-medium">Restore</span>
@@ -694,8 +749,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               <div className="flex-1">
                 <input
                   type="file"
-                  accept={ALLOWED_EXTENSIONS.join(',')}
-                  onChange={(e) => handleDocumentFileChange(doc.id, e.target.files?.[0] || null)}
+                  accept={ALLOWED_EXTENSIONS.join(",")}
+                  onChange={(e) =>
+                    handleDocumentFileChange(
+                      doc.id,
+                      e.target.files?.[0] || null
+                    )
+                  }
                   disabled={isSaving}
                   className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                 />
@@ -717,13 +777,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </div>
         ))}
         <p className="text-xs text-gray-500">
-          Max 10 new files. Allowed: {ALLOWED_EXTENSIONS.join(', ')} (Max {MAX_FILE_SIZE / (1024 * 1024)}MB each)
+          Max 10 new files. Allowed: {ALLOWED_EXTENSIONS.join(", ")} (Max{" "}
+          {MAX_FILE_SIZE / (1024 * 1024)}MB each)
         </p>
       </div>
 
       {/* Priority */}
       <div ref={priorityRefEdit}>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Priority
+        </label>
         <Select
           options={priorityOptions}
           value={priorityOptions.find((p) => p.value === priority) || null}
@@ -734,8 +797,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           onMenuOpen={() => {
             setTimeout(() => {
               priorityRefEdit.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
+                behavior: "smooth",
+                block: "center",
               });
             }, 100);
           }}
@@ -744,7 +807,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Notes */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Notes
+        </label>
         <TextField
           id="notes-edit"
           multiple={true}
@@ -771,10 +836,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           options={activityTypeOptions}
           value={
             activityTypeOptions.find((t) => t.value === activityType) ||
-            (activityType ? {
-              value: activityType,
-              label: activityType
-            } : null)
+            (activityType
+              ? {
+                  value: activityType,
+                  label: activityType,
+                }
+              : null)
           }
           onChange={(selected: any) => {
             if (selected) {
@@ -854,8 +921,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               <div className="flex-1">
                 <input
                   type="file"
-                  accept={ALLOWED_EXTENSIONS.join(',')}
-                  onChange={(e) => handleDocumentFileChange(doc.id, e.target.files?.[0] || null)}
+                  accept={ALLOWED_EXTENSIONS.join(",")}
+                  onChange={(e) =>
+                    handleDocumentFileChange(
+                      doc.id,
+                      e.target.files?.[0] || null
+                    )
+                  }
                   disabled={isSaving}
                   className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                 />
@@ -877,13 +949,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </div>
         ))}
         <p className="text-xs text-gray-500">
-          Max 10 files. Allowed: {ALLOWED_EXTENSIONS.join(', ')} (Max {MAX_FILE_SIZE / (1024 * 1024)}MB each)
+          Max 10 files. Allowed: {ALLOWED_EXTENSIONS.join(", ")} (Max{" "}
+          {MAX_FILE_SIZE / (1024 * 1024)}MB each)
         </p>
       </div>
 
       {/* Priority */}
       <div ref={priorityRefAdd}>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Priority
+        </label>
         <Select
           options={priorityOptions}
           value={priorityOptions.find((p) => p.value === priority) || null}
@@ -893,8 +968,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           onMenuOpen={() => {
             setTimeout(() => {
               priorityRefAdd.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
+                behavior: "smooth",
+                block: "center",
               });
             }, 100);
           }}
@@ -927,7 +1002,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             title={getSubmitButtonTitle()}
             onClick={mode === "detail" ? handleClose : handleSubmit}
             disabled={mode !== "detail" && (!isFormValid() || isSaving)}
-            endIcon={isSaving ? <LoadingOutlined className="animate-spin" /> : null}
+            endIcon={
+              isSaving ? <LoadingOutlined className="animate-spin" /> : null
+            }
             className="px-6 py-2"
           />
         </div>

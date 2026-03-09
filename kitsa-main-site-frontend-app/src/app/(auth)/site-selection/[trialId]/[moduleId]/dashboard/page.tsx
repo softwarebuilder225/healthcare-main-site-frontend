@@ -1,7 +1,12 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined, LoadingOutlined, FileTextOutlined, SendOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  LoadingOutlined,
+  FileTextOutlined,
+  SendOutlined,
+} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -43,7 +48,9 @@ export default function SiteSelectionDashboardPage() {
   const siteSelectionTrialId = params.trialId as string;
   const siteSelectionModuleId = params.moduleId as string;
 
-  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
+  const [trialDetails, setTrialDetails] = useState<
+    (MyTrial & { id?: number }) | null
+  >(null);
 
   const FILTERS_STORAGE_KEY = "site-selection-dashboard-table-filters";
 
@@ -69,7 +76,9 @@ export default function SiteSelectionDashboardPage() {
   };
 
   // Load Site Feasibility app config on page load and log it
-  const [siteFeasibilityApp, setSiteFeasibilityApp] = useState<any | null>(null);
+  const [siteFeasibilityApp, setSiteFeasibilityApp] = useState<any | null>(
+    null
+  );
   const loggedSifeConfigRef = useRef(false);
 
   const fetchSiteFeasibilityApp = async () => {
@@ -154,7 +163,7 @@ export default function SiteSelectionDashboardPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -190,9 +199,10 @@ export default function SiteSelectionDashboardPage() {
     useState(false);
   const [isSendingFeasibilityForm, setIsSendingFeasibilityForm] =
     useState(false);
-  const [selectedFeasibilityForm, setSelectedFeasibilityForm] = useState<
-    { label: string; value: string } | null
-  >(null);
+  const [selectedFeasibilityForm, setSelectedFeasibilityForm] = useState<{
+    label: string;
+    value: string;
+  } | null>(null);
 
   // Add New Site Modal State
   const [showAddSiteModal, setShowAddSiteModal] = useState(false);
@@ -314,7 +324,9 @@ export default function SiteSelectionDashboardPage() {
             setFilters((prev) =>
               prev.map((f) => {
                 if (f.key !== "tags") return f;
-                const existing = new Set(f.options?.map((o: any) => o.value) || []);
+                const existing = new Set(
+                  f.options?.map((o: any) => o.value) || []
+                );
                 const merged = [...(f.options || [])];
                 newTags.forEach((tag) => {
                   if (!existing.has(tag)) {
@@ -424,7 +436,7 @@ export default function SiteSelectionDashboardPage() {
           fetchTrialDetail(),
           fetchSiteSelectionSites(),
           fetchFilterValues(),
-          fetchSiteFeasibilityApp()
+          fetchSiteFeasibilityApp(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -469,8 +481,11 @@ export default function SiteSelectionDashboardPage() {
       .filter((n) => Number.isFinite(n));
   }, [selectedRows]);
 
-  const [feasibilityForms, setFeasibilityForms] = useState<FeasibilityFormOrgListItem[]>([]);
-  const [isLoadingFeasibilityForms, setIsLoadingFeasibilityForms] = useState(false);
+  const [feasibilityForms, setFeasibilityForms] = useState<
+    FeasibilityFormOrgListItem[]
+  >([]);
+  const [isLoadingFeasibilityForms, setIsLoadingFeasibilityForms] =
+    useState(false);
 
   useEffect(() => {
     const site_selection_id = Number(siteSelectionModuleId);
@@ -482,6 +497,7 @@ export default function SiteSelectionDashboardPage() {
       setIsLoadingFeasibilityForms(true);
       try {
         const resp = await listFeasibilityFormOrg({
+          trial_id: parseInt(siteSelectionTrialId),
           site_selection_id,
           status: ["active"],
           limit: 1000,
@@ -491,7 +507,9 @@ export default function SiteSelectionDashboardPage() {
         });
 
         if (cancelled) return;
-        setFeasibilityForms((resp?.forms || []) as FeasibilityFormOrgListItem[]);
+        setFeasibilityForms(
+          (resp?.forms || []) as FeasibilityFormOrgListItem[]
+        );
       } catch (err: any) {
         console.error(err?.message || "Failed to load feasibility forms");
         if (cancelled) return;
@@ -542,6 +560,8 @@ export default function SiteSelectionDashboardPage() {
       await Promise.all(
         selectedSiteSelectionSiteIds.map((site_selection_site_id) =>
           addSiteSelectionActivity({
+            trial_id: parseInt(siteSelectionTrialId),
+            site_selection_id: parseInt(siteSelectionModuleId),
             site_selection_site_id,
             activity_type: "send_feasibility_form",
             activity_detail: `Send feasibility form: ${selectedFeasibilityForm.label}`,
@@ -861,9 +881,9 @@ export default function SiteSelectionDashboardPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-          ...f,
-          value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-        }
+            ...f,
+            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
         : f
     );
     setFilters(newFilters);
@@ -934,24 +954,26 @@ export default function SiteSelectionDashboardPage() {
   const tableButtons = [
     ...(isKitsaAdmin
       ? [
-        {
-          type: "ActionButton",
-          title: "Actions",
-          menuItems: feasibilityMenuItems,
-          defaultSelected: "send-feasibility-form",
-        },
-        {
-          onClick: () => {
-            router.push(`/site-selection/${siteSelectionTrialId}/${siteSelectionModuleId}/site-agent`);
-            // router.push(
-            //   `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
-            // );
+          {
+            type: "ActionButton",
+            title: "Actions",
+            menuItems: feasibilityMenuItems,
+            defaultSelected: "send-feasibility-form",
           },
-          ariaLabel: "site-agent",
-          title: "Site Agent",
-          variant: "secondary" as const,
-        },
-      ]
+          {
+            onClick: () => {
+              router.push(
+                `/site-selection/${siteSelectionTrialId}/${siteSelectionModuleId}/site-agent`
+              );
+              // router.push(
+              //   `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
+              // );
+            },
+            ariaLabel: "site-agent",
+            title: "Site Agent",
+            variant: "secondary" as const,
+          },
+        ]
       : []),
     {
       type: "ActionButton",
@@ -964,7 +986,11 @@ export default function SiteSelectionDashboardPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: trialDetails?.trial_id || trialDetails?.trial_display_id || siteSelectionTrialId || "...",
+      title:
+        trialDetails?.trial_id ||
+        trialDetails?.trial_display_id ||
+        siteSelectionTrialId ||
+        "...",
     },
   ];
 
@@ -995,7 +1021,8 @@ export default function SiteSelectionDashboardPage() {
       await fetchSiteSelectionSites();
 
       showSuccessToast(
-        `Successfully deleted site "${siteToDelete.site?.name || "Unknown Site"
+        `Successfully deleted site "${
+          siteToDelete.site?.name || "Unknown Site"
         }".`
       );
     } catch (error: any) {
@@ -1013,9 +1040,7 @@ export default function SiteSelectionDashboardPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          links={breadcrumbLinks}
-        />
+        <Breadcrumbs links={breadcrumbLinks} />
 
         {/* Trial Header Section with Statistics */}
         <div className="grid grid-cols-12 gap-4 mb-6">
@@ -1090,7 +1115,8 @@ export default function SiteSelectionDashboardPage() {
         description={
           <div className="space-y-3">
             <div className="text-sm text-gray-700">
-              Select the feasibility form to send to {selectedSiteSelectionSiteIds.length} site(s).
+              Select the feasibility form to send to{" "}
+              {selectedSiteSelectionSiteIds.length} site(s).
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 block mb-2">
@@ -1100,7 +1126,11 @@ export default function SiteSelectionDashboardPage() {
                 options={feasibilityFormOptions}
                 value={selectedFeasibilityForm}
                 onChange={(val) => setSelectedFeasibilityForm(val as any)}
-                placeholder={isLoadingFeasibilityForms ? "Loading forms..." : "Select a form..."}
+                placeholder={
+                  isLoadingFeasibilityForms
+                    ? "Loading forms..."
+                    : "Select a form..."
+                }
                 isClearable={true}
               />
             </div>

@@ -26,7 +26,6 @@ import { uid } from "@/types/form-builder";
 
 import { FormPreviewModal } from "./[form_uq_id]/form-builder/FormPreviewModal";
 
-
 export default function SiteFeasibilityForms() {
   const router = useRouter();
   const params = useParams();
@@ -42,17 +41,26 @@ export default function SiteFeasibilityForms() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewTitle, setPreviewTitle] = useState("");
   const [previewSteps, setPreviewSteps] = useState<
-    Array<{ id: string; heading: string; subheading: string; items: BuiltItem[] }>
+    Array<{
+      id: string;
+      heading: string;
+      subheading: string;
+      items: BuiltItem[];
+    }>
   >([]);
-  const [loadingPreviewFormId, setLoadingPreviewFormId] = useState<string | null>(null);
+  const [loadingPreviewFormId, setLoadingPreviewFormId] = useState<
+    string | null
+  >(null);
   const [deletingFormId, setDeletingFormId] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [formToDelete, setFormToDelete] = useState<FeasibilityFormOrgListItem | null>(null);
+  const [formToDelete, setFormToDelete] =
+    useState<FeasibilityFormOrgListItem | null>(null);
 
   const stats = useMemo(() => {
     const totalForms = forms.length;
     const byStatus = (status: string) =>
-      forms.filter((f) => String(f.status || "").toLowerCase() === status).length;
+      forms.filter((f) => String(f.status || "").toLowerCase() === status)
+        .length;
     const active = byStatus("active");
     const drafts = byStatus("draft");
     const completed = byStatus("completed");
@@ -96,19 +104,30 @@ export default function SiteFeasibilityForms() {
   const toTextFieldInputType = (rawType: any, raw: any): "text" | "number" => {
     const t = String(rawType || "").toLowerCase();
     if (t === "number") return "number";
-    const candidate = String(raw?.inputType ?? raw?.input_type ?? "").toLowerCase();
+    const candidate = String(
+      raw?.inputType ?? raw?.input_type ?? ""
+    ).toLowerCase();
     if (candidate === "number") return "number";
     return "text";
   };
 
   const buildPreviewStepsFromFormStructure = (form_structure: any) => {
     const stepsRaw =
-      (form_structure && Array.isArray(form_structure.steps) && form_structure.steps) ||
-      (form_structure && Array.isArray(form_structure.workflow) && form_structure.workflow) ||
+      (form_structure &&
+        Array.isArray(form_structure.steps) &&
+        form_structure.steps) ||
+      (form_structure &&
+        Array.isArray(form_structure.workflow) &&
+        form_structure.workflow) ||
       [];
 
     if (!Array.isArray(stepsRaw) || stepsRaw.length === 0) {
-      return [] as Array<{ id: string; heading: string; subheading: string; items: BuiltItem[] }>;
+      return [] as Array<{
+        id: string;
+        heading: string;
+        subheading: string;
+        items: BuiltItem[];
+      }>;
     }
 
     return stepsRaw.map((s: any) => {
@@ -123,21 +142,23 @@ export default function SiteFeasibilityForms() {
         [];
 
       const items: BuiltItem[] = fieldsRaw.map((f: any) => {
-        const type = toPaletteType(f?.type ?? f?.field_type ?? f?.question_type);
+        const type = toPaletteType(
+          f?.type ?? f?.field_type ?? f?.question_type
+        );
         const key = String(
           f?.key ||
-          f?.id ||
-          f?.question_id ||
-          f?.questionId ||
-          `${type}_${uid()}`
+            f?.id ||
+            f?.question_id ||
+            f?.questionId ||
+            `${type}_${uid()}`
         );
 
         const optionsRaw = f?.items ?? f?.options;
         const itemsList = Array.isArray(optionsRaw)
           ? optionsRaw.map((x: any) => String(x ?? "")).filter(Boolean)
           : Array.isArray(optionsRaw?.items)
-            ? optionsRaw.items.map((x: any) => String(x ?? "")).filter(Boolean)
-            : undefined;
+          ? optionsRaw.items.map((x: any) => String(x ?? "")).filter(Boolean)
+          : undefined;
 
         const requiredFromRules = Boolean(f?.validation_rules?.required);
 
@@ -145,7 +166,13 @@ export default function SiteFeasibilityForms() {
           id: uid(),
           key,
           type,
-          inputType: type === "text_field" ? toTextFieldInputType(f?.type ?? f?.field_type ?? f?.question_type, f) : undefined,
+          inputType:
+            type === "text_field"
+              ? toTextFieldInputType(
+                  f?.type ?? f?.field_type ?? f?.question_type,
+                  f
+                )
+              : undefined,
           title: String(f?.title || f?.label || f?.question_text || key),
           label: String(f?.label || f?.title || f?.question_text || ""),
           placeholder: String(f?.placeholder || ""),
@@ -233,7 +260,10 @@ export default function SiteFeasibilityForms() {
       accessor: "status",
       sortable: true,
       renderCell: (row: FeasibilityFormOrgListItem) => {
-        const updateStatusAndRefresh = async (payload: { form_uq_id: string; status: string }) => {
+        const updateStatusAndRefresh = async (payload: {
+          form_uq_id: string;
+          status: string;
+        }) => {
           const res = await updateFeasibilityFormOrg(payload.form_uq_id, {
             status: payload.status,
           });
@@ -281,7 +311,9 @@ export default function SiteFeasibilityForms() {
   ];
 
   const [loading, setLoading] = useState(false);
-  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
+  const [trialDetails, setTrialDetails] = useState<
+    (MyTrial & { id?: number }) | null
+  >(null);
   const [formsError, setFormsError] = useState<string | null>(null);
 
   const closeCreateModal = () => {
@@ -298,7 +330,8 @@ export default function SiteFeasibilityForms() {
     setIsCreatingForm(true);
     try {
       const created = await addFeasibilityFormOrg({
-        site_selection_id: parseInt(moduleId),
+        module_id: parseInt(moduleId),
+        trial_id: parseInt(trialId),
         title,
       });
 
@@ -333,6 +366,7 @@ export default function SiteFeasibilityForms() {
     setFormsError(null);
     try {
       const resp = await listFeasibilityFormOrg({
+        trial_id: parseInt(trialId),
         site_selection_id: parseInt(moduleId),
         limit: 1000,
         page: 0,
@@ -365,7 +399,11 @@ export default function SiteFeasibilityForms() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId || "...",
+      title:
+        trialDetails?.trial_id ||
+        trialDetails?.trial_display_id ||
+        trialId ||
+        "...",
       to: `/site-selection/${trialId}/${moduleId}/dashboard`,
     },
     {
@@ -375,9 +413,7 @@ export default function SiteFeasibilityForms() {
 
   return (
     <div className="flex-1 min-h-0">
-      <Breadcrumbs
-        links={breadcrumbLinks}
-      />
+      <Breadcrumbs links={breadcrumbLinks} />
       {formToDelete ? (
         <ConfirmModal
           isOpen={showDeleteModal}
@@ -390,9 +426,12 @@ export default function SiteFeasibilityForms() {
           description={
             <div>
               <div>
-                Are you sure you want to delete <span className="font-semibold">{formToDelete.title}</span>?
+                Are you sure you want to delete{" "}
+                <span className="font-semibold">{formToDelete.title}</span>?
               </div>
-              <div className="mt-2 text-sm text-gray-600">This action cannot be undone.</div>
+              <div className="mt-2 text-sm text-gray-600">
+                This action cannot be undone.
+              </div>
             </div>
           }
           confirmText={deletingFormId ? "Deleting..." : "Delete"}
@@ -460,7 +499,8 @@ export default function SiteFeasibilityForms() {
           Site Feasibility Forms
         </h2>
         <p className="text-sm text-gray-600 mt-1">
-          Create and manage feasibility questionnaires to assess site eligibility
+          Create and manage feasibility questionnaires to assess site
+          eligibility
         </p>
       </div>
 
@@ -469,19 +509,31 @@ export default function SiteFeasibilityForms() {
         <div className="col-span-12">
           <div className="grid grid-cols-4 gap-4 w-full">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-blue-600">{stats.totalForms}</div>
-              <div className="text-sm text-blue-600 font-medium">Total Forms</div>
+              <div className="text-2xl font-bold text-blue-600">
+                {stats.totalForms}
+              </div>
+              <div className="text-sm text-blue-600 font-medium">
+                Total Forms
+              </div>
             </div>
             <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-indigo-600">{stats.active}</div>
+              <div className="text-2xl font-bold text-indigo-600">
+                {stats.active}
+              </div>
               <div className="text-sm text-indigo-600 font-medium">Active</div>
             </div>
             <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-green-600">{stats.completed}</div>
-              <div className="text-sm text-green-600 font-medium">Completed</div>
+              <div className="text-2xl font-bold text-green-600">
+                {stats.completed}
+              </div>
+              <div className="text-sm text-green-600 font-medium">
+                Completed
+              </div>
             </div>
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-yellow-600">{stats.drafts}</div>
+              <div className="text-2xl font-bold text-yellow-600">
+                {stats.drafts}
+              </div>
               <div className="text-sm text-yellow-600 font-medium">Drafts</div>
             </div>
           </div>
@@ -492,9 +544,7 @@ export default function SiteFeasibilityForms() {
       <div className="border border-gray-200 rounded-lg p-4">
         <div className="flex justify-between items-center">
           <div className="flex-shrink-0">
-            <h2 className="text font-medium text-gray-800">
-              Your Forms
-            </h2>
+            <h2 className="text font-medium text-gray-800">Your Forms</h2>
             <p className="text-xs text-gray-600 mt-1">
               Click on a form to edit
             </p>
@@ -519,12 +569,12 @@ export default function SiteFeasibilityForms() {
             data={forms as any}
             loading={loading}
             filters={[]}
-            onFilterChange={() => { }}
-            onApplyFilters={() => { }}
-            onResetFilters={() => { }}
-            onRemoveFilter={() => { }}
+            onFilterChange={() => {}}
+            onApplyFilters={() => {}}
+            onResetFilters={() => {}}
+            onRemoveFilter={() => {}}
             searchPlaceholder="Search forms..."
-            onSearch={() => { }}
+            onSearch={() => {}}
             isColumnVisibilityEnabled={true}
           />
         </div>
