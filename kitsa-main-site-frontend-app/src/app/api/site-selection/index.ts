@@ -49,12 +49,14 @@ const deleteSiteSelectionTeamMemberSchema = Yup.object().shape({
 
 const addSiteToSiteSelectionSchema = Yup.object().shape({
   site_selection_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   site_ids: Yup.array().of(Yup.number().required()).required(),
   status: Yup.string().optional(),
 });
 
 const siteSelectionSitesListSchema = Yup.object().shape({
   site_selection_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   status: Yup.array().of(Yup.string()).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
@@ -73,6 +75,7 @@ const siteSelectionSitesListSchema = Yup.object().shape({
 const updateSiteSelectionSiteSchema = Yup.object().shape({
   site_selection_id: Yup.number().required(),
   site_selection_site_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   tags: Yup.array().of(Yup.string()).optional(),
   status: Yup.string().optional(),
   notes: Yup.string().optional(),
@@ -80,6 +83,7 @@ const updateSiteSelectionSiteSchema = Yup.object().shape({
 
 const deleteSiteSelectionSiteSchema = Yup.object().shape({
   site_selection_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   site_selection_site_ids: Yup.array().of(Yup.number().required()).required(),
 });
 
@@ -105,12 +109,14 @@ const deleteSiteSelectionActivitySchema = Yup.object().shape({
 
 const getSiteSelectionActivitiesSchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
   page: Yup.number().optional().default(0),
   page_size: Yup.number().optional().default(25),
-  activity_type: Yup.string().optional(),
-  priority: Yup.string().optional(),
+  activity_type: Yup.array().of(Yup.string()).optional(),
+  priority: Yup.array().of(Yup.string()).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
-  search: Yup.string().optional(),
+  notes: Yup.string().optional(),
 });
 
 // Feasibility form question bank definitions (global)
@@ -465,12 +471,14 @@ interface DeleteSiteSelectionTeamMemberData {
 
 interface AddSiteToSiteSelectionData {
   site_selection_id: number;
+  trial_id: number;
   site_ids: number[];
   status?: string;
 }
 
 interface SiteSelectionSitesListData {
   site_selection_id: number;
+  trial_id: number;
   status?: string[];
   tags?: string[];
   notes?: string;
@@ -489,6 +497,7 @@ interface SiteSelectionSitesListData {
 interface UpdateSiteSelectionSiteData {
   site_selection_id: number;
   site_selection_site_id: number;
+  trial_id: number;
   tags?: string[];
   status?: string;
   notes?: string;
@@ -496,6 +505,7 @@ interface UpdateSiteSelectionSiteData {
 
 interface DeleteSiteSelectionSiteData {
   site_selection_id: number;
+  trial_id: number;
   site_selection_site_ids: number[];
 }
 
@@ -518,12 +528,14 @@ interface DeleteSiteSelectionActivityData {
 
 interface GetSiteSelectionActivitiesData {
   site_selection_site_id: number;
+  trial_id: number;
+  module_id: number;
   page?: number;
   page_size?: number;
-  activity_type?: string;
-  priority?: string;
+  activity_type?: string[];
+  priority?: string[];
   tags?: string[];
-  search?: string;
+  notes?: string;
   sort_by?: string;
   sort_dir?: string;
 }
@@ -1294,16 +1306,20 @@ export const addSiteToSiteSelection = async (
 ) => {
   try {
     await addSiteToSiteSelectionSchema.validate(data);
-    const { site_selection_id, site_ids, status } = data;
+    const { site_selection_id, trial_id, site_ids, status } = data;
     const response = await apbApiClient.post(
       `/site-selection/sites/add/${site_selection_id}`,
       {
-        site_selection_id,
+        // Pydantic requires these fields in the body; backend overrides them from user_context / path / query
+        user_id: 0,
+        org_id: 0,
+        trial_id,
+        module_id: site_selection_id,
         site_ids,
-        status,
-        // The backend expects these fields in the body even though they're set server-side
-        org_id: 0, // Will be overridden by backend
-        user_id: 0, // Will be overridden by backend
+        ...(status ? { status } : {}),
+      },
+      {
+        params: { trial_id },
       }
     );
 
@@ -1330,14 +1346,27 @@ export const getSiteSelectionSites = async (
 ) => {
   try {
     await siteSelectionSitesListSchema.validate(data);
-    const { site_selection_id, ...queryParams } = data;
+    const {
+      site_selection_id,
+      trial_id,
+      status,
+      tags,
+      conditions,
+      sponsors,
+      ...rest
+    } = data;
     const response = await apbApiClient.get(
       `/site-selection/sites/list/${site_selection_id}`,
       {
         params: {
-          ...queryParams,
-          sort_by: queryParams.sort_by || "created_at",
-          sort_dir: queryParams.sort_dir || "desc",
+          ...rest,
+          trial_id,
+          sort_by: rest.sort_by || "created_at",
+          sort_dir: rest.sort_dir || "desc",
+          ...(status && status.length > 0 ? { "status[]": status } : {}),
+          ...(tags && tags.length > 0 ? { "tags[]": tags } : {}),
+          ...(conditions && conditions.length > 0 ? { "conditions[]": conditions } : {}),
+          ...(sponsors && sponsors.length > 0 ? { "sponsors[]": sponsors } : {}),
         },
       }
     );
@@ -1365,13 +1394,20 @@ export const updateSiteSelectionSite = async (
 ) => {
   try {
     await updateSiteSelectionSiteSchema.validate(data);
-    const { site_selection_id, site_selection_site_id, ...updateData } = data;
+    const { site_selection_id, site_selection_site_id, trial_id, ...updateData } = data;
     const response = await apbApiClient.patch(
       `/site-selection/sites/update/${site_selection_id}/${site_selection_site_id}`,
       {
-        site_selection_id,
+        // Pydantic requires these fields in the body; backend overrides them from user_context / path / query
+        user_id: 0,
+        org_id: 0,
+        trial_id,
+        module_id: site_selection_id,
         site_selection_site_id,
         ...updateData,
+      },
+      {
+        params: { trial_id },
       }
     );
 
@@ -1398,16 +1434,20 @@ export const deleteSiteFromSiteSelection = async (
 ) => {
   try {
     await deleteSiteSelectionSiteSchema.validate(data);
-    const { site_selection_id, site_selection_site_ids } = data;
+    const { site_selection_id, trial_id, site_selection_site_ids } = data;
 
-    const response = await apbApiClient.post(
-      // Changed from .request to .post
-      `/site-selection/delete/${site_selection_id}`,
+    const response = await apbApiClient.delete(
+      `/site-selection/sites/delete/${site_selection_id}`,
       {
-        site_selection_site_ids,
-        user_id: 0,
-        org_id: 0,
-        site_selection_id: site_selection_id,
+        data: {
+          // Pydantic requires these fields in the body; backend overrides them from user_context / path / query
+          user_id: 0,
+          org_id: 0,
+          trial_id,
+          module_id: site_selection_id,
+          site_selection_site_ids,
+        },
+        params: { trial_id },
       }
     );
 
@@ -1503,6 +1543,8 @@ export const getSiteSelectionActivities = async (
     await getSiteSelectionActivitiesSchema.validate(data);
     const {
       site_selection_site_id,
+      trial_id,
+      module_id,
       page = 0,
       page_size = 25,
       sort_by = "created_at",
@@ -1510,10 +1552,13 @@ export const getSiteSelectionActivities = async (
       activity_type,
       priority,
       tags,
+      notes,
     } = data;
 
-    // Build params object, using array params for activity_type, priority, tags[]
+    // Build params object — trial_id and module_id are required by the backend
     const params: Record<string, any> = {
+      trial_id,
+      module_id,
       page,
       page_size,
       sort_by,
@@ -1521,13 +1566,16 @@ export const getSiteSelectionActivities = async (
     };
 
     if (activity_type && activity_type.length > 0) {
-      params.activity_type = activity_type; // Axios will serialize as repeated params
+      params.activity_type = activity_type; // Axios serializes as repeated params
     }
     if (priority && priority.length > 0) {
       params.priority = priority;
     }
     if (tags && tags.length > 0) {
-      params["tags[]"] = tags; // Use brackets for tags[]
+      params["tags[]"] = tags;
+    }
+    if (notes) {
+      params.notes = notes;
     }
 
     const response = await apbApiClient.get(

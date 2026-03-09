@@ -12,7 +12,7 @@ import {
 } from "@ant-design/icons";
 
 import type { BuiltItem } from "@/types/form-builder";
-import { Toggle } from "../site-selection/[uqId]/dashboard/site-feasibility-forms/[form_uq_id]/form-builder/FormBuilderParts";
+import { Toggle } from "../site-selection/[trialId]/[moduleId]/site-feasibility-forms/[form_uq_id]/form-builder/FormBuilderParts";
 
 type BuiltFormValues = Record<string, string | boolean | string[] | null>;
 

@@ -34,6 +34,7 @@ interface AddNewSiteModalProps {
   isOpen: boolean;
   onClose: () => void;
   siteSelectionId: string;
+  trialId: string;
   onSiteAdded: () => void;
 }
 
@@ -41,6 +42,7 @@ export default function AddNewSiteModal({
   isOpen,
   onClose,
   siteSelectionId,
+  trialId,
   onSiteAdded,
 }: AddNewSiteModalProps) {
   const [isSaving, setIsSaving] = useState(false);
@@ -307,6 +309,7 @@ export default function AddNewSiteModal({
 
       await addSiteToSiteSelection({
         site_selection_id: parseInt(siteSelectionId),
+        trial_id: parseInt(trialId),
         site_ids: siteIds,
         status: "shortlisted",
       });

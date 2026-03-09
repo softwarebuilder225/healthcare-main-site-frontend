@@ -22,14 +22,15 @@ import {
   updateSiteSelectionSite,
   addSiteSelectionActivity,
   deleteSiteFromSiteSelection,
-  getSiteSelectionDetail,
   getSiteSelectionStatistics,
   listFeasibilityFormOrg,
   addFeasibilityFormSent,
   type FeasibilityFormOrgListItem,
 } from "@/app/api/site-selection";
 import { updateOrganizationAppAccess } from "@/app/api/organization";
+import { getTrialDetail } from "@/app/api/my-trials/apb";
 import { convertSingleOptions } from "@/utils";
+import type { MyTrial } from "@/types/my-trials";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import AddNewSiteModal from "./AddNewSiteModal";
@@ -39,7 +40,10 @@ import Select from "@/components/ui/Select";
 export default function SiteSelectionDashboardPage() {
   const router = useRouter();
   const params = useParams();
-  const siteSelectionId = params.uqId as string;
+  const siteSelectionTrialId = params.trialId as string;
+  const siteSelectionModuleId = params.moduleId as string;
+
+  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
 
   const FILTERS_STORAGE_KEY = "site-selection-dashboard-table-filters";
 
@@ -54,6 +58,15 @@ export default function SiteSelectionDashboardPage() {
       return false;
     }
   }, [userData]);
+
+  const fetchTrialDetail = async () => {
+    try {
+      const responseData = await getTrialDetail(parseInt(siteSelectionTrialId));
+      setTrialDetails(responseData);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial detail");
+    }
+  };
 
   // Load Site Feasibility app config on page load and log it
   const [siteFeasibilityApp, setSiteFeasibilityApp] = useState<any | null>(null);
@@ -148,7 +161,6 @@ export default function SiteSelectionDashboardPage() {
   });
 
   const [sites, setSites] = useState<SiteSelectionSiteRecord[]>([]);
-  const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
 
   // Statistics
   const [statistics, setStatistics] = useState({
@@ -266,8 +278,9 @@ export default function SiteSelectionDashboardPage() {
             row={row}
             api={updateStatusAndRefresh}
             buildPayload={(row, status) => ({
-              site_selection_id: parseInt(siteSelectionId),
+              site_selection_id: parseInt(siteSelectionModuleId),
               site_selection_site_id: row.id,
+              trial_id: parseInt(siteSelectionTrialId),
               status,
             })}
             className="min-w-[120px]"
@@ -285,8 +298,9 @@ export default function SiteSelectionDashboardPage() {
           row={row}
           api={updateSiteSelectionSite}
           buildPayload={(row: any, tags: any) => ({
-            site_selection_id: parseInt(siteSelectionId),
+            site_selection_id: parseInt(siteSelectionModuleId),
             site_selection_site_id: row.id,
+            trial_id: parseInt(siteSelectionTrialId),
             tags: tags,
           })}
           tagOptions={
@@ -294,7 +308,23 @@ export default function SiteSelectionDashboardPage() {
               .find((f) => f.key === "tags")
               ?.options?.map((option) => option.value) || []
           }
-          onSave={onEdit}
+          onSave={(newTags) => {
+            onEdit(newTags);
+            // Merge any newly created tags into the filter options
+            setFilters((prev) =>
+              prev.map((f) => {
+                if (f.key !== "tags") return f;
+                const existing = new Set(f.options?.map((o: any) => o.value) || []);
+                const merged = [...(f.options || [])];
+                newTags.forEach((tag) => {
+                  if (!existing.has(tag)) {
+                    merged.push({ value: tag, label: tag });
+                  }
+                });
+                return { ...f, options: merged };
+              })
+            );
+          }}
           value={row.tags || []}
         />
       ),
@@ -310,8 +340,9 @@ export default function SiteSelectionDashboardPage() {
           value={value}
           api={updateSiteSelectionSite}
           buildPayload={(row: any, notes) => ({
-            site_selection_id: parseInt(siteSelectionId),
+            site_selection_id: parseInt(siteSelectionModuleId),
             site_selection_site_id: row.id,
+            trial_id: parseInt(siteSelectionTrialId),
             notes,
           })}
           onSave={onEdit}
@@ -325,7 +356,7 @@ export default function SiteSelectionDashboardPage() {
       accessor: "action",
       renderCell: (row: any) => {
         const siteName = row.site?.name || "";
-        const trialId = siteSelectionDetails?.trial_id || "N/A";
+        const trialId = siteSelectionTrialId || "N/A";
         const kitsaId = row.site?.kitsa_id || "N/A";
         const profileId = row.site?.profile_id || row.site?.id;
         const siteId = row.site_id;
@@ -365,7 +396,7 @@ export default function SiteSelectionDashboardPage() {
                   JSON.stringify(siteData)
                 );
                 router.push(
-                  `/site-selection/${siteSelectionId}/dashboard/${row.id}/feasibility`
+                  `/site-selection/${siteSelectionTrialId}/${siteSelectionModuleId}/dashboard/${row.id}/feasibility`
                 );
               }}
             />
@@ -390,8 +421,8 @@ export default function SiteSelectionDashboardPage() {
       setLoading(true);
       try {
         await Promise.all([
+          fetchTrialDetail(),
           fetchSiteSelectionSites(),
-          fetchSiteSelectionDetails(),
           fetchFilterValues(),
           fetchSiteFeasibilityApp()
         ]);
@@ -442,7 +473,7 @@ export default function SiteSelectionDashboardPage() {
   const [isLoadingFeasibilityForms, setIsLoadingFeasibilityForms] = useState(false);
 
   useEffect(() => {
-    const site_selection_id = Number(siteSelectionId);
+    const site_selection_id = Number(siteSelectionModuleId);
     if (!Number.isFinite(site_selection_id)) return;
 
     let cancelled = false;
@@ -475,7 +506,7 @@ export default function SiteSelectionDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [siteSelectionId]);
+  }, [siteSelectionModuleId]);
 
   const feasibilityFormOptions = useMemo(() => {
     return feasibilityForms
@@ -517,7 +548,7 @@ export default function SiteSelectionDashboardPage() {
             activity_info: {
               feasibility_form_id: selectedFeasibilityForm.value,
               feasibility_form_name: selectedFeasibilityForm.label,
-              site_selection_id: Number(siteSelectionId),
+              site_selection_id: Number(siteSelectionModuleId),
             },
             priority: "medium",
           })
@@ -550,7 +581,7 @@ export default function SiteSelectionDashboardPage() {
         response_org_ids: responseOrgIds,
       };
 
-      const site_selection_id = Number(siteSelectionId);
+      const site_selection_id = Number(siteSelectionModuleId);
       if (Number.isFinite(site_selection_id) && site_selection_id > 0) {
         sendPayload.site_selection_id = site_selection_id;
       }
@@ -592,10 +623,10 @@ export default function SiteSelectionDashboardPage() {
 
   // Store feasibility data for all sites when sites data changes
   useEffect(() => {
-    if (sites.length > 0 && siteSelectionDetails) {
+    if (sites.length > 0) {
       sites.forEach((row) => {
         const siteName = row.site?.name || "";
-        const trialId = siteSelectionDetails?.trial_id || "N/A";
+        const trialId = siteSelectionTrialId || "N/A";
         const kitsaId = row.site?.kitsa_id || "N/A";
         const profileId = row.site?.profile_id || row.site?.id;
         const siteId = row.site_id;
@@ -629,18 +660,19 @@ export default function SiteSelectionDashboardPage() {
         );
       });
     }
-  }, [sites, siteSelectionDetails, filters]);
+  }, [sites, filters]);
 
   const buildFilterParams = (
     filtersToUse: FilterField[],
     isReset: boolean = false
   ) => {
     const params: any = {
-      site_selection_id: parseInt(siteSelectionId),
+      site_selection_id: parseInt(siteSelectionModuleId),
+      trial_id: parseInt(siteSelectionTrialId),
       page: pagination.page - 1, // Backend expects 0-based pagination
       limit: pagination.pageSize,
       sort_by: "updated_at",
-      sort_order: "desc", // Sort in descending order (newest first)
+      sort_dir: "desc",
     };
 
     // If resetting, don't include filter values
@@ -738,7 +770,7 @@ export default function SiteSelectionDashboardPage() {
   const refreshStatistics = async () => {
     try {
       const stats = await getSiteSelectionStatistics(
-        parseInt(siteSelectionId)
+        parseInt(siteSelectionModuleId)
       );
       setStatistics({
         totalSites: stats.total_sites ?? 0,
@@ -750,17 +782,6 @@ export default function SiteSelectionDashboardPage() {
       console.error(
         err?.message || "Failed to refresh site selection statistics"
       );
-    }
-  };
-
-  const fetchSiteSelectionDetails = async () => {
-    try {
-      const details = await getSiteSelectionDetail({
-        site_selection_id: parseInt(siteSelectionId),
-      });
-      setSiteSelectionDetails(details);
-    } catch (err: any) {
-      console.log("Error fetching site selection details:", err?.message);
     }
   };
 
@@ -883,29 +904,9 @@ export default function SiteSelectionDashboardPage() {
       label: "Edit Trial",
       buttonType: "primary" as const,
       onClick: () => {
-        router.push(`/site-selection/${siteSelectionId}`);
+        router.push(`/site-selection/${siteSelectionTrialId}`);
       },
     },
-    // {
-    //   id: "site-feasibility-forms",
-    //   label: "Feasibility Forms",
-    //   buttonType: "primary" as const,
-    //   onClick: () => {
-    //     localStorage.setItem(`site-feasibility-forms-trial-id-${siteSelectionId}`, siteSelectionDetails?.trial_id || '');
-    //     window.open(
-    //       `/site-selection/${siteSelectionId}/site-feasibility-forms`,
-    //       '_blank'
-    //     );
-    //   },
-    // },
-    // {
-    //   id: "evaluate-sites",
-    //   label: "Evaluate Sites",
-    //   buttonType: "primary" as const,
-    //   onClick: () => {
-    //     router.push(`#`);
-    //   },
-    // },
   ];
 
   const feasibilityMenuItems = [
@@ -924,7 +925,7 @@ export default function SiteSelectionDashboardPage() {
       customIcon: <FileTextOutlined />,
       onClick: () => {
         router.push(
-          `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
+          `/site-selection/${siteSelectionTrialId}/${siteSelectionModuleId}/site-feasibility-forms`
         );
       },
     },
@@ -941,7 +942,7 @@ export default function SiteSelectionDashboardPage() {
         },
         {
           onClick: () => {
-            router.push(`/site-selection/${siteSelectionId || "KIT0021"}/site-agent`);
+            router.push(`/site-selection/${siteSelectionTrialId}/${siteSelectionModuleId}/site-agent`);
             // router.push(
             //   `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
             // );
@@ -963,7 +964,7 @@ export default function SiteSelectionDashboardPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: `${siteSelectionDetails?.trial_id || "..."}`,
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || siteSelectionTrialId || "...",
     },
   ];
 
@@ -985,8 +986,9 @@ export default function SiteSelectionDashboardPage() {
     setIsDeletingSingle(true);
     try {
       await deleteSiteFromSiteSelection({
-        site_selection_id: parseInt(siteSelectionId),
-        site_selection_site_ids: [siteToDelete.id], // Changed from site_selection_site_id to site_selection_site_ids array
+        site_selection_id: parseInt(siteSelectionModuleId),
+        trial_id: parseInt(siteSelectionTrialId),
+        site_selection_site_ids: [siteToDelete.id],
       });
 
       // Refresh the data after deletion
@@ -1013,7 +1015,6 @@ export default function SiteSelectionDashboardPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={`${siteSelectionDetails?.trial_title || ""}`}
         />
 
         {/* Trial Header Section with Statistics */}
@@ -1116,7 +1117,8 @@ export default function SiteSelectionDashboardPage() {
       <AddNewSiteModal
         isOpen={showAddSiteModal}
         onClose={closeAddSiteModal}
-        siteSelectionId={siteSelectionId}
+        siteSelectionId={siteSelectionModuleId}
+        trialId={siteSelectionTrialId}
         onSiteAdded={handleSiteAdded}
       />
 
