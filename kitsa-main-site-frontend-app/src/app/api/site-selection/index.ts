@@ -89,7 +89,7 @@ const deleteSiteSelectionSiteSchema = Yup.object().shape({
 
 const addSiteSelectionActivitySchema = Yup.object().shape({
   trial_id: Yup.number().required(),
-  site_selection_id: Yup.number().required(),
+  module_id: Yup.number().required(),
   site_selection_site_id: Yup.number().required(),
   activity_type: Yup.string().required(),
   activity_detail: Yup.string().optional(),
@@ -510,7 +510,7 @@ interface DeleteSiteSelectionSiteData {
 
 interface AddSiteSelectionActivityData {
   trial_id: number;
-  site_selection_id: number;
+  module_id: number;
   site_selection_site_id: number;
   activity_type: string;
   activity_detail: string;
@@ -840,7 +840,7 @@ const buildActivityFormData = (
     data.site_selection_site_id.toString()
   );
   formData.append("trial_id", data.trial_id.toString());
-  formData.append("site_selection_id", data.site_selection_id.toString());
+  formData.append("module_id", data.module_id.toString());
   formData.append("activity_type", data.activity_type);
 
   // Activity detail - required field, send even if empty string

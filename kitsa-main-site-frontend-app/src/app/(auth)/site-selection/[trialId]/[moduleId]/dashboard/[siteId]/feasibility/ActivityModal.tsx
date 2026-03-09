@@ -282,7 +282,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     // Build data object matching the API interface
     const activityData = {
       trial_id: parseInt(activity.trial_id),
-      site_selection_id: parseInt(activity.module_id),
+      module_id: parseInt(activity.module_id),
       site_selection_site_id: parseInt(siteId),
       activity_type: activityType,
       activity_detail: activityDetail.trim(),

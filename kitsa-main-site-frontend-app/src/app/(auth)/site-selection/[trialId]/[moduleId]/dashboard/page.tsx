@@ -561,7 +561,7 @@ export default function SiteSelectionDashboardPage() {
         selectedSiteSelectionSiteIds.map((site_selection_site_id) =>
           addSiteSelectionActivity({
             trial_id: parseInt(siteSelectionTrialId),
-            site_selection_id: parseInt(siteSelectionModuleId),
+            module_id: parseInt(siteSelectionModuleId),
             site_selection_site_id,
             activity_type: "send_feasibility_form",
             activity_detail: `Send feasibility form: ${selectedFeasibilityForm.label}`,
