@@ -543,6 +543,8 @@ export default function SiteSelectionDashboardPage() {
         selectedSiteSelectionSiteIds.map((site_selection_site_id) =>
           addSiteSelectionActivity({
             site_selection_site_id,
+            trial_id: parseInt(siteSelectionTrialId),
+            module_id: parseInt(siteSelectionModuleId),
             activity_type: "send_feasibility_form",
             activity_detail: `Send feasibility form: ${selectedFeasibilityForm.label}`,
             activity_info: {
@@ -892,23 +894,6 @@ export default function SiteSelectionDashboardPage() {
     await fetchSiteSelectionSites();
   };
 
-  const menuItems = [
-    {
-      id: "add-site",
-      label: "Add Site",
-      buttonType: "primary" as const,
-      onClick: openAddSiteModal,
-    },
-    {
-      id: "edit-trial",
-      label: "Edit Trial",
-      buttonType: "primary" as const,
-      onClick: () => {
-        router.push(`/site-selection/${siteSelectionTrialId}`);
-      },
-    },
-  ];
-
   const feasibilityMenuItems = [
     {
       id: "send-feasibility-form",
@@ -949,15 +934,15 @@ export default function SiteSelectionDashboardPage() {
           },
           ariaLabel: "site-agent",
           title: "Site Agent",
-          variant: "secondary" as const,
+          variant: "primary" as const,
         },
       ]
       : []),
     {
-      type: "ActionButton",
-      title: "Actions",
-      menuItems: menuItems,
-      defaultSelected: "add-site",
+      onClick: () => openAddSiteModal(),
+      ariaLabel: "add-site",
+      title: "Add Site",
+      variant: "secondary" as const,
     },
   ];
 

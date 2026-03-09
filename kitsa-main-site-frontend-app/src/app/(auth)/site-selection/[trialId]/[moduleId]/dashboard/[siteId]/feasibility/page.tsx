@@ -34,8 +34,8 @@ import {
   deleteSiteSelectionActivity,
   updateSiteSelectionActivity,
   updateSiteSelectionSite,
-  listMySiteTeamMembers,
-  deleteSingleSiteTeamMember,
+  listSiteSelectionSiteTeamMembers,
+  deleteSiteSelectionSiteTeamMember,
 } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getSiteTeamMembers } from "@/app/api/profiles/sites/team_members";
@@ -287,6 +287,8 @@ export default function SiteFeasibilityPage() {
               buildPayload={(row, priority) => ({
                 site_selection_site_id: parseInt(siteId as string),
                 activity_id: row.id,
+                trial_id: parseInt(trialId as string),
+                module_id: parseInt(moduleId as string),
                 priority,
               })}
               className={"min-w-[120px]"}
@@ -397,7 +399,7 @@ export default function SiteFeasibilityPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchFilterValues(), fetchActivities()]);
+        await Promise.all([fetchFilterValues(), fetchActivities(), fetchMySiteTeamMembers()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -409,13 +411,10 @@ export default function SiteFeasibilityPage() {
     initializeData();
   }, []);
 
-  // Fetch contacts when siteFeasibilityData is available
+  // Fetch public contacts when siteFeasibilityData is available
   useEffect(() => {
     if (siteFeasibilityData?.profileId) {
       fetchTeamMembers();
-    }
-    if (siteFeasibilityData?.siteId) {
-      fetchMySiteTeamMembers();
     }
   }, [siteFeasibilityData]);
 
@@ -492,20 +491,18 @@ export default function SiteFeasibilityPage() {
   };
 
   const fetchMySiteTeamMembers = async () => {
-    if (!siteFeasibilityData?.siteId) {
-      console.log("No kitsaId available for fetching private contacts");
-      return;
-    }
     setLoadingMySiteTeamMembers(true);
     try {
-      const resp = await listMySiteTeamMembers({
-        site_id: Number(siteFeasibilityData.siteId),
+      const resp = await listSiteSelectionSiteTeamMembers({
+        site_selection_site_id: parseInt(Array.isArray(siteId) ? siteId[0] : siteId as string),
+        trial_id: parseInt(Array.isArray(trialId) ? trialId[0] : trialId as string),
+        module_id: parseInt(Array.isArray(moduleId) ? moduleId[0] : moduleId as string),
         page: 0,
         page_size: 100,
         sort_by: "created_at",
         sort_dir: "desc",
       });
-      setMySiteTeamMembers(resp?.data?.team_members || []);
+      setMySiteTeamMembers(resp?.team_members || []);
     } catch (e: any) {
       setMySiteTeamMembers([]);
     } finally {
@@ -553,7 +550,7 @@ export default function SiteFeasibilityPage() {
         page_size: pagination.pageSize,
         activity_type: payload.activity_type ? [payload.activity_type].filter(Boolean) : undefined,
         priority: payload.priority ? [payload.priority].filter(Boolean) : undefined,
-        notes: payload.activity_detail || payload.search || undefined,
+        activity_detail: payload.activity_detail || payload.search || undefined,
       });
 
       const siteActivities = response?.site_activities || [];
@@ -603,6 +600,8 @@ export default function SiteFeasibilityPage() {
           Array.isArray(siteId) ? siteId[0] : siteId
         ),
         activity_id: activityToDelete.id,
+        trial_id: parseInt(Array.isArray(trialId) ? trialId[0] : trialId as string),
+        module_id: parseInt(Array.isArray(moduleId) ? moduleId[0] : moduleId as string),
       });
 
       await fetchActivities();
@@ -622,17 +621,18 @@ export default function SiteFeasibilityPage() {
   };
 
   const confirmDeletePrivateTeamMember = async () => {
-    if (!privateMemberToDelete || !siteFeasibilityData?.siteId) return;
+    if (!privateMemberToDelete) return;
     setIsDeletingPrivateMember(true);
     try {
-      await deleteSingleSiteTeamMember(
-        Number(siteFeasibilityData.siteId),
-        Number(privateMemberToDelete.id)
-      );
+      await deleteSiteSelectionSiteTeamMember({
+        team_member_id: Number(privateMemberToDelete.id),
+        trial_id: parseInt(Array.isArray(trialId) ? trialId[0] : trialId as string),
+        module_id: parseInt(Array.isArray(moduleId) ? moduleId[0] : moduleId as string),
+      });
       await fetchMySiteTeamMembers();
-      showSuccessToast("Private Contact deleted.");
+      showSuccessToast("Contact deleted.");
     } catch (err: any) {
-      console.error(err?.message || "Failed to delete private contact.");
+      console.error(err?.message || "Failed to delete contact.");
     } finally {
       setIsDeletingPrivateMember(false);
       setShowDeletePrivateMemberModal(false);
@@ -692,11 +692,19 @@ export default function SiteFeasibilityPage() {
   };
 
   const handleActivityUpdated = async () => {
-    await Promise.all([fetchActivities(), fetchFilterValues()]);
+    const wasAdd = activityModalMode === "add";
+    const wasEdit = activityModalMode === "edit";
 
-    if (activityModalMode === "add") {
+    setLoading(true);
+    try {
+      await Promise.all([fetchActivities(), fetchFilterValues()]);
+    } finally {
+      setLoading(false);
+    }
+
+    if (wasAdd) {
       showSuccessToast("Activity added successfully");
-    } else if (activityModalMode === "edit") {
+    } else if (wasEdit) {
       showSuccessToast("Activity updated successfully");
     }
   };
@@ -985,6 +993,8 @@ export default function SiteFeasibilityPage() {
         onClose={handleCloseActivityModal}
         onActivityUpdated={handleActivityUpdated}
         siteId={Array.isArray(siteId) ? siteId[0] : siteId}
+        trialId={Array.isArray(trialId) ? trialId[0] : trialId as string}
+        moduleId={Array.isArray(moduleId) ? moduleId[0] : moduleId as string}
         activityTypeOptions={activityTypeOptions}
         priorityOptions={priorityOptions}
         mode={activityModalMode}
@@ -1022,11 +1032,11 @@ export default function SiteFeasibilityPage() {
         onClose={handleCloseTeamMemberModal}
         teamMember={selectedTeamMember}
         mode={teamMemberModalMode}
-        siteId={siteFeasibilityData?.siteId}
+        siteSelectionSiteId={Array.isArray(siteId) ? siteId[0] : siteId as string}
+        trialId={Array.isArray(trialId) ? trialId[0] : trialId as string}
+        moduleId={Array.isArray(moduleId) ? moduleId[0] : moduleId as string}
         onSaved={async () => {
           await fetchMySiteTeamMembers();
-          // Optionally refresh public contacts if needed:
-          // await fetchTeamMembers();
         }}
       />
 

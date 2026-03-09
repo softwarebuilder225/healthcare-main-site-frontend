@@ -21,6 +21,8 @@ interface ActivityModalProps {
   onClose: () => void;
   onActivityUpdated: () => void;
   siteId: string;
+  trialId: string;
+  moduleId: string;
   activityTypeOptions: Array<{ label: string; value: string }>;
   priorityOptions: Array<{ label: string; value: string }>;
   mode: "add" | "edit" | "detail";
@@ -53,6 +55,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   onClose,
   onActivityUpdated,
   siteId,
+  trialId,
+  moduleId,
   activityTypeOptions,
   priorityOptions,
   mode,
@@ -223,8 +227,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         await handleEdit();
       }
 
-      onActivityUpdated();
       handleClose();
+      onActivityUpdated();
     } catch (error: any) {
       console.error(`Error ${mode}ing activity:`, error);
       console.error(error?.message || `Failed to ${mode} activity`);
@@ -260,6 +264,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     // Build data object matching the API interface
     const activityData = {
       site_selection_site_id: parseInt(siteId),
+      trial_id: parseInt(trialId),
+      module_id: parseInt(moduleId),
       activity_type: activityType,
       activity_detail: activityDetail.trim(),
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
@@ -306,7 +312,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     const editData = {
       site_selection_site_id: parseInt(siteId),
       activity_id: activity.id,
-      activity_type: activityType, // Now included in edit
+      trial_id: parseInt(trialId),
+      module_id: parseInt(moduleId),
       activity_detail: activityDetail.trim() || undefined,
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
       priority: priority as 'low' | 'medium' | 'high' | 'urgent',

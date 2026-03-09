@@ -18,8 +18,8 @@ import Checkbox from "@/components/ui/Checkbox";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
-  addMySiteTeamMember,
-  editMySiteTeamMember,
+  addSiteSelectionSiteTeamMember,
+  editSiteSelectionSiteTeamMember,
 } from "@/app/api/site-selection";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -30,7 +30,9 @@ interface TeamMemberModalProps {
   onClose: () => void;
   teamMember: any | null;
   mode?: "add" | "edit" | "detail";
-  siteId?: number | string;
+  siteSelectionSiteId?: number | string;
+  trialId?: number | string;
+  moduleId?: number | string;
   onSaved?: () => void | Promise<void>;
 }
 
@@ -84,7 +86,9 @@ export default function TeamMemberModal({
   onClose,
   teamMember,
   mode = "detail",
-  siteId,
+  siteSelectionSiteId,
+  trialId,
+  moduleId,
   onSaved,
 }: TeamMemberModalProps) {
   const isDetail = mode === "detail";
@@ -197,10 +201,12 @@ export default function TeamMemberModal({
 
   const onSubmit = async (data: any) => {
     try {
-      if (!siteId && (isAdd || isEdit)) {
-        throw new Error("Site ID is required");
+      if (!siteSelectionSiteId && (isAdd || isEdit)) {
+        throw new Error("Site Selection Site ID is required");
       }
-      const site_id = typeof siteId === "string" ? parseInt(siteId) : Number(siteId);
+      const site_selection_site_id = typeof siteSelectionSiteId === "string" ? parseInt(siteSelectionSiteId) : Number(siteSelectionSiteId);
+      const trial_id_num = typeof trialId === "string" ? parseInt(trialId) : Number(trialId);
+      const module_id_num = typeof moduleId === "string" ? parseInt(moduleId) : Number(moduleId);
 
       // Convert dynamic fields to expected payload shapes
       const credentials = (data.credentials || []).filter((v: any) => v !== undefined) as string[];
@@ -222,8 +228,10 @@ export default function TeamMemberModal({
       }
 
       if (isAdd) {
-        await addMySiteTeamMember({
-          site_id,
+        await addSiteSelectionSiteTeamMember({
+          site_selection_site_id,
+          trial_id: trial_id_num,
+          module_id: module_id_num,
           first_name: data.first_name.trim(),
           last_name: data.last_name.trim(),
           role: data.role.trim(),
@@ -240,10 +248,13 @@ export default function TeamMemberModal({
           social_profiles: Object.keys(socialProfilesObj).length ? socialProfilesObj : undefined,
           tags: tags.length ? tags : undefined,
           notes: data.notes?.trim() || undefined,
-        } as any);
-        showSuccessToast("A New Contact added successfully");
+        });
+        showSuccessToast("Contact added successfully");
       } else if (isEdit && teamMember) {
-        await editMySiteTeamMember(site_id, Number(teamMember.id), {
+        await editSiteSelectionSiteTeamMember({
+          team_member_id: Number(teamMember.id),
+          trial_id: trial_id_num,
+          module_id: module_id_num,
           first_name: data.first_name?.trim() || undefined,
           last_name: data.last_name?.trim() || undefined,
           role: data.role?.trim() || undefined,
@@ -260,7 +271,7 @@ export default function TeamMemberModal({
           social_profiles: Object.keys(socialProfilesObj).length ? socialProfilesObj : undefined,
           tags: tags.length ? tags : undefined,
           notes: data.notes?.trim() || undefined,
-        } as any);
+        });
         showSuccessToast("Contact updated successfully");
       }
 
