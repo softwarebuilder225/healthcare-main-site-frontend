@@ -2,12 +2,15 @@ import React, { useState } from "react";
 
 import Button from "@/components/ui/Button";
 import { OAuthUser } from "@/types/auth";
-import { ActiveOrgUser } from "@/types/user";
+
 import {
   ProtocolSectionContent,
   WorkflowStage,
   WorkflowStageAction,
 } from "@/types/protocol-agent";
+import { LockOutlined } from "@ant-design/icons";
+import { showErrorToast } from "@/components/ui/Toast";
+import Spin from "@/components/ui/Spin";
 
 interface ApprovalStatusBadgeProps {
   sectionContent: ProtocolSectionContent;
@@ -46,40 +49,78 @@ export default function ApprovalStatusBadge({
 }: ApprovalStatusBadgeProps) {
   const workflowActions = currentStage.workflow_actions;
 
+  const currentUserId = parseInt(user.id);
+  const isLocked = currentStage.is_locked;
+  const isLockedByCurrentUser =
+    isLocked && currentStage.locked_by === currentUserId;
+  const isLockedByOtherUser =
+    isLocked && currentStage.locked_by !== currentUserId;
+
   const [isLockingStage, setIsLockingStage] = useState(false);
   const [isUnlockingStage, setIsUnlockingStage] = useState(false);
-  const [isAdvancingStage, setIsAdvancingStage] = useState(false);
+  const [advancingStageId, setAdvancingStageId] = useState<number | null>(null);
 
   const handleEditClick = async () => {
-    if (!currentStage.members.find((member: any) => member.user_id === parseInt(user.id))) {
-      console.error("You are not allowed to edit this content.");
+    if (
+      !currentStage.members.find(
+        (member: any) => member.user_id === currentUserId
+      )
+    ) {
+      showErrorToast("You are not allowed to edit this content.");
       return;
     }
 
     setIsLockingStage(true);
-    await lockStage();
-    setIsLockingStage(false);
+    try {
+      await lockStage();
+      // After locking, enter editing mode
+      setIsEditing(true);
+    } finally {
+      setIsLockingStage(false);
+    }
   };
 
   const handleFinishUpdate = async () => {
-    if (!currentStage.members.find((member: any) => member.user_id === parseInt(user.id))) {
-      console.error("You are not allowed to edit this content.");
+    if (
+      !currentStage.members.find(
+        (member: any) => member.user_id === currentUserId
+      )
+    ) {
+      showErrorToast("You are not allowed to edit this content.");
       return;
     }
 
     setIsUnlockingStage(true);
-    await unlockStage();
-    setIsUnlockingStage(false);
+    try {
+      await unlockStage();
+    } finally {
+      setIsUnlockingStage(false);
+      // Leaving editing mode when stage is unlocked
+      setIsEditing(false);
+    }
+  };
+
+  const handleUpdateContent = async () => {
+    if (!sectionContent || !currentStage?.stage_id) return;
+    await updateContent(content);
+    // After saving, keep lock but switch to non-editing state
+    setIsEditing(false);
   };
 
   const handleAdvanceStage = async (item: WorkflowStageAction) => {
-    setIsAdvancingStage(true);
-    await advanceStage(item.stage_id, item.action_label, "");
-    setIsAdvancingStage(false);
-  }
+    if (!item.stage_id) return;
+    if (isLocked) return;
+    setAdvancingStageId(item.stage_id);
+    try {
+      await advanceStage(item.stage_id, item.action_label, "");
+    } finally {
+      setAdvancingStageId(null);
+    }
+  };
 
   const getActionButtons = () => {
-    if (isEditing && changed) {
+    // When current user has the lock and is editing, show Cancel / Save
+    if (currentStage.is_editable && isLockedByCurrentUser && isEditing) {
       return (
         <>
           <Button
@@ -89,16 +130,21 @@ export default function ApprovalStatusBadge({
             disabled={saving}
             onClick={() => {
               setContent(sectionContent.content);
+              // Keep the lock, but exit editing mode
+              setIsEditing(false);
             }}
           />
           <Button
             variant="quaternary"
             title="Save Changes"
             size="small"
-            disabled={saving}
-            onClick={() => {
-              updateContent(content);
-            }}
+            disabled={saving || !changed}
+            endIcon={
+              saving ? (
+                <Spin size="small" color="#1677ff" />
+              ) : undefined
+            }
+            onClick={handleUpdateContent}
           />
         </>
       );
@@ -106,20 +152,54 @@ export default function ApprovalStatusBadge({
       return (
         <>
           {currentStage.is_editable && (
-            <Button
-              size="small"
-              variant="quaternary"
-              title="Edit"
-              disabled={isAdvancingStage || isLockingStage}
-              onClick={handleEditClick}
-            />
+            <>
+              {!isLocked && (
+                <Button
+                  size="small"
+                  variant="quaternary"
+                  title="Edit"
+                  disabled={isLockingStage || advancingStageId !== null}
+                  onClick={handleEditClick}
+                  endIcon={
+                    isLockingStage ? (
+                      <Spin size="small" color="#1677ff" />
+                    ) : undefined
+                  }
+                />
+              )}
+              {isLockedByCurrentUser && !isEditing && (
+                <Button
+                  variant="quaternary"
+                  size="small"
+                  disabled={isUnlockingStage || advancingStageId !== null}
+                  onClick={handleFinishUpdate}
+                  title={"Finish Editing"}
+                  endIcon={
+                    isUnlockingStage ? (
+                      <Spin size="small" color="#1677ff" />
+                    ) : undefined
+                  }
+                />
+              )}
+            </>
           )}
           {workflowActions.map((item: WorkflowStageAction) => (
             <Button
               key={item.stage_id}
               variant="quaternary"
               size="small"
-              disabled={isAdvancingStage || isLockingStage}
+              disabled={
+                // Cannot advance when stage is locked at all
+                isLocked ||
+                advancingStageId !== null ||
+                isLockingStage ||
+                isUnlockingStage
+              }
+              endIcon={
+                advancingStageId === item.stage_id ? (
+                  <Spin size="small" color="#1677ff" />
+                ) : undefined
+              }
               onClick={() => handleAdvanceStage(item)}
               title={item.action_label}
             />
@@ -130,6 +210,14 @@ export default function ApprovalStatusBadge({
   };
 
   return (
-    <div className="flex gap-2">{getActionButtons()}</div>
-  )
+    <div className="flex gap-2 items-center">
+      {isLockedByOtherUser && (
+        <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
+          <LockOutlined className="text-sm" />
+          Locked
+        </span>
+      )}
+      {getActionButtons()}
+    </div>
+  );
 }

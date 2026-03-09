@@ -14,7 +14,6 @@ import {
   filterKnowledgeBase,
   deleteKnowledgeBase,
   addResearchAgentoToKB,
-  sendMessageToResearchAgent,
 } from "@/app/api/my-protocols/kb";
 import {
   startNewChat,
@@ -331,35 +330,14 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       });
   };
 
-  const handleSendMessage = async (message: string) => {
-    if (!currentConversation) return;
-
-    try {
-      const response = await sendMessageToResearchAgent({
-        deliverable_id: deliverableId,
-        conversation_id: currentConversation.conversation_id,
-        message,
-      });
-      console.log("reply response:", response);
-
-      const conversation = await getProtocolConverstion(
-        deliverableId,
-        currentConversation.conversation_id
-      );
-      setCurrentConversation(conversation);
-    } catch (error: any) {
-      console.error(error?.message || "Failed to send message");
-    }
-  };
-
   const handleAddResearchAgentoToKB = async (agentResultIds: number[]) => {
-    if (!currentConversation) return;
-
     try {
       await addResearchAgentoToKB({
-        deliverable_id: deliverableId,
-        conversation_id: currentConversation.conversation_id,
-        agent_result_ids: agentResultIds,
+        result_ids: agentResultIds,
+        trial_id: Number(trialId),
+        module_id: Number(moduleId),
+        deliverable_id: deliverableId ? Number(deliverableId) : undefined,
+        section_id: sectionId ? Number(sectionId) : undefined,
       });
 
       fetchKnowledgeBaseDashboard(false);
@@ -369,22 +347,25 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
   };
 
   const handleDeleteKnowledgBase = async (knowledgeBaseId: number) => {
-    return deleteKnowledgeBase(deliverableId, knowledgeBaseId)
-      .then(({ knowledge_base_id: knowledgeBaseId, title: kbTitle }) => {
-        setKnowledgeBaseItems((prev) =>
-          prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
-        );
-        setKBItemPagination({
-          ...kbItemsPagination,
-          total: kbItemsPagination.total - 1,
-        });
-        showSuccessToast(
-          `Successfully deleted the Knowldge Base (${kbTitle}).`
-        );
-      })
-      .catch((error) => {
-        console.error(error?.message || "Failed to delete knowledge base.");
+    try {
+      await deleteKnowledgeBase({
+        trial_id: Number(trialId),
+        kb_id: knowledgeBaseId,
+        module_id: moduleId ? Number(moduleId) : undefined,
+        deliverable_id: deliverableId ? Number(deliverableId) : undefined,
+        section_id: sectionId ? Number(sectionId) : undefined,
       });
+      setKnowledgeBaseItems((prev) =>
+        prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
+      );
+      setKBItemPagination({
+        ...kbItemsPagination,
+        total: kbItemsPagination.total - 1,
+      });
+      showSuccessToast("Successfully deleted the Knowledge Base.");
+    } catch (error: any) {
+      console.error(error?.message || "Failed to delete knowledge base.");
+    }
   };
 
   const breadcrumbLinks = [

@@ -913,23 +913,6 @@ export default function SiteSelectionDashboardPage({
     await fetchSiteSelectionSites();
   };
 
-  const menuItems = [
-    {
-      id: "add-site",
-      label: "Add Site",
-      buttonType: "primary" as const,
-      onClick: openAddSiteModal,
-    },
-    {
-      id: "edit-trial",
-      label: "Edit Trial",
-      buttonType: "primary" as const,
-      onClick: () => {
-        router.push(`/site-selection/${trialId}`);
-      },
-    },
-  ];
-
   const feasibilityMenuItems = [
     {
       id: "send-feasibility-form",
@@ -961,24 +944,13 @@ export default function SiteSelectionDashboardPage({
             menuItems: feasibilityMenuItems,
             defaultSelected: "send-feasibility-form",
           },
-          {
-            onClick: () => {
-              router.push(`/site-selection/${trialId}/${moduleId}/site-agent`);
-              // router.push(
-              //   `/my-protocols/${7}/site-agent/${42}` // temporary hardcoded values
-              // );
-            },
-            ariaLabel: "site-agent",
-            title: "Site Agent",
-            variant: "secondary" as const,
-          },
         ]
       : []),
     {
-      type: "ActionButton",
-      title: "Actions",
-      menuItems: menuItems,
-      defaultSelected: "add-site",
+      onClick: () => openAddSiteModal(),
+      ariaLabel: "add-site",
+      title: "Add Site",
+      variant: "secondary" as const,
     },
   ];
 

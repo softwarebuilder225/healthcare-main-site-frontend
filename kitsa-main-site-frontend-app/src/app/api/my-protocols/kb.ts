@@ -12,8 +12,11 @@ const filterKnowledgeBaseSchema = Yup.object().shape({
 });
 
 const updateKnowledgeBaseSchema = Yup.object().shape({
-  deliverable_id: Yup.string().required(),
-  knowledge_base_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  kb_id: Yup.number().required(),
+  module_id: Yup.number().optional(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
 });
@@ -26,9 +29,11 @@ const messageSchema = Yup.object().shape({
 });
 
 const addAgentResultToKBSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-  conversation_id: Yup.number().required(),
-  agent_result_ids: Yup.array().of(Yup.number().required()).required(),
+  result_ids: Yup.array().of(Yup.number().required()).min(1).required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
 });
 
 export const filterKnowledgeBase = async (data: any) => {
@@ -58,19 +63,37 @@ export const filterKnowledgeBase = async (data: any) => {
   }
 };
 
-export const updateKnowledgeBase = async (data: any) => {
+export const updateKnowledgeBase = async (params: {
+  trial_id: number;
+  kb_id: number;
+  module_id?: number;
+  deliverable_id?: number;
+  section_id?: number;
+  tags?: string[];
+  notes?: string;
+}) => {
   try {
-    await updateKnowledgeBaseSchema.validate(data);
-    const { deliverable_id, knowledge_base_id } = data;
-    const response = await apbApiClient.put(
-      `/protocol/knowledge-base/update/${deliverable_id}/${knowledge_base_id}`,
-      data,
+    await updateKnowledgeBaseSchema.validate(params);
+
+    const { trial_id, kb_id, module_id, deliverable_id, section_id, tags, notes } = params;
+
+    const queryParams: Record<string, string | number> = {};
+    if (module_id !== undefined) queryParams.module_id = module_id;
+    if (deliverable_id !== undefined) queryParams.deliverable_id = deliverable_id;
+    if (section_id !== undefined) queryParams.section_id = section_id;
+    if (tags !== undefined) queryParams.tags = tags.join(",");
+    if (notes !== undefined) queryParams.notes = notes;
+
+    const response = await apbApiClient.patch(
+      `/my-trials/kb/update/${trial_id}/${kb_id}`,
+      null,
+      { params: queryParams },
     );
 
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update protocol knowledge base");
+      throw new Error("Failed to update knowledge base association");
     }
 
     return responseData?.data;
@@ -85,13 +108,34 @@ export const updateKnowledgeBase = async (data: any) => {
   }
 };
 
-export const deleteKnowledgeBase = async (
-  deliverableId: number,
-  knowledgeBaseId: number,
-) => {
+const deleteKnowledgeBaseSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  kb_id: Yup.number().required(),
+  module_id: Yup.number().optional(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
+});
+
+export const deleteKnowledgeBase = async (params: {
+  trial_id: number;
+  kb_id: number;
+  module_id?: number;
+  deliverable_id?: number;
+  section_id?: number;
+}) => {
   try {
+    await deleteKnowledgeBaseSchema.validate(params);
+
+    const { trial_id, kb_id, module_id, deliverable_id, section_id } = params;
+
+    const queryParams: Record<string, number> = {};
+    if (module_id !== undefined) queryParams.module_id = module_id;
+    if (deliverable_id !== undefined) queryParams.deliverable_id = deliverable_id;
+    if (section_id !== undefined) queryParams.section_id = section_id;
+
     const response = await apbApiClient.delete(
-      `/protocol/knowledge-base/delete/${deliverableId}/${knowledgeBaseId}`,
+      `/my-trials/kb/delete/${trial_id}/${kb_id}`,
+      { params: queryParams },
     );
 
     const responseData = response.data;
@@ -166,40 +210,30 @@ export const filterResearchAgentChatHistory = async (
   }
 };
 
-export const sendMessageToResearchAgent = async (data: any) => {
-  try {
-    await messageSchema.validate(data);
-
-    const { conversation_id: conversationId } = data;
-    const response = await apbApiClient.post(
-      `/protocol/knowledge-base/chat/send/${conversationId}`,
-      data,
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to send message");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while sending message.");
-    }
-  }
-};
-
-export const addResearchAgentoToKB = async (data: any) => {
+export const addResearchAgentoToKB = async (data: {
+  result_ids: number[];
+  trial_id: number;
+  module_id: number;
+  deliverable_id?: number;
+  section_id?: number;
+}) => {
   try {
     await addAgentResultToKBSchema.validate(data);
 
-    const { deliverable_id, conversation_id } = data;
+    const { result_ids, trial_id, module_id, deliverable_id, section_id } = data;
+
+    const params: Record<string, any> = {
+      result_ids,
+      trial_id,
+      module_id,
+    };
+    if (deliverable_id !== undefined) params.deliverable_id = deliverable_id;
+    if (section_id !== undefined) params.section_id = section_id;
+
     const response = await apbApiClient.post(
-      `/protocol/knowledge-base/add/${deliverable_id}/conversation/${conversation_id}`,
-      data,
+      `/my-trials/kb/research-agent/add`,
+      null,
+      { params },
     );
 
     const responseData = response.data;
@@ -208,7 +242,7 @@ export const addResearchAgentoToKB = async (data: any) => {
       throw new Error("Failed to add research agent to knowledge base");
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;

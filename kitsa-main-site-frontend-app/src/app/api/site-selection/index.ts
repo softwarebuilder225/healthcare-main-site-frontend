@@ -107,6 +107,8 @@ const addSiteSelectionActivitySchema = Yup.object().shape({
 const deleteSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
 });
 
 const getSiteSelectionActivitiesSchema = Yup.object().shape({
@@ -116,6 +118,7 @@ const getSiteSelectionActivitiesSchema = Yup.object().shape({
   page: Yup.number().optional().default(0),
   page_size: Yup.number().optional().default(25),
   activity_type: Yup.array().of(Yup.string()).optional(),
+  activity_detail: Yup.string().optional(),
   priority: Yup.array().of(Yup.string()).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
@@ -322,6 +325,8 @@ const publishFeasibilityFormOrgSchema = Yup.object().shape({
 const updateSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
   priority: Yup.string().oneOf(["low", "medium", "high", "urgent"]).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
@@ -330,7 +335,8 @@ const updateSiteSelectionActivitySchema = Yup.object().shape({
 const editSiteSelectionActivitySchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   activity_id: Yup.number().required(),
-  activity_type: Yup.string().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
   activity_detail: Yup.string().optional(),
   activity_info: Yup.object().optional(),
   priority: Yup.string().oneOf(["low", "medium", "high", "urgent"]).optional(),
@@ -339,6 +345,86 @@ const editSiteSelectionActivitySchema = Yup.object().shape({
   files: Yup.array().optional(),
   file_descriptions: Yup.array().of(Yup.string()).optional(),
   delete_document_ids: Yup.array().of(Yup.number()).optional(),
+});
+
+const addSiteSelectionSiteTeamMemberSchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  first_name: Yup.string().required(),
+  last_name: Yup.string().required(),
+  role: Yup.string().required(),
+  middle_name: Yup.string().optional(),
+  title: Yup.string().optional(),
+  email: Yup.string().optional(),
+  phone: Yup.string().optional(),
+  mobile_phone: Yup.string().optional(),
+  department: Yup.string().optional(),
+  job_title: Yup.string().optional(),
+  is_active: Yup.boolean().optional().default(true),
+  credentials: Yup.array().of(Yup.string()).optional(),
+  qualifications: Yup.object().optional(),
+  social_profiles: Yup.object().optional(),
+  external_references: Yup.object().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  association_tags: Yup.array().of(Yup.string()).optional(),
+  association_notes: Yup.string().optional(),
+});
+
+const listSiteSelectionSiteTeamMembersSchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  search: Yup.string().optional(),
+  role: Yup.string().optional(),
+  department: Yup.string().optional(),
+  is_active: Yup.boolean().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  page: Yup.number().min(0).optional().default(0),
+  page_size: Yup.number().min(1).max(100).optional().default(25),
+  sort_by: Yup.string().optional().default("last_name"),
+  sort_dir: Yup.mixed<"asc" | "desc">()
+    .oneOf(["asc", "desc"])
+    .optional()
+    .default("asc"),
+});
+
+const getSiteSelectionSiteTeamMemberSchema = Yup.object().shape({
+  team_member_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+});
+
+const editSiteSelectionSiteTeamMemberSchema = Yup.object().shape({
+  team_member_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  first_name: Yup.string().optional(),
+  last_name: Yup.string().optional(),
+  middle_name: Yup.string().nullable().optional(),
+  title: Yup.string().nullable().optional(),
+  email: Yup.string().nullable().optional(),
+  phone: Yup.string().nullable().optional(),
+  mobile_phone: Yup.string().nullable().optional(),
+  department: Yup.string().nullable().optional(),
+  role: Yup.string().optional(),
+  job_title: Yup.string().nullable().optional(),
+  is_active: Yup.boolean().optional(),
+  credentials: Yup.array().of(Yup.string()).optional(),
+  qualifications: Yup.object().optional(),
+  social_profiles: Yup.object().optional(),
+  external_references: Yup.object().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().nullable().optional(),
+  association_tags: Yup.array().of(Yup.string()).optional(),
+  association_notes: Yup.string().nullable().optional(),
+});
+
+const deleteSiteSelectionSiteTeamMemberSchema = Yup.object().shape({
+  team_member_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
 });
 
 // Sites search schema
@@ -506,7 +592,7 @@ interface AddSiteSelectionActivityData {
   module_id: number;
   site_selection_site_id: number;
   activity_type: string;
-  activity_detail: string;
+  activity_detail?: string;
   activity_info?: Record<string, any>;
   priority?: "low" | "medium" | "high" | "urgent";
   tags?: string[];
@@ -518,6 +604,8 @@ interface AddSiteSelectionActivityData {
 interface DeleteSiteSelectionActivityData {
   site_selection_site_id: number;
   activity_id: number;
+  trial_id: number;
+  module_id: number;
 }
 
 interface GetSiteSelectionActivitiesData {
@@ -527,6 +615,7 @@ interface GetSiteSelectionActivitiesData {
   page?: number;
   page_size?: number;
   activity_type?: string[];
+  activity_detail?: string;
   priority?: string[];
   tags?: string[];
   notes?: string;
@@ -537,6 +626,8 @@ interface GetSiteSelectionActivitiesData {
 interface UpdateSiteSelectionActivityData {
   site_selection_site_id: number;
   activity_id: number;
+  trial_id: number;
+  module_id: number;
   priority?: "low" | "medium" | "high" | "urgent";
   tags?: string[];
   notes?: string;
@@ -545,7 +636,8 @@ interface UpdateSiteSelectionActivityData {
 interface EditSiteSelectionActivityData {
   site_selection_site_id: number;
   activity_id: number;
-  activity_type: string;
+  trial_id: number;
+  module_id: number;
   activity_detail?: string;
   activity_info?: Record<string, any>;
   priority?: "low" | "medium" | "high" | "urgent";
@@ -554,6 +646,176 @@ interface EditSiteSelectionActivityData {
   files?: File[];
   file_descriptions?: string[];
   delete_document_ids?: number[];
+}
+
+interface AddSiteSelectionSiteTeamMemberData {
+  site_selection_site_id: number;
+  trial_id: number;
+  module_id: number;
+  first_name: string;
+  last_name: string;
+  role: string;
+  middle_name?: string;
+  title?: string;
+  email?: string;
+  phone?: string;
+  mobile_phone?: string;
+  department?: string;
+  job_title?: string;
+  is_active?: boolean;
+  credentials?: string[];
+  qualifications?: Record<string, any>;
+  social_profiles?: Record<string, any>;
+  external_references?: Record<string, any>;
+  tags?: string[];
+  notes?: string;
+  association_tags?: string[];
+  association_notes?: string;
+}
+
+export interface AddedSiteTeamMemberResponse {
+  id: number;
+  association_id: number;
+  site_id: number;
+  site_selection_site_id: number;
+  first_name: string;
+  last_name: string;
+  middle_name?: string | null;
+  title?: string | null;
+  full_name: string;
+  display_name: string;
+  email?: string | null;
+  phone?: string | null;
+  mobile_phone?: string | null;
+  department?: string | null;
+  role: string;
+  job_title?: string | null;
+  is_active: boolean;
+  credentials: string[];
+  qualifications: Record<string, any>;
+  social_profiles: Record<string, any>;
+  external_references: Record<string, any>;
+  tags: string[];
+  notes?: string | null;
+  association_tags: string[];
+  association_notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface ListSiteSelectionSiteTeamMembersData {
+  site_selection_site_id: number;
+  trial_id: number;
+  module_id: number;
+  search?: string;
+  role?: string;
+  department?: string;
+  is_active?: boolean;
+  tags?: string[];
+  page?: number;
+  page_size?: number;
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+}
+
+export interface SiteTeamMemberListItem {
+  id: number;
+  association_id: number;
+  site_id: number;
+  first_name: string;
+  last_name: string;
+  middle_name?: string | null;
+  title?: string | null;
+  full_name: string;
+  display_name: string;
+  email?: string | null;
+  phone?: string | null;
+  mobile_phone?: string | null;
+  department?: string | null;
+  role: string;
+  job_title?: string | null;
+  is_active: boolean;
+  credentials: string[];
+  tags: string[];
+  notes?: string | null;
+  association_tags: string[];
+  association_notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ListSiteTeamMembersResponse {
+  team_members: SiteTeamMemberListItem[];
+  pagination: Record<string, any>;
+}
+
+interface GetSiteSelectionSiteTeamMemberData {
+  team_member_id: number;
+  trial_id: number;
+  module_id: number;
+}
+
+export interface TeamMemberDetailResponse {
+  id: number;
+  association_id: number;
+  site_id: number;
+  first_name: string;
+  last_name: string;
+  middle_name?: string | null;
+  title?: string | null;
+  full_name: string;
+  display_name: string;
+  email?: string | null;
+  phone?: string | null;
+  mobile_phone?: string | null;
+  department?: string | null;
+  role: string;
+  job_title?: string | null;
+  is_active: boolean;
+  credentials: string[];
+  qualifications: Record<string, any>;
+  social_profiles: Record<string, any>;
+  cv_url?: string | null;
+  cv_filename?: string | null;
+  cv_info: string[];
+  external_references: Record<string, any>;
+  tags: string[];
+  notes?: string | null;
+  association_tags: string[];
+  association_notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface EditSiteSelectionSiteTeamMemberData {
+  team_member_id: number;
+  trial_id: number;
+  module_id: number;
+  first_name?: string;
+  last_name?: string;
+  middle_name?: string | null;
+  title?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  mobile_phone?: string | null;
+  department?: string | null;
+  role?: string;
+  job_title?: string | null;
+  is_active?: boolean;
+  credentials?: string[];
+  qualifications?: Record<string, any>;
+  social_profiles?: Record<string, any>;
+  external_references?: Record<string, any>;
+  tags?: string[];
+  notes?: string | null;
+  association_tags?: string[];
+  association_notes?: string | null;
+}
+
+interface DeleteSiteSelectionSiteTeamMemberData {
+  team_member_id: number;
+  trial_id: number;
+  module_id: number;
 }
 
 export interface SearchSitesQuery {
@@ -837,7 +1099,7 @@ const buildActivityFormData = (
   formData.append("module_id", data.module_id.toString());
   formData.append("activity_type", data.activity_type);
 
-  // Activity detail - required field, send even if empty string
+  // Activity detail - optional field
   formData.append("activity_detail", data.activity_detail || "");
 
   // Optional fields
@@ -896,6 +1158,8 @@ const buildEditActivityFormData = (
     data.site_selection_site_id.toString()
   );
   formData.append("activity_id", data.activity_id.toString());
+  formData.append("trial_id", data.trial_id.toString());
+  formData.append("module_id", data.module_id.toString());
 
   // Optional fields
   if (data.activity_detail !== undefined) {
@@ -1521,9 +1785,10 @@ export const deleteSiteSelectionActivity = async (
 ) => {
   try {
     await deleteSiteSelectionActivitySchema.validate(data);
-    const { site_selection_site_id, activity_id } = data;
+    const { site_selection_site_id, activity_id, trial_id, module_id } = data;
     const response = await apbApiClient.delete(
-      `/site-selection/activity/delete/${site_selection_site_id}/${activity_id}`
+      `/site-selection/activity/delete/${site_selection_site_id}/${activity_id}`,
+      { params: { trial_id, module_id } }
     );
 
     const responseData = response.data;
@@ -1558,6 +1823,7 @@ export const getSiteSelectionActivities = async (
       sort_by = "created_at",
       sort_dir = "desc",
       activity_type,
+      activity_detail,
       priority,
       tags,
       notes,
@@ -1575,6 +1841,9 @@ export const getSiteSelectionActivities = async (
 
     if (activity_type && activity_type.length > 0) {
       params.activity_type = activity_type; // Axios serializes as repeated params
+    }
+    if (activity_detail) {
+      params.activity_detail = activity_detail;
     }
     if (priority && priority.length > 0) {
       params.priority = priority;
@@ -2237,13 +2506,18 @@ export const updateSiteSelectionActivity = async (
 ) => {
   try {
     await updateSiteSelectionActivitySchema.validate(data);
-    const { site_selection_site_id, activity_id, ...updateData } = data;
+    const {
+      site_selection_site_id,
+      activity_id,
+      trial_id,
+      module_id,
+      ...updateData
+    } = data;
     const response = await apbApiClient.patch(
       `/site-selection/activity/update/${site_selection_site_id}/${activity_id}`,
+      updateData,
       {
-        site_selection_site_id,
-        activity_id,
-        ...updateData,
+        params: { trial_id, module_id },
       }
     );
 
@@ -2305,259 +2579,252 @@ export const editSiteSelectionActivity = async (
   }
 };
 
-const toJSONStringIfNeeded = (value: JSONValue): string | undefined => {
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === "string") return value;
-  // arrays/objects
+export const addSiteSelectionSiteTeamMember = async (
+  data: AddSiteSelectionSiteTeamMemberData
+): Promise<AddedSiteTeamMemberResponse> => {
   try {
-    return JSON.stringify(value);
-  } catch {
-    return undefined;
-  }
-};
+    await addSiteSelectionSiteTeamMemberSchema.validate(data);
 
-const appendIfDefined = (fd: FormData, key: string, value: any) => {
-  if (value === undefined || value === null) return;
-  if (value instanceof Blob) {
-    fd.append(key, value);
-    return;
-  }
-  fd.append(key, String(value));
-};
+    const {
+      site_selection_site_id,
+      trial_id,
+      module_id,
+      first_name,
+      last_name,
+      role,
+      middle_name,
+      title,
+      email,
+      phone,
+      mobile_phone,
+      department,
+      job_title,
+      is_active,
+      credentials,
+      qualifications,
+      social_profiles,
+      external_references,
+      tags,
+      notes,
+      association_tags,
+      association_notes,
+    } = data;
 
-const buildAddOrEditFormData = (
-  payload: AddMySiteTeamMemberRequest | EditMySiteTeamMemberRequest,
-  includeSiteId?: number
-) => {
-  const fd = new FormData();
+    const body: Record<string, any> = {
+      site_selection_site_id,
+      trial_id,
+      module_id,
+      first_name,
+      last_name,
+      role,
+    };
 
-  // Basic scalar fields
-  if (typeof (payload as any).site_id === "number") {
-    appendIfDefined(fd, "site_id", (payload as any).site_id);
-  } else if (typeof includeSiteId === "number") {
-    appendIfDefined(fd, "site_id", includeSiteId);
-  }
+    if (middle_name !== undefined) body.middle_name = middle_name;
+    if (title !== undefined) body.title = title;
+    if (email !== undefined) body.email = email;
+    if (phone !== undefined) body.phone = phone;
+    if (mobile_phone !== undefined) body.mobile_phone = mobile_phone;
+    if (department !== undefined) body.department = department;
+    if (job_title !== undefined) body.job_title = job_title;
+    if (is_active !== undefined) body.is_active = is_active;
+    if (credentials !== undefined) body.credentials = credentials;
+    if (qualifications !== undefined) body.qualifications = qualifications;
+    if (social_profiles !== undefined) body.social_profiles = social_profiles;
+    if (external_references !== undefined)
+      body.external_references = external_references;
+    if (tags !== undefined) body.tags = tags;
+    if (notes !== undefined) body.notes = notes;
+    if (association_tags !== undefined)
+      body.association_tags = association_tags;
+    if (association_notes !== undefined)
+      body.association_notes = association_notes;
 
-  appendIfDefined(fd, "first_name", (payload as any).first_name);
-  appendIfDefined(fd, "last_name", (payload as any).last_name);
-  appendIfDefined(fd, "role", (payload as any).role);
-
-  appendIfDefined(fd, "middle_name", payload.middle_name);
-  appendIfDefined(fd, "title", payload.title);
-  appendIfDefined(fd, "email", payload.email);
-  appendIfDefined(fd, "phone", payload.phone);
-  appendIfDefined(fd, "mobile_phone", payload.mobile_phone);
-  appendIfDefined(fd, "department", (payload as any).department);
-  appendIfDefined(fd, "job_title", (payload as any).job_title);
-
-  if (
-    (payload as any).is_active !== undefined &&
-    (payload as any).is_active !== null
-  ) {
-    appendIfDefined(
-      fd,
-      "is_active",
-      (payload as any).is_active ? "true" : "false"
+    const response = await apbApiClient.post(
+      "/site-selection/team-member/add",
+      body
     );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to add site team member"
+      );
+    }
+
+    return responseData?.data as AddedSiteTeamMemberResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while adding site team member"
+      );
+    }
   }
+};
 
-  // JSON-encoded fields
-  const jsonPairs: Array<[string, JSONValue]> = [
-    ["credentials", (payload as any).credentials],
-    ["qualifications", (payload as any).qualifications],
-    ["social_profiles", (payload as any).social_profiles],
-    ["cv_info", (payload as any).cv_info],
-    ["tags", (payload as any).tags],
-    ["external_references", (payload as any).external_references],
-  ];
+export const listSiteSelectionSiteTeamMembers = async (
+  data: ListSiteSelectionSiteTeamMembersData
+): Promise<ListSiteTeamMembersResponse> => {
+  try {
+    await listSiteSelectionSiteTeamMembersSchema.validate(data);
 
-  for (const [key, val] of jsonPairs) {
-    const str = toJSONStringIfNeeded(val as any);
-    if (str !== undefined) appendIfDefined(fd, key, str);
-  }
+    const {
+      site_selection_site_id,
+      trial_id,
+      module_id,
+      search,
+      role,
+      department,
+      is_active,
+      tags,
+      page = 0,
+      page_size = 25,
+      sort_by = "last_name",
+      sort_dir = "asc",
+    } = data;
 
-  appendIfDefined(fd, "notes", (payload as any).notes);
+    const params: Record<string, any> = {
+      trial_id,
+      module_id,
+      page,
+      page_size,
+      sort_by,
+      sort_dir,
+    };
 
-  // CV file and flags
-  if ((payload as any).cv_file instanceof File) {
-    fd.append("cv_file", (payload as any).cv_file);
-  }
-  if (
-    (payload as any).delete_cv !== undefined &&
-    (payload as any).delete_cv !== null
-  ) {
-    appendIfDefined(
-      fd,
-      "delete_cv",
-      (payload as any).delete_cv ? "true" : "false"
+    if (search) params.search = search;
+    if (role) params.role = role;
+    if (department) params.department = department;
+    if (typeof is_active === "boolean") params.is_active = is_active;
+    if (tags && tags.length > 0) params["tags[]"] = tags;
+
+    const response = await apbApiClient.get(
+      `/site-selection/team-member/list/${site_selection_site_id}`,
+      { params }
     );
-  }
 
-  return fd;
-};
+    const responseData = response.data;
 
-// Add a team member (POST /site-selection/my-site-team-member/add)
-export const addMySiteTeamMember = async (
-  payload: AddMySiteTeamMemberRequest
-) => {
-  await AddMySiteTeamMemberSchema.validate(payload);
-  const formData = buildAddOrEditFormData(payload);
-
-  const response = await apbApiClient.post(
-    "/site-selection/my-site-team-member/add",
-    formData,
-    {
-      headers: { "Content-Type": "multipart/form-data" },
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to list site team members"
+      );
     }
-  );
 
-  if (response.status === 200 && response.data?.status !== "error") {
-    return response.data;
-  }
-  throw new Error(response.data?.message || "Failed to add site team member");
-};
-
-// List team members (GET /site-selection/my-site-team-member/list/{site_id})
-export const listMySiteTeamMembers = async (
-  query: ListMySiteTeamMembersQuery
-) => {
-  await ListMySiteTeamMembersSchema.validate(query);
-
-  const {
-    site_id,
-    page,
-    page_size,
-    sort_by,
-    sort_dir,
-    role,
-    department,
-    is_active,
-    tags,
-    search_name,
-    search_email,
-    credentials,
-  } = query;
-
-  // Note: backend expects tags[] as the param name, others can repeat keys without brackets
-  const params: Record<string, any> = {
-    page,
-    page_size,
-    sort_by,
-    sort_dir,
-    is_active,
-    search_name,
-    search_email,
-  };
-
-  if (role && role.length) params.role = role;
-  if (department && department.length) params.department = department;
-  if (credentials && credentials.length) params.credentials = credentials;
-  if (tags && tags.length) params["tags[]"] = tags;
-
-  const response = await apbApiClient.get(
-    `/site-selection/my-site-team-member/list/${site_id}`,
-    { params }
-  );
-
-  if (response.status === 200 && response.data?.status !== "error") {
-    return response.data;
-  }
-  throw new Error(response.data?.message || "Failed to list site team members");
-};
-
-// Get team member detail (GET /site-selection/my-site-team-member/detail/{site_id}/{team_member_id})
-export const getMySiteTeamMemberDetail = async (
-  site_id: number,
-  team_member_id: number
-) => {
-  const response = await apbApiClient.get(
-    `/site-selection/my-site-team-member/detail/${site_id}/${team_member_id}`
-  );
-
-  if (response.status === 200 && response.data?.status !== "error") {
-    return response.data;
-  }
-  throw new Error(response.data?.message || "Failed to get team member detail");
-};
-
-// Update team member (partial JSON) (PATCH /site-selection/my-site-team-member/update/{site_id}/{team_member_id})
-export const updateMySiteTeamMember = async (
-  site_id: number,
-  team_member_id: number,
-  payload: UpdateMySiteTeamMemberRequest
-) => {
-  await UpdateMySiteTeamMemberSchema.validate({
-    site_id,
-    team_member_id,
-    ...payload,
-  });
-
-  const response = await apbApiClient.patch(
-    `/site-selection/my-site-team-member/update/${site_id}/${team_member_id}`,
-    payload
-  );
-
-  if (response.status === 200 && response.data?.status !== "error") {
-    return response.data;
-  }
-  throw new Error(response.data?.message || "Failed to update team member");
-};
-
-// Edit team member (multipart) (PUT /site-selection/my-site-team-member/edit/{site_id}/{team_member_id})
-export const editMySiteTeamMember = async (
-  site_id: number,
-  team_member_id: number,
-  payload: EditMySiteTeamMemberRequest
-) => {
-  await EditMySiteTeamMemberSchema.validate({ site_id, team_member_id });
-
-  const formData = buildAddOrEditFormData(payload, site_id);
-
-  const response = await apbApiClient.put(
-    `/site-selection/my-site-team-member/edit/${site_id}/${team_member_id}`,
-    formData,
-    { headers: { "Content-Type": "multipart/form-data" } }
-  );
-
-  if (response.status === 200 && response.data?.status !== "error") {
-    return response.data;
-  }
-  throw new Error(response.data?.message || "Failed to edit team member");
-};
-
-// Delete multiple team members (DELETE /site-selection/my-site-team-member/delete/{site_id})
-export const deleteMySiteTeamMembers = async (
-  site_id: number,
-  team_member_ids: number[]
-) => {
-  if (!Array.isArray(team_member_ids) || team_member_ids.length === 0) {
-    throw new Error("team_member_ids must be a non-empty array");
-  }
-
-  const response = await apbApiClient.delete(
-    `/site-selection/my-site-team-member/delete/${site_id}`,
-    {
-      data: { team_member_ids },
+    return responseData?.data as ListSiteTeamMembersResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while listing site team members"
+      );
     }
-  );
-
-  if (response.status === 200 && response.data?.status !== "error") {
-    return response.data;
   }
-  throw new Error(response.data?.message || "Failed to delete team members");
 };
 
-// Delete single team member (DELETE /site-team-member/delete/{site_id}/{team_member_id})
-export const deleteSingleSiteTeamMember = async (
-  site_id: number,
-  team_member_id: number
-) => {
-  const response = await apbApiClient.delete(
-    `/site-selection/my-site-team-member/delete/${site_id}/${team_member_id}`
-  );
+export const getSiteSelectionSiteTeamMember = async (
+  data: GetSiteSelectionSiteTeamMemberData
+): Promise<TeamMemberDetailResponse> => {
+  try {
+    await getSiteSelectionSiteTeamMemberSchema.validate(data);
 
-  if (response.status === 200 && response.data?.status !== "error") {
-    return response.data;
+    const { team_member_id, trial_id, module_id } = data;
+
+    const response = await apbApiClient.get(
+      `/site-selection/team-member/${team_member_id}`,
+      { params: { trial_id, module_id } }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to get site team member"
+      );
+    }
+
+    return responseData?.data as TeamMemberDetailResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while getting site team member"
+      );
+    }
   }
-  throw new Error(response.data?.message || "Failed to delete team member");
+};
+
+export const editSiteSelectionSiteTeamMember = async (
+  data: EditSiteSelectionSiteTeamMemberData
+): Promise<TeamMemberDetailResponse> => {
+  try {
+    await editSiteSelectionSiteTeamMemberSchema.validate(data);
+
+    const { team_member_id, trial_id, module_id, ...editFields } = data;
+
+    // Only send keys that are explicitly provided (undefined omitted; null allowed)
+    const body: Record<string, any> = {};
+    Object.entries(editFields).forEach(([key, value]) => {
+      if (value !== undefined) body[key] = value;
+    });
+
+    const response = await apbApiClient.put(
+      `/site-selection/team-member/edit/${team_member_id}`,
+      body,
+      { params: { trial_id, module_id } }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to edit site team member"
+      );
+    }
+
+    return responseData?.data as TeamMemberDetailResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while editing site team member"
+      );
+    }
+  }
+};
+
+export const deleteSiteSelectionSiteTeamMember = async (
+  data: DeleteSiteSelectionSiteTeamMemberData
+): Promise<void> => {
+  try {
+    await deleteSiteSelectionSiteTeamMemberSchema.validate(data);
+
+    const { team_member_id, trial_id, module_id } = data;
+
+    const response = await apbApiClient.delete(
+      `/site-selection/team-member/delete/${team_member_id}`,
+      { params: { trial_id, module_id } }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to delete site team member"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting site team member"
+      );
+    }
+  }
 };
