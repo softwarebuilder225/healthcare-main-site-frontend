@@ -7,13 +7,13 @@ import {
   ExclamationCircleOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
+
+import Button from "@/components/ui/Button";
+import CommentReply from "@/components/ui/protocols/chat/CommentReply";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import ProfileImage from "@/components/ui/ProfileImage";
 import { SectionComment } from "@/types/protocol-agent";
-import { formatRelativeTime } from "@/utils";
-import Button from "../../Button";
-import CommentReply from "./CommentReply";
-import ConfirmModal from "../../ConfirmModal";
-import ProfileImage from "../../ProfileImage";
-import { getInitials } from "@/utils";
+import { getInitials, formatRelativeTime } from "@/utils";
 
 interface CommentItemProps {
   comment: SectionComment;
@@ -79,8 +79,8 @@ export default function CommentItem({
   return (
     <div
       className={`space-y-4 p-3 rounded-xl transition-all duration-200 cursor-pointer ${isSelected
-          ? "border-2 border-blue-500 bg-blue-50 shadow-md"
-          : "border border-secondary-100 hover:border-gray-300 hover:shadow-sm"
+        ? "border-2 border-blue-500 bg-blue-50 shadow-md"
+        : "border border-secondary-100 hover:border-gray-300 hover:shadow-sm"
         }`}
       onClick={handleCommentClick}
     >

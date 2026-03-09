@@ -4,10 +4,12 @@ import {
   ClockCircleOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import Button from "../../Button";
-import { SectionComment, SectionEvent } from "@/types/protocol-agent";
-import CommentItem from "./CommentItem";
-import ActivityItem from "./ActivityItem";
+
+import Button from "@/components/ui/Button";
+import CommentItem from "@/components/ui/protocols/chat/CommentItem";
+import ActivityItem from "@/components/ui/protocols/chat/ActivityItem";
+
+import { SectionComment, WorkflowActivity } from "@/types/protocol-agent";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -21,8 +23,8 @@ interface ChatRightSidebarProps {
   comments: SectionComment[];
   selectedComment: SectionComment | null;
   setSelectedComment: (item: SectionComment) => void;
-  events: SectionEvent[];
-  onShowEventDetails: (event: SectionEvent) => void;
+  activities: WorkflowActivity[];
+  onShowActivityDetails: (activity: WorkflowActivity) => void;
   onAddComment: (comment: string) => Promise<void>;
   onDeleteComment: (commentId: number) => Promise<void>;
   onResolveComment: (commentId: number) => Promise<void>;
@@ -47,8 +49,8 @@ export default function ChatRightSideBar({
   comments,
   selectedComment,
   setSelectedComment,
-  events,
-  onShowEventDetails,
+  activities,
+  onShowActivityDetails,
   onAddComment,
   onDeleteComment,
   onResolveComment,
@@ -314,11 +316,11 @@ export default function ChatRightSideBar({
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    {events.map((event) => (
+                    {activities.map((activity) => (
                       <ActivityItem
-                        key={event.id}
-                        event={event}
-                        onShowEventDetails={onShowEventDetails}
+                        key={activity.association_id}
+                        activity={activity}
+                        onShowActivityDetails={onShowActivityDetails}
                       />
                     ))}
                   </div>

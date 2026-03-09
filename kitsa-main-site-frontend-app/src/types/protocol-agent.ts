@@ -112,33 +112,39 @@ export interface SectionInfo {
 
 export interface ProtocolSection {
   id: number;
-  protocol_id: number;
-  title: string;
-  section_number: number;
+  trial_id: number;
+  module_id: number;
+  deliverable_id: number;
   section_type: string;
-  info_count: number;
-  notes?: string;
-  has_additional_info: boolean;
+  section_name: string;
+  section_description: string;
+  sequence_order: number;
   status: string;
-  section_info: SectionInfo[];
-  tags?: string[];
-  workflow_instances: WorkflowStageInstance[];
+  stage_count: number;
   created_at: string;
   updated_at: string;
 }
 
 export interface ProtocolSectionContent {
-  id: number;
+  // Workflow content for a specific stage within a section (getContentDetail)
+  stage_id: number;
+  stage_name: string;
   section_id: number;
-  protocol_id: number;
-  version_number: number;
-  version_name?: string;
-  content: string;
-  is_current: boolean;
-  status: string;
-  can_edit: boolean;
   is_locked: boolean;
-  locked_by?: number;
+  locked_by: number | null;
+  is_editable: boolean;
+  association_id: number | null;
+  content_id: number | null;
+  content: string;
+
+  // Legacy protocol content fields (kept optional for backward compatibility)
+  id?: number;
+  protocol_id?: number;
+  version_number?: number;
+  version_name?: string;
+  is_current?: boolean;
+  status?: string;
+  can_edit?: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -149,28 +155,48 @@ export interface WorkflowStageAction {
   stage_id: number;
 }
 
+export interface WorkflowStageMember {
+  user_id: number;
+  profile_photo_thumbnail_url: string | null;
+}
+
 export interface WorkflowStage {
-  // New workflow identifiers
-  stage_id?: number;
-  workflow_id?: number;
+  // Identifiers
+  stage_id: number;
+  workflow_id: number;
 
   stage_name: string;
   stage_type: string;
 
-  // Order fields (API may use either)
-  sequence_order?: number;
+  // Order
+  sequence_order: number;
 
   description: string;
   is_current: boolean;
+
+  // Lock / editability
   is_locked: boolean;
   locked_by: number | null;
   is_editable: boolean;
+
+  // Requirements / options
+  needs_feedback: boolean;
+  needs_comment: boolean;
+  needs_content: boolean;
   is_skippable: boolean;
+
   status: string;
-  members: any[];
-  workflow_actions: any[];
+
+  members: WorkflowStageMember[];
+
+  workflow_actions: WorkflowStageAction[];
+
   min_approvers: number;
   max_approvers: number;
+
+  // Optional association to content / other entities
+  content_id?: number | null;
+  association_id?: number | null;
 }
 
 export interface WorkflowStageInstance {
@@ -188,28 +214,19 @@ export interface WorkflowStageInstance {
   updated_at: string;
 }
 
-export interface SectionEvent {
-  id: number;
-  section_id: number;
-  content_version_id: number;
-  version_number: number;
-  version_name: string;
-  content_status: string;
+export interface WorkflowActivity {
+  association_id: number;
   action: string;
-  user_id: number;
-  user_details: SimplifiedUserDetails;
-  from_status: string;
-  to_status: string;
+  activity_label: string;
+  stage_id: number;
+  stage_name: string;
   from_stage_id: number;
   from_stage_name: string;
-  from_stage_type: string;
-  to_stage_id: number;
-  to_stage_name: string;
-  to_stage_type: string;
+  is_current: boolean;
   comments: string;
-  action_metadata?: any;
-  timestamp: string;
-  formatted_timestamp: string;
+  action_metadata: any;
+  user_details: SimplifiedUserDetails;
+  created_at: string;
 }
 
 export interface KnowledgeBase {
