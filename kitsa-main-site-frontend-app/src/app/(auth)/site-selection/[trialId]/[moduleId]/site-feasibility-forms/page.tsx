@@ -14,11 +14,12 @@ import {
   addFeasibilityFormOrg,
   deleteFeasibilityFormOrg,
   getFeasibilityFormOrg,
-  getSiteSelectionDetail,
   listFeasibilityFormOrg,
   updateFeasibilityFormOrg,
   type FeasibilityFormOrgListItem,
 } from "@/app/api/site-selection";
+import { getTrialDetail } from "@/app/api/my-trials/apb";
+import type { MyTrial } from "@/types/my-trials";
 
 import type { BuiltItem, PaletteElementType } from "@/types/form-builder";
 import { uid } from "@/types/form-builder";
@@ -29,7 +30,8 @@ import { FormPreviewModal } from "./[form_uq_id]/form-builder/FormPreviewModal";
 export default function SiteFeasibilityForms() {
   const router = useRouter();
   const params = useParams();
-  const siteSelectionId = params.uqId as string;
+  const trialId = params.trialId as string;
+  const moduleId = params.moduleId as string;
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newFormName, setNewFormName] = useState("");
@@ -213,7 +215,7 @@ export default function SiteFeasibilityForms() {
       accessor: "title",
       sortable: true,
       renderCell: (row: FeasibilityFormOrgListItem, value: string) => {
-        const href = `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms/${row.form_uq_id}/form-builder`;
+        const href = `/site-selection/${trialId}/${moduleId}/site-feasibility-forms/${row.form_uq_id}/form-builder`;
         return (
           <Link
             href={href}
@@ -279,7 +281,7 @@ export default function SiteFeasibilityForms() {
   ];
 
   const [loading, setLoading] = useState(false);
-  const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
+  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
   const [formsError, setFormsError] = useState<string | null>(null);
 
   const closeCreateModal = () => {
@@ -291,12 +293,12 @@ export default function SiteFeasibilityForms() {
   const handleCreateForm = async () => {
     const title = newFormName.trim();
     if (!title) return;
-    if (!siteSelectionId) return;
+    if (!moduleId) return;
 
     setIsCreatingForm(true);
     try {
       const created = await addFeasibilityFormOrg({
-        site_selection_id: parseInt(siteSelectionId),
+        site_selection_id: parseInt(moduleId),
         title,
       });
 
@@ -308,7 +310,7 @@ export default function SiteFeasibilityForms() {
       setNewFormName("");
 
       router.push(
-        `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms/${created.form_uq_id}/form-builder`
+        `/site-selection/${trialId}/${moduleId}/site-feasibility-forms/${created.form_uq_id}/form-builder`
       );
     } catch (err: any) {
       console.error(err?.message || "Failed to create feasibility form");
@@ -317,23 +319,21 @@ export default function SiteFeasibilityForms() {
     }
   };
 
-  const fetchSiteSelectionDetails = async () => {
+  const fetchTrialDetail = async () => {
     try {
-      const details = await getSiteSelectionDetail({
-        site_selection_id: parseInt(siteSelectionId),
-      });
-      setSiteSelectionDetails(details);
+      const responseData = await getTrialDetail(parseInt(trialId));
+      setTrialDetails(responseData);
     } catch (err: any) {
-      console.log("Error fetching site selection details:", err?.message);
+      console.error(err?.message || "Failed to fetch trial detail");
     }
   };
 
   const fetchForms = async () => {
-    if (!siteSelectionId) return;
+    if (!moduleId) return;
     setFormsError(null);
     try {
       const resp = await listFeasibilityFormOrg({
-        site_selection_id: parseInt(siteSelectionId),
+        site_selection_id: parseInt(moduleId),
         limit: 1000,
         page: 0,
         sort_by: "updated_at",
@@ -351,7 +351,7 @@ export default function SiteFeasibilityForms() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchSiteSelectionDetails(), fetchForms()]);
+        await Promise.all([fetchTrialDetail(), fetchForms()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -360,13 +360,13 @@ export default function SiteFeasibilityForms() {
     };
 
     initializeData();
-  }, [siteSelectionId]);
+  }, [trialId]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: `${siteSelectionDetails?.trial_id || ""}`,
-      to: `/site-selection/${siteSelectionId}/dashboard`,
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId || "...",
+      to: `/site-selection/${trialId}/${moduleId}/dashboard`,
     },
     {
       title: "Site Feasibility Forms",
