@@ -79,10 +79,16 @@ export default function SiteSelectionPage() {
       label: "Trial ID",
       accessor: "trial_display_id",
       renderCell: (row: SiteSelectionTrialListItem) => {
+        const moduleId = row.site_selection_module?.module_id;
         const label = row.trial_display_id || row.trial_uq_id || row.id;
+
+        if (!moduleId) {
+          return <span className="text-gray-500">{label}</span>;
+        }
+
         return (
           <Link
-            href={`/site-selection/${row.id}/dashboard`}
+            href={`/site-selection/${row.id}/${moduleId}/dashboard`}
             className="text-[#1677FF] hover:underline cursor-pointer font-normal"
           >
             {label}

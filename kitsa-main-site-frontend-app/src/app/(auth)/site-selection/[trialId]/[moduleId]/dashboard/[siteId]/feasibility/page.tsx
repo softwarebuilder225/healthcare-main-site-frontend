@@ -39,11 +39,13 @@ import {
 } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getSiteTeamMembers } from "@/app/api/profiles/sites/team_members";
+import { getTrialDetail } from "@/app/api/my-trials/apb";
+import type { MyTrial } from "@/types/my-trials";
 
 export default function SiteFeasibilityPage() {
   const router = useRouter();
   const params = useParams();
-  const { uqId, siteId } = params;
+  const { trialId, moduleId, siteId } = params;
 
   const FILTERS_STORAGE_KEY = `site-feasibility-activities-${siteId}-filters`;
 
@@ -92,7 +94,7 @@ export default function SiteFeasibilityPage() {
             }
             return filter;
           });
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -100,6 +102,7 @@ export default function SiteFeasibilityPage() {
 
   const [activities, setActivities] = useState<any[]>([]);
   const [siteFeasibilityData, setSiteFeasibilityData] = useState<any>(null);
+  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
@@ -171,7 +174,12 @@ export default function SiteFeasibilityPage() {
       const siteData = localStorage.getItem(`site-feasibility-data-${siteId}`);
       setSiteFeasibilityData(siteData ? JSON.parse(siteData) : null);
     }
-  }, [siteId, router]);
+    if (trialId) {
+      getTrialDetail(parseInt(trialId as string))
+        .then((data: any) => setTrialDetails(data))
+        .catch(() => { });
+    }
+  }, [siteId, trialId, router]);
 
   const handleDocumentClick = (doc: any) => {
     setSelectedDocument(doc);
@@ -316,8 +324,8 @@ export default function SiteFeasibilityPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: `${siteFeasibilityData?.trialId}`,
-      to: `/site-selection/${uqId}/dashboard`,
+      title: `${trialDetails?.trial_id || trialDetails?.trial_display_id || trialId || "..."}`,
+      to: `/site-selection/${trialId}/${moduleId}/dashboard`,
     },
     {
       title: `Site Feasibility (${siteFeasibilityData?.kitsaId || "N/A"})`,
@@ -350,8 +358,9 @@ export default function SiteFeasibilityPage() {
           valueKey="status"
           api={updateSiteSelectionSite}
           buildPayload={(row, status) => ({
-            site_selection_id: parseInt(uqId as string),
+            site_selection_id: parseInt(moduleId as string),
             site_selection_site_id: row.id,
+            trial_id: parseInt(trialId as string),
             status,
           })}
           className={"min-w-[120px]"}
@@ -522,25 +531,29 @@ export default function SiteFeasibilityPage() {
 
       const payload = isReset
         ? {
-            activity_type: "",
-            priority: "",
-            activity_detail: "",
-            search: "",
-          }
+          activity_type: "",
+          priority: "",
+          activity_detail: "",
+          search: "",
+        }
         : {
-            activity_type: cleanActivityType,
-            priority: cleanPriority,
-            activity_detail: cleanActivityDetail,
-            search: search || "",
-          };
+          activity_type: cleanActivityType,
+          priority: cleanPriority,
+          activity_detail: cleanActivityDetail,
+          search: search || "",
+        };
 
       const response = await getSiteSelectionActivities({
         site_selection_site_id: parseInt(
           Array.isArray(siteId) ? siteId[0] : siteId
         ),
+        trial_id: parseInt(trialId as string),
+        module_id: parseInt(moduleId as string),
         page: pagination.page - 1,
         page_size: pagination.pageSize,
-        ...payload,
+        activity_type: payload.activity_type ? [payload.activity_type].filter(Boolean) : undefined,
+        priority: payload.priority ? [payload.priority].filter(Boolean) : undefined,
+        notes: payload.activity_detail || payload.search || undefined,
       });
 
       const siteActivities = response?.site_activities || [];
@@ -667,9 +680,9 @@ export default function SiteFeasibilityPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-          }
+          ...f,
+          value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+        }
         : f
     );
     setFilters(newFilters);
@@ -787,9 +800,8 @@ export default function SiteFeasibilityPage() {
                     }
                   >
                     <div
-                      className={`flex items-start justify-between ${
-                        member.__private ? "mb-1" : "mb-3"
-                      }`}
+                      className={`flex items-start justify-between ${member.__private ? "mb-1" : "mb-3"
+                        }`}
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -807,9 +819,8 @@ export default function SiteFeasibilityPage() {
                         </div>
                         {(member.role || member.job_title) && (
                           <div
-                            className={`flex items-center gap-2 min-w-0 ${
-                              member.__private ? "mt-0" : "mt-1"
-                            }`}
+                            className={`flex items-center gap-2 min-w-0 ${member.__private ? "mt-0" : "mt-1"
+                              }`}
                           >
                             {member.role && (
                               <span title={member.role}>

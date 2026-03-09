@@ -47,11 +47,12 @@ import {
   addFeasibilityFormQuestion,
   editFeasibilityFormOrg,
   getFeasibilityFormOrg,
-  getSiteSelectionDetail,
   listFeasibilityFormQuestions,
   publishFeasibilityFormOrg,
   type FeasibilityFormQuestionListItem,
 } from "@/app/api/site-selection";
+import { getTrialDetail } from "@/app/api/my-trials/apb";
+import type { MyTrial } from "@/types/my-trials";
 import {
   BuiltFormDropzone,
   FieldsetInput,
@@ -72,7 +73,8 @@ import QuestionBankModal from "./QuestionBankModal";
 export default function SiteFeasibilityFormsBuilderPage() {
   const router = useRouter();
   const params = useParams();
-  const siteSelectionId = params.uqId as string;
+  const trialId = params.trialId as string;
+  const moduleId = params.moduleId as string;
   const formUqIdParam = (params as any).form_uq_id as string | string[] | undefined;
   const formUqId = Array.isArray(formUqIdParam) ? formUqIdParam[0] : formUqIdParam;
 
@@ -1356,7 +1358,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   const [loading, setLoading] = useState(false);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
-  const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
+  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
 
   const fetchFeasibilityForm = async () => {
     if (!formUqId) return;
@@ -1382,14 +1384,12 @@ export default function SiteFeasibilityFormsBuilderPage() {
     }
   };
 
-  const fetchSiteSelectionDetails = async () => {
+  const fetchTrialDetail = async () => {
     try {
-      const details = await getSiteSelectionDetail({
-        site_selection_id: parseInt(siteSelectionId),
-      });
-      setSiteSelectionDetails(details);
+      const responseData = await getTrialDetail(parseInt(trialId));
+      setTrialDetails(responseData);
     } catch (err: any) {
-      console.log("Error fetching site selection details:", err?.message);
+      console.error(err?.message || "Failed to fetch trial detail");
     }
   };
 
@@ -1399,7 +1399,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
       setLoading(true);
       try {
         await Promise.all([
-          fetchSiteSelectionDetails(),
+          fetchTrialDetail(),
           fetchFeasibilityForm(),
           fetchFeasibilityQuestionBank(),
         ]);
@@ -1412,7 +1412,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
     };
 
     initializeData();
-  }, [formUqId, siteSelectionId]);
+  }, [formUqId, trialId]);
 
   // Auto-save: persist form_structure when the builder changes.
   useEffect(() => {
@@ -1475,12 +1475,12 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: `${siteSelectionDetails?.trial_id || ""}`,
-      to: `/site-selection/${siteSelectionId}/dashboard`,
+      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId || "...",
+      to: `/site-selection/${trialId}/${moduleId}/dashboard`,
     },
     {
       title: "Site Feasibility Forms",
-      to: `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`,
+      to: `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`,
     },
     {
       title: formTitle || "Create Feasibility Form",
@@ -1542,7 +1542,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
               disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
               onClick={() =>
                 router.push(
-                  `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
+                  `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
                 )
               }
             />
@@ -1575,7 +1575,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
                 try {
                   await publishFeasibilityFormOrg(formUqId);
                   router.push(
-                    `/site-selection/${siteSelectionId}/dashboard/site-feasibility-forms`
+                    `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
                   );
                 } catch (err: any) {
                   console.error(err?.message || "Failed to publish feasibility form");
