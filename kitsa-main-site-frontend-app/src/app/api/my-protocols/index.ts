@@ -93,25 +93,32 @@ const myProtocolsDashboardSchema = Yup.object().shape({
   sort_dir: Yup.string().optional(),
 });
 
-const updateContentLockSchema = Yup.object().shape({
+const lockStageSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
-  content_version_id: Yup.number().required(),
-  action: Yup.string().required().oneOf(["lock", "unlock"]),
+  stage_id: Yup.number().required(),
+});
+
+const unlockStageSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  stage_id: Yup.number().required(),
 });
 
 const updateContentSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
-  content_version_id: Yup.number().required(),
+  stage_id: Yup.number().required(),
+  content_id: Yup.number().required(),
   content: Yup.string().required(),
 });
 
-const updateWorkflowStatusSchema = Yup.object().shape({
+const advanceStageSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
-  content_version_id: Yup.number().required(),
-  workflow_action: Yup.object().required(),
+  current_stage_id: Yup.number().required(),
+  target_stage_id: Yup.number().required(),
+  action: Yup.string().required(),
   comments: Yup.string().optional(),
 });
 
@@ -372,7 +379,7 @@ export const createMyTrialsSection = async (data: any) => {
   }
 };
 
-export const retrieveMyTrialsSection = async (sectionId: number) => {
+export const listComponentsSections = async (sectionId: number) => {
   try {
     const response = await apbApiClient.get(
       `/my-trials/components/sections/${sectionId}`,
@@ -384,7 +391,7 @@ export const retrieveMyTrialsSection = async (sectionId: number) => {
       if (responseData?.message) {
         throw new Error(responseData.message);
       } else {
-        throw new Error("Failed to fetch my trials section details");
+        throw new Error("Failed to fetch components sections");
       }
     }
 
@@ -394,7 +401,7 @@ export const retrieveMyTrialsSection = async (sectionId: number) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials section details",
+        "An unexpected error occurred while fetching components sections",
       );
     }
   }
@@ -525,16 +532,14 @@ export const deleteMyTrialsSection = async (
 };
 
 /** Protocol section content APIs */
-export const retrieveProtocolSectionContent = async (
+export const getContentDetail = async (
   deliverableId: number,
   sectionId: number,
-  versionId: number | null = null,
+  stageId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/content/detail/${deliverableId}/${sectionId}${
-        versionId ? "?content_version_id=" + versionId : ""
-      }`,
+      `/my-trials/workflow/content/detail/${deliverableId}/${sectionId}/${stageId}`,
     );
 
     const responseData = response.data;
@@ -559,13 +564,13 @@ export const retrieveProtocolSectionContent = async (
   }
 };
 
-export const updateProtocolSectionContentLock = async (data: any) => {
+export const lockStage = async (data: any) => {
   try {
-    await updateContentLockSchema.validate(data);
+    await lockStageSchema.validate(data);
 
-    const { deliverable_id, section_id, content_version_id, action } = data;
+    const { deliverable_id, section_id, stage_id } = data;
     const response = await apbApiClient.put(
-      `/my-trials/workflow/content/lock-status/${deliverable_id}/${section_id}/${content_version_id}`,
+      `/my-trials/workflow/stage/lock/${deliverable_id}/${section_id}/${stage_id}`,
       data,
     );
 
@@ -575,7 +580,7 @@ export const updateProtocolSectionContentLock = async (data: any) => {
       if (responseData?.message) {
         throw new Error(responseData.message);
       } else {
-        throw new Error(`Failed to ${action} my trials content`);
+        throw new Error(`Failed to lock stage.`);
       }
     }
 
@@ -584,20 +589,47 @@ export const updateProtocolSectionContentLock = async (data: any) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error(
-        `An unexpected error occurred while updating my trials content lock status.`,
-      );
+      throw new Error(`An unexpected error occurred while locking stage.`);
     }
   }
 };
 
-export const updateProtocolSectionContent = async (data: any) => {
+export const unlockStage = async (data: any) => {
+  try {
+    await unlockStageSchema.validate(data);
+
+    const { deliverable_id, section_id, stage_id } = data;
+    const response = await apbApiClient.delete(
+      `/my-trials/workflow/stage/lock/${deliverable_id}/${section_id}/${stage_id}`,
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error(`Failed to unlock stage.`);
+      }
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(`An unexpected error occurred while unlocking stage.`);
+    }
+  }
+};
+
+export const updateContent = async (data: any) => {
   try {
     await updateContentSchema.validate(data);
 
-    const { deliverable_id, section_id, content_version_id } = data;
+    const { deliverable_id, section_id, stage_id, content_id } = data;
     const response = await apbApiClient.put(
-      `/my-trials/workflow/content/update/${deliverable_id}/${section_id}/${content_version_id}`,
+      `/my-trials/workflow/content/save/${deliverable_id}/${section_id}/${stage_id}/${content_id}`,
       data,
     );
 
@@ -624,13 +656,13 @@ export const updateProtocolSectionContent = async (data: any) => {
 };
 
 /** Workflow management */
-export const retrieveWorkflowDetails = async (
+export const getStageList = async (
   deliverableId: number,
   sectionId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/stage/detail/${deliverableId}/${sectionId}`,
+      `/my-trials/workflow/stage/list/${deliverableId}/${sectionId}`,
     );
 
     const responseData = response.data;
@@ -639,7 +671,7 @@ export const retrieveWorkflowDetails = async (
       if (responseData?.message) {
         throw new Error(responseData.message);
       } else {
-        throw new Error("Failed to retrieve my trials workflow details");
+        throw new Error("Failed to get workflow stages list");
       }
     }
 
@@ -649,19 +681,25 @@ export const retrieveWorkflowDetails = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while retrieving my trials workflow details",
+        "An unexpected error occurred while getting workflow stages list",
       );
     }
   }
 };
 
-export const updateWorkflowStatus = async (data: any) => {
+export const advanceStage = async (data: {
+  deliverable_id: number;
+  section_id: number;
+  current_stage_id: number;
+  target_stage_id: number;
+  action: string;
+  comments: string | null;
+}) => {
   try {
-    await updateWorkflowStatusSchema.validate(data);
+    await advanceStageSchema.validate(data);
 
-    const { deliverable_id, section_id, content_version_id } = data;
-    const response = await apbApiClient.put(
-      `/my-trials/workflow/stage/status-update/${deliverable_id}/${section_id}/${content_version_id}`,
+    const response = await apbApiClient.post(
+      `/my-trials/workflow/stage/advance/${data.deliverable_id}/${data.section_id}`,
       data,
     );
 
@@ -728,13 +766,14 @@ export const updateWorkflowStageEditability = async (
   }
 };
 
-export const retrieveWorkflowActivities = async (
-  deliverableId: number,
+export const getActivityList = async (
   sectionId: number,
+  stageId: number,
+  trialId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/stage/event-logs/${deliverableId}/${sectionId}`,
+      `/my-trials/workflow/activity/list/${sectionId}/${stageId}/${trialId}`,
     );
 
     const responseData = response.data;

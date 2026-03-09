@@ -63,6 +63,9 @@ export default function ChatRightSideBar({
   layoutMode = "both",
   showApprovalContent,
 }: ChatRightSidebarProps) {
+
+  if (!comments) return null;
+
   const [activeTab, setActiveTab] = useState<"comments" | "activity">(
     "comments"
   );
@@ -106,15 +109,12 @@ export default function ChatRightSideBar({
     mobileMenuOpen && mobileSidebarTarget === "right";
   return (
     <div
-      className={`bg-white border-l border-gray-200 transition-transform duration-300 ease-in-out ${
-        rightSidebarCollapsed ? "w-16" : "w-96"
-      } fixed right-0 inset-y-0 z-50 lg:z-auto transform lg:relative lg:translate-x-0 ${
-        showAsMobileOverlay ? "translate-x-0" : "translate-x-full"
-      } ${
-        showAsMobileOverlay
+      className={`bg-white border-l border-gray-200 transition-transform duration-300 ease-in-out ${rightSidebarCollapsed ? "w-16" : "w-96"
+        } fixed right-0 inset-y-0 z-50 lg:z-auto transform lg:relative lg:translate-x-0 ${showAsMobileOverlay ? "translate-x-0" : "translate-x-full"
+        } ${showAsMobileOverlay
           ? "pointer-events-auto"
           : "pointer-events-none lg:pointer-events-auto"
-      } block`}
+        } block`}
     >
       <div className="flex flex-col h-full">
         {/* Sidebar Header */}
@@ -160,22 +160,20 @@ export default function ChatRightSideBar({
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setActiveTab("comments")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                  activeTab === "comments"
-                    ? "bg-blue-50 text-blue-600 border border-blue-200"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "comments"
+                  ? "bg-blue-50 text-blue-600 border border-blue-200"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  }`}
               >
                 <MessageOutlined className="text-sm" />
                 Comments
               </button>
               <button
                 onClick={() => setActiveTab("activity")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                  activeTab === "activity"
-                    ? "bg-blue-50 text-blue-600 border border-blue-200"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "activity"
+                  ? "bg-blue-50 text-blue-600 border border-blue-200"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  }`}
               >
                 <ClockCircleOutlined className="text-sm" />
                 Activity

@@ -51,14 +51,14 @@ const updateFeedbackSchema = Yup.object().shape({
   resolution_note: Yup.string().optional(),
 });
 
-export const getComments = async (
-  deliverableId: number,
+export const getSectionComments = async (
   sectionId: number,
-  contentVersionId: number,
+  stageId: number,
+  trialId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/comments/detail/${deliverableId}/${sectionId}/${contentVersionId}`,
+      `/my-trials/workflow/comments/detail/${sectionId}/${stageId}/${trialId}`,
     );
 
     const responseData = response.data;
@@ -218,13 +218,14 @@ export const deleteComment = async (
   }
 };
 
-export const getFeedbacks = async (
-  deliverableId: number,
+export const getSectionFeedbacks = async (
   sectionId: number,
+  stageId: number,
+  trialId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/feedback/detail/${deliverableId}/${sectionId}`,
+      `/my-trials/workflow/feedback/detail/${sectionId}/${stageId}/${trialId}`,
     );
 
     const responseData = response.data;

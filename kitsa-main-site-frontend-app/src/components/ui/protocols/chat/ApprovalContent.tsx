@@ -10,15 +10,14 @@ import {
   ProtocolSectionContent,
   WorkflowStage,
   SectionComment,
-  WorkflowStageAction,
 } from "@/types/protocol-agent";
 
-import Button from "../../Button";
-import TiptapEditor from "./TiptapEditor";
-import ApprovalStatusBadge from "./ApprovalStatusBadge";
-import ContentFeedback from "./ContentFeedback";
+import TiptapEditor from "@/components/ui/protocols/chat/TiptapEditor";
+import ApprovalStatusBadge from "@/components/ui/protocols/chat/ApprovalStatusBadge";
+import ContentFeedback from "@/components/ui/protocols/chat/ContentFeedback";
+import WorkflowStatus from "@/components/ui/protocols/chat/WorkflowStatus";
+
 import { OAuthUser } from "@/types/auth";
-import WorkflowStatus from "./WorkflowStatus";
 import { ActiveOrgUser } from "@/types/user";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
@@ -37,11 +36,12 @@ interface ApprovalContentProps {
   saving: boolean;
   user: OAuthUser;
   orgUsers: ActiveOrgUser[];
-  updateLockStatus: (action: string) => Promise<void>;
+  lockStage: () => Promise<void>;
+  unlockStage: () => Promise<void>;
   updateContent: (content: string) => Promise<void>;
-  updateWorkflowStatus: (
-    action_type: string,
-    action: WorkflowStageAction,
+  advanceStage: (
+    target_stage_id: number,
+    action: string,
     comments: string | null
   ) => Promise<void>;
   addFeedback: (feedback: string) => Promise<void>;
@@ -77,9 +77,10 @@ export default function ApprovalContent({
   resolveFeedback,
   unresolveFeedback,
   deleteFeedback,
-  updateLockStatus,
+  lockStage,
+  unlockStage,
   updateContent,
-  updateWorkflowStatus,
+  advanceStage,
   stages,
   currentStage,
   setSelectedText,
@@ -92,7 +93,7 @@ export default function ApprovalContent({
 }: ApprovalContentProps) {
   const [feedbackCollapsed, setFeedbackCollapsed] = useState(true);
 
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [changed, setChanged] = useState(false);
 
@@ -102,16 +103,6 @@ export default function ApprovalContent({
   useEffect(() => {
     setContent(sectionContent.content);
   }, [sectionContent]);
-
-  useEffect(() => {
-    if (
-      currentStage.is_editable &&
-      sectionContent.is_locked &&
-      sectionContent.locked_by === parseInt(user.id)
-    ) {
-      setIsEditing(true);
-    }
-  }, [sectionContent, currentStage, user]);
 
   useEffect(() => {
     setChanged(content !== sectionContent.content);
@@ -194,52 +185,25 @@ export default function ApprovalContent({
         <div className="flex items-center justify-between p-2 px-4">
           <div className="flex items-center gap-4 text-sm text-gray-500">
             <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span>{sectionContent?.version_name}</span>
-              <span>•</span>
-              <span>{sectionContent?.updated_at}</span>
-              {sectionContent?.is_locked &&
-                sectionContent.locked_by === parseInt(user.id) && (
-                  <>
-                    <span>•</span>
-                    <span className="text-yellow-500">
-                      {isEditing ? "Editing" : "Locked by you"}
-                    </span>
-                  </>
-                )}
-              {sectionContent && sectionContent.status === "approved" && (
-                <>
-                  <span>•</span>
-                  <span className="text-green-600 font-medium">Read Only</span>
-                </>
-              )}
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Approval Status Controls */}
-            {sectionContent.status === "revision_requested" ? (
-              <div className="flex gap-2">
-                <Button variant="secondary" title="Return to Author" />
-                <Button variant="primary" title="Send for Approval" />
-              </div>
-            ) : (
-              <ApprovalStatusBadge
-                isEditing={isEditing}
-                saving={saving}
-                changed={changed}
-                setIsEditing={setIsEditing}
-                sectionContent={sectionContent}
-                content={content}
-                setContent={setContent}
-                updateLockStatus={updateLockStatus}
-                updateContent={updateContent}
-                updateWorkflowStatus={updateWorkflowStatus}
-                user={user}
-                orgUsers={orgUsers}
-                stages={stages}
-                currentStage={currentStage}
-              />
-            )}
+            <ApprovalStatusBadge
+              isEditing={isEditing}
+              saving={saving}
+              changed={changed}
+              setIsEditing={setIsEditing}
+              sectionContent={sectionContent}
+              content={content}
+              setContent={setContent}
+              lockStage={lockStage}
+              unlockStage={unlockStage}
+              updateContent={updateContent}
+              advanceStage={advanceStage}
+              user={user}
+              currentStage={currentStage}
+            />
           </div>
         </div>
 

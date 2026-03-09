@@ -1,34 +1,50 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
+import MainCard from "@/components/ui/MainCard";
+import Button from "@/components/ui/Button";
+import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
+import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
+import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
+import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
+import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
+import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
+import ChatBox from "@/components/ui/protocols/chat/ChatBox";
+import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import ChatBoxSkeleton from "@/components/ui/protocols/chat/ChatBoxSkeleton";
+import ApprovalSkeleton from "@/components/ui/protocols/chat/ApprovalSkeleton";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
   getProtocolConverstion,
   myTrialsDetail,
-  retrieveMyTrialsSection,
-  retrieveProtocolSectionContent,
-  updateProtocolSectionContent,
-  updateProtocolSectionContentLock,
-  retrieveWorkflowDetails,
-  updateWorkflowStatus,
-  retrieveWorkflowActivities,
+  listComponentsSections,
+  getContentDetail,
+  updateContent,
+  lockStage,
+  unlockStage,
+  getStageList,
+  advanceStage,
+  getActivityList,
   startNewChat,
   deleteConversation,
 } from "@/app/api/my-protocols";
 import {
-  getComments,
+  getSectionComments,
   addComment,
   replyComment,
   editComment,
   deleteComment,
-  getFeedbacks,
+  getSectionFeedbacks,
   updateFeedback,
   deleteFeedback,
 } from "@/app/api/my-protocols/comments";
+import { getCustomerOrgUsers } from "@/app/api/organization";
 
-import MainCard from "@/components/ui/MainCard";
-import Button from "@/components/ui/Button";
 import {
   Conversation,
   Message,
@@ -40,36 +56,30 @@ import {
   SectionEvent,
   WorkflowStageAction,
 } from "@/types/protocol-agent";
-import { useAuth } from "@/components/contexts/AuthContext";
-import { showSuccessToast } from "@/components/ui/Toast";
-import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
-import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
-import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
-import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
-import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
-import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
-import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import type { MyTrial } from "@/types/my-trials";
 import { OAuthUser } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";
-import { getCustomerOrgUsers } from "@/app/api/organization";
-
-// Import the new WebSocket hook
 import { useProtocolChat } from "@/hooks/chatSocketProvider";
-import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import ChatBoxSkeleton from "@/components/ui/protocols/chat/ChatBoxSkeleton";
-import ApprovalSkeleton from "@/components/ui/protocols/chat/ApprovalSkeleton";
+import { safeParseJSON, normalizeMetadata, mergeMetadata, buildProgressLine } from "@/utils";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
-export default function MyTrialDeliverableSectionResearchWorkflowPage({
+export default function ResearchWorkflowPage({
   params,
 }: {
-  params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
+  params: {
+    trialId: string;
+    moduleId: string;
+    deliverableId: string;
+    sectionId: string;
+  };
 }) {
   const { isAuthenticated, user, logout } = useAuth();
-  const { trialId, moduleId, deliverableId, sectionId } = params;
+
+  const trialId = parseInt(params.trialId);
+  const moduleId = parseInt(params.moduleId);
+  const deliverableId = parseInt(params.deliverableId);
+  const sectionId = parseInt(params.sectionId);
 
   // Replace the single loading flag with staged loading flags
   const [coreLoading, setCoreLoading] = useState(true);
@@ -80,6 +90,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
   const [newChatCreating, setNewChatCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
+
   const [loadingContentVersion, setLoadingContentVersion] = useState(false);
 
   const LAYOUT_MODE_KAY = "analysis-layout-mode";
@@ -149,7 +160,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
   const [sectionContent, setSectionContent] =
     useState<ProtocolSectionContent | null>(null);
   const [workflowStages, setWorkflowStages] = useState<WorkflowStage[]>([]);
-  const [currentWorkflowStage, setCurrentWorkflowStage] =
+  const [currentStage, setCurrentStage] =
     useState<WorkflowStage | null>(null);
 
   // Comment states
@@ -511,147 +522,6 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     },
   });
 
-  // Helper: format various payloads into a single line for UI
-  function buildProgressLine(payload: any): string | null {
-    const type = payload?.type;
-
-    // Ignore handshake messages (not user-facing)
-    if (type === "handshake") {
-      return null;
-    }
-
-    // Check if payload has content directly (new unified format)
-    if (typeof payload?.content === "string" && payload.content.trim()) {
-      return payload.content.trim();
-    }
-
-    // Check if payload has message directly
-    if (typeof payload?.message === "string" && payload.message.trim()) {
-      // Try parsing as JSON first (for backward compatibility)
-      const parsed = safeParseJSON(payload.message);
-      if (parsed && typeof parsed === "object") {
-        const content = parsed.content || parsed.message || parsed.status;
-        if (typeof content === "string" && content.trim()) {
-          return content.trim();
-        }
-      }
-      // If not JSON, use message directly
-      return payload.message.trim();
-    }
-
-    // Legacy: try parsing message as JSON string
-    const raw = payload?.message;
-    if (typeof raw === "string") {
-      const parsed = safeParseJSON(raw) || {};
-      const meta = parsed.metadata ?? {};
-
-      const primary =
-        (typeof parsed.content === "string" && parsed.content.trim()) ||
-        (typeof parsed.message === "string" && parsed.message.trim()) ||
-        (typeof parsed.status === "string" && parsed.status.trim()) ||
-        (typeof parsed.step === "string" && parsed.step.trim()) ||
-        (typeof parsed.stage === "string" && parsed.stage.trim()) ||
-        (typeof parsed.info === "string" && parsed.info.trim()) ||
-        "";
-
-      if (primary) return primary;
-
-      // If we have an error in metadata, surface it
-      const errText = extractErrorMessage(meta?.error ?? parsed?.error);
-      if (type === "error" || errText) {
-        return `Error: ${errText || "An unexpected error occurred."}`;
-      }
-    }
-
-    // Handle AG-UI event types with specific field extraction
-    if (type === "TOOL_CALL_START") {
-      const toolName = payload?.toolCallName || payload?.metadata?.tool_name;
-      if (toolName) {
-        // Format tool name for display (e.g., "get_knowledge_context" -> "Searching knowledge base...")
-        const friendlyNames: Record<string, string> = {
-          get_knowledge_context: "Searching knowledge base...",
-          display_follow_up_questions: "Preparing follow-up questions...",
-          draft_formal_section: "Drafting formal section...",
-        };
-        return friendlyNames[toolName] || `Using tool: ${toolName}`;
-      }
-      return "Starting tool…";
-    }
-
-    if (type === "TOOL_CALL_ARGS") {
-      return "Preparing tool arguments...";
-    }
-
-    if (type === "TOOL_CALL_RESULT") {
-      return "Tool completed";
-    }
-
-    if (type === "TEXT_MESSAGE_START") {
-      return "Generating response...";
-    }
-
-    if (type === "TEXT_MESSAGE_END") {
-      return null; // Don't show anything for end events
-    }
-
-    if (type === "RUN_STARTED") {
-      return "Starting analysis...";
-    }
-
-    if (type === "RUN_FINISHED") {
-      return null; // Don't show anything for finished events
-    }
-
-    // Friendly fallbacks by type when content is empty
-    switch (type) {
-      case "tool_call_start":
-        // Try to extract tool name from metadata or payload
-        const toolName =
-          payload?.toolCallName ||
-          payload?.metadata?.tool_name ||
-          payload?.tool_name;
-        if (toolName) {
-          const friendlyNames: Record<string, string> = {
-            get_knowledge_context: "Searching knowledge base...",
-            display_follow_up_questions: "Preparing follow-up questions...",
-            draft_formal_section: "Drafting formal section...",
-          };
-          return friendlyNames[toolName] || `Using tool: ${toolName}`;
-        }
-        return "Starting tool…";
-      case "tool_call":
-        // Try to extract tool name from metadata
-        if (payload?.metadata?.tool_name || payload?.toolCallName) {
-          return `Using tool: ${payload.metadata?.tool_name || payload.toolCallName}`;
-        }
-        if (payload?.message) {
-          return payload.message;
-        }
-        return "Running tool…";
-      case "tool_result":
-        return "Tool completed";
-      case "output":
-        return "Generating answer…";
-      case "done":
-        return null; // Don't show anything for done events (metadata is handled separately)
-      case "status":
-        const statusMsg = payload?.message || payload?.content;
-        if (statusMsg === "processing") {
-          return "Processing...";
-        }
-        if (statusMsg === "complete") {
-          return null; // Don't show completion status
-        }
-        return statusMsg || "Processing…";
-      default:
-        // For unknown types, try to extract any meaningful message
-        if (payload?.message) {
-          return payload.message;
-        }
-        return null; // Return null for truly unknown types to avoid noise
-    }
-  }
-
   // Update messages when conversation changes
   useEffect(() => {
     if (!currentConversation) return;
@@ -667,10 +537,6 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
 
     setSelectedComment(null);
   }, [selectedText]);
-
-  useEffect(() => {
-    if (!selectedComment) return;
-  }, [selectedComment]);
 
   useEffect(() => {
     if (!currentConversation) return;
@@ -755,31 +621,33 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
   ]);
 
   // Load comments
-  const fetchComments = async () => {
-    if (!sectionContent) return;
+  const fetchSectionComments = async () => {
+    if (currentStage?.stage_id == null) return;
 
     setSaving(true);
     try {
-      const { comments } = await getComments(
-        deliverableId,
+      const { comments } = await getSectionComments(
         sectionId,
-        sectionContent.id
+        currentStage.stage_id,
+        trialId
       );
       setComments(comments);
     } catch (err: any) {
-      console.error(err?.message || "Failed to load comments");
+      console.error(err?.message || "Failed to load section comments");
     } finally {
       setSaving(false);
     }
   };
 
-  // Loading feedbacks
   const fetchFeedbacks = async () => {
+    const stageId = currentStage?.stage_id;
+    if (stageId == null) return;
     setSaving(true);
     try {
-      const { content_versions_feedbacks = [] } = await getFeedbacks(
-        deliverableId,
-        sectionId
+      const { content_versions_feedbacks = [] } = await getSectionFeedbacks(
+        sectionId,
+        stageId,
+        trialId
       );
       setFeedbackItems(
         content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
@@ -805,7 +673,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     setSelectedContentVersion(null);
     setLoadingContentVersion(true);
     setShowContentVersionModal(true);
-    retrieveProtocolSectionContent(
+    getContentDetail(
       deliverableId,
       sectionId,
       event.content_version_id
@@ -826,7 +694,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
   };
 
   useEffect(() => {
-    fetchComments();
+    fetchSectionComments();
   }, [deliverableId, sectionId, sectionContent]);
 
   // Load conversation
@@ -849,10 +717,8 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
 
   // Initialize data - split into two stages so conversations render first
 
-  // 1) Conversations first (fast path)
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    const fetchAllConversations = async () => {
       setConversationsLoading(true);
       try {
         const [conversationResponse, historyData] = await Promise.all([
@@ -865,8 +731,6 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
             section_id: sectionId,
           }),
         ]);
-
-        if (cancelled) return;
 
         const normalizedConversation =
           normalizeConversationResponse(conversationResponse);
@@ -890,17 +754,13 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
         setMessages(normalizedConversation?.messages ?? []);
         setChatStatus(extractChatStatus(conversationResponse));
       } catch (error: any) {
-        if (!cancelled) {
-          console.error("Conversations init error:", error);
-          console.error(error?.message || "Failed to load conversations.");
-        }
+        console.error(error?.message || "Failed to load conversations.");
       } finally {
-        if (!cancelled) setConversationsLoading(false);
+        setConversationsLoading(false);
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
+    }
+
+    fetchAllConversations();
   }, [
     deliverableId,
     sectionId,
@@ -908,61 +768,45 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     normalizeConversationResponse,
   ]);
 
-  // 2) Core section data (can be slower, ChatBox waits on this)
+  // 2) Core section data (trial, section, workflow stages only; content/feedbacks loaded after current stage is known)
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    const fetchCoreData = async () => {
       setCoreLoading(true);
       try {
         if (!trialId) return;
         const results = await Promise.allSettled([
           myTrialsDetail({ trial_id: String(trialId) }) as Promise<MyTrial>,
-          retrieveMyTrialsSection(
+          listComponentsSections(
             sectionId
           ) as Promise<ProtocolSection>,
-          retrieveProtocolSectionContent(
-            deliverableId,
-            sectionId
-          ) as Promise<ProtocolSectionContent>,
-          retrieveWorkflowDetails(
+          getStageList(
             deliverableId,
             sectionId
           ) as Promise<{ workflow_stages?: WorkflowStage[] }>,
-          getFeedbacks(
-            deliverableId,
-            sectionId
-          ) as Promise<{ content_versions_feedbacks?: any[] }>,
         ]);
 
         const trialResult = results[0];
         const sectionResult = results[1];
-        const sectionContentResult = results[2];
-        const workflowResult = results[3];
-        const feedbacksResult = results[4];
-
-        if (cancelled) return;
+        const workflowResult = results[2];
 
         if (trialResult.status === "fulfilled") {
           setTrialDetails(trialResult.value as MyTrial);
         } else {
-          console.error("Failed to load trial details", trialResult.reason);
+          const msg =
+            trialResult.reason instanceof Error
+              ? trialResult.reason.message
+              : String(trialResult.reason ?? "Failed to load trial details");
+          showErrorToast(msg);
         }
 
         if (sectionResult.status === "fulfilled") {
           setSection(sectionResult.value as ProtocolSection);
         } else {
-          console.error("Failed to load section", sectionResult.reason);
-        }
-
-        if (sectionContentResult.status === "fulfilled") {
-          const content = sectionContentResult.value as ProtocolSectionContent;
-          setSectionContent(content);
-          setContentVersions([content]);
-        } else {
-          console.error(
-            "Failed to load section content",
-            sectionContentResult.reason
-          );
+          const msg =
+            sectionResult.reason instanceof Error
+              ? sectionResult.reason.message
+              : String(sectionResult.reason ?? "Failed to load section");
+          showErrorToast(msg);
         }
 
         if (workflowResult.status === "fulfilled") {
@@ -970,45 +814,60 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
             (workflowResult.value as { workflow_stages?: WorkflowStage[] }) || {};
           setWorkflowStages(workflow_stages);
         } else {
-          console.error("Failed to load workflow details", workflowResult.reason);
+          const msg =
+            workflowResult.reason instanceof Error
+              ? workflowResult.reason.message
+              : String(workflowResult.reason ?? "Failed to load workflow details");
+          showErrorToast(msg);
         }
-
-        if (feedbacksResult.status === "fulfilled") {
-          const { content_versions_feedbacks = [] } =
-            (feedbacksResult.value as { content_versions_feedbacks?: any[] }) || {};
-          setFeedbackItems(
-            content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
-          );
-        } else {
-          console.error("Failed to load feedbacks", feedbacksResult.reason);
-        }
-
-        const { events } = await retrieveWorkflowActivities(
-          deliverableId,
-          sectionId
-        );
-        if (!cancelled) setEvents(events);
       } catch (error: any) {
-        if (!cancelled) {
-          console.error("Core init error:", error);
-          console.error(error?.message || "Failed to load protocol data.");
-        }
+        showErrorToast(error?.message || "Failed to load protocol data.");
       } finally {
-        if (!cancelled) setCoreLoading(false);
+        setCoreLoading(false);
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
+    }
+    fetchCoreData();
   }, [trialId, deliverableId, sectionId]);
 
-  // Set current workflow stage
+  // Set current workflow stage and load content/feedbacks that depend on it
   useEffect(() => {
-    const curStage = workflowStages.find((stage) => stage.is_current);
-    if (curStage) {
-      setCurrentWorkflowStage(curStage);
+    const curStage = workflowStages.find((stage) => stage.is_current) ?? null;
+    setCurrentStage(curStage);
+
+    if (workflowStages.length === 0) return;
+
+    const stageId = curStage?.stage_id;
+    if (stageId == null) return;
+
+    const fetchContentAndFeedbacks = async () => {
+      try {
+        const [contentData, feedbacksData, eventsData] = await Promise.all([
+          getContentDetail(deliverableId, sectionId, stageId),
+          getSectionFeedbacks(sectionId, stageId, trialId),
+          getActivityList(sectionId, stageId, trialId),
+        ]);
+        if (contentData) {
+          setSectionContent(contentData);
+          setContentVersions([contentData]);
+        }
+        if (feedbacksData?.content_versions_feedbacks) {
+          setFeedbackItems(
+            feedbacksData.content_versions_feedbacks.flatMap(
+              (item: any) => item.feedbacks ?? []
+            )
+          );
+        }
+        if (eventsData) {
+          setEvents(eventsData);
+        }
+      } catch (error: any) {
+        console.error(
+          error?.message ?? "Failed to load section content or feedbacks."
+        );
+      }
     }
-  }, [workflowStages]);
+    fetchContentAndFeedbacks();
+  }, [workflowStages, deliverableId, sectionId, trialId]);
 
   const handlerSendMessage = () => {
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
@@ -1079,14 +938,6 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     setRightSidebarCollapsed(true);
   };
 
-  const handleSwitchToApproval = () => {
-    setMobileActiveSection("approval");
-  };
-
-  const handleSwitchToChat = () => {
-    setMobileActiveSection("chat");
-  };
-
   const handleHistoryClick = (conversation: ConversationHistoryItem) => {
     if (
       !currentConversation ||
@@ -1143,16 +994,15 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     }
   };
 
-  const handleContentLockStatusUpdate = async (action: string) => {
+  const handleLockStage = async () => {
     if (!sectionContent) return;
 
     setSaving(true);
     try {
-      const { is_locked, locked_by } = await updateProtocolSectionContentLock({
+      const { is_locked, locked_by } = await lockStage({
         deliverable_id: deliverableId,
         section_id: sectionId,
-        content_version_id: sectionContent.id,
-        action,
+        stage_id: currentStage?.stage_id
       });
 
       setSectionContent({ ...sectionContent, is_locked, locked_by });
@@ -1167,26 +1017,45 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
         );
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to change lock status.");
+      console.error(error?.message || "Failed to lock stage.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUnlockStage = async () => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    try {
+      await unlockStage({
+        deliverable_id: deliverableId,
+        section_id: sectionId,
+        stage_id: currentStage?.stage_id
+      });
+
+      showSuccessToast("Successfully unlocked the content.");
+    } catch (error: any) {
+      console.error(error?.message || "Failed to unlock stage.");
     } finally {
       setSaving(false);
     }
   };
 
   const handleContentUpdate = async (content: string) => {
-    if (!sectionContent) return;
+    if (!sectionContent || !currentStage?.stage_id) return;
 
     setSaving(true);
     try {
-      await updateProtocolSectionContent({
+      await updateContent({
         deliverable_id: deliverableId,
         section_id: sectionId,
-        content_version_id: sectionContent.id,
-        content,
+        stage_id: currentStage?.stage_id,
+        content_id: sectionContent.id,
       });
 
       setSectionContent({ ...sectionContent, content });
-      showSuccessToast("Successfully saved.");
+      showSuccessToast("Successfully saved content.");
     } catch (error: any) {
       console.error(error?.message || "Failed to save content.");
     } finally {
@@ -1194,45 +1063,28 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     }
   };
 
-  const handleUpdateWorkflowStatus = async (
-    action_type: string,
-    action: WorkflowStageAction,
+  const handleAdvanceStage = async (
+    target_stage_id: number,
+    action: string,
     comments: string | null
   ) => {
-    if (!sectionContent) return;
+    if (!currentStage?.stage_id) return;
 
-    setSaving(true);
     try {
-      await updateWorkflowStatus({
+      const response = await advanceStage({
         deliverable_id: deliverableId,
         section_id: sectionId,
-        content_version_id: sectionContent.id,
-        workflow_action: {
-          [action_type]: action,
-        },
+        current_stage_id: currentStage.stage_id,
+        target_stage_id: target_stage_id,
+        action: action,
         comments,
       });
 
-      showSuccessToast("Successfully updated the status");
-
-      // Refresh data
-      const [sectionContentData, { workflow_stages = [] }] = await Promise.all([
-        retrieveProtocolSectionContent(deliverableId, sectionId),
-        retrieveWorkflowDetails(deliverableId, sectionId),
-      ]);
-
-      setSectionContent(sectionContentData);
+      showSuccessToast(response.message || "Stage advanced successfully");
+      const { workflow_stages = [] } = await getStageList(deliverableId, sectionId);
       setWorkflowStages(workflow_stages);
-
-      const { events } = await retrieveWorkflowActivities(
-        deliverableId,
-        sectionId
-      );
-      setEvents(events);
     } catch (error: any) {
       console.error(error?.message || "Failed to save content.");
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -1257,7 +1109,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
         });
 
         if (comment_type === "comment") {
-          await fetchComments();
+          await fetchSectionComments();
 
           setSelectedText("");
           setSelectedRange(null);
@@ -1276,7 +1128,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
         comment_text: comment,
         comment_type: "comment",
       });
-      await fetchComments();
+      await fetchSectionComments();
     } catch (error: any) {
       console.error(error?.message || "failed to reply.");
     } finally {
@@ -1302,7 +1154,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
               comment_text: comment,
             }
           );
-          await fetchComments();
+          await fetchSectionComments();
         } else {
           await updateFeedback(deliverableId, sectionId, commentId, {
             comment_text: comment,
@@ -1335,7 +1187,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
             }
           );
 
-          await fetchComments();
+          await fetchSectionComments();
         } else {
           await updateFeedback(deliverableId, sectionId, comment_id, {
             is_resolved: true,
@@ -1368,7 +1220,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
               is_resolved: false,
             }
           );
-          await fetchComments();
+          await fetchSectionComments();
         } else {
           await updateFeedback(deliverableId, sectionId, comment_id, {
             is_resolved: false,
@@ -1399,7 +1251,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
             comment_id
           );
 
-          await fetchComments();
+          await fetchSectionComments();
         } else {
           await deleteFeedback(deliverableId, sectionId, comment_id);
           await fetchFeedbacks();
@@ -1488,14 +1340,6 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     setShowDeleteConversationModal(true);
   };
 
-  const handleShowChatFromSidebar = () => {
-    if (layoutMode === "approvalOnly") {
-      setLayoutMode("both");
-    } else {
-      setLayoutMode("chatOnly");
-    }
-  };
-
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
@@ -1514,7 +1358,7 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
     trialDetails && section && sectionContent
   );
   const hasCoreDataForApprove = Boolean(
-    trialDetails && section && sectionContent && currentWorkflowStage
+    trialDetails && section && sectionContent && currentStage
   );
 
   const isAgentInitializing = chatStatus === "initializing";
@@ -1568,13 +1412,12 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
               (layoutMode === "both" || layoutMode === "chatOnly")) ||
               (isNarrowMobile && mobileActiveSection === "chat")) && (
                 <div
-                  className={`${
-                    !isNarrowMobile &&
+                  className={`${!isNarrowMobile &&
                     layoutMode === "both" &&
                     hasWorkflowStages
-                      ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
-                      : "w-full min-w-0"
-                  } flex flex-col overflow-hidden`}
+                    ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
+                    : "w-full min-w-0"
+                    } flex flex-col overflow-hidden`}
                 >
                   {hasCoreDataForChat ? (
                     <ChatBox
@@ -1643,10 +1486,11 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
                         user={user as OAuthUser}
                         orgUsers={orgMembers}
                         stages={workflowStages}
-                        currentStage={currentWorkflowStage!}
-                        updateLockStatus={handleContentLockStatusUpdate}
+                        currentStage={currentStage!}
+                        lockStage={handleLockStage}
+                        unlockStage={handleUnlockStage}
                         updateContent={handleContentUpdate}
-                        updateWorkflowStatus={handleUpdateWorkflowStatus}
+                        advanceStage={handleAdvanceStage}
                         addFeedback={handleAddComment("feedback")}
                         editFeedback={handleEditComment("feedback")}
                         resolveFeedback={handleResolveComment("feedback")}
@@ -1804,110 +1648,4 @@ export default function MyTrialDeliverableSectionResearchWorkflowPage({
       )}
     </div>
   );
-}
-
-// Put these helpers in the same file (below the component or in a utils section)
-function safeParseJSON(input: unknown): any | null {
-  if (typeof input !== "string") return null;
-  try {
-    return JSON.parse(input);
-  } catch {
-    return null;
-  }
-}
-
-function extractErrorMessage(err: unknown): string {
-  if (!err) return "";
-  const raw = typeof err === "string" ? err : JSON.stringify(err);
-
-  // Try JSON first
-  const json = safeParseJSON(raw);
-  if (json && typeof json === "object") {
-    const msg =
-      (typeof json.message === "string" && json.message) ||
-      (typeof json.error === "string" && json.error) ||
-      (json.error &&
-        typeof json.error.message === "string" &&
-        json.error.message);
-    if (msg) return msg;
-  }
-
-  // Fallback: regex for "message: '...'" or "message": "..."
-  const m = raw.match(/message['"]?\s*[:=]\s*['"]([^'"]+)['"]/i);
-  if (m && m[1]) return m[1];
-
-  return raw;
-}
-
-function normalizeMetadata(meta: unknown): any | undefined {
-  if (!meta) return undefined;
-
-  let obj: any = meta;
-  if (typeof meta === "string") {
-    const parsed = safeParseJSON(meta);
-    if (!parsed) return undefined;
-    obj = parsed;
-  }
-  if (typeof obj !== "object") return undefined;
-
-  // Accept common aliases from different backends
-  const refs =
-    obj.references_list ?? obj.references ?? obj.citations ?? obj.sources;
-
-  const fus =
-    obj.follow_up_questions ??
-    obj.followups ??
-    obj.followUps ??
-    obj.suggested_questions ??
-    obj.suggestedQuestions;
-
-  const progress =
-    obj.progress_updates ?? obj.progress ?? obj.steps ?? obj.logs;
-
-  const toStringArray = (x: any) =>
-    Array.isArray(x) ? x.map((v) => String(v)) : undefined;
-
-  const normalized: any = { ...obj };
-
-  const refsList = toStringArray(refs);
-  const fuList = toStringArray(fus);
-  const progList = toStringArray(progress);
-
-  if (refsList) normalized.references_list = refsList;
-  if (fuList) normalized.follow_up_questions = fuList;
-  if (progList) normalized.progress_updates = progList;
-
-  return normalized;
-}
-
-function mergeMetadata(a?: any, b?: any): any | undefined {
-  if (!a) return b;
-  if (!b) return a;
-
-  const dedupe = (arr: string[]) => Array.from(new Set(arr));
-
-  const merged: any = { ...a, ...b };
-
-  if (a.references_list || b.references_list) {
-    merged.references_list = dedupe([
-      ...(Array.isArray(a.references_list) ? a.references_list : []),
-      ...(Array.isArray(b.references_list) ? b.references_list : []),
-    ]);
-  }
-
-  if (a.follow_up_questions || b.follow_up_questions) {
-    merged.follow_up_questions = dedupe([
-      ...(Array.isArray(a.follow_up_questions) ? a.follow_up_questions : []),
-      ...(Array.isArray(b.follow_up_questions) ? b.follow_up_questions : []),
-    ]);
-  }
-
-  if (a.progress_updates || b.progress_updates) {
-    merged.progress_updates = [
-      ...(Array.isArray(a.progress_updates) ? a.progress_updates : []),
-      ...(Array.isArray(b.progress_updates) ? b.progress_updates : []),
-    ];
-  }
-
-  return merged;
 }
