@@ -162,7 +162,10 @@ export interface WorkflowStage {
 
   description: string;
   is_current: boolean;
+  is_locked: boolean;
+  locked_by: number | null;
   is_editable: boolean;
+  is_skippable: boolean;
   status: string;
   members: any[];
   workflow_actions: any[];
