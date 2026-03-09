@@ -65,8 +65,6 @@ export default function ChatBox({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  console.log('onSwitchToApproval', onSwitchToApproval)
-
   // Memoize the follow-up click handler to prevent unnecessary re-renders
   const handleFollowUpClick = useCallback(
     (question: string) => {

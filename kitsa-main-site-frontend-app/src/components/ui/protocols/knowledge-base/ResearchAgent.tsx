@@ -37,6 +37,8 @@ import ChatBoxSkeleton from "@/components/ui/protocols/chat/ChatBoxSkeleton";
 import ResearchResultsSkeleton from "@/components/ui/protocols/knowledge-base/ResearchResultsSkeleton";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 
+import { safeParseJSON, normalizeMetadata, mergeMetadata, buildProgressLine, formatDate } from "@/utils";
+
 interface ResearchAgentProps {
   deliverableId: number;
   sectionId: number;
@@ -61,6 +63,8 @@ interface ResearchAgentProps {
   handleApplyFilters: () => void | Promise<void>;
   handleResetFilters: () => void | Promise<void>;
   handleRemoveFilter: (key: string) => void | Promise<void>;
+  /** Optional: refresh conversation + history (e.g. after mid-stream completion). Same role as refreshConversationData on RW page. */
+  onRefreshConversation?: () => Promise<void>;
 }
 
 type LayoutMode = "both" | "chatOnly" | "resultsOnly";
@@ -93,6 +97,7 @@ const ResearchAgent = ({
   handleApplyFilters,
   handleResetFilters,
   handleRemoveFilter,
+  onRefreshConversation,
 }: ResearchAgentProps) => {
   const [query, setQuery] = useState("");
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(
@@ -131,6 +136,7 @@ const ResearchAgent = ({
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [chatStatus, setChatStatus] = useState<string>("active");
   const [loadingAgentResults, setLoadingAgentResults] = useState(true);
   const [agentResults, setAgentResults] = useState<any[]>([]);
   const [keyword, setKeyword] = useState("");
@@ -154,11 +160,11 @@ const ResearchAgent = ({
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const currentConversationRef = useRef<Conversation | null>(null);
-
-  // Keep ref in sync with currentConversation
-  useEffect(() => {
-    currentConversationRef.current = currentConversation;
-  }, [currentConversation]);
+  const isRefreshingRef = useRef(false);
+  const lastSentConversationIdRef = useRef<number | null>(null);
+  const suppressAnalyzingRef = useRef(false);
+  const currentConversationIdRef = useRef<number | null>(null);
+  const statusCheckedRef = useRef<number | null>(null);
 
   // Persist layout changes
   useEffect(() => {
@@ -190,7 +196,6 @@ const ResearchAgent = ({
   }, [currentConversation]);
 
   const refreshAgentResults = useCallback(() => {
-    // Use ref to get the latest currentConversation to avoid stale closure issues
     const conversation = currentConversationRef.current;
     if (!conversation?.conversation_id) {
       setLoadingAgentResults(false);
@@ -211,8 +216,35 @@ const ResearchAgent = ({
       });
   }, [fetchAgentResults]);
 
+  /** Guarded refresh for mid-stream tab: sets isRefreshingRef, returns Promise (mirrors RW refreshConversationData) */
+  const runRefreshAgentResults = useCallback((): Promise<void> => {
+    if (isRefreshingRef.current) return Promise.resolve();
+    const conversation = currentConversationRef.current;
+    if (!conversation?.conversation_id) {
+      return Promise.resolve();
+    }
+    isRefreshingRef.current = true;
+    setLoadingAgentResults(true);
+    return fetchAgentResults(conversation.conversation_id)
+      .then((data: any) => {
+        if (Array.isArray(data)) setAgentResults(data);
+      })
+      .catch((e) => console.error("Failed to refresh agent results:", e))
+      .finally(() => {
+        setLoadingAgentResults(false);
+        isRefreshingRef.current = false;
+      });
+  }, [fetchAgentResults]);
+
+  // Keep ref in sync with currentConversation and sync messages/chatStatus (mirrors RW page)
   useEffect(() => {
-    setMessages(currentConversation?.messages || []);
+    currentConversationRef.current = currentConversation;
+    if (!currentConversation) return;
+    currentConversationIdRef.current = currentConversation.conversation_id;
+    setMessages(currentConversation.messages ?? []);
+    setChatStatus(
+      currentConversation.chat_status || currentConversation.status || "active"
+    );
     refreshAgentResults();
   }, [currentConversation, refreshAgentResults]);
 
@@ -298,22 +330,41 @@ const ResearchAgent = ({
       logout();
     },
     onProcessingStart: () => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          role: "agent",
-          content: "Analyzing...",
-          created_at: new Date().toISOString(),
-          metadata: { progress_updates: [] },
-        } as any,
-      ]);
       setSending(true);
+      setChatStatus("in_progress");
     },
     onProcessingComplete: () => {
       setSending(false);
-      // refreshAgentResults will handle setting loadingAgentResults
-      refreshAgentResults();
+
+      const currentConversationId = currentConversationIdRef.current;
+      const lastSentConversationId = lastSentConversationIdRef.current;
+
+      if (
+        currentConversationId &&
+        lastSentConversationId &&
+        currentConversationId === lastSentConversationId
+      ) {
+        setChatStatus("active");
+        return;
+      }
+
+      if (currentConversationId && !isRefreshingRef.current) {
+        suppressAnalyzingRef.current = true;
+        setChatStatus("active");
+        setTimeout(() => {
+          Promise.all([
+            runRefreshAgentResults(),
+            onRefreshConversation?.() ?? Promise.resolve(),
+          ]).then(() => {
+            setChatStatus("active");
+          });
+        }, 250);
+      } else {
+        setChatStatus("active");
+      }
+    },
+    onConversationStatus: (status) => {
+      setChatStatus(status.status || "active");
     },
     onDataReceived: (msg: string) => {
       const parsed = safeParseJSON(msg);
@@ -330,7 +381,6 @@ const ResearchAgent = ({
           ...(metadata ? ({ metadata } as any) : {}),
         },
       ]);
-      refreshAgentResults();
     },
     onStreamingReceived: (msg: string) => {
       const parsed = safeParseJSON(msg);
@@ -434,10 +484,76 @@ const ResearchAgent = ({
     },
   });
 
+  // Same as RW: add "Analyzing..." placeholder when chatStatus is in_progress, unless refreshing or suppressed
+  useEffect(() => {
+    if (!currentConversation) return;
+    if (isRefreshingRef.current) return;
+    if (suppressAnalyzingRef.current) return;
+
+    if (chatStatus === "initializing" || chatStatus === "in_progress") {
+      if (chatStatus === "in_progress") {
+        setMessages((prev) => {
+          if (prev.length === 0) {
+            return [
+              {
+                id: Date.now(),
+                role: "agent",
+                content: "Analyzing...",
+                created_at: new Date().toISOString(),
+              },
+            ];
+          }
+          const last = prev[prev.length - 1];
+          if (last.role === "agent" && last.content === "Analyzing...") {
+            return prev;
+          }
+          return [
+            ...prev,
+            {
+              id: Date.now(),
+              role: "agent",
+              content: "Analyzing...",
+              created_at: new Date().toISOString(),
+            },
+          ];
+        });
+      }
+    }
+  }, [chatStatus, currentConversation]);
+
+  // Check conversation status via WebSocket when conversation is available (mirrors RW page)
+  useEffect(() => {
+    if (!currentConversation || !webSocket.isConnected) return;
+    const conversationId = currentConversation.conversation_id;
+    if (statusCheckedRef.current !== conversationId) {
+      statusCheckedRef.current = null;
+    }
+    if (statusCheckedRef.current === conversationId) return;
+    const checkStatus = () => {
+      if (webSocket.isConnected && conversationId) {
+        statusCheckedRef.current = conversationId;
+        webSocket.checkConversationStatus(conversationId);
+      }
+    };
+    if (webSocket.isConnected) {
+      checkStatus();
+    } else {
+      const t = setTimeout(() => {
+        if (webSocket.isConnected) checkStatus();
+      }, 500);
+      return () => clearTimeout(t);
+    }
+  }, [currentConversation, webSocket.isConnected]);
+
   const handlerSendMessage = () => {
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
       return;
     }
+    if (chatStatus === "initializing" || chatStatus === "in_progress") {
+      console.error("Please wait for the agent to finish processing.");
+      return;
+    }
+
     const userMessage = {
       id: Date.now(),
       role: "user" as const,
@@ -455,7 +571,12 @@ const ResearchAgent = ({
       setMessages((prev) => prev.filter((m) => m.id !== userMessage.id));
       return;
     }
+
+    lastSentConversationIdRef.current = currentConversation.conversation_id;
+    suppressAnalyzingRef.current = false;
+
     setQuery("");
+    setChatStatus("in_progress");
   };
 
   const handleSubmit = (
@@ -532,7 +653,8 @@ const ResearchAgent = ({
   const handleSidebarConversationSelect = async (
     item: ConversationHistoryItem
   ) => {
-    if (sending) return;
+    if (sending || chatStatus === "initializing" || chatStatus === "in_progress")
+      return;
     if (item.conversation_id === selectedConversationId) {
       setMobileMenuOpen(false);
       return;
@@ -625,7 +747,9 @@ const ResearchAgent = ({
                 : "both"
           }
           loading={loading}
-          disableNewChat={sending || loading}
+          disableNewChat={
+            chatStatus === "initializing" || chatStatus === "in_progress" || loading
+          }
           showApprovalContent={handleShowResultsFromSidebar}
         />
 
@@ -664,13 +788,19 @@ const ResearchAgent = ({
                   onExpand={handleExpandChat}
                   onShowBoth={handleShowBoth}
                   layoutMode={layoutMode === "chatOnly" ? "chatOnly" : "both"}
-                  inputDisabled={sending || loading}
+                  inputDisabled={
+                    chatStatus === "initializing" ||
+                    chatStatus === "in_progress" ||
+                    loading
+                  }
                   inputPlaceholder={
                     loading
                       ? "Loading..."
-                      : sending
-                        ? "Waiting for reply..."
-                        : "Ask anything..."
+                      : chatStatus === "initializing"
+                        ? "Initializing agent..."
+                        : chatStatus === "in_progress"
+                          ? "Waiting for reply..."
+                          : "Ask anything..."
                   }
                 />
               )}
@@ -1017,184 +1147,5 @@ const ResearchAgent = ({
     </div>
   );
 };
-
-// Helpers
-function safeParseJSON(input: unknown): any | null {
-  if (typeof input !== "string") return null;
-  try {
-    return JSON.parse(input);
-  } catch {
-    return null;
-  }
-}
-
-function extractErrorMessage(err: unknown): string {
-  if (!err) return "";
-  const raw = typeof err === "string" ? err : JSON.stringify(err);
-  const json = safeParseJSON(raw);
-  if (json && typeof json === "object") {
-    const msg =
-      (typeof json.message === "string" && json.message) ||
-      (typeof json.error === "string" && json.error) ||
-      (json.error &&
-        typeof json.error.message === "string" &&
-        json.error.message);
-    if (msg) return msg;
-  }
-  const m = raw.match(/message['"]?\s*[:=]\s*['"]([^'"]+)['"]/i);
-  if (m && m[1]) return m[1];
-  return raw;
-}
-
-function normalizeMetadata(meta: unknown): any | undefined {
-  if (!meta) return undefined;
-  let obj: any = meta;
-  if (typeof meta === "string") {
-    const parsed = safeParseJSON(meta);
-    if (!parsed) return undefined;
-    obj = parsed;
-  }
-  if (typeof obj !== "object") return undefined;
-
-  const refs =
-    obj.references_list ?? obj.references ?? obj.citations ?? obj.sources;
-  const fus =
-    obj.follow_up_questions ??
-    obj.followups ??
-    obj.followUps ??
-    obj.suggested_questions ??
-    obj.suggestedQuestions;
-  const progress =
-    obj.progress_updates ?? obj.progress ?? obj.steps ?? obj.logs;
-
-  const toStringArray = (x: any) =>
-    Array.isArray(x) ? x.map((v) => String(v)) : undefined;
-
-  const normalized: any = { ...obj };
-  const refsList = toStringArray(refs);
-  const fuList = toStringArray(fus);
-  const progList = toStringArray(progress);
-
-  if (refsList) normalized.references_list = refsList;
-  if (fuList) normalized.follow_up_questions = fuList;
-  if (progList) normalized.progress_updates = progList;
-  return normalized;
-}
-
-function mergeMetadata(a?: any, b?: any): any | undefined {
-  if (!a) return b;
-  if (!b) return a;
-  const dedupe = (arr: string[]) => Array.from(new Set(arr));
-  const merged: any = { ...a, ...b };
-  if (a.references_list || b.references_list) {
-    merged.references_list = dedupe([
-      ...(Array.isArray(a.references_list) ? a.references_list : []),
-      ...(Array.isArray(b.references_list) ? b.references_list : []),
-    ]);
-  }
-  if (a.follow_up_questions || b.follow_up_questions) {
-    merged.follow_up_questions = dedupe([
-      ...(Array.isArray(a.follow_up_questions) ? a.follow_up_questions : []),
-      ...(Array.isArray(b.follow_up_questions) ? b.follow_up_questions : []),
-    ]);
-  }
-  if (a.progress_updates || b.progress_updates) {
-    merged.progress_updates = [
-      ...(Array.isArray(a.progress_updates) ? a.progress_updates : []),
-      ...(Array.isArray(b.progress_updates) ? b.progress_updates : []),
-    ];
-  }
-  return merged;
-}
-
-function buildProgressLine(payload: any): string | null {
-  const type = payload?.type;
-
-  // Check if payload has content directly (new unified format)
-  if (typeof payload?.content === "string" && payload.content.trim()) {
-    return payload.content.trim();
-  }
-
-  // Check if payload has message directly
-  if (typeof payload?.message === "string" && payload.message.trim()) {
-    // Try parsing as JSON first (for backward compatibility)
-    const parsed = safeParseJSON(payload.message);
-    if (parsed && typeof parsed === "object") {
-      const content = parsed.content || parsed.message || parsed.status;
-      if (typeof content === "string" && content.trim()) {
-        return content.trim();
-      }
-    }
-    // If not JSON, use message directly
-    return payload.message.trim();
-  }
-
-  // Legacy: try parsing message as JSON string
-  const raw = payload?.message;
-  if (typeof raw === "string") {
-    const parsed = safeParseJSON(raw) || {};
-    const meta = parsed.metadata ?? {};
-
-    const primary =
-      (typeof parsed.content === "string" && parsed.content.trim()) ||
-      (typeof parsed.message === "string" && parsed.message.trim()) ||
-      (typeof parsed.status === "string" && parsed.status.trim()) ||
-      (typeof parsed.step === "string" && parsed.step.trim()) ||
-      (typeof parsed.stage === "string" && parsed.stage.trim()) ||
-      (typeof parsed.info === "string" && parsed.info.trim()) ||
-      "";
-
-    if (primary) return primary;
-
-    // If we have an error in metadata, surface it
-    const errText = extractErrorMessage(meta?.error ?? parsed?.error);
-    if (type === "error" || errText) {
-      return `Error: ${errText || "An unexpected error occurred."}`;
-    }
-  }
-
-  // Friendly fallbacks by type when content is empty
-  switch (type) {
-    // AG-UI event types
-    case "TOOL_CALL_START":
-      const toolName = payload?.toolCallName || payload?.metadata?.toolCallName;
-      return toolName ? `Using tool: ${toolName}` : "Starting tool…";
-    case "TOOL_CALL_ARGS":
-      return "Preparing tool…";
-    case "TOOL_CALL_RESULT":
-      return "Tool completed";
-    case "TEXT_DELTA":
-    case "TEXT_MESSAGE_CONTENT":
-    case "TEXT_MESSAGE_DELTA":
-      return "Generating response…";
-    case "RUN_STARTED":
-      return "Starting…";
-    case "RUN_FINISHED":
-      return "Complete";
-    case "RUN_ERROR":
-      return "Error occurred";
-    case "USAGE":
-      return "Processing…";
-    case "status":
-      return "Processing…";
-    default:
-      return "Processing…";
-  }
-}
-
-function formatDate(value: string | null): string {
-  if (!value) return "";
-  const d = new Date(value);
-  if (isNaN(d.getTime())) return value;
-  try {
-    return d.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "2-digit",
-    });
-  } catch {
-    return d.toISOString().slice(0, 10);
-  }
-}
 
 export default ResearchAgent;

@@ -181,3 +181,250 @@ export const getInitials = (name: string): string => {
   }
   return name.substring(0, 2).toUpperCase();
 };
+
+// Put these helpers in the same file (below the component or in a utils section)
+export const safeParseJSON = (input: unknown): any | null => {
+  if (typeof input !== "string") return null;
+  try {
+    return JSON.parse(input);
+  } catch {
+    return null;
+  }
+}
+
+export const extractErrorMessage = (err: unknown): string => {
+  if (!err) return "";
+  const raw = typeof err === "string" ? err : JSON.stringify(err);
+
+  // Try JSON first
+  const json = safeParseJSON(raw);
+  if (json && typeof json === "object") {
+    const msg =
+      (typeof json.message === "string" && json.message) ||
+      (typeof json.error === "string" && json.error) ||
+      (json.error &&
+        typeof json.error.message === "string" &&
+        json.error.message);
+    if (msg) return msg;
+  }
+
+  // Fallback: regex for "message: '...'" or "message": "..."
+  const m = raw.match(/message['"]?\s*[:=]\s*['"]([^'"]+)['"]/i);
+  if (m && m[1]) return m[1];
+
+  return raw;
+}
+
+export const normalizeMetadata = (meta: unknown): any | undefined => {
+  if (!meta) return undefined;
+
+  let obj: any = meta;
+  if (typeof meta === "string") {
+    const parsed = safeParseJSON(meta);
+    if (!parsed) return undefined;
+    obj = parsed;
+  }
+  if (typeof obj !== "object") return undefined;
+
+  // Accept common aliases from different backends
+  const refs =
+    obj.references_list ?? obj.references ?? obj.citations ?? obj.sources;
+
+  const fus =
+    obj.follow_up_questions ??
+    obj.followups ??
+    obj.followUps ??
+    obj.suggested_questions ??
+    obj.suggestedQuestions;
+
+  const progress =
+    obj.progress_updates ?? obj.progress ?? obj.steps ?? obj.logs;
+
+  const toStringArray = (x: any) =>
+    Array.isArray(x) ? x.map((v) => String(v)) : undefined;
+
+  const normalized: any = { ...obj };
+
+  const refsList = toStringArray(refs);
+  const fuList = toStringArray(fus);
+  const progList = toStringArray(progress);
+
+  if (refsList) normalized.references_list = refsList;
+  if (fuList) normalized.follow_up_questions = fuList;
+  if (progList) normalized.progress_updates = progList;
+
+  return normalized;
+}
+
+export const mergeMetadata = (a?: any, b?: any): any | undefined => {
+  if (!a) return b;
+  if (!b) return a;
+
+  const dedupe = (arr: string[]) => Array.from(new Set(arr));
+
+  const merged: any = { ...a, ...b };
+
+  if (a.references_list || b.references_list) {
+    merged.references_list = dedupe([
+      ...(Array.isArray(a.references_list) ? a.references_list : []),
+      ...(Array.isArray(b.references_list) ? b.references_list : []),
+    ]);
+  }
+
+  if (a.follow_up_questions || b.follow_up_questions) {
+    merged.follow_up_questions = dedupe([
+      ...(Array.isArray(a.follow_up_questions) ? a.follow_up_questions : []),
+      ...(Array.isArray(b.follow_up_questions) ? b.follow_up_questions : []),
+    ]);
+  }
+
+  if (a.progress_updates || b.progress_updates) {
+    merged.progress_updates = [
+      ...(Array.isArray(a.progress_updates) ? a.progress_updates : []),
+      ...(Array.isArray(b.progress_updates) ? b.progress_updates : []),
+    ];
+  }
+
+  return merged;
+}
+
+// Helper: format various payloads into a single line for UI
+export const buildProgressLine = (payload: any): string | null => {
+  const type = payload?.type;
+
+  // Ignore handshake messages (not user-facing)
+  if (type === "handshake") {
+    return null;
+  }
+
+  // Check if payload has content directly (new unified format)
+  if (typeof payload?.content === "string" && payload.content.trim()) {
+    return payload.content.trim();
+  }
+
+  // Check if payload has message directly
+  if (typeof payload?.message === "string" && payload.message.trim()) {
+    // Try parsing as JSON first (for backward compatibility)
+    const parsed = safeParseJSON(payload.message);
+    if (parsed && typeof parsed === "object") {
+      const content = parsed.content || parsed.message || parsed.status;
+      if (typeof content === "string" && content.trim()) {
+        return content.trim();
+      }
+    }
+    // If not JSON, use message directly
+    return payload.message.trim();
+  }
+
+  // Legacy: try parsing message as JSON string
+  const raw = payload?.message;
+  if (typeof raw === "string") {
+    const parsed = safeParseJSON(raw) || {};
+    const meta = parsed.metadata ?? {};
+
+    const primary =
+      (typeof parsed.content === "string" && parsed.content.trim()) ||
+      (typeof parsed.message === "string" && parsed.message.trim()) ||
+      (typeof parsed.status === "string" && parsed.status.trim()) ||
+      (typeof parsed.step === "string" && parsed.step.trim()) ||
+      (typeof parsed.stage === "string" && parsed.stage.trim()) ||
+      (typeof parsed.info === "string" && parsed.info.trim()) ||
+      "";
+
+    if (primary) return primary;
+
+    // If we have an error in metadata, surface it
+    const errText = extractErrorMessage(meta?.error ?? parsed?.error);
+    if (type === "error" || errText) {
+      return `Error: ${errText || "An unexpected error occurred."}`;
+    }
+  }
+
+  // Handle AG-UI event types with specific field extraction
+  if (type === "TOOL_CALL_START") {
+    const toolName = payload?.toolCallName || payload?.metadata?.tool_name;
+    if (toolName) {
+      // Format tool name for display (e.g., "get_knowledge_context" -> "Searching knowledge base...")
+      const friendlyNames: Record<string, string> = {
+        get_knowledge_context: "Searching knowledge base...",
+        display_follow_up_questions: "Preparing follow-up questions...",
+        draft_formal_section: "Drafting formal section...",
+      };
+      return friendlyNames[toolName] || `Using tool: ${toolName}`;
+    }
+    return "Starting tool…";
+  }
+
+  if (type === "TOOL_CALL_ARGS") {
+    return "Preparing tool arguments...";
+  }
+
+  if (type === "TOOL_CALL_RESULT") {
+    return "Tool completed";
+  }
+
+  if (type === "TEXT_MESSAGE_START") {
+    return "Generating response...";
+  }
+
+  if (type === "TEXT_MESSAGE_END") {
+    return null; // Don't show anything for end events
+  }
+
+  if (type === "RUN_STARTED") {
+    return "Starting analysis...";
+  }
+
+  if (type === "RUN_FINISHED") {
+    return null; // Don't show anything for finished events
+  }
+
+  // Friendly fallbacks by type when content is empty
+  switch (type) {
+    case "tool_call_start":
+      // Try to extract tool name from metadata or payload
+      const toolName =
+        payload?.toolCallName ||
+        payload?.metadata?.tool_name ||
+        payload?.tool_name;
+      if (toolName) {
+        const friendlyNames: Record<string, string> = {
+          get_knowledge_context: "Searching knowledge base...",
+          display_follow_up_questions: "Preparing follow-up questions...",
+          draft_formal_section: "Drafting formal section...",
+        };
+        return friendlyNames[toolName] || `Using tool: ${toolName}`;
+      }
+      return "Starting tool…";
+    case "tool_call":
+      // Try to extract tool name from metadata
+      if (payload?.metadata?.tool_name || payload?.toolCallName) {
+        return `Using tool: ${payload.metadata?.tool_name || payload.toolCallName}`;
+      }
+      if (payload?.message) {
+        return payload.message;
+      }
+      return "Running tool…";
+    case "tool_result":
+      return "Tool completed";
+    case "output":
+      return "Generating answer…";
+    case "done":
+      return null; // Don't show anything for done events (metadata is handled separately)
+    case "status":
+      const statusMsg = payload?.message || payload?.content;
+      if (statusMsg === "processing") {
+        return "Processing...";
+      }
+      if (statusMsg === "complete") {
+        return null; // Don't show completion status
+      }
+      return statusMsg || "Processing…";
+    default:
+      // For unknown types, try to extract any meaningful message
+      if (payload?.message) {
+        return payload.message;
+      }
+      return null; // Return null for truly unknown types to avoid noise
+  }
+}

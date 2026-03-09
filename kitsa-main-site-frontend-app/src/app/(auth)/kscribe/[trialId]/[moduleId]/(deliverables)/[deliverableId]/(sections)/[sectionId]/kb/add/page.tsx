@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 
 // project imports
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -119,6 +119,19 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
 
   const [value, setValue] = useState(0);
   const { user, isAuthenticated, logout } = useAuth();
+
+  const refreshConversationData = useCallback(async () => {
+    try {
+      const [conversation, historyData] = await Promise.all([
+        enterResearchAgentChat(deliverableId, sectionId),
+        filterResearchAgentChatHistory(deliverableId, sectionId),
+      ]);
+      setCurrentConversation(conversation);
+      setHistory(historyData ?? []);
+    } catch (error: any) {
+      console.error("Failed to refresh conversation", error);
+    }
+  }, [deliverableId, sectionId]);
 
   useEffect(() => {
     (async () => {
@@ -453,6 +466,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
               handleFilterChange={handleKBFilterChange}
               handleRemoveFilter={handleKBRemoveFilter}
               handleResetFilters={handleKBResetFilters}
+              onRefreshConversation={refreshConversationData}
             />
           </TabPanel>
           {/* <TabPanel value={value} index={1}>

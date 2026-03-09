@@ -144,31 +144,33 @@ export interface ProtocolSectionContent {
 }
 
 export interface WorkflowStageAction {
-  label: string;
+  stage_type: string;
+  action_label: string;
   stage_id: number;
-  stage_name: string;
 }
 
 export interface WorkflowStage {
-  stage_instance_id: number;
-  workflow_stage_id: number;
+  // New workflow identifiers
+  stage_id?: number;
+  workflow_id?: number;
+
   stage_name: string;
   stage_type: string;
-  stage_order: number;
+
+  // Order fields (API may use either)
+  sequence_order?: number;
+
   description: string;
   is_current: boolean;
+  is_locked: boolean;
+  locked_by: number | null;
   is_editable: boolean;
+  is_skippable: boolean;
   status: string;
-  member_ids: number[];
-  workflow_actions: {
-    forward_stage?: WorkflowStageAction;
-    backward_stage?: WorkflowStageAction;
-    current_stage?: WorkflowStageAction;
-  };
-  user_is_assigned: boolean;
+  members: any[];
+  workflow_actions: any[];
   min_approvers: number;
   max_approvers: number;
-  can_skip: boolean;
 }
 
 export interface WorkflowStageInstance {
@@ -320,6 +322,7 @@ export interface SectionComment {
   updated_at: string;
   updated_by?: number | null;
   replies?: SectionComment[];
+  total: number;
 }
 
 export interface ScenarioOptionsResponse {
