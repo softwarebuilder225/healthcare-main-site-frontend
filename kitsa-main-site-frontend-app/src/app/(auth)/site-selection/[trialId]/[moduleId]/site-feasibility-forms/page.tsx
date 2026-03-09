@@ -26,11 +26,17 @@ import { uid } from "@/types/form-builder";
 
 import { FormPreviewModal } from "./[form_uq_id]/form-builder/FormPreviewModal";
 
-export default function SiteFeasibilityForms() {
+export default function SiteFeasibilityForms({
+  params,
+}: {
+  params: {
+    trialId: string;
+    moduleId: string;
+  };
+}) {
+  const trialId = Number(params.trialId);
+  const moduleId = Number(params.moduleId);
   const router = useRouter();
-  const params = useParams();
-  const trialId = params.trialId as string;
-  const moduleId = params.moduleId as string;
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newFormName, setNewFormName] = useState("");
@@ -191,7 +197,11 @@ export default function SiteFeasibilityForms() {
     if (loadingPreviewFormId) return;
     setLoadingPreviewFormId(row.form_uq_id);
     try {
-      const form = await getFeasibilityFormOrg(row.form_uq_id);
+      const form = await getFeasibilityFormOrg(
+        trialId,
+        moduleId,
+        row.form_uq_id
+      );
       const title = String(form?.title ?? row.title ?? "");
       const steps = buildPreviewStepsFromFormStructure(form?.form_structure);
 
@@ -209,7 +219,7 @@ export default function SiteFeasibilityForms() {
     if (deletingFormId) return;
     setDeletingFormId(row.form_uq_id);
     try {
-      await deleteFeasibilityFormOrg(row.form_uq_id);
+      await deleteFeasibilityFormOrg(trialId, moduleId, row.form_uq_id);
       await fetchForms();
 
       setShowDeleteModal(false);
@@ -264,9 +274,14 @@ export default function SiteFeasibilityForms() {
           form_uq_id: string;
           status: string;
         }) => {
-          const res = await updateFeasibilityFormOrg(payload.form_uq_id, {
-            status: payload.status,
-          });
+          const res = await updateFeasibilityFormOrg(
+            trialId,
+            moduleId,
+            payload.form_uq_id,
+            {
+              status: payload.status,
+            }
+          );
           await fetchForms();
           return res;
         };
@@ -330,8 +345,8 @@ export default function SiteFeasibilityForms() {
     setIsCreatingForm(true);
     try {
       const created = await addFeasibilityFormOrg({
-        module_id: parseInt(moduleId),
-        trial_id: parseInt(trialId),
+        module_id: moduleId,
+        trial_id: trialId,
         title,
       });
 
@@ -354,7 +369,7 @@ export default function SiteFeasibilityForms() {
 
   const fetchTrialDetail = async () => {
     try {
-      const responseData = await getTrialDetail(parseInt(trialId));
+      const responseData = await getTrialDetail(trialId);
       setTrialDetails(responseData);
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial detail");
@@ -366,8 +381,8 @@ export default function SiteFeasibilityForms() {
     setFormsError(null);
     try {
       const resp = await listFeasibilityFormOrg({
-        trial_id: parseInt(trialId),
-        site_selection_id: parseInt(moduleId),
+        trial_id: trialId,
+        module_id: moduleId,
         limit: 1000,
         page: 0,
         sort_by: "updated_at",
@@ -402,7 +417,7 @@ export default function SiteFeasibilityForms() {
       title:
         trialDetails?.trial_id ||
         trialDetails?.trial_display_id ||
-        trialId ||
+        trialId.toString() ||
         "...",
       to: `/site-selection/${trialId}/${moduleId}/dashboard`,
     },
