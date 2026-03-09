@@ -33,8 +33,8 @@ type SiteRow = {
 interface AddNewSiteModalProps {
   isOpen: boolean;
   onClose: () => void;
-  siteSelectionId: string;
-  trialId: string;
+  siteSelectionId: number;
+  trialId: number;
   onSiteAdded: () => void;
 }
 
@@ -77,15 +77,57 @@ export default function AddNewSiteModal({
 
   // Table-compatible filters for FilterChips
   const [chipFilters, setChipFilters] = useState<FilterField[]>([
-    { key: "site_name", label: "Site Name", chipLabel: "Site Name", type: "text", value: "" },
-    { key: "profile_id", label: "Profile ID", chipLabel: "Profile ID", type: "text", value: "" },
-    { key: "country", label: "Country", chipLabel: "Country", type: "text", value: "" },
+    {
+      key: "site_name",
+      label: "Site Name",
+      chipLabel: "Site Name",
+      type: "text",
+      value: "",
+    },
+    {
+      key: "profile_id",
+      label: "Profile ID",
+      chipLabel: "Profile ID",
+      type: "text",
+      value: "",
+    },
+    {
+      key: "country",
+      label: "Country",
+      chipLabel: "Country",
+      type: "text",
+      value: "",
+    },
     { key: "city", label: "City", chipLabel: "City", type: "text", value: "" },
     { key: "zip", label: "ZIP", chipLabel: "ZIP", type: "text", value: "" },
-    { key: "kitsa_id", label: "Kitsa ID", chipLabel: "Kitsa ID", type: "text", value: "" },
-    { key: "conditions", label: "Conditions", chipLabel: "Conditions", type: "text", value: "" },
-    { key: "sponsors", label: "Sponsors", chipLabel: "Sponsors", type: "text", value: "" },
-    { key: "nct_id", label: "NCT ID", chipLabel: "NCT ID", type: "text", value: "" },
+    {
+      key: "kitsa_id",
+      label: "Kitsa ID",
+      chipLabel: "Kitsa ID",
+      type: "text",
+      value: "",
+    },
+    {
+      key: "conditions",
+      label: "Conditions",
+      chipLabel: "Conditions",
+      type: "text",
+      value: "",
+    },
+    {
+      key: "sponsors",
+      label: "Sponsors",
+      chipLabel: "Sponsors",
+      type: "text",
+      value: "",
+    },
+    {
+      key: "nct_id",
+      label: "NCT ID",
+      chipLabel: "NCT ID",
+      type: "text",
+      value: "",
+    },
   ]);
 
   // Keep chipFilters in sync with the input filters
@@ -118,9 +160,9 @@ export default function AddNewSiteModal({
     );
   }, [filters]);
 
-  const [selectedRows, setSelectedRows] = useState<Record<string | number, boolean>>(
-    {}
-  );
+  const [selectedRows, setSelectedRows] = useState<
+    Record<string | number, boolean>
+  >({});
 
   const [pagination, setPagination] = useState({
     page: 1,
@@ -164,10 +206,19 @@ export default function AddNewSiteModal({
     [selectedRows]
   );
 
-  const makeLocation = (city?: string | null, state?: string | null, zip?: string | null, country?: string | null) => {
-    const parts = [city, state, zip].filter((p) => p && String(p).trim().length > 0);
+  const makeLocation = (
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  ) => {
+    const parts = [city, state, zip].filter(
+      (p) => p && String(p).trim().length > 0
+    );
     const left = parts.join(", ");
-    return [left, country || ""].filter((p) => p && String(p).trim().length > 0).join(" ");
+    return [left, country || ""]
+      .filter((p) => p && String(p).trim().length > 0)
+      .join(" ");
   };
 
   const fetchRows = useCallback(async () => {
@@ -176,8 +227,10 @@ export default function AddNewSiteModal({
     const hasAnyFilter =
       (appliedFilters.siteName && appliedFilters.siteName.trim().length > 0) ||
       (appliedFilters.kitsaId && appliedFilters.kitsaId.trim().length > 0) ||
-      (appliedFilters.profileId && appliedFilters.profileId.trim().length > 0) ||
-      (appliedFilters.conditions && appliedFilters.conditions.trim().length > 0) ||
+      (appliedFilters.profileId &&
+        appliedFilters.profileId.trim().length > 0) ||
+      (appliedFilters.conditions &&
+        appliedFilters.conditions.trim().length > 0) ||
       (appliedFilters.sponsors && appliedFilters.sponsors.trim().length > 0) ||
       (appliedFilters.nctId && appliedFilters.nctId.trim().length > 0) ||
       (appliedFilters.city && appliedFilters.city.trim().length > 0) ||
@@ -224,7 +277,11 @@ export default function AddNewSiteModal({
 
       const p = resp?.data?.pagination as any;
       const total =
-        p?.total_items ?? p?.total_count ?? p?.total ?? p?.totalCount ?? mapped.length;
+        p?.total_items ??
+        p?.total_count ??
+        p?.total ??
+        p?.totalCount ??
+        mapped.length;
       setPagination((prev) => ({ ...prev, total: Number(total) || 0 }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to load sites");
@@ -233,7 +290,20 @@ export default function AddNewSiteModal({
     } finally {
       setIsLoading(false);
     }
-  }, [appliedFilters.siteName, appliedFilters.kitsaId, appliedFilters.profileId, appliedFilters.conditions, appliedFilters.sponsors, appliedFilters.nctId, appliedFilters.city, appliedFilters.country, appliedFilters.zip, pagination.page, pagination.pageSize, isOpen]);
+  }, [
+    appliedFilters.siteName,
+    appliedFilters.kitsaId,
+    appliedFilters.profileId,
+    appliedFilters.conditions,
+    appliedFilters.sponsors,
+    appliedFilters.nctId,
+    appliedFilters.city,
+    appliedFilters.country,
+    appliedFilters.zip,
+    pagination.page,
+    pagination.pageSize,
+    isOpen,
+  ]);
 
   useEffect(() => {
     fetchRows();
@@ -308,8 +378,8 @@ export default function AddNewSiteModal({
       setIsSaving(true);
 
       await addSiteToSiteSelection({
-        site_selection_id: parseInt(siteSelectionId),
-        trial_id: parseInt(trialId),
+        site_selection_id: siteSelectionId,
+        trial_id: trialId,
         site_ids: siteIds,
         status: "shortlisted",
       });
@@ -345,13 +415,20 @@ export default function AddNewSiteModal({
         width: "130px",
       },
       { label: "Site Name", accessor: "name", sortable: true, width: "300px" },
-      { label: "Location", accessor: "location", sortable: true, width: "420px" },
+      {
+        label: "Location",
+        accessor: "location",
+        sortable: true,
+        width: "420px",
+      },
       {
         label: "Active Trials",
         accessor: "recruiting_trials_count",
         sortable: true,
         width: "160px",
-        renderCell: (row: SiteRow) => <span>{row.recruiting_trials_count ?? "-"}</span>,
+        renderCell: (row: SiteRow) => (
+          <span>{row.recruiting_trials_count ?? "-"}</span>
+        ),
       },
       {
         label: "Total Trials",
@@ -395,8 +472,18 @@ export default function AddNewSiteModal({
             aria-label="Close modal"
             type="button"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -406,31 +493,41 @@ export default function AddNewSiteModal({
         <div className="border border-gray-200 rounded-xl p-5 bg-gradient-to-br from-gray-50 to-gray-100 shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 pb-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">SITE NAME</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                SITE NAME
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.siteName}
-                onChange={(e) => setFilters((p) => ({ ...p, siteName: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, siteName: e.target.value }))
+                }
                 placeholder="Enter site name..."
                 className="rounded-full shadow-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">PROFILE ID</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                PROFILE ID
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.profileId}
-                onChange={(e) => setFilters((p) => ({ ...p, profileId: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, profileId: e.target.value }))
+                }
                 placeholder="Enter Profile ID..."
                 className="rounded-full shadow-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">COUNTRY</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                COUNTRY
+              </label>
               <Select
                 id="country"
                 options={countryOptions}
@@ -439,7 +536,10 @@ export default function AddNewSiteModal({
                   // Keep signature identical to attached page
                   setFilters((p) => ({
                     ...p,
-                    country: selectedOption as { label: string; value: string } | null,
+                    country: selectedOption as {
+                      label: string;
+                      value: string;
+                    } | null,
                   }));
                 }}
                 placeholder="Select your country"
@@ -473,8 +573,8 @@ export default function AddNewSiteModal({
                     backgroundColor: state.isSelected
                       ? "#EFF6FF"
                       : state.isFocused
-                        ? "#F9FAFB"
-                        : "white",
+                      ? "#F9FAFB"
+                      : "white",
                     color: state.isSelected ? "#1E40AF" : "#4B5563",
                     "&:active": {
                       backgroundColor: "#EFF6FF",
@@ -513,72 +613,96 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">CITY</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                CITY
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.city}
-                onChange={(e) => setFilters((p) => ({ ...p, city: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, city: e.target.value }))
+                }
                 placeholder="Enter city..."
                 className="rounded-full shadow-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">ZIP</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                ZIP
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.zip}
-                onChange={(e) => setFilters((p) => ({ ...p, zip: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, zip: e.target.value }))
+                }
                 placeholder="Enter zip..."
                 className="rounded-full shadow-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">KITSA ID</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                KITSA ID
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.kitsaId}
-                onChange={(e) => setFilters((p) => ({ ...p, kitsaId: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, kitsaId: e.target.value }))
+                }
                 placeholder="Enter Kitsa ID..."
                 className="rounded-full shadow-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">CONDITIONS</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                CONDITIONS
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.conditions}
-                onChange={(e) => setFilters((p) => ({ ...p, conditions: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, conditions: e.target.value }))
+                }
                 placeholder="Enter conditions..."
                 className="rounded-full shadow-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">SPONSORS</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                SPONSORS
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.sponsors}
-                onChange={(e) => setFilters((p) => ({ ...p, sponsors: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, sponsors: e.target.value }))
+                }
                 placeholder="Enter sponsors..."
                 className="rounded-full shadow-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">NCT ID</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">
+                NCT ID
+              </label>
               <TextField
                 variant="primary"
                 type="text"
                 value={filters.nctId}
-                onChange={(e) => setFilters((p) => ({ ...p, nctId: e.target.value }))}
+                onChange={(e) =>
+                  setFilters((p) => ({ ...p, nctId: e.target.value }))
+                }
                 placeholder="Enter NCT ID..."
                 className="rounded-full shadow-none"
               />
@@ -607,10 +731,10 @@ export default function AddNewSiteModal({
           data={rows as any}
           filters={[]} // keep empty so LeftDrawer doesn't render
           buttons={tableButtons}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
           loading={isLoading}
           isBasicTable={false}
           selectableRows={true}
@@ -625,11 +749,15 @@ export default function AddNewSiteModal({
               <div className="grid grid-cols-12 gap-3 text-sm">
                 <div className="col-span-12 md:col-span-1"></div>
                 <div className="col-span-12 md:col-span-3">
-                  <div className="text-xs font-semibold text-gray-500">PROFILE ID</div>
+                  <div className="text-xs font-semibold text-gray-500">
+                    PROFILE ID
+                  </div>
                   <div className="text-gray-900">{row.profile_id ?? "-"}</div>
                 </div>
                 <div className="col-span-12 md:col-span-2">
-                  <div className="text-xs font-semibold text-gray-500">VERIFIED</div>
+                  <div className="text-xs font-semibold text-gray-500">
+                    VERIFIED
+                  </div>
                   <Chip
                     label={row.verified ? "Yes" : "No"}
                     status={row.verified ? "yes" : "no"}
@@ -637,7 +765,9 @@ export default function AddNewSiteModal({
                   />
                 </div>
                 <div className="col-span-12 md:col-span-2">
-                  <div className="text-xs font-semibold text-gray-500">EHR CONNECTED</div>
+                  <div className="text-xs font-semibold text-gray-500">
+                    EHR CONNECTED
+                  </div>
                   <Chip
                     label={row.ehr_connected ? "Yes" : "No"}
                     status={row.ehr_connected ? "yes" : "no"}

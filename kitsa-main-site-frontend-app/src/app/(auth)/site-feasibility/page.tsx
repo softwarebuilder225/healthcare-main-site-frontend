@@ -49,11 +49,20 @@ export default function SiteFeasibilityPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formTitle, setFormTitle] = useState<string>("");
   const [formSteps, setFormSteps] = useState<
-    Array<{ id: string; heading: string; subheading: string; items: BuiltItem[] }>
+    Array<{
+      id: string;
+      heading: string;
+      subheading: string;
+      items: BuiltItem[];
+    }>
   >([]);
-  const [activeSentRow, setActiveSentRow] = useState<FeasibilitySentRow | null>(null);
+  const [activeSentRow, setActiveSentRow] = useState<FeasibilitySentRow | null>(
+    null
+  );
   const [isLoadingForm, setIsLoadingForm] = useState(false);
-  const [initialFormValues, setInitialFormValues] = useState<Record<string, any>>({});
+  const [initialFormValues, setInitialFormValues] = useState<
+    Record<string, any>
+  >({});
   const [hasSavedResponses, setHasSavedResponses] = useState(false);
 
   const [siteSelectionInfoById, setSiteSelectionInfoById] = useState<
@@ -69,7 +78,9 @@ export default function SiteFeasibilityPage() {
       setPagination((p) => ({ ...p, pageSize, page: 1 })),
   });
 
-  const fetchSiteSelectionDetailsIfNeeded = async (items: FeasibilitySentRow[]) => {
+  const fetchSiteSelectionDetailsIfNeeded = async (
+    items: FeasibilitySentRow[]
+  ) => {
     const ids = Array.from(
       new Set(
         (items || [])
@@ -101,7 +112,9 @@ export default function SiteFeasibilityPage() {
           next[site_selection_id] = {
             trial_id: info.trial_id,
             trial_title: info.trial_title,
-            conditions: Array.isArray(info.conditions) ? info.conditions : undefined,
+            conditions: Array.isArray(info.conditions)
+              ? info.conditions
+              : undefined,
           };
         }
       });
@@ -177,125 +190,156 @@ export default function SiteFeasibilityPage() {
     }
   }, []);
 
-  const toTextFieldInputType = useCallback((rawType: any, raw: any): "text" | "number" => {
-    const t = String(rawType || "").toLowerCase();
-    if (t === "number") return "number";
-    const candidate = String(raw?.inputType ?? raw?.input_type ?? "").toLowerCase();
-    if (candidate === "number") return "number";
-    return "text";
-  }, []);
+  const toTextFieldInputType = useCallback(
+    (rawType: any, raw: any): "text" | "number" => {
+      const t = String(rawType || "").toLowerCase();
+      if (t === "number") return "number";
+      const candidate = String(
+        raw?.inputType ?? raw?.input_type ?? ""
+      ).toLowerCase();
+      if (candidate === "number") return "number";
+      return "text";
+    },
+    []
+  );
 
-  const buildStepsFromFormStructure = useCallback((form_structure: any) => {
-    const stepsRaw =
-      (form_structure && Array.isArray(form_structure.steps) && form_structure.steps) ||
-      (form_structure && Array.isArray(form_structure.workflow) && form_structure.workflow) ||
-      [];
-
-    if (!Array.isArray(stepsRaw) || stepsRaw.length === 0) {
-      return [] as Array<{ id: string; heading: string; subheading: string; items: BuiltItem[] }>;
-    }
-
-    return stepsRaw.map((s: any) => {
-      const stepId = String(s?.id || s?.step_id || uid());
-      const heading = String(s?.heading || s?.title || "Container Heading");
-      const subheading = String(s?.subheading || "");
-
-      const fieldsRaw =
-        (Array.isArray(s?.fields) && s.fields) ||
-        (Array.isArray(s?.items) && s.items) ||
-        (Array.isArray(s?.questions) && s.questions) ||
+  const buildStepsFromFormStructure = useCallback(
+    (form_structure: any) => {
+      const stepsRaw =
+        (form_structure &&
+          Array.isArray(form_structure.steps) &&
+          form_structure.steps) ||
+        (form_structure &&
+          Array.isArray(form_structure.workflow) &&
+          form_structure.workflow) ||
         [];
 
-      const items: BuiltItem[] = fieldsRaw.map((f: any) => {
-        const type = toPaletteType(f?.type ?? f?.field_type ?? f?.question_type);
-        // For feasibility form responses, backend uses question_id.
-        // Prefer that so getFeasibilityFormResponse can prefill reliably.
-        const key = String(
-          f?.question_id ||
-          f?.questionId ||
-          f?.key ||
-          f?.id ||
-          `${type}_${uid()}`
-        );
+      if (!Array.isArray(stepsRaw) || stepsRaw.length === 0) {
+        return [] as Array<{
+          id: string;
+          heading: string;
+          subheading: string;
+          items: BuiltItem[];
+        }>;
+      }
 
-        const optionsRaw = f?.items ?? f?.options;
-        const itemsList = Array.isArray(optionsRaw)
-          ? optionsRaw.map((x: any) => String(x ?? "")).filter(Boolean)
-          : Array.isArray(optionsRaw?.items)
+      return stepsRaw.map((s: any) => {
+        const stepId = String(s?.id || s?.step_id || uid());
+        const heading = String(s?.heading || s?.title || "Container Heading");
+        const subheading = String(s?.subheading || "");
+
+        const fieldsRaw =
+          (Array.isArray(s?.fields) && s.fields) ||
+          (Array.isArray(s?.items) && s.items) ||
+          (Array.isArray(s?.questions) && s.questions) ||
+          [];
+
+        const items: BuiltItem[] = fieldsRaw.map((f: any) => {
+          const type = toPaletteType(
+            f?.type ?? f?.field_type ?? f?.question_type
+          );
+          // For feasibility form responses, backend uses question_id.
+          // Prefer that so getFeasibilityFormResponse can prefill reliably.
+          const key = String(
+            f?.question_id ||
+              f?.questionId ||
+              f?.key ||
+              f?.id ||
+              `${type}_${uid()}`
+          );
+
+          const optionsRaw = f?.items ?? f?.options;
+          const itemsList = Array.isArray(optionsRaw)
+            ? optionsRaw.map((x: any) => String(x ?? "")).filter(Boolean)
+            : Array.isArray(optionsRaw?.items)
             ? optionsRaw.items.map((x: any) => String(x ?? "")).filter(Boolean)
             : undefined;
 
-        const requiredFromRules = Boolean(f?.validation_rules?.required);
+          const requiredFromRules = Boolean(f?.validation_rules?.required);
 
-        return {
-          id: uid(),
-          key,
-          type,
-          inputType:
-            type === "text_field"
-              ? toTextFieldInputType(f?.type ?? f?.field_type ?? f?.question_type, f)
-              : undefined,
-          title: String(f?.title || f?.label || f?.question_text || key),
-          label: String(f?.label || f?.title || f?.question_text || ""),
-          placeholder: String(f?.placeholder || ""),
-          description: String(f?.description || f?.helper_text || ""),
-          required: Boolean(f?.required ?? requiredFromRules),
-          colSpan: (f?.colSpan ?? f?.col_span) as 12 | 6 | 4 | 3 | undefined,
-          items: itemsList,
-        } satisfies BuiltItem;
+          return {
+            id: uid(),
+            key,
+            type,
+            inputType:
+              type === "text_field"
+                ? toTextFieldInputType(
+                    f?.type ?? f?.field_type ?? f?.question_type,
+                    f
+                  )
+                : undefined,
+            title: String(f?.title || f?.label || f?.question_text || key),
+            label: String(f?.label || f?.title || f?.question_text || ""),
+            placeholder: String(f?.placeholder || ""),
+            description: String(f?.description || f?.helper_text || ""),
+            required: Boolean(f?.required ?? requiredFromRules),
+            colSpan: (f?.colSpan ?? f?.col_span) as 12 | 6 | 4 | 3 | undefined,
+            items: itemsList,
+          } satisfies BuiltItem;
+        });
+
+        return { id: stepId, heading, subheading, items };
       });
+    },
+    [toPaletteType, toTextFieldInputType]
+  );
 
-      return { id: stepId, heading, subheading, items };
-    });
-  }, [toPaletteType, toTextFieldInputType]);
+  const openFeasibilityForm = useCallback(
+    async (row: FeasibilitySentRow) => {
+      if (isLoadingForm) return;
 
-  const openFeasibilityForm = useCallback(async (row: FeasibilitySentRow) => {
-    if (isLoadingForm) return;
-
-    const formUqId = String((row as any).form_uq_id || "").trim();
-    if (!formUqId) {
-      showErrorToast("Missing form id for this record");
-      return;
-    }
-
-    const sentId = Number((row as any).id);
-    if (!Number.isFinite(sentId) || sentId <= 0) {
-      showErrorToast("Missing sent_id for this record");
-      return;
-    }
-
-    setIsLoadingForm(true);
-    try {
-      const [form, existing] = await Promise.all([
-        getFeasibilityFormOrg(formUqId),
-        getFeasibilityFormResponse({ sent_id: sentId, include_questions: false }).catch(
-          () => null
-        ),
-      ]);
-      const steps = buildStepsFromFormStructure((form as any)?.form_structure);
-
-      const existingResponses = (existing as any)?.responses;
-      const nextInitialValues: Record<string, any> = {};
-      if (Array.isArray(existingResponses)) {
-        for (const r of existingResponses) {
-          const qid = String((r as any)?.question_id ?? "").trim();
-          if (!qid) continue;
-          nextInitialValues[qid] = (r as any)?.response_data;
-        }
+      const formUqId = String((row as any).form_uq_id || "").trim();
+      if (!formUqId) {
+        showErrorToast("Missing form id for this record");
+        return;
       }
 
-      setActiveSentRow(row);
-      setFormTitle(String((form as any)?.title || "Feasibility Form"));
-      setFormSteps(steps);
-      setInitialFormValues(nextInitialValues);
-      setHasSavedResponses(Array.isArray(existingResponses) && existingResponses.length > 0);
-      setIsFormOpen(true);
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load feasibility form");
-    } finally {
-      setIsLoadingForm(false);
-    }
-  }, [buildStepsFromFormStructure, isLoadingForm]);
+      const sentId = Number((row as any).id);
+      if (!Number.isFinite(sentId) || sentId <= 0) {
+        showErrorToast("Missing sent_id for this record");
+        return;
+      }
+
+      setIsLoadingForm(true);
+      try {
+        const [form, existing] = await Promise.all([
+          // TODO: need to fetch another endpoint to get forms in receiver org side.
+          getFeasibilityFormOrg(0, 0, formUqId),
+          getFeasibilityFormResponse({
+            sent_id: sentId,
+            include_questions: false,
+          }).catch(() => null),
+        ]);
+        const steps = buildStepsFromFormStructure(
+          (form as any)?.form_structure
+        );
+
+        const existingResponses = (existing as any)?.responses;
+        const nextInitialValues: Record<string, any> = {};
+        if (Array.isArray(existingResponses)) {
+          for (const r of existingResponses) {
+            const qid = String((r as any)?.question_id ?? "").trim();
+            if (!qid) continue;
+            nextInitialValues[qid] = (r as any)?.response_data;
+          }
+        }
+
+        setActiveSentRow(row);
+        setFormTitle(String((form as any)?.title || "Feasibility Form"));
+        setFormSteps(steps);
+        setInitialFormValues(nextInitialValues);
+        setHasSavedResponses(
+          Array.isArray(existingResponses) && existingResponses.length > 0
+        );
+        setIsFormOpen(true);
+      } catch (err: any) {
+        showErrorToast(err?.message || "Failed to load feasibility form");
+      } finally {
+        setIsLoadingForm(false);
+      }
+    },
+    [buildStepsFromFormStructure, isLoadingForm]
+  );
 
   const columns = useMemo(
     () => [
@@ -311,7 +355,9 @@ export default function SiteFeasibilityPage() {
               : undefined;
 
           const trialId =
-            (row as any).trial_id || fromDetails?.trial_id || (row as any).trialId;
+            (row as any).trial_id ||
+            fromDetails?.trial_id ||
+            (row as any).trialId;
           const trialTitle =
             (row as any).trial_title ||
             fromDetails?.trial_title ||
@@ -348,15 +394,18 @@ export default function SiteFeasibilityPage() {
             ? rawImageUrl.startsWith("http")
               ? rawImageUrl
               : rawImageUrl.startsWith("/")
-                ? `${CLOUD_FRONT_BASE_URL}${rawImageUrl}`
-                : `${CLOUD_FRONT_BASE_URL}/${rawImageUrl}`
+              ? `${CLOUD_FRONT_BASE_URL}${rawImageUrl}`
+              : `${CLOUD_FRONT_BASE_URL}/${rawImageUrl}`
             : "";
-          const initial = (displayName || "").trim().charAt(0).toUpperCase() || "";
+          const initial =
+            (displayName || "").trim().charAt(0).toUpperCase() || "";
           const hasThumb = Boolean(normalizedImageUrl);
           const imageSrc = normalizedImageUrl
             ? normalizedImageUrl.includes("/api/proxy/image-proxy?url=")
               ? normalizedImageUrl
-              : `/api/proxy/image-proxy?url=${encodeURIComponent(normalizedImageUrl)}`
+              : `/api/proxy/image-proxy?url=${encodeURIComponent(
+                  normalizedImageUrl
+                )}`
             : "";
 
           return (
@@ -425,19 +474,16 @@ export default function SiteFeasibilityPage() {
           const raw = String((row as any)?.status ?? "").trim();
 
           const normalized = raw
-            ? raw
-              .toLowerCase()
-              .replace(/\s+/g, "_")
-              .replace(/-+/g, "_")
+            ? raw.toLowerCase().replace(/\s+/g, "_").replace(/-+/g, "_")
             : "";
 
           const statusKey = normalized || "not_started";
           const label = raw
             ? raw
-              .replace(/_/g, " ")
-              .replace(/\s+/g, " ")
-              .trim()
-              .replace(/\b\w/g, (c) => c.toUpperCase())
+                .replace(/_/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .replace(/\b\w/g, (c) => c.toUpperCase())
             : "None";
 
           return <Chip status={statusKey} label={label} className="text-xs" />;
@@ -452,7 +498,8 @@ export default function SiteFeasibilityPage() {
           const sentId = Number((row as any).id);
           const formUqId = String((row as any).form_uq_id || "").trim();
 
-          const isDisabled = !Number.isFinite(sentId) || sentId <= 0 || !formUqId;
+          const isDisabled =
+            !Number.isFinite(sentId) || sentId <= 0 || !formUqId;
 
           return (
             <div className="flex items-center">
@@ -491,10 +538,10 @@ export default function SiteFeasibilityPage() {
           data={data}
           loading={loading}
           filters={[]}
-          onFilterChange={() => { }}
-          onApplyFilters={() => { }}
-          onResetFilters={() => { }}
-          onRemoveFilter={() => { }}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
           pagination={pagination}
           isBasicTable={false}
         />
@@ -521,10 +568,12 @@ export default function SiteFeasibilityPage() {
           }
 
           const values = payload?.values || {};
-          const responses = Object.entries(values).map(([question_id, response_data]) => ({
-            question_id,
-            response_data,
-          }));
+          const responses = Object.entries(values).map(
+            ([question_id, response_data]) => ({
+              question_id,
+              response_data,
+            })
+          );
 
           try {
             if (hasSavedResponses) {

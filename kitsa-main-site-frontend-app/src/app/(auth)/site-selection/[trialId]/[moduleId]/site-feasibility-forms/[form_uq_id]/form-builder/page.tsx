@@ -42,7 +42,12 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 
-import { uid, type BuiltItem, type PaletteElement, type PaletteElementType } from "@/types/form-builder";
+import {
+  uid,
+  type BuiltItem,
+  type PaletteElement,
+  type PaletteElementType,
+} from "@/types/form-builder";
 import {
   addFeasibilityFormQuestion,
   editFeasibilityFormOrg,
@@ -70,23 +75,34 @@ import {
 } from "./RegisterNewFieldModal";
 import QuestionBankModal from "./QuestionBankModal";
 
-export default function SiteFeasibilityFormsBuilderPage() {
+export default function SiteFeasibilityFormsBuilderPage({
+  params,
+}: {
+  params: { trialId: string; moduleId: string };
+}) {
   const router = useRouter();
-  const params = useParams();
-  const trialId = params.trialId as string;
-  const moduleId = params.moduleId as string;
-  const formUqIdParam = (params as any).form_uq_id as string | string[] | undefined;
-  const formUqId = Array.isArray(formUqIdParam) ? formUqIdParam[0] : formUqIdParam;
+  const trialId = Number(params.trialId);
+  const moduleId = Number(params.moduleId);
+  const formUqIdParam = (params as any).form_uq_id as
+    | string
+    | string[]
+    | undefined;
+  const formUqId = Array.isArray(formUqIdParam)
+    ? formUqIdParam[0]
+    : formUqIdParam;
 
   const didHydrateRef = useRef(false);
   const skipNextAutosaveRef = useRef(false);
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skipNextTitleAutosaveRef = useRef(false);
-  const titleAutosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const titleAutosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const lastSavedTitleRef = useRef<string>("");
 
   const [isUpdatingFieldProps, setIsUpdatingFieldProps] = useState(false);
-  const [isUpdatingContainerProps, setIsUpdatingContainerProps] = useState(false);
+  const [isUpdatingContainerProps, setIsUpdatingContainerProps] =
+    useState(false);
 
   const [isSavingStructure, setIsSavingStructure] = useState(false);
   const savingStructureCountRef = useRef(0);
@@ -95,7 +111,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
     setIsSavingStructure(true);
   };
   const endStructureSave = () => {
-    savingStructureCountRef.current = Math.max(0, savingStructureCountRef.current - 1);
+    savingStructureCountRef.current = Math.max(
+      0,
+      savingStructureCountRef.current - 1
+    );
     if (savingStructureCountRef.current === 0) setIsSavingStructure(false);
   };
 
@@ -113,7 +132,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const [isPublishing, setIsPublishing] = useState(false);
 
   const [isQuestionBankOpen, setIsQuestionBankOpen] = useState(false);
-  const [questionBankQuestions, setQuestionBankQuestions] = useState<FeasibilityFormQuestionListItem[]>([]);
+  const [questionBankQuestions, setQuestionBankQuestions] = useState<
+    FeasibilityFormQuestionListItem[]
+  >([]);
   const [isLoadingQuestionBank, setIsLoadingQuestionBank] = useState(false);
 
   type WorkflowStep = {
@@ -166,7 +187,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
         fields: s.items.map((f) => ({
           key: f.key,
           type: f.type,
-          inputType: f.type === "text_field" && f.inputType === "number" ? "number" : undefined,
+          inputType:
+            f.type === "text_field" && f.inputType === "number"
+              ? "number"
+              : undefined,
           title: f.title,
           label: f.label,
           placeholder: f.placeholder,
@@ -179,7 +203,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
       fields: flatItems.map((f) => ({
         key: f.key,
         type: f.type,
-        inputType: f.type === "text_field" && f.inputType === "number" ? "number" : undefined,
+        inputType:
+          f.type === "text_field" && f.inputType === "number"
+            ? "number"
+            : undefined,
         title: f.title,
         label: f.label,
         placeholder: f.placeholder,
@@ -197,7 +224,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
     beginStructureSave();
     try {
       const form_structure = buildFormStructureFromState(steps);
-      await editFeasibilityFormOrg(formUqId, { form_structure });
+      await editFeasibilityFormOrg(trialId, moduleId, formUqId, {
+        form_structure,
+      });
     } catch (err: any) {
       console.log("Error saving feasibility form structure:", err?.message);
     } finally {
@@ -249,20 +278,27 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const toTextFieldInputType = (rawType: any, raw: any): "text" | "number" => {
     const t = String(rawType || "").toLowerCase();
     if (t === "number") return "number";
-    const candidate = String(raw?.inputType ?? raw?.input_type ?? "").toLowerCase();
+    const candidate = String(
+      raw?.inputType ?? raw?.input_type ?? ""
+    ).toLowerCase();
     if (candidate === "number") return "number";
     return "text";
   };
 
   const parseFormStructureToWorkflowSteps = (structure: any) => {
-    if (!structure || typeof structure !== "object") return [] as WorkflowStep[];
+    if (!structure || typeof structure !== "object")
+      return [] as WorkflowStep[];
 
     // Preferred shape from this builder: { steps: [{ id, heading, subheading, fields: [...] }] }
     const steps = Array.isArray(structure.steps) ? structure.steps : null;
     if (steps) {
       return steps.map((s: any) => {
         const stepId = String(s?.id || s?.step_id || uid());
-        const fields = Array.isArray(s?.fields) ? s.fields : Array.isArray(s?.items) ? s.items : [];
+        const fields = Array.isArray(s?.fields)
+          ? s.fields
+          : Array.isArray(s?.items)
+          ? s.items
+          : [];
         const items: BuiltItem[] = fields.map((f: any) => {
           const id = uid();
           const type = toPaletteType(f?.type);
@@ -271,14 +307,21 @@ export default function SiteFeasibilityFormsBuilderPage() {
             id,
             key,
             type,
-            inputType: type === "text_field" ? toTextFieldInputType(f?.type, f) : undefined,
+            inputType:
+              type === "text_field"
+                ? toTextFieldInputType(f?.type, f)
+                : undefined,
             title: String(f?.title || f?.label || "Field"),
             label: String(f?.label || f?.title || ""),
             placeholder: String(f?.placeholder || ""),
             description: String(f?.description || ""),
             required: Boolean(f?.required),
             colSpan: normalizeColSpan(f?.colSpan ?? f?.col_span),
-            items: Array.isArray(f?.items) ? f.items : Array.isArray(f?.options) ? f.options : undefined,
+            items: Array.isArray(f?.items)
+              ? f.items
+              : Array.isArray(f?.options)
+              ? f.options
+              : undefined,
           } as BuiltItem;
         });
 
@@ -292,7 +335,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
     }
 
     // Older example shape: { workflow: [{ step_id, title, questions: [...] }] }
-    const workflow = Array.isArray(structure.workflow) ? structure.workflow : null;
+    const workflow = Array.isArray(structure.workflow)
+      ? structure.workflow
+      : null;
     if (workflow) {
       return workflow.map((s: any) => {
         const stepId = String(s?.step_id || s?.id || uid());
@@ -305,7 +350,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
             id,
             key,
             type,
-            inputType: type === "text_field" ? toTextFieldInputType(q?.type, q) : undefined,
+            inputType:
+              type === "text_field"
+                ? toTextFieldInputType(q?.type, q)
+                : undefined,
             title: String(q?.title || q?.label || q?.id || "Field"),
             label: String(q?.label || q?.title || q?.id || ""),
             placeholder: String(q?.placeholder || ""),
@@ -342,13 +390,21 @@ export default function SiteFeasibilityFormsBuilderPage() {
         { type: "textarea", title: "Textarea", icon: <FileTextOutlined /> },
       ],
       date: [
-        { type: "date_picker", title: "Date Picker", icon: <CalendarOutlined /> },
+        {
+          type: "date_picker",
+          title: "Date Picker",
+          icon: <CalendarOutlined />,
+        },
         { type: "time", title: "Time", icon: <ClockCircleOutlined /> },
       ],
       other: [
         { type: "radio", title: "Radio", icon: <CheckCircleOutlined /> },
         { type: "toggle", title: "Toggle", icon: <SwapOutlined /> },
-        { type: "checklist", title: "Checklist", icon: <UnorderedListOutlined /> },
+        {
+          type: "checklist",
+          title: "Checklist",
+          icon: <UnorderedListOutlined />,
+        },
         { type: "dropdown", title: "Dropdown", icon: <DownSquareOutlined /> },
         { type: "checkbox", title: "Checkbox", icon: <CheckSquareOutlined /> },
         { type: "upload", title: "Upload", icon: <CloudUploadOutlined /> },
@@ -386,12 +442,16 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const [draftKey, setDraftKey] = useState("");
   const [didSelectAvailableField, setDidSelectAvailableField] = useState(false);
   const [draftPlaceholder, setDraftPlaceholder] = useState("");
-  const [draftInputType, setDraftInputType] = useState<"text" | "number">("text");
+  const [draftInputType, setDraftInputType] = useState<"text" | "number">(
+    "text"
+  );
   const [draftRequired, setDraftRequired] = useState(false);
   const [draftColSpan, setDraftColSpan] = useState<12 | 6 | 4 | 3>(12);
   const [draftItems, setDraftItems] = useState<string[]>([]);
   const [draftNewItemName, setDraftNewItemName] = useState("");
-  const [inlineEditingItemIndex, setInlineEditingItemIndex] = useState<number | null>(null);
+  const [inlineEditingItemIndex, setInlineEditingItemIndex] = useState<
+    number | null
+  >(null);
   const [inlineEditingItemValue, setInlineEditingItemValue] = useState("");
   const [isSavingInlineListItem, setIsSavingInlineListItem] = useState(false);
 
@@ -412,7 +472,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
     }
   };
 
-  const [isRegisterFieldModalOpen, setIsRegisterFieldModalOpen] = useState(false);
+  const [isRegisterFieldModalOpen, setIsRegisterFieldModalOpen] =
+    useState(false);
   const [registerFieldInitial, setRegisterFieldInitial] = useState<{
     fieldType: PaletteElementType;
     label: string;
@@ -436,9 +497,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
   );
 
   const normalizeTagList = (raw: string[]) => {
-    const normalized = raw
-      .map((x) => String(x ?? "").trim())
-      .filter(Boolean);
+    const normalized = raw.map((x) => String(x ?? "").trim()).filter(Boolean);
     return Array.from(new Set(normalized));
   };
 
@@ -475,7 +534,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
       (raw as any).values;
 
     if (Array.isArray(candidate)) {
-      const arr = candidate.map((x: any) => String(x ?? "").trim()).filter(Boolean);
+      const arr = candidate
+        .map((x: any) => String(x ?? "").trim())
+        .filter(Boolean);
       return arr.length ? arr : undefined;
     }
 
@@ -493,31 +554,42 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const buildAvailableFieldsFromQuestions = (
     questions: FeasibilityFormQuestionListItem[]
   ): Partial<Record<PaletteElementType, SearchableDropdownFieldOption[]>> => {
-    const next: Partial<Record<PaletteElementType, SearchableDropdownFieldOption[]>> = {};
+    const next: Partial<
+      Record<PaletteElementType, SearchableDropdownFieldOption[]>
+    > = {};
 
     for (const q of questions) {
       const paletteType = toPaletteType((q as any).question_type);
       const key = String((q as any).id || (q as any).question_id || "").trim();
-      const label = String((q as any).question_text || (q as any).label || "").trim();
+      const label = String(
+        (q as any).question_text || (q as any).label || ""
+      ).trim();
       if (!key || !label) continue;
 
-      const rawQuestionType = String((q as any).question_type ?? "").toLowerCase();
+      const rawQuestionType = String(
+        (q as any).question_type ?? ""
+      ).toLowerCase();
 
       const opt: SearchableDropdownFieldOption = {
         key,
         label,
         options: extractQuestionOptions((q as any).options),
         inputType:
-          paletteType === "text_field" && rawQuestionType === "number" ? "number" : undefined,
+          paletteType === "text_field" && rawQuestionType === "number"
+            ? "number"
+            : undefined,
       };
 
-      const existing = (next[paletteType] || []) as SearchableDropdownFieldOption[];
+      const existing = (next[paletteType] ||
+        []) as SearchableDropdownFieldOption[];
       if (existing.some((x) => x.key === opt.key)) continue;
       next[paletteType] = [...existing, opt];
     }
 
     (Object.keys(next) as PaletteElementType[]).forEach((t) => {
-      next[t] = (next[t] || []).slice().sort((a, b) => a.label.localeCompare(b.label));
+      next[t] = (next[t] || [])
+        .slice()
+        .sort((a, b) => a.label.localeCompare(b.label));
     });
 
     return next;
@@ -532,7 +604,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
         sort_by: "created_at",
         sort_dir: "asc",
       });
-      const questions = (resp?.questions || []) as FeasibilityFormQuestionListItem[];
+      const questions = (resp?.questions ||
+        []) as FeasibilityFormQuestionListItem[];
       setQuestionBankQuestions(questions);
       setAvailableFieldsByType(buildAvailableFieldsFromQuestions(questions));
 
@@ -595,10 +668,16 @@ export default function SiteFeasibilityFormsBuilderPage() {
       const value = String(raw || "");
       if (!value) return "";
       if (value.startsWith("Placeholder for ")) return "";
-      if (selectedItem.type === "textarea" && value === "Please write your notes here.") return "";
-      if (selectedItem.type === "date_picker" && value === "MM/DD/YYYY") return "";
+      if (
+        selectedItem.type === "textarea" &&
+        value === "Please write your notes here."
+      )
+        return "";
+      if (selectedItem.type === "date_picker" && value === "MM/DD/YYYY")
+        return "";
       if (selectedItem.type === "time" && value === "hh:mm aa") return "";
-      if (selectedItem.type === "checkbox" && value === "Placeholder Text") return "";
+      if (selectedItem.type === "checkbox" && value === "Placeholder Text")
+        return "";
       return value;
     };
 
@@ -628,7 +707,11 @@ export default function SiteFeasibilityFormsBuilderPage() {
     setDraftKey(selectedItem.key);
     setDidSelectAvailableField(false);
     setDraftPlaceholder(normalizePlaceholder(selectedItem.placeholder));
-    setDraftInputType(selectedItem.type === "text_field" ? (selectedItem.inputType ?? "text") : "text");
+    setDraftInputType(
+      selectedItem.type === "text_field"
+        ? selectedItem.inputType ?? "text"
+        : "text"
+    );
     setDraftRequired(selectedItem.required);
     setDraftColSpan(selectedItem.colSpan ?? 12);
     setDraftItems(normalizeListItems(selectedItem.items));
@@ -646,14 +729,19 @@ export default function SiteFeasibilityFormsBuilderPage() {
     }
 
     setDraftContainerHeading(selectedStep.heading || "Container Heading");
-    setDraftContainerSubheading(selectedStep.subheading || "Container Sub-Heading");
+    setDraftContainerSubheading(
+      selectedStep.subheading || "Container Sub-Heading"
+    );
   }, [selectedItem, selectedStep]);
 
   const previewSteps = useMemo(() => {
     return workflowSteps.map((step) => {
-      const stepIsSelected = selectedStep && !selectedItem && step.id === selectedStep.id;
+      const stepIsSelected =
+        selectedStep && !selectedItem && step.id === selectedStep.id;
       const nextHeading = stepIsSelected ? draftContainerHeading : step.heading;
-      const nextSubheading = stepIsSelected ? draftContainerSubheading : step.subheading;
+      const nextSubheading = stepIsSelected
+        ? draftContainerSubheading
+        : step.subheading;
 
       const nextItems = step.items.map((x) => {
         if (!selectedItem || x.id !== selectedItem.id) return x;
@@ -662,18 +750,19 @@ export default function SiteFeasibilityFormsBuilderPage() {
           label: draftLabel,
           key: draftKey,
           colSpan: draftColSpan,
-          inputType: selectedItem.type === "text_field" ? draftInputType : x.inputType,
+          inputType:
+            selectedItem.type === "text_field" ? draftInputType : x.inputType,
           placeholder:
             selectedItem.type === "text_field" ||
-              selectedItem.type === "textarea" ||
-              selectedItem.type === "checkbox"
+            selectedItem.type === "textarea" ||
+            selectedItem.type === "checkbox"
               ? draftPlaceholder
               : x.placeholder,
           required: draftRequired,
           items:
             selectedItem.type === "radio" ||
-              selectedItem.type === "checklist" ||
-              selectedItem.type === "dropdown"
+            selectedItem.type === "checklist" ||
+            selectedItem.type === "dropdown"
               ? draftItems
               : x.items,
         };
@@ -712,14 +801,18 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   const fieldOptionsForSelectedType = useMemo(() => {
     if (!selectedItem) return [] as SearchableDropdownFieldOption[];
-    const all = (availableFieldsByType[selectedItem.type] || []) as SearchableDropdownFieldOption[];
-    return all.filter((o) => !usedKeys.has(o.key) || o.key === selectedItem.key);
+    const all = (availableFieldsByType[selectedItem.type] ||
+      []) as SearchableDropdownFieldOption[];
+    return all.filter(
+      (o) => !usedKeys.has(o.key) || o.key === selectedItem.key
+    );
   }, [availableFieldsByType, selectedItem, usedKeys]);
 
   const selectedFieldOption = useMemo(() => {
     if (!selectedItem) return null;
     const key = draftKey || selectedItem.key;
-    const found = fieldOptionsForSelectedType.find((o) => o.key === key) || null;
+    const found =
+      fieldOptionsForSelectedType.find((o) => o.key === key) || null;
     if (!key) return found;
 
     // If the current key matches an available field, always keep the dropdown showing
@@ -736,16 +829,22 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const onRegisterNewField = async (
     payload: RegisterNewFieldFormData
   ): Promise<{ ok: boolean; error?: string }> => {
-    if (!selectedItem) return { ok: false, error: "No selected field context." };
+    if (!selectedItem)
+      return { ok: false, error: "No selected field context." };
 
     const label = payload.label.trim();
     const key = payload.key.trim();
-    if (!label || !key) return { ok: false, error: "Field Label and Question ID are required." };
+    if (!label || !key)
+      return { ok: false, error: "Field Label and Question ID are required." };
 
-    const questionType = payload.inputType === "number" ? "number" : payload.fieldType;
-    const paletteType = questionType === "number" ? "text_field" : payload.fieldType;
+    const questionType =
+      payload.inputType === "number" ? "number" : payload.fieldType;
+    const paletteType =
+      questionType === "number" ? "text_field" : payload.fieldType;
     const shouldSendOptions =
-      questionType === "radio" || questionType === "checklist" || questionType === "dropdown";
+      questionType === "radio" ||
+      questionType === "checklist" ||
+      questionType === "dropdown";
 
     let validationRules: any = undefined;
     const validationRaw = String(payload.validationRulesRaw || "").trim();
@@ -775,7 +874,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
     }
 
     const defaultValue = tryParseJsonOrString(payload.defaultValueRaw);
-    const tags = payload.tags.length ? normalizeTagList(payload.tags) : undefined;
+    const tags = payload.tags.length
+      ? normalizeTagList(payload.tags)
+      : undefined;
     const category = payload.category.trim() || undefined;
     const helperText = payload.helperText.trim() || undefined;
 
@@ -818,7 +919,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
       return { ok: true };
     } catch (err: any) {
-      return { ok: false, error: err?.message || "Failed to register new field." };
+      return {
+        ok: false,
+        error: err?.message || "Failed to register new field.",
+      };
     }
   };
 
@@ -847,7 +951,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   const registerFieldExistingKeys = useMemo(() => {
     const existing = new Set<string>();
-    (Object.values(availableFieldsByType) as SearchableDropdownFieldOption[][]).forEach((arr) => {
+    (
+      Object.values(availableFieldsByType) as SearchableDropdownFieldOption[][]
+    ).forEach((arr) => {
       (arr || []).forEach((x) => existing.add(x.key));
     });
     usedKeys.forEach((k) => existing.add(k));
@@ -971,14 +1077,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
       const seeded = hasStep
         ? prev
         : [
-          ...prev,
-          {
-            id: opts.stepId,
-            heading: "",
-            subheading: "",
-            items: [],
-          },
-        ];
+            ...prev,
+            {
+              id: opts.stepId,
+              heading: "",
+              subheading: "",
+              items: [],
+            },
+          ];
 
       return seeded.map((step) => {
         if (step.id !== opts.stepId) return step;
@@ -1016,7 +1122,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
     setWorkflowSteps((prev) => prev.filter((s) => s.id !== stepId));
     setSelectedStepId((prev) => (prev === stepId ? null : prev));
-    setSelectedFieldId((prev) => (prev && removedFieldIds.has(prev) ? null : prev));
+    setSelectedFieldId((prev) =>
+      prev && removedFieldIds.has(prev) ? null : prev
+    );
   };
 
   const onUpdateSelected = async () => {
@@ -1027,25 +1135,28 @@ export default function SiteFeasibilityFormsBuilderPage() {
       items: step.items.map((x) =>
         x.id === selectedItem.id
           ? {
-            ...x,
-            label: draftLabel,
-            key: draftKey,
-            inputType: selectedItem.type === "text_field" ? draftInputType : x.inputType,
-            placeholder:
-              selectedItem.type === "text_field" ||
+              ...x,
+              label: draftLabel,
+              key: draftKey,
+              inputType:
+                selectedItem.type === "text_field"
+                  ? draftInputType
+                  : x.inputType,
+              placeholder:
+                selectedItem.type === "text_field" ||
                 selectedItem.type === "textarea" ||
                 selectedItem.type === "checkbox"
-                ? draftPlaceholder
-                : x.placeholder,
-            required: draftRequired,
-            colSpan: selectedItem.type === "divider" ? 12 : draftColSpan,
-            items:
-              selectedItem.type === "radio" ||
+                  ? draftPlaceholder
+                  : x.placeholder,
+              required: draftRequired,
+              colSpan: selectedItem.type === "divider" ? 12 : draftColSpan,
+              items:
+                selectedItem.type === "radio" ||
                 selectedItem.type === "checklist" ||
                 selectedItem.type === "dropdown"
-                ? draftItems
-                : x.items,
-          }
+                  ? draftItems
+                  : x.items,
+            }
           : x
       ),
     }));
@@ -1068,10 +1179,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
     const nextSteps = workflowSteps.map((s) =>
       s.id === selectedStep.id
         ? {
-          ...s,
-          heading: draftContainerHeading,
-          subheading: draftContainerSubheading,
-        }
+            ...s,
+            heading: draftContainerHeading,
+            subheading: draftContainerSubheading,
+          }
         : s
     );
 
@@ -1139,7 +1250,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
     setIsSavingInlineListItem(true);
     try {
       // 1) Update the draft list immediately (properties panel)
-      const nextItems = draftItems.map((x, idx) => (idx === editingIndex ? next : x));
+      const nextItems = draftItems.map((x, idx) =>
+        idx === editingIndex ? next : x
+      );
       setDraftItems(nextItems);
 
       // 2) Apply to the actual builder state so the field preview updates too
@@ -1148,9 +1261,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
         items: step.items.map((x) =>
           x.id === selectedItem.id
             ? {
-              ...x,
-              items: nextItems,
-            }
+                ...x,
+                items: nextItems,
+              }
             : x
         ),
       }));
@@ -1182,7 +1295,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
     setDraftNewItemName("");
     if (inlineEditingItemIndex === index) {
       onCancelInlineEditListItem();
-    } else if (inlineEditingItemIndex !== null && inlineEditingItemIndex > index) {
+    } else if (
+      inlineEditingItemIndex !== null &&
+      inlineEditingItemIndex > index
+    ) {
       // keep editing the same logical row after a preceding delete
       setInlineEditingItemIndex(inlineEditingItemIndex - 1);
     }
@@ -1266,10 +1382,13 @@ export default function SiteFeasibilityFormsBuilderPage() {
       const overId = String(over.id);
 
       const resolveOverStepId = (id: string): string | null => {
-        if (id.startsWith("workflow-step:")) return id.replace("workflow-step:", "");
+        if (id.startsWith("workflow-step:"))
+          return id.replace("workflow-step:", "");
         if (id.startsWith("built-form-dropzone:"))
           return id.replace("built-form-dropzone:", "");
-        const found = workflowSteps.find((s) => s.items.some((x) => x.id === id));
+        const found = workflowSteps.find((s) =>
+          s.items.some((x) => x.id === id)
+        );
         return found ? found.id : null;
       };
 
@@ -1355,15 +1474,16 @@ export default function SiteFeasibilityFormsBuilderPage() {
     });
   };
 
-
   const [loading, setLoading] = useState(false);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
-  const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
+  const [trialDetails, setTrialDetails] = useState<
+    (MyTrial & { id?: number }) | null
+  >(null);
 
   const fetchFeasibilityForm = async () => {
     if (!formUqId) return;
     try {
-      const form = await getFeasibilityFormOrg(formUqId);
+      const form = await getFeasibilityFormOrg(trialId, moduleId, formUqId);
 
       if (form?.title) {
         // Avoid immediately saving the hydrated title back to the backend.
@@ -1386,7 +1506,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   const fetchTrialDetail = async () => {
     try {
-      const responseData = await getTrialDetail(parseInt(trialId));
+      const responseData = await getTrialDetail(trialId);
       setTrialDetails(responseData);
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch trial detail");
@@ -1453,11 +1573,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
     if (!nextTitle) return;
     if (nextTitle === lastSavedTitleRef.current) return;
 
-    if (titleAutosaveTimerRef.current) clearTimeout(titleAutosaveTimerRef.current);
+    if (titleAutosaveTimerRef.current)
+      clearTimeout(titleAutosaveTimerRef.current);
     titleAutosaveTimerRef.current = setTimeout(async () => {
       beginTitleSave();
       try {
-        await editFeasibilityFormOrg(formUqId, { title: nextTitle });
+        await editFeasibilityFormOrg(trialId, moduleId, formUqId, {
+          title: nextTitle,
+        });
         lastSavedTitleRef.current = nextTitle;
       } catch (err: any) {
         console.log("Error auto-saving feasibility form title:", err?.message);
@@ -1467,7 +1590,8 @@ export default function SiteFeasibilityFormsBuilderPage() {
     }, 500);
 
     return () => {
-      if (titleAutosaveTimerRef.current) clearTimeout(titleAutosaveTimerRef.current);
+      if (titleAutosaveTimerRef.current)
+        clearTimeout(titleAutosaveTimerRef.current);
       titleAutosaveTimerRef.current = null;
     };
   }, [formUqId, formTitle]);
@@ -1475,7 +1599,11 @@ export default function SiteFeasibilityFormsBuilderPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId || "...",
+      title:
+        trialDetails?.trial_id ||
+        trialDetails?.trial_display_id ||
+        `${trialId}` ||
+        "...",
       to: `/site-selection/${trialId}/${moduleId}/dashboard`,
     },
     {
@@ -1489,9 +1617,7 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
   return (
     <div className="flex-1 min-h-0">
-      <Breadcrumbs
-        links={breadcrumbLinks}
-      />
+      <Breadcrumbs links={breadcrumbLinks} />
       <QuestionBankModal
         isOpen={isQuestionBankOpen}
         onClose={() => setIsQuestionBankOpen(false)}
@@ -1525,9 +1651,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
         <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-medium text-gray-800">{formTitle || "Create Feasibility Form"}</h2>
+              <h2 className="text-lg font-medium text-gray-800">
+                {formTitle || "Create Feasibility Form"}
+              </h2>
               {loading ? (
-                <LoadingOutlined className="animate-spin text-gray-500" title="Loading" />
+                <LoadingOutlined
+                  className="animate-spin text-gray-500"
+                  title="Loading"
+                />
               ) : null}
             </div>
             <p className="text-sm text-gray-600 mt-1">
@@ -1539,7 +1670,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
               title="Cancel"
               variant="tertiary"
               size="default"
-              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              disabled={
+                loading || isSavingStructure || isSavingTitle || isPublishing
+              }
               onClick={() =>
                 router.push(
                   `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
@@ -1550,7 +1683,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
               title="Question Bank"
               variant="primary"
               size="default"
-              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              disabled={
+                loading || isSavingStructure || isSavingTitle || isPublishing
+              }
               onClick={openQuestionBank}
             />
             <Button
@@ -1566,19 +1701,23 @@ export default function SiteFeasibilityFormsBuilderPage() {
               variant="secondary"
               size="default"
               startIcon={<UploadOutlined />}
-              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              disabled={
+                loading || isSavingStructure || isSavingTitle || isPublishing
+              }
               onClick={async () => {
                 if (!formUqId) return;
                 if (isPublishing) return;
 
                 setIsPublishing(true);
                 try {
-                  await publishFeasibilityFormOrg(formUqId);
+                  await publishFeasibilityFormOrg(trialId, moduleId, formUqId);
                   router.push(
                     `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
                   );
                 } catch (err: any) {
-                  console.error(err?.message || "Failed to publish feasibility form");
+                  console.error(
+                    err?.message || "Failed to publish feasibility form"
+                  );
                 } finally {
                   setIsPublishing(false);
                 }
@@ -1662,9 +1801,14 @@ export default function SiteFeasibilityFormsBuilderPage() {
                     </div>
                   ) : (
                     <div className="mt-2 space-y-2">
-                      <SortableContext items={workflowSteps.map((s) => `workflow-step:${s.id}`)}>
+                      <SortableContext
+                        items={workflowSteps.map(
+                          (s) => `workflow-step:${s.id}`
+                        )}
+                      >
                         {workflowSteps.map((step, index) => {
-                          const isSelected = step.id === selectedStepId && !selectedItem;
+                          const isSelected =
+                            step.id === selectedStepId && !selectedItem;
                           const dropzoneId = `built-form-dropzone:${step.id}`;
                           const sortableId = `workflow-step:${step.id}`;
                           return (
@@ -1679,7 +1823,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
                               }}
                               onDelete={() => deleteWorkflowStep(step.id)}
                             >
-                              <div className="px-4 py-1" onClick={(e) => e.stopPropagation()}>
+                              <div
+                                className="px-4 py-1"
+                                onClick={(e) => e.stopPropagation()}
+                              >
                                 <div
                                   className="text-xl font-semibold text-gray-900"
                                   onClick={() => {
@@ -1689,7 +1836,9 @@ export default function SiteFeasibilityFormsBuilderPage() {
                                 >
                                   {step.heading}
                                 </div>
-                                <div className="mt-1 text-sm text-gray-600">{step.subheading}</div>
+                                <div className="mt-1 text-sm text-gray-600">
+                                  {step.subheading}
+                                </div>
 
                                 <BuiltFormDropzone id={dropzoneId}>
                                   {step.items.length === 0 ? (
@@ -1701,20 +1850,28 @@ export default function SiteFeasibilityFormsBuilderPage() {
                                     </div>
                                   ) : (
                                     <div className="mt-2 grid grid-cols-12 gap-x-4 md:gap-x-10 gap-y-4">
-                                      <SortableContext items={step.items.map((x) => x.id)}>
+                                      <SortableContext
+                                        items={step.items.map((x) => x.id)}
+                                      >
                                         {step.items.map((item) => (
                                           <SortableBuiltItem
                                             key={item.id}
                                             item={item}
                                             className={colSpanClass(
-                                              item.type === "divider" ? 12 : item.colSpan
+                                              item.type === "divider"
+                                                ? 12
+                                                : item.colSpan
                                             )}
-                                            selected={item.id === selectedFieldId}
+                                            selected={
+                                              item.id === selectedFieldId
+                                            }
                                             onSelect={() => {
                                               setSelectedStepId(step.id);
                                               setSelectedFieldId(item.id);
                                             }}
-                                            onDelete={() => deleteBuiltItem(item.id)}
+                                            onDelete={() =>
+                                              deleteBuiltItem(item.id)
+                                            }
                                           />
                                         ))}
                                       </SortableContext>
@@ -1754,11 +1911,15 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
                 <div className="mt-4 space-y-4">
                   {selectedItem.type === "divider" ? (
-                    <div className="text-sm text-gray-600">Divider has no editable properties.</div>
+                    <div className="text-sm text-gray-600">
+                      Divider has no editable properties.
+                    </div>
                   ) : (
                     <>
                       <div className="-mt-1 text-xs text-gray-500">
-                        Field Type: {paletteTypeLabelByValue[selectedItem.type] || selectedItem.type}
+                        Field Type:{" "}
+                        {paletteTypeLabelByValue[selectedItem.type] ||
+                          selectedItem.type}
                       </div>
                       <SearchableDropdownField
                         label="Available Fields"
@@ -1789,9 +1950,13 @@ export default function SiteFeasibilityFormsBuilderPage() {
                         onRegisterNew={openRegisterFieldModal}
                       />
 
-                      {didSelectAvailableField && (selectedFieldOption?.key || draftKey) ? (
+                      {didSelectAvailableField &&
+                      (selectedFieldOption?.key || draftKey) ? (
                         <div className="-mt-2 text-xs text-gray-500">
-                          Key: <span className="font-mono">{selectedFieldOption?.key || draftKey}</span>
+                          Key:{" "}
+                          <span className="font-mono">
+                            {selectedFieldOption?.key || draftKey}
+                          </span>
                         </div>
                       ) : null}
 
@@ -1806,18 +1971,20 @@ export default function SiteFeasibilityFormsBuilderPage() {
                   {(selectedItem.type === "text_field" ||
                     selectedItem.type === "textarea" ||
                     selectedItem.type === "checkbox") && (
-                      <FieldsetInput
-                        label="Field Placeholder"
-                        value={draftPlaceholder}
-                        onChange={setDraftPlaceholder}
-                      />
-                    )}
+                    <FieldsetInput
+                      label="Field Placeholder"
+                      value={draftPlaceholder}
+                      onChange={setDraftPlaceholder}
+                    />
+                  )}
 
                   {selectedItem.type !== "divider" ? (
                     <FieldsetSelect
                       label="Field Width"
                       value={String(draftColSpan) as "12" | "6" | "4" | "3"}
-                      onChange={(next) => setDraftColSpan(Number(next) as 12 | 6 | 4 | 3)}
+                      onChange={(next) =>
+                        setDraftColSpan(Number(next) as 12 | 6 | 4 | 3)
+                      }
                       options={[
                         { label: "Full (100%)", value: "12" },
                         { label: "Half (50%)", value: "6" },
@@ -1842,116 +2009,138 @@ export default function SiteFeasibilityFormsBuilderPage() {
                   {(selectedItem.type === "radio" ||
                     selectedItem.type === "checklist" ||
                     selectedItem.type === "dropdown") && (
-                      <div className="pt-1">
-                        <div className="text-sm font-semibold text-gray-800">
-                          List Items
+                    <div className="pt-1">
+                      <div className="text-sm font-semibold text-gray-800">
+                        List Items
+                      </div>
+
+                      <div className="mt-3 space-y-3">
+                        <FieldsetInput
+                          label="Item Name"
+                          value={draftNewItemName}
+                          onChange={setDraftNewItemName}
+                        />
+
+                        <div>
+                          <Button
+                            title="ADD ITEM"
+                            variant="tertiary"
+                            size="default"
+                            onClick={onAddOrUpdateListItem}
+                          />
                         </div>
 
-                        <div className="mt-3 space-y-3">
-                          <FieldsetInput
-                            label="Item Name"
-                            value={draftNewItemName}
-                            onChange={setDraftNewItemName}
-                          />
-
-                          <div>
-                            <Button
-                              title="ADD ITEM"
-                              variant="tertiary"
-                              size="default"
-                              onClick={onAddOrUpdateListItem}
-                            />
-                          </div>
-
-                          <div className="pt-2 space-y-4">
-                            {draftItems.map((name, idx) => (
-                              <div
-                                key={`${name}-${idx}`}
-                                className="flex items-center justify-between gap-3"
-                              >
+                        <div className="pt-2 space-y-4">
+                          {draftItems.map((name, idx) => (
+                            <div
+                              key={`${name}-${idx}`}
+                              className="flex items-center justify-between gap-3"
+                            >
+                              {inlineEditingItemIndex === idx ? (
+                                <div className="min-w-0 flex-1">
+                                  <TextField
+                                    fullWidth
+                                    variant="outlined"
+                                    className="px-4"
+                                    value={inlineEditingItemValue}
+                                    onChange={(e) =>
+                                      setInlineEditingItemValue(e.target.value)
+                                    }
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        onSaveInlineEditListItem();
+                                      }
+                                      if (e.key === "Escape") {
+                                        e.preventDefault();
+                                        onCancelInlineEditListItem();
+                                      }
+                                    }}
+                                    aria-label={`Edit item ${idx + 1}`}
+                                    autoFocus
+                                  />
+                                </div>
+                              ) : (
+                                <div className="min-w-0 flex-1 text-sm text-gray-900">
+                                  {name}
+                                </div>
+                              )}
+                              <div className="flex items-center gap-2">
                                 {inlineEditingItemIndex === idx ? (
-                                  <div className="min-w-0 flex-1">
-                                    <TextField
-                                      fullWidth
-                                      variant="outlined"
-                                      className="px-4"
-                                      value={inlineEditingItemValue}
-                                      onChange={(e) => setInlineEditingItemValue(e.target.value)}
-                                      onKeyDown={(e) => {
-                                        if (e.key === "Enter") {
-                                          e.preventDefault();
-                                          onSaveInlineEditListItem();
-                                        }
-                                        if (e.key === "Escape") {
-                                          e.preventDefault();
-                                          onCancelInlineEditListItem();
-                                        }
-                                      }}
-                                      aria-label={`Edit item ${idx + 1}`}
-                                      autoFocus
-                                    />
-                                  </div>
-                                ) : (
-                                  <div className="min-w-0 flex-1 text-sm text-gray-900">{name}</div>
-                                )}
-                                <div className="flex items-center gap-2">
-                                  {inlineEditingItemIndex === idx ? (
-                                    <>
-                                      <button
-                                        type="button"
-                                        className="text-gray-600 hover:text-gray-900"
-                                        aria-label="Cancel"
-                                        title="Cancel"
-                                        onClick={onCancelInlineEditListItem}
-                                        disabled={isSavingInlineListItem}
-                                      >
-                                        <CloseCircleOutlined style={{ fontSize: 16, color: "#1890ff" }} />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="text-gray-600 hover:text-gray-900"
-                                        aria-label="Save"
-                                        title="Save"
-                                        onClick={onSaveInlineEditListItem}
-                                        disabled={isSavingInlineListItem || !inlineEditingItemValue.trim()}
-                                      >
-                                        {isSavingInlineListItem ? (
-                                          <LoadingOutlined
-                                            className="animate-spin"
-                                            style={{ fontSize: 16, color: "#22c55e" }}
-                                          />
-                                        ) : (
-                                          <SaveOutlined style={{ fontSize: 16, color: "#22c55e" }} />
-                                        )}
-                                      </button>
-                                    </>
-                                  ) : (
+                                  <>
                                     <button
                                       type="button"
                                       className="text-gray-600 hover:text-gray-900"
-                                      aria-label="Edit"
-                                      title="Edit"
-                                      onClick={() => onStartInlineEditListItem(idx)}
+                                      aria-label="Cancel"
+                                      title="Cancel"
+                                      onClick={onCancelInlineEditListItem}
+                                      disabled={isSavingInlineListItem}
                                     >
-                                      <EditOutlined />
+                                      <CloseCircleOutlined
+                                        style={{
+                                          fontSize: 16,
+                                          color: "#1890ff",
+                                        }}
+                                      />
                                     </button>
-                                  )}
+                                    <button
+                                      type="button"
+                                      className="text-gray-600 hover:text-gray-900"
+                                      aria-label="Save"
+                                      title="Save"
+                                      onClick={onSaveInlineEditListItem}
+                                      disabled={
+                                        isSavingInlineListItem ||
+                                        !inlineEditingItemValue.trim()
+                                      }
+                                    >
+                                      {isSavingInlineListItem ? (
+                                        <LoadingOutlined
+                                          className="animate-spin"
+                                          style={{
+                                            fontSize: 16,
+                                            color: "#22c55e",
+                                          }}
+                                        />
+                                      ) : (
+                                        <SaveOutlined
+                                          style={{
+                                            fontSize: 16,
+                                            color: "#22c55e",
+                                          }}
+                                        />
+                                      )}
+                                    </button>
+                                  </>
+                                ) : (
                                   <button
                                     type="button"
-                                    className={`rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50`}
-                                    aria-label="Delete"
-                                    title="Delete"
-                                    onClick={() => onDeleteListItem(idx)}
+                                    className="text-gray-600 hover:text-gray-900"
+                                    aria-label="Edit"
+                                    title="Edit"
+                                    onClick={() =>
+                                      onStartInlineEditListItem(idx)
+                                    }
                                   >
-                                    <DeleteOutlined />
+                                    <EditOutlined />
                                   </button>
-                                </div>
+                                )}
+                                <button
+                                  type="button"
+                                  className={`rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50`}
+                                  aria-label="Delete"
+                                  title="Delete"
+                                  onClick={() => onDeleteListItem(idx)}
+                                >
+                                  <DeleteOutlined />
+                                </button>
                               </div>
-                            ))}
-                          </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                    )}
+                    </div>
+                  )}
 
                   <div className="pt-2 flex items-center gap-3">
                     <Button
@@ -1961,14 +2150,21 @@ export default function SiteFeasibilityFormsBuilderPage() {
                       onClick={onCancelEdit}
                     />
                     <Button
-                      title={isUpdatingFieldProps ? "Updating..." : "UPDATE DATA"}
+                      title={
+                        isUpdatingFieldProps ? "Updating..." : "UPDATE DATA"
+                      }
                       variant="primary"
                       size="default"
-                      disabled={loading || isSavingStructure || isUpdatingFieldProps}
+                      disabled={
+                        loading || isSavingStructure || isUpdatingFieldProps
+                      }
                       startIcon={
-                        isUpdatingFieldProps || isSavingStructure || isSavingTitle || isPublishing
-                          ? <LoadingOutlined className="animate-spin" />
-                          : undefined
+                        isUpdatingFieldProps ||
+                        isSavingStructure ||
+                        isSavingTitle ||
+                        isPublishing ? (
+                          <LoadingOutlined className="animate-spin" />
+                        ) : undefined
                       }
                       onClick={onUpdateSelected}
                     />
@@ -1993,14 +2189,21 @@ export default function SiteFeasibilityFormsBuilderPage() {
 
                   <div className="pt-2 flex items-center gap-3">
                     <Button
-                      title={isUpdatingContainerProps ? "Updating..." : "UPDATE DATA"}
+                      title={
+                        isUpdatingContainerProps ? "Updating..." : "UPDATE DATA"
+                      }
                       variant="primary"
                       size="default"
-                      disabled={loading || isSavingStructure || isUpdatingContainerProps}
+                      disabled={
+                        loading || isSavingStructure || isUpdatingContainerProps
+                      }
                       startIcon={
-                        isUpdatingContainerProps || isSavingStructure || isSavingTitle || isPublishing
-                          ? <LoadingOutlined className="animate-spin" />
-                          : undefined
+                        isUpdatingContainerProps ||
+                        isSavingStructure ||
+                        isSavingTitle ||
+                        isPublishing ? (
+                          <LoadingOutlined className="animate-spin" />
+                        ) : undefined
                       }
                       onClick={onUpdateSelectedContainer}
                     />
@@ -2014,7 +2217,10 @@ export default function SiteFeasibilityFormsBuilderPage() {
                 </div>
               </div>
             ) : (
-              <div data-properties-panel className="mt-3 rounded-lg bg-secondary-100 border border-gray-200 p-5">
+              <div
+                data-properties-panel
+                className="mt-3 rounded-lg bg-secondary-100 border border-gray-200 p-5"
+              >
                 <div className="text-gray-800">
                   <div className="text-base font-semibold">Note!</div>
                   <div className="mt-1 text-sm text-gray-600">

@@ -88,9 +88,9 @@ const deleteSiteSelectionSiteSchema = Yup.object().shape({
 });
 
 const addSiteSelectionActivitySchema = Yup.object().shape({
-  site_selection_site_id: Yup.number().required(),
   trial_id: Yup.number().required(),
   module_id: Yup.number().required(),
+  site_selection_site_id: Yup.number().required(),
   activity_type: Yup.string().required(),
   activity_detail: Yup.string().optional(),
   activity_info: Yup.object().optional(),
@@ -134,7 +134,10 @@ const listFeasibilityFormQuestionsSchema = Yup.object().shape({
   page: Yup.number().min(0).optional().default(0),
   limit: Yup.number().min(1).max(1000).optional().default(1000),
   sort_by: Yup.string().optional().default("created_at"),
-  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("asc"),
+  sort_dir: Yup.mixed<"asc" | "desc">()
+    .oneOf(["asc", "desc"])
+    .optional()
+    .default("asc"),
 });
 
 const addFeasibilityFormQuestionSchema = Yup.object().shape({
@@ -159,14 +162,18 @@ const addFeasibilityFormQuestionSchema = Yup.object().shape({
 
 // Feasibility form definitions (org-scoped)
 const listFeasibilityFormOrgSchema = Yup.object().shape({
-  site_selection_id: Yup.number().optional(),
+  trial_id: Yup.number().optional(),
+  module_id: Yup.number().optional(),
   status: Yup.array().of(Yup.string()).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   search: Yup.string().optional(),
   page: Yup.number().min(0).optional().default(0),
   limit: Yup.number().min(1).max(1000).optional().default(20),
   sort_by: Yup.string().optional().default("created_at"),
-  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("desc"),
+  sort_dir: Yup.mixed<"asc" | "desc">()
+    .oneOf(["asc", "desc"])
+    .optional()
+    .default("desc"),
 });
 
 // Feasibility form sent/received (org-scoped)
@@ -179,22 +186,25 @@ const listFeasibilityFormSentSchema = Yup.object().shape({
   page: Yup.number().min(0).optional().default(0),
   limit: Yup.number().min(1).max(1000).optional().default(20),
   sort_by: Yup.string().optional().default("created_at"),
-  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("desc"),
+  sort_dir: Yup.mixed<"asc" | "desc">()
+    .oneOf(["asc", "desc"])
+    .optional()
+    .default("desc"),
 });
 
-const addFeasibilityFormSentSchema = Yup.object()
-  .shape({
-    form_uq_id: Yup.string().required().min(1),
-    site_selection_id: Yup.number().integer().min(1).nullable().optional(),
-    response_org_ids: Yup.array()
-      .of(Yup.number().integer().min(1).required())
-      .required()
-      .min(1),
-    status: Yup.string().optional(),
-    sent_at: Yup.date().optional(),
-    tags: Yup.array().of(Yup.string()).optional(),
-    notes: Yup.string().optional(),
-  });
+const addFeasibilityFormSentSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  form_uq_id: Yup.string().required().min(1),
+  response_org_ids: Yup.array()
+    .of(Yup.number().integer().min(1).required())
+    .required()
+    .min(1),
+  status: Yup.string().optional(),
+  sent_at: Yup.date().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
 
 const updateFeasibilityFormSentSchema = Yup.object()
   .shape({
@@ -205,22 +215,18 @@ const updateFeasibilityFormSentSchema = Yup.object()
     tags: Yup.array().of(Yup.string()).nullable().optional(),
     notes: Yup.string().nullable().optional(),
   })
-  .test(
-    "has-updates",
-    "No updates provided",
-    (value) => {
-      if (!value) return false;
-      const keys = [
-        "status",
-        "sent_at",
-        "responded_at",
-        "score",
-        "tags",
-        "notes",
-      ] as const;
-      return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k));
-    }
-  );
+  .test("has-updates", "No updates provided", (value) => {
+    if (!value) return false;
+    const keys = [
+      "status",
+      "sent_at",
+      "responded_at",
+      "score",
+      "tags",
+      "notes",
+    ] as const;
+    return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k));
+  });
 
 const editFeasibilityFormSentSchema = Yup.object()
   .shape({
@@ -231,25 +237,22 @@ const editFeasibilityFormSentSchema = Yup.object()
     tags: Yup.array().of(Yup.string()).nullable().optional(),
     notes: Yup.string().nullable().optional(),
   })
-  .test(
-    "has-updates",
-    "No updates provided",
-    (value) => {
-      if (!value) return false;
-      const keys = [
-        "status",
-        "sent_at",
-        "responded_at",
-        "score",
-        "tags",
-        "notes",
-      ] as const;
-      return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k));
-    }
-  );
+  .test("has-updates", "No updates provided", (value) => {
+    if (!value) return false;
+    const keys = [
+      "status",
+      "sent_at",
+      "responded_at",
+      "score",
+      "tags",
+      "notes",
+    ] as const;
+    return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k));
+  });
 
 const addFeasibilityFormOrgSchema = Yup.object().shape({
-  site_selection_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
   title: Yup.string().required().min(1).max(255),
   description: Yup.string().nullable().optional(),
   status: Yup.string().nullable().optional(),
@@ -269,23 +272,23 @@ const updateFeasibilityFormOrgSchema = Yup.object()
     notes: Yup.string().nullable().optional(),
     additional_info: Yup.object().nullable().optional(),
   })
-  .test(
-    "has-updates",
-    "No updates provided",
-    (value) => {
-      if (!value) return false;
-      const keys = [
-        "title",
-        "description",
-        "status",
-        "form_structure",
-        "tags",
-        "notes",
-        "additional_info",
-      ] as const;
-      return keys.some((k) => Object.prototype.hasOwnProperty.call(value, k) && (value as any)[k] !== undefined);
-    }
-  );
+  .test("has-updates", "No updates provided", (value) => {
+    if (!value) return false;
+    const keys = [
+      "title",
+      "description",
+      "status",
+      "form_structure",
+      "tags",
+      "notes",
+      "additional_info",
+    ] as const;
+    return keys.some(
+      (k) =>
+        Object.prototype.hasOwnProperty.call(value, k) &&
+        (value as any)[k] !== undefined
+    );
+  });
 
 const editFeasibilityFormOrgSchema = Yup.object()
   .shape({
@@ -297,35 +300,23 @@ const editFeasibilityFormOrgSchema = Yup.object()
     notes: Yup.string().nullable().optional(),
     additional_info: Yup.object().nullable().optional(),
   })
-  .test(
-    "has-updates",
-    "No updates provided",
-    (value) => {
-      if (!value) return false;
-      const keys = [
-        "title",
-        "description",
-        "status",
-        "form_structure",
-        "tags",
-        "notes",
-        "additional_info",
-      ] as const;
-      return keys.some(
-        (k) =>
-          Object.prototype.hasOwnProperty.call(value, k) &&
-          (value as any)[k] !== undefined
-      );
-    }
-  );
-
-const deleteFeasibilityFormOrgSchema = Yup.object().shape({
-  form_uq_id: Yup.string().required().min(1),
-});
-
-const getFeasibilityFormOrgSchema = Yup.object().shape({
-  form_uq_id: Yup.string().required().min(1),
-});
+  .test("has-updates", "No updates provided", (value) => {
+    if (!value) return false;
+    const keys = [
+      "title",
+      "description",
+      "status",
+      "form_structure",
+      "tags",
+      "notes",
+      "additional_info",
+    ] as const;
+    return keys.some(
+      (k) =>
+        Object.prototype.hasOwnProperty.call(value, k) &&
+        (value as any)[k] !== undefined
+    );
+  });
 
 const publishFeasibilityFormOrgSchema = Yup.object().shape({
   form_uq_id: Yup.string().required().min(1),
@@ -393,7 +384,10 @@ const listSiteSelectionSiteTeamMembersSchema = Yup.object().shape({
   page: Yup.number().min(0).optional().default(0),
   page_size: Yup.number().min(1).max(100).optional().default(25),
   sort_by: Yup.string().optional().default("last_name"),
-  sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional().default("asc"),
+  sort_dir: Yup.mixed<"asc" | "desc">()
+    .oneOf(["asc", "desc"])
+    .optional()
+    .default("asc"),
 });
 
 const getSiteSelectionSiteTeamMemberSchema = Yup.object().shape({
@@ -453,7 +447,6 @@ const searchSitesSchema = Yup.object().shape({
   sort_by: Yup.string().optional(),
   sort_dir: Yup.mixed<"asc" | "desc">().oneOf(["asc", "desc"]).optional(),
 });
-
 
 // ==============================
 // My Site Team Member Management
@@ -595,9 +588,9 @@ interface DeleteSiteSelectionSiteData {
 }
 
 interface AddSiteSelectionActivityData {
-  site_selection_site_id: number;
   trial_id: number;
   module_id: number;
+  site_selection_site_id: number;
   activity_type: string;
   activity_detail?: string;
   activity_info?: Record<string, any>;
@@ -842,12 +835,12 @@ export interface SearchSitesQuery {
   page?: number; // 0-based
   limit?: number; // default 100 on backend
   sort_by?:
-  | "site_name"
-  | "city"
-  | "state"
-  | "country"
-  | "kitsa_id"
-  | "profile_id";
+    | "site_name"
+    | "city"
+    | "state"
+    | "country"
+    | "kitsa_id"
+    | "profile_id";
   sort_dir?: "asc" | "desc";
 }
 
@@ -982,8 +975,9 @@ export interface FeasibilityFormSentListResponse {
 }
 
 export type AddFeasibilityFormSentParams = {
+  trial_id: number;
+  module_id: number;
   form_uq_id: string;
-  site_selection_id?: number | null;
   response_org_ids: number[];
   status?: string;
   sent_at?: string | Date;
@@ -1228,17 +1222,20 @@ export const getSiteSelectionDashboardTrials = async (
   try {
     await siteSelectionDashboardTrialListSchema.validate(data);
     const { status, tags, ...rest } = data;
-    const response = await apbApiClient.get("/site-selection/dashboard/trials", {
-      params: {
-        ...rest,
-        ...(status && status.length > 0 ? { "status[]": status } : {}),
-        ...(tags && tags.length > 0 ? { "tags[]": tags } : {}),
-        page: rest.page ?? 0,
-        limit: rest.limit ?? 20,
-        sort_by: rest.sort_by || "updated_at",
-        sort_dir: rest.sort_dir || "desc",
-      },
-    });
+    const response = await apbApiClient.get(
+      "/site-selection/dashboard/trials",
+      {
+        params: {
+          ...rest,
+          ...(status && status.length > 0 ? { "status[]": status } : {}),
+          ...(tags && tags.length > 0 ? { "tags[]": tags } : {}),
+          page: rest.page ?? 0,
+          limit: rest.limit ?? 20,
+          sort_by: rest.sort_by || "updated_at",
+          sort_dir: rest.sort_dir || "desc",
+        },
+      }
+    );
 
     const responseData = response.data;
 
@@ -1392,10 +1389,9 @@ export const searchSites = async (
       params.is_ehr_connected = is_ehr_connected;
     if (typeof is_parent === "boolean") params.is_parent = is_parent;
 
-    const response = await apbApiClient.get(
-      "/site-selection/sites/search",
-      { params }
-    );
+    const response = await apbApiClient.get("/site-selection/sites/search", {
+      params,
+    });
 
     const responseData = response.data;
 
@@ -1632,8 +1628,12 @@ export const getSiteSelectionSites = async (
           sort_dir: rest.sort_dir || "desc",
           ...(status && status.length > 0 ? { "status[]": status } : {}),
           ...(tags && tags.length > 0 ? { "tags[]": tags } : {}),
-          ...(conditions && conditions.length > 0 ? { "conditions[]": conditions } : {}),
-          ...(sponsors && sponsors.length > 0 ? { "sponsors[]": sponsors } : {}),
+          ...(conditions && conditions.length > 0
+            ? { "conditions[]": conditions }
+            : {}),
+          ...(sponsors && sponsors.length > 0
+            ? { "sponsors[]": sponsors }
+            : {}),
         },
       }
     );
@@ -1661,7 +1661,12 @@ export const updateSiteSelectionSite = async (
 ) => {
   try {
     await updateSiteSelectionSiteSchema.validate(data);
-    const { site_selection_id, site_selection_site_id, trial_id, ...updateData } = data;
+    const {
+      site_selection_id,
+      site_selection_site_id,
+      trial_id,
+      ...updateData
+    } = data;
     const response = await apbApiClient.patch(
       `/site-selection/sites/update/${site_selection_id}/${site_selection_site_id}`,
       {
@@ -1995,9 +2000,9 @@ export const addFeasibilityFormQuestion = async (
   }
 };
 
-
 export type ListFeasibilityFormOrgParams = {
-  site_selection_id?: number;
+  trial_id?: number;
+  module_id?: number;
   status?: string[];
   tags?: string[];
   search?: string;
@@ -2020,13 +2025,14 @@ export type ListFeasibilityFormSentParams = {
 };
 
 export const listFeasibilityFormOrg = async (
-  params: ListFeasibilityFormOrgParams = {}
+  params: ListFeasibilityFormOrgParams
 ): Promise<FeasibilityFormOrgListResponse> => {
   try {
     const validated = await listFeasibilityFormOrgSchema.validate(params);
 
     const {
-      site_selection_id,
+      trial_id,
+      module_id,
       status,
       tags,
       search,
@@ -2043,15 +2049,12 @@ export const listFeasibilityFormOrg = async (
       sort_dir,
     };
 
-    if (typeof site_selection_id === "number") {
-      queryParams.site_selection_id = site_selection_id;
-    }
     if (search) queryParams.search = search;
     if (status && status.length > 0) queryParams["status[]"] = status;
     if (tags && tags.length > 0) queryParams["tags[]"] = tags;
 
     const response = await apbApiClient.get(
-      "/site-selection/feasibility/form/org/list",
+      `/site-selection/feasibility/form/org/${trial_id}/${module_id}/list`,
       { params: queryParams }
     );
 
@@ -2137,38 +2140,10 @@ export const addFeasibilityFormSent = async (
   try {
     const validated = await addFeasibilityFormSentSchema.validate(payload);
 
-    const body: Record<string, any> = {
-      form_uq_id: validated.form_uq_id,
-    };
-
-    body.response_org_ids = Array.from(
-      new Set(
-        (validated.response_org_ids || [])
-          .map((n: any) => Number(n))
-          .filter((n: number) => Number.isFinite(n) && n > 0)
-      )
-    );
-
-    if (body.response_org_ids.length < 1) {
-      throw new Error("response_org_ids must contain at least one organization id");
-    }
-
-    if (typeof (validated as any).site_selection_id === "number") {
-      body.site_selection_id = (validated as any).site_selection_id;
-    }
-    if (validated.status) body.status = validated.status;
-    if (validated.tags && validated.tags.length > 0) body.tags = validated.tags;
-    if (validated.notes) body.notes = validated.notes;
-
-    // Yup.date() coerces to Date; backend expects datetime (ISO string)
-    if (validated.sent_at instanceof Date) {
-      body.sent_at = validated.sent_at.toISOString();
-    } else if (validated.sent_at) {
-      body.sent_at = validated.sent_at;
-    }
+    const { trial_id, module_id, form_uq_id, ...body } = validated;
 
     const response = await apbApiClient.post(
-      "/site-selection/feasibility/form/sent/add",
+      `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${form_uq_id}/send`,
       body
     );
 
@@ -2210,7 +2185,8 @@ export const updateFeasibilityFormSent = async (
 
     // Serialize datetime values if Yup coerced them to Date
     if (body.sent_at instanceof Date) body.sent_at = body.sent_at.toISOString();
-    if (body.responded_at instanceof Date) body.responded_at = body.responded_at.toISOString();
+    if (body.responded_at instanceof Date)
+      body.responded_at = body.responded_at.toISOString();
 
     const response = await apbApiClient.patch(
       `/site-selection/feasibility/form/sent/update/${sent_id}`,
@@ -2256,7 +2232,8 @@ export const editFeasibilityFormSent = async (
 
     // Serialize datetime values if Yup coerced them to Date
     if (body.sent_at instanceof Date) body.sent_at = body.sent_at.toISOString();
-    if (body.responded_at instanceof Date) body.responded_at = body.responded_at.toISOString();
+    if (body.responded_at instanceof Date)
+      body.responded_at = body.responded_at.toISOString();
 
     const response = await apbApiClient.put(
       `/site-selection/feasibility/form/sent/edit/${sent_id}`,
@@ -2283,13 +2260,15 @@ export const editFeasibilityFormSent = async (
 };
 
 export const getFeasibilityFormOrg = async (
+  trial_id: number,
+  module_id: number,
   form_uq_id: string
 ): Promise<FeasibilityFormOrgResponse> => {
   try {
-    const validated = await getFeasibilityFormOrgSchema.validate({ form_uq_id });
-
     const response = await apbApiClient.get(
-      `/site-selection/feasibility/form/org/get/${encodeURIComponent(validated.form_uq_id)}`
+      `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
+        form_uq_id
+      )}/get`
     );
 
     const responseData = response.data;
@@ -2312,7 +2291,8 @@ export const getFeasibilityFormOrg = async (
 };
 
 export type AddFeasibilityFormOrgParams = {
-  site_selection_id: number;
+  module_id: number;
+  trial_id: number;
   title: string;
   description?: string | null;
   status?: string | null;
@@ -2321,7 +2301,6 @@ export type AddFeasibilityFormOrgParams = {
   notes?: string | null;
   additional_info?: Record<string, any> | null;
 };
-
 
 export const addFeasibilityFormOrg = async (
   payload: AddFeasibilityFormOrgParams
@@ -2373,8 +2352,9 @@ export type EditFeasibilityFormOrgParams = {
   additional_info?: Record<string, any> | null;
 };
 
-
 export const updateFeasibilityFormOrg = async (
+  trial_id: number,
+  module_id: number,
   form_uq_id: string,
   updates: UpdateFeasibilityFormOrgParams
 ): Promise<UpdateFeasibilityFormOrgResponse> => {
@@ -2388,7 +2368,9 @@ export const updateFeasibilityFormOrg = async (
     });
 
     const response = await apbApiClient.patch(
-      `/site-selection/feasibility/form/org/update/${encodeURIComponent(form_uq_id)}`,
+      `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
+        form_uq_id
+      )}/update`,
       body
     );
 
@@ -2411,8 +2393,9 @@ export const updateFeasibilityFormOrg = async (
   }
 };
 
-
 export const editFeasibilityFormOrg = async (
+  trial_id: number,
+  module_id: number,
   form_uq_id: string,
   edits: EditFeasibilityFormOrgParams
 ): Promise<EditFeasibilityFormOrgResponse> => {
@@ -2426,7 +2409,9 @@ export const editFeasibilityFormOrg = async (
     });
 
     const response = await apbApiClient.put(
-      `/site-selection/feasibility/form/org/edit/${encodeURIComponent(form_uq_id)}`,
+      `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
+        form_uq_id
+      )}/edit`,
       body
     );
 
@@ -2449,17 +2434,16 @@ export const editFeasibilityFormOrg = async (
   }
 };
 
-
 export const deleteFeasibilityFormOrg = async (
+  trial_id: number,
+  module_id: number,
   form_uq_id: string
 ): Promise<DeleteFeasibilityFormOrgResponse> => {
   try {
-    const validated = await deleteFeasibilityFormOrgSchema.validate({
-      form_uq_id,
-    });
-
     const response = await apbApiClient.delete(
-      `/site-selection/feasibility/form/org/delete/${encodeURIComponent(validated.form_uq_id)}`
+      `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
+        form_uq_id
+      )}/delete`
     );
 
     const responseData = response.data;
@@ -2481,8 +2465,9 @@ export const deleteFeasibilityFormOrg = async (
   }
 };
 
-
 export const publishFeasibilityFormOrg = async (
+  trial_id: number,
+  module_id: number,
   form_uq_id: string
 ): Promise<PublishFeasibilityFormOrgResponse> => {
   try {
@@ -2491,7 +2476,9 @@ export const publishFeasibilityFormOrg = async (
     });
 
     const response = await apbApiClient.post(
-      `/site-selection/feasibility/form/org/publish/${encodeURIComponent(validated.form_uq_id)}`,
+      `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
+        validated.form_uq_id
+      )}/publish`,
       {}
     );
 
@@ -2519,7 +2506,13 @@ export const updateSiteSelectionActivity = async (
 ) => {
   try {
     await updateSiteSelectionActivitySchema.validate(data);
-    const { site_selection_site_id, activity_id, trial_id, module_id, ...updateData } = data;
+    const {
+      site_selection_site_id,
+      activity_id,
+      trial_id,
+      module_id,
+      ...updateData
+    } = data;
     const response = await apbApiClient.patch(
       `/site-selection/activity/update/${site_selection_site_id}/${activity_id}`,
       updateData,
@@ -2637,11 +2630,14 @@ export const addSiteSelectionSiteTeamMember = async (
     if (credentials !== undefined) body.credentials = credentials;
     if (qualifications !== undefined) body.qualifications = qualifications;
     if (social_profiles !== undefined) body.social_profiles = social_profiles;
-    if (external_references !== undefined) body.external_references = external_references;
+    if (external_references !== undefined)
+      body.external_references = external_references;
     if (tags !== undefined) body.tags = tags;
     if (notes !== undefined) body.notes = notes;
-    if (association_tags !== undefined) body.association_tags = association_tags;
-    if (association_notes !== undefined) body.association_notes = association_notes;
+    if (association_tags !== undefined)
+      body.association_tags = association_tags;
+    if (association_notes !== undefined)
+      body.association_notes = association_notes;
 
     const response = await apbApiClient.post(
       "/site-selection/team-member/add",
