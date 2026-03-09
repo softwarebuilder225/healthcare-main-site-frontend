@@ -4,10 +4,12 @@ import {
   ClockCircleOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import Button from "../../Button";
+
+import Button from "@/components/ui/Button";
+import CommentItem from "@/components/ui/protocols/chat/CommentItem";
+import ActivityItem from "@/components/ui/protocols/chat/ActivityItem";
+
 import { SectionComment, WorkflowActivity } from "@/types/protocol-agent";
-import CommentItem from "./CommentItem";
-import ActivityItem from "./ActivityItem";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 

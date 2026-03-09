@@ -626,12 +626,12 @@ export default function ResearchWorkflowPage({
 
     setSaving(true);
     try {
-      const { comments } = await getSectionComments(
+      const commentsData = await getSectionComments(
         sectionId,
         currentStage.stage_id,
         trialId
       );
-      setComments(comments);
+      setComments(commentsData);
     } catch (err: any) {
       console.error(err?.message || "Failed to load section comments");
     } finally {
