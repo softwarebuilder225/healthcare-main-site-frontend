@@ -31,22 +31,22 @@ export default function WorkflowStageItem({
 
   // Initialize selectedMembers when stage or protocolMemberOptions change
   useEffect(() => {
-    const members = stage.member_ids.map((id) => {
-      const member = protocolMemberOptions.find(
-        (option) => parseInt(option.value) === id
+    const members = stage.members.map((member: any) => {
+      const memberOption = protocolMemberOptions.find(
+        (option) => parseInt(option.value) === member.user_id
       );
-      return member ? member : { value: id.toString(), label: `User ${id}` };
+      return memberOption ? memberOption : { value: member.user_id.toString(), label: `User ${member.user_id}` };
     });
     setSelectedMembers(members);
-  }, [stage.member_ids, protocolMemberOptions]);
+  }, [stage.members, protocolMemberOptions]);
 
   const handleMemberChange = (newSelectedMembers: AutocompleteOption[]) => {
     setSelectedMembers(newSelectedMembers);
-    onChangeMembers(stage.workflow_stage_id ?? 0, newSelectedMembers);
+    onChangeMembers(stage.stage_id ?? 0, newSelectedMembers);
   };
 
   const handleIsEditableChange = async () => {
-    await onChangeIsEditable(stage.workflow_stage_id ?? 0, !stage.is_editable);
+    await onChangeIsEditable(stage.stage_id ?? 0, !stage.is_editable);
     setShowConfirmModal(false);
   };
 
@@ -119,7 +119,7 @@ export default function WorkflowStageItem({
                   {stage.stage_name}
                 </h3>
                 <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                  Step {stage.stage_order}
+                  Step {stage.sequence_order}
                 </span>
               </div>
               {getStageStatusBadge(stage.status)}
@@ -171,7 +171,7 @@ export default function WorkflowStageItem({
               <label className="block text-sm font-medium text-gray-700">
                 Assigned Members
               </label>
-              {!stage.can_skip && (
+              {!stage.is_skippable && (
                 <span className="text-red-500 text-sm">*</span>
               )}
               <span className="text-xs text-gray-400">
@@ -204,14 +204,9 @@ export default function WorkflowStageItem({
                   Max: {stage.max_approvers}
                 </span>
               )}
-              {stage.can_skip && (
+              {stage.is_skippable && (
                 <span className="inline-flex items-center px-2 py-1 bg-yellow-50 text-yellow-700 rounded-md border border-yellow-200">
                   Optional
-                </span>
-              )}
-              {stage.user_is_assigned && (
-                <span className="inline-flex items-center px-2 py-1 bg-green-50 text-green-700 rounded-md border border-green-200">
-                  You're assigned
                 </span>
               )}
             </div>
