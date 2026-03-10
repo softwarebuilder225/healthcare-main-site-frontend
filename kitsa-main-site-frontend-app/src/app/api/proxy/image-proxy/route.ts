@@ -15,17 +15,21 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Validate that this is a CloudFront URL to prevent abuse
-    if (!imageUrl.includes("cloudfront.net")) {
+    // Validate: allow full CloudFront URLs or relative paths (e.g. /public/...)
+    const isRelativePath = imageUrl.startsWith("/");
+    const isCloudFrontUrl = imageUrl.includes("cloudfront.net");
+
+    if (!isCloudFrontUrl && !isRelativePath) {
       return NextResponse.json(
-        { error: "Invalid URL - only CloudFront URLs allowed" },
+        { error: "Invalid URL - only CloudFront URLs or relative paths allowed" },
         { status: 400 }
       );
     }
 
     console.log("🚀 [IMAGE-PROXY] Processing:", imageUrl);
 
-    // STEP 1: Try CloudFront first (with Lambda proxy authentication)
+    // STEP 1: Try CloudFront directly (only for full CloudFront URLs)
+    if (isCloudFrontUrl) {
     console.log("🚀 [IMAGE-PROXY] Trying CloudFront first:", imageUrl);
 
     try {
@@ -145,11 +149,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    } // end isCloudFrontUrl STEP 1
+
     // STEP 2: Direct backend call (fallback solution)
     console.log("🔄 [IMAGE-PROXY] Using direct backend method");
 
-    // Extract the path from CloudFront URL for direct backend call
-    const pathPart = imageUrl.split("cloudfront.net")[1];
+    // For relative paths use as-is; for CloudFront URLs extract path after cloudfront.net
+    const pathPart = isRelativePath
+      ? imageUrl
+      : imageUrl.split("cloudfront.net")[1];
 
     // Get backend URL from environment
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;

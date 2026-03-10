@@ -353,6 +353,16 @@ export default function MyTrialDeliverableSectionsPage() {
               />
 
               <Button
+                variant="primary"
+                title="Generate Document"
+                onClick={() => {
+                  router.push(
+                    `/kscribe/${trialId}/${moduleId}/${deliverableId}/gd`
+                  );
+                }}
+              />
+
+              <Button
                 variant="secondary"
                 title="Knowledge Base"
                 onClick={() => {
