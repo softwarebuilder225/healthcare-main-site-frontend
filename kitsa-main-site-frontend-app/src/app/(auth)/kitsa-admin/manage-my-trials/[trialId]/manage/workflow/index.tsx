@@ -26,6 +26,7 @@ type WorkflowAssignee = {
   user_id: number;
   org_id: number;
   name: string;
+  org_name?: string;
 };
 
 type WorkflowRow = {
@@ -95,6 +96,7 @@ export default function WorkflowTab() {
               user_id: m.user_id,
               org_id: m.org_id,
               name: m.name || m.full_name || `User ${m.user_id}`,
+              org_name: m.org_name,
             };
           }),
         }))
@@ -214,6 +216,7 @@ export default function WorkflowTab() {
                   user_id: user.user_id,
                   org_id: user.org_id,
                   name: user.name || user.full_name || `User ${user.user_id}`,
+                  org_name: user.org_name,
                 },
               ],
             }
@@ -373,7 +376,12 @@ export default function WorkflowTab() {
                             className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700"
                           >
                             <UserOutlined className="text-[10px] text-blue-500" />
-                            <span>{assignee.name}</span>
+                            <span>
+                              {assignee.name}
+                              {assignee.org_name ? (
+                                <span className="text-gray-400">{` (${assignee.org_name})`}</span>
+                              ) : null}
+                            </span>
                             {removingKeys[`${row.stageId}-${assignee.user_id}`] ? (
                               <span className="ml-1 text-gray-400">
                                 <LoadingOutlined className="text-[10px] animate-spin" />
