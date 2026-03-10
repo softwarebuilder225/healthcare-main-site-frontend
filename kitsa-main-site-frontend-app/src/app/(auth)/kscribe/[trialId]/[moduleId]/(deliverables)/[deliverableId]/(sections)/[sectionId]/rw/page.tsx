@@ -30,6 +30,7 @@ import {
   getStageList,
   advanceStage,
   getActivityList,
+  getActivityDetail,
   startNewChat,
   deleteConversation,
 } from "@/app/api/my-protocols";
@@ -169,9 +170,7 @@ export default function ResearchWorkflowPage({
     null
   );
   const [activities, setActivities] = useState<WorkflowActivity[]>([]);
-  const [contentVersions, setContentVersions] = useState<
-    ProtocolSectionContent[]
-  >([]);
+
   const [selectedContentVersion, setSelectedContentVersion] =
     useState<ProtocolSectionContent | null>(null);
   const [feedbackItems, setFeedbackItems] = useState<SectionComment[]>([]);
@@ -658,29 +657,17 @@ export default function ResearchWorkflowPage({
   };
 
   const onShowActivityDetails = (activity: WorkflowActivity) => {
-    const found = contentVersions.find(
-      (item) => item.association_id === activity.association_id
-    );
-
-    if (found) {
-      setSelectedContentVersion(found);
-      setShowContentVersionModal(true);
-      return;
-    }
-
     if (!currentStage?.stage_id) return;
 
-    setSelectedContentVersion(null);
     setLoadingContentVersion(true);
     setShowContentVersionModal(true);
-    getContentDetail(
-      deliverableId,
+    getActivityDetail(
+      activity.association_id,
       sectionId,
-      currentStage?.stage_id
+      currentStage?.stage_id,
+      trialId
     )
       .then((data) => {
-        console.log("contentVersion: ", data);
-        setContentVersions([...contentVersions, data]);
         setSelectedContentVersion(data);
       })
       .catch((error: any) => {
@@ -848,7 +835,6 @@ export default function ResearchWorkflowPage({
         ]);
         if (contentData) {
           setSectionContent(contentData);
-          setContentVersions([contentData]);
         }
         if (feedbacksData?.entries) {
           setFeedbackItems(feedbacksData.entries);

@@ -798,6 +798,41 @@ export const getActivityList = async (
   }
 };
 
+export const getActivityDetail = async (
+  associationId: number,
+  sectionId: number,
+  stageId: number,
+  trialId: number,
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/my-trials/workflow/activity/detail/${associationId}/${sectionId}/${stageId}/${trialId}`,
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      if (responseData?.message) {
+        throw new Error(responseData.message);
+      } else {
+        throw new Error(
+          "Failed to retrieve my trials workflow activity details",
+        );
+      }
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while retrieving my trials workflow activity details",
+      );
+    }
+  }
+};
+
 /** Chat APIs */
 export const filterProtocolSectionChatHistory = async (data: any) => {
   try {
