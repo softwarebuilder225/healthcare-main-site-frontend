@@ -1250,7 +1250,7 @@ export default function ResearchWorkflowPage({
           await fetchSectionFeedbacks();
         }
       } catch (error: any) {
-        console.error(error?.message || "failed to delete the comment.");
+        showErrorToast(error?.message || "failed to delete the comment.");
       } finally {
         setSaving(false);
         setFeedbackSaving(false);
@@ -1349,7 +1349,7 @@ export default function ResearchWorkflowPage({
 
   const hasWorkflowStages = workflowStages && workflowStages.length > 0;
   const hasCoreDataForChat = Boolean(
-    trialDetails && section && sectionContent
+    trialDetails && section
   );
   const hasCoreDataForApprove = Boolean(
     trialDetails && section && sectionContent && currentStage

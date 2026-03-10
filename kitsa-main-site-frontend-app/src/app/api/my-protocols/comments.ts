@@ -72,7 +72,9 @@ export const getSectionComments = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch my trials comments details");
+      throw new Error(
+        responseData?.message || "Failed to fetch comments details",
+      );
     }
 
     return responseData?.data;
@@ -81,7 +83,7 @@ export const getSectionComments = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials comments details",
+        "An unexpected error occurred while fetching comments details",
       );
     }
   }
@@ -115,7 +117,7 @@ export const addComment = async (data: {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to add my trials comment");
+      throw new Error(responseData?.message || "Failed to add the comment");
     }
 
     return responseData?.data;
@@ -123,9 +125,7 @@ export const addComment = async (data: {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error(
-        "An unexpected error occurred while adding my trials comment",
-      );
+      throw new Error("An unexpected error occurred while adding the comment");
     }
   }
 };
@@ -154,7 +154,9 @@ export const replyComment = async (data: {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to add my trials comment reply");
+      throw new Error(
+        responseData?.message || "Failed to add the comment reply",
+      );
     }
 
     return responseData?.data;
@@ -163,7 +165,7 @@ export const replyComment = async (data: {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while adding my trials comment reply",
+        "An unexpected error occurred while adding the comment reply",
       );
     }
   }
@@ -189,7 +191,7 @@ export const editComment = async (data: {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to edit my trials comment");
+      throw new Error(responseData?.message || "Failed to edit the comment");
     }
 
     return responseData?.data;
@@ -197,9 +199,7 @@ export const editComment = async (data: {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error(
-        "An unexpected error occurred while editing my trials comment",
-      );
+      throw new Error("An unexpected error occurred while editing the comment");
     }
   }
 };
@@ -218,7 +218,7 @@ export const deleteComment = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete my trials comment");
+      throw new Error(responseData?.message || "Failed to delete the comment");
     }
 
     return responseData?.data;
@@ -227,7 +227,7 @@ export const deleteComment = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while deleting my trials comment",
+        "An unexpected error occurred while deleting the comment",
       );
     }
   }
@@ -246,7 +246,9 @@ export const getSectionFeedbacks = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch my trials feedback details");
+      throw new Error(
+        responseData?.message || "Failed to fetch feedback details",
+      );
     }
 
     return responseData?.data;
@@ -255,7 +257,7 @@ export const getSectionFeedbacks = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching my trials feedback details",
+        "An unexpected error occurred while fetching feedback details",
       );
     }
   }
@@ -281,7 +283,7 @@ export const updateFeedback = async (data: {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to edit my trials feedback");
+      throw new Error(responseData?.message || "Failed to edit feedback");
     }
 
     return responseData?.data;
@@ -289,9 +291,7 @@ export const updateFeedback = async (data: {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error(
-        "An unexpected error occurred while editing my trials feedback",
-      );
+      throw new Error("An unexpected error occurred while editing feedback");
     }
   }
 };
@@ -311,7 +311,7 @@ export const deleteFeedback = async (data: {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete my trials feedback");
+      throw new Error(responseData?.message || "Failed to delete feedback");
     }
 
     return responseData?.data;
@@ -319,9 +319,7 @@ export const deleteFeedback = async (data: {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error(
-        "An unexpected error occurred while deleting my trials feedback",
-      );
+      throw new Error("An unexpected error occurred while deleting feedback");
     }
   }
 };
