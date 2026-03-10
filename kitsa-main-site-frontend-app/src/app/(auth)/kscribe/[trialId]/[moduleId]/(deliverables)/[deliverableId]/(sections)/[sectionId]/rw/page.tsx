@@ -1349,7 +1349,7 @@ export default function ResearchWorkflowPage({
 
   const hasWorkflowStages = workflowStages && workflowStages.length > 0;
   const hasCoreDataForChat = Boolean(
-    trialDetails && section
+    trialDetails
   );
   const hasCoreDataForApprove = Boolean(
     trialDetails && section && sectionContent && currentStage
