@@ -308,38 +308,69 @@ export interface AnchorData {
   confidence_score: number;
 }
 
+/** Single comment/feedback entry from backend (CommentEntry). */
 export interface SectionComment {
   id: number;
   comment_type: string;
-  content_version_id: number;
+  association_id: number;
+  /** @deprecated Prefer association_id; kept for backward compatibility */
+  content_version_id?: number;
   parent_comment_id: number | null;
-  root_comment_id: number;
+  root_comment_id: number | null;
   depth_level: number;
   thread_position: number;
   commenter_id: number;
-  commenter_email: string;
+  commenter_email?: string;
   comment_text: string;
   commenter_details: {
     name: string;
-    email: string;
-    profile_photo_thumbnail_url?: string;
+    email?: string | null;
+    profile_photo_thumbnail_url?: string | null;
   };
   reply_count: number;
   is_resolved: boolean;
   resolution_note: string | null;
   resolved_by: number | null;
   resolved_at: string | null;
+  resolved_by_details?: {
+    name: string;
+    email?: string | null;
+    at?: string | null;
+  } | null;
   is_edited: boolean;
   edited_by: number | null;
   edited_at: string | null;
+  edited_by_details?: {
+    name: string;
+    email?: string | null;
+    at?: string | null;
+  } | null;
   is_deleted: boolean;
-  anchor_data: AnchorData;
+  deleted_by_details?: {
+    name: string;
+    email?: string | null;
+    at?: string | null;
+  } | null;
+  anchor_data?: AnchorData | null;
   created_at: string;
-  created_by: number;
+  created_by?: number;
   updated_at: string;
   updated_by?: number | null;
   replies?: SectionComment[];
+}
+
+/** Response from GET comments/detail or feedback/detail (SectionCommentsResponse). */
+export interface SectionCommentSummary {
+  section_id: number;
+  org_id: number;
+  comment_type: string;
   total: number;
+  active: number;
+  deleted: number;
+  resolved: number;
+  pending: number;
+  max_depth: number;
+  entries: SectionComment[];
 }
 
 export interface ScenarioOptionsResponse {

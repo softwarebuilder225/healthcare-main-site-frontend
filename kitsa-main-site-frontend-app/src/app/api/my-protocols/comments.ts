@@ -51,15 +51,23 @@ const updateFeedbackSchema = Yup.object().shape({
   resolution_note: Yup.string().optional(),
 });
 
+/** Comment API is keyed by section_id + stage_id + trial_id (+ association_id for add, deliverable_id only for reply). */
+
 export const getSectionComments = async (
   sectionId: number,
   stageId: number,
   trialId: number,
+  options?: { association_id?: number; include_deleted?: boolean },
 ) => {
   try {
-    const response = await apbApiClient.get(
-      `/my-trials/workflow/comments/detail/${sectionId}/${stageId}/${trialId}`,
-    );
+    const params = new URLSearchParams();
+    if (options?.association_id != null)
+      params.set("association_id", String(options.association_id));
+    if (options?.include_deleted === true)
+      params.set("include_deleted", "true");
+    const qs = params.toString();
+    const url = `/my-trials/workflow/comments/detail/${sectionId}/${stageId}/${trialId}${qs ? `?${qs}` : ""}`;
+    const response = await apbApiClient.get(url);
 
     const responseData = response.data;
 
@@ -79,22 +87,29 @@ export const getSectionComments = async (
   }
 };
 
-export const addComment = async (
-  deliverableId: number,
-  sectionId: number,
-  contentVersionId: number,
-  data: any,
-) => {
+export const addComment = async (data: {
+  section_id: number;
+  stage_id: number;
+  trial_id: number;
+  association_id: number;
+  comment_text: string;
+  comment_type: string;
+  content_reference?: Record<string, unknown>;
+}) => {
   try {
     await addCommentSchema.validate(data);
+    const {
+      section_id,
+      stage_id,
+      trial_id,
+      association_id,
+      comment_text,
+      comment_type,
+      content_reference,
+    } = data;
     const response = await apbApiClient.post(
-      `/my-trials/workflow/comments/add/${deliverableId}/${sectionId}/${contentVersionId}`,
-      {
-        deliverable_id: deliverableId,
-        section_id: sectionId,
-        content_version_id: contentVersionId,
-        ...data,
-      },
+      `/my-trials/workflow/comments/add/${section_id}/${stage_id}/${trial_id}/${association_id}`,
+      data,
     );
 
     const responseData = response.data;
@@ -115,22 +130,25 @@ export const addComment = async (
   }
 };
 
-export const replyComment = async (
-  deliverableId: number,
-  sectionId: number,
-  parentCommentId: number,
-  data: any,
-) => {
+export const replyComment = async (data: {
+  deliverable_id: number;
+  section_id: number;
+  stage_id: number;
+  parent_comment_id: number;
+  comment_text: string;
+}) => {
   try {
     await replyCommentSchema.validate(data);
+    const {
+      deliverable_id,
+      section_id,
+      stage_id,
+      parent_comment_id,
+      comment_text,
+    } = data;
     const response = await apbApiClient.post(
-      `/my-trials/workflow/comments/reply/${deliverableId}/${sectionId}/${parentCommentId}`,
-      {
-        deliverable_id: deliverableId,
-        section_id: sectionId,
-        parent_comment_id: parentCommentId,
-        ...data,
-      },
+      `/my-trials/workflow/comments/reply/${deliverable_id}/${section_id}/${stage_id}/${parent_comment_id}`,
+      data,
     );
 
     const responseData = response.data;
@@ -151,24 +169,21 @@ export const replyComment = async (
   }
 };
 
-export const editComment = async (
-  deliverableId: number,
-  sectionId: number,
-  contentVersionId: number,
-  commentId: number,
-  data: any,
-) => {
+export const editComment = async (data: {
+  section_id: number;
+  stage_id: number;
+  trial_id: number;
+  comment_id: number;
+  comment_text?: string;
+  is_resolved?: boolean;
+  resolution_note?: string;
+}) => {
   try {
     await editCommentSchema.validate(data);
+    const { section_id, stage_id, trial_id, comment_id } = data;
     const response = await apbApiClient.put(
-      `/my-trials/workflow/comments/edit/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
-      {
-        deliverable_id: deliverableId,
-        section_id: sectionId,
-        content_version_id: contentVersionId,
-        comment_id: commentId,
-        ...data,
-      },
+      `/my-trials/workflow/comments/${section_id}/${stage_id}/${trial_id}/${comment_id}`,
+      data,
     );
 
     const responseData = response.data;
@@ -190,14 +205,14 @@ export const editComment = async (
 };
 
 export const deleteComment = async (
-  deliverableId: number,
   sectionId: number,
-  contentVersionId: number,
+  stageId: number,
+  trialId: number,
   commentId: number,
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/workflow/comments/delete/${deliverableId}/${sectionId}/${contentVersionId}/${commentId}`,
+      `/my-trials/workflow/comments/${sectionId}/${stageId}/${trialId}/${commentId}`,
     );
 
     const responseData = response.data;
@@ -246,16 +261,20 @@ export const getSectionFeedbacks = async (
   }
 };
 
-export const updateFeedback = async (
-  deliverableId: number,
-  sectionId: number,
-  feedbackId: number,
-  data: any,
-) => {
+export const updateFeedback = async (data: {
+  section_id: number;
+  stage_id: number;
+  trial_id: number;
+  comment_id: number;
+  comment_text?: string;
+  is_resolved?: boolean;
+  resolution_note?: string;
+}) => {
   try {
     await updateFeedbackSchema.validate(data);
-    const response = await apbApiClient.patch(
-      `/my-trials/workflow/feedback/update/${deliverableId}/${sectionId}/${feedbackId}`,
+    const { section_id, stage_id, trial_id, comment_id } = data;
+    const response = await apbApiClient.put(
+      `/my-trials/workflow/feedback/${section_id}/${stage_id}/${trial_id}/${comment_id}`,
       data,
     );
 
@@ -277,14 +296,16 @@ export const updateFeedback = async (
   }
 };
 
-export const deleteFeedback = async (
-  deliverableId: number,
-  sectionId: number,
-  feedbackId: number,
-) => {
+export const deleteFeedback = async (data: {
+  section_id: number;
+  stage_id: number;
+  trial_id: number;
+  feedback_id: number;
+}) => {
   try {
+    const { section_id, stage_id, trial_id, feedback_id } = data;
     const response = await apbApiClient.delete(
-      `/my-trials/workflow/feedback/delete/${deliverableId}/${sectionId}/${feedbackId}`,
+      `/my-trials/workflow/feedback/${section_id}/${stage_id}/${trial_id}/${feedback_id}`,
     );
 
     const responseData = response.data;

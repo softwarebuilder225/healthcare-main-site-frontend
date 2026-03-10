@@ -108,8 +108,8 @@ export default function ContentFeedback({
                 <button
                   onClick={() => setFeedbackTab("active")}
                   className={`text-sm font-medium pb-2 border-b-2 transition-colors ${feedbackTab === "active"
-                      ? "text-blue-600 border-blue-600"
-                      : "text-gray-500 border-transparent hover:text-gray-700"
+                    ? "text-blue-600 border-blue-600"
+                    : "text-gray-500 border-transparent hover:text-gray-700"
                     }`}
                 >
                   Active ({activeFeedbackItems.length})
@@ -117,8 +117,8 @@ export default function ContentFeedback({
                 <button
                   onClick={() => setFeedbackTab("resolved")}
                   className={`text-sm font-medium pb-2 border-b-2 transition-colors ${feedbackTab === "resolved"
-                      ? "text-blue-600 border-blue-600"
-                      : "text-gray-500 border-transparent hover:text-gray-700"
+                    ? "text-blue-600 border-blue-600"
+                    : "text-gray-500 border-transparent hover:text-gray-700"
                     }`}
                 >
                   Resolved ({resolvedFeedbackItems.length})
@@ -161,7 +161,7 @@ export default function ContentFeedback({
                 {currentFeedbackItems.map((feedback) => (
                   <div
                     key={feedback.id}
-                    className="grid grid-cols-12 gap-4 items-start py-3 border-b border-gray-100 last:border-b-0"
+                    className="grid grid-cols-12 gap-4 items-start py-3 border-b border-gray-100 last:border-b-0 items-center"
                   >
                     <div className="col-span-2 text-sm text-gray-600">
                       {formatRelativeTime(feedback.updated_at)}

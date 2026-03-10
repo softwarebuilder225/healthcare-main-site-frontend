@@ -1,8 +1,9 @@
 import React from "react";
 import { EyeOutlined } from "@ant-design/icons";
 
+import ProfileImage from "@/components/ui/ProfileImage";
 import { WorkflowActivity } from "@/types/protocol-agent";
-import ProfileImage from "../../ProfileImage";
+import { formatDate } from "@/utils";
 
 interface ActivityItemProps {
   activity: WorkflowActivity;
@@ -31,7 +32,7 @@ export default function ActivityItem({
           {activity.activity_label}
         </p>
         <p className="text-xs text-gray-500 mt-1">
-          {activity.created_at}
+          {formatDate(activity.created_at)}
         </p>
       </div>
       <button

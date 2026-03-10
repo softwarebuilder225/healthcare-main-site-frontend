@@ -620,7 +620,7 @@ export default function ResearchWorkflowPage({
     webSocket.checkConversationStatus,
   ]);
 
-  // Load comments
+  // Load comments (backend returns SectionCommentSummary with entries)
   const fetchSectionComments = async () => {
     if (currentStage?.stage_id == null) return;
 
@@ -631,7 +631,7 @@ export default function ResearchWorkflowPage({
         currentStage.stage_id,
         trialId
       );
-      setComments(commentsData);
+      setComments(commentsData?.entries ?? []);
     } catch (err: any) {
       console.error(err?.message || "Failed to load section comments");
     } finally {
@@ -639,21 +639,19 @@ export default function ResearchWorkflowPage({
     }
   };
 
-  const fetchFeedbacks = async () => {
+  const fetchSectionFeedbacks = async () => {
     const stageId = currentStage?.stage_id;
     if (stageId == null) return;
     setSaving(true);
     try {
-      const { content_versions_feedbacks = [] } = await getSectionFeedbacks(
+      const feedbacksData = await getSectionFeedbacks(
         sectionId,
         stageId,
         trialId
       );
-      setFeedbackItems(
-        content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
-      );
+      setFeedbackItems(feedbacksData?.entries ?? []);
     } catch (err: any) {
-      console.error(err?.message || "Failed to load comments");
+      console.error(err?.message || "Failed to load section feedbacks");
     } finally {
       setSaving(false);
     }
@@ -661,7 +659,7 @@ export default function ResearchWorkflowPage({
 
   const onShowActivityDetails = (activity: WorkflowActivity) => {
     const found = contentVersions.find(
-      (item) => item.id === activity.association_id
+      (item) => item.association_id === activity.association_id
     );
 
     if (found) {
@@ -670,13 +668,15 @@ export default function ResearchWorkflowPage({
       return;
     }
 
+    if (!currentStage?.stage_id) return;
+
     setSelectedContentVersion(null);
     setLoadingContentVersion(true);
     setShowContentVersionModal(true);
     getContentDetail(
       deliverableId,
       sectionId,
-      activity.association_id
+      currentStage?.stage_id
     )
       .then((data) => {
         console.log("contentVersion: ", data);
@@ -850,12 +850,8 @@ export default function ResearchWorkflowPage({
           setSectionContent(contentData);
           setContentVersions([contentData]);
         }
-        if (feedbacksData?.content_versions_feedbacks) {
-          setFeedbackItems(
-            feedbacksData.content_versions_feedbacks.flatMap(
-              (item: any) => item.feedbacks ?? []
-            )
-          );
+        if (feedbacksData?.entries) {
+          setFeedbackItems(feedbacksData.entries);
         }
         if (activitiesData) {
           setActivities(activitiesData.activities);
@@ -1088,12 +1084,18 @@ export default function ResearchWorkflowPage({
 
   const handleAddComment =
     (comment_type: string) => async (comment_text: string) => {
-      if (!comment_text.trim() || !sectionContent || sectionContent.content_id == null) return;
+      const stageId = currentStage?.stage_id;
+      if (!comment_text.trim() || stageId == null) return;
+      if (!sectionContent || sectionContent.association_id == null) return;
 
       setSaving(true);
       try {
-        await addComment(deliverableId, sectionId, sectionContent.content_id, {
-          comment_text: comment_text,
+        await addComment({
+          section_id: sectionId,
+          stage_id: stageId,
+          trial_id: trialId,
+          association_id: sectionContent.association_id,
+          comment_text: comment_text.trim(),
           comment_type: comment_type,
           ...(comment_type === "comment" && {
             content_reference: {
@@ -1105,26 +1107,31 @@ export default function ResearchWorkflowPage({
             },
           }),
         });
-
         if (comment_type === "comment") {
           await fetchSectionComments();
-
           setSelectedText("");
           setSelectedRange(null);
         } else {
-          await fetchFeedbacks();
+          await fetchSectionFeedbacks();
         }
       } catch (err: any) {
         console.error(err?.message || "Failed to add comment");
+      } finally {
+        setSaving(false);
       }
     };
 
   const handleReplyComment = async (commentId: number, comment: string) => {
+    const stageId = currentStage?.stage_id;
+    if (stageId == null) return;
     setSaving(true);
     try {
-      await replyComment(deliverableId, sectionId, commentId, {
+      await replyComment({
+        deliverable_id: deliverableId,
+        section_id: sectionId,
+        stage_id: stageId,
+        parent_comment_id: commentId,
         comment_text: comment,
-        comment_type: "comment",
       });
       await fetchSectionComments();
     } catch (error: any) {
@@ -1136,28 +1143,28 @@ export default function ResearchWorkflowPage({
 
   const handleEditComment =
     (comment_type: string) => async (commentId: number, comment: string) => {
-      if (!sectionContent || sectionContent.content_id == null) {
-        console.error("No content version is selected.");
-        return;
-      }
+      const stageId = currentStage?.stage_id;
+      if (stageId == null) return;
       setSaving(true);
       try {
-        if (comment_type == "comment") {
-          await editComment(
-            deliverableId,
-            sectionId,
-            sectionContent.content_id,
-            commentId,
-            {
-              comment_text: comment,
-            }
-          );
-          await fetchSectionComments();
-        } else {
-          await updateFeedback(deliverableId, sectionId, commentId, {
+        if (comment_type === "comment") {
+          await editComment({
+            section_id: sectionId,
+            stage_id: stageId,
+            trial_id: trialId,
+            comment_id: commentId,
             comment_text: comment,
           });
-          await fetchFeedbacks();
+          await fetchSectionComments();
+        } else {
+          await updateFeedback({
+            section_id: sectionId,
+            stage_id: stageId,
+            trial_id: trialId,
+            comment_id: commentId,
+            comment_text: comment,
+          });
+          await fetchSectionFeedbacks();
         }
       } catch (error: any) {
         console.error(error?.message || "failed to edit the comment.");
@@ -1168,29 +1175,28 @@ export default function ResearchWorkflowPage({
 
   const handleResolveComment =
     (comment_type: string) => async (comment_id: number) => {
-      if (!sectionContent || sectionContent.content_id == null) {
-        console.error("No content version is selected.");
-        return;
-      }
+      const stageId = currentStage?.stage_id;
+      if (stageId == null) return;
       setSaving(true);
       try {
         if (comment_type === "comment") {
-          await editComment(
-            deliverableId,
-            sectionId,
-            sectionContent.content_id,
-            comment_id,
-            {
-              is_resolved: true,
-            }
-          );
-
-          await fetchSectionComments();
-        } else {
-          await updateFeedback(deliverableId, sectionId, comment_id, {
+          await editComment({
+            section_id: sectionId,
+            stage_id: stageId,
+            trial_id: trialId,
+            comment_id: comment_id,
             is_resolved: true,
           });
-          await fetchFeedbacks();
+          await fetchSectionComments();
+        } else {
+          await updateFeedback({
+            section_id: sectionId,
+            stage_id: stageId,
+            trial_id: trialId,
+            comment_id: comment_id,
+            is_resolved: true
+          });
+          await fetchSectionFeedbacks();
         }
       } catch (error: any) {
         console.error(error?.message || "failed to edit the comment.");
@@ -1201,29 +1207,28 @@ export default function ResearchWorkflowPage({
 
   const handleUnresolveComment =
     (comment_type: string) => async (comment_id: number) => {
-      if (!sectionContent || sectionContent.content_id == null) {
-        console.error("No content version is selected.");
-        return;
-      }
-
+      const stageId = currentStage?.stage_id;
+      if (stageId == null) return;
       setSaving(true);
       try {
         if (comment_type === "comment") {
-          await editComment(
-            deliverableId,
-            sectionId,
-            sectionContent.content_id,
-            comment_id,
-            {
-              is_resolved: false,
-            }
-          );
-          await fetchSectionComments();
-        } else {
-          await updateFeedback(deliverableId, sectionId, comment_id, {
+          await editComment({
+            section_id: sectionId,
+            stage_id: stageId,
+            trial_id: trialId,
+            comment_id: comment_id,
             is_resolved: false,
           });
-          await fetchFeedbacks();
+          await fetchSectionComments();
+        } else {
+          await updateFeedback({
+            section_id: sectionId,
+            stage_id: stageId,
+            trial_id: trialId,
+            comment_id: comment_id,
+            is_resolved: false
+          });
+          await fetchSectionFeedbacks();
         }
       } catch (error: any) {
         console.error(error?.message || "failed to edit the comment.");
@@ -1234,25 +1239,21 @@ export default function ResearchWorkflowPage({
 
   const handleDeleteComment =
     (comment_type: string) => async (comment_id: number) => {
-      if (!sectionContent || sectionContent.content_id == null) {
-        console.error("No content version is selected.");
-        return;
-      }
-
+      const stageId = currentStage?.stage_id;
+      if (stageId == null) return;
       setSaving(true);
       try {
         if (comment_type === "comment") {
-          await deleteComment(
-            deliverableId,
-            sectionId,
-            sectionContent.content_id,
-            comment_id
-          );
-
+          await deleteComment(sectionId, stageId, trialId, comment_id);
           await fetchSectionComments();
         } else {
-          await deleteFeedback(deliverableId, sectionId, comment_id);
-          await fetchFeedbacks();
+          await deleteFeedback({
+            section_id: sectionId,
+            stage_id: stageId,
+            trial_id: trialId,
+            feedback_id: comment_id
+          });
+          await fetchSectionFeedbacks();
         }
       } catch (error: any) {
         console.error(error?.message || "failed to delete the comment.");

@@ -78,7 +78,7 @@ export default function CommentItem({
 
   return (
     <div
-      className={`space-y-4 p-3 rounded-xl transition-all duration-200 cursor-pointer ${isSelected
+      className={`p-3 rounded-xl transition-all duration-200 cursor-pointer ${isSelected
         ? "border-2 border-blue-500 bg-blue-50 shadow-md"
         : "border border-secondary-100 hover:border-gray-300 hover:shadow-sm"
         }`}
