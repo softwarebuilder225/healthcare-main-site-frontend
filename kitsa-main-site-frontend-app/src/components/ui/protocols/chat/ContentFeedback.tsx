@@ -21,7 +21,7 @@ import { OAuthUser } from "@/types/auth";
 
 interface ContentFeedbackProps {
   feedbackCollapsed: boolean;
-  saving: boolean;
+  feedbackSaving: boolean;
   currentUser: OAuthUser;
   setFeedbackCollapsed: (value: boolean) => void;
   activeFeedbackItems: SectionComment[];
@@ -34,7 +34,7 @@ interface ContentFeedbackProps {
 }
 
 export default function ContentFeedback({
-  saving,
+  feedbackSaving,
   feedbackCollapsed,
   currentUser,
   setFeedbackCollapsed,
@@ -261,7 +261,7 @@ export default function ContentFeedback({
         isOpen={showFeedbackModal}
         onClose={() => setShowFeedbackModal(false)}
         onCreate={handleAddFeedback}
-        loading={saving}
+        loading={feedbackSaving}
       />
       {selectedFeedback && (
         <>
@@ -273,7 +273,7 @@ export default function ContentFeedback({
               await editFeedback(selectedFeedback.id, feedback);
               setShowEditModal(false);
             }}
-            loading={saving}
+            loading={feedbackSaving}
             comment={selectedFeedback}
           />
           <ConfirmModal
@@ -286,7 +286,7 @@ export default function ContentFeedback({
             }}
             title="Resolve Feedback"
             description="Are you sure you want to mark this feedback as resolved?"
-            loading={saving}
+            loading={feedbackSaving}
             confirmLoadingStartIcon={<LoadingOutlined />}
           />
           <ConfirmModal
@@ -299,7 +299,7 @@ export default function ContentFeedback({
             }}
             title="Unresolve Feedback"
             description="Are you sure you want to unresolve this feedback?"
-            loading={saving}
+            loading={feedbackSaving}
             confirmLoadingStartIcon={<LoadingOutlined />}
           />
           <ConfirmModal
@@ -312,7 +312,7 @@ export default function ContentFeedback({
             }}
             title="Delete Feedback"
             description="Are you sure you want to delete this feedback? This action cannot be undone."
-            loading={saving}
+            loading={feedbackSaving}
             confirmLoadingStartIcon={<LoadingOutlined />}
           />
         </>

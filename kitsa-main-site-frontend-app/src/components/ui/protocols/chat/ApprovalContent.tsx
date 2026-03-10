@@ -34,6 +34,7 @@ interface ApprovalContentProps {
   sectionContent: ProtocolSectionContent;
   feedbackItems: SectionComment[];
   saving: boolean;
+  feedbackSaving: boolean;
   user: OAuthUser;
   orgUsers: ActiveOrgUser[];
   lockStage: () => Promise<void>;
@@ -70,6 +71,7 @@ export default function ApprovalContent({
   sectionContent,
   feedbackItems,
   saving,
+  feedbackSaving,
   user,
   orgUsers,
   addFeedback,
@@ -243,7 +245,7 @@ export default function ApprovalContent({
           setFeedbackCollapsed={setFeedbackCollapsed}
           activeFeedbackItems={activeFeedback}
           resolvedFeedbackItems={resolvedFeedback}
-          saving={saving}
+          feedbackSaving={feedbackSaving}
           addFeedback={addFeedback}
           editFeedback={editFeedback}
           unresolveFeedback={unresolveFeedback}

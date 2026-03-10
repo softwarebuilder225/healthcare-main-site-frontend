@@ -90,6 +90,7 @@ export default function ResearchWorkflowPage({
   const [query, setQuery] = useState("");
   const [newChatCreating, setNewChatCreating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
   const [sending, setSending] = useState(false);
 
   const [loadingContentVersion, setLoadingContentVersion] = useState(false);
@@ -1131,9 +1132,9 @@ export default function ResearchWorkflowPage({
     (comment_type: string) => async (commentId: number, comment: string) => {
       const stageId = currentStage?.stage_id;
       if (stageId == null) return;
-      setSaving(true);
       try {
         if (comment_type === "comment") {
+          setSaving(true);
           await editComment({
             section_id: sectionId,
             stage_id: stageId,
@@ -1143,6 +1144,7 @@ export default function ResearchWorkflowPage({
           });
           await fetchSectionComments();
         } else {
+          setFeedbackSaving(true);
           await updateFeedback({
             section_id: sectionId,
             stage_id: stageId,
@@ -1156,6 +1158,7 @@ export default function ResearchWorkflowPage({
         console.error(error?.message || "failed to edit the comment.");
       } finally {
         setSaving(false);
+        setFeedbackSaving(false);
       }
     };
 
@@ -1163,9 +1166,9 @@ export default function ResearchWorkflowPage({
     (comment_type: string) => async (comment_id: number) => {
       const stageId = currentStage?.stage_id;
       if (stageId == null) return;
-      setSaving(true);
       try {
         if (comment_type === "comment") {
+          setSaving(true);
           await editComment({
             section_id: sectionId,
             stage_id: stageId,
@@ -1175,6 +1178,7 @@ export default function ResearchWorkflowPage({
           });
           await fetchSectionComments();
         } else {
+          setFeedbackSaving(true);
           await updateFeedback({
             section_id: sectionId,
             stage_id: stageId,
@@ -1188,6 +1192,7 @@ export default function ResearchWorkflowPage({
         console.error(error?.message || "failed to edit the comment.");
       } finally {
         setSaving(false);
+        setFeedbackSaving(false);
       }
     };
 
@@ -1195,9 +1200,9 @@ export default function ResearchWorkflowPage({
     (comment_type: string) => async (comment_id: number) => {
       const stageId = currentStage?.stage_id;
       if (stageId == null) return;
-      setSaving(true);
       try {
         if (comment_type === "comment") {
+          setSaving(true);
           await editComment({
             section_id: sectionId,
             stage_id: stageId,
@@ -1207,6 +1212,7 @@ export default function ResearchWorkflowPage({
           });
           await fetchSectionComments();
         } else {
+          setFeedbackSaving(true);
           await updateFeedback({
             section_id: sectionId,
             stage_id: stageId,
@@ -1220,6 +1226,7 @@ export default function ResearchWorkflowPage({
         console.error(error?.message || "failed to edit the comment.");
       } finally {
         setSaving(false);
+        setFeedbackSaving(false);
       }
     };
 
@@ -1227,12 +1234,13 @@ export default function ResearchWorkflowPage({
     (comment_type: string) => async (comment_id: number) => {
       const stageId = currentStage?.stage_id;
       if (stageId == null) return;
-      setSaving(true);
       try {
         if (comment_type === "comment") {
+          setSaving(true);
           await deleteComment(sectionId, stageId, trialId, comment_id);
           await fetchSectionComments();
         } else {
+          setFeedbackSaving(true);
           await deleteFeedback({
             section_id: sectionId,
             stage_id: stageId,
@@ -1245,6 +1253,7 @@ export default function ResearchWorkflowPage({
         console.error(error?.message || "failed to delete the comment.");
       } finally {
         setSaving(false);
+        setFeedbackSaving(false);
       }
     };
 
@@ -1463,6 +1472,7 @@ export default function ResearchWorkflowPage({
                         sectionContent={sectionContent!}
                         feedbackItems={feedbackItems}
                         saving={saving}
+                        feedbackSaving={feedbackSaving}
                         setMobileMenuOpen={handleCloseMobileMenu}
                         onOpenMobileMenu={handleOpenMobileMenuFromApproval}
                         isNarrowMobile={isNarrowMobile}
