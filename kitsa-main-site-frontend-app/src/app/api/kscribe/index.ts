@@ -149,6 +149,7 @@ export const KscribeDeliverableUpdate = async (
   // }
   return response.data?.data;
 };
+
 const kscribeSectionUpdateSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   module_id: Yup.number().required(),
