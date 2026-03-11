@@ -1182,3 +1182,215 @@ export const addDataHubToKnowledgeBase = async (params: {
 
   return response.data;
 };
+
+// ─── Shared type for all job status responses ────────────────────────────────
+export interface JobStatusData {
+  job_id: number;
+  job_type: string;
+  status: string;
+  current_stage: string | null;
+  output_s3_key: string | null;
+  uploaded_s3_key: string | null;
+  questions_for_user: string[] | null;
+  error: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  steps: Array<{
+    id: number;
+    stage: string;
+    step_name: string;
+    step_index: number;
+    status: string;
+    started_at: string | null;
+    completed_at: string | null;
+    error_message: string | null;
+    uncertain_fields: string[];
+    thinking_steps: Array<{ type: string; content: string }>;
+  }>;
+}
+
+const kscribeStartDocGenerationSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
+  job_id: Yup.number().optional().nullable(),
+});
+
+// POST /new/{trial_id}/{deliverable_id}
+// Enter the new-doc flow. Auto-creates a job if none is active and immediately
+// starts the pipeline. Returns the full job state (same shape as JobStatusData).
+export const startNewDocGeneration = async (
+  trial_id: number,
+  deliverable_id: number,
+  data: { job_id?: number | null } = {}
+): Promise<JobStatusData> => {
+  await kscribeStartDocGenerationSchema.validate({ trial_id, deliverable_id, ...data });
+
+  const response = await apbApiClient.post(
+    `/my-trials/generate/new/${trial_id}/${deliverable_id}`,
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to start document generation"
+    );
+  }
+
+  return response.data?.data;
+}
+
+// Get the latest new-doc generation job — read-only, never triggers pipeline
+export const getNewDocGenerationDetail = async (
+  trial_id: number,
+  deliverable_id: number
+): Promise<JobStatusData | null> => {
+  const response = await apbApiClient.get(
+    `/my-trials/generate/new/detail/${trial_id}/${deliverable_id}`
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch generation detail"
+    );
+  }
+  return response.data?.data ?? null;
+};
+
+// Force-start: cancel any active job and immediately create a fresh one
+export const forceStartNewDocGeneration = async (
+  trial_id: number,
+  deliverable_id: number
+): Promise<{ job_id: number; deliverable_id: number }> => {
+  const response = await apbApiClient.post(
+    `/my-trials/generate/new/start/${trial_id}/${deliverable_id}`,
+    {}
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to force-start generation"
+    );
+  }
+  return response.data?.data;
+};
+
+// Submit user answers to a paused generation job via REST.
+// PATCH /answer/{trial_id}/{deliverable_id}/{job_id}
+// Works for both new-doc (free-text answers) and existing-doc (confirm/reject) jobs.
+// The pipeline resumes as a background task; connect to WS after this call to
+// receive live progress events.
+export const submitGenerationAnswers = async (
+  trial_id: number,
+  deliverable_id: number,
+  job_id: number,
+  answers: Record<string, string>
+): Promise<{ job_id: number }> => {
+  const response = await apbApiClient.patch(
+    `/my-trials/generate/answer/${trial_id}/${deliverable_id}/${job_id}`,
+    { answers }
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to submit generation answers"
+    );
+  }
+  return response.data?.data;
+};
+
+// ─── Existing-document patch flow ────────────────────────────────────────────
+
+// POST /existing/{trial_id}/{deliverable_id}
+// Enter the existing-doc patch flow (call on page load).
+// Returns the most recent patch job if one exists; returns null if no job has
+// been created yet — show the file-upload screen in that case.
+export const enterExistingDocGeneration = async (
+  trial_id: number,
+  deliverable_id: number
+): Promise<JobStatusData | null> => {
+  const response = await apbApiClient.post(
+    `/my-trials/generate/existing/${trial_id}/${deliverable_id}`,
+    {}
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to enter existing-doc flow"
+    );
+  }
+  return response.data?.data ?? null;
+};
+
+// POST /existing/start/{trial_id}/{deliverable_id}
+// Force-start a fresh existing-doc patch job.
+// Cancels any currently active patch job and creates a new one.
+// `uploaded_s3_key` must point to the DOCX already uploaded to S3.
+export const forceStartExistingDocGeneration = async (
+  trial_id: number,
+  deliverable_id: number,
+  uploaded_s3_key: string
+): Promise<{ job_id: number; deliverable_id: number; uploaded_s3_key: string }> => {
+  const response = await apbApiClient.post(
+    `/my-trials/generate/existing/start/${trial_id}/${deliverable_id}`,
+    { uploaded_s3_key }
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to force-start existing-doc generation"
+    );
+  }
+  return response.data?.data;
+};
+
+// GET /existing/detail/{trial_id}/{deliverable_id}
+// Read-only snapshot of the latest existing-doc patch job.
+// Never triggers the pipeline. Returns null if no job exists.
+export const getExistingDocGenerationDetail = async (
+  trial_id: number,
+  deliverable_id: number
+): Promise<JobStatusData | null> => {
+  const response = await apbApiClient.get(
+    `/my-trials/generate/existing/detail/${trial_id}/${deliverable_id}`
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch existing-doc generation detail"
+    );
+  }
+  return response.data?.data ?? null;
+};
+
+// ─── Shared: status by job ID ─────────────────────────────────────────────────
+
+// GET /status/{trial_id}/{deliverable_id}/{job_id}
+// Returns the current status of any specific job, including full steps and
+// thinking_steps. Works for both new-doc and existing-doc jobs.
+export const getGenerationJobStatus = async (
+  trial_id: number,
+  deliverable_id: number,
+  job_id: number
+): Promise<JobStatusData> => {
+  const response = await apbApiClient.get(
+    `/my-trials/generate/status/${trial_id}/${deliverable_id}/${job_id}`
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to fetch job status"
+    );
+  }
+  return response.data?.data;
+};
+
+// GET /download/{trial_id}/{deliverable_id}/{job_id}
+// Returns a short-lived pre-signed S3 URL for the generated document.
+export const getGenerationDocumentDownloadUrl = async (
+  trial_id: number,
+  deliverable_id: number,
+  job_id: number
+): Promise<{ download_url: string }> => {
+  const response = await apbApiClient.get(
+    `/my-trials/generate/download/${trial_id}/${deliverable_id}/${job_id}`
+  );
+  if (response.data?.status === "error") {
+    throw new Error(
+      response.data?.message || "Failed to get document download URL"
+    );
+  }
+  return response.data?.data;
+};
