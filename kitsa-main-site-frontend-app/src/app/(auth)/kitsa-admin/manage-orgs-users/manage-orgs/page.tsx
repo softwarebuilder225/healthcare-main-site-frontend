@@ -223,6 +223,34 @@ export default function OrganizationManagementPage() {
     return !["admin", "superadmin"].includes(activeOrganization.role);
   };
 
+  // Org logo cell with initials fallback
+  const OrgLogoCell: React.FC<{ row: OrganizationData }> = ({ row }) => {
+    const initial = (row?.name || "").trim().charAt(0).toUpperCase() || "";
+    const logoSrc =
+      (row as any)?.profile_photo_medium_url ||
+      (row as any)?.profile_photo_thumbnail_url ||
+      (row as any)?.logo_url ||
+      null;
+    const [imgFailed, setImgFailed] = useState(false);
+
+    if (logoSrc && !imgFailed) {
+      return (
+        <ProfileImage
+          src={logoSrc}
+          fallbackSrc="/images/profile.png"
+          alt={initial}
+          className="w-10 h-10 rounded-full object-cover border"
+          onLoadError={() => setImgFailed(true)}
+        />
+      );
+    }
+    return (
+      <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm border">
+        {initial}
+      </div>
+    );
+  };
+
   // Inline editable Profile ID cell (single-line)
   const ProfileIdCell: React.FC<{
     row: OrganizationData;
@@ -334,25 +362,10 @@ export default function OrganizationManagementPage() {
       label: "",
       accessor: "logo_url",
       sortable: false,
-      renderCell: (row: OrganizationData) => {
-        const initial = (row?.name || "").trim().charAt(0).toUpperCase() || "";
-        const hasThumb = Boolean((row as any)?.logo_url);
-        if (hasThumb) {
-          return (
-            <ProfileImage
-              src={(row as any)?.logo_url}
-              fallbackSrc="/images/profile.png"
-              alt={initial}
-              className="w-10 h-10 rounded-full object-cover border"
-            />
-          );
-        }
-        return (
-          <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm border">
-            {initial}
-          </div>
-        );
-      },
+      width: "58px",
+      cellClassName: "py-2 px-[9px] border-b border-[#E0E0E0]",
+      headerCellClassName: "py-2 px-[9px] text-left text-sm text-[#262626] font-bold select-none",
+      renderCell: (row: OrganizationData) => <OrgLogoCell row={row} />,
     },
     {
       label: "Organization Name",

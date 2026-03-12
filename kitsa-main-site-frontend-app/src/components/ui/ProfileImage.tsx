@@ -32,7 +32,7 @@ export default function ProfileImage({
     }
 
     const normalizedSrc =
-      src && !/^(https?:)?\/\//.test(src)
+      src && !/^(https?:)?\/\//.test(src) && !src.startsWith("blob:") && !src.startsWith("data:")
         ? `/${src.replace(/^\/+/, "")}`
         : src;
 

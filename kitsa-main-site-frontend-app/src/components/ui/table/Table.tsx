@@ -40,6 +40,8 @@ type Column<T> = {
     onEdit: (val: any) => void
   ) => React.ReactNode;
   width?: string;
+  cellClassName?: string;
+  headerCellClassName?: string;
   hidden?: boolean;
   searchable_columns?: string[];
   sortValue?: (row: T) => any;
@@ -1170,9 +1172,9 @@ export default function Table<T extends object>({
                   {visibleColumns.map((col) => (
                     <th
                       key={col.accessor as string}
-                      className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
+                      className={col.headerCellClassName ?? `px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
                         }`}
-                      style={col.width ? { width: col.width } : undefined}
+                      style={col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined}
                       onClick={
                         col.sortable
                           ? () => {
@@ -1365,9 +1367,9 @@ export default function Table<T extends object>({
                           {visibleColumns.map((col) => (
                             <td
                               key={col.accessor as string}
-                              className="px-4 py-2 border-b border-[#E0E0E0]"
+                              className={col.cellClassName ?? "px-4 py-2 border-b border-[#E0E0E0]"}
                               style={
-                                col.width ? { width: col.width } : undefined
+                                col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined
                               }
                             >
                               {col.editable && onEditCell ? (
