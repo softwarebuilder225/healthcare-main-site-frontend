@@ -201,7 +201,10 @@ class WebSocketService {
           }
         });
       } else {
-        console.warn(`[WebSocketService] No handler for ${key}`);
+        // Silence warnings for system messages that carry no action (e.g. handshake)
+        if (action) {
+          console.warn(`[WebSocketService] No handler for ${key}`);
+        }
       }
     }
   }

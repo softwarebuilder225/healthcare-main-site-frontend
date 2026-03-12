@@ -51,6 +51,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   const [sectionStages, setSectionStages] = useState<GenerationStage[]>([]);
   const [activityFeed, setActivityFeed] = useState<ActivityItem[]>([]);
   const [s3Key, setS3Key] = useState<string | null>(null);
+  const [documentUrl, setDocumentUrl] = useState<string | null>(null);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [isStartingGeneration, setIsStartingGeneration] = useState(false);
 
@@ -148,17 +149,10 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     return () => clearInterval(interval);
   }, [showAgentPanel, generationStatus]);
 
-  // ─── WebSocket subscription ────────────────────────────────────────────────
-  // Gated solely on showAgentPanel so handlers are registered immediately when
-  // the panel opens — before the REST call completes and before send() fires.
+  // ─── WebSocket subscription (always active while hook is mounted) ──────────
+  // Handlers are registered unconditionally so they are ready before any
+  // reconnect() / sendWhenReady() call fires — regardless of panel visibility.
   useEffect(() => {
-    if (!showAgentPanel) {
-      if (panelWasOpenRef.current) websocketService.disconnect();
-      panelWasOpenRef.current = false;
-      return;
-    }
-    panelWasOpenRef.current = true;
-
     const unsubs = [
       websocketService.on(WS_ACTION, "generation_started", () => {
         // Reset panel for a fresh run; also fires after answer submission
@@ -280,8 +274,9 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
       websocketService.on(WS_ACTION, "generation_complete", (data) => {
         setGenerationStatus("complete");
-        // Prefer full_path (CloudFront URL); fall back to plain s3_key
-        setS3Key(data.full_path || data.s3_key || null);
+        // Prefer file_path / full_path (CloudFront URL); fall back to plain s3_key
+        setS3Key(data.s3_key || null);
+        setDocumentUrl(data.file_path);
         setProgressPct(100);
         setProgressLabel("Document ready");
         setShowAgentPanel(true);
@@ -309,6 +304,18 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     ];
 
     return () => unsubs.forEach((u) => u());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ─── WebSocket connection lifecycle ───────────────────────────────────────
+  // Disconnects when the panel is closed (but never blocks handler registration).
+  useEffect(() => {
+    if (!showAgentPanel) {
+      if (panelWasOpenRef.current) websocketService.disconnect();
+      panelWasOpenRef.current = false;
+      return;
+    }
+    panelWasOpenRef.current = true;
   }, [showAgentPanel]);
 
   // ─── Page-load: restore existing job state ────────────────────────────────
@@ -359,6 +366,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setSectionStages([]);
     setActivityFeed([]);
     setS3Key(null);
+    setDocumentUrl(null);
     setGenerationError(null);
     setJobId(null);
     setAgentTimer(0);
@@ -402,6 +410,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setSectionStages([]);
     setActivityFeed([]);
     setS3Key(null);
+    setDocumentUrl(null);
     setGenerationError(null);
     setJobId(null);
     setAgentTimer(0);
@@ -444,16 +453,16 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
   /** Proxy-fetch → blob → anchor-click download (mirrors DocumentViewer pattern). */
   const handleDownloadDocument = async () => {
-    if (!s3Key) return;
+    if (!documentUrl) return;
     setIsDownloading(true);
     try {
-      const proxyUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(s3Key)}`;
+      const proxyUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(documentUrl)}`;
       const response = await fetch(proxyUrl, { credentials: "include" });
       if (!response.ok)
         throw new Error(`Failed to fetch document: ${response.status} ${response.statusText}`);
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
-      const fileName = s3Key.split("/").pop() || "document.docx";
+      const fileName = documentUrl.split("/").pop() || "document.docx";
       const link = document.createElement("a");
       link.href = blobUrl;
       link.download = fileName;
