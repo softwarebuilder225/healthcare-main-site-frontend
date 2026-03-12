@@ -17,19 +17,16 @@ import {
   MOCK_DOCUMENTS,
   MOCK_STATUS_OPTIONS,
   type GDDocument,
-  type GenerationStatus,
 } from "./_types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface DocumentsTableProps {
-  generationStatus: GenerationStatus;
   showAgentPanel: boolean;
   onGenerateClick: () => void;
 }
 
 // ─── DocumentsTable ───────────────────────────────────────────────────────────
 export function DocumentsTable({
-  generationStatus,
   showAgentPanel,
   onGenerateClick,
 }: DocumentsTableProps) {
@@ -224,10 +221,7 @@ export function DocumentsTable({
           {
             type: "Button",
             icon: <PlusOutlined />,
-            title:
-              generationStatus === "complete" || generationStatus === "error"
-                ? "Regenerate"
-                : "Generate New",
+            title: "Generate New",
             variant: "primary",
             disabled: showAgentPanel,
             onClick: onGenerateClick,

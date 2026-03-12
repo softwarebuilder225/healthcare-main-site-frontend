@@ -54,7 +54,6 @@ export default function KScribeGeneralDocumentsPage() {
           />
 
           <DocumentsTable
-            generationStatus={job.generationStatus}
             showAgentPanel={job.showAgentPanel}
             onGenerateClick={() => setShowGenerateModal(true)}
           />
