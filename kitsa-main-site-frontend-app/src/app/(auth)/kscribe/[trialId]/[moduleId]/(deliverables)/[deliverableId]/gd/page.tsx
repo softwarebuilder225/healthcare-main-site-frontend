@@ -7,7 +7,8 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
-import ConfirmModal from "@/components/ui/ConfirmModal";
+import { Icon } from "@iconify/react";
+import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
 import DocumentViewer from "@/components/ui/DocumentViewer";
 import Button from "@/components/ui/Button";
@@ -31,6 +32,9 @@ export default function KScribeGeneralDocumentsPage() {
   const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [activeTab, setActiveTab] = useState<GdTab>("documents");
+  const [generateAction, setGenerateAction] = useState<"generate_new" | "update_existing">("generate_new");
+  const [selectedTemplate, setSelectedTemplate] = useState("");
+  const [selectedDocumentToUpdate, setSelectedDocumentToUpdate] = useState("");
 
   useEffect(() => {
     getTrialDetail(Number(trialId))
@@ -67,89 +71,89 @@ export default function KScribeGeneralDocumentsPage() {
   const buildGdColumns = (
     setRows: React.Dispatch<React.SetStateAction<HubRow[]>>
   ) => [
-    {
-      label: "Title",
-      accessor: "title",
-      sortable: true,
-      renderCell: (row: HubRow) => (
-        <button
-          type="button"
-          className="text-sm text-[#1677ff] hover:underline font-medium"
-          onClick={() => handleOpenDocument(row)}
-        >
-          {row.title}
-        </button>
-      ),
-    },
-    {
-      label: "Category",
-      accessor: "category",
-      sortable: true,
-      renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-800">{row.category}</span>
-      ),
-    },
-    {
-      label: "Source",
-      accessor: "source",
-      sortable: true,
-      renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-800">{row.source || "—"}</span>
-      ),
-    },
-    {
-      label: "Tags",
-      accessor: "tags",
-      sortable: true,
-      renderCell: (
-        row: HubRow,
-        _value: any,
-        onEdit: (val: string[]) => void
-      ) => (
-        <TagCell
-          row={row}
-          api={async () => {}}
-          buildPayload={(_r: any, tags: string[]) => ({ tags })}
-          tagOptions={availableTags.map((t) => String(t.value))}
-          onSave={(val: string[]) => {
-            setRows((prev) =>
-              prev.map((f) => (f.id === row.id ? { ...f, tags: val } : f))
-            );
-            onEdit(val);
-            handleTagsSave(row, val, setRows);
-          }}
-          value={row.tags || []}
-        />
-      ),
-    },
-    {
-      label: "Notes",
-      accessor: "notes",
-      sortable: true,
-      editable: true,
-      renderCell: (row: HubRow, value: any) => (
-        <NoteCell
-          row={row}
-          value={value}
-          api={async () => {}}
-          buildPayload={(_r: any, notes: string) => ({ notes })}
-          onSave={(val?: string) => {
-            handleNotesSave(row, val || "", setRows);
-          }}
-        />
-      ),
-    },
-    {
-      label: "File Size",
-      accessor: "file_size_bytes",
-      sortable: false,
-      renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-600">
-          {formatFileSize(row.file_size_bytes)}
-        </span>
-      ),
-    },
-  ];
+      {
+        label: "Title",
+        accessor: "title",
+        sortable: true,
+        renderCell: (row: HubRow) => (
+          <button
+            type="button"
+            className="text-sm text-[#1677ff] hover:underline font-medium"
+            onClick={() => handleOpenDocument(row)}
+          >
+            {row.title}
+          </button>
+        ),
+      },
+      {
+        label: "Category",
+        accessor: "category",
+        sortable: true,
+        renderCell: (row: HubRow) => (
+          <span className="text-sm text-gray-800">{row.category}</span>
+        ),
+      },
+      {
+        label: "Source",
+        accessor: "source",
+        sortable: true,
+        renderCell: (row: HubRow) => (
+          <span className="text-sm text-gray-800">{row.source || "—"}</span>
+        ),
+      },
+      {
+        label: "Tags",
+        accessor: "tags",
+        sortable: true,
+        renderCell: (
+          row: HubRow,
+          _value: any,
+          onEdit: (val: string[]) => void
+        ) => (
+          <TagCell
+            row={row}
+            api={async () => { }}
+            buildPayload={(_r: any, tags: string[]) => ({ tags })}
+            tagOptions={availableTags.map((t) => String(t.value))}
+            onSave={(val: string[]) => {
+              setRows((prev) =>
+                prev.map((f) => (f.id === row.id ? { ...f, tags: val } : f))
+              );
+              onEdit(val);
+              handleTagsSave(row, val, setRows);
+            }}
+            value={row.tags || []}
+          />
+        ),
+      },
+      {
+        label: "Notes",
+        accessor: "notes",
+        sortable: true,
+        editable: true,
+        renderCell: (row: HubRow, value: any) => (
+          <NoteCell
+            row={row}
+            value={value}
+            api={async () => { }}
+            buildPayload={(_r: any, notes: string) => ({ notes })}
+            onSave={(val?: string) => {
+              handleNotesSave(row, val || "", setRows);
+            }}
+          />
+        ),
+      },
+      {
+        label: "File Size",
+        accessor: "file_size_bytes",
+        sortable: false,
+        renderCell: (row: HubRow) => (
+          <span className="text-sm text-gray-600">
+            {formatFileSize(row.file_size_bytes)}
+          </span>
+        ),
+      },
+    ];
 
   const docsColumns = buildGdColumns(setDocsRows);
   const templatesColumns = buildGdColumns(setTemplatesRows);
@@ -178,8 +182,8 @@ export default function KScribeGeneralDocumentsPage() {
               { title: "Sections", to: `/kscribe/${trialId}/${moduleId}/${deliverableId}` },
               { title: "Generated Documents" },
             ]}
-            // heading="Generated Documents"
-            // subheading={`Documents generated for ${trialLabel} Protocol`}
+          // heading="Generated Documents"
+          // subheading={`Documents generated for ${trialLabel} Protocol`}
           />
 
           {/* Tabs + action buttons */}
@@ -192,18 +196,16 @@ export default function KScribeGeneralDocumentsPage() {
                     key={t.key}
                     type="button"
                     onClick={() => setActiveTab(t.key)}
-                    className={`whitespace-nowrap py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                      isActive
+                    className={`whitespace-nowrap py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
                         ? "border-blue-500 text-blue-600"
                         : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                    }`}
+                      }`}
                   >
                     {t.label}
                     {typeof t.count === "number" && (
                       <span
-                        className={`ml-2 text-xs ${
-                          isActive ? "text-blue-500" : "text-gray-400"
-                        }`}
+                        className={`ml-2 text-xs ${isActive ? "text-blue-500" : "text-gray-400"
+                          }`}
                       >
                         ({t.count})
                       </span>
@@ -216,14 +218,19 @@ export default function KScribeGeneralDocumentsPage() {
               <Button
                 variant="secondary"
                 title="+ Add Template"
-                onClick={() => {}}
+                onClick={() => { }}
                 className="flex-1 sm:flex-none"
               />
               <Button
                 variant="primary"
                 title="+ Generate New"
                 disabled={job.showAgentPanel}
-                onClick={() => setShowGenerateModal(true)}
+                onClick={() => {
+                  setGenerateAction("generate_new");
+                  setSelectedTemplate("");
+                  setSelectedDocumentToUpdate("");
+                  setShowGenerateModal(true);
+                }}
                 className="flex-1 sm:flex-none"
               />
             </div>
@@ -237,10 +244,10 @@ export default function KScribeGeneralDocumentsPage() {
                 data={docsRows}
                 loading={tableLoading}
                 filters={[]}
-                onFilterChange={() => {}}
-                onApplyFilters={() => {}}
-                onResetFilters={() => {}}
-                onRemoveFilter={() => {}}
+                onFilterChange={() => { }}
+                onApplyFilters={() => { }}
+                onResetFilters={() => { }}
+                onRemoveFilter={() => { }}
                 isColumnVisibilityEnabled={false}
                 pagination={docsPagination}
               />
@@ -253,10 +260,10 @@ export default function KScribeGeneralDocumentsPage() {
                 data={templatesRows}
                 loading={tableLoading}
                 filters={[]}
-                onFilterChange={() => {}}
-                onApplyFilters={() => {}}
-                onResetFilters={() => {}}
-                onRemoveFilter={() => {}}
+                onFilterChange={() => { }}
+                onApplyFilters={() => { }}
+                onResetFilters={() => { }}
+                onRemoveFilter={() => { }}
                 isColumnVisibilityEnabled={false}
                 pagination={templatesPagination}
               />
@@ -303,40 +310,107 @@ export default function KScribeGeneralDocumentsPage() {
         />
       )}
 
-      {/* Generate / Regenerate confirmation */}
-      <ConfirmModal
+      {/* Generate Document modal */}
+      <Modal
         isOpen={showGenerateModal}
         onClose={() => setShowGenerateModal(false)}
-        onConfirm={() => {
-          setShowGenerateModal(false);
-          if (job.generationStatus === "complete" || job.generationStatus === "error") {
-            job.handleForceStartGeneration();
-          } else {
-            job.handleStartGeneration();
-          }
-        }}
-        title={
-          job.generationStatus === "complete" || job.generationStatus === "error"
-            ? "Regenerate Document"
-            : "Generate New Document"
+        title="Generate Document"
+        size="md"
+        footer={
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              className="px-6 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-full hover:border-gray-400 transition-colors"
+              onClick={() => setShowGenerateModal(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="px-6 py-2 text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={
+                job.isStartingGeneration ||
+                (generateAction === "generate_new" && !selectedTemplate) ||
+                (generateAction === "update_existing" && !selectedDocumentToUpdate)
+              }
+              onClick={() => {
+                setShowGenerateModal(false);
+                if (job.generationStatus === "complete" || job.generationStatus === "error") {
+                  job.handleForceStartGeneration();
+                } else {
+                  job.handleStartGeneration();
+                }
+              }}
+            >
+              {job.isStartingGeneration ? "Starting…" : "Continue"}
+            </button>
+          </div>
         }
-        description={
-          job.generationStatus === "complete" || job.generationStatus === "error" ? (
-            <>
-              This will cancel the current job and start a fresh generation for{" "}
-              <b>{trialLabel}</b>. Any previously generated content will be replaced.
-            </>
-          ) : (
-            <>
-              This will start the AI-assisted document generation process for{" "}
-              <b>{trialLabel}</b> Protocol. The agent will guide you through configuration
-              options before generating.
-            </>
-          )
-        }
-        confirmText={job.isStartingGeneration ? "Starting…" : "Continue"}
-        cancelText="Cancel"
-      />
+      >
+        <div className="px-6 py-5 space-y-5">
+          <p className="text-sm text-gray-500 leading-relaxed">
+            Configure your document generation for <b>{trialLabel}</b> Protocol. Select a
+            template and choose whether to create a new document or update an existing one.
+          </p>
+
+          {/* Action toggle */}
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-gray-900">Action</p>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setGenerateAction("generate_new")}
+                className={`flex flex-col items-center justify-center gap-1.5 py-5 px-3 rounded-xl border-2 transition-colors ${generateAction === "generate_new"
+                    ? "border-blue-500 bg-blue-50 text-blue-600"
+                    : "border-gray-200 text-gray-500 hover:border-gray-300 hover:bg-gray-50"
+                  }`}
+              >
+                <span className="text-xl font-light leading-none">+</span>
+                <span className="text-sm font-medium">Generate New</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setGenerateAction("update_existing")}
+                className={`flex flex-col items-center justify-center gap-1.5 py-5 px-3 rounded-xl border-2 transition-colors ${generateAction === "update_existing"
+                    ? "border-blue-500 bg-blue-50 text-blue-600"
+                    : "border-gray-200 text-gray-500 hover:border-gray-300 hover:bg-gray-50"
+                  }`}
+              >
+                <Icon icon="bi:pencil" width="16" height="16" />
+                <span className="text-sm font-medium">Update Existing</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Template selector */}
+          {generateAction === "generate_new" && (
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-gray-900">Template</p>
+              <Select
+                placeholder="Select a template..."
+                options={templatesRows.map((row) => ({ label: row.title, value: String(row.id) }))}
+                value={selectedTemplate ? { label: templatesRows.find((r) => String(r.id) === selectedTemplate)?.title ?? "", value: selectedTemplate } : null}
+                onChange={(opt: any) => setSelectedTemplate(opt?.value ?? "")}
+                isClearable
+              />
+            </div>
+          )}
+
+          {/* Document to update selector */}
+          {generateAction === "update_existing" && (
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-gray-900">Document to Update</p>
+              <Select
+                placeholder="Select a document..."
+                options={docsRows.map((row) => ({ label: row.title, value: String(row.id) }))}
+                value={selectedDocumentToUpdate ? { label: docsRows.find((r) => String(r.id) === selectedDocumentToUpdate)?.title ?? "", value: selectedDocumentToUpdate } : null}
+                onChange={(opt: any) => setSelectedDocumentToUpdate(opt?.value ?? "")}
+                isClearable
+              />
+            </div>
+          )}
+        </div>
+      </Modal>
 
       {/* Document Viewer modal */}
       <Modal
