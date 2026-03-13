@@ -1212,7 +1212,6 @@ export interface JobStatusData {
 const kscribeStartDocGenerationSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   deliverable_id: Yup.number().required(),
-  job_id: Yup.number().optional().nullable(),
 });
 
 // POST /new/{trial_id}/{deliverable_id}
@@ -1221,13 +1220,12 @@ const kscribeStartDocGenerationSchema = Yup.object().shape({
 export const startNewDocGeneration = async (
   trial_id: number,
   deliverable_id: number,
-  data: { job_id?: number | null } = {}
 ): Promise<JobStatusData> => {
-  await kscribeStartDocGenerationSchema.validate({ trial_id, deliverable_id, ...data });
+  await kscribeStartDocGenerationSchema.validate({ trial_id, deliverable_id });
 
   const response = await apbApiClient.post(
     `/my-trials/generate/new/${trial_id}/${deliverable_id}`,
-    data
+    {}
   );
 
   if (response.data?.status === "error") {
@@ -1258,7 +1256,7 @@ export const getNewDocGenerationDetail = async (
 // Force-start: cancel any active job and immediately create a fresh one
 export const forceStartNewDocGeneration = async (
   trial_id: number,
-  deliverable_id: number
+  deliverable_id: number,
 ): Promise<{ job_id: number; deliverable_id: number }> => {
   const response = await apbApiClient.post(
     `/my-trials/generate/new/start/${trial_id}/${deliverable_id}`,
@@ -1303,7 +1301,7 @@ export const submitGenerationAnswers = async (
 // been created yet — show the file-upload screen in that case.
 export const enterExistingDocGeneration = async (
   trial_id: number,
-  deliverable_id: number
+  deliverable_id: number,
 ): Promise<JobStatusData | null> => {
   const response = await apbApiClient.post(
     `/my-trials/generate/existing/${trial_id}/${deliverable_id}`,

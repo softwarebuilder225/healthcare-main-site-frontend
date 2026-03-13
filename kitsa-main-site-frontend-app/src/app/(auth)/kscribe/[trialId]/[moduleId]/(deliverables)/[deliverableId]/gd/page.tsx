@@ -49,6 +49,7 @@ export default function KScribeGeneralDocumentsPage() {
     setDocsRows,
     templatesRows,
     setTemplatesRows,
+    deliverableRows,
     tableLoading,
     availableTags,
     docsPagination,
@@ -59,7 +60,7 @@ export default function KScribeGeneralDocumentsPage() {
     handleCloseDocumentViewer,
     handleTagsSave,
     handleNotesSave,
-  } = useGdDataHub({ trialId: Number(trialId) });
+  } = useGdDataHub({ trialId: Number(trialId), deliverableId: Number(deliverableId) });
 
   const trialLabel =
     trialDetails?.trial_display_id || trialDetails?.trial_id || trialId;
@@ -289,7 +290,7 @@ export default function KScribeGeneralDocumentsPage() {
           isDownloading={job.isDownloading}
           onClose={() => job.setShowAgentPanel(false)}
           onDownload={job.handleDownloadDocument}
-          onTryAgain={job.handleForceStartGeneration}
+          onTryAgain={job.handleTryAgain}
           onChatChange={job.setChatInput}
           onChatSend={job.handleSendChatMessage}
         />
@@ -335,10 +336,15 @@ export default function KScribeGeneralDocumentsPage() {
               }
               onClick={() => {
                 setShowGenerateModal(false);
-                if (job.generationStatus === "complete" || job.generationStatus === "error") {
-                  job.handleForceStartGeneration();
+                if (generateAction === "update_existing") {
+                  job.handleEnterExistingGeneration(Number(selectedDocumentToUpdate));
                 } else {
-                  job.handleStartGeneration();
+                  // generate_new
+                  if (job.generationStatus === "complete" || job.generationStatus === "error") {
+                    job.handleForceStartGenerationWithTemplate(Number(selectedTemplate));
+                  } else {
+                    job.handleStartGenerationWithTemplate(Number(selectedTemplate));
+                  }
                 }
               }}
             >
@@ -402,8 +408,8 @@ export default function KScribeGeneralDocumentsPage() {
               <p className="text-sm font-semibold text-gray-900">Document to Update</p>
               <Select
                 placeholder="Select a document..."
-                options={docsRows.map((row) => ({ label: row.title, value: String(row.id) }))}
-                value={selectedDocumentToUpdate ? { label: docsRows.find((r) => String(r.id) === selectedDocumentToUpdate)?.title ?? "", value: selectedDocumentToUpdate } : null}
+                options={deliverableRows.map((row) => ({ label: row.title, value: String(row.id) }))}
+                value={selectedDocumentToUpdate ? { label: deliverableRows.find((r) => String(r.id) === selectedDocumentToUpdate)?.title ?? "", value: selectedDocumentToUpdate } : null}
                 onChange={(opt: any) => setSelectedDocumentToUpdate(opt?.value ?? "")}
                 isClearable
               />
