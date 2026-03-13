@@ -6,17 +6,6 @@ const myTrialsDetailSchema = Yup.object().shape({
   trial_id: Yup.string().required(),
 });
 
-const myProtocolsDashboardSchema = Yup.object().shape({
-  page: Yup.number().required(),
-  limit: Yup.number().required(),
-  trial_id: Yup.string().optional(),
-  status: Yup.array().of(Yup.string()).optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
-  sort_by: Yup.string().optional(),
-  sort_dir: Yup.string().optional(),
-});
-
 const lockStageSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
@@ -285,7 +274,14 @@ export const getSectionWorkflow = async (
   moduleId: number,
   deliverableId: number,
   sectionId: number,
-) => {
+): Promise<{
+  section_id: number;
+  deliverable_id: number;
+  workflow_type: "approval" | "direct";
+  workflow_id: number | null;
+  workflow_stages: any[] | null;
+  blocks: any[] | null;
+}> => {
   try {
     const response = await apbApiClient.get(
       `/my-trials/workflow/section/workflow/${trialId}/${moduleId}/${deliverableId}/${sectionId}`,
@@ -323,7 +319,7 @@ export const addDirectContentBlock = async (data: any) => {
 
     const response = await apbApiClient.post(
       `/my-trials/workflow/direct/add/${trial_id}/${module_id}/${deliverable_id}/${section_id}`,
-      payload,
+      data,
     );
 
     const responseData = response.data;
@@ -364,7 +360,7 @@ export const saveDirectContentBlock = async (data: any) => {
 
     const response = await apbApiClient.put(
       `/my-trials/workflow/direct/save/${trial_id}/${module_id}/${deliverable_id}/${section_id}/${block_id}`,
-      payload,
+      data,
     );
 
     const responseData = response.data;
@@ -431,17 +427,12 @@ export const reorderDirectContentBlocks = async (data: any) => {
   try {
     await directContentReorderSchema.validate(data);
 
-    const {
-      trial_id,
-      module_id,
-      deliverable_id,
-      section_id,
-      ...payload
-    } = data;
+    const { trial_id, module_id, deliverable_id, section_id, ...payload } =
+      data;
 
     const response = await apbApiClient.put(
       `/my-trials/workflow/direct/reorder/${trial_id}/${module_id}/${deliverable_id}/${section_id}`,
-      payload,
+      data,
     );
 
     const responseData = response.data;

@@ -9,6 +9,7 @@ import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
+import DirectContent from "@/components/ui/protocols/chat/DirectContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -171,6 +172,8 @@ export default function ResearchWorkflowPage({
     null
   );
   const [activities, setActivities] = useState<WorkflowActivity[]>([]);
+  const [workflowType, setWorkflowType] = useState<"approval" | "direct" | null>(null);
+  const [directBlocks, setDirectBlocks] = useState<any[]>([]);
 
   const [selectedContentVersion, setSelectedContentVersion] =
     useState<ProtocolSectionContent | null>(null);
@@ -820,12 +823,19 @@ export default function ResearchWorkflowPage({
             moduleId,
             deliverableId,
             sectionId
-          ) as Promise<{ workflow_stages?: WorkflowStage[] }>,
+          ),
         ]);
 
         const trialResult = results[0];
         const sectionResult = results[1];
-        const workflowResult = results[2];
+        const workflowResult = results[2] as PromiseSettledResult<{
+          section_id: number;
+          deliverable_id: number;
+          workflow_type: "approval" | "direct";
+          workflow_id: number | null;
+          workflow_stages: WorkflowStage[] | null;
+          blocks: any[] | null;
+        }>;
 
         if (trialResult.status === "fulfilled") {
           setTrialDetails(trialResult.value as MyTrial);
@@ -848,9 +858,11 @@ export default function ResearchWorkflowPage({
         }
 
         if (workflowResult.status === "fulfilled") {
-          const { workflow_stages = [] } =
-            (workflowResult.value as { workflow_stages?: WorkflowStage[] }) || {};
+          const wf = workflowResult.value;
+          const workflow_stages = (wf?.workflow_stages || []) as WorkflowStage[];
           setWorkflowStages(workflow_stages);
+          setWorkflowType(wf?.workflow_type ?? null);
+          setDirectBlocks(wf?.blocks ?? []);
         } else {
           const msg =
             workflowResult.reason instanceof Error
@@ -1110,7 +1122,8 @@ export default function ResearchWorkflowPage({
         comments,
       });
 
-      const { workflow_stages = [] } = await getSectionWorkflow(trialId, moduleId, deliverableId, sectionId);
+      const wf = await getSectionWorkflow(trialId, moduleId, deliverableId, sectionId);
+      const workflow_stages = (wf?.workflow_stages || []) as WorkflowStage[];
       setWorkflowStages(workflow_stages);
 
       showSuccessToast(response.message || "Stage advanced successfully");
@@ -1398,6 +1411,9 @@ export default function ResearchWorkflowPage({
   ];
 
   const hasWorkflowStages = workflowStages && workflowStages.length > 0;
+  const isDirectWorkflow = workflowType === "direct";
+  /** Right panel is either Approval (stages) or Direct (content blocks); used for layout width and mobile switch */
+  const hasRightPanel = hasWorkflowStages || isDirectWorkflow;
   const hasCoreDataForChat = Boolean(
     trialDetails
   );
@@ -1458,7 +1474,7 @@ export default function ResearchWorkflowPage({
                 <div
                   className={`${!isNarrowMobile &&
                     layoutMode === "both" &&
-                    hasWorkflowStages
+                    hasRightPanel
                     ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
                     : "w-full min-w-0"
                     } flex flex-col overflow-hidden`}
@@ -1505,8 +1521,8 @@ export default function ResearchWorkflowPage({
                 </div>
               )}
 
-            {/* Approval Content Section - only if workflow stages exist */}
-            {hasWorkflowStages &&
+            {/* Right panel: Approval workflow (ApprovalContent) or Direct workflow (DirectContent) */}
+            {hasRightPanel &&
               (((!isNarrowMobile &&
                 (layoutMode === "both" || layoutMode === "approvalOnly")) ||
                 (isNarrowMobile && mobileActiveSection === "approval")) && (
@@ -1516,47 +1532,64 @@ export default function ResearchWorkflowPage({
                       : "w-full min-w-0"
                       } flex flex-col overflow-hidden`}
                   >
-                    {hasCoreDataForApprove && user ? (
-                      <ApprovalContent
-                        section={section!}
-                        sectionContent={sectionContent!}
-                        feedbackItems={feedbackItems}
-                        saving={saving}
-                        feedbackSaving={feedbackSaving}
-                        setMobileMenuOpen={handleCloseMobileMenu}
-                        onOpenMobileMenu={handleOpenMobileMenuFromApproval}
-                        isNarrowMobile={isNarrowMobile}
-                        mobileActiveSection={mobileActiveSection}
-                        onSwitchToChat={() => setMobileActiveSection("chat")}
-                        user={user as OAuthUser}
-                        orgUsers={orgMembers}
-                        stages={workflowStages}
-                        currentStage={currentStage!}
-                        lockStage={handleLockStage}
-                        unlockStage={handleUnlockStage}
-                        updateContent={handleContentUpdate}
-                        advanceStage={handleAdvanceStage}
-                        addFeedback={handleAddComment("feedback")}
-                        editFeedback={handleEditComment("feedback")}
-                        resolveFeedback={handleResolveComment("feedback")}
-                        unresolveFeedback={handleUnresolveComment("feedback")}
-                        deleteFeedback={handleDeleteComment("feedback")}
-                        setSelectedRange={setSelectedRange}
-                        setSelectedText={setSelectedText}
-                        onExpand={handleExpandApproval}
-                        onShowBoth={handleShowBoth}
-                        layoutMode={layoutMode}
-                        selectedComment={selectedComment}
-                        comments={comments}
-                      />
+                    {hasWorkflowStages ? (
+                      hasCoreDataForApprove && user ? (
+                        <ApprovalContent
+                          section={section!}
+                          sectionContent={sectionContent!}
+                          feedbackItems={feedbackItems}
+                          saving={saving}
+                          feedbackSaving={feedbackSaving}
+                          setMobileMenuOpen={handleCloseMobileMenu}
+                          onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                          isNarrowMobile={isNarrowMobile}
+                          mobileActiveSection={mobileActiveSection}
+                          onSwitchToChat={() => setMobileActiveSection("chat")}
+                          user={user as OAuthUser}
+                          orgUsers={orgMembers}
+                          stages={workflowStages}
+                          currentStage={currentStage!}
+                          lockStage={handleLockStage}
+                          unlockStage={handleUnlockStage}
+                          updateContent={handleContentUpdate}
+                          advanceStage={handleAdvanceStage}
+                          addFeedback={handleAddComment("feedback")}
+                          editFeedback={handleEditComment("feedback")}
+                          resolveFeedback={handleResolveComment("feedback")}
+                          unresolveFeedback={handleUnresolveComment("feedback")}
+                          deleteFeedback={handleDeleteComment("feedback")}
+                          setSelectedRange={setSelectedRange}
+                          setSelectedText={setSelectedText}
+                          onExpand={handleExpandApproval}
+                          onShowBoth={handleShowBoth}
+                          layoutMode={layoutMode}
+                          selectedComment={selectedComment}
+                          comments={comments}
+                        />
+                      ) : (
+                        <ApprovalSkeleton
+                          setMobileMenuOpen={handleCloseMobileMenu}
+                          onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                          layoutMode={layoutMode}
+                          onExpand={handleExpandApproval}
+                          onShowBoth={handleShowBoth}
+                        />
+                      )
                     ) : (
-                      <ApprovalSkeleton
-                        setMobileMenuOpen={handleCloseMobileMenu}
-                        onOpenMobileMenu={handleOpenMobileMenuFromApproval}
-                        layoutMode={layoutMode}
-                        onExpand={handleExpandApproval}
-                        onShowBoth={handleShowBoth}
-                      />
+                      isDirectWorkflow && (
+                        <DirectContent
+                          trialId={trialId}
+                          moduleId={moduleId}
+                          deliverableId={deliverableId}
+                          sectionId={sectionId}
+                          blocks={directBlocks}
+                          onBlocksChange={setDirectBlocks}
+                          setMobileMenuOpen={setMobileMenuOpen}
+                          onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                          isNarrowMobile={isNarrowMobile}
+                          onSwitchToChat={() => setMobileActiveSection("chat")}
+                        />
+                      )
                     )}
                   </div>
                 ))}
