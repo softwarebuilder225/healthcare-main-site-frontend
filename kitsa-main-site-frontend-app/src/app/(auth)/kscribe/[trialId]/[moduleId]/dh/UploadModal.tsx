@@ -66,6 +66,7 @@ export type UploadFormEntry = {
   id: number;
   title: string;
   category: string;
+  source?: string;
   file: File | null;
   currentFileName?: string; // NEW: keep current filename for display
   tags?: string[];
@@ -82,12 +83,15 @@ type UploadDocumentsModalProps = {
     id: number;
     title: string;
     category: string;
+    source?: string;
     tags: string[];
     notes: string;
     file_name?: string; // NEW: pass current filename from page
     associatedDeliverables?: Array<{ id: number; name: string; label?: string; value?: any }>;
   } | null;
   tagOptions?: string[];
+  categoryOptions?: string[];
+  sourceOptions?: string[];
   deliverableOptions?: Array<{ id: number; name: string }>;
 };
 
@@ -98,6 +102,8 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
   mode = "add",
   initialRow = null,
   tagOptions = [],
+  categoryOptions = [],
+  sourceOptions = [],
   deliverableOptions = [],
 }) => {
   const [entries, setEntries] = useState<UploadFormEntry[]>([]);
@@ -112,6 +118,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
           id: initialRow.id,
           title: initialRow.title || "",
           category: initialRow.category || "",
+          source: initialRow.source || "",
           file: null,
           currentFileName: initialRow.file_name || "", // NEW: set current filename
           tags: Array.isArray(initialRow.tags) ? initialRow.tags : [],
@@ -136,6 +143,12 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
   const handleCategoryChange = (id: number, value: string) => {
     setEntries((prev) =>
       prev.map((e) => (e.id === id ? { ...e, category: value } : e))
+    );
+  };
+
+  const handleSourceChange = (id: number, value: string) => {
+    setEntries((prev) =>
+      prev.map((e) => (e.id === id ? { ...e, source: value } : e))
     );
   };
 
@@ -300,12 +313,29 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                   <label className="block text-sm font-medium text-gray-900 mb-1">
                     Category
                   </label>
-                  <TextField
-                    placeholder="Enter category"
-                    value={entry.category}
-                    onChange={(e) => handleCategoryChange(entry.id, e.target.value)}
-                    variant="primary"
-                    className="w-full"
+                  <CreatableAutocomplete
+                    fullWidth
+                    value={entry.category ? { label: entry.category, value: entry.category } : null}
+                    options={categoryOptions.map((c) => ({ label: c, value: c }))}
+                    placeholder="Select or create category"
+                    onChange={(selected: any) => {
+                      handleCategoryChange(entry.id, selected?.value ?? "");
+                    }}
+                  />
+                </div>
+
+                <div className="col-span-12">
+                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                    Source
+                  </label>
+                  <CreatableAutocomplete
+                    fullWidth
+                    value={entry.source ? { label: entry.source, value: entry.source } : null}
+                    options={sourceOptions.map((s) => ({ label: s, value: s }))}
+                    placeholder="Select or create source"
+                    onChange={(selected: any) => {
+                      handleSourceChange(entry.id, selected?.value ?? "");
+                    }}
                   />
                 </div>
 
