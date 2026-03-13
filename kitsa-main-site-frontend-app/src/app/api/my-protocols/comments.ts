@@ -54,9 +54,11 @@ const updateFeedbackSchema = Yup.object().shape({
 /** Comment API is keyed by section_id + stage_id + trial_id (+ association_id for add, deliverable_id only for reply). */
 
 export const getSectionComments = async (
+  trialId: number,
+  moduleId: number,
+  deliverableId: number,
   sectionId: number,
   stageId: number,
-  trialId: number,
   options?: { association_id?: number; include_deleted?: boolean },
 ) => {
   try {
@@ -66,7 +68,7 @@ export const getSectionComments = async (
     if (options?.include_deleted === true)
       params.set("include_deleted", "true");
     const qs = params.toString();
-    const url = `/my-trials/workflow/comments/detail/${sectionId}/${stageId}/${trialId}${qs ? `?${qs}` : ""}`;
+    const url = `/my-trials/workflow/comments/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}${qs ? `?${qs}` : ""}`;
     const response = await apbApiClient.get(url);
 
     const responseData = response.data;
@@ -234,13 +236,15 @@ export const deleteComment = async (
 };
 
 export const getSectionFeedbacks = async (
+  trialId: number,
+  moduleId: number,
+  deliverableId: number,
   sectionId: number,
   stageId: number,
-  trialId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/feedback/detail/${sectionId}/${stageId}/${trialId}`,
+      `/my-trials/workflow/feedback/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
     const responseData = response.data;

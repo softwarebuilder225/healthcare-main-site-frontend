@@ -533,13 +533,15 @@ export const deleteMyTrialsSection = async (
 
 /** Protocol section content APIs */
 export const getContentDetail = async (
+  trialId: number,
+  moduleId: number,
   deliverableId: number,
   sectionId: number,
   stageId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/content/detail/${deliverableId}/${sectionId}/${stageId}`,
+      `/my-trials/workflow/content/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
     const responseData = response.data;
@@ -767,13 +769,15 @@ export const updateWorkflowStageEditability = async (
 };
 
 export const getActivityList = async (
+  trialId: number,
+  moduleId: number,
+  deliverableId: number,
   sectionId: number,
   stageId: number,
-  trialId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/activity/list/${sectionId}/${stageId}/${trialId}`,
+      `/my-trials/workflow/activity/list/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
     const responseData = response.data;
@@ -800,13 +804,15 @@ export const getActivityList = async (
 
 export const getActivityDetail = async (
   associationId: number,
+  trialId: number,
+  moduleId: number,
+  deliverableId: number,
   sectionId: number,
   stageId: number,
-  trialId: number,
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/activity/detail/${associationId}/${sectionId}/${stageId}/${trialId}`,
+      `/my-trials/workflow/activity/detail/${associationId}/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
     const responseData = response.data;

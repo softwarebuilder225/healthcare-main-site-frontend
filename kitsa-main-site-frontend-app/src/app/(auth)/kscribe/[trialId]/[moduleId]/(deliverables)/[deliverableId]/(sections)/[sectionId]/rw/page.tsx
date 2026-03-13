@@ -627,9 +627,11 @@ export default function ResearchWorkflowPage({
     setSaving(true);
     try {
       const commentsData = await getSectionComments(
+        trialId,
+        moduleId,
+        deliverableId,
         sectionId,
         currentStage.stage_id,
-        trialId
       );
       setComments(commentsData?.entries ?? []);
     } catch (err: any) {
@@ -645,9 +647,11 @@ export default function ResearchWorkflowPage({
     setSaving(true);
     try {
       const feedbacksData = await getSectionFeedbacks(
+        trialId,
+        moduleId,
+        deliverableId,
         sectionId,
         stageId,
-        trialId
       );
       setFeedbackItems(feedbacksData?.entries ?? []);
     } catch (err: any) {
@@ -664,9 +668,11 @@ export default function ResearchWorkflowPage({
     setShowContentVersionModal(true);
     getActivityDetail(
       activity.association_id,
+      trialId,
+      moduleId,
+      deliverableId,
       sectionId,
       currentStage?.stage_id,
-      trialId
     )
       .then((data) => {
         setSelectedContentVersion(data);
@@ -830,9 +836,9 @@ export default function ResearchWorkflowPage({
     const fetchContentAndFeedbacks = async () => {
       try {
         const [contentData, feedbacksData, activitiesData] = await Promise.all([
-          getContentDetail(deliverableId, sectionId, stageId),
-          getSectionFeedbacks(sectionId, stageId, trialId),
-          getActivityList(sectionId, stageId, trialId),
+          getContentDetail(trialId, moduleId, deliverableId, sectionId, stageId),
+          getSectionFeedbacks(trialId, moduleId, deliverableId, sectionId, stageId),
+          getActivityList(trialId, moduleId, deliverableId, sectionId, stageId),
         ]);
         if (contentData) {
           setSectionContent(contentData);
@@ -850,7 +856,7 @@ export default function ResearchWorkflowPage({
       }
     }
     fetchContentAndFeedbacks();
-  }, [workflowStages, deliverableId, sectionId, trialId]);
+  }, [workflowStages, deliverableId, sectionId, trialId, moduleId]);
 
   const handlerSendMessage = () => {
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
