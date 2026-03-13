@@ -1,13 +1,3 @@
-import type { FilterField } from "@/types";
-
-// ─── Document row ──────────────────────────────────────────────────────────────
-export type GDDocument = {
-  id: number;
-  document_title: string;
-  status: string;
-  in_kb?: boolean;
-};
-
 // ─── Agent panel / generation ──────────────────────────────────────────────────
 export type StageStatus = "pending" | "in_progress" | "completed" | "warning" | "failed";
 
@@ -72,38 +62,3 @@ export const JOB_STATUS_MAP: Record<string, GenerationStatus> = {
   cancelled: "cancelled",
 };
 
-// ─── Table ─────────────────────────────────────────────────────────────────────
-export const MOCK_STATUS_OPTIONS = [
-  { value: "draft", label: "Draft" },
-  { value: "in_review", label: "In Review" },
-  { value: "approved", label: "Approved" },
-  { value: "rejected", label: "Rejected" },
-];
-
-export const MOCK_DOCUMENTS: GDDocument[] = [
-  { id: 1, document_title: "Informed Consent Form", status: "approved", in_kb: true },
-  { id: 2, document_title: "Protocol Synopsis", status: "in_review", in_kb: false },
-  { id: 3, document_title: "Statistical Analysis Plan", status: "draft", in_kb: false },
-  { id: 4, document_title: "Investigator Brochure", status: "approved", in_kb: true },
-  { id: 5, document_title: "Site Initiation Visit Report", status: "in_review", in_kb: false },
-];
-
-export const FILTERS_STORAGE_KEY = "kscribe-trial-sections-gd-table-filters";
-
-export const defaultFilters: FilterField[] = [
-  {
-    key: "search",
-    label: "Search Term",
-    chipLabel: "Search Term",
-    type: "text" as const,
-    value: "",
-  },
-  {
-    key: "status",
-    label: "Status",
-    chipLabel: "Status",
-    type: "autocomplete" as const,
-    value: [],
-    options: MOCK_STATUS_OPTIONS,
-  },
-];

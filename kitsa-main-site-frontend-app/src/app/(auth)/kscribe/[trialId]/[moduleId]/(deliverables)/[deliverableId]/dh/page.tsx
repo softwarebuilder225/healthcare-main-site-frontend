@@ -155,7 +155,7 @@ export default function MyTrialDataHubPage({
       accessor: "source",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-800">{row.source || "—"}</span>
+        <span className="text-sm text-gray-800">{row.source}</span>
       ),
     },
     {
@@ -357,9 +357,9 @@ export default function MyTrialDataHubPage({
           subheading="Data Hub"
         />
 
-        {/* Tabs */}
-        <div>
-          <nav className="flex space-x-8 overflow-x-auto" aria-label="Tabs">
+        {/* Tabs + Upload button */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">
             {tabs.map((t) => {
               const isActive = activeTab === (t.key as "deliverable" | "all");
               return (
@@ -369,7 +369,7 @@ export default function MyTrialDataHubPage({
                   onClick={() =>
                     setActiveTab(t.key as "deliverable" | "all")
                   }
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
+                  className={`whitespace-nowrap py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
                     ? "border-blue-500 text-blue-600"
                     : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
                     }`}
@@ -387,6 +387,14 @@ export default function MyTrialDataHubPage({
               );
             })}
           </nav>
+          <div className="sm:shrink-0">
+            <Button
+              variant="secondary"
+              title="Upload File"
+              onClick={() => setUploadModalOpen(true)}
+              className="w-full sm:w-auto"
+            />
+          </div>
         </div>
 
         {loading ? (
@@ -395,15 +403,7 @@ export default function MyTrialDataHubPage({
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="flex justify-end">
-              <Button
-                variant="secondary"
-                title="Upload File"
-                onClick={() => setUploadModalOpen(true)}
-              />
-            </div>
-
-            <section className="border border-gray-200 rounded-lg p-4">
+            <section className="border border-gray-200 rounded-lg p-4 mt-4">
               {activeTab === "all" && (
                 <Table
                   id="document-hub-table-all"
