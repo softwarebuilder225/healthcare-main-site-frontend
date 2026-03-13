@@ -11,9 +11,10 @@ import { showErrorToast } from "@/components/ui/Toast";
 import type { AutocompleteOption } from "@/types/pipelines";
 import { type HubRow, toHubRow } from "../../../dh/types";
 
-export function useGdDataHub({ trialId }: { trialId: number }) {
+export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deliverableId: number }) {
   const [docsRows, setDocsRows] = useState<HubRow[]>([]);
   const [templatesRows, setTemplatesRows] = useState<HubRow[]>([]);
+  const [deliverableRows, setDeliverableRows] = useState<HubRow[]>([]);
   const [tableLoading, setTableLoading] = useState(false);  const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [showDocumentViewer, setShowDocumentViewer] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<{
@@ -79,6 +80,24 @@ export function useGdDataHub({ trialId }: { trialId: number }) {
       setDocsRows([]);
     } finally {
       setTableLoading(false);
+    }
+  };
+
+  // ── Fetch: Documents associated with this deliverable (for Update Existing dropdown) ──
+  const fetchDeliverableRows = async () => {
+    if (!Number.isFinite(deliverableId)) return;
+    try {
+      const resp = await listDataHubItems({
+        my_trials_id: trialId,
+        associated_deliverable_id: deliverableId,
+        page: 1,
+        page_size: 200,
+      });
+      const items = Array.isArray(resp?.items) ? resp.items : [];
+      setDeliverableRows(items.map((it: any) => toHubRow(it, [])));
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch deliverable documents");
+      setDeliverableRows([]);
     }
   };
 
@@ -150,12 +169,13 @@ export function useGdDataHub({ trialId }: { trialId: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templatesPagination.page, templatesPagination.pageSize]);
 
-  // Initial load – fetch both tables and filter options in parallel
+  // Initial load – fetch both tables, deliverable docs, and filter options in parallel
   useEffect(() => {
     if (!trialId) return;
     Promise.all([
       fetchDocsRows({ page: 1 }),
       fetchTemplatesRows({ page: 1 }),
+      fetchDeliverableRows(),
       fetchFilterOptions(),
     ]).finally(() => setIsInitialLoad(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -214,6 +234,7 @@ export function useGdDataHub({ trialId }: { trialId: number }) {
     setDocsRows,
     templatesRows,
     setTemplatesRows,
+    deliverableRows,
     tableLoading,
     availableTags,
     docsPagination,
