@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
-import { listDataHubItems, patchDataHubItem } from "@/app/api/my-trials/apb";
+import { listDataHubItems, patchDataHubItem, addDataHubItem } from "@/app/api/my-trials/apb";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
 import { showErrorToast } from "@/components/ui/Toast";
 
 import type { AutocompleteOption } from "@/types/pipelines";
 import { type HubRow, toHubRow } from "../../../dh/types";
+import type { AddTemplateEntry } from "./AddTemplateModal";
 
 export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deliverableId: number }) {
   const [docsRows, setDocsRows] = useState<HubRow[]>([]);
@@ -181,6 +182,35 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trialId]);
 
+  // ── Add template save ──
+  const handleAddTemplateSave = async (entries: AddTemplateEntry[]) => {
+    const valid = entries.filter((e) => e.file && e.title.trim() && e.category && e.source);
+    if (!valid.length) return;
+
+    await Promise.allSettled(
+      valid.map((entry) =>
+        addDataHubItem({
+          my_trials_id: trialId,
+          source_id_hash: `${entry.title}-${Date.now()}`,
+          source_content_hash: `${entry.title}-${Date.now()}-hash`,
+          upload_file: entry.file!,
+          title: entry.title.trim(),
+          category: entry.category,
+          source: entry.source,
+          file_name: entry.file!.name,
+          file_size_bytes: entry.file!.size,
+          file_type: entry.file!.type
+            ? entry.file!.type.split("/").pop()
+            : undefined,
+          mime_type: entry.file!.type || undefined,
+        })
+      )
+    );
+
+    // Refresh templates table after upload
+    await fetchTemplatesRows({ page: 1 });
+  };
+
   // ── Inline tag save ──
   const handleTagsSave = async (
     row: HubRow,
@@ -243,6 +273,7 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
     selectedDocument,
     handleOpenDocument,
     handleCloseDocumentViewer,
+    handleAddTemplateSave,
     handleTagsSave,
     handleNotesSave,
   };

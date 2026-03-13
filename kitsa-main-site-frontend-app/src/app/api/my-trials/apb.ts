@@ -1257,10 +1257,11 @@ export const getNewDocGenerationDetail = async (
 export const forceStartNewDocGeneration = async (
   trial_id: number,
   deliverable_id: number,
-): Promise<{ job_id: number; deliverable_id: number }> => {
+  data_hub_id: number,
+): Promise<{ job_id: number; deliverable_id: number; data_hub_id: number }> => {
   const response = await apbApiClient.post(
     `/my-trials/generate/new/start/${trial_id}/${deliverable_id}`,
-    {}
+    { data_hub_id }
   );
   if (response.data?.status === "error") {
     throw new Error(
@@ -1318,15 +1319,15 @@ export const enterExistingDocGeneration = async (
 // POST /existing/start/{trial_id}/{deliverable_id}
 // Force-start a fresh existing-doc patch job.
 // Cancels any currently active patch job and creates a new one.
-// `uploaded_s3_key` must point to the DOCX already uploaded to S3.
+// `data_hub_id` must point to a data hub record; backend resolves its S3 key.
 export const forceStartExistingDocGeneration = async (
   trial_id: number,
   deliverable_id: number,
-  uploaded_s3_key: string
-): Promise<{ job_id: number; deliverable_id: number; uploaded_s3_key: string }> => {
+  data_hub_id: number
+): Promise<{ job_id: number; deliverable_id: number; data_hub_id: number }> => {
   const response = await apbApiClient.post(
     `/my-trials/generate/existing/start/${trial_id}/${deliverable_id}`,
-    { uploaded_s3_key }
+    { data_hub_id }
   );
   if (response.data?.status === "error") {
     throw new Error(
