@@ -287,11 +287,13 @@ export function useProtocolChat(
       "TEXT_MESSAGE_START",
       (data: ProtocolChatMessage) => {
         // Create placeholder message to ensure smooth streaming
-        // This ensures the message exists before TEXT_MESSAGE_CONTENT arrives
+        // Pass messageId so consumers can detect when a second message starts
+        // within the same run (e.g. after a display_follow_up_questions tool call).
         const jsonString = JSON.stringify({
           content: "",
           metadata: data.metadata || {},
           delta: false, // Not a delta, just placeholder
+          messageId: data.messageId, // key: lets page.tsx detect a new message boundary
         });
         handlers.onStreamingReceived?.(jsonString);
 

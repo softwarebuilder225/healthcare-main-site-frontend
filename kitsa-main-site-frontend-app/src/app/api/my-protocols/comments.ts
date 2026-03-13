@@ -68,7 +68,7 @@ export const getSectionComments = async (
     if (options?.include_deleted === true)
       params.set("include_deleted", "true");
     const qs = params.toString();
-    const url = `/my-trials/workflow/comments/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}${qs ? `?${qs}` : ""}`;
+    const url = `/my-trials/workflow/approval/comments/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}${qs ? `?${qs}` : ""}`;
     const response = await apbApiClient.get(url);
 
     const responseData = response.data;
@@ -112,7 +112,7 @@ export const addComment = async (data: {
       content_reference,
     } = data;
     const response = await apbApiClient.post(
-      `/my-trials/workflow/comments/add/${section_id}/${stage_id}/${trial_id}/${association_id}`,
+      `/my-trials/workflow/approval/comments/add/${section_id}/${stage_id}/${trial_id}/${association_id}`,
       data,
     );
 
@@ -149,7 +149,7 @@ export const replyComment = async (data: {
       comment_text,
     } = data;
     const response = await apbApiClient.post(
-      `/my-trials/workflow/comments/reply/${deliverable_id}/${section_id}/${stage_id}/${parent_comment_id}`,
+      `/my-trials/workflow/approval/comments/reply/${deliverable_id}/${section_id}/${stage_id}/${parent_comment_id}`,
       data,
     );
 
@@ -186,7 +186,7 @@ export const editComment = async (data: {
     await editCommentSchema.validate(data);
     const { section_id, stage_id, trial_id, comment_id } = data;
     const response = await apbApiClient.put(
-      `/my-trials/workflow/comments/${section_id}/${stage_id}/${trial_id}/${comment_id}`,
+      `/my-trials/workflow/approval/comments/${section_id}/${stage_id}/${trial_id}/${comment_id}`,
       data,
     );
 
@@ -214,7 +214,7 @@ export const deleteComment = async (
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/my-trials/workflow/comments/${sectionId}/${stageId}/${trialId}/${commentId}`,
+      `/my-trials/workflow/approval/comments/${sectionId}/${stageId}/${trialId}/${commentId}`,
     );
 
     const responseData = response.data;
@@ -244,7 +244,7 @@ export const getSectionFeedbacks = async (
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/my-trials/workflow/feedback/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
+      `/my-trials/workflow/approval/feedback/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
     const responseData = response.data;
@@ -280,7 +280,7 @@ export const updateFeedback = async (data: {
     await updateFeedbackSchema.validate(data);
     const { section_id, stage_id, trial_id, comment_id } = data;
     const response = await apbApiClient.put(
-      `/my-trials/workflow/feedback/${section_id}/${stage_id}/${trial_id}/${comment_id}`,
+      `/my-trials/workflow/approval/feedback/${section_id}/${stage_id}/${trial_id}/${comment_id}`,
       data,
     );
 
@@ -309,7 +309,7 @@ export const deleteFeedback = async (data: {
   try {
     const { section_id, stage_id, trial_id, feedback_id } = data;
     const response = await apbApiClient.delete(
-      `/my-trials/workflow/feedback/${section_id}/${stage_id}/${trial_id}/${feedback_id}`,
+      `/my-trials/workflow/approval/feedback/${section_id}/${stage_id}/${trial_id}/${feedback_id}`,
     );
 
     const responseData = response.data;

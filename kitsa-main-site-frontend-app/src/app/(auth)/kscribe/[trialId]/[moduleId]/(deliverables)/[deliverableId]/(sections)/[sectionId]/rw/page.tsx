@@ -27,7 +27,7 @@ import {
   updateContent,
   lockStage,
   unlockStage,
-  getStageList,
+  getSectionWorkflow,
   advanceStage,
   getActivityList,
   getActivityDetail,
@@ -187,6 +187,7 @@ export default function ResearchWorkflowPage({
   const suppressAnalyzingRef = useRef(false); // Suppress "Analyzing..." placeholder after mid-stream refresh
   const manuallySelectedConversationIdRef = useRef<number | null>(null); // Track manually selected conversation
   const currentConversationIdRef = useRef<number | null>(null); // Track current conversation ID for refresh logic
+  const streamingMessageIdRef = useRef<string | null>(null); // Track current AG-UI messageId to detect multiple messages per run
 
   const normalizeConversationResponse = useCallback((response: any) => {
     if (!response) return null;
@@ -346,6 +347,9 @@ export default function ResearchWorkflowPage({
       // This tab saw the run start; mark as processing
       setSending(true);
       setChatStatus("in_progress");
+      // Reset message-boundary tracking so the first TEXT_MESSAGE_START of the
+      // new run replaces the "Analyzing..." placeholder instead of pushing a new entry.
+      streamingMessageIdRef.current = null;
     },
     onProcessingComplete: () => {
       setSending(false);
@@ -415,6 +419,28 @@ export default function ResearchWorkflowPage({
       const incomingText =
         parsed && typeof parsed.content === "string" ? parsed.content : msg;
       const incomingMeta = normalizeMetadata(parsed?.metadata);
+      const isDelta = !!(
+        parsed &&
+        (parsed.delta || parsed.append || parsed.type === "delta")
+      );
+
+      // Detect if this TEXT_MESSAGE_START belongs to a new AG-UI message boundary.
+      // messageId is only present on TEXT_MESSAGE_START events (non-delta), so this
+      // check only activates when the backend starts a brand-new assistant message
+      // within the same run (e.g. after a display_follow_up_questions tool call).
+      //
+      // IMPORTANT: update the ref synchronously HERE — before setMessages — so
+      // React's automatic batching cannot cause the functional update and the
+      // onProgress("Processing...") update (fired right after by chatSocketProvider)
+      // to see inconsistent state.
+      const incomingMessageId: string | undefined = parsed?.messageId;
+      const isNewMessageBoundary = !!(
+        incomingMessageId &&
+        incomingMessageId !== streamingMessageIdRef.current
+      );
+      if (isNewMessageBoundary) {
+        streamingMessageIdRef.current = incomingMessageId!;
+      }
 
       setMessages((prev) => {
         if (prev.length === 0) {
@@ -434,7 +460,7 @@ export default function ResearchWorkflowPage({
         const lastIdx = next.length - 1;
         const last = next[lastIdx];
 
-        // Ensure we're updating the latest agent message (the placeholder)
+        // If the last message is not from the agent, always push a new one.
         if (!last || last.role !== "agent") {
           next.push({
             id: Date.now(),
@@ -446,11 +472,27 @@ export default function ResearchWorkflowPage({
           return next;
         }
 
-        // Detect delta/append semantics if server indicates chunking
-        const isDelta = !!(
-          parsed &&
-          (parsed.delta || parsed.append || parsed.type === "delta")
-        );
+        // A new messageId signals the backend started a second (or third…) assistant
+        // message within the same run. Push a fresh entry only when the previous
+        // message already has real content — otherwise replace the placeholder
+        // ("Analyzing..." or the empty string left by the first TEXT_MESSAGE_START).
+        if (isNewMessageBoundary) {
+          const lastHasContent =
+            last.content &&
+            last.content !== "Analyzing..." &&
+            String(last.content).trim().length > 0;
+          if (lastHasContent) {
+            next.push({
+              id: Date.now(),
+              role: "agent",
+              content: incomingText,
+              created_at: new Date().toISOString(),
+              ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
+            } as any);
+            return next;
+          }
+          // Fall through: replace the empty/Analyzing placeholder with this new start.
+        }
 
         const mergedContent = isDelta
           ? (last.content === "Analyzing..."
@@ -773,7 +815,9 @@ export default function ResearchWorkflowPage({
           listComponentsSections(
             sectionId
           ) as Promise<ProtocolSection>,
-          getStageList(
+          getSectionWorkflow(
+            trialId,
+            moduleId,
             deliverableId,
             sectionId
           ) as Promise<{ workflow_stages?: WorkflowStage[] }>,
@@ -1066,7 +1110,7 @@ export default function ResearchWorkflowPage({
         comments,
       });
 
-      const { workflow_stages = [] } = await getStageList(deliverableId, sectionId);
+      const { workflow_stages = [] } = await getSectionWorkflow(trialId, moduleId, deliverableId, sectionId);
       setWorkflowStages(workflow_stages);
 
       showSuccessToast(response.message || "Stage advanced successfully");
