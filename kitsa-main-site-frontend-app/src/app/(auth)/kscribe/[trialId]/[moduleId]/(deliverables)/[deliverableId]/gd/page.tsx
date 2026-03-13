@@ -2,17 +2,25 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Table from "@/components/ui/table/Table";
+import NoteCell from "@/components/ui/table/cell/NoteCell";
+import TagCell from "@/components/ui/table/cell/TagCell";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import Modal from "@/components/ui/Modal";
+import DocumentViewer from "@/components/ui/DocumentViewer";
+import Button from "@/components/ui/Button";
 import { getTrialDetail } from "@/app/api/my-trials/apb";
 import type { MyTrial } from "@/types/my-trials";
 
 import { useGenerationJob } from "./_useGenerationJob";
 import { AgentPanel } from "./AgentPanel";
 import { QuestionsModal } from "./QuestionsModal";
-import { DocumentsTable } from "./DocumentsTable";
+import { useGdDataHub } from "./useGdDataHub";
+import { type HubRow, formatFileSize } from "../../../dh/types";
+
+type GdTab = "documents" | "templates";
 
 export default function KScribeGeneralDocumentsPage() {
   const params = useParams();
@@ -22,6 +30,7 @@ export default function KScribeGeneralDocumentsPage() {
 
   const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<GdTab>("documents");
 
   useEffect(() => {
     getTrialDetail(Number(trialId))
@@ -31,8 +40,128 @@ export default function KScribeGeneralDocumentsPage() {
 
   const job = useGenerationJob(trialId, deliverableId);
 
+  const {
+    docsRows,
+    setDocsRows,
+    templatesRows,
+    setTemplatesRows,
+    tableLoading,
+    availableTags,
+    docsPagination,
+    templatesPagination,
+    showDocumentViewer,
+    selectedDocument,
+    handleOpenDocument,
+    handleCloseDocumentViewer,
+    handleTagsSave,
+    handleNotesSave,
+  } = useGdDataHub({ trialId: Number(trialId) });
+
   const trialLabel =
     trialDetails?.trial_display_id || trialDetails?.trial_id || trialId;
+
+  // ---------------------------------------------------------------------------
+  // Column factory — pass the correct row-setter so inline edits update the
+  // right table without coupling column definitions to a specific tab.
+  // ---------------------------------------------------------------------------
+  const buildGdColumns = (
+    setRows: React.Dispatch<React.SetStateAction<HubRow[]>>
+  ) => [
+    {
+      label: "Title",
+      accessor: "title",
+      sortable: true,
+      renderCell: (row: HubRow) => (
+        <button
+          type="button"
+          className="text-sm text-[#1677ff] hover:underline font-medium"
+          onClick={() => handleOpenDocument(row)}
+        >
+          {row.title}
+        </button>
+      ),
+    },
+    {
+      label: "Category",
+      accessor: "category",
+      sortable: true,
+      renderCell: (row: HubRow) => (
+        <span className="text-sm text-gray-800">{row.category}</span>
+      ),
+    },
+    {
+      label: "Source",
+      accessor: "source",
+      sortable: true,
+      renderCell: (row: HubRow) => (
+        <span className="text-sm text-gray-800">{row.source || "—"}</span>
+      ),
+    },
+    {
+      label: "Tags",
+      accessor: "tags",
+      sortable: true,
+      renderCell: (
+        row: HubRow,
+        _value: any,
+        onEdit: (val: string[]) => void
+      ) => (
+        <TagCell
+          row={row}
+          api={async () => {}}
+          buildPayload={(_r: any, tags: string[]) => ({ tags })}
+          tagOptions={availableTags.map((t) => String(t.value))}
+          onSave={(val: string[]) => {
+            setRows((prev) =>
+              prev.map((f) => (f.id === row.id ? { ...f, tags: val } : f))
+            );
+            onEdit(val);
+            handleTagsSave(row, val, setRows);
+          }}
+          value={row.tags || []}
+        />
+      ),
+    },
+    {
+      label: "Notes",
+      accessor: "notes",
+      sortable: true,
+      editable: true,
+      renderCell: (row: HubRow, value: any) => (
+        <NoteCell
+          row={row}
+          value={value}
+          api={async () => {}}
+          buildPayload={(_r: any, notes: string) => ({ notes })}
+          onSave={(val?: string) => {
+            handleNotesSave(row, val || "", setRows);
+          }}
+        />
+      ),
+    },
+    {
+      label: "File Size",
+      accessor: "file_size_bytes",
+      sortable: false,
+      renderCell: (row: HubRow) => (
+        <span className="text-sm text-gray-600">
+          {formatFileSize(row.file_size_bytes)}
+        </span>
+      ),
+    },
+  ];
+
+  const docsColumns = buildGdColumns(setDocsRows);
+  const templatesColumns = buildGdColumns(setTemplatesRows);
+
+  const tabs: { key: GdTab; label: string; count: number }[] = [
+    { key: "documents", label: "Documents", count: docsPagination.total },
+    { key: "templates", label: "Templates", count: templatesPagination.total },
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------------
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto flex gap-4 items-start">
@@ -49,14 +178,90 @@ export default function KScribeGeneralDocumentsPage() {
               { title: "Sections", to: `/kscribe/${trialId}/${moduleId}/${deliverableId}` },
               { title: "Generated Documents" },
             ]}
-            heading="Generated Documents"
-            subheading={`Documents generated for ${trialLabel} Protocol`}
+            // heading="Generated Documents"
+            // subheading={`Documents generated for ${trialLabel} Protocol`}
           />
 
-          <DocumentsTable
-            showAgentPanel={job.showAgentPanel}
-            onGenerateClick={() => setShowGenerateModal(true)}
-          />
+          {/* Tabs + action buttons */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">
+              {tabs.map((t) => {
+                const isActive = activeTab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setActiveTab(t.key)}
+                    className={`whitespace-nowrap py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
+                      isActive
+                        ? "border-blue-500 text-blue-600"
+                        : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                    }`}
+                  >
+                    {t.label}
+                    {typeof t.count === "number" && (
+                      <span
+                        className={`ml-2 text-xs ${
+                          isActive ? "text-blue-500" : "text-gray-400"
+                        }`}
+                      >
+                        ({t.count})
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:shrink-0">
+              <Button
+                variant="secondary"
+                title="+ Add Template"
+                onClick={() => {}}
+                className="flex-1 sm:flex-none"
+              />
+              <Button
+                variant="primary"
+                title="+ Generate New"
+                disabled={job.showAgentPanel}
+                onClick={() => setShowGenerateModal(true)}
+                className="flex-1 sm:flex-none"
+              />
+            </div>
+          </div>
+
+          <section className="border border-gray-200 rounded-lg p-4 mt-4">
+            {activeTab === "documents" && (
+              <Table
+                id="gd-documents-table"
+                columns={docsColumns}
+                data={docsRows}
+                loading={tableLoading}
+                filters={[]}
+                onFilterChange={() => {}}
+                onApplyFilters={() => {}}
+                onResetFilters={() => {}}
+                onRemoveFilter={() => {}}
+                isColumnVisibilityEnabled={false}
+                pagination={docsPagination}
+              />
+            )}
+
+            {activeTab === "templates" && (
+              <Table
+                id="gd-templates-table"
+                columns={templatesColumns}
+                data={templatesRows}
+                loading={tableLoading}
+                filters={[]}
+                onFilterChange={() => {}}
+                onApplyFilters={() => {}}
+                onResetFilters={() => {}}
+                onRemoveFilter={() => {}}
+                isColumnVisibilityEnabled={false}
+                pagination={templatesPagination}
+              />
+            )}
+          </section>
         </MainCard>
       </div>
 
@@ -132,6 +337,42 @@ export default function KScribeGeneralDocumentsPage() {
         confirmText={job.isStartingGeneration ? "Starting…" : "Continue"}
         cancelText="Cancel"
       />
+
+      {/* Document Viewer modal */}
+      <Modal
+        isOpen={showDocumentViewer}
+        onClose={handleCloseDocumentViewer}
+        title="Document Viewer"
+        size="xl"
+        footer={
+          <div className="flex justify-end">
+            <Button
+              variant="primary"
+              title="Close"
+              onClick={handleCloseDocumentViewer}
+              className="px-6 py-2"
+            />
+          </div>
+        }
+      >
+        <div className="px-6 py-6">
+          {selectedDocument && (
+            <DocumentViewer
+              src={selectedDocument.src}
+              fileName={selectedDocument.file_name}
+              fileSizeBytes={selectedDocument.file_size_bytes}
+              className="w-full"
+              showPreview={true}
+              compact={true}
+              onDownload={() => {
+                console.log(
+                  `📄 [GD] Document downloaded: ${selectedDocument.file_name}`
+                );
+              }}
+            />
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }
