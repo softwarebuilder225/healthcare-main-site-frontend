@@ -54,10 +54,10 @@ const MyTrialDeliverableSectionKnowledgeBaseAddClinicalTrials = ({
     },
     {
       title: "Knowledge Base",
-      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}/${sectionId}/kb`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb`,
     },
     {
-      title: "Add – Clinicaltrials.gov",
+      title: "Clinicaltrials.gov",
     },
   ];
 

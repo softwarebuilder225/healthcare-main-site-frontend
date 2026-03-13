@@ -377,7 +377,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
     },
     {
       title: "Knowledge Base",
-      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}/${sectionId}/kb`,
+      to: `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb`,
     },
     {
       title: "Research Agent",
