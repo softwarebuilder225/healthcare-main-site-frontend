@@ -186,7 +186,6 @@ export default function MyTrialDeliverablesPage() {
           />
         );
       },
-      width: "220px",
       sortable: true,
     },
     {
@@ -198,7 +197,6 @@ export default function MyTrialDeliverablesPage() {
         </span>
       ),
       sortable: true,
-      width: "450px",
     },
     {
       label: "Regulatory Stage",
@@ -215,7 +213,6 @@ export default function MyTrialDeliverablesPage() {
         <span className="text-sm text-gray-800">{row.category || ""}</span>
       ),
       sortable: true,
-      width: "150px",
     },
     {
       label: "Status",
@@ -267,7 +264,6 @@ export default function MyTrialDeliverablesPage() {
         />
       ),
       sortable: true,
-      width: "250px",
     },
     {
       label: "Tags",
@@ -294,7 +290,6 @@ export default function MyTrialDeliverablesPage() {
           }}
         />
       ),
-      width: "100px",
     },
   ];
 
@@ -310,7 +305,7 @@ export default function MyTrialDeliverablesPage() {
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full p-[20px] flex-1"
         border={true}
       >
         <Breadcrumbs

@@ -10,6 +10,7 @@ interface DocumentViewerProps {
   onDownload?: () => void;
   fallbackMessage?: string;
   compact?: boolean;
+  fileSizeBytes?: number;
 }
 
 const IMAGE_EXTS = ["jpg", "jpeg", "png", "gif", "webp"] as const;
@@ -34,12 +35,16 @@ export default function DocumentViewer({
   onDownload,
   fallbackMessage = "Document not available",
   compact = false,
+  fileSizeBytes,
 }: DocumentViewerProps) {
   const [documentUrl, setDocumentUrl] = useState<string | null>(null);
   const [fileType, setFileType] = useState<string>("");
   const [fileSize, setFileSize] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Prefer the explicitly-passed fileSizeBytes (from API) over the HTTP header value
+  const displayFileSize = fileSizeBytes ?? (fileSize > 0 ? fileSize : undefined);
 
   const docxContainerRef = useRef<HTMLDivElement | null>(null);
   const [wordBlob, setWordBlob] = useState<Blob | null>(null);
@@ -340,9 +345,9 @@ export default function DocumentViewer({
                 <h3 className="text-sm font-medium text-gray-900 truncate">
                   {fileName}
                 </h3>
-                {fileSize > 0 && (
+                {displayFileSize !== undefined && displayFileSize > 0 && (
                   <p className="text-xs text-gray-500 mt-1">
-                    {formatFileSize(fileSize)}
+                    {formatFileSize(displayFileSize)}
                     {fileType && ` • ${fileType.split("/")[1] || fileType}`}
                   </p>
                 )}
@@ -416,9 +421,9 @@ export default function DocumentViewer({
               <h3 className="text-sm font-medium text-gray-900 truncate">
                 {fileName}
               </h3>
-              {fileSize > 0 && (
+              {displayFileSize !== undefined && displayFileSize > 0 && (
                 <p className="text-xs text-gray-500 mt-1">
-                  {formatFileSize(fileSize)}
+                  {formatFileSize(displayFileSize)}
                   {fileType && ` • ${fileType.split("/")[1] || fileType}`}
                 </p>
               )}
