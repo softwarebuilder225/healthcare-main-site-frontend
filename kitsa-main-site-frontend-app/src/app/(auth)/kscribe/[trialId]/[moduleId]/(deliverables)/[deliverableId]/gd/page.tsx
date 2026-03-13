@@ -18,6 +18,7 @@ import type { MyTrial } from "@/types/my-trials";
 import { useGenerationJob } from "./_useGenerationJob";
 import { AgentPanel } from "./AgentPanel";
 import { QuestionsModal } from "./QuestionsModal";
+import { AddTemplateModal } from "./AddTemplateModal";
 import { useGdDataHub } from "./useGdDataHub";
 import { type HubRow, formatFileSize } from "../../../dh/types";
 
@@ -31,6 +32,7 @@ export default function KScribeGeneralDocumentsPage() {
 
   const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
+  const [showAddTemplateModal, setShowAddTemplateModal] = useState(false);
   const [activeTab, setActiveTab] = useState<GdTab>("documents");
   const [generateAction, setGenerateAction] = useState<"generate_new" | "update_existing">("generate_new");
   const [selectedTemplate, setSelectedTemplate] = useState("");
@@ -60,6 +62,7 @@ export default function KScribeGeneralDocumentsPage() {
     handleCloseDocumentViewer,
     handleTagsSave,
     handleNotesSave,
+    handleAddTemplateSave,
   } = useGdDataHub({ trialId: Number(trialId), deliverableId: Number(deliverableId) });
 
   const trialLabel =
@@ -219,7 +222,7 @@ export default function KScribeGeneralDocumentsPage() {
               <Button
                 variant="secondary"
                 title="+ Add Template"
-                onClick={() => { }}
+                onClick={() => setShowAddTemplateModal(true)}
                 className="flex-1 sm:flex-none"
               />
               <Button
@@ -310,6 +313,13 @@ export default function KScribeGeneralDocumentsPage() {
           onSubmit={job.handleSubmitAnswers}
         />
       )}
+
+      {/* Add Template modal */}
+      <AddTemplateModal
+        isOpen={showAddTemplateModal}
+        onClose={() => setShowAddTemplateModal(false)}
+        onSave={handleAddTemplateSave}
+      />
 
       {/* Generate Document modal */}
       <Modal

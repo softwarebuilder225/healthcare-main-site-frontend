@@ -46,6 +46,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   const panelWasOpenRef = useRef(false);
   // Tracks which workflow type was last triggered — used by handleTryAgain.
   const activeWorkflowRef = useRef<"new" | "existing">("new");
+  // Stores the data_hub_id selected by the user — required for retries.
+  const dataHubIdRef = useRef<number | null>(null);
   // Stores the uploaded_s3_key from the last existing-doc job — required for retry.
   const uploadedS3KeyRef = useRef<string | null>(null);
 
@@ -427,7 +429,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await forceStartNewDocGeneration(Number(trialId), Number(deliverableId));
+      const result = await forceStartNewDocGeneration(Number(trialId), Number(deliverableId), dataHubIdRef.current ?? 0);
       setJobId(result.job_id);
       websocketService.reconnect();
       sendWhenReady({
@@ -491,6 +493,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   /** POST /new/start — force-start a fresh generation with a specific template (data_hub_id). */
   const handleForceStartGenerationWithTemplate = async (dataHubId: number) => {
     activeWorkflowRef.current = "new";
+    dataHubIdRef.current = dataHubId;
     setIsStartingGeneration(true);
     setGenerationStatus("starting");
     setProgressPct(0);
@@ -506,7 +509,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await forceStartNewDocGeneration(Number(trialId), Number(deliverableId));
+      const result = await forceStartNewDocGeneration(Number(trialId), Number(deliverableId), dataHubId);
       setJobId(result.job_id);
       websocketService.reconnect();
       sendWhenReady({
@@ -522,9 +525,10 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     }
   };
 
-  /** POST /existing — enter the existing-doc patch flow with a specific document (data_hub_id). */
+  /** POST /existing/start — force-start the existing-doc patch flow with a specific document (data_hub_id). */
   const handleEnterExistingGeneration = async (dataHubId: number) => {
     activeWorkflowRef.current = "existing";
+    dataHubIdRef.current = dataHubId;
     setIsStartingGeneration(true);
     setGenerationStatus("starting");
     setProgressPct(0);
@@ -540,85 +544,38 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await enterExistingDocGeneration(Number(trialId), Number(deliverableId));
-      if (!result) {
-        setGenerationStatus("error");
-        setGenerationError("No generation job found for this document. Please try again.");
-        return;
-      }
-      applyJobResult(result);
+      const result = await forceStartExistingDocGeneration(Number(trialId), Number(deliverableId), dataHubId);
+      setJobId(result.job_id);
       websocketService.reconnect();
-
-      if (result.status === "awaiting_user" && result.questions_for_user?.length) {
-        setAwaitingQuestions(result.questions_for_user);
-        setQuestionAnswers(result.questions_for_user.map(() => ""));
-        setShowQuestionsModal(true);
-      } else if (
-        result.status !== "completed" &&
-        result.status !== "failed" &&
-        result.status !== "cancelled"
-      ) {
-        sendWhenReady({
-          action: WS_ACTION,
-          deliverable_id: Number(deliverableId),
-          job_id: result.job_id,
-        });
-      }
+      sendWhenReady({
+        action: WS_ACTION,
+        deliverable_id: Number(deliverableId),
+        job_id: result.job_id,
+      });
     } catch (err: any) {
       setGenerationStatus("error");
-      setGenerationError(err?.message || "Failed to enter existing-doc generation");
+      setGenerationError(err?.message || "Failed to start existing-doc generation");
     } finally {
       setIsStartingGeneration(false);
     }
   };
 
   /**
-   * Retry the last failed workflow:
-   * - "new"      → force-start a fresh new-doc job (POST /new/start)
-   * - "existing" → force-start a fresh existing-doc job (POST /existing/start)
-   *                using the uploaded_s3_key captured from the previous job.
-   *                Falls back to re-entering the existing flow if no key is available.
+   * Retry the last failed workflow using the same data_hub_id:
+   * - "new"      → POST /new/start  (force-start fresh new-doc job with same template)
+   * - "existing" → POST /existing/start (force-start fresh patch job with same document)
    */
   const handleTryAgain = async () => {
-    if (activeWorkflowRef.current === "existing") {
-      const s3Key = uploadedS3KeyRef.current;
-      if (s3Key) {
-        // Full retry: cancel active job, create new patch job with the same S3 key
-        setIsStartingGeneration(true);
-        setGenerationStatus("starting");
-        setProgressPct(0);
-        setProgressLabel("Starting\u2026");
-        setStages(INITIAL_STAGES);
-        setSectionStages([]);
-        setActivityFeed([]);
-        setS3Key(null);
-        setDocumentUrl(null);
-        setGenerationError(null);
-        setJobId(null);
-        setAgentTimer(0);
-        setShowAgentPanel(true);
-        try {
-          const result = await forceStartExistingDocGeneration(Number(trialId), Number(deliverableId), s3Key);
-          setJobId(result.job_id);
-          websocketService.reconnect();
-          sendWhenReady({
-            action: WS_ACTION,
-            deliverable_id: Number(deliverableId),
-            job_id: result.job_id,
-          });
-        } catch (err: any) {
-          setGenerationStatus("error");
-          setGenerationError(err?.message || "Failed to retry existing-doc generation");
-        } finally {
-          setIsStartingGeneration(false);
-        }
-      } else {
-        // No S3 key stored — re-enter the existing flow (returns latest job)
-        await handleEnterExistingGeneration(0);
-      }
-    } else {
-      // new-doc: cancel active job and force-start fresh
+    const dataHubId = dataHubIdRef.current;
+    if (dataHubId === null) {
+      // No data_hub_id stored — fall back to plain force-start for new-doc
       await handleForceStartGeneration();
+      return;
+    }
+    if (activeWorkflowRef.current === "existing") {
+      await handleEnterExistingGeneration(dataHubId);
+    } else {
+      await handleForceStartGenerationWithTemplate(dataHubId);
     }
   };
 
