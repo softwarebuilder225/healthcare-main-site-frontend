@@ -19,9 +19,10 @@ import {
   deleteKnowledgeBase,
   updateKnowledgeBase,
 } from "@/app/api/my-trials/apb";
+import { getKScribeDeliverables } from '@/app/api/kscribe';
 import { convertSingleOptions } from "@/utils";
 import { AutocompleteOption } from "@/types/pipelines";
-import { MyTrial } from "@/types/my-trials";
+import { DeliverableSection, MyTrial } from "@/types/my-trials";
 
 interface KnowledgeBaseItem {
   id: number;
@@ -43,10 +44,10 @@ interface KnowledgeBaseItem {
 export default function MyTrialDeliverableSectionKnowledgeBasePage({
   params,
 }: {
-  params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
+  params: { trialId: number; moduleId: number; deliverableId: number; };
 }) {
   const router = useRouter();
-  const { trialId, moduleId, deliverableId, sectionId } = params;
+  const { trialId, moduleId, deliverableId } = params;
 
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
 
@@ -97,6 +98,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
 
   const [trialDetails, setTrialDetails] = useState<MyTrial | null>(null);
   const [knowledgeBaseData, setKnowledgeBaseData] = useState<KnowledgeBaseItem[]>([]);
+  const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
 
   const [filterTags, setFilterTags] = useState<AutocompleteOption[]>([]);
 
@@ -181,7 +183,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
               kb_id: row.kb_id,
               module_id: moduleId ? Number(moduleId) : undefined,
               deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-              section_id: sectionId ? Number(sectionId) : undefined,
+              section_id: knowledgeBaseId ? Number(knowledgeBaseId) : undefined,
               tags: payload.tags,
             });
             setKnowledgeBaseData((prev) =>
@@ -217,7 +219,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
               kb_id: row.kb_id,
               module_id: moduleId ? Number(moduleId) : undefined,
               deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-              section_id: sectionId ? Number(sectionId) : undefined,
+              section_id: knowledgeBaseId ? Number(knowledgeBaseId) : undefined,
               notes: payload.notes,
             });
             setKnowledgeBaseData((prev) =>
@@ -272,6 +274,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
           fetchFilterValues(),
           fetchKnowledgeBaseDashboard(false),
           fetchMyTrialsDetail(),
+          fetchMyTrialsDeliverables(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -362,7 +365,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
           trial_id: Number(trialId),
           module_id: Number(moduleId),
           deliverable_id: Number(deliverableId),
-          section_id: Number(sectionId),
+          section_id: Number(knowledgeBaseId),
           page: pagination.page - 1,
           limit: pagination.pageSize,
           sort_by: "id",
@@ -413,6 +416,29 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     }
   };
 
+  const fetchMyTrialsDeliverables = async () => {
+    try {
+      const responseData = await getKScribeDeliverables({
+        trial_id: Number(trialId),
+        module_id: Number(moduleId),
+      });
+      const deliverable =
+        responseData?.deliverables.find(
+          (d: any) => d.id === Number(deliverableId)
+        ) || {};
+
+      const knowledgeBaseSection = deliverable?.sections?.find(
+        (section: DeliverableSection) =>
+          section.section_type === "kb_research_agent"
+      );
+      if (knowledgeBaseSection) {
+        setKnowledgeBaseId(knowledgeBaseSection.id);
+      }
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial deliverables");
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!rowToDelete) return;
     setIsDeleting(true);
@@ -422,7 +448,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
         kb_id: rowToDelete.kb_id,
         module_id: moduleId ? Number(moduleId) : undefined,
         deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-        section_id: sectionId ? Number(sectionId) : undefined,
+        section_id: knowledgeBaseId ? Number(knowledgeBaseId) : undefined,
       });
       setKnowledgeBaseData((prev) => prev.filter((r) => r.id !== rowToDelete.id));
     } catch (err: any) {
@@ -493,19 +519,37 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     { title: "Knowledge Base" },
   ];
 
-  const buttons = [
+  const baseButtons = [
     {
       icon: <PlusOutlined />,
       onClick: () => {
         router.push(
-          `/kscribe/${trialId}/${moduleId}/${deliverableId}/${sectionId}/kb/add`
+          `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb/${knowledgeBaseId}/ct`
         );
       },
-      ariaLabel: "add-knowledge-base",
-      title: "Add Knowledge Base",
+      ariaLabel: "add-clinical-trials",
+      title: "Add Clinical Trials",
       variant: "primary" as const,
+      disabled: !knowledgeBaseId,
     },
   ];
+
+  const buttons = knowledgeBaseId
+    ? [
+      ...baseButtons,
+      {
+        onClick: () => {
+          router.push(
+            `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb/${knowledgeBaseId}/ra`
+          );
+        },
+        ariaLabel: "research-agent",
+        title: "Research Agent",
+        variant: "secondary" as const,
+        disabled: !knowledgeBaseId,
+      },
+    ]
+    : baseButtons;
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">

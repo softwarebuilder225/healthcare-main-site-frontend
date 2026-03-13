@@ -5,7 +5,6 @@ import React, { useState, useEffect, useCallback } from "react";
 // project imports
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
-import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 
 import {
   filterResearchAgentChatHistory,
@@ -22,8 +21,6 @@ import {
 } from "@/app/api/my-protocols";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
-// import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
-import Ctgov from "@/components/ui/protocols/knowledge-base/Ctgov";
 import { AutocompleteOption } from "@/types/pipelines";
 import { showSuccessToast } from "@/components/ui/Toast";
 import {
@@ -35,12 +32,17 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import { OAuthUser } from "@/types/auth";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 
-// ===========================|| MY TRIAL - DELIVERABLE - SECTION - KNOWLEDGE BASE - ADD ||=========================== //
+// ===========================|| MY TRIAL - DELIVERABLE - SECTION - KNOWLEDGE BASE - ADD (RESEARCH AGENT ONLY) ||=========================== //
 
-const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
+const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
   params,
 }: {
-  params: { trialId: number; moduleId: number; deliverableId: number; sectionId: number };
+  params: {
+    trialId: number;
+    moduleId: number;
+    deliverableId: number;
+    sectionId: number;
+  };
 }) => {
   const { trialId, moduleId, deliverableId, sectionId } = params;
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
@@ -81,7 +83,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
   ];
 
   const [loadingAgent, setLoadingAgent] = useState(false); // full view loading
-  const [kbTableLoading, setKBTableLoading] = useState(false); // NEW: table-only loading
+  const [kbTableLoading, setKBTableLoading] = useState(false); // table-only loading
   const [saving, setSaving] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
 
@@ -101,7 +103,9 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {
+          // ignore parse errors and fall back to defaults
+        }
       }
     }
     return defaultKBFilters;
@@ -110,13 +114,12 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
   const [trialDetails, setTrialDetails] = useState<any>(null);
 
   const [knowledgeBaseItems, setKnowledgeBaseItems] = useState<KnowledgeBase[]>(
-    []
+    [],
   );
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
 
-  const [value, setValue] = useState(0);
   const { user, isAuthenticated, logout } = useAuth();
 
   const refreshConversationData = useCallback(async () => {
@@ -137,16 +140,12 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       setLoadingAgent(true);
 
       try {
-        const [conversation, historyData, knowledgeBaseItems] =
-          await Promise.all([
-            enterResearchAgentChat(deliverableId, sectionId),
-            filterResearchAgentChatHistory(deliverableId, sectionId),
-            fetchKnowledgeBaseDashboard(false),
-            fetchMyTrialsDetail(),
-          ]);
-
-        console.log("conversation.........", conversation);
-        console.log("historyData....", historyData);
+        const [conversation, historyData] = await Promise.all([
+          enterResearchAgentChat(deliverableId, sectionId),
+          filterResearchAgentChatHistory(deliverableId, sectionId),
+          fetchKnowledgeBaseDashboard(false),
+          fetchMyTrialsDetail(),
+        ]);
 
         setCurrentConversation(conversation);
         setHistory(historyData);
@@ -168,7 +167,6 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       });
     } catch (error: any) {
       console.error(error?.message || "Failed to get agent results");
-      // Re-throw the error so the promise chain in refreshAgentResults can handle it
       throw error;
     }
   };
@@ -217,7 +215,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
         total: paginationResponse.total_items || 0,
       }));
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch my protocols");
+      console.error(err?.message || "Failed to fetch knowledge base items");
     }
   };
 
@@ -229,13 +227,9 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       setTrialDetails(responseData);
     } catch (err: any) {
       console.error(
-        err?.message || "Failed to fetch protocol sponsor trial detail"
+        err?.message || "Failed to fetch protocol sponsor trial detail",
       );
     }
-  };
-
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
   };
 
   const handleKBFilterChange = (newFilters: FilterField[]) => {
@@ -246,9 +240,9 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
   };
 
   const handleKBApplyFilters = async () => {
-    setKBTableLoading(true); // NEW
+    setKBTableLoading(true);
     await fetchKnowledgeBaseDashboard(false);
-    setKBTableLoading(false); // NEW
+    setKBTableLoading(false);
   };
 
   const handleKBResetFilters = async () => {
@@ -256,14 +250,14 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       defaultKBFilters.map((f) => ({
         ...f,
         options: f.key === "tags" ? kbFilterTags : f.options,
-      }))
+      })),
     );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
-    setKBTableLoading(true); // NEW
+    setKBTableLoading(true);
     await fetchKnowledgeBaseDashboard(true);
-    setKBTableLoading(false); // NEW
+    setKBTableLoading(false);
   };
 
   const handleKBRemoveFilter = (key: string) => {
@@ -279,8 +273,8 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
                 ? []
                 : "",
           }
-          : f
-      )
+          : f,
+      ),
     );
   };
 
@@ -356,7 +350,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
         section_id: sectionId ? Number(sectionId) : undefined,
       });
       setKnowledgeBaseItems((prev) =>
-        prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
+        prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId),
       );
       setKBItemPagination({
         ...kbItemsPagination,
@@ -371,7 +365,10 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetails?.trial_id || trialDetails?.trial_display_id || trialId + " (Deliverables)",
+      title:
+        trialDetails?.trial_id ||
+        trialDetails?.trial_display_id ||
+        trialId + " (Deliverables)",
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
@@ -383,7 +380,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}/${sectionId}/kb`,
     },
     {
-      title: "Add",
+      title: "Research Agent",
     },
   ];
 
@@ -395,72 +392,33 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
       >
         <Breadcrumbs links={breadcrumbLinks} />
 
-        <h2 className="text-lg font-medium text-[#212121]">
-          Add to Knowledge Base
-        </h2>
-
-        <div className="space-y-6">
-          <div className="border-gray-200 mb-4">
-            <nav className="flex space-x-8 overflow-x-auto">
-              {[
-                { label: "Research Agent", index: 0 },
-                // { label: "Data Sources", index: 1 },
-                { label: "Clinicaltrials.gov", index: 2 },
-              ].map((tab) => (
-                <button
-                  key={tab.index}
-                  onClick={(e) => handleTabChange(e, tab.index)}
-                  className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
-                    }`}
-                  {...a11yProps(tab.index)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
-          </div>
-
-          <TabPanel value={value} index={0}>
-            <ResearchAgent
-              deliverableId={deliverableId}
-              sectionId={sectionId}
-              conversations={history}
-              setConversations={setHistory}
-              currentConversation={currentConversation as any}
-              setCurrentConversation={setCurrentConversation}
-              kbItems={knowledgeBaseItems}
-              kbFilters={kbFilters}
-              kbPagination={kbItemsPagination}
-              loading={loadingAgent || !currentConversation || !user} // unchanged (global)
-              kbTableLoading={kbTableLoading} // NEW prop
-              user={user as OAuthUser}
-              isAuthenticated={isAuthenticated}
-              logout={logout}
-              setShowStartModal={setShowStartModal}
-              onAddToKB={handleAddResearchAgentoToKB}
-              onDeleteKB={handleDeleteKnowledgBase}
-              onSelectConversation={handleSelectConversation}
-              fetchAgentResults={fetchAgentResearchResult}
-              handleApplyFilters={handleKBApplyFilters}
-              handleFilterChange={handleKBFilterChange}
-              handleRemoveFilter={handleKBRemoveFilter}
-              handleResetFilters={handleKBResetFilters}
-              onRefreshConversation={refreshConversationData}
-            />
-          </TabPanel>
-          {/* <TabPanel value={value} index={1}>
-            <DataSources />
-          </TabPanel> */}
-          <TabPanel value={value} index={2}>
-            <Ctgov
-              trial_id={trialId}
-              module_id={moduleId}
-              deliverable_id={deliverableId}
-              section_id={sectionId}
-            />
-          </TabPanel>
+        <div className="space-y-6 mt-4">
+          <ResearchAgent
+            deliverableId={deliverableId}
+            sectionId={sectionId}
+            conversations={history}
+            setConversations={setHistory}
+            currentConversation={currentConversation as any}
+            setCurrentConversation={setCurrentConversation}
+            kbItems={knowledgeBaseItems}
+            kbFilters={kbFilters}
+            kbPagination={kbItemsPagination}
+            loading={loadingAgent || !currentConversation || !user}
+            kbTableLoading={kbTableLoading}
+            user={user as OAuthUser}
+            isAuthenticated={isAuthenticated}
+            logout={logout}
+            setShowStartModal={setShowStartModal}
+            onAddToKB={handleAddResearchAgentoToKB}
+            onDeleteKB={handleDeleteKnowledgBase}
+            onSelectConversation={handleSelectConversation}
+            fetchAgentResults={fetchAgentResearchResult}
+            handleApplyFilters={handleKBApplyFilters}
+            handleFilterChange={handleKBFilterChange}
+            handleRemoveFilter={handleKBRemoveFilter}
+            handleResetFilters={handleKBResetFilters}
+            onRefreshConversation={refreshConversationData}
+          />
         </div>
       </MainCard>
       <NewChatModal
@@ -473,4 +431,5 @@ const MyTrialDeliverableSectionKnowledgeBaseAdd = ({
   );
 };
 
-export default MyTrialDeliverableSectionKnowledgeBaseAdd;
+export default MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent;
+

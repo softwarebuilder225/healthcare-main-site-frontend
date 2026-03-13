@@ -44,7 +44,6 @@ export default function MyTrialDeliverableSectionsPage() {
 
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
-  const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -203,14 +202,6 @@ export default function MyTrialDeliverableSectionsPage() {
         ) || {};
       setCurrentDeliverable(deliverable);
 
-      const knowledgeBaseSection = deliverable?.sections?.find(
-        (section: DeliverableSection) =>
-          section.section_type === "kb_research_agent"
-      );
-      if (knowledgeBaseSection) {
-        setKnowledgeBaseId(knowledgeBaseSection.id);
-      }
-
       // Set notes from the current deliverable
       setNotes(deliverable?.notes || "");
     } catch (err: any) {
@@ -366,15 +357,11 @@ export default function MyTrialDeliverableSectionsPage() {
                 variant="secondary"
                 title="Knowledge Base"
                 onClick={() => {
-                  if (knowledgeBaseId) {
-                    router.push(
-                      `/kscribe/${trialId}/${moduleId}/${deliverableId}/${knowledgeBaseId}/kb`
-                    );
-                  } else {
-                    console.error("Knowledge Base section not found");
-                  }
+
+                  router.push(
+                    `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb`
+                  );
                 }}
-                disabled={!knowledgeBaseId}
               />
             </div>
           )}
