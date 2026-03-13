@@ -66,6 +66,7 @@ export function useDataHub({
     { key: "search", label: "Search Term", chipLabel: "Search Term", type: "text", value: "" },
     { key: "category", label: "Category", chipLabel: "Category", type: "autocomplete", value: [], options: [] },
     { key: "source", label: "Source", chipLabel: "Source", type: "autocomplete", value: [], options: [] },
+    { key: "file_type", label: "File Type", chipLabel: "File Type", type: "autocomplete", value: [], options: [] },
     { key: "tags", label: "Tags", chipLabel: "Tags", type: "autocomplete", value: [], options: [] },
   ];
   const [filters, setFilters] = useState<FilterField[]>(defaultHubFilters);
@@ -114,6 +115,7 @@ export function useDataHub({
     const searchVal = (activeFilters.find((f) => f.key === "search")?.value || "") as string;
     const categoryVals = (activeFilters.find((f) => f.key === "category")?.value || []) as { value: string }[];
     const sourceVals = (activeFilters.find((f) => f.key === "source")?.value || []) as { value: string }[];
+    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")?.value || []) as { value: string }[];
     const tagVals = (activeFilters.find((f) => f.key === "tags")?.value || []) as { value: string }[];
 
     try {
@@ -123,6 +125,7 @@ export function useDataHub({
         search: searchVal || undefined,
         category: categoryVals.length > 0 ? categoryVals[0].value : undefined,
         source: sourceVals.length > 0 ? sourceVals[0].value : undefined,
+        file_type: fileTypeVals.length > 0 ? fileTypeVals[0].value : undefined,
         tags: tagVals.length > 0 ? tagVals.map((t) => t.value) : undefined,
         page: activePage,
         page_size: activePageSize,
@@ -154,6 +157,7 @@ export function useDataHub({
     const searchVal = (activeFilters.find((f) => f.key === "search")?.value || "") as string;
     const categoryVals = (activeFilters.find((f) => f.key === "category")?.value || []) as { value: string }[];
     const sourceVals = (activeFilters.find((f) => f.key === "source")?.value || []) as { value: string }[];
+    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")?.value || []) as { value: string }[];
     const tagVals = (activeFilters.find((f) => f.key === "tags")?.value || []) as { value: string }[];
 
     try {
@@ -164,6 +168,7 @@ export function useDataHub({
         search: searchVal || undefined,
         category: categoryVals.length > 0 ? categoryVals[0].value : undefined,
         source: sourceVals.length > 0 ? sourceVals[0].value : undefined,
+        file_type: fileTypeVals.length > 0 ? fileTypeVals[0].value : undefined,
         tags: tagVals.length > 0 ? tagVals.map((t) => t.value) : undefined,
         page: activePage,
         page_size: activePageSize,
@@ -215,11 +220,13 @@ export function useDataHub({
       const tagOpts = convertSingleOptions(resp?.tags || []);
       const categoryOpts = (resp?.categories || []).map((c: string) => ({ label: c, value: c }));
       const sourceOpts = (resp?.sources || []).map((s: string) => ({ label: s, value: s }));
+      const fileTypeOpts = (resp?.file_types || []).map((ft: string) => ({ label: ft, value: ft }));
       setAvailableTags(tagOpts);
       setFilters((prev) =>
         prev.map((f) => {
           if (f.key === "category") return { ...f, options: categoryOpts };
           if (f.key === "source") return { ...f, options: sourceOpts };
+          if (f.key === "file_type") return { ...f, options: fileTypeOpts };
           if (f.key === "tags") return { ...f, options: tagOpts.map((t: any) => ({ label: String(t.value), value: String(t.value) })) };
           return f;
         })
@@ -262,7 +269,7 @@ export function useDataHub({
   };
 
   const refreshHubRows = async () => {
-    await Promise.all([fetchHubRows(), fetchDeliverableRows()]);
+    await Promise.all([fetchHubRows(), fetchDeliverableRows(), fetchFilterOptions()]);
   };
 
   // Init on mount
