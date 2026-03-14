@@ -1,21 +1,38 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import {
   CloseOutlined,
   PlusOutlined,
   RobotOutlined,
   DeleteOutlined,
   LoadingOutlined,
+  DatabaseOutlined,
+  SearchOutlined,
+  FileOutlined,
+  FileTextOutlined,
+  BookOutlined,
+  LinkOutlined,
+  ExperimentOutlined,
 } from "@ant-design/icons";
 
 import { ConversationHistoryItem } from "@/types/protocol-agent";
-import Button from "@/components/ui/Button";
+import type { ResourceItem } from "@/types/chat-resources";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+
+function ResourceIcon({ subtype }: { subtype: string }) {
+  const lower = subtype.toLowerCase();
+  if (lower.includes("protocol")) return <ExperimentOutlined className="text-blue-500 text-sm flex-shrink-0" />;
+  if (lower.includes("literature")) return <BookOutlined className="text-amber-600 text-sm flex-shrink-0" />;
+  if (lower.includes("clinical") || lower === "ctgov") return <LinkOutlined className="text-violet-500 text-sm flex-shrink-0" />;
+  if (lower.includes("research")) return <SearchOutlined className="text-green-600 text-sm flex-shrink-0" />;
+  if (lower.includes("data hub") || lower === "data_hub") return <DatabaseOutlined className="text-indigo-500 text-sm flex-shrink-0" />;
+  if (lower.includes("document") || lower.includes("synopsis")) return <FileTextOutlined className="text-gray-500 text-sm flex-shrink-0" />;
+  return <FileOutlined className="text-gray-400 text-sm flex-shrink-0" />;
+}
 
 interface ConversationSidebarProps {
   mobileMenuOpen: boolean;
   setMobileMenuOpen: (value: boolean) => void;
-  /** On <1024px: "left" = show this sidebar, "right" = show right sidebar instead */
   mobileSidebarTarget?: "left" | "right" | null;
   leftSidebarCollapsed: boolean;
   setLeftSidebarCollapsed: (value: boolean) => void;
@@ -28,6 +45,14 @@ interface ConversationSidebarProps {
   layoutMode: LayoutMode;
   loading?: boolean;
   disableNewChat?: boolean;
+  // Resources
+  datahubItems?: ResourceItem[];
+  kbItems?: ResourceItem[];
+  resourcesLoading?: boolean;
+  hasMoreDatahub?: boolean;
+  hasMoreKb?: boolean;
+  onLoadMoreDatahub?: () => void;
+  onLoadMoreKb?: () => void;
 }
 
 export default function ConversationSidebar({
@@ -45,37 +70,78 @@ export default function ConversationSidebar({
   layoutMode,
   loading = false,
   disableNewChat = false,
+  datahubItems = [],
+  kbItems = [],
+  resourcesLoading = false,
+  hasMoreDatahub = false,
+  hasMoreKb = false,
+  onLoadMoreDatahub,
+  onLoadMoreKb,
 }: ConversationSidebarProps) {
+  const [resourceTab, setResourceTab] = useState<"datahub" | "kb">("datahub");
+  const [searchQuery, setSearchQuery] = useState("");
+  const resourcesScrollRef = useRef<HTMLDivElement>(null);
+  const observerTargetRef = useRef<HTMLDivElement>(null);
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 1) {
-      return "Today";
-    } else if (diffDays === 2) {
-      return "Yesterday";
-    } else if (diffDays <= 7) {
-      return `${diffDays - 1} days ago`;
-    } else {
-      return date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-    }
+    if (diffDays === 1) return "Today";
+    if (diffDays === 2) return "Yesterday";
+    if (diffDays <= 7) return `${diffDays - 1} days ago`;
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
 
-  const handleDelete = (
-    e: React.MouseEvent,
-    conversation: ConversationHistoryItem
-  ) => {
+  const handleDelete = (e: React.MouseEvent, conversation: ConversationHistoryItem) => {
     e.stopPropagation();
     onDeleteConversation(conversation);
   };
 
   const showOnMobile =
     mobileMenuOpen && (mobileSidebarTarget === "left" || mobileSidebarTarget === null);
+
+  // Filtered resource items (frontend search)
+  const activeItems = resourceTab === "datahub" ? datahubItems : kbItems;
+  const filteredItems = useMemo(() => {
+    if (!searchQuery.trim()) return activeItems;
+    const q = searchQuery.toLowerCase();
+    return activeItems.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.subtype.toLowerCase().includes(q)
+    );
+  }, [activeItems, searchQuery]);
+
+  // Infinite scroll observer scoped to the resources scroll container
+  const hasMore = resourceTab === "datahub" ? hasMoreDatahub : hasMoreKb;
+  const onLoadMore = resourceTab === "datahub" ? onLoadMoreDatahub : onLoadMoreKb;
+
+  useEffect(() => {
+    const target = observerTargetRef.current;
+    const container = resourcesScrollRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !resourcesLoading) {
+          onLoadMore?.();
+        }
+      },
+      { root: container, threshold: 0.1 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, resourcesLoading, onLoadMore]);
+
+  const handleDragStart = useCallback(
+    (e: React.DragEvent, item: ResourceItem) => {
+      e.dataTransfer.setData("application/resource-item", JSON.stringify(item));
+      e.dataTransfer.effectAllowed = "copy";
+    },
+    []
+  );
 
   return (
     <div
@@ -84,16 +150,13 @@ export default function ConversationSidebar({
     >
       <div className="flex flex-col h-full overflow-hidden">
         {/* Sidebar Header */}
-        <div
-          className={`h-[65px] flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${leftSidebarCollapsed ? "p-[16px]" : "p-[16px]"
-            }`}
-        >
+        <div className="h-[65px] flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
               <button
                 onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
                 className="p-3 rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
-                title="Expand Conversations"
+                title="Toggle Sidebar"
               >
                 <svg
                   width="32"
@@ -114,11 +177,7 @@ export default function ConversationSidebar({
               </button>
             </div>
             {!leftSidebarCollapsed && (
-              <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-semibold text-gray-900 truncate">
-                  Conversations
-                </h3>
-              </div>
+              <h3 className="text-sm font-semibold text-gray-900">Resources</h3>
             )}
           </div>
 
@@ -127,7 +186,7 @@ export default function ConversationSidebar({
               <button
                 onClick={() => setLeftSidebarCollapsed(true)}
                 className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
-                title={"Hide conversations"}
+                title="Hide sidebar"
               >
                 <svg
                   width="16"
@@ -158,115 +217,209 @@ export default function ConversationSidebar({
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ")
-                setLeftSidebarCollapsed(false);
+              if (e.key === "Enter" || e.key === " ") setLeftSidebarCollapsed(false);
             }}
           >
-            {/* Loading/Count indicator */}
-            <div className="text-center">
-              {loading ? (
-                <div className="flex flex-col text-center py-16">
-                  <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
-                  <div className="text-[10px] text-gray-500">
-                    Initializing...
-                  </div>
+            {resourcesLoading ? (
+              <div className="flex flex-col items-center text-center">
+                <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
+                <div className="text-[10px] text-gray-500">Loading...</div>
+              </div>
+            ) : datahubItems.length + kbItems.length > 0 ? (
+              <div className="text-center">
+                <DatabaseOutlined className="text-blue-500 mb-1" />
+                <div className="text-xs text-gray-500 font-medium">
+                  {datahubItems.length + kbItems.length}
                 </div>
-              ) : conversations.length > 0 ? (
-                <>
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mb-1"></div>
-                  <div className="text-xs text-gray-500 font-medium">
-                    {conversations.length}
-                  </div>
-                </>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
+
+            <div className="w-6 border-t border-gray-200" />
+
+            {loading ? (
+              <LoadingOutlined className="text-blue-500 animate-spin" />
+            ) : conversations.length > 0 ? (
+              <div className="text-center">
+                <div className="w-2 h-2 bg-blue-500 rounded-full mb-1 mx-auto" />
+                <div className="text-xs text-gray-500 font-medium">
+                  {conversations.length}
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : (
-          <>
-            {/* New Chat Button */}
-            {setShowStartModal && (
-              <div className="p-4 border-b border-gray-200 flex-shrink-0">
-                <Button
-                  startIcon={<PlusOutlined className="text-sm" />}
-                  variant="secondary"
-                  title="New Chat"
-                  size="small"
-                  className="px-3 mx-auto block shadow-none"
-                  onClick={() => setShowStartModal(true)}
-                  disabled={loading || disableNewChat}
-                />
-              </div>
-            )}
+          /* Expanded state — two independent panes inside a flex column */
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
 
-            {/* Conversations List */}
-            <div className="flex-1 overflow-y-auto min-h-0">
-              {loading ? (
-                <div className="text-center py-8 px-4">
-                  <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
-                  <p className="text-sm text-gray-500 mb-1">
-                    Initializing Agent...
-                  </p>
-                  <p className="text-xs text-gray-400">Please wait</p>
+            {/* ── Resources Pane (flex-1, scrollable items) ── */}
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+
+              {/* Sticky: tabs + search — never scrolls away */}
+              <div className="flex-shrink-0 p-3 pb-1">
+                <div className="flex gap-1 mb-2">
+                  <button
+                    onClick={() => { setResourceTab("datahub"); setSearchQuery(""); }}
+                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${
+                      resourceTab === "datahub"
+                        ? "bg-blue-100 text-blue-700 border border-blue-200"
+                        : "text-gray-600 hover:bg-gray-100"
+                    }`}
+                  >
+                    Data Hub
+                  </button>
+                  <button
+                    onClick={() => { setResourceTab("kb"); setSearchQuery(""); }}
+                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${
+                      resourceTab === "kb"
+                        ? "bg-blue-100 text-blue-700 border border-blue-200"
+                        : "text-gray-600 hover:bg-gray-100"
+                    }`}
+                  >
+                    Knowledge Base
+                  </button>
                 </div>
-              ) : conversations.length === 0 ? (
-                <div className="text-center py-8 px-4">
-                  <RobotOutlined className="text-3xl text-gray-300 mb-3" />
-                  <p className="text-sm text-gray-500 mb-1">
-                    No conversations yet
-                  </p>
-                  <p className="text-xs text-gray-400">
-                    Start a new chat to begin
-                  </p>
+
+                <div className="relative">
+                  <SearchOutlined className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search resources..."
+                    className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-md bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 placeholder-gray-400"
+                  />
                 </div>
-              ) : (
-                <div className="p-2">
-                  <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3 px-2">
-                    Recent Conversations
-                  </h4>
-                  <div className="space-y-1">
+              </div>
+
+              {/* Scrollable resource items */}
+              <div ref={resourcesScrollRef} className="flex-1 overflow-y-auto min-h-0 px-3 pb-2">
+                {resourcesLoading && activeItems.length === 0 ? (
+                  <div className="text-center py-6">
+                    <LoadingOutlined className="text-lg text-gray-400 mb-2 animate-spin" />
+                    <p className="text-xs text-gray-500">Loading resources...</p>
+                  </div>
+                ) : filteredItems.length === 0 ? (
+                  <div className="text-center py-6">
+                    <FileOutlined className="text-2xl text-gray-300 mb-2" />
+                    <p className="text-xs text-gray-500">
+                      {searchQuery ? "No results found" : "No items yet"}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 px-1 pt-1">
+                      {resourceTab === "datahub" ? "Internal Resources" : "External Resources"}
+                    </p>
+                    <div className="space-y-0.5">
+                      {filteredItems.map((item) => (
+                        <div
+                          key={`${item.resourceType}-${item.id}`}
+                          draggable
+                          onDragStart={(e) => handleDragStart(e, item)}
+                          className="flex items-start gap-2.5 px-2 py-2 rounded-lg hover:bg-gray-50 cursor-grab active:cursor-grabbing group transition-colors"
+                          title={`Drag to attach: ${item.title}`}
+                        >
+                          <div className="mt-0.5">
+                            <ResourceIcon subtype={item.subtype} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-gray-700 group-hover:text-blue-700 truncate leading-tight">
+                              {item.title}
+                            </p>
+                            <p className="text-[10px] text-gray-400 leading-tight mt-0.5">
+                              {item.subtype}
+                              {item.date && <span className="ml-1">· {item.date}</span>}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Infinite scroll sentinel */}
+                    <div ref={observerTargetRef} className="h-2" />
+
+                    {resourcesLoading && activeItems.length > 0 && (
+                      <div className="flex justify-center py-2">
+                        <LoadingOutlined className="text-gray-400 animate-spin text-sm" />
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* ── Conversations Pane (fixed 30% height at bottom) ── */}
+            <div className="h-[30%] flex flex-col border-t border-gray-200 min-h-0">
+
+              {/* Sticky conversations header */}
+              <div className="flex-shrink-0 flex items-center justify-between px-4 py-2.5 bg-white">
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                  Conversations
+                </p>
+                {setShowStartModal && (
+                  <button
+                    onClick={() => setShowStartModal(true)}
+                    disabled={loading || disableNewChat}
+                    className="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-blue-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    title="New chat"
+                  >
+                    <PlusOutlined className="text-xs" />
+                  </button>
+                )}
+              </div>
+
+              {/* Scrollable conversations list */}
+              <div className="flex-1 overflow-y-auto min-h-0">
+                {loading ? (
+                  <div className="text-center py-4 px-4">
+                    <LoadingOutlined className="text-lg text-gray-400 mb-1 animate-spin" />
+                    <p className="text-xs text-gray-500">Initializing Agent...</p>
+                  </div>
+                ) : conversations.length === 0 ? (
+                  <div className="text-center py-4 px-4">
+                    <RobotOutlined className="text-xl text-gray-300 mb-1" />
+                    <p className="text-xs text-gray-500">No conversations yet</p>
+                  </div>
+                ) : (
+                  <div className="px-2 pb-2 space-y-0.5">
                     {conversations.map((conv, index) => {
-                      const isActive =
-                        currentConversationId === conv.conversation_id;
+                      const isActive = currentConversationId === conv.conversation_id;
                       return (
                         <div
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
-                          className={`w-full text-left p-3 rounded-lg transition-colors group relative cursor-pointer ${isActive
-                            ? "bg-blue-50 border border-blue-200"
-                            : "hover:bg-gray-50"
-                            }`}
+                          className={`w-full text-left px-3 py-2 rounded-lg transition-colors group relative cursor-pointer ${
+                            isActive
+                              ? "bg-blue-50 border border-blue-200"
+                              : "hover:bg-gray-50"
+                          }`}
                         >
-                          <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center justify-between mb-0.5">
                             <span
-                              className={`text-sm font-medium truncate pr-8 ${isActive ? "text-blue-900" : "text-gray-900"
-                                }`}
+                              className={`text-xs font-medium truncate pr-7 ${
+                                isActive ? "text-blue-900" : "text-gray-900"
+                              }`}
                             >
                               {conv.title || `Chat #${index + 1}`}
                             </span>
-                            <div className="flex items-center gap-2 flex-shrink-0">
+                            <div className="flex items-center gap-1 flex-shrink-0">
                               <button
                                 onClick={(e) => handleDelete(e, conv)}
-                                className="p-1 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 transition-colors"
+                                className="p-0.5 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 transition-colors"
                                 title="Delete conversation"
                               >
-                                <DeleteOutlined className="text-xs" />
+                                <DeleteOutlined className="text-[10px]" />
                               </button>
                               {isActive && (
-                                <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />
+                                <div className="w-1.5 h-1.5 bg-blue-500 rounded-full flex-shrink-0" />
                               )}
                             </div>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span
-                              className={`text-xs ${isActive ? "text-blue-600" : "text-gray-600"
-                                }`}
-                            >
+                            <span className={`text-[10px] ${isActive ? "text-blue-600" : "text-gray-500"}`}>
                               {conv.message_count} messages
                             </span>
-                            <span
-                              className={`text-xs ${isActive ? "text-blue-500" : "text-gray-400"
-                                }`}
-                            >
+                            <span className={`text-[10px] ${isActive ? "text-blue-500" : "text-gray-400"}`}>
                               {formatDate(conv.last_updated)}
                             </span>
                           </div>
@@ -274,10 +427,11 @@ export default function ConversationSidebar({
                       );
                     })}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </>
+
+          </div>
         )}
       </div>
     </div>

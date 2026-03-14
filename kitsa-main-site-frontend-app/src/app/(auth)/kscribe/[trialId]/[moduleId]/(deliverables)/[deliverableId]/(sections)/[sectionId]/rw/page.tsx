@@ -46,7 +46,9 @@ import {
   deleteFeedback,
 } from "@/app/api/my-protocols/comments";
 import { getCustomerOrgUsers } from "@/app/api/organization";
+import { listDataHubItems, getKnowledgeBaseList } from "@/app/api/my-trials/apb";
 
+import type { ResourceItem } from "@/types/chat-resources";
 import {
   Conversation,
   Message,
@@ -65,6 +67,12 @@ import { useProtocolChat } from "@/hooks/chatSocketProvider";
 import { safeParseJSON, normalizeMetadata, mergeMetadata, buildProgressLine } from "@/utils";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+
+const KB_SOURCE_TYPE_LABELS: Record<string, string> = {
+  research_agent: "Research",
+  ctgov: "Clinical Trial",
+  data_hub: "Data Hub",
+};
 
 export default function ResearchWorkflowPage({
   params,
@@ -184,6 +192,21 @@ export default function ResearchWorkflowPage({
   const [selectedRange, setSelectedRange] = useState<any | null>(null);
   const [orgMembers, setOrgMembers] = useState<ActiveOrgUser[]>([]);
   const [chatStatus, setChatStatus] = useState<string>("active");
+
+  // Resources (Data Hub + Knowledge Base) for the sidebar
+  const [datahubResources, setDatahubResources] = useState<ResourceItem[]>([]);
+  const [kbResources, setKbResources] = useState<ResourceItem[]>([]);
+  const [datahubPage, setDatahubPage] = useState(0);
+  const [kbPage, setKbPage] = useState(0);
+  const [hasMoreDatahub, setHasMoreDatahub] = useState(false);
+  const [hasMoreKb, setHasMoreKb] = useState(false);
+  const [resourcesLoading, setResourcesLoading] = useState(false);
+  const datahubLoadingMoreRef = useRef(false);
+  const kbLoadingMoreRef = useRef(false);
+
+  // Resources attached to the current chat message (drag & drop)
+  const [attachedResources, setAttachedResources] = useState<ResourceItem[]>([]);
+
   const statusCheckedRef = useRef<number | null>(null); // Track which conversation_id we've checked status for
   const isRefreshingRef = useRef(false); // Prevent concurrent refresh calls
   const lastSentConversationIdRef = useRef<number | null>(null); // Track which conversation this tab last sent a message for
@@ -191,6 +214,94 @@ export default function ResearchWorkflowPage({
   const manuallySelectedConversationIdRef = useRef<number | null>(null); // Track manually selected conversation
   const currentConversationIdRef = useRef<number | null>(null); // Track current conversation ID for refresh logic
   const streamingMessageIdRef = useRef<string | null>(null); // Track current AG-UI messageId to detect multiple messages per run
+
+  // ---------------------------------------------------------------------------
+  // Resource (Data Hub / Knowledge Base) helpers
+  // ---------------------------------------------------------------------------
+
+  const fetchDatahubResources = async (page: number, append: boolean) => {
+    try {
+      const resp = await listDataHubItems({
+        my_trials_id: trialId,
+        page,
+        page_size: 20,
+      });
+      // Response shape: { org_id, my_trials_id, total_items, items: [...], page, page_size }
+      const items: any[] = Array.isArray(resp?.items) ? resp.items : [];
+      const total: number = resp?.total_items ?? items.length;
+      const mapped: ResourceItem[] = items.map((item: any) => ({
+        id: Number(item.id),
+        resourceType: "datahub",
+        title: item.title || item.file_name || `Item #${item.id}`,
+        // Show source in second line; fall back to category, then generic label
+        subtype: item.source || item.category || "Document",
+        date: undefined, // response has no date fields
+      }));
+      setDatahubResources((prev) => (append ? [...prev, ...mapped] : mapped));
+      setHasMoreDatahub(total > (page + 1) * 20);
+    } catch (err: any) {
+      console.error("Failed to fetch data hub resources:", err?.message);
+    }
+  };
+
+  const fetchKbResources = async (page: number, append: boolean) => {
+    try {
+      const resp = await getKnowledgeBaseList({
+        trial_id: trialId,
+        module_id: moduleId,
+        deliverable_id: deliverableId,
+        page,
+        limit: 20,
+      });
+      // Response shape: { knowledge_base_items: [...], pagination: { total_items, ... } }
+      const items: any[] = Array.isArray(resp?.knowledge_base_items) ? resp.knowledge_base_items : [];
+      const total: number = resp?.pagination?.total_items ?? items.length;
+      const mapped: ResourceItem[] = items.map((item: any) => ({
+        id: item.kb_id || Number(item.id),
+        resourceType: "kb",
+        title: item.title || item.nct_id || `KB #${item.id}`,
+        // Show human-readable source_type label in second line
+        subtype: KB_SOURCE_TYPE_LABELS[item.source_type] || item.source_type || "Knowledge Base",
+        date: undefined,
+      }));
+      setKbResources((prev) => (append ? [...prev, ...mapped] : mapped));
+      setHasMoreKb(total > (page + 1) * 20);
+    } catch (err: any) {
+      console.error("Failed to fetch knowledge base resources:", err?.message);
+    }
+  };
+
+  const handleLoadMoreDatahub = useCallback(async () => {
+    if (datahubLoadingMoreRef.current || !hasMoreDatahub) return;
+    datahubLoadingMoreRef.current = true;
+    const nextPage = datahubPage + 1;
+    setDatahubPage(nextPage);
+    await fetchDatahubResources(nextPage, true);
+    datahubLoadingMoreRef.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMoreDatahub, datahubPage]);
+
+  const handleLoadMoreKb = useCallback(async () => {
+    if (kbLoadingMoreRef.current || !hasMoreKb) return;
+    kbLoadingMoreRef.current = true;
+    const nextPage = kbPage + 1;
+    setKbPage(nextPage);
+    await fetchKbResources(nextPage, true);
+    kbLoadingMoreRef.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMoreKb, kbPage]);
+
+  const handleDropResource = useCallback((item: ResourceItem) => {
+    setAttachedResources((prev) => {
+      const already = prev.some((r) => r.resourceType === item.resourceType && r.id === item.id);
+      if (already) return prev;
+      return [...prev, item];
+    });
+  }, []);
+
+  const handleRemoveResource = useCallback((id: number, resourceType: "datahub" | "kb") => {
+    setAttachedResources((prev) => prev.filter((r) => !(r.id === id && r.resourceType === resourceType)));
+  }, []);
 
   const normalizeConversationResponse = useCallback((response: any) => {
     if (!response) return null;
@@ -334,6 +445,16 @@ export default function ResearchWorkflowPage({
         console.error(err);
         console.error(err?.message || "Failed to fetch organization users");
       });
+  }, []);
+
+  // Load sidebar resources once on mount
+  useEffect(() => {
+    setResourcesLoading(true);
+    Promise.all([
+      fetchDatahubResources(1, false),
+      fetchKbResources(0, false),
+    ]).finally(() => setResourcesLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // WebSocket connection with improved lifecycle management
@@ -952,6 +1073,11 @@ export default function ResearchWorkflowPage({
     // New run from this tab: allow "Analyzing..." placeholder again
     suppressAnalyzingRef.current = false;
 
+    // TODO: include datahub/kb IDs in WS payload when backend supports it
+    // const datahubIds = attachedResources.filter(r => r.resourceType === "datahub").map(r => r.id);
+    // const kbIds = attachedResources.filter(r => r.resourceType === "kb").map(r => r.id);
+    setAttachedResources([]);
+
     setQuery("");
     setChatStatus("in_progress");
   };
@@ -1462,6 +1588,13 @@ export default function ResearchWorkflowPage({
             layoutMode={layoutMode}
             loading={conversationsLoading}
             disableNewChat={chatActionsDisabled || newChatCreating}
+            datahubItems={datahubResources}
+            kbItems={kbResources}
+            resourcesLoading={resourcesLoading}
+            hasMoreDatahub={hasMoreDatahub}
+            hasMoreKb={hasMoreKb}
+            onLoadMoreDatahub={handleLoadMoreDatahub}
+            onLoadMoreKb={handleLoadMoreKb}
           />
 
           {/* Main Content Area */}
@@ -1508,6 +1641,9 @@ export default function ResearchWorkflowPage({
                             ? "Waiting for reply..."
                             : undefined
                       }
+                      attachedResources={attachedResources}
+                      onDropResource={handleDropResource}
+                      onRemoveResource={handleRemoveResource}
                     />
                   ) : (
                     <ChatBoxSkeleton
