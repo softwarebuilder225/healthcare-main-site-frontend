@@ -3,6 +3,7 @@ import { PlusOutlined, DownOutlined, UpOutlined, MenuOutlined, DeleteOutlined, E
 
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import TiptapEditor from "@/components/ui/protocols/chat/TiptapEditor";
 import {
   addDirectContentBlock,
   saveDirectContentBlock,
@@ -289,9 +290,10 @@ export default function DirectContent({
 
                 {isExpanded && (
                   <div className="border-t border-gray-200 px-4 py-4 space-y-4">
-                    <div className="text-sm text-gray-800 whitespace-pre-wrap">
-                      {block.content}
-                    </div>
+                    <div
+                      className="text-sm text-gray-800 prose prose-sm max-w-none [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded"
+                      dangerouslySetInnerHTML={{ __html: block.content || "" }}
+                    />
                     <div className="flex items-center gap-3">
                       <Button
                         variant="tertiary"
@@ -337,16 +339,21 @@ export default function DirectContent({
                   placeholder="Enter a title for this block"
                 />
               </div>
-              <div>
+              <div className="min-h-[240px]">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Content
                 </label>
-                <textarea
-                  className="w-full h-40 border border-gray-300 rounded-md px-3 py-2 text-sm resize-vertical focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  value={draftContent}
-                  onChange={(e) => setDraftContent(e.target.value)}
-                  placeholder="Enter the content for this block"
-                />
+                <div className="border border-gray-300 rounded-md overflow-hidden bg-white">
+                  <TiptapEditor
+                    value={draftContent}
+                    onChange={setDraftContent}
+                    readOnly={saving}
+                    setSelectedText={() => { }}
+                    setSelectedRange={() => { }}
+                    selectedComment={null as any}
+                    removeToolbars={false}
+                  />
+                </div>
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
@@ -389,7 +396,7 @@ export default function DirectContent({
             </>
           }
           onConfirm={handleConfirmDelete}
-          confirmLoadingStartIcon={<LoadingOutlined className="animate-spin" />}
+          confirmLoadingEndIcon={<LoadingOutlined className="animate-spin" />}
         />
       )}
     </div>

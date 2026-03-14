@@ -37,7 +37,7 @@ const teamMembersSchema = Yup.object().shape({
         role: Yup.string().required(),
         can_edit: Yup.boolean().required(),
         can_manage_team: Yup.boolean().required(),
-      })
+      }),
     )
     .required(),
 });
@@ -90,7 +90,7 @@ const updateSectionMembersSchema = Yup.object().shape({
       Yup.object().shape({
         stage_id: Yup.number().required(),
         member_ids: Yup.array().of(Yup.number().required()).required(),
-      })
+      }),
     )
     .required(),
 });
@@ -125,7 +125,7 @@ const updateTrialContextsSchema = Yup.object().shape({
         source: Yup.string().optional(),
         notes: Yup.string().optional(),
         tags: Yup.array().of(Yup.string()).optional(),
-      })
+      }),
     )
     .required(),
 });
@@ -252,12 +252,12 @@ export const editTrial = async (
     trial_title?: string;
     conditions?: string[];
     trial_info?: string;
-  }
+  },
 ) => {
   await editTrialSchema.validate({ my_trials_id, ...data });
   const response = await apbApiClient.put(
     `/my-trials/edit/${my_trials_id}`,
-    data
+    data,
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to edit trial");
@@ -274,14 +274,14 @@ export const updateTrial = async (
     tags?: string[];
     status?: string;
     notes?: string;
-  }
+  },
 ) => {
   // Ensure my_trials_id is included in the payload
   const payload = { my_trials_id, ...data };
   await updateTrialSchema.validate(payload);
   const response = await apbApiClient.put(
     `/my-trials/update/${my_trials_id}`,
-    payload
+    payload,
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to update trial");
@@ -302,12 +302,12 @@ export const getTeamMembers = async (my_trials_id: number) => {
 // Add team members
 export const addTeamMembers = async (
   my_trials_id: number,
-  team_members: any[]
+  team_members: any[],
 ) => {
   await teamMembersSchema.validate({ my_trials_id, team_members });
   const response = await apbApiClient.post(
     `/my-trials/team/${my_trials_id}/add`,
-    { my_trials_id, team_members }
+    { my_trials_id, team_members },
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to add team members");
@@ -318,7 +318,7 @@ export const addTeamMembers = async (
 // Update team members
 export const updateTeamMembers = async (
   my_trials_id: number,
-  team_members: any[]
+  team_members: any[],
 ) => {
   await teamMembersSchema.validate({ my_trials_id, team_members });
   const response = await apbApiClient.put(`/my-trials/team/${my_trials_id}`, {
@@ -334,7 +334,7 @@ export const updateTeamMembers = async (
 // Delete team members
 export const deleteTeamMembers = async (
   my_trials_id: number,
-  user_ids: number[]
+  user_ids: number[],
 ) => {
   await deleteTeamMembersSchema.validate({ my_trials_id, user_ids });
   // Backend: PUT /team/{my_trials_id}/delete
@@ -344,7 +344,7 @@ export const deleteTeamMembers = async (
     {
       my_trials_id,
       user_ids,
-    }
+    },
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to delete team members");
@@ -355,7 +355,7 @@ export const deleteTeamMembers = async (
 // Delete a single team member
 export const deleteSingleTeamMember = async (
   my_trials_id: number,
-  user_id_to_delete: number
+  user_id_to_delete: number,
 ) => {
   await Yup.object({
     my_trials_id: Yup.number().required(),
@@ -364,12 +364,12 @@ export const deleteSingleTeamMember = async (
 
   // Backend: DELETE /team/{my_trials_id}/members/{user_id_to_delete}
   const response = await apbApiClient.delete(
-    `/my-trials/team/${my_trials_id}/members/${user_id_to_delete}`
+    `/my-trials/team/${my_trials_id}/members/${user_id_to_delete}`,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to delete the team member"
+      response.data?.message || "Failed to delete the team member",
     );
   }
 
@@ -381,12 +381,12 @@ export const getTrialDeliverables = async (my_trials_id: number) => {
   await trialDeliverablesSchema.validate({ my_trials_id });
 
   const response = await apbApiClient.get(
-    `/my-trials/deliverables/${my_trials_id}`
+    `/my-trials/deliverables/${my_trials_id}`,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch trial deliverables"
+      response.data?.message || "Failed to fetch trial deliverables",
     );
   }
 
@@ -399,13 +399,13 @@ export const getAvailableDeliverables = async (my_trials_id: number) => {
   await availableDeliverablesSchema.validate({ my_trials_id });
 
   const response = await apbApiClient.get(
-    `/my-trials/deliverables/${my_trials_id}/available`
+    `/my-trials/deliverables/${my_trials_id}/available`,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-      "Failed to fetch available deliverables for trial"
+        "Failed to fetch available deliverables for trial",
     );
   }
 
@@ -421,7 +421,7 @@ export const getAvailableDeliverables = async (my_trials_id: number) => {
 // Update trial deliverables (add/remove by deliverable_uq_ids)
 export const updateTrialDeliverables = async (
   my_trials_id: number,
-  deliverable_uq_ids: string[]
+  deliverable_uq_ids: string[],
 ) => {
   const payload = {
     my_trials_id,
@@ -434,12 +434,12 @@ export const updateTrialDeliverables = async (
   // backend expects body: { deliverable_uq_ids }
   const response = await apbApiClient.put(
     `/my-trials/deliverables/${my_trials_id}`,
-    { deliverable_uq_ids }
+    { deliverable_uq_ids },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to update trial deliverables"
+      response.data?.message || "Failed to update trial deliverables",
     );
   }
 
@@ -454,19 +454,19 @@ export const updateTrialDeliverables = async (
 // Reorder deliverables for a trial (admin-only backend)
 export const reorderTrialDeliverables = async (
   my_trials_id: number,
-  deliverable_ids: number[]
+  deliverable_ids: number[],
 ) => {
   const payload = { my_trials_id, deliverable_ids };
   await reorderDeliverablesSchema.validate(payload);
 
   const response = await apbApiClient.put(
     `/my-trials/deliverables/${my_trials_id}/reorder`,
-    { deliverable_ids }
+    { deliverable_ids },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to reorder trial deliverables"
+      response.data?.message || "Failed to reorder trial deliverables",
     );
   }
 
@@ -479,7 +479,7 @@ export const getTrialContexts = async (deliverable_id: number) => {
   await trialContextListSchema.validate({ deliverable_id });
 
   const response = await apbApiClient.get(
-    `/my-trials/deliverable/${deliverable_id}/trial-contexts`
+    `/my-trials/deliverable/${deliverable_id}/trial-contexts`,
   );
 
   if (response.data?.status === "error") {
@@ -503,19 +503,19 @@ export const updateTrialContexts = async (
     source?: string;
     notes?: string;
     tags?: string[];
-  }>
+  }>,
 ) => {
   const payload = { deliverable_id, trial_contexts };
   await updateTrialContextsSchema.validate(payload);
 
   const response = await apbApiClient.put(
     `/my-trials/deliverable/${deliverable_id}/trial-contexts`,
-    { trial_contexts }
+    { trial_contexts },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to update trial contexts"
+      response.data?.message || "Failed to update trial contexts",
     );
   }
 
@@ -552,12 +552,12 @@ export const getSectionsForDeliverable = async (deliverable_id: number) => {
   await sectionIdSchema.validate({ deliverable_id });
 
   const response = await apbApiClient.get(
-    `/my-trials/section/list/${deliverable_id}`
+    `/my-trials/section/list/${deliverable_id}`,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch deliverable sections"
+      response.data?.message || "Failed to fetch deliverable sections",
     );
   }
 
@@ -567,17 +567,17 @@ export const getSectionsForDeliverable = async (deliverable_id: number) => {
 // Get detailed info for a specific section of a deliverable
 export const getSectionDetail = async (
   deliverable_id: number,
-  section_id: number
+  section_id: number,
 ) => {
   await sectionDetailIdSchema.validate({ deliverable_id, section_id });
 
   const response = await apbApiClient.get(
-    `/my-trials/section/detail/${deliverable_id}/${section_id}`
+    `/my-trials/section/detail/${deliverable_id}/${section_id}`,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch deliverable section details"
+      response.data?.message || "Failed to fetch deliverable section details",
     );
   }
 
@@ -594,14 +594,14 @@ export const editSection = async (
     tags?: string[];
     notes?: string;
     additional_background?: string;
-  }
+  },
 ) => {
   const payload = { deliverable_id, section_id, ...data };
   await editSectionSchema.validate(payload);
 
   const response = await apbApiClient.put(
     `/my-trials/section/edit/${deliverable_id}/${section_id}`,
-    payload
+    payload,
   );
 
   if (response.data?.status === "error") {
@@ -614,17 +614,17 @@ export const editSection = async (
 // Delete a section from a deliverable
 export const deleteSection = async (
   deliverable_id: number,
-  section_id: number
+  section_id: number,
 ) => {
   await deleteSectionSchema.validate({ deliverable_id, section_id });
 
   const response = await apbApiClient.delete(
-    `/my-trials/section/delete/${deliverable_id}/${section_id}`
+    `/my-trials/section/delete/${deliverable_id}/${section_id}`,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to delete deliverable section"
+      response.data?.message || "Failed to delete deliverable section",
     );
   }
 
@@ -635,7 +635,7 @@ export const deleteSection = async (
 export const updateSectionMembers = async (
   deliverable_id: number,
   section_id: number,
-  stage_updates: { stage_id: number; member_ids: number[] }[]
+  stage_updates: { stage_id: number; member_ids: number[] }[],
 ) => {
   const payload = {
     deliverable_id,
@@ -647,12 +647,12 @@ export const updateSectionMembers = async (
 
   const response = await apbApiClient.put(
     `/my-trials/section/update-members/${deliverable_id}/${section_id}`,
-    payload
+    payload,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to update workflow stage members"
+      response.data?.message || "Failed to update workflow stage members",
     );
   }
 
@@ -666,7 +666,7 @@ export const updateWorkflowStageInstance = async (
   workflow_stage_id: number,
   data: {
     is_editable: boolean;
-  }
+  },
 ) => {
   const payload = {
     deliverable_id,
@@ -679,13 +679,13 @@ export const updateWorkflowStageInstance = async (
 
   const response = await apbApiClient.put(
     `/my-trials/section/update-workflow-stage-instance/${deliverable_id}/${section_id}/${workflow_stage_id}`,
-    payload
+    payload,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
       response.data?.message ||
-      "Failed to update workflow stage instance editability"
+        "Failed to update workflow stage instance editability",
     );
   }
 
@@ -749,7 +749,7 @@ export const addDataHubItem = async (data: {
   if (data.additional_metadata) {
     form.append(
       "additional_metadata",
-      JSON.stringify(data.additional_metadata)
+      JSON.stringify(data.additional_metadata),
     );
   }
   if (Array.isArray(data.tags)) {
@@ -758,26 +758,26 @@ export const addDataHubItem = async (data: {
   if (Array.isArray(data.associated_deliverable_ids)) {
     form.append(
       "associated_deliverable_ids",
-      JSON.stringify(data.associated_deliverable_ids)
+      JSON.stringify(data.associated_deliverable_ids),
     );
   }
   if (Array.isArray(data.associated_module_ids)) {
     form.append(
       "associated_module_ids",
-      JSON.stringify(data.associated_module_ids)
+      JSON.stringify(data.associated_module_ids),
     );
   }
   if (Array.isArray(data.associated_trial_ids)) {
     form.append(
       "associated_trial_ids",
-      JSON.stringify(data.associated_trial_ids)
+      JSON.stringify(data.associated_trial_ids),
     );
   }
 
   // Do not set Content-Type manually; let axios set multipart boundary
   const response = await apbApiClient.post(
     `/my-trials/data_hub/add/${my_trials_id}`,
-    form
+    form,
   );
 
   if (response.data?.status === "error") {
@@ -816,7 +816,7 @@ export const listDataHubItems = async (params: {
     `/my-trials/data_hub/list/${my_trials_id}`,
     {
       params: queryParams,
-    }
+    },
   );
 
   if (response.data?.status === "error") {
@@ -846,7 +846,7 @@ export const updateDataHubItem = async (
     // optional new file to replace existing
     upload_file?: File;
     mime_type?: string;
-  }
+  },
 ) => {
   await updateDataHubItemSchema.validate(data);
 
@@ -869,7 +869,7 @@ export const updateDataHubItem = async (
   if (data.additional_metadata) {
     form.append(
       "additional_metadata",
-      JSON.stringify(data.additional_metadata)
+      JSON.stringify(data.additional_metadata),
     );
   }
   if (Array.isArray(data.tags)) {
@@ -878,7 +878,7 @@ export const updateDataHubItem = async (
   if (Array.isArray(data.associated_deliverable_ids)) {
     form.append(
       "associated_deliverable_ids",
-      JSON.stringify(data.associated_deliverable_ids)
+      JSON.stringify(data.associated_deliverable_ids),
     );
   }
 
@@ -898,7 +898,7 @@ export const updateDataHubItem = async (
   // Let axios set multipart boundary automatically
   const response = await apbApiClient.put(
     `/my-trials/data_hub/update/${id}`,
-    form
+    form,
   );
 
   if (response.data?.status === "error") {
@@ -917,19 +917,19 @@ export const patchDataHubItem = async (
     associated_deliverable_ids?: number[];
     associated_module_ids?: number[];
     associated_trial_ids?: number[];
-  }
+  },
 ) => {
   const payload = { id, ...data };
   await patchDataHubItemSchema.validate(payload);
 
   const response = await apbApiClient.patch(
     `/my-trials/data_hub/edit/${id}`,
-    payload
+    payload,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to patch data hub item metadata"
+      response.data?.message || "Failed to patch data hub item metadata",
     );
   }
 
@@ -942,7 +942,7 @@ export const deleteDataHubItem = async (id: number) => {
   await Yup.object({ id: Yup.number().required() }).validate({ id });
 
   const response = await apbApiClient.delete(
-    `/my-trials/data_hub/delete/${id}`
+    `/my-trials/data_hub/delete/${id}`,
   );
 
   if (response.data?.status === "error") {
@@ -993,14 +993,13 @@ export const getKnowledgeBaseList = async (params: {
     queryParams["tags[]"] = params.tags;
   }
 
-  const response = await apbApiClient.get(
-    `/my-trials/kb/list/${trial_id}`,
-    { params: queryParams }
-  );
+  const response = await apbApiClient.get(`/my-trials/kb/list/${trial_id}`, {
+    params: queryParams,
+  });
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch knowledge base entries"
+      response.data?.message || "Failed to fetch knowledge base entries",
     );
   }
 
@@ -1029,7 +1028,15 @@ export const updateKnowledgeBase = async (params: {
 }) => {
   await updateKnowledgeBaseSchema.validate(params);
 
-  const { trial_id, kb_id, module_id, deliverable_id, section_id, tags, notes } = params;
+  const {
+    trial_id,
+    kb_id,
+    module_id,
+    deliverable_id,
+    section_id,
+    tags,
+    notes,
+  } = params;
 
   const queryParams: Record<string, string | number> = {};
   if (module_id !== undefined) queryParams.module_id = module_id;
@@ -1041,12 +1048,12 @@ export const updateKnowledgeBase = async (params: {
   const response = await apbApiClient.patch(
     `/my-trials/kb/update/${trial_id}/${kb_id}`,
     null,
-    { params: queryParams }
+    { params: queryParams },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to update knowledge base association"
+      response.data?.message || "Failed to update knowledge base association",
     );
   }
 
@@ -1080,12 +1087,12 @@ export const deleteKnowledgeBase = async (params: {
 
   const response = await apbApiClient.delete(
     `/my-trials/kb/delete/${trial_id}/${kb_id}`,
-    { params: queryParams }
+    { params: queryParams },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to delete knowledge base association"
+      response.data?.message || "Failed to delete knowledge base association",
     );
   }
 
@@ -1125,12 +1132,12 @@ export const addCtgovToKnowledgeBase = async (params: {
 
   const response = await apbApiClient.post(
     `/my-trials/kb/ctgov/add?${searchParams.toString()}`,
-    null
+    null,
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to add CTGov trials to knowledge base"
+      response.data?.message || "Failed to add CTGov trials to knowledge base",
     );
   }
 
@@ -1155,7 +1162,8 @@ export const addDataHubToKnowledgeBase = async (params: {
 }) => {
   await addDataHubToKnowledgeBaseSchema.validate(params);
 
-  const { data_hub_ids, trial_id, module_id, deliverable_id, section_id } = params;
+  const { data_hub_ids, trial_id, module_id, deliverable_id, section_id } =
+    params;
 
   // Build query string manually so data_hub_ids is repeated without brackets:
   // data_hub_ids=1&data_hub_ids=2 (FastAPI List[int] expects this format)
@@ -1170,13 +1178,14 @@ export const addDataHubToKnowledgeBase = async (params: {
 
   const response = await apbApiClient.post(
     `/my-trials/kb/data-hub/add?${searchParams.toString()}`,
-    null
+    null,
   );
 
   // Backend returns 202 with { status: "queued", message, data_hub_ids }
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to queue data hub items for knowledge base"
+      response.data?.message ||
+        "Failed to queue data hub items for knowledge base",
     );
   }
 
@@ -1225,29 +1234,29 @@ export const startNewDocGeneration = async (
 
   const response = await apbApiClient.post(
     `/my-trials/generate/new/${trial_id}/${deliverable_id}`,
-    {}
+    {},
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to start document generation"
+      response.data?.message || "Failed to start document generation",
     );
   }
 
   return response.data?.data;
-}
+};
 
 // Get the latest new-doc generation job — read-only, never triggers pipeline
 export const getNewDocGenerationDetail = async (
   trial_id: number,
-  deliverable_id: number
+  deliverable_id: number,
 ): Promise<JobStatusData | null> => {
   const response = await apbApiClient.get(
-    `/my-trials/generate/new/detail/${trial_id}/${deliverable_id}`
+    `/my-trials/generate/new/detail/${trial_id}/${deliverable_id}`,
   );
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch generation detail"
+      response.data?.message || "Failed to fetch generation detail",
     );
   }
   return response.data?.data ?? null;
@@ -1261,11 +1270,11 @@ export const forceStartNewDocGeneration = async (
 ): Promise<{ job_id: number; deliverable_id: number; data_hub_id: number }> => {
   const response = await apbApiClient.post(
     `/my-trials/generate/new/start/${trial_id}/${deliverable_id}`,
-    { data_hub_id }
+    { data_hub_id },
   );
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to force-start generation"
+      response.data?.message || "Failed to force-start generation",
     );
   }
   return response.data?.data;
@@ -1280,15 +1289,15 @@ export const submitGenerationAnswers = async (
   trial_id: number,
   deliverable_id: number,
   job_id: number,
-  answers: Record<string, string>
+  answers: Record<string, string>,
 ): Promise<{ job_id: number }> => {
   const response = await apbApiClient.patch(
     `/my-trials/generate/answer/${trial_id}/${deliverable_id}/${job_id}`,
-    { answers }
+    { answers },
   );
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to submit generation answers"
+      response.data?.message || "Failed to submit generation answers",
     );
   }
   return response.data?.data;
@@ -1306,11 +1315,11 @@ export const enterExistingDocGeneration = async (
 ): Promise<JobStatusData | null> => {
   const response = await apbApiClient.post(
     `/my-trials/generate/existing/${trial_id}/${deliverable_id}`,
-    {}
+    {},
   );
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to enter existing-doc flow"
+      response.data?.message || "Failed to enter existing-doc flow",
     );
   }
   return response.data?.data ?? null;
@@ -1323,15 +1332,15 @@ export const enterExistingDocGeneration = async (
 export const forceStartExistingDocGeneration = async (
   trial_id: number,
   deliverable_id: number,
-  data_hub_id: number
+  data_hub_id: number,
 ): Promise<{ job_id: number; deliverable_id: number; data_hub_id: number }> => {
   const response = await apbApiClient.post(
     `/my-trials/generate/existing/start/${trial_id}/${deliverable_id}`,
-    { data_hub_id }
+    { data_hub_id },
   );
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to force-start existing-doc generation"
+      response.data?.message || "Failed to force-start existing-doc generation",
     );
   }
   return response.data?.data;
@@ -1342,14 +1351,15 @@ export const forceStartExistingDocGeneration = async (
 // Never triggers the pipeline. Returns null if no job exists.
 export const getExistingDocGenerationDetail = async (
   trial_id: number,
-  deliverable_id: number
+  deliverable_id: number,
 ): Promise<JobStatusData | null> => {
   const response = await apbApiClient.get(
-    `/my-trials/generate/existing/detail/${trial_id}/${deliverable_id}`
+    `/my-trials/generate/existing/detail/${trial_id}/${deliverable_id}`,
   );
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch existing-doc generation detail"
+      response.data?.message ||
+        "Failed to fetch existing-doc generation detail",
     );
   }
   return response.data?.data ?? null;
@@ -1363,15 +1373,13 @@ export const getExistingDocGenerationDetail = async (
 export const getGenerationJobStatus = async (
   trial_id: number,
   deliverable_id: number,
-  job_id: number
+  job_id: number,
 ): Promise<JobStatusData> => {
   const response = await apbApiClient.get(
-    `/my-trials/generate/status/${trial_id}/${deliverable_id}/${job_id}`
+    `/my-trials/generate/status/${trial_id}/${deliverable_id}/${job_id}`,
   );
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch job status"
-    );
+    throw new Error(response.data?.message || "Failed to fetch job status");
   }
   return response.data?.data;
 };
@@ -1381,14 +1389,14 @@ export const getGenerationJobStatus = async (
 export const getGenerationDocumentDownloadUrl = async (
   trial_id: number,
   deliverable_id: number,
-  job_id: number
+  job_id: number,
 ): Promise<{ download_url: string }> => {
   const response = await apbApiClient.get(
-    `/my-trials/generate/download/${trial_id}/${deliverable_id}/${job_id}`
+    `/my-trials/generate/download/${trial_id}/${deliverable_id}/${job_id}`,
   );
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to get document download URL"
+      response.data?.message || "Failed to get document download URL",
     );
   }
   return response.data?.data;

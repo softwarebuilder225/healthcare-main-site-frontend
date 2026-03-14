@@ -47,7 +47,7 @@ export default function ApprovalStatusBadge({
   advanceStage,
   currentStage,
 }: ApprovalStatusBadgeProps) {
-  const workflowActions = currentStage.workflow_actions;
+  const workflowActions = currentStage.workflow_actions ?? [];
 
   const currentUserId = parseInt(user.id);
   const isLocked = currentStage.is_locked;
