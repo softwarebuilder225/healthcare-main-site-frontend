@@ -8,7 +8,6 @@ import {
   submitGenerationAnswers,
   enterExistingDocGeneration,
   forceStartExistingDocGeneration,
-  getGenerationDocumentDownloadUrl,
 } from "@/app/api/my-trials/apb";
 import { websocketService } from "@/services/websocket";
 import {
@@ -492,9 +491,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       ...onBoth("generation_complete", (data) => {
         setGenerationStatus("complete");
         setS3Key(data.s3_key || null);
-        // documentUrl must be a CloudFront URL for the document proxy to accept it.
-        // When file_path is null (e.g. dev without SSM), leave documentUrl null —
-        // handleDownloadDocument will call getGenerationDocumentDownloadUrl instead.
+        // documentUrl is the CloudFront URL (file_path) used by the document proxy.
+        // When file_path is null (e.g. dev without SSM) download will be unavailable.
         setDocumentUrl(data.file_path ?? null);
         setProgressPct(100);
         setProgressLabel("Document ready");
@@ -881,34 +879,10 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
   /** Fetch the document as a blob → anchor-click download. */
   const handleDownloadDocument = async () => {
-    if (!jobId) return;
+    if (!documentUrl) return;
     setIsDownloading(true);
     try {
-      // Always ask the backend for a fresh pre-signed S3 URL via the download API.
-      // This works in all environments (dev without SSM, prod with CloudFront).
-      // documentUrl (CloudFront) is only used as a last-resort fallback when the
-      // job_id is somehow absent.
-      let fetchUrl: string;
-      if (jobId) {
-        const result = await getGenerationDocumentDownloadUrl(
-          Number(trialId),
-          Number(deliverableId),
-          jobId,
-        );
-        const dlUrl = result?.download_url;
-        if (!dlUrl) throw new Error("No download URL returned by the server");
-        // Pre-signed S3 URLs must be fetched directly — never through the
-        // document-proxy which only accepts CloudFront URLs.
-        if (dlUrl.includes("cloudfront.net")) {
-          fetchUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(dlUrl)}`;
-        } else {
-          fetchUrl = dlUrl;
-        }
-      } else if (documentUrl) {
-        fetchUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(documentUrl)}`;
-      } else {
-        return;
-      }
+      const fetchUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(documentUrl)}`;
 
       const response = await fetch(fetchUrl, { credentials: "include" });
       if (!response.ok)
