@@ -285,7 +285,7 @@ export default function ChatBox({
       {/* Chat Input */}
       <div className="p-4 border-t border-gray-200 bg-white flex-shrink-0">
         {/* Attached resource chips */}
-        {/* {attachedResources.length > 0 && (
+        {attachedResources.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-2">
             {attachedResources.map((resource) => (
               <span
@@ -305,7 +305,7 @@ export default function ChatBox({
               </span>
             ))}
           </div>
-        )} */}
+        )}
 
         <form onSubmit={onSubmit}>
           <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
