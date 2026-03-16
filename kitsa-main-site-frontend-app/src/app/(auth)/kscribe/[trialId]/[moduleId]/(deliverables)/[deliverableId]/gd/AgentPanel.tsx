@@ -25,6 +25,8 @@ const STAGE_ICONS: Record<string, string> = {
   building: "mdi:file-document-edit-outline",
   section_generation: "mdi:text-box-outline",
   consistency_review: "mdi:shield-check-outline",
+  template_patching: "mdi:pencil-ruler",
+  template_patch: "mdi:pencil-ruler",
 };
 
 // ─── HistoryRow ───────────────────────────────────────────────────────────────

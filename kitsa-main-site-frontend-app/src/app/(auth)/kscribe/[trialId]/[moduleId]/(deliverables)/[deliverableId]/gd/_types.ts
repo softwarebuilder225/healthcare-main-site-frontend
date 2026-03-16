@@ -82,6 +82,18 @@ export const INITIAL_STAGES: GenerationStage[] = [
   { key: "consistency_review", label: "Consistency Review", status: "pending" },
 ];
 
+// Stages for the existing-doc pipeline initial run (planning → pause → patching).
+export const EXISTING_DOC_INITIAL_STAGES: GenerationStage[] = [
+  { key: "planning", label: "Planning", status: "pending" },
+  { key: "template_patching", label: "Patching Document", status: "pending" },
+];
+
+// Stages shown when the existing-doc pipeline resumes after user confirmation.
+// The resume flow skips planning and goes straight to patching.
+export const EXISTING_DOC_RESUME_STAGES: GenerationStage[] = [
+  { key: "template_patching", label: "Patching Document", status: "pending" },
+];
+
 export const PROGRESS_LABEL_MAP: Record<string, string> = {
   planning: "AI is planning the document…",
   planning_complete: "Planning complete",
@@ -90,6 +102,8 @@ export const PROGRESS_LABEL_MAP: Record<string, string> = {
   section_generation: "Generating document sections…",
   consistency_review: "Running consistency review…",
   reviewing: "Running consistency review…",
+  template_patching: "Patching document sections…",
+  template_patch: "Patching document sections…",
 };
 
 export const TOOL_ICON_MAP: Record<string, string> = {

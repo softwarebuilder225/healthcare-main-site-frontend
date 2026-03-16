@@ -304,6 +304,7 @@ export default function KScribeGeneralDocumentsPage() {
         <QuestionsModal
           questions={job.awaitingQuestions}
           answers={job.questionAnswers}
+          mode={job.questionMode}
           onChangeAnswer={(idx, val) => {
             const updated = [...job.questionAnswers];
             updated[idx] = val;
