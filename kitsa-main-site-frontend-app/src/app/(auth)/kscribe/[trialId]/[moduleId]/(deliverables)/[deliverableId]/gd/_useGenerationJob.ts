@@ -8,10 +8,13 @@ import {
   submitGenerationAnswers,
   enterExistingDocGeneration,
   forceStartExistingDocGeneration,
+  getGenerationDocumentDownloadUrl,
 } from "@/app/api/my-trials/apb";
 import { websocketService } from "@/services/websocket";
 import {
   INITIAL_STAGES,
+  EXISTING_DOC_INITIAL_STAGES,
+  EXISTING_DOC_RESUME_STAGES,
   JOB_STATUS_MAP,
   PROGRESS_LABEL_MAP,
   WS_ACTION,
@@ -41,6 +44,8 @@ const STAGE_LABEL: Record<string, string> = {
   building: "Building Document",
   section_generation: "Section Generation",
   consistency_review: "Consistency Review",
+  template_patching: "Patching Document",
+  template_patch: "Patching Document",
 };
 
 // ─── Job result shape (REST responses) ───────────────────────────────────────
@@ -79,6 +84,9 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   const isSubmittingAnswersRef = useRef(false);
   // Prevents restoreJobState from running twice in React StrictMode.
   const hasRestoredRef = useRef(false);
+  // Set by handleSubmitAnswers before re-subscribing so generation_started knows
+  // it is a resume run and should use the resume stage set, not the initial one.
+  const isResumeRef = useRef(false);
 
   // ── Generation state ──
   const [generationStatus, setGenerationStatus] = useState<GenerationStatus>("idle");
@@ -98,6 +106,10 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   const [showQuestionsModal, setShowQuestionsModal] = useState(false);
   const [awaitingQuestions, setAwaitingQuestions] = useState<string[]>([]);
   const [questionAnswers, setQuestionAnswers] = useState<string[]>([]);
+  // Tracks how answers should be collected for the current modal:
+  // "free_text" = new-doc (awaiting_user) — user types free-form answers
+  // "confirm_reject" = existing-doc (generation_question) — user picks confirm / reject
+  const [questionMode, setQuestionMode] = useState<"free_text" | "confirm_reject">("free_text");
 
   // ── Chat ──
   const [chatInput, setChatInput] = useState("");
@@ -133,11 +145,16 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     };
     if (isExisting) {
       if (dataHubIdRef.current == null) {
-        console.error(
-          "[GD] subscribeToJob: existing-doc flow but dataHubIdRef is null — data_hub_id will be missing from WS payload!"
+        // data_hub_id is optional on resume — backend reads uploaded_s3_key from
+        // job.result when job_id is present and data_hub_id is absent.
+        console.warn(
+          "[GD] subscribeToJob: existing-doc flow — dataHubIdRef is null, relying on job_id resume path."
         );
+      } else {
+        // Only include data_hub_id when we actually have it; sending null would
+        // fail Pydantic validation even with Optional[int].
+        payload.data_hub_id = dataHubIdRef.current;
       }
-      payload.data_hub_id = dataHubIdRef.current;
     }
     sendWhenReady(payload);
   };
@@ -238,10 +255,25 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
     const unsubs = [
       ...onBoth("generation_started", () => {
+        // Determine which stage set to display.
+        // isResumeRef is set by handleSubmitAnswers before re-subscribing so
+        // we can distinguish "resume after user confirms" from "fresh start".
+        const isResume = isResumeRef.current;
+        isResumeRef.current = false; // consume
+        const isExisting = activeWorkflowRef.current === "existing";
+        const baseStages: GenerationStage[] = isResume
+          ? (isExisting ? EXISTING_DOC_RESUME_STAGES : INITIAL_STAGES)
+          : (isExisting ? EXISTING_DOC_INITIAL_STAGES : INITIAL_STAGES);
+        // Mark the first stage as in_progress immediately so the user always
+        // sees a spinner — avoids the blank-circles gap before the first
+        // generation_stage_start event arrives from the backend.
+        const stagesWithFirstActive = baseStages.map((s, i) =>
+          i === 0 ? { ...s, status: "in_progress" as StageStatus } : s
+        );
         // Reset panel for a fresh run; also fires after answer submission
         setShowQuestionsModal(false); // dismiss modal if still open
         setGenerationStatus("running");
-        setStages(INITIAL_STAGES);
+        setStages(stagesWithFirstActive);
         setSectionStages([]);
         setActivityFeed([]);
         setMessageHistory([makeEntry({ kind: "started" })]);
@@ -359,7 +391,15 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
                 ? (e.sections ?? []).map(s => s.name === data.section_name ? updatedSection : s)
                 : [...(e.sections ?? []), updatedSection];
               const allDone = sections.every(s => s.status !== "in_progress");
-              return { ...e, sections, stageStatus: allDone ? "completed" : "in_progress", completedMs: allDone ? Date.now() : e.completedMs };
+              // Never re-open a stage that was already closed (e.g. by generation_complete
+              // arriving before all section_generation_complete events).
+              const alreadyClosed = e.stageStatus === "completed" || e.stageStatus === "warning" || e.stageStatus === "failed";
+              return {
+                ...e,
+                sections,
+                stageStatus: alreadyClosed ? e.stageStatus : (allDone ? "completed" : "in_progress"),
+                completedMs: alreadyClosed ? e.completedMs : (allDone ? Date.now() : e.completedMs),
+              };
             })
           );
         } else if (data.stage === "planning") {
@@ -422,7 +462,9 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       ...onBoth("awaiting_user", (data) => {
         const questions: string[] = data.questions || [];
         setAwaitingQuestions(questions);
+        // awaiting_user = new-doc flow → free-text answers
         setQuestionAnswers(questions.map(() => ""));
+        setQuestionMode("free_text");
         setGenerationStatus("awaiting_user");
         setShowAgentPanel(true);
         setShowQuestionsModal(true);
@@ -435,7 +477,9 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       ...onBoth("generation_question", (data) => {
         const questions: string[] = data.questions || [];
         setAwaitingQuestions(questions);
-        setQuestionAnswers(questions.map(() => ""));
+        // generation_question = existing-doc flow → confirm / reject per replacement
+        setQuestionAnswers(questions.map(() => "confirm"));
+        setQuestionMode("confirm_reject");
         setGenerationStatus("awaiting_user");
         setShowAgentPanel(true);
         setShowQuestionsModal(true);
@@ -447,16 +491,37 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
       ...onBoth("generation_complete", (data) => {
         setGenerationStatus("complete");
-        // Prefer file_path / full_path (CloudFront URL); fall back to plain s3_key
         setS3Key(data.s3_key || null);
-        setDocumentUrl(data.file_path);
+        // documentUrl must be a CloudFront URL for the document proxy to accept it.
+        // When file_path is null (e.g. dev without SSM), leave documentUrl null —
+        // handleDownloadDocument will call getGenerationDocumentDownloadUrl instead.
+        setDocumentUrl(data.file_path ?? null);
         setProgressPct(100);
         setProgressLabel("Document ready");
         setShowAgentPanel(true);
-        setMessageHistory((prev) => [
-          ...prev,
-          makeEntry({ kind: "complete", message: data.s3_key ? "Document generated successfully" : "No changes were applied — original document was kept." }),
-        ]);
+        // Build a completion message that includes patched sections when available
+        const sectionsList: string[] =
+          Array.isArray(data.sections_patched) ? data.sections_patched : [];
+        const completionMsg = data.s3_key
+          ? sectionsList.length > 0
+            ? `Document generated. Sections patched: ${sectionsList.join(", ")}`
+            : "Document generated successfully"
+          : (data.message || "No changes were applied — original document was kept.");
+        const completedMs = Date.now();
+        setMessageHistory((prev) => {
+          // Close out any stage history entries still showing as in_progress AND
+          // mark any individual sections inside them as completed too — covers the
+          // case where section_generation events are in-flight when generation_complete fires.
+          const closed = prev.map(e => {
+            if (e.kind !== "stage") return e;
+            const closedSections = (e.sections ?? []).map(s =>
+              s.status === "in_progress" ? { ...s, status: "completed" as HistoryStageStatus } : s
+            );
+            if (e.stageStatus !== "in_progress") return { ...e, sections: closedSections };
+            return { ...e, stageStatus: "completed" as HistoryStageStatus, completedMs, sections: closedSections };
+          });
+          return [...closed, makeEntry({ kind: "complete", message: completionMsg })];
+        });
         setStages((prev) =>
           prev.map((s) =>
             s.status === "pending" || s.status === "in_progress" || s.status === "warning"
@@ -545,6 +610,9 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         if (!result) return;
 
         activeWorkflowRef.current = workflow;
+        // Initialise stages to the correct set for the restored workflow
+        // before applying the job result (which may overwrite them).
+        setStages(workflow === "existing" ? EXISTING_DOC_INITIAL_STAGES : INITIAL_STAGES);
         applyJobResult(result);
 
         const isActive = ["pending", "planning", "in_progress", "reviewing"].includes(
@@ -554,7 +622,14 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         if (result.status === "awaiting_user" && result.questions_for_user?.length) {
           setShowAgentPanel(true);
           setAwaitingQuestions(result.questions_for_user);
-          setQuestionAnswers(result.questions_for_user.map(() => ""));
+          // Existing-doc jobs pause with confirm/reject; new-doc with free-text
+          const mode = workflow === "existing" ? "confirm_reject" : "free_text";
+          setQuestionMode(mode);
+          setQuestionAnswers(
+            mode === "confirm_reject"
+              ? result.questions_for_user.map(() => "confirm")
+              : result.questions_for_user.map(() => "")
+          );
           setShowQuestionsModal(true);
         } else if (isActive) {
           setShowAgentPanel(true);
@@ -715,7 +790,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setGenerationStatus("starting");
     setProgressPct(0);
     setProgressLabel("Starting…");
-    setStages(INITIAL_STAGES);
+    // Existing-doc pipeline: planning → (pause) → patching — no building/consistency stages
+    setStages(EXISTING_DOC_INITIAL_STAGES);
     setSectionStages([]);
     setActivityFeed([]);
     setMessageHistory([]);
@@ -769,7 +845,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowQuestionsModal(false);
     setGenerationStatus("running");
     setShowAgentPanel(true);
-    setStages(INITIAL_STAGES);
+    // The existing-doc resume flow goes through template_patching (not planning/building/review)
+    setStages(activeWorkflowRef.current === "existing" ? EXISTING_DOC_RESUME_STAGES : INITIAL_STAGES);
     setSectionStages([]);
     setActivityFeed([]);
     setMessageHistory([makeEntry({ kind: "started" })]);
@@ -778,6 +855,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setGenerationError(null);
     try {
       await submitGenerationAnswers(Number(trialId), Number(deliverableId), currentJobId, answers);
+      // Mark as resume so generation_started uses the correct stage set.
+      isResumeRef.current = true;
       // Use reconnect() (not connect()) to guarantee isManuallyClosed is reset
       websocketService.reconnect();
       // Re-subscribe so the backend resumes streaming to this connection
@@ -788,6 +867,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         // 409 = answers already accepted and job resumed — not an error, WS will
         // continue reporting progress normally.
         console.info("[GD] submitGenerationAnswers: job already resumed (409), ignoring.");
+        isResumeRef.current = true;
         websocketService.reconnect();
         subscribeToJob(currentJobId);
       }
@@ -799,18 +879,43 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     }
   };
 
-  /** Proxy-fetch → blob → anchor-click download (mirrors DocumentViewer pattern). */
+  /** Fetch the document as a blob → anchor-click download. */
   const handleDownloadDocument = async () => {
-    if (!documentUrl) return;
+    if (!jobId) return;
     setIsDownloading(true);
     try {
-      const proxyUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(documentUrl)}`;
-      const response = await fetch(proxyUrl, { credentials: "include" });
+      // Always ask the backend for a fresh pre-signed S3 URL via the download API.
+      // This works in all environments (dev without SSM, prod with CloudFront).
+      // documentUrl (CloudFront) is only used as a last-resort fallback when the
+      // job_id is somehow absent.
+      let fetchUrl: string;
+      if (jobId) {
+        const result = await getGenerationDocumentDownloadUrl(
+          Number(trialId),
+          Number(deliverableId),
+          jobId,
+        );
+        const dlUrl = result?.download_url;
+        if (!dlUrl) throw new Error("No download URL returned by the server");
+        // Pre-signed S3 URLs must be fetched directly — never through the
+        // document-proxy which only accepts CloudFront URLs.
+        if (dlUrl.includes("cloudfront.net")) {
+          fetchUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(dlUrl)}`;
+        } else {
+          fetchUrl = dlUrl;
+        }
+      } else if (documentUrl) {
+        fetchUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(documentUrl)}`;
+      } else {
+        return;
+      }
+
+      const response = await fetch(fetchUrl, { credentials: "include" });
       if (!response.ok)
         throw new Error(`Failed to fetch document: ${response.status} ${response.statusText}`);
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
-      const fileName = documentUrl.split("/").pop() || "document.docx";
+      const fileName = (s3Key || documentUrl || "document.docx").split("/").pop() || "document.docx";
       const link = document.createElement("a");
       link.href = blobUrl;
       link.download = fileName;
@@ -862,6 +967,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     awaitingQuestions,
     questionAnswers,
     setQuestionAnswers,
+    questionMode,
     // Chat
     chatInput,
     setChatInput,
