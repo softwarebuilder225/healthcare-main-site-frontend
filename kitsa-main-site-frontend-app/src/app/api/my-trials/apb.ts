@@ -1200,6 +1200,7 @@ export interface JobStatusData {
   current_stage: string | null;
   output_s3_key: string | null;
   uploaded_s3_key: string | null;
+  data_hub_id: number | null;
   questions_for_user: string[] | null;
   error: string | null;
   started_at: string | null;

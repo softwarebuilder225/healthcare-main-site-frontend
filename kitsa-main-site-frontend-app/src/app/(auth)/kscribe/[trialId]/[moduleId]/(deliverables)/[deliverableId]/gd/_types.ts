@@ -1,6 +1,51 @@
 // ─── Agent panel / generation ──────────────────────────────────────────────────
 export type StageStatus = "pending" | "in_progress" | "completed" | "warning" | "failed";
 
+// ─── Message history (ChatGPT-style event log) ────────────────────────────────
+export type HistoryEntryKind =
+  | "started"
+  | "stage"        // one entry per stage — updated in place (start → complete)
+  | "questions"
+  | "tool_call"
+  | "error"
+  | "complete";
+
+export type HistoryStageStatus = "in_progress" | "completed" | "warning" | "failed";
+
+// Sub-entry for each document section within the "building" stage card
+export interface HistorySectionEntry {
+  name: string;
+  status: HistoryStageStatus;
+  confidence?: number;
+  hasErrors?: boolean;
+  timestamp: string;
+}
+
+export interface HistoryEntry {
+  id: string;
+  kind: HistoryEntryKind;
+  timestamp: string;       // wall-clock time when stage started
+  startedMs: number;       // Date.now() at start — for duration calc
+  completedMs?: number;    // Date.now() at complete
+  // "stage"
+  stage?: string;          // raw key: "planning" | "building" | "consistency_review" | ...
+  stageLabel?: string;
+  stageStatus?: HistoryStageStatus;
+  confidence?: number;
+  questionsCount?: number; // planning: drives "needs input" badge
+  issuesCount?: number;    // consistency_review: display-only
+  hasErrors?: boolean;
+  sections?: HistorySectionEntry[]; // building stage: nested per-section rows
+  // "questions"
+  questions?: string[];
+  // "tool_call"
+  toolName?: string;
+  inputSummary?: string;
+  outputSummary?: string;
+  // "error" | "complete"
+  message?: string;
+}
+
 export type GenerationStatus =
   | "idle"
   | "starting"
@@ -29,6 +74,7 @@ export interface ActivityItem {
 
 // ─── WS constants ─────────────────────────────────────────────────────────────
 export const WS_ACTION = "my_trials_deliverables_generate_doc";
+export const WS_ACTION_EXISTING = "my_trials_deliverables_generate_existing_doc";
 
 export const INITIAL_STAGES: GenerationStage[] = [
   { key: "planning", label: "Planning", status: "pending" },
