@@ -294,20 +294,23 @@ export default function SiteFeasibilityPage() {
         return;
       }
 
-      const sentId = Number((row as any).id);
-      if (!Number.isFinite(sentId) || sentId <= 0) {
-        showErrorToast("Missing sent_id for this record");
+      if (!row.trial_id || !row.site_selection_id) {
+        showErrorToast("Missing trial or site selection info for this record");
         return;
       }
+
+      const sentId = Number(row.id);
 
       setIsLoadingForm(true);
       try {
         const [form, existing] = await Promise.all([
           // TODO: need to fetch another endpoint to get forms in receiver org side.
-          getFeasibilityFormOrg(0, 0, formUqId),
+          getFeasibilityFormOrg(row.trial_id, row.site_selection_id, formUqId),
           getFeasibilityFormResponse({
             sent_id: sentId,
-            include_questions: false,
+            trial_id: row.trial_id,
+            module_id: row.site_selection_id,
+            include_questions: true,
           }).catch(() => null),
         ]);
         const steps = buildStepsFromFormStructure(
@@ -378,66 +381,25 @@ export default function SiteFeasibilityPage() {
       },
       {
         label: "Sponsor",
-        accessor: "sender_org_info",
+        accessor: "sponsors",
         sortable: false,
         renderCell: (row: FeasibilitySentRow) => {
-          const orgInfo = (row as any)?.sender_org_info;
-          const name = String(orgInfo?.org_name || "").trim();
-          const profileId = String(orgInfo?.profile_id || "").trim();
-          const displayName = name || profileId || "—";
-          const rawImageUrl =
-            orgInfo?.profile_photo_thumbnail_url ||
-            orgInfo?.profile_photo_medium_url ||
-            orgInfo?.profile_photo_original_url ||
-            "";
-          const normalizedImageUrl = rawImageUrl
-            ? rawImageUrl.startsWith("http")
-              ? rawImageUrl
-              : rawImageUrl.startsWith("/")
-              ? `${CLOUD_FRONT_BASE_URL}${rawImageUrl}`
-              : `${CLOUD_FRONT_BASE_URL}/${rawImageUrl}`
-            : "";
-          const initial =
-            (displayName || "").trim().charAt(0).toUpperCase() || "";
-          const hasThumb = Boolean(normalizedImageUrl);
-          const imageSrc = normalizedImageUrl
-            ? normalizedImageUrl.includes("/api/proxy/image-proxy?url=")
-              ? normalizedImageUrl
-              : `/api/proxy/image-proxy?url=${encodeURIComponent(
-                  normalizedImageUrl
-                )}`
-            : "";
-
+          const sponsors = row?.sponsors || [];
+          if (sponsors.length === 0) return "";
+          if (sponsors.length === 1) return sponsors[0];
           return (
-            <div className="flex items-center gap-3 min-w-0">
-              {hasThumb ? (
-                <ProfileImage
-                  src={imageSrc}
-                  fallbackSrc="/images/profile.png"
-                  alt={displayName}
-                  className="w-8 h-8 rounded-full object-cover border"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-xs border">
-                  {initial || "—"}
-                </div>
-              )}
-              <div className="min-w-0">
-                {profileId ? (
-                  <Link
-                    href={`/o/${profileId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-primary-600 hover:underline truncate"
-                  >
-                    {displayName}
-                  </Link>
-                ) : (
-                  <span className="text-sm font-medium text-gray-800 truncate">
-                    {displayName}
+            <div className="group relative">
+              <span>{sponsors[0]}</span>
+              {sponsors.length > 1 && (
+                <>
+                  <span className="text-gray-500 ml-1">
+                    +{sponsors.length - 1} more
                   </span>
-                )}
-              </div>
+                  <div className="absolute bottom-full left-0 mb-2 px-3 py-2 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 max-w-xs">
+                    {sponsors.join(", ")}
+                  </div>
+                </>
+              )}
             </div>
           );
         },
@@ -561,8 +523,11 @@ export default function SiteFeasibilityPage() {
         steps={formSteps}
         initialValues={initialFormValues}
         onSubmitValues={async (payload) => {
-          const sentId = Number(activeSentRow?.id);
-          if (!Number.isFinite(sentId) || sentId <= 0) {
+          if (
+            !activeSentRow ||
+            !activeSentRow.trial_id ||
+            !activeSentRow.site_selection_id
+          ) {
             showErrorToast("Missing sent_id for submission");
             throw new Error("Missing sent_id for submission");
           }
@@ -577,10 +542,14 @@ export default function SiteFeasibilityPage() {
 
           try {
             if (hasSavedResponses) {
-              await editFeasibilityFormResponse(sentId, { responses });
+              await editFeasibilityFormResponse(activeSentRow.id, {
+                responses,
+              });
             } else {
               await addFeasibilityFormResponse({
-                sent_id: sentId,
+                trial_id: activeSentRow.trial_id,
+                module_id: activeSentRow.site_selection_id,
+                sent_id: activeSentRow.id,
                 responses,
                 mark_submitted: true,
               });
