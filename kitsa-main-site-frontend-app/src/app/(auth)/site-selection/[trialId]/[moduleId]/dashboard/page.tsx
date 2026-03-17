@@ -132,7 +132,7 @@ export default function SiteSelectionDashboardPage({
     },
     {
       key: "notes",
-      label: "Search Notes",
+      label: "Notes",
       chipLabel: "Notes",
       type: "text" as const,
       value: "",
@@ -244,7 +244,7 @@ export default function SiteSelectionDashboardPage({
       label: "Organization Association",
       accessor: "site.organizations",
       sortable: false,
-      width: "260px",
+      width: "15%",
       renderCell: (row: any) => {
         const orgs = row?.site?.organizations || [];
 
@@ -296,7 +296,7 @@ export default function SiteSelectionDashboardPage({
               trial_id: trialId,
               status,
             })}
-            className="min-w-[120px]"
+            className="min-w-[130px]"
           />
         );
       },
@@ -343,7 +343,7 @@ export default function SiteSelectionDashboardPage({
           value={row.tags || []}
         />
       ),
-      width: "200px",
+      width: "12%",
     },
     {
       label: "Notes",
@@ -364,7 +364,7 @@ export default function SiteSelectionDashboardPage({
         />
       ),
       sortable: true,
-      width: "300px",
+      width: "18%",
     },
     {
       label: "Action",
@@ -410,7 +410,7 @@ export default function SiteSelectionDashboardPage({
                   JSON.stringify(siteData)
                 );
                 router.push(
-                  `/site-selection/${trialId}/${moduleId}/dashboard/${row.id}/feasibility`
+                  `/site-selection/${trialId}/${moduleId}/${row.id}/fe`
                 );
               }}
             />
@@ -1008,7 +1008,7 @@ export default function SiteSelectionDashboardPage({
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full p-[20px] flex-1"
         border={true}
       >
         <Breadcrumbs links={breadcrumbLinks} />

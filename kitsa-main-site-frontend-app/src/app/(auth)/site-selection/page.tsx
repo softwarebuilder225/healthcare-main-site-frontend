@@ -131,7 +131,7 @@ export default function SiteSelectionPage() {
   const fetchFilterValues = async () => {
     try {
       const responseData = await agenticPlatformGeneralFilterValues({
-        module: "site_selection",
+        module: "my_trials_dashboard",
       });
 
       setFilters((prev) =>

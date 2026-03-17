@@ -330,7 +330,7 @@ export default function SiteFeasibilityPage() {
       to: `/site-selection/${trialId}/${moduleId}/dashboard`,
     },
     {
-      title: `Site Feasibility (${siteFeasibilityData?.kitsaId || "N/A"})`,
+      title: `Site Feasibility ${siteFeasibilityData?.kitsaId && `(${siteFeasibilityData.kitsaId})`}`,
     },
   ];
 
@@ -339,9 +339,9 @@ export default function SiteFeasibilityPage() {
       <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
       <span
         className="truncate"
-        title={siteFeasibilityData?.address || "No Address"}
+        title={siteFeasibilityData?.address || ""}
       >
-        {siteFeasibilityData?.address || "No Address"}
+        {siteFeasibilityData?.address || ""}
       </span>
     </div>
   );
