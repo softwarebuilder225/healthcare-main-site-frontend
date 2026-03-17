@@ -202,6 +202,10 @@ const feasibilityFormResponsePatchInputSchema = Yup.object()
 
 const updateFeasibilityFormResponseSchema = Yup.object()
   .shape({
+    trial_id: Yup.number().integer().min(1).required(),
+    module_id: Yup.number().integer().min(1).required(),
+    sent_id: Yup.number().integer().min(1).required(),
+    // PATCH semantics: backend requires at least one response to update, and the key itself is required.
     responses: Yup.array()
       .of(feasibilityFormResponsePatchInputSchema)
       .required()
@@ -226,6 +230,9 @@ export type FeasibilityFormResponsePatchInput = {
 };
 
 export type UpdateFeasibilityFormResponseParams = {
+  trial_id: number;
+  module_id: number;
+  sent_id: number;
   responses: FeasibilityFormResponsePatchInput[];
 };
 
@@ -236,26 +243,20 @@ export type UpdateFeasibilityFormResponseResult = {
 };
 
 /**
- * Backend: PATCH /site-selection/feasibility/form/response/update/{sent_id}
+ * Backend: PATCH /site-selection/feasibility/form/response/{trial_id}/{module_id}/{sent_id}/update
  * Body: { responses: [{ question_id, response_data?, notes? }, ...] }
  * StandardResponse data: { sent_id, created_count, updated_count }
  */
 export const updateFeasibilityFormResponse = async (
-  sent_id: number,
   payload: UpdateFeasibilityFormResponseParams
 ): Promise<UpdateFeasibilityFormResponseResult> => {
   try {
-    if (!Number.isFinite(sent_id) || sent_id <= 0) {
-      throw new Error("sent_id must be a positive number");
-    }
-
-    const validated = await updateFeasibilityFormResponseSchema.validate(
-      payload
-    );
+    const { trial_id, module_id, sent_id, ...params } =
+      await updateFeasibilityFormResponseSchema.validate(payload);
 
     // PATCH semantics: only include keys explicitly provided by the caller.
     const body = {
-      responses: (validated.responses || []).map((item: any) => {
+      responses: (params.responses || []).map((item: any) => {
         const out: Record<string, any> = {
           question_id: item.question_id,
         };
@@ -270,7 +271,7 @@ export const updateFeasibilityFormResponse = async (
     };
 
     const response = await apbApiClient.patch(
-      `/site-selection/feasibility/form/response/update/${sent_id}`,
+      `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/update`,
       body
     );
 
@@ -309,6 +310,9 @@ const feasibilityFormResponseEditInputSchema = Yup.object().shape({
 
 const editFeasibilityFormResponseSchema = Yup.object()
   .shape({
+    trial_id: Yup.number().required(),
+    module_id: Yup.number().required(),
+    sent_id: Yup.number().required(),
     // PUT replace semantics: backend allows empty array to clear all responses,
     // but the key itself is required.
     responses: Yup.array()
@@ -334,6 +338,9 @@ export type FeasibilityFormResponseEditInput = {
 };
 
 export type EditFeasibilityFormResponseParams = {
+  trial_id: number;
+  module_id: number;
+  sent_id: number;
   responses: FeasibilityFormResponseEditInput[];
 };
 
@@ -344,24 +351,20 @@ export type EditFeasibilityFormResponseResult = {
 };
 
 /**
- * Backend: PUT /site-selection/feasibility/form/response/edit/{sent_id}
+ * Backend: PUT /site-selection/feasibility/form/response/{trial_id]/{module_id}/{sent_id}/edit
  * Body: { responses: [{ question_id, response_data, notes? }, ...] }
  * StandardResponse data: { sent_id, deleted_count, created_count }
  */
 export const editFeasibilityFormResponse = async (
-  sent_id: number,
   payload: EditFeasibilityFormResponseParams
 ): Promise<EditFeasibilityFormResponseResult> => {
   try {
-    if (!Number.isFinite(sent_id) || sent_id <= 0) {
-      throw new Error("sent_id must be a positive number");
-    }
-
-    const validated = await editFeasibilityFormResponseSchema.validate(payload);
+    const { trial_id, module_id, sent_id, ...params } =
+      await editFeasibilityFormResponseSchema.validate(payload);
 
     const response = await apbApiClient.put(
-      `/site-selection/feasibility/form/response/edit/${sent_id}`,
-      validated
+      `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/edit`,
+      params
     );
 
     const responseData = response.data;

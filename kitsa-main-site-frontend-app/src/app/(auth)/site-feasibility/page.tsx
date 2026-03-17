@@ -542,7 +542,10 @@ export default function SiteFeasibilityPage() {
 
           try {
             if (hasSavedResponses) {
-              await editFeasibilityFormResponse(activeSentRow.id, {
+              await editFeasibilityFormResponse({
+                trial_id: activeSentRow.trial_id,
+                module_id: activeSentRow.site_selection_id,
+                sent_id: activeSentRow.id,
                 responses,
               });
             } else {
