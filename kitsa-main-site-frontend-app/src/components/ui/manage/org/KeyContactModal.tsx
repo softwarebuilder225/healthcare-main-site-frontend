@@ -106,8 +106,8 @@ export default function KeyContactModal({
     if (isOpen && !prevIsOpenRef.current) {
       const primary = normalizeContactInfo(currentData.primary_contact_info);
       const secondary = normalizeContactInfo(currentData.secondary_contact_info);
-      setPrimaryContacts(primary.length > 0 ? primary : [emptyEntry]);
-      setSecondaryContacts(secondary.length > 0 ? secondary : [emptyEntry]);
+      setPrimaryContacts(primary);
+      setSecondaryContacts(secondary);
       setErrors({});
       setIsDirty(false);
     }
@@ -151,7 +151,6 @@ export default function KeyContactModal({
   };
 
   const removePrimary = (index: number) => {
-    if (primaryContacts.length <= 1) return;
     setPrimaryContacts((prev) => prev.filter((_, i) => i !== index));
     setIsDirty(true);
     setErrors((e) => {
@@ -164,7 +163,6 @@ export default function KeyContactModal({
   };
 
   const removeSecondary = (index: number) => {
-    if (secondaryContacts.length <= 1) return;
     setSecondaryContacts((prev) => prev.filter((_, i) => i !== index));
     setIsDirty(true);
     setErrors((e) => {
@@ -227,8 +225,8 @@ export default function KeyContactModal({
   };
 
   const handleClose = () => {
-    setPrimaryContacts([emptyEntry]);
-    setSecondaryContacts([emptyEntry]);
+    setPrimaryContacts([]);
+    setSecondaryContacts([]);
     setErrors({});
     setIsDirty(false);
     prevIsOpenRef.current = false;
@@ -328,7 +326,7 @@ export default function KeyContactModal({
                   "primary",
                   updatePrimary,
                   removePrimary,
-                  primaryContacts.length > 1
+                  true
                 )
               )}
             </div>
@@ -353,7 +351,7 @@ export default function KeyContactModal({
                   "secondary",
                   updateSecondary,
                   removeSecondary,
-                  secondaryContacts.length > 1
+                  true
                 )
               )}
             </div>
