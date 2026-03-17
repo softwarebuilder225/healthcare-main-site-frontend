@@ -172,7 +172,7 @@ export default function KScribeGeneralDocumentsPage() {
   // ---------------------------------------------------------------------------
 
   return (
-    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto flex gap-4 items-start">
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto lg:flex lg:gap-4 lg:items-start">
       {/* Main content */}
       <div className="flex-1 min-w-0">
         <MainCard
@@ -191,8 +191,8 @@ export default function KScribeGeneralDocumentsPage() {
           />
 
           {/* Tabs + action buttons */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">
+          <div className="flex flex-wrap items-center gap-y-2">
+            <nav className="flex" aria-label="Tabs">
               {tabs.map((t) => {
                 const isActive = activeTab === t.key;
                 return (
@@ -218,12 +218,11 @@ export default function KScribeGeneralDocumentsPage() {
                 );
               })}
             </nav>
-            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:shrink-0">
+            <div className="flex items-center gap-2 ml-auto">
               <Button
                 variant="secondary"
                 title="+ Add Template"
                 onClick={() => setShowAddTemplateModal(true)}
-                className="flex-1 sm:flex-none"
               />
               <Button
                 variant="primary"
@@ -235,12 +234,11 @@ export default function KScribeGeneralDocumentsPage() {
                   setSelectedDocumentToUpdate("");
                   setShowGenerateModal(true);
                 }}
-                className="flex-1 sm:flex-none"
               />
             </div>
           </div>
 
-          <section className="border border-gray-200 rounded-lg p-4 mt-4">
+          <section className="border border-gray-200 rounded-lg p-4 mt-4 overflow-x-auto">
             {activeTab === "documents" && (
               <Table
                 id="gd-documents-table"
@@ -286,6 +284,7 @@ export default function KScribeGeneralDocumentsPage() {
           stages={job.stages}
           sectionStages={job.sectionStages}
           activityFeed={job.activityFeed}
+          messageHistory={job.messageHistory}
           s3Key={job.s3Key}
           generationError={job.generationError}
           agentTimer={job.agentTimer}
@@ -296,6 +295,7 @@ export default function KScribeGeneralDocumentsPage() {
           onTryAgain={job.handleTryAgain}
           onChatChange={job.setChatInput}
           onChatSend={job.handleSendChatMessage}
+          onOpenQuestions={() => job.setShowQuestionsModal(true)}
         />
       )}
 
@@ -304,6 +304,7 @@ export default function KScribeGeneralDocumentsPage() {
         <QuestionsModal
           questions={job.awaitingQuestions}
           answers={job.questionAnswers}
+          mode={job.questionMode}
           onChangeAnswer={(idx, val) => {
             const updated = [...job.questionAnswers];
             updated[idx] = val;
