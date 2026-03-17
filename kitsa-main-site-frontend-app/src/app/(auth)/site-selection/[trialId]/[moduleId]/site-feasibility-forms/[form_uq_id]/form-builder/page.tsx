@@ -131,6 +131,12 @@ export default function SiteFeasibilityFormsBuilderPage({
 
   const [isPublishing, setIsPublishing] = useState(false);
 
+  const [publishValidationErrors, setPublishValidationErrors] = useState<
+    Array<{ stepHeading: string; fieldLabel: string; fieldType: string }>
+  >([]);
+  const [isPublishValidationModalOpen, setIsPublishValidationModalOpen] =
+    useState(false);
+
   const [isQuestionBankOpen, setIsQuestionBankOpen] = useState(false);
   const [questionBankQuestions, setQuestionBankQuestions] = useState<
     FeasibilityFormQuestionListItem[]
@@ -1596,6 +1602,50 @@ export default function SiteFeasibilityFormsBuilderPage({
     };
   }, [formUqId, formTitle]);
 
+  const validateAndPublish = async () => {
+    if (!formUqId || isPublishing) return;
+
+    const errors: Array<{
+      stepHeading: string;
+      fieldLabel: string;
+      fieldType: string;
+    }> = [];
+
+    for (const step of workflowSteps) {
+      for (const item of step.items) {
+        if (item.type === "divider") continue;
+        const opts = (availableFieldsByType[item.type] ??
+          []) as SearchableDropdownFieldOption[];
+        const isValid = opts.some((o) => o.key === item.key);
+        if (!isValid) {
+          errors.push({
+            stepHeading: step.heading || "Untitled Step",
+            fieldLabel: item.label || item.key || "(unlabelled field)",
+            fieldType: paletteTypeLabelByValue[item.type] || item.type,
+          });
+        }
+      }
+    }
+
+    if (errors.length > 0) {
+      setPublishValidationErrors(errors);
+      setIsPublishValidationModalOpen(true);
+      return;
+    }
+
+    setIsPublishing(true);
+    try {
+      await publishFeasibilityFormOrg(trialId, moduleId, formUqId);
+      router.push(
+        `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
+      );
+    } catch (err: any) {
+      console.error(err?.message || "Failed to publish feasibility form");
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
@@ -1641,6 +1691,64 @@ export default function SiteFeasibilityFormsBuilderPage({
         title={formTitle}
         steps={previewSteps}
       />
+      <FormPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        title={formTitle}
+        steps={previewSteps}
+      />
+      {isPublishValidationModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-6 py-4">
+              <div>
+                <h2 className="text-base font-semibold text-gray-900">
+                  Cannot Publish — Unlinked Fields
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  The following fields are not linked to a question bank entry.
+                  Please select an{" "}
+                  <span className="font-medium text-gray-700">
+                    Available Field
+                  </span>{" "}
+                  for each one in the properties panel, then try publishing
+                  again.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="mt-0.5 shrink-0 text-gray-400 hover:text-gray-600"
+                onClick={() => setIsPublishValidationModalOpen(false)}
+              >
+                <CloseCircleOutlined style={{ fontSize: 18 }} />
+              </button>
+            </div>
+
+            <ul className="max-h-72 overflow-y-auto divide-y divide-gray-100 px-6 py-2">
+              {publishValidationErrors.map((err, i) => (
+                <li key={i} className="py-3">
+                  <div className="text-sm font-medium text-gray-800">
+                    {err.fieldLabel}
+                  </div>
+                  <div className="mt-0.5 text-xs text-gray-500">
+                    {err.stepHeading}&nbsp;&middot;&nbsp;{err.fieldType}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex justify-end border-t border-gray-200 px-6 py-4">
+              <Button
+                title="Got it"
+                variant="primary"
+                size="default"
+                onClick={() => setIsPublishValidationModalOpen(false)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -1704,24 +1812,7 @@ export default function SiteFeasibilityFormsBuilderPage({
               disabled={
                 loading || isSavingStructure || isSavingTitle || isPublishing
               }
-              onClick={async () => {
-                if (!formUqId) return;
-                if (isPublishing) return;
-
-                setIsPublishing(true);
-                try {
-                  await publishFeasibilityFormOrg(trialId, moduleId, formUqId);
-                  router.push(
-                    `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
-                  );
-                } catch (err: any) {
-                  console.error(
-                    err?.message || "Failed to publish feasibility form"
-                  );
-                } finally {
-                  setIsPublishing(false);
-                }
-              }}
+              onClick={validateAndPublish}
             />
           </div>
         </div>
