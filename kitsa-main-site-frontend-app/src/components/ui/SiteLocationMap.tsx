@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { EditOutlined } from "@ant-design/icons";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -41,6 +41,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
+  const [webGLSupported, setWebGLSupported] = useState<boolean>(true);
 
   const validLatitude =
     latitude !== undefined && isValidLatitude(latitude) ? latitude : null;
@@ -63,6 +64,12 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
       const rect = element.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
     };
+
+    // Check WebGL support before doing anything
+    if (!mapboxgl.supported()) {
+      setWebGLSupported(false);
+      return;
+    }
 
     // Initialize map with retry logic for containers that might not be ready
     const initializeMap = () => {
@@ -211,6 +218,30 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
 
   // Determine height class
   const heightClass = height ? height : useFullHeight ? "h-full" : "h-[250px]";
+
+  // WebGL not supported fallback
+  if (!webGLSupported) {
+    return (
+      <div
+        className={`w-full ${heightClass} bg-gray-100 rounded-lg flex flex-col items-center justify-center relative group gap-1 ${className}`}
+      >
+        <p className="text-gray-500 text-sm font-medium">Map unavailable</p>
+        <p className="text-gray-400 text-xs text-center px-4">
+          Your browser or environment does not support WebGL, which is required
+          to display the map.
+        </p>
+        {onEdit && !removeButtons && (
+          <button
+            onClick={onEdit}
+            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
+            title="Edit coordinates"
+          >
+            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+          </button>
+        )}
+      </div>
+    );
+  }
 
   // Error state
   if (!validLatitude || !validLongitude) {
