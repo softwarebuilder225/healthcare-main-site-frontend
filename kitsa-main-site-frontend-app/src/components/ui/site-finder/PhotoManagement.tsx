@@ -44,6 +44,7 @@ interface SortablePhotoItemProps {
   photo: SiteProfilePhoto;
   index: number;
   isDeleting: boolean;
+  isDragDisabled: boolean;
   onDelete: (photoId: string | number) => Promise<void>;
 }
 
@@ -51,6 +52,7 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
   photo,
   index,
   isDeleting,
+  isDragDisabled,
   onDelete,
 }) => {
   const id = String(photo.photo_id ?? index);
@@ -61,7 +63,7 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({ id, disabled: isDragDisabled });
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -74,9 +76,13 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className="relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden cursor-grab active:cursor-grabbing"
+      className={`relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden ${
+        isDragDisabled
+          ? "cursor-not-allowed"
+          : "cursor-grab active:cursor-grabbing"
+      }`}
       {...attributes}
-      {...listeners}
+      {...(isDragDisabled ? {} : listeners)}
     >
       <ProfileImage
         src={photo.medium_url || photo.thumbnail_url || ""}
@@ -162,6 +168,7 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [orderedPhotos, setOrderedPhotos] =
     useState<SiteProfilePhoto[]>(photos);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Keep orderedPhotos in sync when photos prop changes
   React.useEffect(() => {
@@ -174,7 +181,7 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
     })
   );
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
@@ -188,8 +195,17 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
     if (oldIndex === -1 || newIndex === -1) return;
 
     const newOrder = arrayMove(orderedPhotos, oldIndex, newIndex);
-    setOrderedPhotos(newOrder);
-    onReorder?.(newOrder.map((p) => p.id));
+    setOrderedPhotos(newOrder); // optimistic update
+
+    try {
+      setIsSaving(true);
+      await onReorder?.(newOrder.map((p) => p.id));
+    } catch {
+      showErrorToast("Failed to save photo order");
+      setOrderedPhotos(orderedPhotos); // revert on error
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -228,11 +244,25 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
 
   const sortableIds = orderedPhotos.map((p, i) => String(p.photo_id ?? i));
   const canAddMore = orderedPhotos.length < maxPhotos;
+  const isDragDisabled = isUploading || isSaving;
 
   return (
     <div className="w-full">
       {/* Header — action buttons aligned right */}
-      <div className="flex justify-end mb-4 gap-2">
+      <div className="flex justify-end items-center mb-4 gap-2">
+        {/* Saving indicator */}
+        {isSaving && (
+          <span className="flex items-center gap-1.5 text-xs text-gray-400">
+            <Spin size="small" />
+            Saving...
+          </span>
+        )}
+        {isUploading && (
+          <span className="flex items-center gap-1.5 text-xs text-gray-400">
+            <Spin size="small" />
+            Uploading...
+          </span>
+        )}
         {orderedPhotos.length > 0 && onDeleteAll && (
           <Button
             title="Delete All"
@@ -241,7 +271,7 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
             onClick={onDeleteAll}
             startIcon={<DeleteOutlined />}
             className="text-red-600 hover:text-red-700"
-            disabled={isDeleting}
+            disabled={isDeleting || isSaving || isUploading}
           />
         )}
       </div>
@@ -266,6 +296,7 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
                   photo={photo}
                   index={index}
                   isDeleting={isDeleting}
+                  isDragDisabled={isDragDisabled}
                   onDelete={onDelete}
                 />
               ))}
@@ -273,7 +304,7 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
               {/* Inline Add Photo button at the end */}
               {canAddMore && (
                 <AddPhotoButton
-                  disabled={isUploading}
+                  disabled={isUploading || isSaving}
                   isUploading={isUploading}
                   uploadLabel={uploadLabel}
                   onChange={handleFileSelect}
