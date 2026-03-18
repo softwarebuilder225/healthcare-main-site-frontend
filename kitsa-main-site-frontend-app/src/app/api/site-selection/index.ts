@@ -943,7 +943,7 @@ export interface FeasibilityFormSentListItem {
   id: number;
   form_uq_id: string;
   site_selection_id?: number | null;
-  sender_org_info?: {
+  response_org_info?: {
     org_id: number;
     org_uq_id: string;
     org_name: string;
@@ -960,10 +960,11 @@ export interface FeasibilityFormSentListItem {
   score?: number | null;
   tags: string[];
   notes?: string | null;
-  trial_id?: string | null;
+  trial_id?: number | null;
   version_name?: string | null;
   trial_title?: string | null;
   conditions?: string[] | null;
+  sponsors?: string[] | null;
   trial_info?: string | null;
   created_at: string; // ISO
   updated_at: string; // ISO

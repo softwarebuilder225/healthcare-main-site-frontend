@@ -4,11 +4,15 @@ import { apbApiClient } from "@/app/api/client";
 
 const getFeasibilityFormResponseSchema = Yup.object().shape({
   sent_id: Yup.number().integer().min(1).required(),
+  trial_id: Yup.number().integer().min(1).required(),
+  module_id: Yup.number().integer().min(1).required(),
   include_questions: Yup.boolean().optional().default(false),
 });
 
 export type GetFeasibilityFormResponseParams = {
   sent_id: number;
+  trial_id: number;
+  module_id: number;
   include_questions?: boolean;
 };
 
@@ -37,7 +41,7 @@ export type FeasibilityFormResponseGetPayload = {
 };
 
 /**
- * Backend: GET /site-selection/feasibility/form/response/get/{sent_id}
+ * Backend: GET /site-selection/feasibility/form/response/{trial_id}/{module_id}/{sent_id}/get
  * Query: include_questions (boolean)
  * StandardResponse data: { responses: FeasibilityFormResponseGetPayload }
  */
@@ -48,7 +52,7 @@ export const getFeasibilityFormResponse = async (
     const validated = await getFeasibilityFormResponseSchema.validate(params);
 
     const response = await apbApiClient.get(
-      `/site-selection/feasibility/form/response/get/${validated.sent_id}`,
+      `/site-selection/feasibility/form/response/${validated.trial_id}/${validated.module_id}/${validated.sent_id}/get`,
       {
         params: {
           include_questions: validated.include_questions ?? false,
@@ -92,7 +96,12 @@ const feasibilityFormResponseInputSchema = Yup.object().shape({
 const addFeasibilityFormResponseSchema = Yup.object()
   .shape({
     sent_id: Yup.number().integer().min(1).required(),
-    responses: Yup.array().of(feasibilityFormResponseInputSchema).required().min(1),
+    trial_id: Yup.number().integer().min(1).required(),
+    module_id: Yup.number().integer().min(1).required(),
+    responses: Yup.array()
+      .of(feasibilityFormResponseInputSchema)
+      .required()
+      .min(1),
     mark_submitted: Yup.boolean().optional().default(true),
   })
   .test(
@@ -100,7 +109,9 @@ const addFeasibilityFormResponseSchema = Yup.object()
     "Duplicate question_id values in payload",
     (value) => {
       const items = value?.responses || [];
-      const ids = items.map((r: any) => String(r?.question_id ?? "").trim()).filter(Boolean);
+      const ids = items
+        .map((r: any) => String(r?.question_id ?? "").trim())
+        .filter(Boolean);
       return new Set(ids).size === ids.length;
     }
   );
@@ -112,6 +123,8 @@ export type FeasibilityFormResponseInput = {
 };
 
 export type AddFeasibilityFormResponseParams = {
+  trial_id: number;
+  module_id: number;
   sent_id: number;
   responses: FeasibilityFormResponseInput[];
   mark_submitted?: boolean;
@@ -125,7 +138,7 @@ export type AddFeasibilityFormResponseResult = {
 };
 
 /**
- * Backend: POST /site-selection/feasibility/form/response/add
+ * Backend: POST /site-selection/feasibility/form/response/{trial_id}/{module_id}/{sent_id}/add
  * Body: { sent_id, responses, mark_submitted }
  * StandardResponse data: { sent_id, created_count, updated_count, updated_sent_fields }
  */
@@ -133,11 +146,12 @@ export const addFeasibilityFormResponse = async (
   payload: AddFeasibilityFormResponseParams
 ): Promise<AddFeasibilityFormResponseResult> => {
   try {
-    const validated = await addFeasibilityFormResponseSchema.validate(payload);
+    const { trial_id, module_id, sent_id, ...params } =
+      await addFeasibilityFormResponseSchema.validate(payload);
 
     const response = await apbApiClient.post(
-      "/site-selection/feasibility/form/response/add",
-      validated
+      `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/add`,
+      params
     );
 
     const responseData = response.data;
@@ -148,7 +162,9 @@ export const addFeasibilityFormResponse = async (
       );
     }
 
-    const result = responseData?.data as AddFeasibilityFormResponseResult | undefined;
+    const result = responseData?.data as
+      | AddFeasibilityFormResponseResult
+      | undefined;
     if (!result) {
       throw new Error("Feasibility form save result payload missing");
     }
@@ -186,6 +202,10 @@ const feasibilityFormResponsePatchInputSchema = Yup.object()
 
 const updateFeasibilityFormResponseSchema = Yup.object()
   .shape({
+    trial_id: Yup.number().integer().min(1).required(),
+    module_id: Yup.number().integer().min(1).required(),
+    sent_id: Yup.number().integer().min(1).required(),
+    // PATCH semantics: backend requires at least one response to update, and the key itself is required.
     responses: Yup.array()
       .of(feasibilityFormResponsePatchInputSchema)
       .required()
@@ -210,6 +230,9 @@ export type FeasibilityFormResponsePatchInput = {
 };
 
 export type UpdateFeasibilityFormResponseParams = {
+  trial_id: number;
+  module_id: number;
+  sent_id: number;
   responses: FeasibilityFormResponsePatchInput[];
 };
 
@@ -220,24 +243,20 @@ export type UpdateFeasibilityFormResponseResult = {
 };
 
 /**
- * Backend: PATCH /site-selection/feasibility/form/response/update/{sent_id}
+ * Backend: PATCH /site-selection/feasibility/form/response/{trial_id}/{module_id}/{sent_id}/update
  * Body: { responses: [{ question_id, response_data?, notes? }, ...] }
  * StandardResponse data: { sent_id, created_count, updated_count }
  */
 export const updateFeasibilityFormResponse = async (
-  sent_id: number,
   payload: UpdateFeasibilityFormResponseParams
 ): Promise<UpdateFeasibilityFormResponseResult> => {
   try {
-    if (!Number.isFinite(sent_id) || sent_id <= 0) {
-      throw new Error("sent_id must be a positive number");
-    }
-
-    const validated = await updateFeasibilityFormResponseSchema.validate(payload);
+    const { trial_id, module_id, sent_id, ...params } =
+      await updateFeasibilityFormResponseSchema.validate(payload);
 
     // PATCH semantics: only include keys explicitly provided by the caller.
     const body = {
-      responses: (validated.responses || []).map((item: any) => {
+      responses: (params.responses || []).map((item: any) => {
         const out: Record<string, any> = {
           question_id: item.question_id,
         };
@@ -252,7 +271,7 @@ export const updateFeasibilityFormResponse = async (
     };
 
     const response = await apbApiClient.patch(
-      `/site-selection/feasibility/form/response/update/${sent_id}`,
+      `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/update`,
       body
     );
 
@@ -291,9 +310,14 @@ const feasibilityFormResponseEditInputSchema = Yup.object().shape({
 
 const editFeasibilityFormResponseSchema = Yup.object()
   .shape({
+    trial_id: Yup.number().required(),
+    module_id: Yup.number().required(),
+    sent_id: Yup.number().required(),
     // PUT replace semantics: backend allows empty array to clear all responses,
     // but the key itself is required.
-    responses: Yup.array().of(feasibilityFormResponseEditInputSchema).required(),
+    responses: Yup.array()
+      .of(feasibilityFormResponseEditInputSchema)
+      .required(),
   })
   .test(
     "unique-question-ids",
@@ -314,6 +338,9 @@ export type FeasibilityFormResponseEditInput = {
 };
 
 export type EditFeasibilityFormResponseParams = {
+  trial_id: number;
+  module_id: number;
+  sent_id: number;
   responses: FeasibilityFormResponseEditInput[];
 };
 
@@ -324,24 +351,20 @@ export type EditFeasibilityFormResponseResult = {
 };
 
 /**
- * Backend: PUT /site-selection/feasibility/form/response/edit/{sent_id}
+ * Backend: PUT /site-selection/feasibility/form/response/{trial_id]/{module_id}/{sent_id}/edit
  * Body: { responses: [{ question_id, response_data, notes? }, ...] }
  * StandardResponse data: { sent_id, deleted_count, created_count }
  */
 export const editFeasibilityFormResponse = async (
-  sent_id: number,
   payload: EditFeasibilityFormResponseParams
 ): Promise<EditFeasibilityFormResponseResult> => {
   try {
-    if (!Number.isFinite(sent_id) || sent_id <= 0) {
-      throw new Error("sent_id must be a positive number");
-    }
-
-    const validated = await editFeasibilityFormResponseSchema.validate(payload);
+    const { trial_id, module_id, sent_id, ...params } =
+      await editFeasibilityFormResponseSchema.validate(payload);
 
     const response = await apbApiClient.put(
-      `/site-selection/feasibility/form/response/edit/${sent_id}`,
-      validated
+      `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/edit`,
+      params
     );
 
     const responseData = response.data;
