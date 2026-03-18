@@ -1,61 +1,207 @@
 "use client";
 import React, { useState } from "react";
 import {
-  DeleteOutlined,
+  CloseOutlined,
   PlusOutlined,
   UploadOutlined,
   CameraOutlined,
-  StarOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  rectSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import Button from "@/components/ui/Button";
 import ProfileImage from "@/components/ui/ProfileImage";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
 
-interface Photo {
-  photo_id?: string | number;
-  medium_url?: string;
-  thumbnail_url?: string;
-  title?: string;
-  is_primary?: boolean;
-}
-
 interface PhotoManagementProps {
-  photos: Photo[];
+  photos: SiteProfilePhoto[];
   maxPhotos?: number;
   onUpload: (files: File[]) => Promise<void>;
   onDelete: (photoId: string | number) => Promise<void>;
-  onSetPrimary?: (photoId: string | number) => Promise<void>;
+  onReorder?: (photos: number[]) => Promise<void>;
   onDeleteAll?: () => Promise<void>;
   isUploading?: boolean;
   isDeleting?: boolean;
-  isSettingPrimary?: boolean;
   uploadLabel?: string;
 }
 
+// --- Sortable Photo Item ---
+interface SortablePhotoItemProps {
+  photo: SiteProfilePhoto;
+  index: number;
+  isDeleting: boolean;
+  onDelete: (photoId: string | number) => Promise<void>;
+}
+
+const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
+  photo,
+  index,
+  isDeleting,
+  onDelete,
+}) => {
+  const id = String(photo.photo_id ?? index);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden cursor-grab active:cursor-grabbing"
+      {...attributes}
+      {...listeners}
+    >
+      <ProfileImage
+        src={photo.medium_url || photo.thumbnail_url || ""}
+        alt={photo.title || `Photo ${index + 1}`}
+        fallbackSrc="/images/profile.png"
+        className="w-full h-full object-cover"
+      />
+
+      {/* Primary badge — first photo only */}
+      {index === 0 && (
+        <div className="absolute top-1 left-1 bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded pointer-events-none">
+          Primary
+        </div>
+      )}
+
+      {/* Delete button — top-right corner, visible on hover */}
+      <button
+        className="absolute top-1 right-1 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-opacity-80 z-10"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(photo.photo_id!);
+        }}
+        disabled={isDeleting}
+        onPointerDown={(e) => e.stopPropagation()} // prevent drag on button click
+      >
+        <CloseOutlined style={{ fontSize: 11 }} />
+      </button>
+    </div>
+  );
+};
+
+// --- Add Photo Button Item ---
+interface AddPhotoButtonProps {
+  disabled: boolean;
+  isUploading: boolean;
+  uploadLabel: string;
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+const AddPhotoButton: React.FC<AddPhotoButtonProps> = ({
+  disabled,
+  uploadLabel,
+  onChange,
+}) => (
+  <div className="flex-shrink-0 w-32 h-32">
+    <input
+      type="file"
+      id="photo-upload-inline"
+      multiple
+      accept="image/*"
+      onChange={onChange}
+      disabled={disabled}
+      className="hidden"
+    />
+    <label
+      htmlFor="photo-upload-inline"
+      className={`w-full h-full flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed text-sm transition-colors
+        ${
+          disabled
+            ? "border-gray-200 text-gray-300 cursor-not-allowed"
+            : "border-blue-300 text-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50"
+        }`}
+    >
+      <PlusOutlined style={{ fontSize: 20 }} />
+      <span className="text-xs text-center px-1">{uploadLabel}</span>
+    </label>
+  </div>
+);
+
+// --- Main Component ---
 export const PhotoManagement: React.FC<PhotoManagementProps> = ({
   photos = [],
   maxPhotos = 10,
   onUpload,
   onDelete,
-  onSetPrimary,
+  onReorder,
   onDeleteAll,
   isUploading = false,
   isDeleting = false,
-  isSettingPrimary = false,
-  uploadLabel = "Add Photos",
+  uploadLabel = "Add Photo",
 }) => {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [orderedPhotos, setOrderedPhotos] =
+    useState<SiteProfilePhoto[]>(photos);
+
+  // Keep orderedPhotos in sync when photos prop changes
+  React.useEffect(() => {
+    setOrderedPhotos(photos);
+  }, [photos]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 5 },
+    })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = orderedPhotos.findIndex(
+      (p, i) => String(p.photo_id ?? i) === active.id
+    );
+    const newIndex = orderedPhotos.findIndex(
+      (p, i) => String(p.photo_id ?? i) === over.id
+    );
+
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const newOrder = arrayMove(orderedPhotos, oldIndex, newIndex);
+    setOrderedPhotos(newOrder);
+    onReorder?.(newOrder.map((p) => p.id));
+  };
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
+    // Reset input so same files can be re-selected
+    event.target.value = "";
     if (!files.length) return;
 
-    const totalPhotos = photos.length + files.length;
+    const totalPhotos = orderedPhotos.length + files.length;
     if (totalPhotos > maxPhotos) {
       showErrorToast(
-        `You can upload a maximum of ${maxPhotos} photos. You currently have ${photos.length}.`
+        `You can upload a maximum of ${maxPhotos} photos. You currently have ${orderedPhotos.length}.`
       );
       return;
     }
@@ -80,97 +226,65 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
     setShowUploadModal(false);
   };
 
+  const sortableIds = orderedPhotos.map((p, i) => String(p.photo_id ?? i));
+  const canAddMore = orderedPhotos.length < maxPhotos;
+
   return (
     <div className="w-full">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-medium text-gray-800">
-          Photos ({photos.length}/{maxPhotos})
-        </h3>
-        <div className="flex gap-2">
-          <input
-            type="file"
-            id="photo-upload"
-            multiple
-            accept="image/*"
-            onChange={handleFileSelect}
-            disabled={photos.length >= maxPhotos || isUploading}
-            className="hidden"
+      {/* Header — action buttons aligned right */}
+      <div className="flex justify-end mb-4 gap-2">
+        {orderedPhotos.length > 0 && onDeleteAll && (
+          <Button
+            title="Delete All"
+            variant="tertiary"
+            size="medium"
+            onClick={onDeleteAll}
+            startIcon={<DeleteOutlined />}
+            className="text-red-600 hover:text-red-700"
+            disabled={isDeleting}
           />
-          <label
-            htmlFor="photo-upload"
-            className={`flex items-center gap-2 px-4 py-2 text-white shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] rounded-[26px] text-sm cursor-pointer ${photos.length >= maxPhotos || isUploading
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-[#007BFF] hover:bg-[#1677ff]"
-              }`}
-          >
-            <PlusOutlined />
-            {photos.length >= maxPhotos
-              ? `Max Photos (${maxPhotos}/${maxPhotos})`
-              : uploadLabel}
-          </label>
-          {photos.length > 0 && onDeleteAll && (
-            <Button
-              title="Delete All"
-              variant="tertiary"
-              size="medium"
-              onClick={onDeleteAll}
-              startIcon={<DeleteOutlined />}
-              className="text-red-600 hover:text-red-700"
-              disabled={isDeleting}
-            />
-          )}
-        </div>
+        )}
       </div>
 
-      {photos.length === 0 ? (
+      {/* Photo grid */}
+      {orderedPhotos.length === 0 && !canAddMore ? (
         <div className="text-center py-8 text-gray-500">
           <CameraOutlined className="text-4xl mb-2" />
           <p>No photos uploaded yet</p>
         </div>
       ) : (
-        <div className="flex gap-2 overflow-x-auto pb-2">
-          {photos.map((photo: any, index: number) => (
-            <div
-              key={photo.photo_id || index}
-              className="relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden"
-            >
-              <ProfileImage
-                src={photo.medium_url || photo.thumbnail_url || ""}
-                alt={photo.title || `Photo ${index + 1}`}
-                fallbackSrc="/images/profile.png"
-                className="w-full h-full object-cover"
-              />
-              {photo.is_primary && (
-                <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
-                  Primary
-                </div>
-              )}
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-                {!photo.is_primary && onSetPrimary && (
-                  <Button
-                    title="Make as Primary"
-                    variant="tertiary"
-                    size="small"
-                    onClick={() => onSetPrimary(photo.photo_id)}
-                    className="bg-blue-600 text-white hover:bg-blue-700"
-                    disabled={isSettingPrimary || isDeleting}
-                  />
-                )}
-                <Button
-                  title="Delete"
-                  variant="tertiary"
-                  size="small"
-                  onClick={() => onDelete(photo.photo_id)}
-                  className="bg-red-600 text-white hover:bg-red-700"
-                  disabled={isDeleting || isSettingPrimary}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
+            <div className="flex flex-wrap gap-2">
+              {orderedPhotos.map((photo, index) => (
+                <SortablePhotoItem
+                  key={String(photo.photo_id ?? index)}
+                  photo={photo}
+                  index={index}
+                  isDeleting={isDeleting}
+                  onDelete={onDelete}
                 />
-              </div>
+              ))}
+
+              {/* Inline Add Photo button at the end */}
+              {canAddMore && (
+                <AddPhotoButton
+                  disabled={isUploading}
+                  isUploading={isUploading}
+                  uploadLabel={uploadLabel}
+                  onChange={handleFileSelect}
+                />
+              )}
             </div>
-          ))}
-        </div>
+          </SortableContext>
+        </DndContext>
       )}
 
-      {/* Upload Modal */}
+      {/* Upload confirmation modal */}
       {showUploadModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">

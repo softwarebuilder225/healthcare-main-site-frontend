@@ -8,12 +8,13 @@ import Spin from "@/components/ui/Spin";
 interface EditPhotosModalProps {
   isOpen: boolean;
   onClose: () => void;
-  photos?: any[];
+  photos?: SiteProfilePhoto[];
   maxPhotos?: number;
   onUploadPhotos?: (files: File[]) => Promise<void>;
   onDeletePhoto?: (photoId: string | number) => Promise<void>;
   onSetPrimaryPhoto?: (photoId: string | number) => Promise<void>;
   onDeleteAllPhotos?: () => Promise<void>;
+  onReorderPhotos?: (photos: number[]) => Promise<void>;
   isUploadingPhotos?: boolean;
   isDeletingPhotos?: boolean;
   isSettingPrimary?: boolean;
@@ -28,6 +29,7 @@ export default function EditPhotosModal({
   onDeletePhoto,
   onSetPrimaryPhoto,
   onDeleteAllPhotos,
+  onReorderPhotos,
   isUploadingPhotos = false,
   isDeletingPhotos = false,
   isSettingPrimary = false,
@@ -55,11 +57,12 @@ export default function EditPhotosModal({
               maxPhotos={maxPhotos}
               onUpload={onUploadPhotos}
               onDelete={onDeletePhoto || (() => Promise.resolve())}
-              onSetPrimary={onSetPrimaryPhoto}
+              onReorder={onReorderPhotos || (() => Promise.resolve())}
+              // onSetPrimary={onSetPrimaryPhoto}
               onDeleteAll={onDeleteAllPhotos}
               isUploading={isUploadingPhotos}
               isDeleting={isDeletingPhotos}
-              isSettingPrimary={isSettingPrimary}
+              // isSettingPrimary={isSettingPrimary}
             />
           )}
         </div>
