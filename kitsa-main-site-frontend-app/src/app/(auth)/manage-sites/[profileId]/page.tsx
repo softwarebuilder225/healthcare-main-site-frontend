@@ -695,7 +695,6 @@ export default function SiteManagePage() {
 
   const handleReorderPhotos = async (orderedPhotoIds: number[]) => {
     try {
-      setIsUploadingPhotos(true);
       const responseData = await reorderSitePhotos({
         profile_id: String(profileId),
         photo_ids: orderedPhotoIds,
@@ -709,8 +708,6 @@ export default function SiteManagePage() {
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to reorder photos.");
-    } finally {
-      setIsUploadingPhotos(false);
     }
   };
 
