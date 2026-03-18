@@ -5,7 +5,6 @@ import { Icon } from "@iconify/react";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
-import SiteImageSlider from "@/components/ui/SiteImageSlider";
 import Spin from "@/components/ui/Spin";
 import { syncSitesGoogleMaps } from "@/app/api/profiles/common/google_maps/sync";
 
@@ -25,7 +24,6 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   onSyncComplete,
 }) => {
   const [selectedPhotos, setSelectedPhotos] = useState<Set<string>>(new Set());
-  const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
@@ -52,7 +50,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   useEffect(() => {
     if (isOpen && data) {
       const photos = data.photos_sample || [];
-      // Select first 10 photos (or all if less than 10)
+      // Select first 10 photos by default
       const photosToSelect = photos.slice(0, 10);
       const defaultSelection = new Set<string>(
         photosToSelect.map(
@@ -60,7 +58,6 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
         )
       );
       setSelectedPhotos(defaultSelection);
-      setThumbnailStartIndex(0);
     }
   }, [isOpen, data]);
 
@@ -117,23 +114,16 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
     });
   };
 
-  // Handle thumbnail navigation
-  const handleThumbnailPrev = () => {
-    setThumbnailStartIndex((prev) => Math.max(0, prev - 1));
+  const handleSelectAll = () => {
+    const allIds = new Set<string>(
+      photos.map((photo: any, index: number) => photo.photo_id || `photo-${index}`)
+    );
+    setSelectedPhotos(allIds);
   };
 
-  const handleThumbnailNext = () => {
-    const maxStart = Math.max(0, photos.length - 5);
-    setThumbnailStartIndex((prev) => Math.min(maxStart, prev + 1));
+  const handleDeselectAll = () => {
+    setSelectedPhotos(new Set());
   };
-
-  // Get visible thumbnails (5 at a time)
-  const visibleThumbnails = photos.slice(
-    thumbnailStartIndex,
-    thumbnailStartIndex + 5
-  );
-  const canGoPrev = thumbnailStartIndex > 0;
-  const canGoNext = thumbnailStartIndex + 5 < photos.length;
 
   // Handle confirm
   const handleConfirm = async () => {
@@ -201,111 +191,93 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 space-y-6">
-          {/* Main Photo Slider */}
+          {/* Photo Selection Grid */}
           {photos.length > 0 && (
-            <>
-              <div className="w-full" style={{ height: "300px" }}>
-                <SiteImageSlider siteName={data.name} photos={photos} />
-              </div>
-
-              {/* Thumbnail Slider */}
-              <div className="w-full">
-                <div className="relative">
-                  {/* Navigation Buttons */}
-                  {photos.length > 5 && (
-                    <>
-                      <button
-                        onClick={handleThumbnailPrev}
-                        disabled={!canGoPrev}
-                        className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
-                          canGoPrev
-                            ? "hover:bg-gray-50 cursor-pointer"
-                            : "opacity-50 cursor-not-allowed"
-                        }`}
-                        aria-label="Previous thumbnails"
-                      >
-                        <Icon
-                          icon="tabler:chevron-left"
-                          className="w-5 h-5 text-gray-700"
-                        />
-                      </button>
-                      <button
-                        onClick={handleThumbnailNext}
-                        disabled={!canGoNext}
-                        className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
-                          canGoNext
-                            ? "hover:bg-gray-50 cursor-pointer"
-                            : "opacity-50 cursor-not-allowed"
-                        }`}
-                        aria-label="Next thumbnails"
-                      >
-                        <Icon
-                          icon="tabler:chevron-right"
-                          className="w-5 h-5 text-gray-700"
-                        />
-                      </button>
-                    </>
-                  )}
-
-                  {/* Thumbnail Grid */}
-                  <div className="grid grid-cols-5 gap-2 px-8">
-                    {visibleThumbnails.map((photo: any, index: number) => {
-                      const photoId =
-                        photo.photo_id ||
-                        `photo-${thumbnailStartIndex + index}`;
-                      const isSelected = selectedPhotos.has(photoId);
-                      const imageUrl =
-                        photo.photo_url_large || photo.photo_url || "";
-
-                      return (
-                        <div
-                          key={photoId}
-                          className="relative group cursor-pointer"
-                          onClick={() => togglePhotoSelection(photoId)}
-                        >
-                          <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent group-hover:border-blue-500 transition-all">
-                            {imageUrl ? (
-                              <img
-                                src={imageUrl}
-                                alt={`Thumbnail ${index + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full bg-gray-200" />
-                            )}
-                          </div>
-                          {/* Checkmark Circle */}
-                          <div
-                            className={`absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                              isSelected
-                                ? "bg-blue-600 opacity-100"
-                                : "bg-white/90 border-2 border-gray-400 opacity-0 group-hover:opacity-100"
-                            }`}
-                          >
-                            {isSelected && (
-                              <Icon
-                                icon="tabler:check"
-                                className="w-4 h-4 text-white"
-                              />
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+            <div>
+              {/* Section header with controls */}
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="text-base font-semibold text-gray-800">
+                    Select Photos to Import
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {selectedPhotos.size} of {photos.length} photo
+                    {photos.length !== 1 ? "s" : ""} selected — only selected
+                    photos will replace your current site photos.
+                  </p>
                 </div>
-
-                {/* Import Text */}
-                {selectedPhotos.size > 0 && (
-                  <div className="flex justify-center mt-4">
-                    <p className="text-sm text-gray-700">
-                      Importing {selectedPhotos.size} photo
-                      {selectedPhotos.size > 1 ? "s" : ""}
-                    </p>
-                  </div>
-                )}
+                <div className="flex gap-2 flex-shrink-0">
+                  <button
+                    onClick={handleSelectAll}
+                    className="text-xs text-blue-600 hover:text-blue-800 font-medium underline"
+                  >
+                    Select all
+                  </button>
+                  <span className="text-gray-300">|</span>
+                  <button
+                    onClick={handleDeselectAll}
+                    className="text-xs text-gray-500 hover:text-gray-700 font-medium underline"
+                  >
+                    Deselect all
+                  </button>
+                </div>
               </div>
-            </>
+
+              {/* Photo grid */}
+              <div className="grid grid-cols-4 gap-2">
+                {photos.map((photo: any, index: number) => {
+                  const photoId = photo.photo_id || `photo-${index}`;
+                  const isSelected = selectedPhotos.has(photoId);
+                  const imageUrl =
+                    photo.photo_url_large || photo.photo_url || "";
+
+                  return (
+                    <div
+                      key={photoId}
+                      className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
+                        isSelected
+                          ? "border-blue-500 ring-2 ring-blue-300"
+                          : "border-gray-200 hover:border-gray-400"
+                      }`}
+                      onClick={() => togglePhotoSelection(photoId)}
+                    >
+                      <div className="aspect-square">
+                        {imageUrl ? (
+                          <img
+                            src={imageUrl}
+                            alt={`Photo ${index + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gray-200" />
+                        )}
+                      </div>
+
+                      {/* Always-visible checkbox */}
+                      <div
+                        className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${
+                          isSelected
+                            ? "bg-blue-600 border-blue-600"
+                            : "bg-white/80 border-gray-400"
+                        }`}
+                      >
+                        {isSelected && (
+                          <Icon
+                            icon="tabler:check"
+                            className="w-3 h-3 text-white"
+                          />
+                        )}
+                      </div>
+
+                      {/* Dim overlay for deselected */}
+                      {!isSelected && (
+                        <div className="absolute inset-0 bg-black/30 transition-all" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {/* Map and Contact Info Layout */}

@@ -39,11 +39,21 @@ const Photos: React.FC<PhotosProps> = ({
     );
   }, [latitude, longitude]);
 
-  // Prepare slider items: photos first, then map (if coordinates exist)
+  // Prepare slider items: map first (always visible), then photos
   const sliderItems = useMemo(() => {
     const items: any[] = [];
 
-    // Add photos first
+    // Map is always the first/default slide if coordinates exist
+    if (hasValidCoordinates) {
+      items.push({
+        type: "map",
+        latitude,
+        longitude,
+        siteName,
+      });
+    }
+
+    // Photos follow the map
     if (photos && photos.length > 0) {
       photos.forEach((photo: any) => {
         items.push({
@@ -57,22 +67,17 @@ const Photos: React.FC<PhotosProps> = ({
       });
     }
 
-    // Add map as last item if coordinates exist
-    if (hasValidCoordinates) {
-      items.push({
-        type: "map",
-        latitude,
-        longitude,
-        siteName,
-      });
-    }
-
     return items;
   }, [hasValidCoordinates, latitude, longitude, siteName, photos]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Reset to first slide (map) whenever the item list changes
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [sliderItems.length]);
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prevIndex) =>
