@@ -41,13 +41,17 @@ import {
   deleteAllSitePhotos,
   uploadSitePhotos,
   setSitePhotoPrimary,
+  reorderSitePhotos,
 } from "@/app/api/profiles/sites/photos";
 import {
   getSiteQADefinitions,
   getSiteDetailQA,
   updateSiteQA,
 } from "@/app/api/profiles/sites/qa";
-import { manageSiteTrials, addSiteTrial } from "@/app/api/profiles/sites/trials";
+import {
+  manageSiteTrials,
+  addSiteTrial,
+} from "@/app/api/profiles/sites/trials";
 import { fetchSitesGoogleMaps } from "@/app/api/profiles/common/google_maps/fetch";
 
 import {
@@ -82,7 +86,7 @@ export default function SiteManagePage() {
   const [isInfrastructureModalOpen, setIsInfrastructureModalOpen] =
     useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
-  const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
+  const [orgPhotos, setOrgPhotos] = useState<SiteProfilePhoto[]>([]);
   const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
   const [isDeleteAllPhotosModalOpen, setIsDeleteAllPhotosModalOpen] =
     useState(false);
@@ -283,7 +287,7 @@ export default function SiteManagePage() {
         // Preserve existing recruitment_status if it exists (not null/undefined)
         recruitment_status:
           trial.recruitment_status &&
-            typeof trial.recruitment_status === "string"
+          typeof trial.recruitment_status === "string"
             ? trial.recruitment_status
             : undefined,
       });
@@ -294,18 +298,19 @@ export default function SiteManagePage() {
           prev.map((t) =>
             t.nct_id === trial.nct_id
               ? {
-                ...t,
-                is_visible: response.data.is_visible ?? newVisibility,
-                recruitment_status:
-                  response.data.recruitment_status ?? t.recruitment_status,
-              }
+                  ...t,
+                  is_visible: response.data.is_visible ?? newVisibility,
+                  recruitment_status:
+                    response.data.recruitment_status ?? t.recruitment_status,
+                }
               : t
           )
         );
       }
 
       showSuccessToast(
-        `Trial visibility ${newVisibility ? "enabled" : "disabled"
+        `Trial visibility ${
+          newVisibility ? "enabled" : "disabled"
         } successfully!`
       );
     } catch (error: any) {
@@ -386,11 +391,11 @@ export default function SiteManagePage() {
           prev.map((t) =>
             t.nct_id === trial.nct_id
               ? {
-                ...t,
-                recruitment_status:
-                  response.data.recruitment_status ?? enumStatus,
-                is_visible: response.data.is_visible ?? t.is_visible,
-              }
+                  ...t,
+                  recruitment_status:
+                    response.data.recruitment_status ?? enumStatus,
+                  is_visible: response.data.is_visible ?? t.is_visible,
+                }
               : t
           )
         );
@@ -400,7 +405,7 @@ export default function SiteManagePage() {
     } catch (error: any) {
       showErrorToast(
         error?.message ||
-        "Failed to update recruitment status. Please try again."
+          "Failed to update recruitment status. Please try again."
       );
     } finally {
       // Clear loading state
@@ -490,16 +495,16 @@ export default function SiteManagePage() {
           locations: prev.locations?.map((loc: any, idx: number) =>
             idx === 0
               ? {
-                ...loc,
-                address: updates.address?.address,
-                address2: updates.address?.address2,
-                city: updates.address?.city,
-                state: updates.address?.state,
-                zip: updates.address?.zip,
-                country: updates.address?.country,
-                latitude: updates.address?.latitude,
-                longitude: updates.address?.longitude,
-              }
+                  ...loc,
+                  address: updates.address?.address,
+                  address2: updates.address?.address2,
+                  city: updates.address?.city,
+                  state: updates.address?.state,
+                  zip: updates.address?.zip,
+                  country: updates.address?.country,
+                  latitude: updates.address?.latitude,
+                  longitude: updates.address?.longitude,
+                }
               : loc
           ),
         }));
@@ -510,7 +515,10 @@ export default function SiteManagePage() {
         await updateSiteContact(String(profileId), {
           website_url: updates.contact.website_url,
           phone: updates.contact.phone,
-          email: updates.contact.email === "" || updates.contact.email === undefined ? null : updates.contact.email,
+          email:
+            updates.contact.email === "" || updates.contact.email === undefined
+              ? null
+              : updates.contact.email,
           primary_contact_info: siteDetails.primary_contact_info || {},
           secondary_contact_info: siteDetails.secondary_contact_info || {},
         });
@@ -612,15 +620,16 @@ export default function SiteManagePage() {
       const updateData = {
         website_url: siteDetails.website_url || undefined,
         phone: siteDetails.phone || undefined,
-        email: siteDetails.email === "" || siteDetails.email === undefined ? null : siteDetails.email,
+        email:
+          siteDetails.email === "" || siteDetails.email === undefined
+            ? null
+            : siteDetails.email,
         ...contactUpdates,
       };
 
       const response = await updateSiteContact(String(profileId), updateData);
       if (response?.status === "success") {
-        showSuccessToast(
-          response?.message || "Contacts updated successfully!"
-        );
+        showSuccessToast(response?.message || "Contacts updated successfully!");
         setSiteDetails((prev: any) => ({
           ...prev,
           primary_contact_info:
@@ -673,9 +682,7 @@ export default function SiteManagePage() {
         );
         await fetchSitePhotos();
       } else {
-        showErrorToast(
-          response?.message || "Failed to set photo as primary."
-        );
+        showErrorToast(response?.message || "Failed to set photo as primary.");
       }
     } catch (error: any) {
       showErrorToast(
@@ -683,6 +690,27 @@ export default function SiteManagePage() {
       );
     } finally {
       setIsSettingPrimary(false);
+    }
+  };
+
+  const handleReorderPhotos = async (orderedPhotoIds: number[]) => {
+    try {
+      setIsUploadingPhotos(true);
+      const responseData = await reorderSitePhotos({
+        profile_id: String(profileId),
+        photo_ids: orderedPhotoIds,
+      });
+
+      if (responseData?.status === "success") {
+        setOrgPhotos(responseData?.data?.photos || []);
+        showSuccessToast("Photos reordered successfully!");
+      } else {
+        showErrorToast(responseData.message || "Failed to fetch site photos.");
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to reorder photos.");
+    } finally {
+      setIsUploadingPhotos(false);
     }
   };
 
@@ -1064,10 +1092,10 @@ export default function SiteManagePage() {
     const combinedSiteInfoGroup =
       allSiteInfoQuestions.length > 0
         ? {
-          group_name: "site_info",
-          group_label: "Site Info",
-          questions: allSiteInfoQuestions,
-        }
+            group_name: "site_info",
+            group_label: "Site Info",
+            questions: allSiteInfoQuestions,
+          }
         : null;
 
     return [
@@ -1176,19 +1204,21 @@ export default function SiteManagePage() {
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
-            ? "text-gray-900 bg-gray-100"
-            : "text-gray-500"
-            }`}
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            activeTab === "site-details"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
+          }`}
         >
           Site Details
         </button>
         <button
           onClick={() => setActiveTab("trials")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
-            ? "text-gray-900 bg-gray-100"
-            : "text-gray-500"
-            }`}
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            activeTab === "trials"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
+          }`}
         >
           Trials
         </button>
@@ -1275,8 +1305,12 @@ export default function SiteManagePage() {
                   </div>
                 ))}
 
-              {primaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 &&
-                secondaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 && (
+              {primaryContactsList.filter(
+                (c) => c.name || c.role || c.email || c.phone
+              ).length === 0 &&
+                secondaryContactsList.filter(
+                  (c) => c.name || c.role || c.email || c.phone
+                ).length === 0 && (
                   <p className="text-sm text-gray-500">
                     Click "Edit" to add contacts.
                   </p>
@@ -1603,6 +1637,7 @@ export default function SiteManagePage() {
         }}
         onDeletePhoto={handleDeletePhoto}
         onSetPrimaryPhoto={handleSetPrimaryPhoto}
+        onReorderPhotos={handleReorderPhotos}
         onDeleteAllPhotos={async () => {
           if (!profileId) {
             showErrorToast("Profile ID is missing. Please refresh the page.");

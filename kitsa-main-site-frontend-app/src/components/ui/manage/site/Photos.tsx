@@ -141,8 +141,8 @@ const Photos: React.FC<PhotosProps> = ({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Edit Icon - Only show on photo slides */}
-      {isPhotoSlide && onEdit && (
+      {/* Edit Icon - Show on all slides when onEdit is provided */}
+      {onEdit && (
         <button
           onClick={onEdit}
           className="absolute top-0 right-0 p-1 text-gray-400 hover:text-gray-600 transition-colors z-20 bg-white/80 rounded-md"

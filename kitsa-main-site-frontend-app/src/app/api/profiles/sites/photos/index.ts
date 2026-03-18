@@ -74,6 +74,27 @@ export const getSitePhotos = async (data: { profile_id: string }) => {
   }
 };
 
+export const reorderSitePhotos = async (data: {
+  profile_id: string;
+  photo_ids: number[];
+}) => {
+  try {
+    const response = await apiClient.put(
+      `/profile/sites/${data.profile_id}/photos/reorder`,
+      { photo_ids: data.photo_ids }
+    );
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to reorder site photos",
+    });
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while reordering site photos"
+    );
+  }
+};
+
 // Delete Site Photo
 export const deleteSitePhoto = async (data: {
   profile_id: string;
