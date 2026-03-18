@@ -15,7 +15,7 @@ const TrialCard: React.FC<{
 
         <h3 className="mb-2 pr-24">
           <a
-            href={`https://clinicaltrials.gov/study/${trial.nct_id}`}
+            href={`/l?t=${trial.nct_id}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#133882] font-semibold text-sm hover:underline"
