@@ -64,6 +64,8 @@ import {
   formatSocialProfileValue,
 } from "@/utils/index";
 
+import { SiteProfilePhoto } from "@/types/sites/profile";
+
 export default function SiteManagePage() {
   const { profileId } = useParams();
   const router = useRouter();

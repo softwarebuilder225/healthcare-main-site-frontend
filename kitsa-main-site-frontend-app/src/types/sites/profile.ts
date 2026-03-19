@@ -1,4 +1,4 @@
-interface SiteProfilePhoto {
+export interface SiteProfilePhoto {
   id: number;
   photo_id: number;
   title: string;
