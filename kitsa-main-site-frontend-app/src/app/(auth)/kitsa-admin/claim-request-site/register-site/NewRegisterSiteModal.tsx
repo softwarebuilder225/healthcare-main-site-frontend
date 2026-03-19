@@ -10,7 +10,7 @@ import en from "i18n-iso-countries/langs/en.json";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 
-import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
+import PlaceSearchBox from "@/components/ui/PlaceSearchBox";
 import { CreateSiteForm } from "@/types/managed_sites/site_register";
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import { isValidLatitude, isValidLongitude } from "@/utils";
@@ -24,7 +24,7 @@ const CreateSiteSchema = Yup.object({
   site_address: Yup.string().required("Address is required"),
   site_address_line2: Yup.string().optional().default(""),
   site_city: Yup.string().required("City is required"),
-  site_state: Yup.string().required("State is required"),
+  site_state: Yup.string().optional().default(""),
   site_zip_code: Yup.string().required("Zip code is required"),
   site_country: Yup.string().required("Country is required"),
   site_latitude: Yup.number()
@@ -73,6 +73,7 @@ export default function CreateSiteModal({
     watch,
     formState: { errors, isDirty },
     clearErrors,
+    trigger,
   } = useForm<CreateSiteFormValues>({
     resolver: yupResolver(CreateSiteSchema),
     defaultValues: {
@@ -103,6 +104,8 @@ export default function CreateSiteModal({
     const {
       geometry: { coordinates = null } = {},
       properties: {
+        address: street_address = "",
+        name: place_name = "",
         context: {
           country: { name: site_country = "" } = {},
           place: { name: site_city = "" } = {},
@@ -116,18 +119,22 @@ export default function CreateSiteModal({
     try {
       // Extract coordinates from center [lng, lat]
       if (coordinates && Array.isArray(coordinates)) {
-        setValue("site_longitude", coordinates[0]);
-        setValue("site_latitude", coordinates[1]);
+        setValue("site_longitude", coordinates[0], { shouldDirty: true });
+        setValue("site_latitude", coordinates[1], { shouldDirty: true });
+        trigger("site_longitude");
+        trigger("site_latitude");
       }
 
-      setValue("site_city", site_city);
-      setValue("site_state", site_state);
-      setValue("site_zip_code", zip_code || post_code);
-      setValue("site_country", site_country);
+      setValue("site_address", street_address || place_name, { shouldDirty: true });
+      setValue("site_city", site_city, { shouldDirty: true });
+      setValue("site_state", site_state, { shouldDirty: true });
+      setValue("site_zip_code", zip_code || post_code, { shouldDirty: true });
+      setValue("site_country", site_country, { shouldDirty: true });
 
       // Clear any existing error messages and form errors
       clearMessage();
       clearErrors([
+        "site_address",
         "site_city",
         "site_state",
         "site_zip_code",
@@ -145,10 +152,12 @@ export default function CreateSiteModal({
   // Handle map click to update coordinates
   const handleMapClick = useCallback(
     (lat: number, lng: number) => {
-      setValue("site_latitude", lat);
-      setValue("site_longitude", lng);
+      setValue("site_latitude", lat, { shouldDirty: true, shouldValidate: true });
+      setValue("site_longitude", lng, { shouldDirty: true, shouldValidate: true });
+      trigger("site_latitude");
+      trigger("site_longitude");
     },
-    [setValue]
+    [setValue, trigger]
   );
 
   const onSubmit = async (data: CreateSiteFormValues) => {
@@ -288,7 +297,7 @@ export default function CreateSiteModal({
                     *
                   </span>
                 </div>
-                <GeocoderSearchbox
+                <PlaceSearchBox
                   className="w-full"
                   placeholder="Search by address, city, or Zip Code"
                   style={{
@@ -301,13 +310,14 @@ export default function CreateSiteModal({
                     position: "relative",
                     zIndex: 10,
                   }}
+                  proximity={
+                    watch("site_longitude") && watch("site_latitude")
+                      ? [watch("site_longitude") as number, watch("site_latitude") as number]
+                      : undefined
+                  }
                   onSelect={handleGeocoderSelect}
                   closeOnSelect={true}
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  Start typing your address to auto-fill the location fields
-                  below
-                </p>
                 {/* Only show error when there are validation errors */}
                 {(!watch("site_city") ||
                   !watch("site_state") ||
@@ -320,73 +330,128 @@ export default function CreateSiteModal({
               </div>
             )}
 
-            {/* Address Details and Map - Only show after address is selected */}
-            {watch("site_city") &&
-              watch("site_state") &&
-              watch("site_zip_code") && (
-                <div className="flex flex-col gap-4">
-                  {/* Address Fields */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <TextField
-                        label="Address (Line 1)"
-                        id="site_address"
-                        placeholder="Enter your street address"
-                        required
-                        error={!!errors.site_address}
-                        helperText={errors.site_address?.message}
-                        disabled={loading}
-                        {...register("site_address")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("site_address").onChange(e);
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <TextField
-                        label="Address (Line 2)"
-                        id="site_address_line2"
-                        placeholder="Apartment, suite, unit, building, floor, etc. (optional)"
-                        disabled={loading}
-                        {...register("site_address_line2")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("site_address_line2").onChange(e);
-                        }}
-                      />
-                    </div>
+            {/* Address Details - Only show after a place is selected or fields have values */}
+            {(watch("site_address") || watch("site_city") || watch("site_state") || watch("site_zip_code")) && (
+              <div className="flex flex-col gap-4">
+                {/* Row 1: Address Line 1 | Address Line 2 */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Address (Line 1)"
+                      id="site_address"
+                      placeholder="Street address, P.O. box, company name"
+                      error={!!errors.site_address}
+                      helperText={errors.site_address?.message}
+                      disabled={loading}
+                      value={watch("site_address") || ""}
+                      onChange={(e) => {
+                        clearMessage();
+                        setValue("site_address", e.target.value, { shouldDirty: true });
+                      }}
+                    />
                   </div>
                   <div>
-                    <div className="col-span-1">
-                      {/* Address Display - Only show when city, state, zip are available */}
-                      {watch("site_city") &&
-                        watch("site_state") &&
-                        watch("site_zip_code") && (
-                          <div className="bg-green-50 p-3 rounded">
-                            <div className="flex flex-col gap-1">
-                              <span className="text-sm text-green-800 dark:text-white">
-                                Please Verify Complete Address:
-                              </span>
-                              <span className="text-base font-medium text-green-700 dark:text-white">
-                                {[
-                                  watch("site_address"),
-                                  watch("site_city"),
-                                  watch("site_state"),
-                                  watch("site_zip_code"),
-                                  watch("site_country"),
-                                ]
-                                  .filter(Boolean)
-                                  .join(", ")}
-                              </span>
-                            </div>
-                          </div>
-                        )}
+                    <TextField
+                      label="Address (Line 2)"
+                      id="site_address_line2"
+                      placeholder="Apartment, suite, unit, building, floor, etc. (optional)"
+                      disabled={loading}
+                      {...register("site_address_line2")}
+                      onChange={(e) => {
+                        clearMessage();
+                        register("site_address_line2").onChange(e);
+                      }}
+                    />
+                  </div>
+                </div>
+                {/* Row 2: City | State */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="City"
+                      fullWidth
+                      placeholder="City"
+                      required
+                      value={watch("site_city") || ""}
+                      onChange={(e) =>
+                        setValue("site_city", e.target.value, { shouldDirty: true })
+                      }
+                      disabled={loading}
+                      error={!!errors.site_city}
+                      helperText={errors.site_city?.message}
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="State / Province"
+                      fullWidth
+                      placeholder="State or province (optional)"
+                      value={watch("site_state") || ""}
+                      onChange={(e) =>
+                        setValue("site_state", e.target.value, { shouldDirty: true })
+                      }
+                      disabled={loading}
+                      error={!!errors.site_state}
+                      helperText={errors.site_state?.message}
+                    />
+                  </div>
+                </div>
+                {/* Row 3: Zip | Country */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Zip / Postal Code"
+                      fullWidth
+                      placeholder="Zip or postal code"
+                      required
+                      value={watch("site_zip_code") || ""}
+                      onChange={(e) =>
+                        setValue("site_zip_code", e.target.value, { shouldDirty: true })
+                      }
+                      disabled={loading}
+                      error={!!errors.site_zip_code}
+                      helperText={errors.site_zip_code?.message}
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Country"
+                      fullWidth
+                      placeholder="Country"
+                      required
+                      value={watch("site_country") || ""}
+                      onChange={(e) =>
+                        setValue("site_country", e.target.value, { shouldDirty: true })
+                      }
+                      disabled={loading}
+                      error={!!errors.site_country}
+                      helperText={errors.site_country?.message}
+                    />
+                  </div>
+                </div>
+                {/* Address summary */}
+                {watch("site_city") && watch("site_zip_code") && watch("site_country") && (
+                  <div className="bg-green-50 p-3 rounded">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-sm text-green-800 dark:text-white">
+                        Please Verify Complete Address:
+                      </span>
+                      <span className="text-base font-medium text-green-700 dark:text-white">
+                        {[
+                          watch("site_address"),
+                          watch("site_city"),
+                          watch("site_state"),
+                          watch("site_zip_code"),
+                          watch("site_country"),
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
                     </div>
                   </div>
-                  {/* Site Location Map */}
-                </div>
-              )}
+                )}
+              </div>
+            )}
 
             <div className="flex flex-col gap-4">
               <div>
@@ -431,7 +496,7 @@ export default function CreateSiteModal({
                     }
                     helperText={
                       watch("site_latitude") !== undefined &&
-                      !isValidLatitude(watch("site_latitude"))
+                        !isValidLatitude(watch("site_latitude"))
                         ? "Latitude must be between -90 and 90 degrees"
                         : errors.site_latitude?.message || ""
                     }
@@ -460,7 +525,7 @@ export default function CreateSiteModal({
                     }
                     helperText={
                       watch("site_longitude") !== undefined &&
-                      !isValidLongitude(watch("site_longitude"))
+                        !isValidLongitude(watch("site_longitude"))
                         ? "Longitude must be between -180 and 180 degrees"
                         : errors.site_longitude?.message || ""
                     }
@@ -469,37 +534,7 @@ export default function CreateSiteModal({
               </div>
             </div>
 
-            {/* Hidden fields for city, state, zip, country */}
-            <div className="hidden">
-              <TextField
-                label="City"
-                value={watch("site_city") || ""}
-                onChange={(e) => setValue("site_city", e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-              <TextField
-                label="State"
-                value={watch("site_state") || ""}
-                onChange={(e) => setValue("site_state", e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-              <TextField
-                label="Zip Code"
-                value={watch("site_zip_code") || ""}
-                onChange={(e) => setValue("site_zip_code", e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-              <TextField
-                label="Country"
-                value={watch("site_country") || ""}
-                onChange={(e) => setValue("site_country", e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-            </div>
+
           </form>
         </div>
 
