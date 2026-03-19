@@ -3,7 +3,7 @@ import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
-import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
+import PlaceSearchBox from "@/components/ui/PlaceSearchBox";
 import Spin from "@/components/ui/Spin";
 
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
@@ -81,6 +81,8 @@ export const UpdateLocationModal = ({
     const {
       geometry: { coordinates = null } = {},
       properties: {
+        address: street_address = "",
+        name: place_name = "",
         context: {
           country: { name: site_country = "" } = {},
           place: { name: site_city = "" } = {},
@@ -98,6 +100,7 @@ export const UpdateLocationModal = ({
         setLatitude(coordinates[1].toString());
       }
 
+      setAddressLine1(street_address || place_name);
       setCity(site_city);
       setState(site_state);
       setZipCode(zip || post_code);
@@ -190,7 +193,6 @@ export const UpdateLocationModal = ({
     isKitsaIdConfirmed &&
     addressLine1.trim() &&
     city.trim() &&
-    state.trim() &&
     zipCode.trim() &&
     country.trim() &&
     latitude.trim() &&
@@ -239,14 +241,14 @@ export const UpdateLocationModal = ({
             </div>
           )}
 
-          <div className="text-center">
-            <p className="text-sm text-gray-500 mb-2">
+          <div>
+            <p className="text-sm text-gray-500 mb-2 text-center">
               You are about to update the location for{" "}
               <span className="font-semibold">"{kitsaId}"</span>.
             </p>
 
             {/* Current Location Display */}
-            <div className="mb-4 p-3 bg-gray-50 rounded border">
+            <div className="mb-4 p-3 bg-gray-50 rounded border text-center">
               <p className="text-sm text-gray-600 mb-1">Current location:</p>
               <p className="text-sm font-medium text-gray-800">
                 {[
@@ -286,7 +288,7 @@ export const UpdateLocationModal = ({
                   isolation: "isolate",
                 }}
               >
-                <GeocoderSearchbox
+                <PlaceSearchBox
                   className="w-full"
                   placeholder="Search by address, city, or Zip Code"
                   style={{
@@ -299,19 +301,22 @@ export const UpdateLocationModal = ({
                     position: "relative",
                     zIndex: 9999,
                   }}
+                  proximity={
+                    longitude && latitude &&
+                      !isNaN(parseFloat(longitude)) && !isNaN(parseFloat(latitude))
+                      ? [parseFloat(longitude), parseFloat(latitude)]
+                      : undefined
+                  }
                   onSelect={handleGeocoderSelect}
                   closeOnSelect={true}
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Start typing your address to auto-fill the location fields below
-              </p>
             </div>
 
             {/* Address Details - Only show after address is selected */}
-            {city && state && zipCode && (
+            {(addressLine1 || city || zipCode) && (
               <div className="flex flex-col gap-4 mb-4">
-                {/* Address Fields */}
+                {/* Row 1: Address Line 1 | Address Line 2 */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <TextField
@@ -341,9 +346,76 @@ export const UpdateLocationModal = ({
                     />
                   </div>
                 </div>
+                {/* Row 2: City | State */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="City"
+                      placeholder="City"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      disabled={loading}
+                      className="w-full"
+                      required
+                      error={!city.trim() && message?.type === "error"}
+                      helperText={
+                        !city.trim() && message?.type === "error"
+                          ? "City is required"
+                          : ""
+                      }
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="State / Province"
+                      placeholder="State or province (optional)"
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                      disabled={loading}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+                {/* Row 3: Zip | Country */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Zip / Postal Code"
+                      placeholder="Zip or postal code"
+                      value={zipCode}
+                      onChange={(e) => setZipCode(e.target.value)}
+                      disabled={loading}
+                      className="w-full"
+                      required
+                      error={!zipCode.trim() && message?.type === "error"}
+                      helperText={
+                        !zipCode.trim() && message?.type === "error"
+                          ? "Zip code is required"
+                          : ""
+                      }
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Country"
+                      placeholder="Country"
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      disabled={loading}
+                      className="w-full"
+                      required
+                      error={!country.trim() && message?.type === "error"}
+                      helperText={
+                        !country.trim() && message?.type === "error"
+                          ? "Country is required"
+                          : ""
+                      }
+                    />
+                  </div>
+                </div>
+                {/* Address summary */}
                 <div>
-                  {/* Address Display - Only show when city, state, zip are available */}
-                  {city && state && zipCode && (
+                  {city && zipCode && country && (
                     <div className="bg-green-50 p-3 rounded">
                       <div className="flex flex-col gap-1">
                         <span className="text-sm text-green-800 dark:text-white">
@@ -410,11 +482,11 @@ export const UpdateLocationModal = ({
                       }
                       helperText={
                         latitude.trim() &&
-                        !isValidLatitude(parseFloat(latitude.trim()))
+                          !isValidLatitude(parseFloat(latitude.trim()))
                           ? "Latitude must be between -90 and 90 degrees"
                           : !latitude.trim() && message?.type === "error"
-                          ? "Latitude is required"
-                          : ""
+                            ? "Latitude is required"
+                            : ""
                       }
                     />
                   </div>
@@ -438,11 +510,11 @@ export const UpdateLocationModal = ({
                       }
                       helperText={
                         longitude.trim() &&
-                        !isValidLongitude(parseFloat(longitude.trim()))
+                          !isValidLongitude(parseFloat(longitude.trim()))
                           ? "Longitude must be between -180 and 180 degrees"
                           : !longitude.trim() && message?.type === "error"
-                          ? "Longitude is required"
-                          : ""
+                            ? "Longitude is required"
+                            : ""
                       }
                     />
                   </div>
@@ -450,37 +522,6 @@ export const UpdateLocationModal = ({
               </div>
             )}
 
-            {/* Hidden fields for city, state, zip, country */}
-            <div className="hidden">
-              <TextField
-                label="City"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-              <TextField
-                label="State"
-                value={state}
-                onChange={(e) => setState(e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-              <TextField
-                label="Zip Code"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-              <TextField
-                label="Country"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                disabled={true}
-                className="w-full"
-              />
-            </div>
 
             {/* Reason Field */}
             <div className="mb-4">

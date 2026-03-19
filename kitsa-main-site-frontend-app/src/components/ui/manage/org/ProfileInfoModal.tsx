@@ -9,7 +9,7 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { CountrySelect } from "@/components/ui/CountrySelect";
-import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
+import PlaceSearchBox from "@/components/ui/PlaceSearchBox";
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import { isValidLatitude, isValidLongitude, validateEmail } from "@/utils";
 
@@ -151,6 +151,8 @@ export default function ProfileInfoModal({
     const {
       geometry: { coordinates = null } = {},
       properties: {
+        address: street_address = "",
+        name: place_name = "",
         context: {
           country: { name: site_country = "" } = {},
           place: { name: site_city = "" } = {},
@@ -170,6 +172,7 @@ export default function ProfileInfoModal({
         trigger("latitude");
       }
 
+      setValue("address1", street_address || place_name, { shouldDirty: true });
       setValue("city", site_city, { shouldDirty: true });
       setValue("state", site_state, { shouldDirty: true });
       setValue("postal_code", zip_code || post_code, { shouldDirty: true });
@@ -178,6 +181,7 @@ export default function ProfileInfoModal({
       // Clear any existing error messages and form errors
       setMessage(null);
       clearErrors([
+        "address1",
         "city",
         "state",
         "postal_code",
@@ -421,7 +425,7 @@ export default function ProfileInfoModal({
                         *
                       </span>
                     </div>
-                    <GeocoderSearchbox
+                    <PlaceSearchBox
                       className="w-full"
                       placeholder="Search by address, city, or Zip Code"
                       style={{
@@ -434,20 +438,21 @@ export default function ProfileInfoModal({
                         position: "relative",
                         zIndex: 10,
                       }}
+                      proximity={
+                        watch("longitude") && watch("latitude")
+                          ? [watch("longitude") as number, watch("latitude") as number]
+                          : undefined
+                      }
                       onSelect={handleGeocoderSelect}
                       closeOnSelect={true}
                     />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Start typing your address to auto-fill the location fields
-                      below
-                    </p>
                   </div>
                 )}
 
-              {/* Address Details and Map - Only show after address is selected or if fields already have values */}
-              {(watch("city") || watch("state") || watch("postal_code")) && (
+              {/* Address Details - show as soon as any address field has a value */}
+              {(watch("address1") || watch("city") || watch("postal_code")) && (
                 <div className="flex flex-col gap-4">
-                  {/* Address Fields */}
+                  {/* Row 1: Address Line 1 | Address Line 2 */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <TextField
@@ -456,9 +461,7 @@ export default function ProfileInfoModal({
                         placeholder="Street address, P.O. box, company name"
                         value={watch("address1") || ""}
                         onChange={(e) =>
-                          setValue("address1", e.target.value, {
-                            shouldDirty: true,
-                          })
+                          setValue("address1", e.target.value, { shouldDirty: true })
                         }
                         disabled={loading}
                       />
@@ -470,40 +473,88 @@ export default function ProfileInfoModal({
                         placeholder="Apartment, suite, unit, building, floor, etc. (optional)"
                         value={watch("address2") || ""}
                         onChange={(e) =>
-                          setValue("address2", e.target.value, {
-                            shouldDirty: true,
-                          })
+                          setValue("address2", e.target.value, { shouldDirty: true })
                         }
                         disabled={loading}
                       />
                     </div>
                   </div>
-                  <div>
-                    {/* Address Display - Only show when city, state, postal_code are available */}
-                    {watch("city") &&
-                      watch("state") &&
-                      watch("postal_code") && (
-                        <div className="bg-green-50 p-3 rounded">
-                          <div className="flex flex-col gap-1">
-                            <span className="text-sm text-green-800 dark:text-white">
-                              Please Verify Complete Address:
-                            </span>
-                            <span className="text-base font-medium text-green-700 dark:text-white">
-                              {[
-                                watch("address1"),
-                                watch("address2"),
-                                watch("city"),
-                                watch("state"),
-                                watch("postal_code"),
-                                watch("country"),
-                              ]
-                                .filter(Boolean)
-                                .join(", ")}
-                            </span>
-                          </div>
-                        </div>
-                      )}
+                  {/* Row 2: City | State */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <TextField
+                        label="City"
+                        fullWidth
+                        placeholder="City"
+                        value={watch("city") || ""}
+                        onChange={(e) =>
+                          setValue("city", e.target.value, { shouldDirty: true })
+                        }
+                        disabled={loading}
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="State / Province"
+                        fullWidth
+                        placeholder="State or province (optional)"
+                        value={watch("state") || ""}
+                        onChange={(e) =>
+                          setValue("state", e.target.value, { shouldDirty: true })
+                        }
+                        disabled={loading}
+                      />
+                    </div>
                   </div>
+                  {/* Row 3: Postal Code | Country */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <TextField
+                        label="Zip / Postal Code"
+                        fullWidth
+                        placeholder="Zip or postal code"
+                        value={watch("postal_code") || ""}
+                        onChange={(e) =>
+                          setValue("postal_code", e.target.value, { shouldDirty: true })
+                        }
+                        disabled={loading}
+                      />
+                    </div>
+                    <div>
+                      <TextField
+                        label="Country"
+                        fullWidth
+                        placeholder="Country"
+                        value={watch("country") || ""}
+                        onChange={(e) =>
+                          setValue("country", e.target.value, { shouldDirty: true })
+                        }
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+                  {/* Address summary */}
+                  {watch("city") && watch("postal_code") && watch("country") && (
+                    <div className="bg-green-50 p-3 rounded">
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm text-green-800 dark:text-white">
+                          Please Verify Complete Address:
+                        </span>
+                        <span className="text-base font-medium text-green-700 dark:text-white">
+                          {[
+                            watch("address1"),
+                            watch("address2"),
+                            watch("city"),
+                            watch("state"),
+                            watch("postal_code"),
+                            watch("country"),
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -611,47 +662,6 @@ export default function ProfileInfoModal({
                 </div>
               </div>
 
-              {/* Hidden fields for city, state, postal_code, country */}
-              <div className="hidden">
-                <TextField
-                  label="City"
-                  value={watch("city") || ""}
-                  onChange={(e) =>
-                    setValue("city", e.target.value, { shouldDirty: true })
-                  }
-                  disabled={true}
-                  className="w-full"
-                />
-                <TextField
-                  label="State"
-                  value={watch("state") || ""}
-                  onChange={(e) =>
-                    setValue("state", e.target.value, { shouldDirty: true })
-                  }
-                  disabled={true}
-                  className="w-full"
-                />
-                <TextField
-                  label="Postal Code"
-                  value={watch("postal_code") || ""}
-                  onChange={(e) =>
-                    setValue("postal_code", e.target.value, {
-                      shouldDirty: true,
-                    })
-                  }
-                  disabled={true}
-                  className="w-full"
-                />
-                <TextField
-                  label="Country"
-                  value={watch("country") || ""}
-                  onChange={(e) =>
-                    setValue("country", e.target.value, { shouldDirty: true })
-                  }
-                  disabled={true}
-                  className="w-full"
-                />
-              </div>
             </div>
 
             {/* Contact Section */}

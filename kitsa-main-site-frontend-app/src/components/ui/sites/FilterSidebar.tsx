@@ -642,7 +642,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Desktop Sidebar - Always visible on desktop, hidden on mobile */}
       <aside
         data-filter-sidebar
-        className={`hidden md:flex bg-white flex flex-col relative z-10 border-r border-gray-200`}
+        className={`hidden md:flex bg-white flex-col relative z-10 border-r border-gray-200`}
         style={{
           width: "260px",
           height: `calc(100dvh - 64px)`,

@@ -1554,6 +1554,8 @@ export default function SiteManagePage() {
         onClose={() => setIsGoogleMapsModalOpen(false)}
         data={googleMapsData}
         profileId={String(profileId)}
+        existingPhotos={orgPhotos}
+        maxPhotos={10}
         onSyncComplete={async () => {
           await Promise.all([fetchSiteDetails(), fetchSitePhotos()]);
         }}

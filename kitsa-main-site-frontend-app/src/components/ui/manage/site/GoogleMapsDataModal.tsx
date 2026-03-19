@@ -13,6 +13,8 @@ interface GoogleMapsDataModalProps {
   onClose: () => void;
   data: any;
   profileId?: string;
+  existingPhotos?: any[];
+  maxPhotos?: number;
   onSyncComplete?: () => void | Promise<void>;
 }
 
@@ -21,10 +23,14 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   onClose,
   data,
   profileId,
+  existingPhotos = [],
+  maxPhotos = 10,
   onSyncComplete,
 }) => {
   const [selectedPhotos, setSelectedPhotos] = useState<Set<string>>(new Set());
   const [isSyncing, setIsSyncing] = useState(false);
+
+  const availableSlots = Math.max(0, maxPhotos - existingPhotos.length);
 
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
@@ -50,8 +56,9 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   useEffect(() => {
     if (isOpen && data) {
       const photos = data.photos_sample || [];
-      // Select first 10 photos by default
-      const photosToSelect = photos.slice(0, 10);
+      const slots = Math.max(0, maxPhotos - existingPhotos.length);
+      // Select up to availableSlots photos by default
+      const photosToSelect = photos.slice(0, slots);
       const defaultSelection = new Set<string>(
         photosToSelect.map(
           (photo: any, index: number) => photo.photo_id || `photo-${index}`
@@ -59,7 +66,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
       );
       setSelectedPhotos(defaultSelection);
     }
-  }, [isOpen, data]);
+  }, [isOpen, data, existingPhotos.length, maxPhotos]);
 
   // Don't render if modal is not open, but always clean up body overflow
   if (!isOpen) return null;
@@ -101,24 +108,27 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   const about = data.about || {};
   const aboutDetails = about.details || {};
 
-  // Handle photo selection
+  // Handle photo selection — cap at availableSlots
   const togglePhotoSelection = (photoId: string) => {
     setSelectedPhotos((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(photoId)) {
         newSet.delete(photoId);
       } else {
-        newSet.add(photoId);
+        if (newSet.size < availableSlots) {
+          newSet.add(photoId);
+        }
+        // silently ignore clicks when at capacity
       }
       return newSet;
     });
   };
 
   const handleSelectAll = () => {
-    const allIds = new Set<string>(
-      photos.map((photo: any, index: number) => photo.photo_id || `photo-${index}`)
-    );
-    setSelectedPhotos(allIds);
+    const allIds = photos
+      .slice(0, availableSlots)
+      .map((photo: any, index: number) => photo.photo_id || `photo-${index}`);
+    setSelectedPhotos(new Set<string>(allIds));
   };
 
   const handleDeselectAll = () => {
@@ -191,6 +201,64 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 space-y-6">
+          {/* Existing Photos */}
+          {existingPhotos.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-base font-semibold text-gray-800">
+                  Current Site Photos
+                </h3>
+                <span className="text-xs text-gray-500">
+                  {existingPhotos.length} / {maxPhotos} slots used
+                </span>
+              </div>
+              {availableSlots === 0 ? (
+                <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 mb-2">
+                  <Icon icon="tabler:alert-triangle" className="w-4 h-4 flex-shrink-0" />
+                  <span>
+                    You've reached the {maxPhotos}-photo limit. Delete existing photos first to make room for Google Maps photos.
+                  </span>
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500 mb-2">
+                  {availableSlots} slot{availableSlots !== 1 ? "s" : ""} available — you can import up to {availableSlots} photo{availableSlots !== 1 ? "s" : ""} from Google Maps.
+                </p>
+              )}
+              <div className="grid grid-cols-4 gap-2">
+                {existingPhotos.map((photo: any, index: number) => {
+                  // Use the corresponding Google Maps photo URL for display
+                  const googlePhoto = photos[index];
+                  const imageUrl =
+                    googlePhoto?.photo_url_large ||
+                    googlePhoto?.photo_url ||
+                    photo.url ||
+                    photo.medium_url ||
+                    photo.thumbnail_url ||
+                    "";
+                  return (
+                    <div
+                      key={photo.id || index}
+                      className="relative rounded-lg overflow-hidden border border-gray-200"
+                      style={{ aspectRatio: "1 / 1" }}
+                    >
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt={`Existing photo ${index + 1}`}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">
+                          <Icon icon="tabler:photo" className="w-5 h-5 text-gray-400" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Photo Selection Grid */}
           {photos.length > 0 && (
             <div>
@@ -198,29 +266,31 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h3 className="text-base font-semibold text-gray-800">
-                    Select Photos to Import
+                    {availableSlots === 0 ? "Google Maps Photos (No slots available)" : "Select Photos to Import"}
                   </h3>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    {selectedPhotos.size} of {photos.length} photo
-                    {photos.length !== 1 ? "s" : ""} selected — only selected
-                    photos will replace your current site photos.
+                    {availableSlots > 0
+                      ? `${selectedPhotos.size} of ${Math.min(photos.length, availableSlots)} selectable photo${Math.min(photos.length, availableSlots) !== 1 ? "s" : ""} selected`
+                      : "Delete existing photos to free up slots"}
                   </p>
                 </div>
-                <div className="flex gap-2 flex-shrink-0">
-                  <button
-                    onClick={handleSelectAll}
-                    className="text-xs text-blue-600 hover:text-blue-800 font-medium underline"
-                  >
-                    Select all
-                  </button>
-                  <span className="text-gray-300">|</span>
-                  <button
-                    onClick={handleDeselectAll}
-                    className="text-xs text-gray-500 hover:text-gray-700 font-medium underline"
-                  >
-                    Deselect all
-                  </button>
-                </div>
+                {availableSlots > 0 && (
+                  <div className="flex gap-2 flex-shrink-0">
+                    <button
+                      onClick={handleSelectAll}
+                      className="text-xs text-blue-600 hover:text-blue-800 font-medium underline"
+                    >
+                      Select all
+                    </button>
+                    <span className="text-gray-300">|</span>
+                    <button
+                      onClick={handleDeselectAll}
+                      className="text-xs text-gray-500 hover:text-gray-700 font-medium underline"
+                    >
+                      Deselect all
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Photo grid */}
@@ -228,18 +298,21 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                 {photos.map((photo: any, index: number) => {
                   const photoId = photo.photo_id || `photo-${index}`;
                   const isSelected = selectedPhotos.has(photoId);
+                  const isSelectable = isSelected || selectedPhotos.size < availableSlots;
+                  const isDisabled = availableSlots === 0 || (!isSelected && !isSelectable);
                   const imageUrl =
                     photo.photo_url_large || photo.photo_url || "";
 
                   return (
                     <div
                       key={photoId}
-                      className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
-                        isSelected
-                          ? "border-blue-500 ring-2 ring-blue-300"
-                          : "border-gray-200 hover:border-gray-400"
-                      }`}
-                      onClick={() => togglePhotoSelection(photoId)}
+                      className={`relative rounded-lg overflow-hidden border-2 transition-all ${isDisabled
+                        ? "border-gray-200 opacity-50 cursor-not-allowed"
+                        : isSelected
+                          ? "border-blue-500 ring-2 ring-blue-300 cursor-pointer"
+                          : "border-gray-200 hover:border-gray-400 cursor-pointer"
+                        }`}
+                      onClick={() => !isDisabled && togglePhotoSelection(photoId)}
                     >
                       <div className="aspect-square">
                         {imageUrl ? (
@@ -254,23 +327,24 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                       </div>
 
                       {/* Always-visible checkbox */}
-                      <div
-                        className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${
-                          isSelected
+                      {!isDisabled && (
+                        <div
+                          className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${isSelected
                             ? "bg-blue-600 border-blue-600"
                             : "bg-white/80 border-gray-400"
-                        }`}
-                      >
-                        {isSelected && (
-                          <Icon
-                            icon="tabler:check"
-                            className="w-3 h-3 text-white"
-                          />
-                        )}
-                      </div>
+                            }`}
+                        >
+                          {isSelected && (
+                            <Icon
+                              icon="tabler:check"
+                              className="w-3 h-3 text-white"
+                            />
+                          )}
+                        </div>
+                      )}
 
-                      {/* Dim overlay for deselected */}
-                      {!isSelected && (
+                      {/* Dim overlay for deselected / disabled */}
+                      {(!isSelected || isDisabled) && (
                         <div className="absolute inset-0 bg-black/30 transition-all" />
                       )}
                     </div>
@@ -562,7 +636,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
             title={"Sync"}
             variant="secondary"
             onClick={handleConfirm}
-            disabled={isSyncing}
+            disabled={isSyncing || (photos.length > 0 && availableSlots === 0 && selectedPhotos.size === 0)}
             endIcon={
               isSyncing ? <Spin size="small" color="white" /> : undefined
             }
