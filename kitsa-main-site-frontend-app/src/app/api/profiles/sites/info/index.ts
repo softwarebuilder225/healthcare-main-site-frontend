@@ -23,10 +23,7 @@ const UpdateSiteContactSchema = Yup.object().shape({
   website_url: Yup.string()
     .max(100, "Website URL must not exceed 100 characters")
     .optional(),
-  phone: Yup.string()
-    .max(15, "Phone must not exceed 15 digits")
-    .matches(/^\d*$/, "Phone must contain numbers only")
-    .optional(),
+  phone: Yup.string().max(15, "Phone must not exceed 15 digits").optional(),
   email: Yup.string()
     .nullable()
     .max(50, "Email must not exceed 50 characters")
@@ -51,7 +48,7 @@ const UpdateSiteProfileIdSchema = Yup.object().shape({
     .max(255, "New profile ID cannot exceed 255 characters")
     .matches(
       /^[a-zA-Z0-9_-]+$/,
-      "Profile ID can only contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-), and underscores (_)"
+      "Profile ID can only contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-), and underscores (_)",
     ),
 });
 
@@ -60,7 +57,7 @@ export const getSiteInfo = async (data: { profile_id: string }) => {
     await GetSiteInfoSchema.validate(data);
 
     const response = await apiClient.get(
-      `/profile/sites/${data.profile_id}/detail/info`
+      `/profile/sites/${data.profile_id}/detail/info`,
     );
     return handleApiResponse(response, {
       skipDataStatusCheck: true,
@@ -69,7 +66,7 @@ export const getSiteInfo = async (data: { profile_id: string }) => {
   } catch (error) {
     handleApiError(
       error,
-      "An unexpected error occurred while fetching site detail info"
+      "An unexpected error occurred while fetching site detail info",
     );
   }
 };
@@ -79,7 +76,7 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
     await GetSiteProfileIdSchema.validate({ site_id });
 
     const response = await apiClient.get(
-      `/profile/sites/${site_id}/profile_id`
+      `/profile/sites/${site_id}/profile_id`,
     );
     return handleApiResponse(response, {
       skipDataStatusCheck: true,
@@ -88,20 +85,20 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
   } catch (error) {
     handleApiError(
       error,
-      "An unexpected error occurred while fetching site profile ID"
+      "An unexpected error occurred while fetching site profile ID",
     );
   }
 };
 
 export const getSiteSimplified = async (
-  data: GetSiteSimplifiedDetailsData
+  data: GetSiteSimplifiedDetailsData,
 ): Promise<any> => {
   try {
     await GetSiteSimplifiedSchema.validate(data);
 
     // Build query parameters exactly as the backend expects them
     const response = await apiClient.get(
-      `/profile/sites/${data.profile_id}/simplified`
+      `/profile/sites/${data.profile_id}/simplified`,
     );
     return handleApiResponse(response, {
       skipDataStatusCheck: true,
@@ -110,7 +107,7 @@ export const getSiteSimplified = async (
   } catch (error) {
     handleApiError(
       error,
-      "An unexpected error occurred while fetching site simplified details"
+      "An unexpected error occurred while fetching site simplified details",
     );
   }
 };
@@ -120,7 +117,7 @@ export const updateSiteContact = async (profile_id: string, data: any) => {
     await UpdateSiteContactSchema.validate(data);
     const response = await apiClient.put(
       `/profile/sites/${profile_id}/contact`,
-      data
+      data,
     );
     return handleApiResponse(response, {
       defaultErrorMessage: "Failed to update site contact information",
@@ -128,7 +125,7 @@ export const updateSiteContact = async (profile_id: string, data: any) => {
   } catch (error) {
     handleApiError(
       error,
-      "An unexpected error occurred while updating site contact information"
+      "An unexpected error occurred while updating site contact information",
     );
   }
 };
@@ -144,7 +141,7 @@ export const updateSiteProfileId = async (data: {
       `/profile/sites/${data.current_profile_id}/profile-id`,
       {
         profile_id: data.new_profile_id,
-      }
+      },
     );
     return handleApiResponse(response, {
       skipDataStatusCheck: true,
@@ -153,7 +150,7 @@ export const updateSiteProfileId = async (data: {
   } catch (error) {
     handleApiError(
       error,
-      "An unexpected error occurred while updating site profile ID"
+      "An unexpected error occurred while updating site profile ID",
     );
   }
 };
