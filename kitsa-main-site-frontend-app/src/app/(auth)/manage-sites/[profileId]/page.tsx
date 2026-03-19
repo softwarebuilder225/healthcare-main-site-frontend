@@ -64,6 +64,8 @@ import {
   formatSocialProfileValue,
 } from "@/utils/index";
 
+import { SiteProfilePhoto } from "@/types/sites/profile";
+
 export default function SiteManagePage() {
   const { profileId } = useParams();
   const router = useRouter();
@@ -287,7 +289,7 @@ export default function SiteManagePage() {
         // Preserve existing recruitment_status if it exists (not null/undefined)
         recruitment_status:
           trial.recruitment_status &&
-          typeof trial.recruitment_status === "string"
+            typeof trial.recruitment_status === "string"
             ? trial.recruitment_status
             : undefined,
       });
@@ -298,19 +300,18 @@ export default function SiteManagePage() {
           prev.map((t) =>
             t.nct_id === trial.nct_id
               ? {
-                  ...t,
-                  is_visible: response.data.is_visible ?? newVisibility,
-                  recruitment_status:
-                    response.data.recruitment_status ?? t.recruitment_status,
-                }
+                ...t,
+                is_visible: response.data.is_visible ?? newVisibility,
+                recruitment_status:
+                  response.data.recruitment_status ?? t.recruitment_status,
+              }
               : t
           )
         );
       }
 
       showSuccessToast(
-        `Trial visibility ${
-          newVisibility ? "enabled" : "disabled"
+        `Trial visibility ${newVisibility ? "enabled" : "disabled"
         } successfully!`
       );
     } catch (error: any) {
@@ -391,11 +392,11 @@ export default function SiteManagePage() {
           prev.map((t) =>
             t.nct_id === trial.nct_id
               ? {
-                  ...t,
-                  recruitment_status:
-                    response.data.recruitment_status ?? enumStatus,
-                  is_visible: response.data.is_visible ?? t.is_visible,
-                }
+                ...t,
+                recruitment_status:
+                  response.data.recruitment_status ?? enumStatus,
+                is_visible: response.data.is_visible ?? t.is_visible,
+              }
               : t
           )
         );
@@ -405,7 +406,7 @@ export default function SiteManagePage() {
     } catch (error: any) {
       showErrorToast(
         error?.message ||
-          "Failed to update recruitment status. Please try again."
+        "Failed to update recruitment status. Please try again."
       );
     } finally {
       // Clear loading state
@@ -495,16 +496,16 @@ export default function SiteManagePage() {
           locations: prev.locations?.map((loc: any, idx: number) =>
             idx === 0
               ? {
-                  ...loc,
-                  address: updates.address?.address,
-                  address2: updates.address?.address2,
-                  city: updates.address?.city,
-                  state: updates.address?.state,
-                  zip: updates.address?.zip,
-                  country: updates.address?.country,
-                  latitude: updates.address?.latitude,
-                  longitude: updates.address?.longitude,
-                }
+                ...loc,
+                address: updates.address?.address,
+                address2: updates.address?.address2,
+                city: updates.address?.city,
+                state: updates.address?.state,
+                zip: updates.address?.zip,
+                country: updates.address?.country,
+                latitude: updates.address?.latitude,
+                longitude: updates.address?.longitude,
+              }
               : loc
           ),
         }));
@@ -626,6 +627,8 @@ export default function SiteManagePage() {
             : siteDetails.email,
         ...contactUpdates,
       };
+
+      console.log('updateData', updateData)
 
       const response = await updateSiteContact(String(profileId), updateData);
       if (response?.status === "success") {
@@ -1089,10 +1092,10 @@ export default function SiteManagePage() {
     const combinedSiteInfoGroup =
       allSiteInfoQuestions.length > 0
         ? {
-            group_name: "site_info",
-            group_label: "Site Info",
-            questions: allSiteInfoQuestions,
-          }
+          group_name: "site_info",
+          group_label: "Site Info",
+          questions: allSiteInfoQuestions,
+        }
         : null;
 
     return [
@@ -1201,21 +1204,19 @@ export default function SiteManagePage() {
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "site-details"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
               ? "text-gray-900 bg-gray-100"
               : "text-gray-500"
-          }`}
+            }`}
         >
           Site Details
         </button>
         <button
           onClick={() => setActiveTab("trials")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "trials"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
               ? "text-gray-900 bg-gray-100"
               : "text-gray-500"
-          }`}
+            }`}
         >
           Trials
         </button>

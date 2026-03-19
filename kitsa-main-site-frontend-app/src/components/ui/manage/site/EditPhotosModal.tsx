@@ -3,7 +3,7 @@ import React from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import PhotoManagement from "@/components/ui/site-finder/PhotoManagement";
 import Button from "@/components/ui/Button";
-import Spin from "@/components/ui/Spin";
+import { SiteProfilePhoto } from "@/types/sites/profile";
 
 interface EditPhotosModalProps {
   isOpen: boolean;
