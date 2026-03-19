@@ -92,10 +92,18 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
         className="w-full h-full object-cover"
       />
 
-      {/* Primary badge — first photo only */}
-      {index === 0 && (
-        <div className="absolute top-1 left-1 bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded pointer-events-none">
+      {/* Full-cover hover overlay */}
+      <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+
+      {/* Primary badge — primary photo only */}
+      {photo.is_primary ? (
+        <div className="absolute top-1 left-1 bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded pointer-events-none z-10">
           Primary
+        </div>
+      ) : (
+        /* photo_id badge — all non-primary photos */
+        <div className="absolute top-1 left-1 bg-black/50 text-white text-xs px-1.5 py-0.5 rounded pointer-events-none z-10">
+          {photo.photo_id}
         </div>
       )}
 
@@ -107,7 +115,7 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
           onDelete(photo.photo_id!);
         }}
         disabled={isDeleting}
-        onPointerDown={(e) => e.stopPropagation()} // prevent drag on button click
+        onPointerDown={(e) => e.stopPropagation()}
       >
         <CloseOutlined style={{ fontSize: 11 }} />
       </button>
@@ -170,10 +178,12 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
   const [orderedPhotos, setOrderedPhotos] =
     useState<SiteProfilePhoto[]>(photos);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasReorderChange, setHasReorderChange] = useState(false);
 
   // Keep orderedPhotos in sync when photos prop changes
   React.useEffect(() => {
     setOrderedPhotos(photos);
+    setHasReorderChange(false);
   }, [photos]);
 
   const sensors = useSensors(
@@ -182,7 +192,7 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
     })
   );
 
-  const handleDragEnd = async (event: DragEndEvent) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
@@ -196,14 +206,19 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
     if (oldIndex === -1 || newIndex === -1) return;
 
     const newOrder = arrayMove(orderedPhotos, oldIndex, newIndex);
-    setOrderedPhotos(newOrder); // optimistic update
+    setOrderedPhotos(newOrder);
+    setHasReorderChange(true);
+  };
 
+  const handleSaveOrder = async () => {
     try {
       setIsSaving(true);
-      await onReorder?.(newOrder.map((p) => p.id));
+      await onReorder?.(orderedPhotos.map((p) => p.id));
+      setHasReorderChange(false);
     } catch {
       showErrorToast("Failed to save photo order");
-      setOrderedPhotos(orderedPhotos); // revert on error
+      setOrderedPhotos(photos); // revert on error
+      setHasReorderChange(false);
     } finally {
       setIsSaving(false);
     }
@@ -211,7 +226,6 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
-    // Reset input so same files can be re-selected
     event.target.value = "";
     if (!files.length) return;
 
@@ -250,31 +264,44 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
   return (
     <div className="w-full">
       {/* Header — action buttons aligned right */}
-      <div className="flex justify-end items-center mb-4 gap-2">
-        {/* Saving indicator */}
-        {isSaving && (
-          <span className="flex items-center gap-1.5 text-xs text-gray-400">
-            <Spin size="small" />
-            Saving...
-          </span>
-        )}
-        {isUploading && (
-          <span className="flex items-center gap-1.5 text-xs text-gray-400">
-            <Spin size="small" />
-            Uploading...
-          </span>
-        )}
-        {orderedPhotos.length > 0 && onDeleteAll && (
-          <Button
-            title="Delete All"
-            variant="tertiary"
-            size="medium"
-            onClick={onDeleteAll}
-            startIcon={<DeleteOutlined />}
-            className="text-red-600 hover:text-red-700"
-            disabled={isDeleting || isSaving || isUploading}
-          />
-        )}
+      <div className="flex justify-between items-center mb-4 gap-2">
+        {/* Left side — photo count */}
+        <span className="text-sm text-gray-500">
+          {orderedPhotos.length} of {maxPhotos} photos
+        </span>
+
+        {/* Right side — status indicators + actions */}
+        <div className="flex items-center gap-2">
+          {isUploading && (
+            <span className="flex items-center gap-1.5 text-xs text-gray-400">
+              <Spin size="small" />
+              Uploading...
+            </span>
+          )}
+          {hasReorderChange && onReorder && (
+            <Button
+              title={isSaving ? "Saving..." : "Save Order"}
+              variant="secondary"
+              size="medium"
+              onClick={handleSaveOrder}
+              disabled={isSaving || isUploading}
+              endIcon={
+                isSaving ? <Spin size="small" color="white" /> : undefined
+              }
+            />
+          )}
+          {orderedPhotos.length > 0 && onDeleteAll && (
+            <Button
+              title="Delete All"
+              variant="tertiary"
+              size="medium"
+              onClick={onDeleteAll}
+              startIcon={<DeleteOutlined />}
+              className="text-red-600 hover:text-red-700"
+              disabled={isDeleting || isSaving || isUploading}
+            />
+          )}
+        </div>
       </div>
 
       {/* Photo grid */}
