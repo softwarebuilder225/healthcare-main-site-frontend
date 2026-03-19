@@ -26,6 +26,7 @@ import Button from "@/components/ui/Button";
 import ProfileImage from "@/components/ui/ProfileImage";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
+import { SiteProfilePhoto } from "@/types/sites/profile";
 
 interface PhotoManagementProps {
   photos: SiteProfilePhoto[];

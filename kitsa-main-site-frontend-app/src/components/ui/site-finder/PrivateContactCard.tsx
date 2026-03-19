@@ -68,7 +68,7 @@ export default function PrivateContactCard({
           </div>
           <div>
             <h3 className="text-base font-semibold text-gray-900 leading-tight">
-              {title ? `${title} ${display_name}` : display_name}
+              {display_name}
             </h3>
             {(job_title || role) && (
               <p className="text-sm text-gray-500">{job_title ?? role}</p>
