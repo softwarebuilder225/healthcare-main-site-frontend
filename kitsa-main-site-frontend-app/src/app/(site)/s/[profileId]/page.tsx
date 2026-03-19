@@ -17,9 +17,13 @@ import Trials from "@/components/ui/manage/site/Trials";
 import OverviewCard from "@/components/ui/manage/site/OverviewCard";
 import Photos from "@/components/ui/manage/site/Photos";
 import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
+import PrivateContactCard from "@/components/ui/site-finder/PrivateContactCard";
+
+import { PrivateContact } from "@/types/sites/profile";
 
 import { getSiteInfo } from "@/app/api/profiles/sites/info";
 import { getSitePhotos } from "@/app/api/profiles/sites/photos";
+import { getSiteTeamMembers } from "@/app/api/profiles/sites/team_members";
 import {
   getSiteQADefinitions,
   getSiteDetailQA,
@@ -100,9 +104,18 @@ export default function SiteViewPage() {
   const [qaData, setQAData] = useState<any>({});
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
   const [formData, setFormData] = useState<Record<string, any>>({});
-  const [activeTab, setActiveTab] = useState<"site-details" | "trials">(
-    "site-details"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "site-details" | "trials" | "private"
+  >("site-details");
+  const [privateContacts, setPrivateContacts] = useState<PrivateContact[]>([]);
+
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
+  const eligibileToViewPrivateTab =
+    activeOrganization?.org_type === "kitsa" ||
+    activeOrganization?.org_type === "sponsor";
 
   const handleBackClick = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -117,11 +130,13 @@ export default function SiteViewPage() {
     const initialize = async () => {
       try {
         setLoading(true);
-        await Promise.all([
+        const apisToInvoke = [
+          eligibileToViewPrivateTab ? fetchSiteTeamMembers() : null,
           fetchSiteDetails(),
           fetchQADefinitions(),
           fetchSitePhotos(),
-        ]);
+        ];
+        await Promise.all(apisToInvoke);
         await fetchSiteQA();
       } catch (err: any) {
         console.error(err?.message || "Failed to fetch site information.");
@@ -131,6 +146,19 @@ export default function SiteViewPage() {
     };
     initialize();
   }, [profileId]);
+
+  const fetchSiteTeamMembers = async () => {
+    try {
+      const responseData = await getSiteTeamMembers({
+        profile_id: String(profileId),
+      });
+      if (responseData.status === "success") {
+        setPrivateContacts(responseData.data?.members || []);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch site team members.");
+    }
+  };
 
   const fetchSiteDetails = async () => {
     try {
@@ -396,22 +424,36 @@ export default function SiteViewPage() {
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            activeTab === "site-details"
               ? "text-gray-900 bg-gray-100"
               : "text-gray-500"
-            }`}
+          }`}
         >
           Site Details
         </button>
         <button
           onClick={() => setActiveTab("trials")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            activeTab === "trials"
               ? "text-gray-900 bg-gray-100"
               : "text-gray-500"
-            }`}
+          }`}
         >
           Trials
         </button>
+        {eligibileToViewPrivateTab && (
+          <button
+            onClick={() => setActiveTab("private")}
+            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+              activeTab === "private"
+                ? "text-gray-900 bg-gray-100"
+                : "text-gray-500"
+            }`}
+          >
+            Private
+          </button>
+        )}
       </div>
 
       {/* Tab Content */}
@@ -435,48 +477,48 @@ export default function SiteViewPage() {
             primaryContact?.role ||
             primaryContact?.email ||
             primaryContact?.phone) && (
-              <MainCard
-                className="p-4"
-                border={true}
-                boxShadow={true}
-                rounded="rounded-lg"
-              >
-                <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
-                  <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
-                  <h2 className="text-base font-medium text-[#133882]">
-                    Primary Contact
-                  </h2>
-                </div>
+            <MainCard
+              className="p-4"
+              border={true}
+              boxShadow={true}
+              rounded="rounded-lg"
+            >
+              <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
+                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
+                <h2 className="text-base font-medium text-[#133882]">
+                  Primary Contact
+                </h2>
+              </div>
 
-                <div className="space-y-4">
-                  {/* Primary Contact */}
-                  {primaryContact?.name && (
-                    <div className="flex items-start gap-4">
-                      <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                      >
-                        {getInitials(primaryContact.name)}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-medium text-gray-800">
-                            {primaryContact.name}
-                          </h3>
-                          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                            Primary
-                          </span>
-                        </div>
-                        {primaryContact.role && (
-                          <p className="text-sm text-gray-500">
-                            {primaryContact.role}
-                          </p>
-                        )}
-                      </div>
+              <div className="space-y-4">
+                {/* Primary Contact */}
+                {primaryContact?.name && (
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                    >
+                      {getInitials(primaryContact.name)}
                     </div>
-                  )}
-                </div>
-              </MainCard>
-            )}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-medium text-gray-800">
+                          {primaryContact.name}
+                        </h3>
+                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
+                          Primary
+                        </span>
+                      </div>
+                      {primaryContact.role && (
+                        <p className="text-sm text-gray-500">
+                          {primaryContact.role}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </MainCard>
+          )}
 
           {/* Conditions */}
           {formattedConditions.length > 0 && (
@@ -539,6 +581,22 @@ export default function SiteViewPage() {
       )}
 
       {activeTab === "trials" && <Trials profileId={profileId} />}
+
+      {activeTab === "private" && (
+        <>
+          {privateContacts.length > 0 ? (
+            <div className="space-y-4">
+              {privateContacts.map((contact) => (
+                <PrivateContactCard key={contact.id} contact={contact} />
+              ))}
+            </div>
+          ) : (
+            <div className="w-full text-center py-10">
+              <p className="text-gray-500">No private team members found.</p>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
