@@ -150,7 +150,7 @@ export default function TrialsList({
 
           const trialHref = getTrialHref
             ? getTrialHref(trial.nct_id)
-            : `https://clinicaltrials.gov/study/${trial.nct_id}`;
+            : `/l?t=${trial.nct_id}`;
 
           return (
             <div
@@ -177,7 +177,6 @@ export default function TrialsList({
                 ) : (
                   <a
                     href={trialHref}
-                    target={linkTarget}
                     rel={linkRel}
                     className="text-base font-medium text-gray-800 hover:text-blue-600 hover:underline"
                   >
