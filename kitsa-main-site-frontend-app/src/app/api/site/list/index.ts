@@ -16,6 +16,7 @@ const GetSiteListSchema = Yup.object().shape({
   country: Yup.string().optional(),
   org_id: Yup.string().optional(),
   site_tags: Yup.string().optional(),
+  recruit_status: Yup.string().optional(),
   west: Yup.number().optional(),
   south: Yup.number().optional(),
   east: Yup.number().optional(),
@@ -54,6 +55,7 @@ export const getSiteList = async (
     if (data.country) params.country = data.country;
     if (data.org_id) params.org_id = data.org_id;
     if (data.site_tags) params.site_tags = data.site_tags;
+    if (data.recruit_status) params.recruit_status = data.recruit_status;
 
     // Add map coordinates if all bounds are provided
     if (
