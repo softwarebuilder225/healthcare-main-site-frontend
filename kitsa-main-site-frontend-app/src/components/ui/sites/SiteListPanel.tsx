@@ -54,6 +54,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
           east?: number;
           north?: number;
           country?: string;
+          recruit_status?: string;
         } = {
           conditions: filterState.condition || "",
           sponsors: filterState.sponsor || "",
@@ -62,6 +63,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
           org_id: filterState.organizationId || "",
           site_tags: filterState.siteGroups?.join(",") || "",
           country: filterState.country?.join(",") || "",
+          recruit_status: filterState.recruitmentStatus || undefined,
         };
 
         // Add map bounds if available

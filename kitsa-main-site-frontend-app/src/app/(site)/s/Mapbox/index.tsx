@@ -159,6 +159,7 @@ const Mapbox = ({
           ["organizationId", "org_id"],
           ["siteGroups", "site_tags"],
           ["country", "country"],
+          ["recruitmentStatus", "recruit_status"],
         ] as const;
 
         filterParams.forEach(([filterKey, apiParam]) => {
@@ -176,6 +177,7 @@ const Mapbox = ({
                 : undefined;
           else if (filterKey === "siteGroups") value = urlFilters.siteGroups;
           else if (filterKey === "country") value = urlFilters.country;
+          else if (filterKey === "recruitmentStatus") value = urlFilters.recruitmentStatus;
 
           if (value) {
             // Handle array values (like siteGroups)

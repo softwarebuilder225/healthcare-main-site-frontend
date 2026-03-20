@@ -64,6 +64,7 @@ const DEFAULT_FILTER_STATE: FilterState = {
   siteGroups: [],
   country: [],
   searchQuery: "",
+  recruitmentStatus: "",
 };
 
 const DEFAULT_LAYERS = [
@@ -511,7 +512,7 @@ export default function SiteFinder() {
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       // Remove existing filter params
-      ["f", "s", "c", "t", "o", "g", "ct"].forEach((param) => {
+      ["f", "s", "c", "t", "o", "g", "ct", "rs"].forEach((param) => {
         url.searchParams.delete(param);
       });
       window.history.replaceState({}, "", url.toString());

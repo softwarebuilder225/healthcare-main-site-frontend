@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Map, Menu, X, Filter } from "lucide-react";
 import Select from "@/components/ui/Select";
@@ -141,8 +141,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   ];
 
   // Fetch organizations, site groups, countries, and recruitment statuses from site_finder module
+  const hasFetchedFilterValues = useRef(false);
   const fetchFilterValues = useCallback(async () => {
-    if (organizations.length > 0 && siteGroups.length > 0 && countries.length > 0 && recruitmentStatuses.length > 0) return; // Already loaded
+    if (hasFetchedFilterValues.current) return;
+    hasFetchedFilterValues.current = true;
 
     setIsLoadingOrgs(true);
     setIsLoadingSiteGroups(true);
@@ -179,6 +181,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       const recruitmentStatusesData = response?.recruitment_statuses || [];
       setRecruitmentStatuses(recruitmentStatusesData);
     } catch (error) {
+      // Reset the flag so a retry is possible if the fetch fails
+      hasFetchedFilterValues.current = false;
       console.error("Failed to fetch filter values:", error);
     } finally {
       setIsLoadingOrgs(false);
@@ -186,7 +190,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       setIsLoadingCountries(false);
       setIsLoadingRecruitmentStatuses(false);
     }
-  }, [organizations.length, siteGroups.length, countries.length, recruitmentStatuses.length]);
+  }, []);
+
 
   // Load organizations, site groups, and countries on mount
   useEffect(() => {
