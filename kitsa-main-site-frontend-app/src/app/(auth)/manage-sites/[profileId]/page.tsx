@@ -79,6 +79,8 @@ import {
 } from "@/app/api/profiles/sites/team_members";
 
 import { SiteProfilePhoto, PrivateContact } from "@/types/sites/profile";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
+import Table from "@/components/ui/table/Table";
 
 export default function SiteManagePage() {
   const { profileId } = useParams();
@@ -144,10 +146,6 @@ export default function SiteManagePage() {
   const [memberToDelete, setMemberToDelete] = useState<PrivateContact | null>(
     null
   );
-
-  const eligibileToViewPrivateTab =
-    activeOrganization?.org_type === "kitsa" ||
-    activeOrganization?.org_type === "sponsor";
 
   const [activeTab, setActiveTab] = useState<
     "site-details" | "trials" | "private"
@@ -1339,18 +1337,16 @@ export default function SiteManagePage() {
         >
           Trials
         </button>
-        {eligibileToViewPrivateTab && (
-          <button
-            onClick={() => setActiveTab("private")}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-              activeTab === "private"
-                ? "text-gray-900 bg-gray-100"
-                : "text-gray-500"
-            }`}
-          >
-            Private
-          </button>
-        )}
+        <button
+          onClick={() => setActiveTab("private")}
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            activeTab === "private"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
+          }`}
+        >
+          Private
+        </button>
       </div>
 
       {/* Tab Content */}
@@ -1535,128 +1531,100 @@ export default function SiteManagePage() {
               />
             </div>
 
-            {isLoadingPrivateContacts ? (
-              <div className="flex justify-center py-6">
-                <Spin size="small" />
-              </div>
-            ) : privateContacts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-gray-400 gap-2">
-                <Icon icon="tabler:users-group" className="w-10 h-10" />
-                <p className="text-sm">No private team members yet.</p>
-                <button
-                  onClick={() => {
-                    setEditingMember(null);
-                    setIsPrivateMemberModalOpen(true);
-                  }}
-                  className="text-sm text-blue-600 hover:underline"
-                >
-                  Add your first member
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {privateContacts.map((contact) => (
-                  <div
-                    key={contact.id}
-                    className="flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex items-start gap-3 flex-1 min-w-0">
-                      <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-sm">
-                        {getInitials(
-                          contact.display_name || contact.full_name || "?"
-                        )}
+            <Table
+              id="private-team-members-table"
+              columns={[
+                {
+                  label: "Name",
+                  accessor: "display_name",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
+                        {getInitials(row.full_name || "?")}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-medium text-gray-800 text-sm">
-                            {contact.display_name || contact.full_name || "—"}
-                          </span>
-                          {contact.title && (
-                            <span className="text-xs text-gray-400">
-                              {contact.title}
-                            </span>
-                          )}
-                          {contact.role && (
-                            <span className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full">
-                              {contact.role}
-                            </span>
-                          )}
-                          {contact.job_title &&
-                            contact.job_title !== contact.role && (
-                              <span className="px-2 py-0.5 text-xs bg-blue-50 text-blue-600 rounded-full">
-                                {contact.job_title}
-                              </span>
-                            )}
-                          {!contact.is_active && (
-                            <span className="px-2 py-0.5 text-xs bg-red-50 text-red-500 rounded-full">
-                              Inactive
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-3 mt-1">
-                          {contact.department && (
-                            <span className="text-xs text-gray-400 flex items-center gap-1">
-                              <Icon
-                                icon="tabler:building"
-                                className="w-3 h-3"
-                              />
-                              {contact.department}
-                            </span>
-                          )}
-                          {contact.email && (
-                            <span className="text-xs text-gray-500 flex items-center gap-1">
-                              <Icon icon="tabler:mail" className="w-3 h-3" />
-                              {contact.email}
-                            </span>
-                          )}
-                          {contact.phone && (
-                            <span className="text-xs text-gray-500 flex items-center gap-1">
-                              <Icon icon="tabler:phone" className="w-3 h-3" />
-                              {contact.phone}
-                            </span>
-                          )}
-                          {contact.mobile_phone && (
-                            <span className="text-xs text-gray-500 flex items-center gap-1">
-                              <Icon
-                                icon="tabler:device-mobile"
-                                className="w-3 h-3"
-                              />
-                              {contact.mobile_phone}
-                            </span>
-                          )}
-                        </div>
-                        {contact.notes && (
-                          <p className="text-xs text-gray-400 mt-1 italic truncate">
-                            {contact.notes}
-                          </p>
-                        )}
-                      </div>
+                      <span className="font-medium text-gray-800 text-sm">
+                        {row.display_name || row.full_name || "—"}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-                      <button
-                        onClick={() => handleEditMember(contact)}
-                        className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors rounded"
-                        title="Edit member"
-                      >
-                        <EditOutlined style={{ fontSize: "14px" }} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteMember(contact)}
-                        disabled={isDeletingMember === contact.id}
-                        className="p-1.5 text-gray-400 hover:text-red-500 transition-colors rounded disabled:opacity-50"
-                        title="Remove member"
-                      >
-                        {isDeletingMember === contact.id ? (
-                          <LoadingOutlined style={{ fontSize: "14px" }} />
-                        ) : (
-                          <DeleteOutlined style={{ fontSize: "14px" }} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ),
+                },
+                {
+                  label: "Department",
+                  accessor: "department",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.department || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Role",
+                  accessor: "role",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.role || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Email",
+                  accessor: "email",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.email || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Phone",
+                  accessor: "phone",
+                  sortable: false,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.phone || row.mobile_phone || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Actions",
+                  accessor: "actions",
+                  sortable: false,
+                  renderCell: (row: PrivateContact) => (
+                    <ActionCell
+                      buttons={[
+                        {
+                          icon: <EditOutlined className="text-[#1890ff]" />,
+                          onClick: () => handleEditMember(row),
+                          ariaLabel: "edit-member",
+                        },
+                        {
+                          icon:
+                            isDeletingMember === row.id ? (
+                              <LoadingOutlined className="text-red-400" />
+                            ) : (
+                              <DeleteOutlined className="text-red-400" />
+                            ),
+                          onClick: () => handleDeleteMember(row),
+                          ariaLabel: "delete-member",
+                        },
+                      ]}
+                    />
+                  ),
+                },
+              ]}
+              data={privateContacts}
+              loading={isLoadingPrivateContacts}
+              searchPlaceholder="Search team members..."
+              filters={[]}
+              onFilterChange={() => {}}
+              onApplyFilters={() => {}}
+              onRemoveFilter={() => {}}
+              onResetFilters={() => {}}
+            />
           </MainCard>
         </div>
       )}
