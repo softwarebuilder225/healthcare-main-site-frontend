@@ -66,6 +66,7 @@ const siteSelectionSitesListSchema = Yup.object().shape({
   conditions: Yup.array().of(Yup.string()).optional(),
   sponsors: Yup.array().of(Yup.string()).optional(),
   facility_name: Yup.string().optional(),
+  recruit_status: Yup.string().optional(),
   page: Yup.number().required(),
   limit: Yup.number().required(),
   sort_by: Yup.string().optional(),
@@ -566,6 +567,7 @@ interface SiteSelectionSitesListData {
   conditions?: string[];
   sponsors?: string[];
   facility_name?: string;
+  recruit_status?: string;
   page: number;
   limit: number;
   sort_by?: string;
@@ -1617,6 +1619,7 @@ export const getSiteSelectionSites = async (
       tags,
       conditions,
       sponsors,
+      recruit_status,
       ...rest
     } = data;
     const response = await apbApiClient.get(
@@ -1635,6 +1638,7 @@ export const getSiteSelectionSites = async (
           ...(sponsors && sponsors.length > 0
             ? { "sponsors[]": sponsors }
             : {}),
+          ...(recruit_status ? { recruit_status } : {}),
         },
       }
     );

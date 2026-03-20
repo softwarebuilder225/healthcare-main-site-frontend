@@ -123,6 +123,14 @@ export default function SiteSelectionDashboardPage({
       options: [],
     },
     {
+      key: "recruit_status",
+      label: "Recruitment Status",
+      chipLabel: "Recruitment Status",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
       key: "tags",
       label: "Tags",
       chipLabel: "Tags",
@@ -705,7 +713,13 @@ export default function SiteSelectionDashboardPage({
 
     filtersToUse.forEach((filter) => {
       if (filter.value) {
-        if (Array.isArray(filter.value) && filter.value.length > 0) {
+        if (filter.key === "recruit_status") {
+          // Single-string param — backend expects Optional[str]
+          const val = typeof filter.value === "object" && "value" in filter.value
+            ? filter.value.value
+            : filter.value;
+          if (val) params[filter.key] = val;
+        } else if (Array.isArray(filter.value) && filter.value.length > 0) {
           // Handle array values (like multi-select filters)
           const values = filter.value.map((v: any) => v.value || v);
           params[filter.key] = values;
@@ -813,6 +827,7 @@ export default function SiteSelectionDashboardPage({
         sponsors = [],
         conditions = [],
         status = [],
+        recruitment_statuses = [],
       } = await agenticPlatformGeneralFilterValues({
         module: "site_selection_dashboard",
       });
@@ -823,12 +838,17 @@ export default function SiteSelectionDashboardPage({
             case "status":
               return {
                 ...f,
-                options: status, // Use status directly as it's already in correct format
+                options: status,
               };
             case "tags":
               return {
                 ...f,
-                options: convertSingleOptions(tags), // Convert string array to {value, label} format
+                options: convertSingleOptions(tags),
+              };
+            case "recruit_status":
+              return {
+                ...f,
+                options: recruitment_statuses,
               };
             default:
               return f;

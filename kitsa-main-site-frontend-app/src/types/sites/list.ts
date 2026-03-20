@@ -32,6 +32,7 @@ export interface GetSiteListData {
   state?: string;
   zip?: string;
   country?: string;
+  recruit_status?: string;
   west?: number;
   south?: number;
   east?: number;

@@ -30,6 +30,7 @@ const DEFAULT_FILTER_STATE: FilterState = {
   organizationId: undefined,
   siteGroups: [],
   country: [],
+  recruitmentStatus: "",
   searchQuery: "",
 };
 
@@ -79,7 +80,7 @@ export default function ListViewPage() {
           const currentParams = new URLSearchParams(url.search);
 
           // Remove existing filter params
-          ["f", "s", "c", "t", "o", "g"].forEach((param) => {
+          ["f", "s", "c", "t", "o", "g", "ct", "rs"].forEach((param) => {
             currentParams.delete(param);
           });
 
@@ -255,10 +256,8 @@ export default function ListViewPage() {
         nct_id?: string;
         org_id?: string | number;
         site_tags?: string;
-        state?: string;
-        city?: string;
-        zip?: string;
         country?: string;
+        recruit_status?: string;
         west?: number;
         south?: number;
         east?: number;
@@ -275,6 +274,7 @@ export default function ListViewPage() {
           org_id: filterState.organizationId || undefined,
           site_tags: filterState.siteGroups?.length ? filterState.siteGroups.join(",") : undefined,
           country: filterState.country?.length ? filterState.country.join(",") : undefined,
+          recruit_status: filterState.recruitmentStatus || undefined,
         };
 
       // Get bounds from localStorage, but only if URL has map position (x, y, z)
@@ -311,6 +311,7 @@ export default function ListViewPage() {
       if (payload.org_id !== undefined) apiPayload.org_id = String(payload.org_id);
       if (payload.site_tags) apiPayload.site_tags = payload.site_tags;
       if (payload.country) apiPayload.country = payload.country;
+      if (payload.recruit_status) apiPayload.recruit_status = payload.recruit_status;
       if (payload.west !== undefined) apiPayload.west = payload.west;
       if (payload.south !== undefined) apiPayload.south = payload.south;
       if (payload.east !== undefined) apiPayload.east = payload.east;
@@ -351,7 +352,7 @@ export default function ListViewPage() {
       });
 
       // Clear filter params from URL
-      ["f", "s", "c", "t", "o", "g", "ct"].forEach((param) => {
+      ["f", "s", "c", "t", "o", "g", "ct", "rs"].forEach((param) => {
         url.searchParams.delete(param);
       });
 

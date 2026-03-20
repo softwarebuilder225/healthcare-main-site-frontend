@@ -34,6 +34,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
   const [countries, setCountries] = useState<string[]>([]);
   const [isLoadingCountries, setIsLoadingCountries] = useState(false);
+  const [recruitmentStatuses, setRecruitmentStatuses] = useState<SelectOption[]>([]);
+  const [isLoadingRecruitmentStatuses, setIsLoadingRecruitmentStatuses] = useState(false);
   const [isKitsa, setIsKitsa] = useState(false);
   const [mapPreviewPosition, setMapPreviewPosition] = useState<{
     latitude: number;
@@ -104,6 +106,14 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       placeholder: "Filter NCT ID",
     },
     {
+      key: "recruitmentStatus" as keyof FilterState,
+      label: "Recruitment Status",
+      chipLabel: "Recruitment Status",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
       key: "organizationId" as keyof FilterState,
       label: "Organization",
       chipLabel: "Organization",
@@ -120,27 +130,6 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       options: [],
     },
     {
-      key: "state",
-      label: "State",
-      chipLabel: "State",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "city",
-      label: "City",
-      chipLabel: "City",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "zip",
-      label: "Zip",
-      chipLabel: "Zip",
-      type: "text" as const,
-      value: "",
-    },
-    {
       key: "country" as keyof FilterState,
       label: "Country",
       chipLabel: "Country",
@@ -151,40 +140,26 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     },
   ];
 
-  // Fetch organizations
-  const fetchOrganizations = useCallback(async () => {
-    if (organizations.length > 0) return; // Already loaded
+  // Fetch organizations, site groups, countries, and recruitment statuses from site_finder module
+  const fetchFilterValues = useCallback(async () => {
+    if (organizations.length > 0 && siteGroups.length > 0 && countries.length > 0 && recruitmentStatuses.length > 0) return; // Already loaded
 
     setIsLoadingOrgs(true);
+    setIsLoadingSiteGroups(true);
+    setIsLoadingCountries(true);
+    setIsLoadingRecruitmentStatuses(true);
     try {
       const response = await websiteGeneralFilterValues({
-        module: "all_org_list",
+        module: "site_finder",
       });
 
+      // Set organizations
       const orgsData = response?.organizations || [];
       const orgOptions: SelectOption[] = orgsData.map((org: any) => ({
         value: org.org_id,
         label: org.name,
       }));
-
       setOrganizations(orgOptions);
-    } catch (error) {
-      console.error("Failed to fetch organizations:", error);
-    } finally {
-      setIsLoadingOrgs(false);
-    }
-  }, [organizations.length]);
-
-  // Fetch site groups and countries (same API call)
-  const fetchSiteGroupsAndCountries = useCallback(async () => {
-    if (siteGroups.length > 0 && countries.length > 0) return; // Already loaded
-
-    setIsLoadingSiteGroups(true);
-    setIsLoadingCountries(true);
-    try {
-      const response = await websiteGeneralFilterValues({
-        module: "site_curation_dashboard",
-      });
 
       // Set site groups
       const siteGroupsData = response?.site_tags || [];
@@ -199,19 +174,24 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       // Set countries
       const countriesData = response?.countries || [];
       setCountries(countriesData);
+
+      // Set recruitment statuses
+      const recruitmentStatusesData = response?.recruitment_statuses || [];
+      setRecruitmentStatuses(recruitmentStatusesData);
     } catch (error) {
-      console.error("Failed to fetch site groups and countries:", error);
+      console.error("Failed to fetch filter values:", error);
     } finally {
+      setIsLoadingOrgs(false);
       setIsLoadingSiteGroups(false);
       setIsLoadingCountries(false);
+      setIsLoadingRecruitmentStatuses(false);
     }
-  }, [siteGroups.length, countries.length]);
+  }, [organizations.length, siteGroups.length, countries.length, recruitmentStatuses.length]);
 
   // Load organizations, site groups, and countries on mount
   useEffect(() => {
-    fetchOrganizations();
-    fetchSiteGroupsAndCountries();
-  }, [fetchOrganizations, fetchSiteGroupsAndCountries]);
+    fetchFilterValues();
+  }, [fetchFilterValues]);
 
   // Determine if active organization is kitsa
   const checkIsKitsa = useCallback(() => {
@@ -300,6 +280,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }));
   }, [filterState.country]);
 
+  // Memoized selected recruitment status
+  const selectedRecruitmentStatus = useMemo(() => {
+    return recruitmentStatuses.find((s) => s.value === filterState.recruitmentStatus) || null;
+  }, [recruitmentStatuses, filterState.recruitmentStatus]);
+
   const getFieldValue = (fieldKey: string): string => {
     switch (fieldKey) {
       case "condition":
@@ -316,6 +301,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         return ""; // This will be handled by the Autocomplete component
       case "country":
         return ""; // This will be handled by the SearchableAutocomplete component
+      case "recruitmentStatus":
+        return ""; // This will be handled by the Select component
       default:
         return "";
     }
@@ -487,11 +474,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <div className="p-4 flex-1">
           {/* Regular filter fields */}
           {DEFAULT_FILTERS.filter((f) => {
-            const excludeKeys = ["state", "city", "zip"];
-            // Also exclude organizationId and siteGroups when not kitsa
-            if (!isKitsa) {
-              excludeKeys.push("organizationId", "siteGroups");
-            }
+            // Exclude organizationId and siteGroups when not kitsa
+            const excludeKeys = !isKitsa ? ["organizationId", "siteGroups"] : [];
             return !excludeKeys.includes(f.key);
           }).map((field) => (
             <div key={field.key} className="mb-6">
@@ -536,6 +520,20 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   className="w-full"
                   isClearable={true}
                   isSearchable={true}
+                />
+              ) : field.key === "recruitmentStatus" ? (
+                <Select
+                  value={selectedRecruitmentStatus}
+                  onChange={(option: any) =>
+                    updateFilterState({
+                      recruitmentStatus: option?.value || "",
+                    })
+                  }
+                  options={recruitmentStatuses}
+                  isLoading={isLoadingRecruitmentStatuses}
+                  placeholder="Select Recruitment Status"
+                  isClearable
+                  placeholderFontSize="12px"
                 />
               ) : (
                 <input
@@ -622,8 +620,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     siteGroups,
     isLoadingSiteGroups,
     selectedCountries,
-    countries,
-    isFiltersLoading,
+    countries,    selectedRecruitmentStatus,
+    recruitmentStatuses,
+    isLoadingRecruitmentStatuses,    isFiltersLoading,
     onReset,
     onApply,
     updateFilterState,
