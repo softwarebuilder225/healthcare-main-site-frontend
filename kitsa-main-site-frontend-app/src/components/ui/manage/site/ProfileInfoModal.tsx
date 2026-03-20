@@ -243,7 +243,15 @@ export default function ProfileInfoModal({
 
       // Clear any existing error messages and form errors
       setMessage(null);
-      clearErrors(["address", "city", "state", "zip", "country", "latitude", "longitude"]);
+      clearErrors([
+        "address",
+        "city",
+        "state",
+        "zip",
+        "country",
+        "latitude",
+        "longitude",
+      ]);
     } catch (error) {
       console.error("Error parsing geocoder result:", error);
       setMessage({
@@ -477,41 +485,47 @@ export default function ProfileInfoModal({
                 watch("city") ||
                 watch("state") ||
                 watch("zip")) && (
-                  <div className="mb-4">
-                    <div className="flex items-center mb-1 h-6">
-                      <label className="block text-sm text-link-100">
-                        Site Address
-                      </label>
-                      <span className="text-red-600 ml-1" aria-label="required">
-                        *
-                      </span>
-                    </div>
-                    <PlaceSearchBox
-                      className="w-full"
-                      placeholder="Search by address, city, or Zip Code"
-                      style={{
-                        height: 40,
-                        borderRadius: 32,
-                        paddingRight: 28,
-                        paddingLeft: 12,
-                        gap: 12,
-                        fontSize: 14,
-                        position: "relative",
-                        zIndex: 10,
-                      }}
-                      proximity={
-                        watch("longitude") && watch("latitude")
-                          ? [watch("longitude") as number, watch("latitude") as number]
-                          : undefined
-                      }
-                      onSelect={handleGeocoderSelect}
-                      closeOnSelect={true}
-                    />
+                <div className="mb-4">
+                  <div className="flex items-center mb-1 h-6">
+                    <label className="block text-sm text-link-100">
+                      Site Address
+                    </label>
+                    <span className="text-red-600 ml-1" aria-label="required">
+                      *
+                    </span>
                   </div>
-                )}
+                  <PlaceSearchBox
+                    className="w-full"
+                    placeholder="Search by address, city, or Zip Code"
+                    style={{
+                      height: 40,
+                      borderRadius: 32,
+                      paddingRight: 28,
+                      paddingLeft: 12,
+                      gap: 12,
+                      fontSize: 14,
+                      position: "relative",
+                      zIndex: 10,
+                    }}
+                    proximity={
+                      watch("longitude") && watch("latitude")
+                        ? [
+                            watch("longitude") as number,
+                            watch("latitude") as number,
+                          ]
+                        : undefined
+                    }
+                    onSelect={handleGeocoderSelect}
+                    closeOnSelect={true}
+                  />
+                </div>
+              )}
 
               {/* Address Details - Only show after a place is selected or if fields already have values */}
-              {(watch("address") || watch("city") || watch("state") || watch("zip")) && (
+              {(watch("address") ||
+                watch("city") ||
+                watch("state") ||
+                watch("zip")) && (
                 <div className="flex flex-col gap-4">
                   {/* Row 1: Address Line 1 | Address Line 2 */}
                   <div className="grid grid-cols-2 gap-4">
@@ -553,7 +567,9 @@ export default function ProfileInfoModal({
                         placeholder="City"
                         value={watch("city") || ""}
                         onChange={(e) =>
-                          setValue("city", e.target.value, { shouldDirty: true })
+                          setValue("city", e.target.value, {
+                            shouldDirty: true,
+                          })
                         }
                         disabled={loading}
                       />
@@ -565,7 +581,9 @@ export default function ProfileInfoModal({
                         placeholder="State or province"
                         value={watch("state") || ""}
                         onChange={(e) =>
-                          setValue("state", e.target.value, { shouldDirty: true })
+                          setValue("state", e.target.value, {
+                            shouldDirty: true,
+                          })
                         }
                         disabled={loading}
                       />
@@ -592,7 +610,9 @@ export default function ProfileInfoModal({
                         placeholder="Country"
                         value={watch("country") || ""}
                         onChange={(e) =>
-                          setValue("country", e.target.value, { shouldDirty: true })
+                          setValue("country", e.target.value, {
+                            shouldDirty: true,
+                          })
                         }
                         disabled={loading}
                       />
@@ -726,7 +746,6 @@ export default function ProfileInfoModal({
                   </div>
                 </div>
               </div>
-
             </div>
 
             {/* Contact Section */}

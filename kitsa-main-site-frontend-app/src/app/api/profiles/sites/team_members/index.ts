@@ -3,47 +3,23 @@ import * as Yup from "yup";
 import apiClient from "@/app/api/client";
 import { handleApiResponse, handleApiError } from "@/app/api/util";
 
-interface CreateSiteTeamMemberData {
-  profile_id: string;
-  first_name: string;
-  last_name: string;
-  role: string;
-  middle_name?: string;
-  title?: string;
-  email?: string;
-  phone?: string;
-  mobile_phone?: string;
-  department?: string;
-  job_title?: string;
-  is_active?: boolean;
-  credentials?: string[];
-  qualifications?: Record<string, any>;
-  social_profiles?: Record<string, any>;
-  cv_url?: string;
-  cv_filename?: string;
-  cv_info?: string[];
-  tags?: string[];
-  notes?: string;
-  external_references?: Record<string, any>;
-}
-
 interface UpdateSiteTeamMemberData {
   first_name?: string;
   last_name?: string;
   middle_name?: string;
   title?: string;
-  email?: string;
-  phone?: string;
-  mobile_phone?: string;
-  department?: string;
-  role?: string;
-  job_title?: string;
+  email?: string | null;
+  phone?: string | null;
+  mobile_phone?: string | null;
+  department?: string | null;
+  role?: string | null;
+  job_title?: string | null;
   is_active?: boolean;
   credentials?: string[];
   qualifications?: Record<string, any>;
   social_profiles?: Record<string, any>;
-  cv_url?: string;
-  cv_filename?: string;
+  cv_url?: string | null;
+  cv_filename?: string | null;
   cv_info?: string[];
   tags?: string[];
   notes?: string;
@@ -59,7 +35,7 @@ const CreateSiteTeamMemberSchema = Yup.object().shape({
   first_name: Yup.string().min(1).max(100).required("first_name is required"),
   last_name: Yup.string().min(1).max(100).required("last_name is required"),
   role: Yup.string().min(1).max(100).required("role is required"),
-  middle_name: Yup.string().max(100).optional(),
+  middle_name: Yup.string().max(100).optional().nullable(),
   title: Yup.string().max(255).optional(),
   email: Yup.string().email("Must be a valid email").optional(),
   phone: Yup.string().max(50).optional(),
@@ -122,7 +98,7 @@ export const getSiteTeamMembers = async (data: { profile_id: string }) => {
 };
 
 // Create Site Team Member
-export const createSiteTeamMember = async (data: CreateSiteTeamMemberData) => {
+export const createSiteTeamMember = async (data: any) => {
   try {
     await CreateSiteTeamMemberSchema.validate(data);
     const { profile_id, ...payload } = data;

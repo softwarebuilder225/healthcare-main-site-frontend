@@ -18,6 +18,7 @@ import OverviewCard from "@/components/ui/manage/site/OverviewCard";
 import Photos from "@/components/ui/manage/site/Photos";
 import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
 import PrivateContactCard from "@/components/ui/site-finder/PrivateContactCard";
+import Table from "@/components/ui/table/Table";
 
 import { PrivateContact } from "@/types/sites/profile";
 
@@ -584,9 +585,88 @@ export default function SiteViewPage() {
 
       {activeTab === "private" && privateContacts.length > 0 && (
         <div className="space-y-4">
-          {privateContacts.map((contact) => (
-            <PrivateContactCard key={contact.id} contact={contact} />
-          ))}
+          <MainCard
+            className="p-4"
+            border={true}
+            boxShadow={true}
+            rounded="rounded-lg"
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <Icon icon="tabler:lock" className="w-4 h-4 text-[#133882]" />
+              <h2 className="text-base font-medium text-[#133882]">
+                Private Team Members
+              </h2>
+            </div>
+
+            <Table
+              id="private-contacts-table"
+              columns={[
+                {
+                  label: "Name",
+                  accessor: "display_name",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
+                        {getInitials(row.full_name || "?")}
+                      </div>
+                      <span className="font-medium text-gray-800 text-sm">
+                        {row.display_name || row.full_name || "—"}
+                      </span>
+                    </div>
+                  ),
+                },
+                {
+                  label: "Department",
+                  accessor: "department",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.department || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Role",
+                  accessor: "role",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.role || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Email",
+                  accessor: "email",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.email || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Phone",
+                  accessor: "phone",
+                  sortable: false,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.phone || row.mobile_phone || "—"}
+                    </span>
+                  ),
+                },
+              ]}
+              data={privateContacts}
+              loading={false}
+              searchPlaceholder="Search team members..."
+              filters={[]}
+              onFilterChange={() => {}}
+              onApplyFilters={() => {}}
+              onRemoveFilter={() => {}}
+              onResetFilters={() => {}}
+            />
+          </MainCard>
         </div>
       )}
     </div>

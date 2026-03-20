@@ -1,12 +1,17 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EditOutlined, LoadingOutlined } from "@ant-design/icons";
+import {
+  EditOutlined,
+  LoadingOutlined,
+  PlusOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { showSuccessToast } from "@/components/ui/Toast";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileInfoModal from "@/components/ui/manage/site/ProfileInfoModal";
@@ -29,6 +34,8 @@ import AboutCard from "@/components/ui/site-finder/AboutCard";
 import TextField from "@/components/ui/TextField";
 import GoogleMapsDataModal from "@/components/ui/manage/site/GoogleMapsDataModal";
 import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
+
+import PrivateMemberModal from "@/components/ui/manage/site/PrivateMemberModal";
 
 import {
   getSiteInfo,
@@ -64,7 +71,16 @@ import {
   formatSocialProfileValue,
 } from "@/utils/index";
 
-import { SiteProfilePhoto } from "@/types/sites/profile";
+import {
+  getSiteTeamMembers,
+  createSiteTeamMember,
+  updateSiteTeamMember,
+  deleteSiteTeamMember,
+} from "@/app/api/profiles/sites/team_members";
+
+import { SiteProfilePhoto, PrivateContact } from "@/types/sites/profile";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
+import Table from "@/components/ui/table/Table";
 
 export default function SiteManagePage() {
   const { profileId } = useParams();
@@ -115,6 +131,26 @@ export default function SiteManagePage() {
     null
   );
 
+  // Private contacts (team members) state
+  const [privateContacts, setPrivateContacts] = useState<PrivateContact[]>([]);
+  const [isLoadingPrivateContacts, setIsLoadingPrivateContacts] =
+    useState(false);
+  const [isPrivateMemberModalOpen, setIsPrivateMemberModalOpen] =
+    useState(false);
+  const [editingMember, setEditingMember] = useState<PrivateContact | null>(
+    null
+  );
+  const [isDeletingMember, setIsDeletingMember] = useState<number | null>(null);
+  const [isConfirmDeleteMemberOpen, setIsConfirmDeleteMemberOpen] =
+    useState(false);
+  const [memberToDelete, setMemberToDelete] = useState<PrivateContact | null>(
+    null
+  );
+
+  const [activeTab, setActiveTab] = useState<
+    "site-details" | "trials" | "private"
+  >("site-details");
+
   useEffect(() => {
     if (!profileId) return;
     const initialize = async () => {
@@ -124,11 +160,12 @@ export default function SiteManagePage() {
           fetchSiteDetails(),
           fetchSitePhotos(),
           fetchQADefinitions(),
+          fetchPrivateContacts(),
         ]);
         await fetchSiteQA();
         await fetchSiteTrials();
       } catch (err: any) {
-        console.error(err?.message || "Failed to fetch site details.");
+        showErrorToast(err?.message || "Failed to fetch site details.");
       } finally {
         setLoading(false);
       }
@@ -144,10 +181,10 @@ export default function SiteManagePage() {
       if (responseData.status === "success") {
         setSiteDetails(responseData.data);
       } else {
-        console.error(responseData.message || "Failed to fetch site details.");
+        showErrorToast(responseData.message || "Failed to fetch site details.");
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to fetch site details.");
+      showErrorToast(error?.message || "Failed to fetch site details.");
     }
   };
 
@@ -158,7 +195,7 @@ export default function SiteManagePage() {
       });
       setQADefinitions(responseData.data?.groups || []);
     } catch (error: any) {
-      console.error(error?.message || "Failed to fetch site QA definitions.");
+      showErrorToast(error?.message || "Failed to fetch site QA definitions.");
     }
   };
 
@@ -211,7 +248,7 @@ export default function SiteManagePage() {
         setFormData(formDataFromAPI);
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to fetch site QA.");
+      showErrorToast(error?.message || "Failed to fetch site QA.");
     }
   };
 
@@ -223,10 +260,10 @@ export default function SiteManagePage() {
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
       } else {
-        console.error(responseData.message || "Failed to fetch site photos.");
+        showErrorToast(responseData.message || "Failed to fetch site photos.");
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to fetch site photos.");
+      showErrorToast(error?.message || "Failed to fetch site photos.");
     }
   };
 
@@ -243,16 +280,33 @@ export default function SiteManagePage() {
         setSiteTrials(responseData.data.trials || []);
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to fetch site trials.");
+      showErrorToast(error?.message || "Failed to fetch site trials.");
       setSiteTrials([]);
     } finally {
       setIsLoadingTrials(false);
     }
   };
 
+  const fetchPrivateContacts = async () => {
+    if (!profileId) return;
+    try {
+      setIsLoadingPrivateContacts(true);
+      const responseData = await getSiteTeamMembers({
+        profile_id: String(profileId),
+      });
+      if (responseData.status === "success") {
+        setPrivateContacts(responseData.data?.members || []);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch team members.");
+    } finally {
+      setIsLoadingPrivateContacts(false);
+    }
+  };
+
   const handleAddTrial = async (nctId: string) => {
     if (!profileId) {
-      console.error("Profile ID is missing. Please refresh the page.");
+      showErrorToast("Profile ID is missing. Please refresh the page.");
       return;
     }
 
@@ -265,7 +319,7 @@ export default function SiteManagePage() {
       showSuccessToast(`Trial ${nctId} added successfully!`);
       await fetchSiteTrials();
     } catch (error: any) {
-      console.error(
+      showErrorToast(
         error?.message || `Failed to add trial ${nctId}. Please try again.`
       );
       throw error;
@@ -274,7 +328,7 @@ export default function SiteManagePage() {
 
   const handleToggleTrialVisibility = async (trial: any) => {
     if (!trial.nct_id) {
-      console.error("NCT ID is missing for this trial.");
+      showErrorToast("NCT ID is missing for this trial.");
       return;
     }
 
@@ -315,7 +369,7 @@ export default function SiteManagePage() {
         } successfully!`
       );
     } catch (error: any) {
-      console.error(
+      showErrorToast(
         error?.message || "Failed to update trial visibility. Please try again."
       );
     }
@@ -365,7 +419,7 @@ export default function SiteManagePage() {
     recruitmentStatus: string
   ) => {
     if (!trial.nct_id) {
-      console.error("NCT ID is missing for this trial.");
+      showErrorToast("NCT ID is missing for this trial.");
       return;
     }
 
@@ -404,7 +458,7 @@ export default function SiteManagePage() {
 
       showSuccessToast("Recruitment status updated successfully!");
     } catch (error: any) {
-      console.error(
+      showErrorToast(
         error?.message ||
         "Failed to update recruitment status. Please try again."
       );
@@ -416,12 +470,12 @@ export default function SiteManagePage() {
 
   const handleUpdateProfileId = async (newProfileId: string) => {
     if (!siteDetails?.site_id) {
-      console.error("Site ID is missing. Please refresh the page.");
+      showErrorToast("Site ID is missing. Please refresh the page.");
       return;
     }
 
     if (newProfileId === String(profileId)) {
-      console.error("Profile ID is the same as the current one.");
+      showErrorToast("Profile ID is the same as the current one.");
       return;
     }
 
@@ -435,7 +489,7 @@ export default function SiteManagePage() {
       setIsProfileIdModalOpen(false);
       router.push(`/manage-sites/${newProfileId}`);
     } catch (error: any) {
-      console.error(error?.message || "Failed to update profile ID");
+      showErrorToast(error?.message || "Failed to update profile ID");
     } finally {
       setModalLoading(false);
     }
@@ -448,7 +502,7 @@ export default function SiteManagePage() {
     socialProfiles?: Record<string, string>;
   }) => {
     if (!siteDetails?.site_id) {
-      console.error("Site ID is missing. Please refresh the page.");
+      showErrorToast("Site ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -564,7 +618,7 @@ export default function SiteManagePage() {
       showSuccessToast("Profile information updated");
       setIsProfileInfoModalOpen(false);
     } catch (error: any) {
-      console.error(error?.message || "Failed to update profile information");
+      showErrorToast(error?.message || "Failed to update profile information");
     } finally {
       setModalLoading(false);
     }
@@ -577,7 +631,7 @@ export default function SiteManagePage() {
     secondary?: KeyContactEntry[];
   }) => {
     if (!siteDetails?.site_id) {
-      console.error("Site ID is missing. Please refresh the page.");
+      showErrorToast("Site ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -647,7 +701,7 @@ export default function SiteManagePage() {
         setIsPrimaryContactModalOpen(false);
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to update key contacts.");
+      showErrorToast(error?.message || "Failed to update key contacts.");
     } finally {
       setModalLoading(false);
     }
@@ -655,7 +709,7 @@ export default function SiteManagePage() {
 
   const handleDeletePhoto = async (photoId: string | number) => {
     if (!profileId) {
-      console.error("Profile ID is missing. Please refresh the page.");
+      showErrorToast("Profile ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -666,7 +720,7 @@ export default function SiteManagePage() {
       showSuccessToast("Photo deleted successfully!");
       await fetchSitePhotos();
     } catch (error: any) {
-      console.error(error?.message || "Failed to delete site photo.");
+      showErrorToast(error?.message || "Failed to delete site photo.");
     }
   };
 
@@ -685,10 +739,10 @@ export default function SiteManagePage() {
         );
         await fetchSitePhotos();
       } else {
-        console.error(response?.message || "Failed to set photo as primary.");
+        showErrorToast(response?.message || "Failed to set photo as primary.");
       }
     } catch (error: any) {
-      console.error(
+      showErrorToast(
         error?.message || "Failed to set photo as primary. Please try again."
       );
     } finally {
@@ -705,18 +759,18 @@ export default function SiteManagePage() {
 
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
-        console.log("Photos reordered successfully!");
+        showSuccessToast("Photos reordered successfully!");
       } else {
-        console.error(responseData.message || "Failed to fetch site photos.");
+        showErrorToast(responseData.message || "Failed to fetch site photos.");
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to reorder photos.");
+      showErrorToast(error?.message || "Failed to reorder photos.");
     }
   };
 
   const handleConfirmDeleteAllPhotos = async () => {
     if (!profileId) {
-      console.error("Profile ID is missing. Please refresh the page.");
+      showErrorToast("Profile ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -727,7 +781,7 @@ export default function SiteManagePage() {
       showSuccessToast("All site photos deleted successfully!");
       await fetchSitePhotos();
     } catch (error: any) {
-      console.error(error?.message || "Failed to delete site photos.");
+      showErrorToast(error?.message || "Failed to delete site photos.");
     } finally {
       setIsAllPhotosDeleting(false);
       setIsDeleteAllPhotosModalOpen(false);
@@ -827,13 +881,79 @@ export default function SiteManagePage() {
         setIsInfrastructureModalOpen(false);
         setIsAboutModalOpen(false);
       } else {
-        console.error(response.message || "Failed to update section");
+        showErrorToast(response.message || "Failed to update section");
       }
     } catch (error: any) {
-      console.error(error?.message || "Failed to update section.");
+      showErrorToast(error?.message || "Failed to update section.");
     } finally {
       setModalLoading(false);
     }
+  };
+
+  const handleAddOrUpdateMember = async (memberData: PrivateContact) => {
+    try {
+      setModalLoading(true);
+      if (editingMember) {
+        await updateSiteTeamMember(String(profileId), editingMember.id, {
+          first_name: memberData.first_name,
+          last_name: memberData.last_name,
+          email: memberData.email,
+          role: memberData.role,
+          phone: memberData.phone,
+          mobile_phone: memberData.mobile_phone,
+          title: memberData.title,
+          department: memberData.department,
+          job_title: memberData.job_title,
+        });
+      } else {
+        await createSiteTeamMember({
+          profile_id: String(profileId),
+          first_name: memberData.first_name,
+          last_name: memberData.last_name,
+          middle_name: memberData.middle_name,
+          email: memberData.email,
+          role: memberData.role,
+          phone: memberData.phone,
+          mobile_phone: memberData.mobile_phone,
+          title: memberData.title,
+          department: memberData.department,
+          job_title: memberData.job_title,
+        });
+      }
+      await fetchPrivateContacts();
+      setIsPrivateMemberModalOpen(false);
+      setEditingMember(null);
+    } catch (error: any) {
+      console.log(error?.message || "Failed to save team member.");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const handleDeleteMember = async (member: PrivateContact) => {
+    setMemberToDelete(member);
+    setIsConfirmDeleteMemberOpen(true);
+  };
+
+  const handleConfirmDeleteMember = async () => {
+    if (!memberToDelete) return;
+    try {
+      setIsDeletingMember(memberToDelete.id);
+      await deleteSiteTeamMember(String(profileId), memberToDelete.id);
+      showSuccessToast("Team member removed successfully!");
+      await fetchPrivateContacts();
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to remove team member.");
+    } finally {
+      setIsDeletingMember(null);
+      setIsConfirmDeleteMemberOpen(false);
+      setMemberToDelete(null);
+    }
+  };
+
+  const handleEditMember = (member: PrivateContact) => {
+    setEditingMember(member);
+    setIsPrivateMemberModalOpen(true);
   };
 
   // Address fields are at locations[0] level - memoized to recalculate when siteDetails changes
@@ -929,13 +1049,13 @@ export default function SiteManagePage() {
           setIsGoogleMapsModalOpen(true);
           showSuccessToast("Google Maps data fetched successfully!");
         } else {
-          console.error("No data found in Google Maps response");
+          showErrorToast("No data found in Google Maps response");
         }
       } else {
-        console.error(response.message || "Failed to fetch Google Maps data");
+        showErrorToast(response.message || "Failed to fetch Google Maps data");
       }
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch Google Maps data");
+      showErrorToast(err?.message || "Failed to fetch Google Maps data");
     } finally {
       setIsFetchingGoogleMaps(false);
     }
@@ -949,10 +1069,6 @@ export default function SiteManagePage() {
   const secondaryContactsList = useMemo(
     () => normalizeContactInfo(siteDetails?.secondary_contact_info as any),
     [siteDetails?.secondary_contact_info]
-  );
-
-  const [activeTab, setActiveTab] = useState<"site-details" | "trials">(
-    "site-details"
   );
 
   if (loading) {
@@ -1220,6 +1336,16 @@ export default function SiteManagePage() {
         >
           Trials
         </button>
+        <button
+          onClick={() => setActiveTab("private")}
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            activeTab === "private"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
+          }`}
+        >
+          Private
+        </button>
       </div>
 
       {/* Tab Content */}
@@ -1374,6 +1500,132 @@ export default function SiteManagePage() {
           onUpdateRecruitmentStatus={handleUpdateTrialRecruitmentStatus}
           updatingTrialStatus={updatingTrialStatus}
         />
+      )}
+
+      {activeTab === "private" && (
+        <div className="space-y-4">
+          {/* Header */}
+          <MainCard
+            className="p-4"
+            border={true}
+            boxShadow={true}
+            rounded="rounded-lg"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Icon icon="tabler:lock" className="w-4 h-4 text-[#133882]" />
+                <h2 className="text-base font-medium text-[#133882]">
+                  Private Team Members
+                </h2>
+              </div>
+              <Button
+                title="Add Member"
+                variant="secondary"
+                type="button"
+                onClick={() => {
+                  setEditingMember(null);
+                  setIsPrivateMemberModalOpen(true);
+                }}
+                startIcon={<PlusOutlined />}
+              />
+            </div>
+
+            <Table
+              id="private-team-members-table"
+              columns={[
+                {
+                  label: "Name",
+                  accessor: "display_name",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
+                        {getInitials(row.full_name || "?")}
+                      </div>
+                      <span className="font-medium text-gray-800 text-sm">
+                        {row.display_name || row.full_name || "—"}
+                      </span>
+                    </div>
+                  ),
+                },
+                {
+                  label: "Department",
+                  accessor: "department",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.department || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Role",
+                  accessor: "role",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.role || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Email",
+                  accessor: "email",
+                  sortable: true,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.email || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Phone",
+                  accessor: "phone",
+                  sortable: false,
+                  renderCell: (row: PrivateContact) => (
+                    <span className="text-sm text-gray-600">
+                      {row.phone || row.mobile_phone || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Actions",
+                  accessor: "actions",
+                  sortable: false,
+                  renderCell: (row: PrivateContact) => (
+                    <ActionCell
+                      buttons={[
+                        {
+                          icon: <EditOutlined className="text-[#1890ff]" />,
+                          onClick: () => handleEditMember(row),
+                          ariaLabel: "edit-member",
+                        },
+                        {
+                          icon:
+                            isDeletingMember === row.id ? (
+                              <LoadingOutlined className="text-red-400" />
+                            ) : (
+                              <DeleteOutlined className="text-red-400" />
+                            ),
+                          onClick: () => handleDeleteMember(row),
+                          ariaLabel: "delete-member",
+                        },
+                      ]}
+                    />
+                  ),
+                },
+              ]}
+              data={privateContacts}
+              loading={isLoadingPrivateContacts}
+              searchPlaceholder="Search team members..."
+              filters={[]}
+              onFilterChange={() => {}}
+              onApplyFilters={() => {}}
+              onRemoveFilter={() => {}}
+              onResetFilters={() => {}}
+            />
+          </MainCard>
+        </div>
       )}
 
       {/* ProfileIdModal - Modal for editing profile ID */}
@@ -1569,7 +1821,7 @@ export default function SiteManagePage() {
         maxPhotos={10}
         onUploadPhotos={async (files: File[]) => {
           if (!profileId) {
-            console.error("Profile ID is missing. Please refresh the page.");
+            showErrorToast("Profile ID is missing. Please refresh the page.");
             return;
           }
 
@@ -1589,7 +1841,7 @@ export default function SiteManagePage() {
             }
 
             if (availableIds.length < files.length) {
-              console.error(
+              showErrorToast(
                 `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
               );
               return;
@@ -1630,7 +1882,7 @@ export default function SiteManagePage() {
 
             await fetchSitePhotos();
           } catch (error: any) {
-            console.error(error?.message || "Failed to upload site photos.");
+            showErrorToast(error?.message || "Failed to upload site photos.");
           } finally {
             setIsUploadingPhotos(false);
           }
@@ -1640,7 +1892,7 @@ export default function SiteManagePage() {
         onReorderPhotos={handleReorderPhotos}
         onDeleteAllPhotos={async () => {
           if (!profileId) {
-            console.error("Profile ID is missing. Please refresh the page.");
+            showErrorToast("Profile ID is missing. Please refresh the page.");
             return;
           }
           try {
@@ -1651,7 +1903,7 @@ export default function SiteManagePage() {
             showSuccessToast("All site photos deleted successfully!");
             await fetchSitePhotos();
           } catch (error: any) {
-            console.error(error?.message || "Failed to delete site photos.");
+            showErrorToast(error?.message || "Failed to delete site photos.");
           } finally {
             setIsAllPhotosDeleting(false);
           }
@@ -1659,6 +1911,35 @@ export default function SiteManagePage() {
         isUploadingPhotos={isUploadingPhotos}
         isDeletingPhotos={isAllPhotosDeleting}
         isSettingPrimary={isSettingPrimary}
+      />
+
+      {/* Confirm Delete Member Modal */}
+      <ConfirmModal
+        isOpen={isConfirmDeleteMemberOpen}
+        onClose={() => {
+          setIsConfirmDeleteMemberOpen(false);
+          setMemberToDelete(null);
+        }}
+        onConfirm={handleConfirmDeleteMember}
+        title="Remove Team Member"
+        description={`Are you sure you want to remove "${
+          memberToDelete?.full_name || "this member"
+        }"? This action cannot be undone.`}
+        confirmText="Remove"
+        loading={!!isDeletingMember}
+        confirmLoadingEndIcon={<LoadingOutlined />}
+      />
+
+      {/* Private Member Add/Edit Modal */}
+      <PrivateMemberModal
+        isOpen={isPrivateMemberModalOpen}
+        onClose={() => {
+          setIsPrivateMemberModalOpen(false);
+          setEditingMember(null);
+        }}
+        onConfirm={handleAddOrUpdateMember}
+        currentData={editingMember}
+        loading={modalLoading}
       />
     </div>
   );
