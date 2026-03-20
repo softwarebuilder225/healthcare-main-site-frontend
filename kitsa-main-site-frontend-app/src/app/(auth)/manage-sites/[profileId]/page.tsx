@@ -6,7 +6,7 @@ import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileInfoModal from "@/components/ui/manage/site/ProfileInfoModal";
@@ -128,7 +128,7 @@ export default function SiteManagePage() {
         await fetchSiteQA();
         await fetchSiteTrials();
       } catch (err: any) {
-        showErrorToast(err?.message || "Failed to fetch site details.");
+        console.error(err?.message || "Failed to fetch site details.");
       } finally {
         setLoading(false);
       }
@@ -144,10 +144,10 @@ export default function SiteManagePage() {
       if (responseData.status === "success") {
         setSiteDetails(responseData.data);
       } else {
-        showErrorToast(responseData.message || "Failed to fetch site details.");
+        console.error(responseData.message || "Failed to fetch site details.");
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch site details.");
+      console.error(error?.message || "Failed to fetch site details.");
     }
   };
 
@@ -158,7 +158,7 @@ export default function SiteManagePage() {
       });
       setQADefinitions(responseData.data?.groups || []);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch site QA definitions.");
+      console.error(error?.message || "Failed to fetch site QA definitions.");
     }
   };
 
@@ -211,7 +211,7 @@ export default function SiteManagePage() {
         setFormData(formDataFromAPI);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch site QA.");
+      console.error(error?.message || "Failed to fetch site QA.");
     }
   };
 
@@ -223,10 +223,10 @@ export default function SiteManagePage() {
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
       } else {
-        showErrorToast(responseData.message || "Failed to fetch site photos.");
+        console.error(responseData.message || "Failed to fetch site photos.");
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch site photos.");
+      console.error(error?.message || "Failed to fetch site photos.");
     }
   };
 
@@ -243,7 +243,7 @@ export default function SiteManagePage() {
         setSiteTrials(responseData.data.trials || []);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch site trials.");
+      console.error(error?.message || "Failed to fetch site trials.");
       setSiteTrials([]);
     } finally {
       setIsLoadingTrials(false);
@@ -252,7 +252,7 @@ export default function SiteManagePage() {
 
   const handleAddTrial = async (nctId: string) => {
     if (!profileId) {
-      showErrorToast("Profile ID is missing. Please refresh the page.");
+      console.error("Profile ID is missing. Please refresh the page.");
       return;
     }
 
@@ -265,7 +265,7 @@ export default function SiteManagePage() {
       showSuccessToast(`Trial ${nctId} added successfully!`);
       await fetchSiteTrials();
     } catch (error: any) {
-      showErrorToast(
+      console.error(
         error?.message || `Failed to add trial ${nctId}. Please try again.`
       );
       throw error;
@@ -274,7 +274,7 @@ export default function SiteManagePage() {
 
   const handleToggleTrialVisibility = async (trial: any) => {
     if (!trial.nct_id) {
-      showErrorToast("NCT ID is missing for this trial.");
+      console.error("NCT ID is missing for this trial.");
       return;
     }
 
@@ -316,7 +316,7 @@ export default function SiteManagePage() {
         } successfully!`
       );
     } catch (error: any) {
-      showErrorToast(
+      console.error(
         error?.message || "Failed to update trial visibility. Please try again."
       );
     }
@@ -366,7 +366,7 @@ export default function SiteManagePage() {
     recruitmentStatus: string
   ) => {
     if (!trial.nct_id) {
-      showErrorToast("NCT ID is missing for this trial.");
+      console.error("NCT ID is missing for this trial.");
       return;
     }
 
@@ -405,7 +405,7 @@ export default function SiteManagePage() {
 
       showSuccessToast("Recruitment status updated successfully!");
     } catch (error: any) {
-      showErrorToast(
+      console.error(
         error?.message ||
           "Failed to update recruitment status. Please try again."
       );
@@ -417,12 +417,12 @@ export default function SiteManagePage() {
 
   const handleUpdateProfileId = async (newProfileId: string) => {
     if (!siteDetails?.site_id) {
-      showErrorToast("Site ID is missing. Please refresh the page.");
+      console.error("Site ID is missing. Please refresh the page.");
       return;
     }
 
     if (newProfileId === String(profileId)) {
-      showErrorToast("Profile ID is the same as the current one.");
+      console.error("Profile ID is the same as the current one.");
       return;
     }
 
@@ -436,7 +436,7 @@ export default function SiteManagePage() {
       setIsProfileIdModalOpen(false);
       router.push(`/manage-sites/${newProfileId}`);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update profile ID");
+      console.error(error?.message || "Failed to update profile ID");
     } finally {
       setModalLoading(false);
     }
@@ -449,7 +449,7 @@ export default function SiteManagePage() {
     socialProfiles?: Record<string, string>;
   }) => {
     if (!siteDetails?.site_id) {
-      showErrorToast("Site ID is missing. Please refresh the page.");
+      console.error("Site ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -565,7 +565,7 @@ export default function SiteManagePage() {
       showSuccessToast("Profile information updated");
       setIsProfileInfoModalOpen(false);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update profile information");
+      console.error(error?.message || "Failed to update profile information");
     } finally {
       setModalLoading(false);
     }
@@ -578,7 +578,7 @@ export default function SiteManagePage() {
     secondary?: KeyContactEntry[];
   }) => {
     if (!siteDetails?.site_id) {
-      showErrorToast("Site ID is missing. Please refresh the page.");
+      console.error("Site ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -646,7 +646,7 @@ export default function SiteManagePage() {
         setIsPrimaryContactModalOpen(false);
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update key contacts.");
+      console.error(error?.message || "Failed to update key contacts.");
     } finally {
       setModalLoading(false);
     }
@@ -654,7 +654,7 @@ export default function SiteManagePage() {
 
   const handleDeletePhoto = async (photoId: string | number) => {
     if (!profileId) {
-      showErrorToast("Profile ID is missing. Please refresh the page.");
+      console.error("Profile ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -665,7 +665,7 @@ export default function SiteManagePage() {
       showSuccessToast("Photo deleted successfully!");
       await fetchSitePhotos();
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete site photo.");
+      console.error(error?.message || "Failed to delete site photo.");
     }
   };
 
@@ -684,10 +684,10 @@ export default function SiteManagePage() {
         );
         await fetchSitePhotos();
       } else {
-        showErrorToast(response?.message || "Failed to set photo as primary.");
+        console.error(response?.message || "Failed to set photo as primary.");
       }
     } catch (error: any) {
-      showErrorToast(
+      console.error(
         error?.message || "Failed to set photo as primary. Please try again."
       );
     } finally {
@@ -704,18 +704,18 @@ export default function SiteManagePage() {
 
       if (responseData?.status === "success") {
         setOrgPhotos(responseData?.data?.photos || []);
-        showSuccessToast("Photos reordered successfully!");
+        console.log("Photos reordered successfully!");
       } else {
-        showErrorToast(responseData.message || "Failed to fetch site photos.");
+        console.error(responseData.message || "Failed to fetch site photos.");
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to reorder photos.");
+      console.error(error?.message || "Failed to reorder photos.");
     }
   };
 
   const handleConfirmDeleteAllPhotos = async () => {
     if (!profileId) {
-      showErrorToast("Profile ID is missing. Please refresh the page.");
+      console.error("Profile ID is missing. Please refresh the page.");
       return;
     }
     try {
@@ -726,7 +726,7 @@ export default function SiteManagePage() {
       showSuccessToast("All site photos deleted successfully!");
       await fetchSitePhotos();
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete site photos.");
+      console.error(error?.message || "Failed to delete site photos.");
     } finally {
       setIsAllPhotosDeleting(false);
       setIsDeleteAllPhotosModalOpen(false);
@@ -826,10 +826,10 @@ export default function SiteManagePage() {
         setIsInfrastructureModalOpen(false);
         setIsAboutModalOpen(false);
       } else {
-        showErrorToast(response.message || "Failed to update section");
+        console.error(response.message || "Failed to update section");
       }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update section.");
+      console.error(error?.message || "Failed to update section.");
     } finally {
       setModalLoading(false);
     }
@@ -928,13 +928,13 @@ export default function SiteManagePage() {
           setIsGoogleMapsModalOpen(true);
           showSuccessToast("Google Maps data fetched successfully!");
         } else {
-          showErrorToast("No data found in Google Maps response");
+          console.error("No data found in Google Maps response");
         }
       } else {
-        showErrorToast(response.message || "Failed to fetch Google Maps data");
+        console.error(response.message || "Failed to fetch Google Maps data");
       }
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch Google Maps data");
+      console.error(err?.message || "Failed to fetch Google Maps data");
     } finally {
       setIsFetchingGoogleMaps(false);
     }
@@ -1568,7 +1568,7 @@ export default function SiteManagePage() {
         maxPhotos={10}
         onUploadPhotos={async (files: File[]) => {
           if (!profileId) {
-            showErrorToast("Profile ID is missing. Please refresh the page.");
+            console.error("Profile ID is missing. Please refresh the page.");
             return;
           }
 
@@ -1588,7 +1588,7 @@ export default function SiteManagePage() {
             }
 
             if (availableIds.length < files.length) {
-              showErrorToast(
+              console.error(
                 `Not enough available photo slots. You can only upload ${availableIds.length} more photos.`
               );
               return;
@@ -1629,7 +1629,7 @@ export default function SiteManagePage() {
 
             await fetchSitePhotos();
           } catch (error: any) {
-            showErrorToast(error?.message || "Failed to upload site photos.");
+            console.error(error?.message || "Failed to upload site photos.");
           } finally {
             setIsUploadingPhotos(false);
           }
@@ -1639,7 +1639,7 @@ export default function SiteManagePage() {
         onReorderPhotos={handleReorderPhotos}
         onDeleteAllPhotos={async () => {
           if (!profileId) {
-            showErrorToast("Profile ID is missing. Please refresh the page.");
+            console.error("Profile ID is missing. Please refresh the page.");
             return;
           }
           try {
@@ -1650,7 +1650,7 @@ export default function SiteManagePage() {
             showSuccessToast("All site photos deleted successfully!");
             await fetchSitePhotos();
           } catch (error: any) {
-            showErrorToast(error?.message || "Failed to delete site photos.");
+            console.error(error?.message || "Failed to delete site photos.");
           } finally {
             setIsAllPhotosDeleting(false);
           }
