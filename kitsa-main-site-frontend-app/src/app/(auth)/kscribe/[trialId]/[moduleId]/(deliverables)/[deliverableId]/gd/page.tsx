@@ -16,7 +16,7 @@ import { getTrialDetail } from "@/app/api/my-trials/apb";
 import type { MyTrial } from "@/types/my-trials";
 
 import { useGenerationJob } from "./_useGenerationJob";
-import { AgentPanel } from "./AgentPanel";
+import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import { QuestionsModal } from "./QuestionsModal";
 import { AddTemplateModal } from "./AddTemplateModal";
 import { useGdDataHub } from "./useGdDataHub";
@@ -276,27 +276,42 @@ export default function KScribeGeneralDocumentsPage() {
 
       {/* Agent panel (sticky sidebar) */}
       {job.showAgentPanel && (
-        <AgentPanel
-          generationStatus={job.generationStatus}
-          jobId={job.jobId}
-          progressPct={job.progressPct}
-          progressLabel={job.progressLabel}
-          stages={job.stages}
-          sectionStages={job.sectionStages}
-          activityFeed={job.activityFeed}
-          messageHistory={job.messageHistory}
-          s3Key={job.s3Key}
-          generationError={job.generationError}
-          agentTimer={job.agentTimer}
-          chatInput={job.chatInput}
-          isDownloading={job.isDownloading}
-          onClose={() => job.setShowAgentPanel(false)}
-          onDownload={job.handleDownloadDocument}
-          onTryAgain={job.handleTryAgain}
-          onChatChange={job.setChatInput}
-          onChatSend={job.handleSendChatMessage}
-          onOpenQuestions={() => job.setShowQuestionsModal(true)}
-        />
+        <>
+          {/* Mobile backdrop */}
+          <div
+            className="lg:hidden fixed inset-0 bg-black/50 z-40"
+            onClick={() => job.setShowAgentPanel(false)}
+          />
+
+          {/* Panel shell — handles positioning; ChatBox handles content */}
+          <div className="fixed left-2 right-2 top-16 bottom-2 z-50 lg:sticky lg:top-4 lg:left-auto lg:right-auto lg:bottom-auto lg:z-auto lg:w-[380px] lg:shrink-0 lg:max-h-[calc(100vh-100px)] bg-white border border-gray-200 rounded-xl flex flex-col shadow-lg overflow-hidden">
+            <ChatBox
+              messages={job.messages}
+              sending={job.chatSending}
+              query={job.chatInput}
+              setQuery={job.setChatInput}
+              onSendMessage={job.handleSendChatMessage}
+              onSubmit={(e) => { e.preventDefault(); job.handleSendChatMessage(); }}
+              onClose={() => job.setShowAgentPanel(false)}
+              generationMode={{
+                status: job.generationStatus,
+                jobId: job.jobId,
+                stages: job.stages,
+                sectionStages: job.sectionStages,
+                messageHistory: job.messageHistory,
+                s3Key: job.s3Key,
+                generationError: job.generationError,
+                agentTimer: job.agentTimer,
+                progressPct: job.progressPct,
+                progressLabel: job.progressLabel,
+                isDownloading: job.isDownloading,
+                onOpenQuestions: () => job.setShowQuestionsModal(true),
+                onDownload: job.handleDownloadDocument,
+                onTryAgain: job.handleTryAgain,
+              }}
+            />
+          </div>
+        </>
       )}
 
       {/* Awaiting-user questions modal */}

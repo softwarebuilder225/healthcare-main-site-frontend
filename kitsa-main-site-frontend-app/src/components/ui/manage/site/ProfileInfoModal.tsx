@@ -173,8 +173,6 @@ export default function ProfileInfoModal({
   // Track previous isOpen state to detect when modal first opens
   const prevIsOpenRef = useRef(false);
 
-  console.log("Rendering ProfileInfoModal with currentData:", currentData);
-
   // react-hook-form setup
   const {
     register,

@@ -10,6 +10,8 @@ import {
   forceStartExistingDocGeneration,
 } from "@/app/api/my-trials/apb";
 import { websocketService } from "@/services/websocket";
+import type { Message } from "@/types/protocol-agent";
+import { buildProgressLine } from "@/utils";
 import {
   INITIAL_STAGES,
   EXISTING_DOC_INITIAL_STAGES,
@@ -29,7 +31,9 @@ import {
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
 let _historySeq = 0;
-function makeEntry(partial: Omit<HistoryEntry, "id" | "timestamp" | "startedMs">): HistoryEntry {
+function makeEntry(
+  partial: Omit<HistoryEntry, "id" | "timestamp" | "startedMs">,
+): HistoryEntry {
   return {
     id: `h-${++_historySeq}`,
     timestamp: new Date().toLocaleTimeString(),
@@ -88,7 +92,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   const isResumeRef = useRef(false);
 
   // ── Generation state ──
-  const [generationStatus, setGenerationStatus] = useState<GenerationStatus>("idle");
+  const [generationStatus, setGenerationStatus] =
+    useState<GenerationStatus>("idle");
   const [jobId, setJobId] = useState<number | null>(null);
   const [progressPct, setProgressPct] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
@@ -108,11 +113,19 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   // Tracks how answers should be collected for the current modal:
   // "free_text" = new-doc (awaiting_user) — user types free-form answers
   // "confirm_reject" = existing-doc (generation_question) — user picks confirm / reject
-  const [questionMode, setQuestionMode] = useState<"free_text" | "confirm_reject">("free_text");
+  const [questionMode, setQuestionMode] = useState<
+    "free_text" | "confirm_reject"
+  >("free_text");
 
   // ── Chat ──
   const [chatInput, setChatInput] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
+
+  // ── Chat message streaming (text responses from the GD agent) ──
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [chatSending, setChatSending] = useState(false);
+  // Tracks current AG-UI messageId to detect multiple messages per run
+  const streamingMessageIdRef = useRef<string | null>(null);
 
   // ─── sendWhenReady ─────────────────────────────────────────────────────────
   // Polls isConnected every 200ms (up to ~3s) before sending.
@@ -147,7 +160,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         // data_hub_id is optional on resume — backend reads uploaded_s3_key from
         // job.result when job_id is present and data_hub_id is absent.
         console.warn(
-          "[GD] subscribeToJob: existing-doc flow — dataHubIdRef is null, relying on job_id resume path."
+          "[GD] subscribeToJob: existing-doc flow — dataHubIdRef is null, relying on job_id resume path.",
         );
       } else {
         // Only include data_hub_id when we actually have it; sending null would
@@ -162,9 +175,11 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   // Maps a REST job response → component state. Used on page-load + enter flows.
   const applyJobResult = (result: JobResult) => {
     setJobId(result.job_id);
-    if (result.status) setGenerationStatus(JOB_STATUS_MAP[result.status] ?? "running");
+    if (result.status)
+      setGenerationStatus(JOB_STATUS_MAP[result.status] ?? "running");
     if (result.output_s3_key) setS3Key(result.output_s3_key);
-    if (result.uploaded_s3_key) uploadedS3KeyRef.current = result.uploaded_s3_key;
+    if (result.uploaded_s3_key)
+      uploadedS3KeyRef.current = result.uploaded_s3_key;
     if (result.data_hub_id) dataHubIdRef.current = result.data_hub_id;
     if (result.error) setGenerationError(result.error);
 
@@ -175,11 +190,17 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       prev.map((stage) => {
         if (stage.key === "building") {
           // Building = collection of section_generate steps (not template_patch)
-          const sectionSteps = result.steps!.filter((s) => s.stage === "section_generate");
+          const sectionSteps = result.steps!.filter(
+            (s) => s.stage === "section_generate",
+          );
           if (!sectionSteps.length) return stage;
           if (sectionSteps.some((s) => s.status === "in_progress"))
             return { ...stage, status: "in_progress" as StageStatus };
-          if (sectionSteps.every((s) => s.status === "completed" || s.status === "failed"))
+          if (
+            sectionSteps.every(
+              (s) => s.status === "completed" || s.status === "failed",
+            )
+          )
             return { ...stage, status: "completed" as StageStatus };
           return { ...stage, status: "in_progress" as StageStatus };
         }
@@ -192,19 +213,26 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         if (matching.every((s) => s.status === "completed"))
           return { ...stage, status: "completed" as StageStatus };
         return stage;
-      })
+      }),
     );
 
     // Restore individual section stages
-    const sectionSteps = result.steps.filter((s) => s.stage === "section_generate");
+    const sectionSteps = result.steps.filter(
+      (s) => s.stage === "section_generate",
+    );
     if (sectionSteps.length) {
       setSectionStages(
         sectionSteps.map((step) => {
           const hasUncertain = (step.uncertain_fields?.length ?? 0) > 0;
           const stageStatus: StageStatus =
-            step.status === "failed" ? "failed"
-              : step.status === "completed" ? (hasUncertain ? "warning" : "completed")
-                : step.status === "in_progress" ? "in_progress"
+            step.status === "failed"
+              ? "failed"
+              : step.status === "completed"
+                ? hasUncertain
+                  ? "warning"
+                  : "completed"
+                : step.status === "in_progress"
+                  ? "in_progress"
                   : "pending";
           return {
             key: `section:${step.step_name}`,
@@ -214,7 +242,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
             status: stageStatus,
             uncertainFields: step.uncertain_fields ?? [],
           };
-        })
+        }),
       );
     }
   };
@@ -237,7 +265,10 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   // so messages from either backend flow are always captured.
   useEffect(() => {
     // Register handler under both named action namespaces.
-    const onBoth = (type: string, handler: (data: any) => void): (() => void)[] => [
+    const onBoth = (
+      type: string,
+      handler: (data: any) => void,
+    ): (() => void)[] => [
       websocketService.on(WS_ACTION, type, handler),
       websocketService.on(WS_ACTION_EXISTING, type, handler),
     ];
@@ -246,7 +277,10 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     // are still dispatched — JS template literals render `${undefined}` as the
     // string "undefined", so the router key becomes "undefined:type" which
     // matches handlers registered under the "undefined" action.
-    const onAll = (type: string, handler: (data: any) => void): (() => void)[] => [
+    const onAll = (
+      type: string,
+      handler: (data: any) => void,
+    ): (() => void)[] => [
       websocketService.on(WS_ACTION, type, handler),
       websocketService.on(WS_ACTION_EXISTING, type, handler),
       websocketService.on("undefined", type, handler),
@@ -261,13 +295,17 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         isResumeRef.current = false; // consume
         const isExisting = activeWorkflowRef.current === "existing";
         const baseStages: GenerationStage[] = isResume
-          ? (isExisting ? EXISTING_DOC_RESUME_STAGES : INITIAL_STAGES)
-          : (isExisting ? EXISTING_DOC_INITIAL_STAGES : INITIAL_STAGES);
+          ? isExisting
+            ? EXISTING_DOC_RESUME_STAGES
+            : INITIAL_STAGES
+          : isExisting
+            ? EXISTING_DOC_INITIAL_STAGES
+            : INITIAL_STAGES;
         // Mark the first stage as in_progress immediately so the user always
         // sees a spinner — avoids the blank-circles gap before the first
         // generation_stage_start event arrives from the backend.
         const stagesWithFirstActive = baseStages.map((s, i) =>
-          i === 0 ? { ...s, status: "in_progress" as StageStatus } : s
+          i === 0 ? { ...s, status: "in_progress" as StageStatus } : s,
         );
         // Reset panel for a fresh run; also fires after answer submission
         setShowQuestionsModal(false); // dismiss modal if still open
@@ -282,7 +320,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       }),
 
       ...onAll("generation_job_status", (data) => {
-        if (typeof data.progress_pct === "number") setProgressPct(data.progress_pct);
+        if (typeof data.progress_pct === "number")
+          setProgressPct(data.progress_pct);
         setProgressLabel(PROGRESS_LABEL_MAP[data.status] || data.status || "");
       }),
 
@@ -293,16 +332,18 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
             prev.map((s) =>
               s.key === "building" && s.status === "pending"
                 ? { ...s, status: "in_progress" as StageStatus }
-                : s
-            )
+                : s,
+            ),
           );
           setSectionStages((prev) => {
-            const exists = prev.find((s) => s.key === `section:${data.section_name}`);
+            const exists = prev.find(
+              (s) => s.key === `section:${data.section_name}`,
+            );
             if (exists)
               return prev.map((s) =>
                 s.key === `section:${data.section_name}`
                   ? { ...s, status: "in_progress" as StageStatus }
-                  : s
+                  : s,
               );
             return [
               ...prev,
@@ -316,29 +357,54 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
           // Upsert section inside the "building" stage history entry
           setMessageHistory((prev) => {
             const now = new Date().toLocaleTimeString();
-            const hasBuildingEntry = prev.some(e => e.kind === "stage" && e.stage === "building");
-            const base = hasBuildingEntry ? prev : [
-              ...prev,
-              makeEntry({ kind: "stage", stage: "building", stageLabel: STAGE_LABEL["building"] ?? "Building Document", stageStatus: "in_progress", sections: [] }),
-            ];
-            return base.map(e => {
+            const hasBuildingEntry = prev.some(
+              (e) => e.kind === "stage" && e.stage === "building",
+            );
+            const base = hasBuildingEntry
+              ? prev
+              : [
+                  ...prev,
+                  makeEntry({
+                    kind: "stage",
+                    stage: "building",
+                    stageLabel: STAGE_LABEL["building"] ?? "Building Document",
+                    stageStatus: "in_progress",
+                    sections: [],
+                  }),
+                ];
+            return base.map((e) => {
               if (e.kind !== "stage" || e.stage !== "building") return e;
               const sections = e.sections ?? [];
-              if (sections.some(s => s.name === data.section_name)) return e;
-              const newSection: HistorySectionEntry = { name: data.section_name, status: "in_progress", timestamp: now };
+              if (sections.some((s) => s.name === data.section_name)) return e;
+              const newSection: HistorySectionEntry = {
+                name: data.section_name,
+                status: "in_progress",
+                timestamp: now,
+              };
               return { ...e, sections: [...sections, newSection] };
             });
           });
         } else {
           setStages((prev) =>
             prev.map((s) =>
-              s.key === data.stage ? { ...s, status: "in_progress" as StageStatus } : s
-            )
+              s.key === data.stage
+                ? { ...s, status: "in_progress" as StageStatus }
+                : s,
+            ),
           );
           // Upsert stage entry (avoid duplicates from reconnect)
           setMessageHistory((prev) => {
-            if (prev.some(e => e.kind === "stage" && e.stage === data.stage)) return prev;
-            return [...prev, makeEntry({ kind: "stage", stage: data.stage, stageLabel: STAGE_LABEL[data.stage] ?? data.stage, stageStatus: "in_progress" })];
+            if (prev.some((e) => e.kind === "stage" && e.stage === data.stage))
+              return prev;
+            return [
+              ...prev,
+              makeEntry({
+                kind: "stage",
+                stage: data.stage,
+                stageLabel: STAGE_LABEL[data.stage] ?? data.stage,
+                stageStatus: "in_progress",
+              }),
+            ];
           });
         }
       }),
@@ -364,7 +430,9 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
       ...onBoth("generation_stage_complete", (data) => {
         if (data.stage === "section_generation" && data.section_name) {
-          const sStatus: HistoryStageStatus = data.error ? "failed" : "completed";
+          const sStatus: HistoryStageStatus = data.error
+            ? "failed"
+            : "completed";
           setSectionStages((prev) =>
             prev.map((s) => {
               if (s.key !== `section:${data.section_name}`) return s;
@@ -372,34 +440,59 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
               const hasUncertain = (data.uncertain_fields?.length ?? 0) > 0;
               return {
                 ...s,
-                status: (hasError ? "failed" : hasUncertain ? "warning" : "completed") as StageStatus,
+                status: (hasError
+                  ? "failed"
+                  : hasUncertain
+                    ? "warning"
+                    : "completed") as StageStatus,
                 confidence: data.confidence,
                 uncertainFields: data.uncertain_fields,
                 errorMsg: data.error,
               };
-            })
+            }),
           );
           // Update section inside the building stage history entry
           setMessageHistory((prev) =>
-            prev.map(e => {
+            prev.map((e) => {
               if (e.kind !== "stage" || e.stage !== "building") return e;
               const now = new Date().toLocaleTimeString();
-              const existing = (e.sections ?? []).find(s => s.name === data.section_name);
-              const updatedSection: HistorySectionEntry = { name: data.section_name, status: sStatus, confidence: data.confidence, hasErrors: !!data.error, timestamp: now };
+              const existing = (e.sections ?? []).find(
+                (s) => s.name === data.section_name,
+              );
+              const updatedSection: HistorySectionEntry = {
+                name: data.section_name,
+                status: sStatus,
+                confidence: data.confidence,
+                hasErrors: !!data.error,
+                timestamp: now,
+              };
               const sections = existing
-                ? (e.sections ?? []).map(s => s.name === data.section_name ? updatedSection : s)
+                ? (e.sections ?? []).map((s) =>
+                    s.name === data.section_name ? updatedSection : s,
+                  )
                 : [...(e.sections ?? []), updatedSection];
-              const allDone = sections.every(s => s.status !== "in_progress");
+              const allDone = sections.every((s) => s.status !== "in_progress");
               // Never re-open a stage that was already closed (e.g. by generation_complete
               // arriving before all section_generation_complete events).
-              const alreadyClosed = e.stageStatus === "completed" || e.stageStatus === "warning" || e.stageStatus === "failed";
+              const alreadyClosed =
+                e.stageStatus === "completed" ||
+                e.stageStatus === "warning" ||
+                e.stageStatus === "failed";
               return {
                 ...e,
                 sections,
-                stageStatus: alreadyClosed ? e.stageStatus : (allDone ? "completed" : "in_progress"),
-                completedMs: alreadyClosed ? e.completedMs : (allDone ? Date.now() : e.completedMs),
+                stageStatus: alreadyClosed
+                  ? e.stageStatus
+                  : allDone
+                    ? "completed"
+                    : "in_progress",
+                completedMs: alreadyClosed
+                  ? e.completedMs
+                  : allDone
+                    ? Date.now()
+                    : e.completedMs,
               };
-            })
+            }),
           );
         } else if (data.stage === "planning") {
           // questions_count > 0 means planning paused for user input
@@ -408,16 +501,18 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
             prev.map((s) =>
               s.key === "planning"
                 ? {
-                  ...s,
-                  status: (pausedForUser ? "warning" : "completed") as StageStatus,
-                  confidence: data.overall_confidence,
-                  issuesCount: data.questions_count ?? 0,
-                }
-                : s
-            )
+                    ...s,
+                    status: (pausedForUser
+                      ? "warning"
+                      : "completed") as StageStatus,
+                    confidence: data.overall_confidence,
+                    issuesCount: data.questions_count ?? 0,
+                  }
+                : s,
+            ),
           );
           setMessageHistory((prev) =>
-            prev.map(e => {
+            prev.map((e) => {
               if (e.kind !== "stage" || e.stage !== "planning") return e;
               return {
                 ...e,
@@ -426,7 +521,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
                 questionsCount: data.questions_count ?? 0,
                 completedMs: Date.now(),
               } satisfies HistoryEntry;
-            })
+            }),
           );
         } else {
           setStages((prev) =>
@@ -434,14 +529,16 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
               if (s.key !== data.stage) return s;
               return {
                 ...s,
-                status: (data.has_errors ? "warning" : "completed") as StageStatus,
+                status: (data.has_errors
+                  ? "warning"
+                  : "completed") as StageStatus,
                 confidence: data.overall_confidence,
                 issuesCount: data.issues_count,
               };
-            })
+            }),
           );
           setMessageHistory((prev) =>
-            prev.map(e => {
+            prev.map((e) => {
               if (e.kind !== "stage" || e.stage !== data.stage) return e;
               return {
                 ...e,
@@ -451,7 +548,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
                 hasErrors: !!data.has_errors,
                 completedMs: Date.now(),
               } satisfies HistoryEntry;
-            })
+            }),
           );
         }
       }),
@@ -498,41 +595,56 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         setProgressLabel("Document ready");
         setShowAgentPanel(true);
         // Build a completion message that includes patched sections when available
-        const sectionsList: string[] =
-          Array.isArray(data.sections_patched) ? data.sections_patched : [];
+        const sectionsList: string[] = Array.isArray(data.sections_patched)
+          ? data.sections_patched
+          : [];
         const completionMsg = data.s3_key
           ? sectionsList.length > 0
             ? `Document generated. Sections patched: ${sectionsList.join(", ")}`
             : "Document generated successfully"
-          : (data.message || "No changes were applied — original document was kept.");
+          : data.message ||
+            "No changes were applied — original document was kept.";
         const completedMs = Date.now();
         setMessageHistory((prev) => {
           // Close out any stage history entries still showing as in_progress AND
           // mark any individual sections inside them as completed too — covers the
           // case where section_generation events are in-flight when generation_complete fires.
-          const closed = prev.map(e => {
+          const closed = prev.map((e) => {
             if (e.kind !== "stage") return e;
-            const closedSections = (e.sections ?? []).map(s =>
-              s.status === "in_progress" ? { ...s, status: "completed" as HistoryStageStatus } : s
+            const closedSections = (e.sections ?? []).map((s) =>
+              s.status === "in_progress"
+                ? { ...s, status: "completed" as HistoryStageStatus }
+                : s,
             );
-            if (e.stageStatus !== "in_progress") return { ...e, sections: closedSections };
-            return { ...e, stageStatus: "completed" as HistoryStageStatus, completedMs, sections: closedSections };
+            if (e.stageStatus !== "in_progress")
+              return { ...e, sections: closedSections };
+            return {
+              ...e,
+              stageStatus: "completed" as HistoryStageStatus,
+              completedMs,
+              sections: closedSections,
+            };
           });
-          return [...closed, makeEntry({ kind: "complete", message: completionMsg })];
+          return [
+            ...closed,
+            makeEntry({ kind: "complete", message: completionMsg }),
+          ];
         });
         setStages((prev) =>
           prev.map((s) =>
-            s.status === "pending" || s.status === "in_progress" || s.status === "warning"
+            s.status === "pending" ||
+            s.status === "in_progress" ||
+            s.status === "warning"
               ? { ...s, status: "completed" as StageStatus }
-              : s
-          )
+              : s,
+          ),
         );
         setSectionStages((prev) =>
           prev.map((s) =>
             s.status === "pending" || s.status === "in_progress"
               ? { ...s, status: "completed" as StageStatus }
-              : s
-          )
+              : s,
+          ),
         );
       }),
 
@@ -541,22 +653,156 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         setGenerationStatus("error");
         setGenerationError(msg);
         setShowAgentPanel(true);
-        setMessageHistory((prev) => [...prev, makeEntry({ kind: "error", message: msg })]);
+        setMessageHistory((prev) => [
+          ...prev,
+          makeEntry({ kind: "error", message: msg }),
+        ]);
       }),
 
       // Generic backend error frame (e.g. validation errors, malformed requests).
       // These arrive as { type: "error", message: "..." } — no action field.
       ...onAll("error", (data) => {
-        const msg: string = data.message || data.error || "An unknown error occurred";
+        const msg: string =
+          data.message || data.error || "An unknown error occurred";
         setGenerationStatus("error");
         setGenerationError(msg);
         setShowAgentPanel(true);
-        setMessageHistory((prev) => [...prev, makeEntry({ kind: "error", message: msg })]);
+        setMessageHistory((prev) => [
+          ...prev,
+          makeEntry({ kind: "error", message: msg }),
+        ]);
       }),
+
+      // ── Streaming text responses (conversational replies from the GD agent) ──
+      // These events follow the same AG-UI protocol used by the normal chat,
+      // but arrive on the GD action namespace instead of send_chat.
+
+      ...onBoth("RUN_STARTED", () => {
+        streamingMessageIdRef.current = null;
+        setChatSending(true);
+      }),
+
+      ...onBoth("RUN_FINISHED", () => {
+        setChatSending(false);
+      }),
+
+      ...onBoth("TEXT_MESSAGE_START", (data: any) => {
+        const messageId: string | undefined = data.messageId;
+        // Detect message boundary — update ref synchronously before
+        // so React batching doesn't cause stale reads inside the updater.
+        const isNewBoundary = !!(
+          messageId && messageId !== streamingMessageIdRef.current
+        );
+        if (isNewBoundary) streamingMessageIdRef.current = messageId!;
+
+        setMessages((prev) => {
+          // No prior message: create the first agent placeholder.
+          if (prev.length === 0 || prev[prev.length - 1].role !== "agent") {
+            return [
+              ...prev,
+              {
+                id: Date.now(),
+                role: "agent",
+                content: "",
+                created_at: new Date().toISOString(),
+              } as Message,
+            ];
+          }
+          const next = [...prev];
+          const lastIdx = next.length - 1;
+          const last = next[lastIdx];
+          // New message boundary AND previous message already has real content → push new entry.
+          if (isNewBoundary) {
+            const hasContent =
+              last.content &&
+              last.content !== "Analyzing..." &&
+              String(last.content).trim().length > 0;
+            if (hasContent) {
+              next.push({
+                id: Date.now(),
+                role: "agent",
+                content: "",
+                created_at: new Date().toISOString(),
+              } as Message);
+              return next;
+            }
+          }
+          // Replace the placeholder (Analyzing... or empty) with an empty start.
+          next[lastIdx] = { ...last, content: "" };
+          return next;
+        });
+      }),
+
+      ...onBoth("TEXT_MESSAGE_CONTENT", (data: any) => {
+        const delta = data.delta ?? "";
+        setMessages((prev) => {
+          if (prev.length === 0 || prev[prev.length - 1].role !== "agent") {
+            return [
+              ...prev,
+              {
+                id: Date.now(),
+                role: "agent",
+                content: delta,
+                created_at: new Date().toISOString(),
+              } as Message,
+            ];
+          }
+          const next = [...prev];
+          const lastIdx = next.length - 1;
+          const last = next[lastIdx];
+          const base =
+            last.content === "Analyzing..." ? "" : String(last.content || "");
+          next[lastIdx] = { ...last, content: base + delta };
+          return next;
+        });
+      }),
+
+      // Thinking steps / tool calls — appended as progress_updates on the
+      // current agent message so MessageItem can render them as collapsible steps.
+      ...onBoth("TOOL_CALL_START", (data: any) => appendStreamProgress(data)),
+      ...onBoth("TOOL_CALL_END", (data: any) => appendStreamProgress(data)),
+      ...onBoth("TOOL_CALL_ARGS_DELTA", (data: any) =>
+        appendStreamProgress(data),
+      ),
+      ...onBoth("thinking_delta", (data: any) => appendStreamProgress(data)),
+      ...onBoth("output", (data: any) => appendStreamProgress(data)),
     ];
 
+    function appendStreamProgress(payload: any) {
+      const line = buildProgressLine(payload);
+      if (!line) return;
+      setMessages((prev) => {
+        if (prev.length === 0 || prev[prev.length - 1].role !== "agent") {
+          return [
+            ...prev,
+            {
+              id: Date.now(),
+              role: "agent",
+              content: "Analyzing...",
+              created_at: new Date().toISOString(),
+              metadata: { progress_updates: [line] },
+            } as any,
+          ];
+        }
+        const next = [...prev];
+        const lastIdx = next.length - 1;
+        const last = next[lastIdx] as any;
+        const meta = last.metadata ?? {};
+        const existing: string[] = Array.isArray(meta.progress_updates)
+          ? meta.progress_updates
+          : [];
+        // De-duplicate consecutive identical lines.
+        if (existing[existing.length - 1] === line) return next;
+        next[lastIdx] = {
+          ...last,
+          metadata: { ...meta, progress_updates: [...existing, line] },
+        };
+        return next;
+      });
+    }
+
     return () => unsubs.forEach((u) => u());
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ─── WebSocket connection lifecycle ───────────────────────────────────────
@@ -581,8 +827,14 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         // Fetch both new-doc and existing-doc latest jobs in parallel.
         // We pick whichever has the higher job_id (most recently created).
         const [newResult, existingResult] = await Promise.all([
-          getNewDocGenerationDetail(Number(trialId), Number(deliverableId)).catch(() => null),
-          getExistingDocGenerationDetail(Number(trialId), Number(deliverableId)).catch(() => null),
+          getNewDocGenerationDetail(
+            Number(trialId),
+            Number(deliverableId),
+          ).catch(() => null),
+          getExistingDocGenerationDetail(
+            Number(trialId),
+            Number(deliverableId),
+          ).catch(() => null),
         ]);
 
         // Prefer the job with the greater job_id (most recent).
@@ -610,14 +862,24 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         activeWorkflowRef.current = workflow;
         // Initialise stages to the correct set for the restored workflow
         // before applying the job result (which may overwrite them).
-        setStages(workflow === "existing" ? EXISTING_DOC_INITIAL_STAGES : INITIAL_STAGES);
+        setStages(
+          workflow === "existing"
+            ? EXISTING_DOC_INITIAL_STAGES
+            : INITIAL_STAGES,
+        );
         applyJobResult(result);
 
-        const isActive = ["pending", "planning", "in_progress", "reviewing"].includes(
-          result.status ?? ""
-        );
+        const isActive = [
+          "pending",
+          "planning",
+          "in_progress",
+          "reviewing",
+        ].includes(result.status ?? "");
 
-        if (result.status === "awaiting_user" && result.questions_for_user?.length) {
+        if (
+          result.status === "awaiting_user" &&
+          result.questions_for_user?.length
+        ) {
           setShowAgentPanel(true);
           setAwaitingQuestions(result.questions_for_user);
           // Existing-doc jobs pause with confirm/reject; new-doc with free-text
@@ -626,7 +888,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
           setQuestionAnswers(
             mode === "confirm_reject"
               ? result.questions_for_user.map(() => "confirm")
-              : result.questions_for_user.map(() => "")
+              : result.questions_for_user.map(() => ""),
           );
           setShowQuestionsModal(true);
         } else if (isActive) {
@@ -662,11 +924,17 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await startNewDocGeneration(Number(trialId), Number(deliverableId));
+      const result = await startNewDocGeneration(
+        Number(trialId),
+        Number(deliverableId),
+      );
       applyJobResult(result);
-      websocketService.reconnect();
+      // websocketService.reconnect();
 
-      if (result.status === "awaiting_user" && result.questions_for_user?.length) {
+      if (
+        result.status === "awaiting_user" &&
+        result.questions_for_user?.length
+      ) {
         setAwaitingQuestions(result.questions_for_user);
         setQuestionAnswers(result.questions_for_user.map(() => ""));
         setShowQuestionsModal(true);
@@ -704,9 +972,13 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await forceStartNewDocGeneration(Number(trialId), Number(deliverableId), dataHubIdRef.current ?? 0);
+      const result = await forceStartNewDocGeneration(
+        Number(trialId),
+        Number(deliverableId),
+        dataHubIdRef.current ?? 0,
+      );
       setJobId(result.job_id);
-      websocketService.reconnect();
+      // websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
@@ -736,9 +1008,13 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await forceStartNewDocGeneration(Number(trialId), Number(deliverableId), dataHubId);
+      const result = await forceStartNewDocGeneration(
+        Number(trialId),
+        Number(deliverableId),
+        dataHubId,
+      );
       setJobId(result.job_id);
-      websocketService.reconnect();
+      // websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
@@ -768,9 +1044,13 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await forceStartNewDocGeneration(Number(trialId), Number(deliverableId), dataHubId);
+      const result = await forceStartNewDocGeneration(
+        Number(trialId),
+        Number(deliverableId),
+        dataHubId,
+      );
       setJobId(result.job_id);
-      websocketService.reconnect();
+      // websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
@@ -801,13 +1081,19 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setShowAgentPanel(true);
 
     try {
-      const result = await forceStartExistingDocGeneration(Number(trialId), Number(deliverableId), dataHubId);
+      const result = await forceStartExistingDocGeneration(
+        Number(trialId),
+        Number(deliverableId),
+        dataHubId,
+      );
       setJobId(result.job_id);
-      websocketService.reconnect();
+      // websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
-      setGenerationError(err?.message || "Failed to start existing-doc generation");
+      setGenerationError(
+        err?.message || "Failed to start existing-doc generation",
+      );
     } finally {
       setIsStartingGeneration(false);
     }
@@ -838,13 +1124,19 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     isSubmittingAnswersRef.current = true;
     const currentJobId = jobId; // capture before any state resets
     const answers: Record<string, string> = {};
-    questionAnswers.forEach((ans, idx) => { answers[String(idx)] = ans; });
+    questionAnswers.forEach((ans, idx) => {
+      answers[String(idx)] = ans;
+    });
     // Reset UI immediately so the user sees loading state
     setShowQuestionsModal(false);
     setGenerationStatus("running");
     setShowAgentPanel(true);
     // The existing-doc resume flow goes through template_patching (not planning/building/review)
-    setStages(activeWorkflowRef.current === "existing" ? EXISTING_DOC_RESUME_STAGES : INITIAL_STAGES);
+    setStages(
+      activeWorkflowRef.current === "existing"
+        ? EXISTING_DOC_RESUME_STAGES
+        : INITIAL_STAGES,
+    );
     setSectionStages([]);
     setActivityFeed([]);
     setMessageHistory([makeEntry({ kind: "started" })]);
@@ -852,11 +1144,16 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setProgressLabel("Resuming generation…");
     setGenerationError(null);
     try {
-      await submitGenerationAnswers(Number(trialId), Number(deliverableId), currentJobId, answers);
+      await submitGenerationAnswers(
+        Number(trialId),
+        Number(deliverableId),
+        currentJobId,
+        answers,
+      );
       // Mark as resume so generation_started uses the correct stage set.
       isResumeRef.current = true;
       // Use reconnect() (not connect()) to guarantee isManuallyClosed is reset
-      websocketService.reconnect();
+      // websocketService.reconnect();
       // Re-subscribe so the backend resumes streaming to this connection
       subscribeToJob(currentJobId);
     } catch (err: any) {
@@ -864,14 +1161,19 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       if (status === 409) {
         // 409 = answers already accepted and job resumed — not an error, WS will
         // continue reporting progress normally.
-        console.info("[GD] submitGenerationAnswers: job already resumed (409), ignoring.");
+        console.info(
+          "[GD] submitGenerationAnswers: job already resumed (409), ignoring.",
+        );
         isResumeRef.current = true;
-        websocketService.reconnect();
+        // websocketService.reconnect();
         subscribeToJob(currentJobId);
       }
       // Non-409 REST errors are NOT surfaced here — the WS generation_error
       // frame is the authoritative error source for the agent panel.
-      console.warn("[GD] submitGenerationAnswers REST error (non-fatal):", err?.message);
+      console.warn(
+        "[GD] submitGenerationAnswers REST error (non-fatal):",
+        err?.message,
+      );
     } finally {
       isSubmittingAnswersRef.current = false;
     }
@@ -886,10 +1188,14 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
       const response = await fetch(fetchUrl, { credentials: "include" });
       if (!response.ok)
-        throw new Error(`Failed to fetch document: ${response.status} ${response.statusText}`);
+        throw new Error(
+          `Failed to fetch document: ${response.status} ${response.statusText}`,
+        );
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
-      const fileName = (s3Key || documentUrl || "document.docx").split("/").pop() || "document.docx";
+      const fileName =
+        (s3Key || documentUrl || "document.docx").split("/").pop() ||
+        "document.docx";
       const link = document.createElement("a");
       link.href = blobUrl;
       link.download = fileName;
@@ -907,7 +1213,8 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   const handleSendChatMessage = () => {
     const msg = chatInput.trim();
     if (!msg || jobId === null) return;
-    const wsAction = activeWorkflowRef.current === "existing" ? WS_ACTION_EXISTING : WS_ACTION;
+    const wsAction =
+      activeWorkflowRef.current === "existing" ? WS_ACTION_EXISTING : WS_ACTION;
     websocketService.send({
       action: wsAction,
       type: "chat",
@@ -915,6 +1222,23 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       message: msg,
       deliverable_id: Number(deliverableId),
     });
+    // Add the user message to the chat thread and show a loading placeholder.
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        role: "user",
+        content: msg,
+        created_at: new Date().toISOString(),
+      } as Message,
+      {
+        id: Date.now() + 1,
+        role: "agent",
+        content: "Analyzing...",
+        created_at: new Date().toISOString(),
+      } as Message,
+    ]);
+    setChatSending(true);
     setChatInput("");
   };
 
@@ -946,6 +1270,9 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     chatInput,
     setChatInput,
     isDownloading,
+    // Streaming chat messages (text responses from the GD agent)
+    messages,
+    chatSending,
     // Handlers
     handleStartGeneration,
     handleForceStartGeneration,
