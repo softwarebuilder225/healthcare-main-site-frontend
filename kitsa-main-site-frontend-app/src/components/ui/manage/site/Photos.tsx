@@ -43,16 +43,6 @@ const Photos: React.FC<PhotosProps> = ({
   const sliderItems = useMemo(() => {
     const items: any[] = [];
 
-    // Map is always the first/default slide if coordinates exist
-    if (hasValidCoordinates) {
-      items.push({
-        type: "map",
-        latitude,
-        longitude,
-        siteName,
-      });
-    }
-
     // Photos follow the map
     if (photos && photos.length > 0) {
       photos.forEach((photo: any) => {
@@ -64,6 +54,16 @@ const Photos: React.FC<PhotosProps> = ({
           thumbnail_url: photo.thumbnail_url,
           title: photo.title,
         });
+      });
+    }
+
+    // Map is always the first/default slide if coordinates exist
+    if (hasValidCoordinates) {
+      items.push({
+        type: "map",
+        latitude,
+        longitude,
+        siteName,
       });
     }
 

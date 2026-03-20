@@ -77,7 +77,7 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative group flex-shrink-0 w-32 h-32 rounded-lg overflow-hidden ${
+      className={`relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-gray-200 ${
         isDragDisabled
           ? "cursor-not-allowed"
           : "cursor-grab active:cursor-grabbing"
@@ -136,7 +136,7 @@ const AddPhotoButton: React.FC<AddPhotoButtonProps> = ({
   uploadLabel,
   onChange,
 }) => (
-  <div className="flex-shrink-0 w-32 h-32">
+  <div className="flex-shrink-0 w-36 h-36">
     <input
       type="file"
       id="photo-upload-inline"
@@ -317,7 +317,7 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
           onDragEnd={handleDragEnd}
         >
           <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-5 gap-4">
               {orderedPhotos.map((photo, index) => (
                 <SortablePhotoItem
                   key={String(photo.photo_id ?? index)}
