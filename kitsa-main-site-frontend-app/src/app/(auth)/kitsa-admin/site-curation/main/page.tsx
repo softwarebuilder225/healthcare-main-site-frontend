@@ -84,6 +84,7 @@ const ExpandedRow = ({
   handleAfterUpdateVerifiedStatus,
   handleAfterUpdateNotes,
   handleAfterUpdateTeamMembers,
+  handleAfterSaveAffiliatedGroups,
 }: {
   row: any;
   allOrgs: OrganizationInfo[];
@@ -96,6 +97,7 @@ const ExpandedRow = ({
   ) => void;
   handleAfterUpdateNotes: (updatedNotes: string, siteId: number) => void;
   handleAfterUpdateTeamMembers: (users: any[], siteId: number) => void;
+  handleAfterSaveAffiliatedGroups: (updatedGroups: string[], siteId: number) => void;
 }) => {
   const updatedRow = {
     ...row,
@@ -164,10 +166,29 @@ const ExpandedRow = ({
         </div>
         <div className="flex flex-col gap-2">
           <h3 className="text-body-sm font-semibold text-[#262626]">
+            Affiliated Groups
+          </h3>
+          <TagCell
+            row={row}
+            api={updateSiteTagsNotes}
+            buildPayload={(row: any, groups: string[]) => ({
+              kitsa_id: row.kitsa_id,
+              affiliated_groups: groups,
+            })}
+            tagOptions={[]}
+            onSave={(updatedGroups: string[]) => {
+              handleAfterSaveAffiliatedGroups(updatedGroups, row.site_id);
+            }}
+            value={row.affiliated_groups || []}
+            editTooltip="Edit Affiliated Groups"
+            saveTooltip="Save Affiliated Groups"
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <h3 className="text-body-sm font-semibold text-[#262626]">
             Verified Status
           </h3>
-          <div className="w-[130px]">
-            <StatusCell
+          <StatusCell
               row={updatedRow}
               api={updateSiteBadges}
               buildPayload={(row, status) => ({
@@ -177,6 +198,7 @@ const ExpandedRow = ({
               })}
               availableStatus={verifiedStatus}
               valueKey="is_verified"
+              className="min-w-[120px]"
               onSave={(updatedStatus: string) => {
                 handleAfterUpdateVerifiedStatus(
                   updatedStatus,
@@ -184,14 +206,12 @@ const ExpandedRow = ({
                 );
               }}
             />
-          </div>
         </div>
         <div className="flex flex-col gap-2">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             EHR Connected
           </h3>
-          <div className="w-[130px]">
-            <StatusCell
+          <StatusCell
               row={updatedRow}
               api={updateSiteBadges}
               buildPayload={(row, status) => ({
@@ -210,11 +230,11 @@ const ExpandedRow = ({
                 },
               ]}
               valueKey="is_ehr_connected"
+              className="min-w-[120px]"
               onSave={(updatedStatus: string) => {
                 handleAfterUpdateEHRStatus(updatedStatus, updatedRow.site_id);
               }}
             />
-          </div>
         </div>
         <div className="flex flex-col gap-2">
           <h3 className="text-body-sm font-semibold text-[#262626]">Notes</h3>
@@ -497,6 +517,19 @@ export default function SiteCurationMainPage() {
     setData((prevData) =>
       prevData.map((site) =>
         site.site_id === siteId ? { ...site, tags: updatedTags } : site
+      )
+    );
+  };
+
+  const handleAfterSaveAffiliatedGroups = (
+    updatedGroups: string[],
+    siteId: number
+  ) => {
+    setData((prevData) =>
+      prevData.map((site) =>
+        site.site_id === siteId
+          ? { ...site, affiliated_groups: updatedGroups }
+          : site
       )
     );
   };
@@ -2293,6 +2326,7 @@ export default function SiteCurationMainPage() {
               handleAfterUpdateVerifiedStatus={handleAfterUpdateVerifiedStatus}
               handleAfterUpdateNotes={handleAfterUpdateNotes}
               handleAfterUpdateTeamMembers={handleAfterUpdateTeamMembers}
+              handleAfterSaveAffiliatedGroups={handleAfterSaveAffiliatedGroups}
             />
           )}
           selectableRows={true}
