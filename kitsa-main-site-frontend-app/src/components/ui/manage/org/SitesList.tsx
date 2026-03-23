@@ -218,6 +218,7 @@ export default function SitesList({
                     }
                     onChange={() => handleToggleVisibility(site)}
                     disabled={isToggling}
+                    className="h-5 w-9"
                   />
                 </div>
               )}

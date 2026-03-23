@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import ContactInfo from "@/components/ui/ContactInfo";
 import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import QRCodeModal from "@/components/ui/manage/common/QRCodeModal";
+import ToggleSwitch from "@/components/ui/ToggleSwitch";
 
 interface SiteInfoHeaderProps {
   orgName: string;
@@ -30,6 +31,9 @@ interface SiteInfoHeaderProps {
   isAIEnabled?: boolean;
   qrCodeUrl?: string;
   orgUqId?: string;
+  isProfilePublic?: boolean;
+  isProfilePublicToggling?: boolean;
+  onToggleProfilePublic?: (value: boolean) => void;
 }
 
 const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
@@ -48,6 +52,9 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   isAIEnabled = false,
   qrCodeUrl,
   orgUqId,
+  isProfilePublic = true,
+  isProfilePublicToggling = false,
+  onToggleProfilePublic,
 }) => {
   const router = useRouter();
   const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
@@ -65,6 +72,19 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
               onClick={onViewProfile}
               className="whitespace-nowrap shadow-md"
             />
+          )}
+          {isManagePage && onToggleProfilePublic && (
+            <div className="flex items-center gap-1.5">
+              <ToggleSwitch
+                checked={isProfilePublic}
+                onChange={onToggleProfilePublic}
+                disabled={isProfilePublicToggling}
+                className="h-5 w-9"
+              />
+              <span className="text-xs text-gray-500">
+                {isProfilePublic ? "Public" : "Private"}
+              </span>
+            </div>
           )}
         </div>
         {isManagePage && onEdit && (

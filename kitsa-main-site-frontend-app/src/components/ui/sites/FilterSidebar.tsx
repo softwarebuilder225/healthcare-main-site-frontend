@@ -329,6 +329,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         break;
       case "nct_id":
         updates.nctID = value;
+        if (!value) updates.recruitmentStatus = "";
         break;
       case "organizationId":
         updates.organizationId = parseInt(value);
@@ -480,7 +481,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           {/* Regular filter fields */}
           {DEFAULT_FILTERS.filter((f) => {
             // Exclude organizationId and siteGroups when not kitsa
-            const excludeKeys = !isKitsa ? ["organizationId", "siteGroups"] : [];
+            const excludeKeys: string[] = !isKitsa ? ["organizationId", "siteGroups"] : [];
+            // Only show Recruitment Status when an NCT ID has been entered
+            if (!filterState.nctID) excludeKeys.push("recruitmentStatus");
             return !excludeKeys.includes(f.key);
           }).map((field) => (
             <div key={field.key} className="mb-6">
