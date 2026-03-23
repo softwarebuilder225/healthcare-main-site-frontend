@@ -27,6 +27,7 @@ export type OrganizationData = {
   description: string | null;
   website: string | null;
   logo_url: string | null;
+  is_profile_visible: boolean | null;
   address: {
     address1: string | null;
     address2: string | null;

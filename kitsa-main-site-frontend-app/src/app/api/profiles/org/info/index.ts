@@ -207,19 +207,23 @@ export const updateOrgContact = async (data: {
 
 export const updateOrgInfo = async (data: {
   org_id: number;
+  profile_id?: string;
   name?: string;
   description?: string;
   logo_url?: string;
   is_profile_visible?: boolean;
 }) => {
   try {
-    const { org_id, ...infoData } = data;
+    const { org_id, profile_id: directProfileId, ...infoData } = data;
     await UpdateOrgInfoSchema.validate(infoData);
 
-    // Resolve profile_id from org_id
-    const profileResponse = await getOrgProfileId({ org_id });
-    const profileId =
-      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+    // Use provided profile_id directly if available to skip an extra API call
+    let profileId = directProfileId;
+    if (!profileId) {
+      const profileResponse = await getOrgProfileId({ org_id });
+      profileId =
+        profileResponse?.data?.profile_id || profileResponse?.profile_id;
+    }
 
     if (!profileId) {
       throw new Error(

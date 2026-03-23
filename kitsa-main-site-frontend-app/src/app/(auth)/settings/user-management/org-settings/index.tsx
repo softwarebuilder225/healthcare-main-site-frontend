@@ -213,6 +213,7 @@ export default function OrganizationManagementSection({
             phone: orgData.phone || null,
             email: orgData.email || null,
           },
+          is_profile_visible: orgData.is_profile_visible || false,
         };
         setData([mappedOrg]);
       }

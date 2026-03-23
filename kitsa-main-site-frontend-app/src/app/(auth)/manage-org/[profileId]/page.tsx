@@ -91,6 +91,8 @@ export default function InformationPage() {
   const logoFileInputRef = useRef<HTMLInputElement>(null);
   const [orgSites, setOrgSites] = useState<any[]>([]);
   const [isLoadingSites, setIsLoadingSites] = useState(false);
+  const [isProfilePublic, setIsProfilePublic] = useState(true);
+  const [isProfilePublicToggling, setIsProfilePublicToggling] = useState(false);
 
   // QA form state
   const [qaDefinitions, setQADefinitions] = useState<any[]>([]);
@@ -145,6 +147,8 @@ export default function InformationPage() {
       if (responseData.status === "success") {
         const details = responseData.data;
         setOrgDetails(details);
+        // Initialise visibility toggle from the API value
+        setIsProfilePublic(details.is_profile_visible !== false);
 
         // This is temporary, once we implement permission in the backend, we can remove this code
         // Update active-org in localStorage with new logo URL
@@ -1028,6 +1032,29 @@ export default function InformationPage() {
             }}
             onEdit={() => setIsProfileInfoModalOpen(true)}
             onEditProfileId={() => setIsProfileIdModalOpen(true)}
+            isProfilePublic={isProfilePublic}
+            isProfilePublicToggling={isProfilePublicToggling}
+            onToggleProfilePublic={async (newVal) => {
+              // Optimistic update
+              setIsProfilePublic(newVal);
+              setIsProfilePublicToggling(true);
+              try {
+                await updateOrgInfo({
+                  org_id: orgDetails?.org_id,
+                  profile_id: String(profileId),
+                  is_profile_visible: newVal,
+                });
+                showSuccessToast(
+                  `Profile set to ${newVal ? "Public" : "Private"} successfully`
+                );
+              } catch (err: any) {
+                // Revert on failure
+                setIsProfilePublic(!newVal);
+                showErrorToast(err?.message || "Failed to update profile visibility");
+              } finally {
+                setIsProfilePublicToggling(false);
+              }
+            }}
           />
         </div>
       </MainCard>

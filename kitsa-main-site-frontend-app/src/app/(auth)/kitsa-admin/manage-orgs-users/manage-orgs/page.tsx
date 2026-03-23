@@ -1,6 +1,8 @@
 "use client";
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
+import Button from "@/components/ui/Button";
+import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import {
   EditOutlined,
   PlusOutlined,
@@ -25,10 +27,152 @@ import { websiteGeneralFilterValues } from "@/app/api/common";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { updateOrgProfileId } from "@/app/api/profiles/org/info";
+import { updateOrgProfileId, updateOrgInfo } from "@/app/api/profiles/org/info";
 import { dispatchActiveOrgUpdated } from "@/utils/activeOrgEvent";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
+
+// Defined outside the parent to keep a stable component identity.
+// If defined inside, every parent re-render (e.g. setTogglingIds) creates a new
+// component type reference, causing React to fully remount every row — which
+// triggers ProfileImage to re-fetch all images via the proxy on each toggle click.
+const OrgLogoCell: React.FC<{ row: OrganizationData }> = ({ row }) => {
+  const initial = (row?.name || "").trim().charAt(0).toUpperCase() || "";
+  const logoSrc =
+    (row as any)?.profile_photo_medium_url ||
+    (row as any)?.profile_photo_thumbnail_url ||
+    (row as any)?.logo_url ||
+    null;
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (logoSrc && !imgFailed) {
+    return (
+      <ProfileImage
+        src={logoSrc}
+        fallbackSrc="/images/profile.png"
+        alt={initial}
+        className="w-10 h-10 rounded-full object-cover border"
+        onLoadError={() => setImgFailed(true)}
+      />
+    );
+  }
+  return (
+    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm border">
+      {initial}
+    </div>
+  );
+};
+
+// Inline editable Profile ID cell — also defined outside for stable component identity.
+const ProfileIdCell: React.FC<{
+  row: OrganizationData;
+  onSaved?: (nextProfileId: string) => void;
+  disabled?: boolean;
+}> = ({ row, onSaved, disabled }) => {
+  const initial = row.profile_id || "";
+  const [edit, setEdit] = useState(false);
+  const [value, setValue] = useState(initial);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setValue(initial);
+  }, [initial]);
+
+  const handleSave = async () => {
+    if (!row?.id) return;
+    try {
+      setSaving(true);
+      const resp = await updateOrgProfileId({
+        current_profile_id: row.profile_id,
+        profile_id: value.trim(),
+      });
+      const newPid = resp?.data?.new_profile_id ?? value.trim();
+      showSuccessToast("Profile ID updated");
+      onSaved?.(newPid);
+      setEdit(false);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to update Profile ID");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="relative flex items-center"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {edit ? (
+        /* Float the editor above adjacent columns so it never overlaps/clips */
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 z-50 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow-xl p-1.5">
+          <TextField
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            disabled={disabled || saving}
+            className="w-[220px]"
+            autoFocus
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setValue(initial);
+              setEdit(false);
+            }}
+            className="p-1 flex-shrink-0 hover:bg-gray-100 rounded"
+            disabled={saving}
+            aria-label="Cancel"
+            title="Cancel"
+          >
+            <CloseCircleOutlined style={{ fontSize: 16, color: "#1890ff" }} />
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="p-1 flex-shrink-0 hover:bg-gray-100 rounded"
+            disabled={saving || !value.trim()}
+            aria-label="Save"
+            title="Save"
+          >
+            {saving ? (
+              <Spin size="small" />
+            ) : (
+              <SaveOutlined style={{ fontSize: 16, color: "#22c55e" }} />
+            )}
+          </button>
+        </div>
+      ) : null}
+
+      {/* Always-visible content: overflow-hidden keeps text inside the column.
+          The absolute popup above is a child of the outer `relative` div (no overflow:hidden),
+          so it still escapes this clip boundary when editing. */}
+      <div className={`flex items-center gap-1 overflow-hidden w-full ${edit ? "invisible" : ""}`}>
+        {value?.trim() ? (
+          <Link
+            href={`/manage-org/${value.trim()}`}
+            className="text-[#1677FF] hover:underline cursor-pointer min-w-0 flex-1 truncate block"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={value.trim()}
+          >
+            {value.trim()}
+          </Link>
+        ) : (
+          <span className="text-gray-400 min-w-0 flex-1 truncate">—</span>
+        )}
+        <button
+          type="button"
+          onClick={() => setEdit(true)}
+          className="p-1 flex-shrink-0"
+          disabled={disabled}
+          aria-label="Edit"
+          title="Edit Profile ID"
+        >
+          <EditOutlined style={{ fontSize: 16, color: "#1890ff" }} />
+        </button>
+      </div>
+    </div>
+  );
+};
 
 export default function OrganizationManagementPage() {
   const { user, fetchUserOrgData } = useAuth();
@@ -200,7 +344,7 @@ export default function OrganizationManagementPage() {
     }
   };
 
-  const isDeletingDisabled = (row: OrganizationData) => {
+  const isDeletingDisabled = useCallback((row: OrganizationData) => {
     // Disable delete button for kitsa organization type
     if (row.org_type === "kitsa") return true;
     // Disable delete button if the user is not an admin or superadmin of the active organization
@@ -212,152 +356,20 @@ export default function OrganizationManagementPage() {
     // Disable delete button if the organization is the active one
     if (row.org_uq_id === activeOrganization.org_uq_id) return true;
     return false;
-  };
+  }, [activeOrganization?.id, activeOrganization?.role, activeOrganization?.org_uq_id]);
 
   const [data, setData] = useState<OrganizationData[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
+  const [togglingIds, setTogglingIds] = useState<Set<number>>(new Set());
 
   // Helper function to determine if editing should be disabled for an org
-  const isEditingDisabled = (row: OrganizationData) => {
+  const isEditingDisabled = useCallback((row: OrganizationData) => {
     if (!activeOrganization?.id) return true;
     return !["admin", "superadmin"].includes(activeOrganization.role);
-  };
-
-  // Org logo cell with initials fallback
-  const OrgLogoCell: React.FC<{ row: OrganizationData }> = ({ row }) => {
-    const initial = (row?.name || "").trim().charAt(0).toUpperCase() || "";
-    const logoSrc =
-      (row as any)?.profile_photo_medium_url ||
-      (row as any)?.profile_photo_thumbnail_url ||
-      (row as any)?.logo_url ||
-      null;
-    const [imgFailed, setImgFailed] = useState(false);
-
-    if (logoSrc && !imgFailed) {
-      return (
-        <ProfileImage
-          src={logoSrc}
-          fallbackSrc="/images/profile.png"
-          alt={initial}
-          className="w-10 h-10 rounded-full object-cover border"
-          onLoadError={() => setImgFailed(true)}
-        />
-      );
-    }
-    return (
-      <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm border">
-        {initial}
-      </div>
-    );
-  };
-
-  // Inline editable Profile ID cell (single-line)
-  const ProfileIdCell: React.FC<{
-    row: OrganizationData;
-    onSaved?: (nextProfileId: string) => void;
-    disabled?: boolean;
-  }> = ({ row, onSaved, disabled }) => {
-    const initial = row.profile_id || "";
-    const [edit, setEdit] = useState(false);
-    const [value, setValue] = useState(initial);
-    const [saving, setSaving] = useState(false);
-
-    useEffect(() => {
-      setValue(initial);
-    }, [initial]);
-
-    const handleSave = async () => {
-      if (!row?.id) return;
-      try {
-        setSaving(true);
-        const resp = await updateOrgProfileId({
-          current_profile_id: row.profile_id,
-          profile_id: value.trim(),
-        });
-        const newPid = resp?.data?.new_profile_id ?? value.trim();
-        showSuccessToast("Profile ID updated");
-        onSaved?.(newPid);
-        setEdit(false);
-      } catch (err: any) {
-        showErrorToast(err?.message || "Failed to update Profile ID");
-      } finally {
-        setSaving(false);
-      }
-    };
-
-    return (
-      <div
-        className="flex items-center gap-2"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {edit ? (
-          <TextField
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            disabled={disabled || saving}
-            className="w-[180px] max-w-[180px]"
-          />
-        ) : value?.trim() ? (
-          <Link
-            href={`/manage-org/${value.trim()}`}
-            className="text-[#1677FF] hover:underline cursor-pointer block max-w-[160px] truncate"
-            target="_blank"
-            rel="noopener noreferrer"
-            title={value.trim()}
-          >
-            {value.trim()}
-          </Link>
-        ) : (
-          <span className="text-gray-400 block max-w-[160px]">—</span>
-        )}
-        {edit ? (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setValue(initial);
-                setEdit(false);
-              }}
-              className="p-1"
-              disabled={saving}
-              aria-label="Cancel"
-              title="Cancel"
-            >
-              <CloseCircleOutlined style={{ fontSize: 16, color: "#1890ff" }} />
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="p-1"
-              disabled={saving || !value.trim()}
-              aria-label="Save"
-              title="Save"
-            >
-              {saving ? (
-                <Spin size="small" />
-              ) : (
-                <SaveOutlined style={{ fontSize: 16, color: "#22c55e" }} />
-              )}
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setEdit(true)}
-            className="p-1"
-            disabled={disabled}
-            aria-label="Edit"
-            title="Edit Profile ID"
-          >
-            <EditOutlined style={{ fontSize: 16, color: "#1890ff" }} />
-          </button>
-        )}
-      </div>
-    );
-  };
+  }, [activeOrganization?.id, activeOrganization?.role]);
 
   // Updated columns to match the organization data structure
-  const columns = [
+  const columns = useMemo(() => [
     {
       label: "",
       accessor: "logo_url",
@@ -370,17 +382,34 @@ export default function OrganizationManagementPage() {
     {
       label: "Organization Name",
       accessor: "name",
+      width: "280px",
       renderCell: (row: any) => {
-        return isKitsaAdmin ? (
-          <Link
-            href={`/kitsa-admin/manage-orgs-users/manage-orgs/${row?.id}`}
-            className="text-[#1677FF] hover:underline cursor-pointer"
-            target="_blank"
-          >
-            {row?.name}
-          </Link>
-        ) : (
-          <span>{row?.name}</span>
+        return (
+          <div className="flex items-center justify-between gap-2 w-full">
+            {isKitsaAdmin ? (
+              <Link
+                href={`/kitsa-admin/manage-orgs-users/manage-orgs/${row?.id}`}
+                className="text-[#1677FF] hover:underline cursor-pointer font-medium"
+                target="_blank"
+              >
+                {row?.name}
+              </Link>
+            ) : (
+              <span className="font-medium">{row?.name}</span>
+            )}
+            {row?.profile_id && (
+              <Button
+                variant="quaternary"
+                size="small"
+                title="View Profile"
+                className="whitespace-nowrap shadow-md flex-shrink-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open(`/o/${row.profile_id}`, "_blank");
+                }}
+              />
+            )}
+          </div>
         );
       },
       sortable: true,
@@ -389,13 +418,7 @@ export default function OrganizationManagementPage() {
       label: "Org ID",
       accessor: "id",
       sortable: true,
-      width: "100px",
-    },
-    {
-      label: "Org Unique ID",
-      accessor: "org_uq_id",
-      sortable: true,
-      width: "140px",
+      width: "80px",
     },
     {
       label: "Type",
@@ -416,7 +439,7 @@ export default function OrganizationManagementPage() {
       label: "Profile ID",
       accessor: "profile_id",
       sortable: true,
-      width: "160px",
+      width: "130px",
       renderCell: (row: OrganizationData) => (
         <ProfileIdCell
           row={row}
@@ -451,7 +474,7 @@ export default function OrganizationManagementPage() {
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 underline block max-w-[160px] truncate"
+            className="text-blue-600 hover:text-blue-800 underline block max-w-[120px] truncate"
             title={row.website}
           >
             {row.website}
@@ -459,7 +482,7 @@ export default function OrganizationManagementPage() {
         ) : (
           <span className="text-gray-400">No website</span>
         ),
-      width: "160px",
+      width: "120px",
     },
     {
       label: "Contact Email",
@@ -469,7 +492,7 @@ export default function OrganizationManagementPage() {
         row.contact?.email ? (
           <a
             href={`mailto:${row.contact.email}`}
-            className="text-blue-600 hover:text-blue-800 underline block max-w-[180px] truncate"
+            className="text-blue-600 hover:text-blue-800 underline block max-w-[140px] truncate"
             title={row.contact.email}
           >
             {row.contact.email}
@@ -477,7 +500,7 @@ export default function OrganizationManagementPage() {
         ) : (
           <span className="text-gray-400">No email</span>
         ),
-      width: "180px",
+      width: "140px",
     },
     // {
     //   label: "Contact Phone",
@@ -504,6 +527,52 @@ export default function OrganizationManagementPage() {
       },
     },
     {
+      label: "Public Profile",
+      accessor: "is_profile_visible",
+      sortable: false,
+      width: "120px",
+      renderCell: (row: OrganizationData) => {
+        const isVisible = row.is_profile_visible !== false; // default On
+        const isToggling = togglingIds.has(row.id);
+        return (
+          <ToggleSwitch
+            checked={isVisible}
+            disabled={isToggling}
+            onChange={async () => {
+              // Optimistic update
+              setData((prev) =>
+                prev.map((o) =>
+                  o.id === row.id ? { ...o, is_profile_visible: !isVisible } : o
+                )
+              );
+              setTogglingIds((prev) => new Set(prev).add(row.id));
+              try {
+                await updateOrgInfo({ org_id: row.id, profile_id: row.profile_id, is_profile_visible: !isVisible });
+                showSuccessToast(
+                  `Profile set to ${!isVisible ? "Public" : "Private"} successfully`
+                );
+              } catch (err: any) {
+                // Revert on failure
+                setData((prev) =>
+                  prev.map((o) =>
+                    o.id === row.id ? { ...o, is_profile_visible: isVisible } : o
+                  )
+                );
+                showErrorToast(err?.message || "Failed to update profile visibility");
+              } finally {
+                setTogglingIds((prev) => {
+                  const next = new Set(prev);
+                  next.delete(row.id);
+                  return next;
+                });
+              }
+            }}
+            className="h-5 w-9"
+          />
+        );
+      },
+    },
+    {
       label: "Actions",
       accessor: "action",
       renderCell: (row: OrganizationData) => (
@@ -525,7 +594,7 @@ export default function OrganizationManagementPage() {
         />
       ),
     },
-  ];
+  ], [isKitsaAdmin, togglingIds, isEditingDisabled, isDeletingDisabled, activeOrganization?.org_uq_id, user?.id, fetchUserOrgData]);
 
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({
