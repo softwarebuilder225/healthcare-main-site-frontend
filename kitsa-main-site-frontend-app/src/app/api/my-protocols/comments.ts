@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { apbApiClient } from "../client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const addCommentSchema = Yup.object({
   comment_text: Yup.string().required("Comment is required"),
@@ -71,23 +72,12 @@ export const getSectionComments = async (
     const url = `/my-trials/workflow/approval/comments/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}${qs ? `?${qs}` : ""}`;
     const response = await apbApiClient.get(url);
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch comments details",
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch comments details",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching comments details",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching comments details");
   }
 };
 
@@ -116,19 +106,12 @@ export const addComment = async (data: {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to add the comment");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add the comment",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while adding the comment");
-    }
+    handleApiError(error, "An unexpected error occurred while adding the comment");
   }
 };
 
@@ -153,23 +136,12 @@ export const replyComment = async (data: {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to add the comment reply",
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add the comment reply",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding the comment reply",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while adding the comment reply");
   }
 };
 
@@ -190,19 +162,12 @@ export const editComment = async (data: {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to edit the comment");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit the comment",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while editing the comment");
-    }
+    handleApiError(error, "An unexpected error occurred while editing the comment");
   }
 };
 
@@ -217,21 +182,12 @@ export const deleteComment = async (
       `/my-trials/workflow/approval/comments/${sectionId}/${stageId}/${trialId}/${commentId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to delete the comment");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete the comment",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting the comment",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while deleting the comment");
   }
 };
 
@@ -247,23 +203,12 @@ export const getSectionFeedbacks = async (
       `/my-trials/workflow/approval/feedback/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch feedback details",
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch feedback details",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching feedback details",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching feedback details");
   }
 };
 
@@ -284,19 +229,12 @@ export const updateFeedback = async (data: {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to edit feedback");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit feedback",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while editing feedback");
-    }
+    handleApiError(error, "An unexpected error occurred while editing feedback");
   }
 };
 
@@ -312,18 +250,11 @@ export const deleteFeedback = async (data: {
       `/my-trials/workflow/approval/feedback/${section_id}/${stage_id}/${trial_id}/${feedback_id}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to delete feedback");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete feedback",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting feedback");
-    }
+    handleApiError(error, "An unexpected error occurred while deleting feedback");
   }
 };

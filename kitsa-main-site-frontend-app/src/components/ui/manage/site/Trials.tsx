@@ -57,112 +57,110 @@ const PaginationControls: React.FC<{
   onPageChange,
   onPageSizeChange,
 }) => {
-  const [goto, setGoto] = useState(currentPage + 1);
+    const [goto, setGoto] = useState(currentPage + 1);
 
-  const pageNumbers = getCustomPageNumbers(currentPage + 1, totalPages);
+    const pageNumbers = getCustomPageNumbers(currentPage + 1, totalPages);
 
-  function handleGoto(e: React.FormEvent) {
-    e.preventDefault();
-    if (goto >= 1 && goto <= totalPages) {
-      onPageChange(goto - 1);
+    function handleGoto(e: React.FormEvent) {
+      e.preventDefault();
+      if (goto >= 1 && goto <= totalPages) {
+        onPageChange(goto - 1);
+      }
     }
-  }
 
-  return (
-    <div className="flex items-center justify-between mt-2 px-2.5 py-4">
-      <div className="flex items-center gap-4">
-        <span className="text-sm text-black flex items-center h-[36px]">
-          Row per page
-        </span>
-        <div className="relative flex items-center h-[36px]">
-          <select
-            className="border border-gray-300 rounded-[48px] px-4 py-1 text-sm appearance-none pr-7 focus:outline-none h-[36px]"
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            style={{ textAlignLast: "center" }}
-          >
-            {PAGE_SIZE_OPTIONS.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-          <span className="pointer-events-none absolute right-[20px] top-1/2 -translate-y-1/2 flex items-center">
-            <Icon
-              icon="tabler:chevron-down"
-              style={{ fontSize: 10, color: "#212121" }}
-            />
-          </span>
-        </div>
-        <form onSubmit={handleGoto} className="flex items-center gap-2">
+    return (
+      <div className="flex items-center justify-between mt-2 px-2.5 py-4">
+        <div className="flex items-center gap-4">
           <span className="text-sm text-black flex items-center h-[36px]">
-            Go to
+            Row per page
           </span>
-          <input
-            type="number"
-            min={1}
-            max={totalPages}
-            value={goto}
-            onChange={(e) => setGoto(Number(e.target.value))}
-            className="h-[36px] text-sm rounded-[48px] text-center no-spinner border border-gray-300 px-4 focus:outline-none"
-          />
-        </form>
-      </div>
-      <div className="flex items-center gap-1">
-        <button
-          onClick={() => onPageChange(Math.max(0, currentPage - 1))}
-          disabled={currentPage === 0}
-          className={`px-[5px] h-[32px] border-none flex items-center justify-center ${
-            currentPage === 0
-              ? "text-[#A0A0A0] cursor-not-allowed"
-              : "text-[#212121] hover:bg-[#F0F2F5]"
-          }`}
-        >
-          <Icon icon="tabler:chevron-left" style={{ fontSize: 14 }} />
-        </button>
-        {pageNumbers.map((num, idx) =>
-          num === "..." ? (
-            <span
-              key={idx}
-              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] select-none"
+          <div className="relative flex items-center h-[36px]">
+            <select
+              className="border border-gray-300 rounded-[48px] px-4 py-1 text-sm appearance-none pr-7 focus:outline-none h-[36px]"
+              value={pageSize}
+              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              style={{ textAlignLast: "center" }}
             >
-              ...
+              {PAGE_SIZE_OPTIONS.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+            <span className="pointer-events-none absolute right-[20px] top-1/2 -translate-y-1/2 flex items-center">
+              <Icon
+                icon="tabler:chevron-down"
+                style={{ fontSize: 10, color: "#212121" }}
+              />
             </span>
-          ) : num === currentPage + 1 ? (
-            <span
-              key={idx}
-              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] bg-[#E3E7F0] px-[5px]"
-            >
-              {num.toString()}
+          </div>
+          <form onSubmit={handleGoto} className="flex items-center gap-2">
+            <span className="text-sm text-black flex items-center h-[36px]">
+              Go to
             </span>
-          ) : (
-            <button
-              key={idx}
-              onClick={() => onPageChange((num as number) - 1)}
-              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] hover:bg-[#F0F2F5] transition-colors px-[5px]"
-              style={{ cursor: "pointer" }}
-            >
-              {num.toString()}
-            </button>
-          )
-        )}
-        <button
-          onClick={() =>
-            onPageChange(Math.min(totalPages - 1, currentPage + 1))
-          }
-          disabled={currentPage === totalPages - 1}
-          className={`px-[5px] h-[32px] border-none flex items-center justify-center ${
-            currentPage === totalPages - 1
-              ? "text-[#A0A0A0] cursor-not-allowed"
-              : "text-[#212121] hover:bg-[#F0F2F5]"
-          }`}
-        >
-          <Icon icon="tabler:chevron-right" style={{ fontSize: 14 }} />
-        </button>
+            <input
+              type="number"
+              min={1}
+              max={totalPages}
+              value={goto}
+              onChange={(e) => setGoto(Number(e.target.value))}
+              className="h-[36px] text-sm rounded-[48px] text-center no-spinner border border-gray-300 px-4 focus:outline-none"
+            />
+          </form>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => onPageChange(Math.max(0, currentPage - 1))}
+            disabled={currentPage === 0}
+            className={`px-[5px] h-[32px] border-none flex items-center justify-center ${currentPage === 0
+                ? "text-[#A0A0A0] cursor-not-allowed"
+                : "text-[#212121] hover:bg-[#F0F2F5]"
+              }`}
+          >
+            <Icon icon="tabler:chevron-left" style={{ fontSize: 14 }} />
+          </button>
+          {pageNumbers.map((num, idx) =>
+            num === "..." ? (
+              <span
+                key={idx}
+                className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] select-none"
+              >
+                ...
+              </span>
+            ) : num === currentPage + 1 ? (
+              <span
+                key={idx}
+                className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] bg-[#E3E7F0] px-[5px]"
+              >
+                {num.toString()}
+              </span>
+            ) : (
+              <button
+                key={idx}
+                onClick={() => onPageChange((num as number) - 1)}
+                className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] hover:bg-[#F0F2F5] transition-colors px-[5px]"
+                style={{ cursor: "pointer" }}
+              >
+                {num.toString()}
+              </button>
+            )
+          )}
+          <button
+            onClick={() =>
+              onPageChange(Math.min(totalPages - 1, currentPage + 1))
+            }
+            disabled={currentPage === totalPages - 1}
+            className={`px-[5px] h-[32px] border-none flex items-center justify-center ${currentPage === totalPages - 1
+                ? "text-[#A0A0A0] cursor-not-allowed"
+                : "text-[#212121] hover:bg-[#F0F2F5]"
+              }`}
+          >
+            <Icon icon="tabler:chevron-right" style={{ fontSize: 14 }} />
+          </button>
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
 interface TrialsProps {
   profileId: string | string[] | undefined;
@@ -372,8 +370,8 @@ export default function Trials({ profileId }: TrialsProps) {
             key === "status" ||
             key === "phase" ||
             key === "studyType"
-          ? []
-          : prev[key];
+            ? []
+            : prev[key];
       return {
         ...prev,
         [key]: resetValue,
@@ -404,8 +402,6 @@ export default function Trials({ profileId }: TrialsProps) {
         trials={siteTrials}
       /> */}
 
-      {/* Filter Chips */}
-      {/* <TrialFilterChips filters={filters} onRemoveFilter={handleRemoveFilter} /> */}
 
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 px-2">

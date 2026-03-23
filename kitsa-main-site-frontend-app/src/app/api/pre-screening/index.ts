@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const filterPrescreeningSchema = Yup.object().shape({
   page: Yup.number().default(0).required(),
@@ -41,15 +42,12 @@ export const filterPrescreenings = async (data: any) => {
       notes: data?.notes,
     };
     const response = await apiClient.get("/prescreening/list", { params });
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch prescreenings",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching prescreenings"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching prescreenings");
   }
 };
 
@@ -58,7 +56,10 @@ export const getPrescreeningDetails = async (prescreeningId: number) => {
     const response = await apiClient.get(
       `/prescreening/${prescreeningId}/details`
     );
-    const responseData = response.data;
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch PreScreening details",
+    });
 
     if (responseData.status === "FAILED") {
       throw new Error(
@@ -68,13 +69,7 @@ export const getPrescreeningDetails = async (prescreeningId: number) => {
 
     return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching PreScreening details"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching PreScreening details");
   }
 };
 
@@ -86,7 +81,10 @@ export const updatePrescreeningDetails = async (data: any) => {
       `/prescreening/${prescreening_id}/update`,
       data
     );
-    const responseData = response.data;
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update prescreening details",
+    });
 
     if (responseData?.status === "FAILED") {
       throw new Error(
@@ -96,13 +94,7 @@ export const updatePrescreeningDetails = async (data: any) => {
 
     return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating prescreening details"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating prescreening details");
   }
 };
 
@@ -112,15 +104,12 @@ export const requestPrescreeningSmartMatch = async (trialId: number) => {
       `/prescreening/${trialId}/smartmatch`,
       {}
     );
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to request smart match",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while requesting smart match"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while requesting smart match");
   }
 };
 
@@ -132,14 +121,11 @@ export const filterPrescreeningTrials = async (data: any) => {
       `/prescreening/${trial_id}/smartmatch/list`,
       { params: others }
     );
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch trial dashboard",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching trial dashboard"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching trial dashboard");
   }
 };

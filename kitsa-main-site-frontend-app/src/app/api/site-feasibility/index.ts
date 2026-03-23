@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 import { apbApiClient } from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const getFeasibilityFormResponseSchema = Yup.object().shape({
   sent_id: Yup.number().integer().min(1).required(),
@@ -60,13 +61,10 @@ export const getFeasibilityFormResponse = async (
       }
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch feasibility form responses"
-      );
-    }
+    const responseData = handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch feasibility form responses",
+    });
 
     const payload = responseData?.data?.responses as
       | FeasibilityFormResponseGetPayload
@@ -78,12 +76,7 @@ export const getFeasibilityFormResponse = async (
 
     return payload;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while fetching feasibility form responses"
-    );
+    handleApiError(error, "An unexpected error occurred while fetching feasibility form responses");
   }
 };
 
@@ -154,13 +147,10 @@ export const addFeasibilityFormResponse = async (
       params
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to save feasibility form responses"
-      );
-    }
+    const responseData = handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to save feasibility form responses",
+    });
 
     const result = responseData?.data as
       | AddFeasibilityFormResponseResult
@@ -171,12 +161,7 @@ export const addFeasibilityFormResponse = async (
 
     return result;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while saving feasibility form responses"
-    );
+    handleApiError(error, "An unexpected error occurred while saving feasibility form responses");
   }
 };
 
@@ -275,13 +260,10 @@ export const updateFeasibilityFormResponse = async (
       body
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update feasibility form responses"
-      );
-    }
+    const responseData = handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update feasibility form responses",
+    });
 
     const result = responseData?.data as
       | UpdateFeasibilityFormResponseResult
@@ -293,12 +275,7 @@ export const updateFeasibilityFormResponse = async (
 
     return result;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while updating feasibility form responses"
-    );
+    handleApiError(error, "An unexpected error occurred while updating feasibility form responses");
   }
 };
 
@@ -367,13 +344,10 @@ export const editFeasibilityFormResponse = async (
       params
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to edit feasibility form responses"
-      );
-    }
+    const responseData = handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit feasibility form responses",
+    });
 
     const result = responseData?.data as
       | EditFeasibilityFormResponseResult
@@ -385,12 +359,7 @@ export const editFeasibilityFormResponse = async (
 
     return result;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while editing feasibility form responses"
-    );
+    handleApiError(error, "An unexpected error occurred while editing feasibility form responses");
   }
 };
 
@@ -415,13 +384,10 @@ export const deleteFeasibilityFormResponse = async (
       `/site-selection/feasibility/form/response/delete/${sent_id}`
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete feasibility form responses"
-      );
-    }
+    const responseData = handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete feasibility form responses",
+    });
 
     const result = responseData?.data as
       | DeleteFeasibilityFormResponseResult
@@ -433,11 +399,6 @@ export const deleteFeasibilityFormResponse = async (
 
     return result;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while deleting feasibility form responses"
-    );
+    handleApiError(error, "An unexpected error occurred while deleting feasibility form responses");
   }
 };

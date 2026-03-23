@@ -167,14 +167,16 @@ export default function PrivateMemberModal({
                 error={!!errors.first_name}
                 helperText={errors.first_name}
                 disabled={loading}
+                required
               />
               <TextField
-                label="Last Name"
+                label="Last Name *"
                 id="member-last-name"
                 placeholder="e.g. Smith"
                 value={form.last_name}
                 onChange={(e) => handleChange("last_name", e.target.value)}
                 disabled={loading}
+                required
               />
             </div>
 
@@ -189,23 +191,25 @@ export default function PrivateMemberModal({
 
             {/* Title / Credentials */}
             <TextField
-              label="Title / Credentials"
+              label="Title / Credentials *"
               id="member-title"
               placeholder="e.g. Dr., MD, PhD"
               value={form.title}
               onChange={(e) => handleChange("title", e.target.value)}
               disabled={loading}
+              required
             />
 
             {/* Role / Job Title row */}
             <div className="grid grid-cols-2 gap-3">
               <TextField
-                label="Role"
+                label="Role *"
                 id="member-role"
                 placeholder="e.g. Principal Investigator"
                 value={form.role}
                 onChange={(e) => handleChange("role", e.target.value)}
                 disabled={loading}
+                required
               />
               <TextField
                 label="Job Title"
@@ -218,12 +222,13 @@ export default function PrivateMemberModal({
             </div>
 
             <TextField
-              label="Department"
+              label="Department *"
               id="member-department"
               placeholder="e.g. Clinical Research"
               value={form.department}
               onChange={(e) => handleChange("department", e.target.value)}
               disabled={loading}
+              required
             />
 
             {/* Contact row */}
@@ -240,22 +245,24 @@ export default function PrivateMemberModal({
                 disabled={loading}
               />
               <TextField
-                label="Phone"
+                label="Phone *"
                 id="member-phone"
                 placeholder="e.g. +1 (555) 000-0000"
                 value={form.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
                 disabled={loading}
+                required
               />
             </div>
 
             <TextField
-              label="Mobile Phone"
+              label="Mobile Phone *"
               id="member-mobile-phone"
               placeholder="e.g. +1 (555) 111-2222"
               value={form.mobile_phone}
               onChange={(e) => handleChange("mobile_phone", e.target.value)}
               disabled={loading}
+              required
             />
 
             <TextField

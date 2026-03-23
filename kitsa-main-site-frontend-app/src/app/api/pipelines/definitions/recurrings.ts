@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const recurringCreateSchema = Yup.object().shape({
   pipeline_id: Yup.string().required(),
@@ -39,22 +40,12 @@ export const createRecurringRun = async (data: any) => {
       `/manage/pipelines/recurring-run/create/${pipeline_id}`,
       others
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to create recurring run"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to create recurring run",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while creating recurring run"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while creating recurring run");
   }
 };
 
@@ -67,22 +58,12 @@ export const updateRecurringRun = async (data: any) => {
       `/manage/pipelines/recurring-run/update/${pipeline_id}/${id}`,
       others
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to update recurring run"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update recurring run",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating recurring run"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating recurring run");
   }
 };
 
@@ -94,21 +75,11 @@ export const deleteRecurringRun = async (
     const response = await apiClient.delete(
       `/manage/pipelines/recurring-run/delete/${pipeline_id}/${recurring_run_id}`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to delete recurring run"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to delete recurring run",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting recurring run"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while deleting recurring run");
   }
 };

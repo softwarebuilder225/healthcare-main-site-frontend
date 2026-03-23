@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { apbApiClient } from "../client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // Schema definition
 const myTrialsDetailSchema = Yup.object().shape({
@@ -94,25 +95,12 @@ export const myTrialsDetail = async (data: any) => {
     const { trial_id } = data;
     const response = await apbApiClient.get(`/my-trials/detail/${trial_id}`);
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to fetch my trials details");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch my trials details",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching my trials details",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching my trials details");
   }
 };
 
@@ -122,25 +110,12 @@ export const listComponentsSections = async (sectionId: number) => {
       `/my-trials/components/sections/${sectionId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to fetch components sections");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch components sections",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching components sections",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching components sections");
   }
 };
 
@@ -156,25 +131,12 @@ export const getContentDetail = async (
       `/my-trials/workflow/approval/content/detail/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to fetch my trials section content details");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch my trials section content details",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching my trials section content details",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching my trials section content details");
   }
 };
 
@@ -188,23 +150,12 @@ export const lockStage = async (data: any) => {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error(`Failed to lock stage.`);
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to lock stage.",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(`An unexpected error occurred while locking stage.`);
-    }
+    handleApiError(error, "An unexpected error occurred while locking stage.");
   }
 };
 
@@ -217,23 +168,12 @@ export const unlockStage = async (data: any) => {
       `/my-trials/workflow/approval/stage/lock/${deliverable_id}/${section_id}/${stage_id}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error(`Failed to unlock stage.`);
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to unlock stage.",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(`An unexpected error occurred while unlocking stage.`);
-    }
+    handleApiError(error, "An unexpected error occurred while unlocking stage.");
   }
 };
 
@@ -247,25 +187,12 @@ export const updateContent = async (data: any) => {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error(`Failed to update my trials content`);
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update my trials content",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        `An unexpected error occurred while updating my trials content status.`,
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating my trials content status.");
   }
 };
 
@@ -287,25 +214,12 @@ export const getSectionWorkflow = async (
       `/my-trials/workflow/section/workflow/${trialId}/${moduleId}/${deliverableId}/${sectionId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to get section workflow");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to get section workflow",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while getting section workflow",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while getting section workflow");
   }
 };
 
@@ -322,25 +236,12 @@ export const addDirectContentBlock = async (data: any) => {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to add direct content block");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add direct content block",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding direct content block.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while adding direct content block.");
   }
 };
 
@@ -363,25 +264,12 @@ export const saveDirectContentBlock = async (data: any) => {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to save direct content block");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to save direct content block",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while saving direct content block.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while saving direct content block.");
   }
 };
 
@@ -400,25 +288,12 @@ export const deleteDirectContentBlock = async (params: {
       `/my-trials/workflow/direct/delete/${trial_id}/${module_id}/${deliverable_id}/${section_id}/${block_id}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to delete direct content block");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete direct content block",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting direct content block.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while deleting direct content block.");
   }
 };
 
@@ -435,25 +310,12 @@ export const reorderDirectContentBlocks = async (data: any) => {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to reorder direct content blocks");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to reorder direct content blocks",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while reordering direct content blocks.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while reordering direct content blocks.");
   }
 };
 
@@ -473,25 +335,12 @@ export const advanceStage = async (data: {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error(`Failed to update my trials workflow status`);
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update my trials workflow status",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        `An unexpected error occurred while updating my trials workflow status status.`,
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating my trials workflow status status.");
   }
 };
 
@@ -507,25 +356,12 @@ export const getActivityList = async (
       `/my-trials/workflow/approval/activity/list/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to retrieve my trials workflow activities");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to retrieve my trials workflow activities",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while retrieving my trials workflow activities",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while retrieving my trials workflow activities");
   }
 };
 
@@ -542,27 +378,12 @@ export const getActivityDetail = async (
       `/my-trials/workflow/approval/activity/detail/${associationId}/${trialId}/${moduleId}/${deliverableId}/${sectionId}/${stageId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error(
-          "Failed to retrieve my trials workflow activity details",
-        );
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to retrieve my trials workflow activity details",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while retrieving my trials workflow activity details",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while retrieving my trials workflow activity details");
   }
 };
 
@@ -575,25 +396,12 @@ export const filterProtocolSectionChatHistory = async (data: any) => {
       `/my-trials/chat/history/${deliverable_id}/${section_id}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to fetch my trials chat history");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch my trials chat history",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching my trials chat history",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching my trials chat history");
   }
 };
 
@@ -606,25 +414,12 @@ export const enterProtocolSectionChat = async (data: any) => {
       `/my-trials/chat/enter/${deliverable_id}/${section_id}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to enter my trials chat");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to enter my trials chat",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while entering my trials chat",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while entering my trials chat");
   }
 };
 
@@ -637,25 +432,12 @@ export const getProtocolConverstion = async (
       `/my-trials/chat/detail/${deliverableId}/${conversationID}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to fetch my trials chat");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch my trials chat",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching my trials chat",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching my trials chat");
   }
 };
 
@@ -671,25 +453,12 @@ export const startNewChat = async (data: any) => {
       {},
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to start my trials conversation streaming");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to start my trials conversation streaming",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while starting my trials chat streaming.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while starting my trials chat streaming.");
   }
 };
 
@@ -702,25 +471,12 @@ export const deleteConversation = async (
       `/my-trials/chat/delete/${deliverableId}/${conversationId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to delete my trials conversation.");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete my trials conversation.",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting a my trials conversation.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while deleting a my trials conversation.");
   }
 };
 
@@ -734,24 +490,11 @@ export const sendMessage = async (data: any) => {
       data,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      if (responseData?.message) {
-        throw new Error(responseData.message);
-      } else {
-        throw new Error("Failed to send my trials message");
-      }
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to send my trials message",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while sending my trials message.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while sending my trials message.");
   }
 };

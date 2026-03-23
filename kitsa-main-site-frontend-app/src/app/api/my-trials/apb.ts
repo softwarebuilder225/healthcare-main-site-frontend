@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { apbApiClient } from "../client";
+import { handleApiResponse } from "@/app/api/util";
 
 // Schemas
 const trialListSchema = Yup.object().shape({
@@ -223,20 +224,20 @@ export const getTrials = async (params: {
   const response = await apbApiClient.get("/my-trials/list", {
     params: queryParams,
   });
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch trials");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch trials",
+  })?.data;
 };
 
 // Get trial detail
 export const getTrialDetail = async (my_trials_id: number) => {
   await trialDetailSchema.validate({ my_trials_id });
   const response = await apbApiClient.get(`/my-trials/detail/${my_trials_id}`);
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch trial detail");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch trial detail",
+  })?.data;
 };
 
 // Edit trial
@@ -259,10 +260,10 @@ export const editTrial = async (
     `/my-trials/edit/${my_trials_id}`,
     data,
   );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to edit trial");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to edit trial",
+  })?.data;
 };
 
 // Update trial (tags, status, notes)
@@ -283,20 +284,20 @@ export const updateTrial = async (
     `/my-trials/update/${my_trials_id}`,
     payload,
   );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update trial");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update trial",
+  })?.data;
 };
 
 // Get team members
 export const getTeamMembers = async (my_trials_id: number) => {
   await trialDetailSchema.validate({ my_trials_id });
   const response = await apbApiClient.get(`/my-trials/team/${my_trials_id}`);
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch team members");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch team members",
+  })?.data;
 };
 
 // Add team members
@@ -309,10 +310,10 @@ export const addTeamMembers = async (
     `/my-trials/team/${my_trials_id}/add`,
     { my_trials_id, team_members },
   );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to add team members");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to add team members",
+  })?.data;
 };
 
 // Update team members
@@ -325,10 +326,10 @@ export const updateTeamMembers = async (
     my_trials_id,
     team_members,
   });
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update team members");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update team members",
+  })?.data;
 };
 
 // Delete team members
@@ -346,10 +347,10 @@ export const deleteTeamMembers = async (
       user_ids,
     },
   );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to delete team members");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to delete team members",
+  })?.data;
 };
 
 // Delete a single team member
@@ -367,13 +368,10 @@ export const deleteSingleTeamMember = async (
     `/my-trials/team/${my_trials_id}/members/${user_id_to_delete}`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to delete the team member",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to delete the team member",
+  })?.data;
 };
 
 // Get trial deliverables
@@ -384,14 +382,11 @@ export const getTrialDeliverables = async (my_trials_id: number) => {
     `/my-trials/deliverables/${my_trials_id}`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch trial deliverables",
-    );
-  }
-
   // data: { my_trials_id, trial_id, deliverables: [...] }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch trial deliverables",
+  })?.data;
 };
 
 // NEW: Get available deliverables (with is_added flag) for a trial
@@ -402,20 +397,16 @@ export const getAvailableDeliverables = async (my_trials_id: number) => {
     `/my-trials/deliverables/${my_trials_id}/available`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message ||
-        "Failed to fetch available deliverables for trial",
-    );
-  }
-
   // {
   //   my_trials_id,
   //   trial_id,
   //   deliverables: AvailableDeliverableResponse[],
   //   summary: { total_available, total_added, total_not_added }
   // }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch available deliverables for trial",
+  })?.data;
 };
 
 // Update trial deliverables (add/remove by deliverable_uq_ids)
@@ -437,18 +428,15 @@ export const updateTrialDeliverables = async (
     { deliverable_uq_ids },
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to update trial deliverables",
-    );
-  }
-
   // data: {
   //   my_trials_id,
   //   deliverables: [...],
   //   summary: { total, added, removed, unchanged }
   // }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update trial deliverables",
+  })?.data;
 };
 
 // Reorder deliverables for a trial (admin-only backend)
@@ -464,14 +452,11 @@ export const reorderTrialDeliverables = async (
     { deliverable_ids },
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to reorder trial deliverables",
-    );
-  }
-
   // data: { my_trials_id, deliverables: [{ id, deliverable_uq_id, name, display_order, category, stage }] }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to reorder trial deliverables",
+  })?.data;
 };
 
 // Get trial contexts for a deliverable
@@ -482,16 +467,15 @@ export const getTrialContexts = async (deliverable_id: number) => {
     `/my-trials/deliverable/${deliverable_id}/trial-contexts`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch trial contexts");
-  }
-
   // data: {
   //   deliverable_id,
   //   deliverable_name,
   //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, updated_at }]
   // }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch trial contexts",
+  })?.data;
 };
 
 // Update trial contexts for a deliverable
@@ -513,12 +497,6 @@ export const updateTrialContexts = async (
     { trial_contexts },
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to update trial contexts",
-    );
-  }
-
   // data: {
   //   deliverable_id,
   //   deliverable_name,
@@ -526,7 +504,10 @@ export const updateTrialContexts = async (
   //   created_count,
   //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, created_at, updated_at }]
   // }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update trial contexts",
+  })?.data;
 };
 
 // Create a new section for a deliverable
@@ -539,12 +520,11 @@ export const addSection = async (data: {
 }) => {
   const response = await apbApiClient.post("/my-trials/section/add", data);
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to create section");
-  }
-
   // data: SectionInitResponse
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to create section",
+  })?.data;
 };
 
 // Get sections for a deliverable (content + virtual)
@@ -555,13 +535,10 @@ export const getSectionsForDeliverable = async (deliverable_id: number) => {
     `/my-trials/section/list/${deliverable_id}`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch deliverable sections",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch deliverable sections",
+  })?.data;
 };
 
 // Get detailed info for a specific section of a deliverable
@@ -575,13 +552,10 @@ export const getSectionDetail = async (
     `/my-trials/section/detail/${deliverable_id}/${section_id}`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch deliverable section details",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch deliverable section details",
+  })?.data;
 };
 
 // Edit a section (title, status, tags, notes, additional_background)
@@ -604,11 +578,10 @@ export const editSection = async (
     payload,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to edit section");
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to edit section",
+  })?.data;
 };
 
 // Delete a section from a deliverable
@@ -622,13 +595,10 @@ export const deleteSection = async (
     `/my-trials/section/delete/${deliverable_id}/${section_id}`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to delete deliverable section",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to delete deliverable section",
+  })?.data;
 };
 
 // Update workflow stage members for a section
@@ -650,13 +620,10 @@ export const updateSectionMembers = async (
     payload,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to update workflow stage members",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update workflow stage members",
+  })?.data;
 };
 
 // Update workflow stage instance properties (e.g. is_editable)
@@ -682,14 +649,10 @@ export const updateWorkflowStageInstance = async (
     payload,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message ||
-        "Failed to update workflow stage instance editability",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update workflow stage instance editability",
+  })?.data;
 };
 
 // Add a Data Hub item
@@ -780,11 +743,10 @@ export const addDataHubItem = async (data: {
     form,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to add data hub item");
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to add data hub item",
+  })?.data;
 };
 
 // List Data Hub items
@@ -819,12 +781,11 @@ export const listDataHubItems = async (params: {
     },
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to list data hub items");
-  }
-
   // data: { org_id, items: [...], page, page_size }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to list data hub items",
+  })?.data;
 };
 
 // Update Data Hub item (full update)
@@ -901,11 +862,10 @@ export const updateDataHubItem = async (
     form,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update data hub item");
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update data hub item",
+  })?.data;
 };
 
 // Patch Data Hub item metadata (notes, tags, associations only)
@@ -927,14 +887,11 @@ export const patchDataHubItem = async (
     payload,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to patch data hub item metadata",
-    );
-  }
-
   // data: full item with notes, tags, associated_deliverables, etc.
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to patch data hub item metadata",
+  })?.data;
 };
 
 // Delete a Data Hub item
@@ -945,11 +902,10 @@ export const deleteDataHubItem = async (id: number) => {
     `/my-trials/data_hub/delete/${id}`,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to delete data hub item");
-  }
-
-  return response.data?.data; // { id }
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to delete data hub item",
+  })?.data; // { id }
 };
 
 const kscribeKnowledgeBaseListSchema = Yup.object().shape({
@@ -997,13 +953,10 @@ export const getKnowledgeBaseList = async (params: {
     params: queryParams,
   });
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch knowledge base entries",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch knowledge base entries",
+  })?.data;
 };
 
 const updateKnowledgeBaseSchema = Yup.object().shape({
@@ -1051,13 +1004,10 @@ export const updateKnowledgeBase = async (params: {
     { params: queryParams },
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to update knowledge base association",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update knowledge base association",
+  })?.data;
 };
 
 const deleteKnowledgeBaseSchema = Yup.object().shape({
@@ -1090,13 +1040,10 @@ export const deleteKnowledgeBase = async (params: {
     { params: queryParams },
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to delete knowledge base association",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to delete knowledge base association",
+  })?.data;
 };
 
 const addCtgovToKnowledgeBaseSchema = Yup.object().shape({
@@ -1135,13 +1082,10 @@ export const addCtgovToKnowledgeBase = async (params: {
     null,
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to add CTGov trials to knowledge base",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to add CTGov trials to knowledge base",
+  })?.data;
 };
 
 const addDataHubToKnowledgeBaseSchema = Yup.object().shape({
@@ -1182,14 +1126,11 @@ export const addDataHubToKnowledgeBase = async (params: {
   );
 
   // Backend returns 202 with { status: "queued", message, data_hub_ids }
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message ||
-        "Failed to queue data hub items for knowledge base",
-    );
-  }
-
-  return response.data;
+  return handleApiResponse(response, {
+    checkHttpStatus: 202,
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to queue data hub items for knowledge base",
+  });
 };
 
 // ─── Shared type for all job status responses ────────────────────────────────
@@ -1238,13 +1179,10 @@ export const startNewDocGeneration = async (
     {},
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to start document generation",
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to start document generation",
+  })?.data;
 };
 
 // Get the latest new-doc generation job — read-only, never triggers pipeline
@@ -1255,12 +1193,10 @@ export const getNewDocGenerationDetail = async (
   const response = await apbApiClient.get(
     `/my-trials/generate/new/detail/${trial_id}/${deliverable_id}`,
   );
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch generation detail",
-    );
-  }
-  return response.data?.data ?? null;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch generation detail",
+  })?.data ?? null;
 };
 
 // Force-start: cancel any active job and immediately create a fresh one
@@ -1273,12 +1209,10 @@ export const forceStartNewDocGeneration = async (
     `/my-trials/generate/new/start/${trial_id}/${deliverable_id}`,
     { data_hub_id },
   );
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to force-start generation",
-    );
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to force-start generation",
+  })?.data;
 };
 
 // Submit user answers to a paused generation job via REST.
@@ -1296,12 +1230,10 @@ export const submitGenerationAnswers = async (
     `/my-trials/generate/answer/${trial_id}/${deliverable_id}/${job_id}`,
     { answers },
   );
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to submit generation answers",
-    );
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to submit generation answers",
+  })?.data;
 };
 
 // ─── Existing-document patch flow ────────────────────────────────────────────
@@ -1318,12 +1250,10 @@ export const enterExistingDocGeneration = async (
     `/my-trials/generate/existing/${trial_id}/${deliverable_id}`,
     {},
   );
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to enter existing-doc flow",
-    );
-  }
-  return response.data?.data ?? null;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to enter existing-doc flow",
+  })?.data ?? null;
 };
 
 // POST /existing/start/{trial_id}/{deliverable_id}
@@ -1339,12 +1269,10 @@ export const forceStartExistingDocGeneration = async (
     `/my-trials/generate/existing/start/${trial_id}/${deliverable_id}`,
     { data_hub_id },
   );
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to force-start existing-doc generation",
-    );
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to force-start existing-doc generation",
+  })?.data;
 };
 
 // GET /existing/detail/{trial_id}/{deliverable_id}
@@ -1357,13 +1285,10 @@ export const getExistingDocGenerationDetail = async (
   const response = await apbApiClient.get(
     `/my-trials/generate/existing/detail/${trial_id}/${deliverable_id}`,
   );
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message ||
-        "Failed to fetch existing-doc generation detail",
-    );
-  }
-  return response.data?.data ?? null;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch existing-doc generation detail",
+  })?.data ?? null;
 };
 
 // ─── Shared: status by job ID ─────────────────────────────────────────────────
@@ -1379,10 +1304,10 @@ export const getGenerationJobStatus = async (
   const response = await apbApiClient.get(
     `/my-trials/generate/status/${trial_id}/${deliverable_id}/${job_id}`,
   );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch job status");
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch job status",
+  })?.data;
 };
 
 // GET /download/{trial_id}/{deliverable_id}/{job_id}
@@ -1395,10 +1320,8 @@ export const getGenerationDocumentDownloadUrl = async (
   const response = await apbApiClient.get(
     `/my-trials/generate/download/${trial_id}/${deliverable_id}/${job_id}`,
   );
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to get document download URL",
-    );
-  }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to get document download URL",
+  })?.data;
 };

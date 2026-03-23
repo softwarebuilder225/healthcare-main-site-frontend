@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { apbApiClient } from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // Schema definitions
 const siteSelectionDetailSchema = Yup.object().shape({
@@ -35,7 +36,7 @@ const siteSelectionTeamMemberSchema = Yup.object().shape({
           can_edit: Yup.boolean().required(),
           can_manage_team: Yup.boolean().required(),
         })
-        .required()
+        .required(),
     )
     .required(),
   org_id: Yup.number().optional(),
@@ -287,7 +288,7 @@ const updateFeasibilityFormOrgSchema = Yup.object()
     return keys.some(
       (k) =>
         Object.prototype.hasOwnProperty.call(value, k) &&
-        (value as any)[k] !== undefined
+        (value as any)[k] !== undefined,
     );
   });
 
@@ -315,7 +316,7 @@ const editFeasibilityFormOrgSchema = Yup.object()
     return keys.some(
       (k) =>
         Object.prototype.hasOwnProperty.call(value, k) &&
-        (value as any)[k] !== undefined
+        (value as any)[k] !== undefined,
     );
   });
 
@@ -1055,13 +1056,12 @@ export interface AddMySiteTeamMemberRequest {
   cv_file?: File | null;
 }
 
-export interface EditMySiteTeamMemberRequest
-  extends Partial<
-    Omit<
-      AddMySiteTeamMemberRequest,
-      "site_id" | "first_name" | "last_name" | "role"
-    >
-  > {
+export interface EditMySiteTeamMemberRequest extends Partial<
+  Omit<
+    AddMySiteTeamMemberRequest,
+    "site_id" | "first_name" | "last_name" | "role"
+  >
+> {
   // all fields optional; use delete_cv to remove CV
   delete_cv?: boolean | null;
 }
@@ -1089,14 +1089,14 @@ export interface ListMySiteTeamMembersQuery {
 
 // Helper function to build FormData
 const buildActivityFormData = (
-  data: AddSiteSelectionActivityData
+  data: AddSiteSelectionActivityData,
 ): FormData => {
   const formData = new FormData();
 
   // Required fields
   formData.append(
     "site_selection_site_id",
-    data.site_selection_site_id.toString()
+    data.site_selection_site_id.toString(),
   );
   formData.append("trial_id", data.trial_id.toString());
   formData.append("module_id", data.module_id.toString());
@@ -1151,14 +1151,14 @@ const buildActivityFormData = (
 
 // Helper function to build FormData for editing activity
 const buildEditActivityFormData = (
-  data: EditSiteSelectionActivityData
+  data: EditSiteSelectionActivityData,
 ): FormData => {
   const formData = new FormData();
 
   // Required fields
   formData.append(
     "site_selection_site_id",
-    data.site_selection_site_id.toString()
+    data.site_selection_site_id.toString(),
   );
   formData.append("activity_id", data.activity_id.toString());
   formData.append("trial_id", data.trial_id.toString());
@@ -1212,7 +1212,7 @@ const buildEditActivityFormData = (
   if (data.delete_document_ids && data.delete_document_ids.length > 0) {
     formData.append(
       "delete_document_ids",
-      JSON.stringify(data.delete_document_ids)
+      JSON.stringify(data.delete_document_ids),
     );
   }
 
@@ -1220,7 +1220,7 @@ const buildEditActivityFormData = (
 };
 
 export const getSiteSelectionDashboardTrials = async (
-  data: SiteSelectionDashboardTrialListData = {}
+  data: SiteSelectionDashboardTrialListData = {},
 ) => {
   try {
     await siteSelectionDashboardTrialListSchema.validate(data);
@@ -1237,26 +1237,18 @@ export const getSiteSelectionDashboardTrials = async (
           sort_by: rest.sort_by || "updated_at",
           sort_dir: rest.sort_dir || "desc",
         },
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch Site Selection trials"
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch Site Selection trials",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching Site Selection dashboard trials"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching Site Selection dashboard trials",
+    );
   }
 };
 
@@ -1266,53 +1258,39 @@ export const getSiteSelectionDetail = async (data: SiteSelectionDetailData) => {
     await siteSelectionDetailSchema.validate(data);
     const { site_selection_id } = data;
     const response = await apbApiClient.get(
-      `/site-selection/detail/${site_selection_id}`
+      `/site-selection/detail/${site_selection_id}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch site selection details");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch site selection details",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site selection details"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site selection details",
+    );
   }
 };
 
 // Get statistics for a specific Site Selection (GET /site-selection/statistics/{site_selection_id})
 export const getSiteSelectionStatistics = async (
-  site_selection_id: number
+  site_selection_id: number,
 ): Promise<SiteSelectionStatistics> => {
   try {
     const response = await apbApiClient.get(
-      `/site-selection/statistics/${site_selection_id}`
+      `/site-selection/statistics/${site_selection_id}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch site selection statistics"
-      );
-    }
-
-    return responseData?.data as SiteSelectionStatistics;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch site selection statistics",
+    })?.data as SiteSelectionStatistics;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site selection statistics"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site selection statistics",
+    );
   }
 };
 
@@ -1322,30 +1300,24 @@ export const editSiteSelection = async (data: SiteSelectionEditData) => {
     const { site_selection_id, ...editData } = data;
     const response = await apbApiClient.put(
       `/site-selection/edit/${site_selection_id}`,
-      editData
+      editData,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to edit site selection");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit site selection",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while editing site selection"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while editing site selection",
+    );
   }
 };
 
 // Search Sites (GET /site-selection/sites/search)
 export const searchSites = async (
-  query: SearchSitesQuery
+  query: SearchSitesQuery,
 ): Promise<SiteSearchListResponse> => {
   try {
     await searchSitesSchema.validate(query);
@@ -1396,19 +1368,12 @@ export const searchSites = async (
       params,
     });
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(responseData?.message || "Failed to search sites");
-    }
-
-    return responseData?.data as SiteSearchListResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to search sites",
+    })?.data as SiteSearchListResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while searching sites");
-    }
+    handleApiError(error, "An unexpected error occurred while searching sites");
   }
 };
 
@@ -1416,29 +1381,23 @@ export const searchSites = async (
 export const getSiteSelectionTeamMembers = async (siteSelectionId: number) => {
   try {
     const response = await apbApiClient.get(
-      `/site-selection/team/${siteSelectionId}`
+      `/site-selection/team/${siteSelectionId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch site selection team members");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch site selection team members",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site selection team members"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site selection team members",
+    );
   }
 };
 
 export const addSiteSelectionTeamMembers = async (
-  data: SiteSelectionTeamMemberData
+  data: SiteSelectionTeamMemberData,
 ) => {
   try {
     await siteSelectionTeamMemberSchema.validate(data);
@@ -1451,29 +1410,23 @@ export const addSiteSelectionTeamMembers = async (
         // These will be overridden by backend from user_context
         org_id: 0,
         user_id: 0,
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to add team members to site selection");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add team members to site selection",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding team members to site selection"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while adding team members to site selection",
+    );
   }
 };
 
 export const updateSiteSelectionTeamMembers = async (
-  data: SiteSelectionTeamMemberData
+  data: SiteSelectionTeamMemberData,
 ) => {
   try {
     await siteSelectionTeamMemberSchema.validate(data);
@@ -1486,29 +1439,23 @@ export const updateSiteSelectionTeamMembers = async (
         // These will be overridden by backend from user_context
         org_id: 0,
         user_id: 0,
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to update team members for site selection");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update team members for site selection",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating team members for site selection"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating team members for site selection",
+    );
   }
 };
 
 export const deleteSiteSelectionTeamMembers = async (
-  data: DeleteSiteSelectionTeamMemberData
+  data: DeleteSiteSelectionTeamMemberData,
 ) => {
   try {
     await deleteSiteSelectionTeamMemberSchema.validate(data);
@@ -1518,57 +1465,45 @@ export const deleteSiteSelectionTeamMembers = async (
       {
         site_selection_id,
         user_ids,
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to delete team members from site selection");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete team members from site selection",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting team members from site selection"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting team members from site selection",
+    );
   }
 };
 
 export const deleteSingleSiteSelectionTeamMember = async (
   siteSelectionId: number,
-  userIdToDelete: number
+  userIdToDelete: number,
 ) => {
   try {
     const response = await apbApiClient.delete(
-      `/site-selection/team/${siteSelectionId}/members/${userIdToDelete}`
+      `/site-selection/team/${siteSelectionId}/members/${userIdToDelete}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to delete team member from site selection");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete team member from site selection",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting team member from site selection"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting team member from site selection",
+    );
   }
 };
 
 // Site Management APIs
 export const addSiteToSiteSelection = async (
-  data: AddSiteToSiteSelectionData
+  data: AddSiteToSiteSelectionData,
 ) => {
   try {
     await addSiteToSiteSelectionSchema.validate(data);
@@ -1586,29 +1521,23 @@ export const addSiteToSiteSelection = async (
       },
       {
         params: { trial_id },
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to add site to site selection");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add site to site selection",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding site to site selection"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while adding site to site selection",
+    );
   }
 };
 
 export const getSiteSelectionSites = async (
-  data: SiteSelectionSitesListData
+  data: SiteSelectionSitesListData,
 ) => {
   try {
     await siteSelectionSitesListSchema.validate(data);
@@ -1640,29 +1569,23 @@ export const getSiteSelectionSites = async (
             : {}),
           ...(recruit_status ? { recruit_status } : {}),
         },
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch site selection sites");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch site selection sites",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site selection sites"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site selection sites",
+    );
   }
 };
 
 export const updateSiteSelectionSite = async (
-  data: UpdateSiteSelectionSiteData
+  data: UpdateSiteSelectionSiteData,
 ) => {
   try {
     await updateSiteSelectionSiteSchema.validate(data);
@@ -1685,29 +1608,23 @@ export const updateSiteSelectionSite = async (
       },
       {
         params: { trial_id },
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to update site selection site");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update site selection site",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating site selection site"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating site selection site",
+    );
   }
 };
 
 export const deleteSiteFromSiteSelection = async (
-  data: DeleteSiteSelectionSiteData
+  data: DeleteSiteSelectionSiteData,
 ) => {
   try {
     await deleteSiteSelectionSiteSchema.validate(data);
@@ -1725,32 +1642,24 @@ export const deleteSiteFromSiteSelection = async (
           site_selection_site_ids,
         },
         params: { trial_id },
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete site(s) from site selection"
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete site(s) from site selection",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting site(s) from site selection"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting site(s) from site selection",
+    );
   }
 };
 
 // Site Feasibility Management APIs
 export const addSiteSelectionActivity = async (
-  data: AddSiteSelectionActivityData
+  data: AddSiteSelectionActivityData,
 ) => {
   try {
     // Validate the data
@@ -1762,60 +1671,46 @@ export const addSiteSelectionActivity = async (
     // Send request without manually setting Content-Type
     const response = await apbApiClient.post(
       "/site-selection/activity/add",
-      formData
+      formData,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to add site selection activity"
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add site selection activity",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding site selection activity"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while adding site selection activity",
+    );
   }
 };
 
 export const deleteSiteSelectionActivity = async (
-  data: DeleteSiteSelectionActivityData
+  data: DeleteSiteSelectionActivityData,
 ) => {
   try {
     await deleteSiteSelectionActivitySchema.validate(data);
     const { site_selection_site_id, activity_id, trial_id, module_id } = data;
     const response = await apbApiClient.delete(
       `/site-selection/activity/delete/${site_selection_site_id}/${activity_id}`,
-      { params: { trial_id, module_id } }
+      { params: { trial_id, module_id } },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to delete site selection activity");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete site selection activity",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting site selection activity"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting site selection activity",
+    );
   }
 };
 
 export const getSiteSelectionActivities = async (
-  data: GetSiteSelectionActivitiesData
+  data: GetSiteSelectionActivitiesData,
 ) => {
   try {
     await getSiteSelectionActivitiesSchema.validate(data);
@@ -1862,26 +1757,18 @@ export const getSiteSelectionActivities = async (
 
     const response = await apbApiClient.get(
       `/site-selection/activity/list/${site_selection_site_id}`,
-      { params }
+      { params },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch site selection activities"
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch site selection activities",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching site selection activities"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching site selection activities",
+    );
   }
 };
 
@@ -1898,7 +1785,7 @@ export type ListFeasibilityFormQuestionsParams = {
 };
 
 export const listFeasibilityFormQuestions = async (
-  params: ListFeasibilityFormQuestionsParams = {}
+  params: ListFeasibilityFormQuestionsParams = {},
 ): Promise<FeasibilityFormQuestionListResponse> => {
   try {
     const validated = await listFeasibilityFormQuestionsSchema.validate(params);
@@ -1938,24 +1825,17 @@ export const listFeasibilityFormQuestions = async (
 
     const response = await apbApiClient.get(
       "/site-selection/feasibility/form/questions/list",
-      { params: queryParams }
+      { params: queryParams },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch feasibility form questions"
-      );
-    }
-
-    return responseData?.data as FeasibilityFormQuestionListResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch feasibility form questions",
+    })?.data as FeasibilityFormQuestionListResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while fetching feasibility form questions"
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching feasibility form questions",
     );
   }
 };
@@ -1976,31 +1856,24 @@ export type AddFeasibilityFormQuestionParams = {
 };
 
 export const addFeasibilityFormQuestion = async (
-  payload: AddFeasibilityFormQuestionParams
+  payload: AddFeasibilityFormQuestionParams,
 ): Promise<FeasibilityFormQuestionListItem> => {
   try {
     const validated = await addFeasibilityFormQuestionSchema.validate(payload);
 
     const response = await apbApiClient.post(
       "/site-selection/feasibility/form/questions/add",
-      validated
+      validated,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to create feasibility form question"
-      );
-    }
-
-    return responseData?.data?.question as FeasibilityFormQuestionListItem;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to create feasibility form question",
+    })?.data?.question as FeasibilityFormQuestionListItem;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while creating feasibility form question"
+    handleApiError(
+      error,
+      "An unexpected error occurred while creating feasibility form question",
     );
   }
 };
@@ -2030,7 +1903,7 @@ export type ListFeasibilityFormSentParams = {
 };
 
 export const listFeasibilityFormOrg = async (
-  params: ListFeasibilityFormOrgParams
+  params: ListFeasibilityFormOrgParams,
 ): Promise<FeasibilityFormOrgListResponse> => {
   try {
     const validated = await listFeasibilityFormOrgSchema.validate(params);
@@ -2060,30 +1933,23 @@ export const listFeasibilityFormOrg = async (
 
     const response = await apbApiClient.get(
       `/site-selection/feasibility/form/org/${trial_id}/${module_id}/list`,
-      { params: queryParams }
+      { params: queryParams },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch feasibility forms"
-      );
-    }
-
-    return responseData?.data as FeasibilityFormOrgListResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch feasibility forms",
+    })?.data as FeasibilityFormOrgListResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while fetching feasibility forms"
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching feasibility forms",
     );
   }
 };
 
 export const listFeasibilityFormSent = async (
-  params: ListFeasibilityFormSentParams = {}
+  params: ListFeasibilityFormSentParams = {},
 ): Promise<FeasibilityFormSentListResponse> => {
   try {
     const validated = await listFeasibilityFormSentSchema.validate(params);
@@ -2117,30 +1983,23 @@ export const listFeasibilityFormSent = async (
 
     const response = await apbApiClient.get(
       "/site-selection/feasibility/form/sent/list",
-      { params: queryParams }
+      { params: queryParams },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch feasibility forms sent"
-      );
-    }
-
-    return responseData?.data as FeasibilityFormSentListResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch feasibility forms sent",
+    })?.data as FeasibilityFormSentListResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while fetching feasibility forms sent"
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching feasibility forms sent",
     );
   }
 };
 
 export const addFeasibilityFormSent = async (
-  payload: AddFeasibilityFormSentParams
+  payload: AddFeasibilityFormSentParams,
 ): Promise<AddFeasibilityFormSentResponse> => {
   try {
     const validated = await addFeasibilityFormSentSchema.validate(payload);
@@ -2149,31 +2008,24 @@ export const addFeasibilityFormSent = async (
 
     const response = await apbApiClient.post(
       `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${form_uq_id}/send`,
-      body
+      body,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to send feasibility form"
-      );
-    }
-
-    return responseData?.data as AddFeasibilityFormSentResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to send feasibility form",
+    })?.data as AddFeasibilityFormSentResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while sending feasibility form"
+    handleApiError(
+      error,
+      "An unexpected error occurred while sending feasibility form",
     );
   }
 };
 
 export const updateFeasibilityFormSent = async (
   sent_id: number,
-  updates: UpdateFeasibilityFormSentParams
+  updates: UpdateFeasibilityFormSentParams,
 ): Promise<UpdateFeasibilityFormSentResponse> => {
   try {
     if (!Number.isFinite(sent_id) || sent_id <= 0) {
@@ -2195,31 +2047,24 @@ export const updateFeasibilityFormSent = async (
 
     const response = await apbApiClient.patch(
       `/site-selection/feasibility/form/sent/update/${sent_id}`,
-      body
+      body,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update feasibility form sent"
-      );
-    }
-
-    return responseData?.data as UpdateFeasibilityFormSentResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update feasibility form sent",
+    })?.data as UpdateFeasibilityFormSentResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while updating feasibility form sent"
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating feasibility form sent",
     );
   }
 };
 
 export const editFeasibilityFormSent = async (
   sent_id: number,
-  payload: EditFeasibilityFormSentParams
+  payload: EditFeasibilityFormSentParams,
 ): Promise<EditFeasibilityFormSentResponse> => {
   try {
     if (!Number.isFinite(sent_id) || sent_id <= 0) {
@@ -2242,24 +2087,17 @@ export const editFeasibilityFormSent = async (
 
     const response = await apbApiClient.put(
       `/site-selection/feasibility/form/sent/edit/${sent_id}`,
-      body
+      body,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to edit feasibility form sent"
-      );
-    }
-
-    return responseData?.data as EditFeasibilityFormSentResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit feasibility form sent",
+    })?.data as EditFeasibilityFormSentResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while editing feasibility form sent"
+    handleApiError(
+      error,
+      "An unexpected error occurred while editing feasibility form sent",
     );
   }
 };
@@ -2267,30 +2105,23 @@ export const editFeasibilityFormSent = async (
 export const getFeasibilityFormOrg = async (
   trial_id: number,
   module_id: number,
-  form_uq_id: string
+  form_uq_id: string,
 ): Promise<FeasibilityFormOrgResponse> => {
   try {
     const response = await apbApiClient.get(
       `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
-        form_uq_id
-      )}/get`
+        form_uq_id,
+      )}/get`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to fetch feasibility form"
-      );
-    }
-
-    return responseData?.data?.form as FeasibilityFormOrgResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch feasibility form",
+    })?.data?.form as FeasibilityFormOrgResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while fetching feasibility form"
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching feasibility form",
     );
   }
 };
@@ -2308,31 +2139,24 @@ export type AddFeasibilityFormOrgParams = {
 };
 
 export const addFeasibilityFormOrg = async (
-  payload: AddFeasibilityFormOrgParams
+  payload: AddFeasibilityFormOrgParams,
 ): Promise<FeasibilityFormOrgResponse> => {
   try {
     const validated = await addFeasibilityFormOrgSchema.validate(payload);
 
     const response = await apbApiClient.post(
       "/site-selection/feasibility/form/org/add",
-      validated
+      validated,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to create feasibility form"
-      );
-    }
-
-    return responseData?.data?.form as FeasibilityFormOrgResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to create feasibility form",
+    })?.data?.form as FeasibilityFormOrgResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while creating feasibility form"
+    handleApiError(
+      error,
+      "An unexpected error occurred while creating feasibility form",
     );
   }
 };
@@ -2361,7 +2185,7 @@ export const updateFeasibilityFormOrg = async (
   trial_id: number,
   module_id: number,
   form_uq_id: string,
-  updates: UpdateFeasibilityFormOrgParams
+  updates: UpdateFeasibilityFormOrgParams,
 ): Promise<UpdateFeasibilityFormOrgResponse> => {
   try {
     const validated = await updateFeasibilityFormOrgSchema.validate(updates);
@@ -2374,26 +2198,19 @@ export const updateFeasibilityFormOrg = async (
 
     const response = await apbApiClient.patch(
       `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
-        form_uq_id
+        form_uq_id,
       )}/update`,
-      body
+      body,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update feasibility form"
-      );
-    }
-
-    return responseData?.data as UpdateFeasibilityFormOrgResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update feasibility form",
+    })?.data as UpdateFeasibilityFormOrgResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while updating feasibility form"
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating feasibility form",
     );
   }
 };
@@ -2402,7 +2219,7 @@ export const editFeasibilityFormOrg = async (
   trial_id: number,
   module_id: number,
   form_uq_id: string,
-  edits: EditFeasibilityFormOrgParams
+  edits: EditFeasibilityFormOrgParams,
 ): Promise<EditFeasibilityFormOrgResponse> => {
   try {
     const validated = await editFeasibilityFormOrgSchema.validate(edits);
@@ -2415,26 +2232,19 @@ export const editFeasibilityFormOrg = async (
 
     const response = await apbApiClient.put(
       `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
-        form_uq_id
+        form_uq_id,
       )}/edit`,
-      body
+      body,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to edit feasibility form"
-      );
-    }
-
-    return responseData?.data as EditFeasibilityFormOrgResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit feasibility form",
+    })?.data as EditFeasibilityFormOrgResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while editing feasibility form"
+    handleApiError(
+      error,
+      "An unexpected error occurred while editing feasibility form",
     );
   }
 };
@@ -2442,30 +2252,23 @@ export const editFeasibilityFormOrg = async (
 export const deleteFeasibilityFormOrg = async (
   trial_id: number,
   module_id: number,
-  form_uq_id: string
+  form_uq_id: string,
 ): Promise<DeleteFeasibilityFormOrgResponse> => {
   try {
     const response = await apbApiClient.delete(
       `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
-        form_uq_id
-      )}/delete`
+        form_uq_id,
+      )}/delete`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete feasibility form"
-      );
-    }
-
-    return responseData?.data as DeleteFeasibilityFormOrgResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete feasibility form",
+    })?.data as DeleteFeasibilityFormOrgResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while deleting feasibility form"
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting feasibility form",
     );
   }
 };
@@ -2473,7 +2276,7 @@ export const deleteFeasibilityFormOrg = async (
 export const publishFeasibilityFormOrg = async (
   trial_id: number,
   module_id: number,
-  form_uq_id: string
+  form_uq_id: string,
 ): Promise<PublishFeasibilityFormOrgResponse> => {
   try {
     const validated = await publishFeasibilityFormOrgSchema.validate({
@@ -2482,32 +2285,25 @@ export const publishFeasibilityFormOrg = async (
 
     const response = await apbApiClient.post(
       `/site-selection/feasibility/form/org/${trial_id}/${module_id}/${encodeURIComponent(
-        validated.form_uq_id
+        validated.form_uq_id,
       )}/publish`,
-      {}
+      {},
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to publish feasibility form"
-      );
-    }
-
-    return responseData?.data as PublishFeasibilityFormOrgResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to publish feasibility form",
+    })?.data as PublishFeasibilityFormOrgResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error(
-      "An unexpected error occurred while publishing feasibility form"
+    handleApiError(
+      error,
+      "An unexpected error occurred while publishing feasibility form",
     );
   }
 };
 
 export const updateSiteSelectionActivity = async (
-  data: UpdateSiteSelectionActivityData
+  data: UpdateSiteSelectionActivityData,
 ) => {
   try {
     await updateSiteSelectionActivitySchema.validate(data);
@@ -2523,31 +2319,23 @@ export const updateSiteSelectionActivity = async (
       updateData,
       {
         params: { trial_id, module_id },
-      }
+      },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to update site selection activity"
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update site selection activity",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating site selection activity"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating site selection activity",
+    );
   }
 };
 
 export const editSiteSelectionActivity = async (
-  data: EditSiteSelectionActivityData
+  data: EditSiteSelectionActivityData,
 ) => {
   try {
     // Validate the data
@@ -2561,31 +2349,23 @@ export const editSiteSelectionActivity = async (
     // Send request without manually setting Content-Type
     const response = await apbApiClient.put(
       `/site-selection/activity/edit/${site_selection_site_id}/${activity_id}`,
-      formData
+      formData,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to edit site selection activity"
-      );
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit site selection activity",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while editing site selection activity"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while editing site selection activity",
+    );
   }
 };
 
 export const addSiteSelectionSiteTeamMember = async (
-  data: AddSiteSelectionSiteTeamMemberData
+  data: AddSiteSelectionSiteTeamMemberData,
 ): Promise<AddedSiteTeamMemberResponse> => {
   try {
     await addSiteSelectionSiteTeamMemberSchema.validate(data);
@@ -2646,31 +2426,23 @@ export const addSiteSelectionSiteTeamMember = async (
 
     const response = await apbApiClient.post(
       "/site-selection/team-member/add",
-      body
+      body,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to add site team member"
-      );
-    }
-
-    return responseData?.data as AddedSiteTeamMemberResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add site team member",
+    })?.data as AddedSiteTeamMemberResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding site team member"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while adding site team member",
+    );
   }
 };
 
 export const listSiteSelectionSiteTeamMembers = async (
-  data: ListSiteSelectionSiteTeamMembersData
+  data: ListSiteSelectionSiteTeamMembersData,
 ): Promise<ListSiteTeamMembersResponse> => {
   try {
     await listSiteSelectionSiteTeamMembersSchema.validate(data);
@@ -2707,31 +2479,23 @@ export const listSiteSelectionSiteTeamMembers = async (
 
     const response = await apbApiClient.get(
       `/site-selection/team-member/list/${site_selection_site_id}`,
-      { params }
+      { params },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to list site team members"
-      );
-    }
-
-    return responseData?.data as ListSiteTeamMembersResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to list site team members",
+    })?.data as ListSiteTeamMembersResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while listing site team members"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while listing site team members",
+    );
   }
 };
 
 export const getSiteSelectionSiteTeamMember = async (
-  data: GetSiteSelectionSiteTeamMemberData
+  data: GetSiteSelectionSiteTeamMemberData,
 ): Promise<TeamMemberDetailResponse> => {
   try {
     await getSiteSelectionSiteTeamMemberSchema.validate(data);
@@ -2740,31 +2504,23 @@ export const getSiteSelectionSiteTeamMember = async (
 
     const response = await apbApiClient.get(
       `/site-selection/team-member/${team_member_id}`,
-      { params: { trial_id, module_id } }
+      { params: { trial_id, module_id } },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to get site team member"
-      );
-    }
-
-    return responseData?.data as TeamMemberDetailResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to get site team member",
+    })?.data as TeamMemberDetailResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while getting site team member"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while getting site team member",
+    );
   }
 };
 
 export const editSiteSelectionSiteTeamMember = async (
-  data: EditSiteSelectionSiteTeamMemberData
+  data: EditSiteSelectionSiteTeamMemberData,
 ): Promise<TeamMemberDetailResponse> => {
   try {
     await editSiteSelectionSiteTeamMemberSchema.validate(data);
@@ -2780,31 +2536,23 @@ export const editSiteSelectionSiteTeamMember = async (
     const response = await apbApiClient.put(
       `/site-selection/team-member/edit/${team_member_id}`,
       body,
-      { params: { trial_id, module_id } }
+      { params: { trial_id, module_id } },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to edit site team member"
-      );
-    }
-
-    return responseData?.data as TeamMemberDetailResponse;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to edit site team member",
+    })?.data as TeamMemberDetailResponse;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while editing site team member"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while editing site team member",
+    );
   }
 };
 
 export const deleteSiteSelectionSiteTeamMember = async (
-  data: DeleteSiteSelectionSiteTeamMemberData
+  data: DeleteSiteSelectionSiteTeamMemberData,
 ): Promise<void> => {
   try {
     await deleteSiteSelectionSiteTeamMemberSchema.validate(data);
@@ -2813,23 +2561,17 @@ export const deleteSiteSelectionSiteTeamMember = async (
 
     const response = await apbApiClient.delete(
       `/site-selection/team-member/delete/${team_member_id}`,
-      { params: { trial_id, module_id } }
+      { params: { trial_id, module_id } },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to delete site team member"
-      );
-    }
+    handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete site team member",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting site team member"
-      );
-    }
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting site team member",
+    );
   }
 };

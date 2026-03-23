@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 interface SmartmatchVolunteerDetailsUpdateData {
   volunteer_id: number;
@@ -84,7 +85,10 @@ export const updateSmartMatchVolunteerDetails = async (
       `/prescreening/${trial_id}/volunteers/${volunteer_id}/update`,
       data
     );
-    const responseData = response.data;
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update volunteer details",
+    });
 
     if (responseData?.status === "FAILED") {
       throw new Error(
@@ -94,13 +98,7 @@ export const updateSmartMatchVolunteerDetails = async (
 
     return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating volunteer details"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating volunteer details");
   }
 };
 
@@ -115,15 +113,12 @@ export const updateSmartMatchStageStatus = async (
       `prescreening/${trial_id}/volunteers/${volunteer_id}/stage/update`,
       data
     );
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update stage status",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating stage status"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating stage status");
   }
 };
 
@@ -135,29 +130,15 @@ export const getSmartMatchDetail = async (
     const response = await apiClient.get(
       `/prescreening/${trialId}/volunteers/${volunteerId}/details`
     );
-    if (response.status === 200) {
-      if (response.data.status === "success") {
-        return response.data.data;
-      } else {
-        throw new Error(
-          response.data.exception ||
-            "Failed to fetch volunteer smart match details"
-        );
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch volunteer smart match details",
       }
-    } else {
-      throw new Error(
-        response.data.exception ||
-          "Failed to fetch volunteer smart match details"
-      );
-    }
+    );
+    return responseData.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching smartmatch detail"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching smartmatch detail");
   }
 };
 
@@ -169,7 +150,10 @@ export const updateSmartMatchDetails = async (data: any) => {
       `/prescreening/${trialId}/volunteers/${volunteerId}/details`,
       data
     );
-    const responseData = response.data;
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update detail",
+    });
 
     if (responseData.status === "FAILED") {
       throw new Error(responseData.message || "Failed to update detail");
@@ -177,11 +161,7 @@ export const updateSmartMatchDetails = async (data: any) => {
 
     return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while updating detail");
-    }
+    handleApiError(error, "An unexpected error occurred while updating detail");
   }
 };
 
@@ -196,7 +176,10 @@ export const filterSmartMatchJobs = async (
         status || ""
       }`
     );
-    const responseData = response.data;
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch jobs dashboard",
+    });
 
     if (responseData.status === "FAILED") {
       throw new Error(responseData.message || "Failed to fetch jobs dashboard");
@@ -204,12 +187,6 @@ export const filterSmartMatchJobs = async (
 
     return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching jobs dashboard"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching jobs dashboard");
   }
 };

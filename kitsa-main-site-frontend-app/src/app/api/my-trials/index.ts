@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 // Schema definitions
 const TrialFinderSmartSearchSchema = Yup.object().shape({
@@ -186,15 +187,12 @@ export const trialFinderSmartSearch = async (
     const response = await apiClient.get("/trial_finder/smart_search", {
       params,
     });
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to perform smart search",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while performing smart search"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while performing smart search");
   }
 };
 
@@ -202,15 +200,12 @@ export const trialFinderTrialDetails = async (data: MyTrialsDetailsData) => {
   try {
     await MyTrialsDetailsSchema.validate(data);
     const response = await apiClient.post("/trial_finder/trial_details", data);
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch trial details",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching trial details"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching trial details");
   }
 };
 
@@ -220,15 +215,12 @@ export const myTrialsAddUpdateTrial = async (
   try {
     await MyTrialsAddUpdateTrialSchema.validate(data);
     const response = await apiClient.post("/my_trials/add_update_trial", data);
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to add/update trial",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding/updating trial"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while adding/updating trial");
   }
 };
 
@@ -236,15 +228,12 @@ export const myTrialsStatistics = async (data: MyTrialsStatisticsData) => {
   try {
     await MyTrialsStatisticsSchema.validate(data);
     const response = await apiClient.post("/my_trials/statistics", data);
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch trial statistics",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching trial statistics"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching trial statistics");
   }
 };
 
@@ -252,13 +241,12 @@ export const myTrialsDashboard = async (data: MyTrialsDashboardData) => {
   try {
     await MyTrialsDashboardSchema.validate(data);
     const response = await apiClient.post("/my_trials/dashboard", data);
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch trials",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while fetching trials");
-    }
+    handleApiError(error, "An unexpected error occurred while fetching trials");
   }
 };
 
@@ -271,15 +259,12 @@ export const myTrialsAddExistingTrials = async (
       "/my_trials/add_existing_trials",
       data
     );
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to add existing trials",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding existing trials"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while adding existing trials");
   }
 };
 
@@ -287,21 +272,12 @@ export const myTrialsDetails = async (data: MyTrialsDetailsData) => {
   try {
     await MyTrialsDetailsSchema.validate(data);
     const response = await apiClient.post("/my_trials/trial_details", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch trial details");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      errorStatus: "FAILED",
+      defaultErrorMessage: "Failed to fetch trial details",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching trial details"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching trial details");
   }
 };
 
@@ -314,21 +290,12 @@ export const myTrialsUpdateDetails = async (
       "/my_trials/update_trial_details",
       data
     );
-    const responseData = response.data;
-
-    if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to update trial details");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      errorStatus: "FAILED",
+      defaultErrorMessage: "Failed to update trial details",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating trial details"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating trial details");
   }
 };
 
@@ -336,13 +303,12 @@ export const myTrialsDeleteTrials = async (data: MyTrialsDeleteTrialsData) => {
   try {
     await MyTrialsDeleteTrialsSchema.validate(data);
     const response = await apiClient.post("/my_trials/delete_trials", data);
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to delete trials",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting trials");
-    }
+    handleApiError(error, "An unexpected error occurred while deleting trials");
   }
 };
 
@@ -355,15 +321,12 @@ export const myTrialsRequestSmartmatch = async (
       "/my_trials/request_smart_match",
       data
     );
-    return response.data;
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to request smart match",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while requesting smart match"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while requesting smart match");
   }
 };
 
@@ -386,10 +349,6 @@ export const getCoordinatesFromAddress = async (
       throw new Error("No results found for the address.");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while getting coordinates");
-    }
+    handleApiError(error, "An unexpected error occurred while getting coordinates");
   }
 };
