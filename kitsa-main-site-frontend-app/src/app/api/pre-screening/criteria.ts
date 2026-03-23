@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "@/app/api/client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 interface EligibilityCriteriaData {
   trial_id: number;
@@ -40,22 +41,12 @@ export const filterEligibilityCriteria = async (trial_id: number) => {
     const response = await apiClient.get(
       `/prescreening/${trial_id}/criteria/list`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch criteria dashboard"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch criteria dashboard",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching criteria dashboard"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching criteria dashboard");
   }
 };
 
@@ -70,18 +61,12 @@ export const saveEligibilityCriteria = async (
       `/prescreening/${trial_id}/criteria/update`,
       others
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to save criteria");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to save criteria",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while saving criteria");
-    }
+    handleApiError(error, "An unexpected error occurred while saving criteria");
   }
 };
 
@@ -90,7 +75,10 @@ export const getCriteriaLocalQuery = async (trial_id: number) => {
     const response = await apiClient.get(
       `/prescreening/${trial_id}/queries/list`
     );
-    const responseData = response.data;
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to load local queries",
+    });
 
     if (responseData.status === "FAILED") {
       throw new Error(responseData.message || "Failed to load local queries");
@@ -98,13 +86,7 @@ export const getCriteriaLocalQuery = async (trial_id: number) => {
 
     return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while loading local queries"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while loading local queries");
   }
 };
 
@@ -116,7 +98,10 @@ export const saveCriteriaLocalQuery = async (data: IELocalQueriesData) => {
       `/prescreening/${trial_id}/query/update`,
       others
     );
-    const responseData = response.data;
+    const responseData = handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to save local queries",
+    });
 
     if (responseData.status === "FAILED") {
       throw new Error(responseData.message || "Failed to save local queries");
@@ -124,12 +109,6 @@ export const saveCriteriaLocalQuery = async (data: IELocalQueriesData) => {
 
     return responseData;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while saving local queries"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while saving local queries");
   }
 };

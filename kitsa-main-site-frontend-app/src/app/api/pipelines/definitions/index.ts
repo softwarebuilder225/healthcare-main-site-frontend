@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 import {
   PipelineDefintionDashboard,
   PipelineDefinitionForm,
@@ -98,22 +99,12 @@ export const filterPipelineDefinitions = async (
     const response = await apiClient.get("/manage/pipelines/definitions", {
       params: data,
     });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to fetch pipeline definitions"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to fetch pipeline definitions",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching pipeline definitions"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching pipeline definitions");
   }
 };
 
@@ -130,22 +121,12 @@ export const createPipelineDefinition = async (
       stages: data.stages,
       parameters: data.parameters,
     });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to create pipeline definitions"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to create pipeline definitions",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while creating pipeline definitions"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while creating pipeline definitions");
   }
 };
 
@@ -154,22 +135,12 @@ export const retrievePipelineDefinition = async (pipeline_id: string) => {
     const response = await apiClient.get(
       `/manage/pipelines/definitions/${pipeline_id}`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to retrieve pipeline definitions"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to retrieve pipeline definitions",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while retrieving pipeline definitions"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while retrieving pipeline definitions");
   }
 };
 
@@ -178,22 +149,12 @@ export const retrievePipelineParameters = async (pipeline_id: string) => {
     const response = await apiClient.get(
       `/manage/pipelines/definitions/${pipeline_id}/parameters`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to retrieve pipeline parameters"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to retrieve pipeline parameters",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while retrieving pipeline parameters"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while retrieving pipeline parameters");
   }
 };
 
@@ -212,22 +173,12 @@ export const updatePipelineDefinition = async (
         ecs_params: data.ecs_params,
       }
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to update pipeline definitions"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update pipeline definitions",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating pipeline definitions"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating pipeline definitions");
   }
 };
 
@@ -246,22 +197,12 @@ export const updatePipelineParameters = async (
         })),
       }
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to update pipeline parameters"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to update pipeline parameters",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating pipeline parameters"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating pipeline parameters");
   }
 };
 
@@ -270,22 +211,12 @@ export const deletePipelineDefinition = async (pipeline_id: string) => {
     const response = await apiClient.delete(
       `/manage/pipelines/definitions/${pipeline_id}`
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(
-        response.data.exception || "Failed to delete pipeline definitions"
-      );
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to delete pipeline definitions",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting pipeline definitions"
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while deleting pipeline definitions");
   }
 };
 
@@ -299,17 +230,11 @@ export const runPipeline = async (
       `/manage/pipelines/definitions/${pipeline_id}/run`,
       data
     );
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to run pipeline");
-    }
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to run pipeline",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while running pipeline");
-    }
+    handleApiError(error, "An unexpected error occurred while running pipeline");
   }
 };

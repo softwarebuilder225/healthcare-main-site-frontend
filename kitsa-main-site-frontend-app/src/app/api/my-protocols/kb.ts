@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { apbApiClient } from "../client";
+import { handleApiResponse, handleApiError } from "@/app/api/util";
 
 const filterKnowledgeBaseSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -45,21 +46,12 @@ export const filterKnowledgeBase = async (data: any) => {
       params,
     });
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocol Knowledge Base");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch protocol Knowledge Base",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching protocol Knowledge Base",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching protocol Knowledge Base");
   }
 };
 
@@ -90,21 +82,12 @@ export const updateKnowledgeBase = async (params: {
       { params: queryParams },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to update knowledge base association");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to update knowledge base association",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while updating protocol knowledge base",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while updating protocol knowledge base");
   }
 };
 
@@ -138,21 +121,12 @@ export const deleteKnowledgeBase = async (params: {
       { params: queryParams },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to delete Knowledge base.");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to delete Knowledge base.",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while deleting Knowledge base.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while deleting Knowledge base.");
   }
 };
 
@@ -165,21 +139,12 @@ export const enterResearchAgentChat = async (
       `/my-trials/chat/enter/${deliverableId}/${sectionId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to enter the ResearchAgent chat");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to enter the ResearchAgent chat",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while entering the ResearchAgent chat",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while entering the ResearchAgent chat");
   }
 };
 
@@ -192,21 +157,12 @@ export const filterResearchAgentChatHistory = async (
       `/my-trials/chat/history/${deliverableId}/${sectionId}`,
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch the ResearchAgent chat history");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch the ResearchAgent chat history",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching the ResearchAgent chat history",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching the ResearchAgent chat history");
   }
 };
 
@@ -236,21 +192,12 @@ export const addResearchAgentoToKB = async (data: {
       { params },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to add research agent to knowledge base");
-    }
-
-    return responseData;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to add research agent to knowledge base",
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding research agent to knowledge base.",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while adding research agent to knowledge base.");
   }
 };
 
@@ -264,20 +211,11 @@ export const getResearchAgentResults = async (data: any) => {
       },
     );
 
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to fetch research agent results");
-    }
-
-    return responseData?.data;
+    return handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch research agent results",
+    })?.data;
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while fetching research agent results",
-      );
-    }
+    handleApiError(error, "An unexpected error occurred while fetching research agent results");
   }
 };

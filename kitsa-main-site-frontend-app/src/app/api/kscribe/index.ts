@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { apbApiClient } from "../client";
+import { handleApiResponse } from "@/app/api/util";
 
 const kscribeTrialListSchema = Yup.object().shape({
   search: Yup.string().optional(),
@@ -49,11 +50,10 @@ export const getKScribeTrialList = async (params: {
     params: queryParams,
   });
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch KScribe trials");
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch KScribe trials",
+  })?.data;
 };
 
 export const getKScribeDeliverables = async (params: {
@@ -66,13 +66,10 @@ export const getKScribeDeliverables = async (params: {
     `/kscribe/trials/${params.trial_id}/modules/${params.module_id}/deliverables`
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch KScribe deliverables"
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch KScribe deliverables",
+  })?.data;
 };
 
 export const getKScribeSections = async (params: {
@@ -86,13 +83,10 @@ export const getKScribeSections = async (params: {
     `/kscribe/trials/${params.trial_id}/modules/${params.module_id}/deliverables/${params.deliverable_id}/sections`
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to fetch KScribe sections"
-    );
-  }
-
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to fetch KScribe sections",
+  })?.data;
 };
 
 const kscribeDeliverableUpdateSchema = Yup.object().shape({
@@ -132,10 +126,6 @@ export const KscribeDeliverableUpdate = async (
     body
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update deliverable");
-  }
-
   // data: {
   //   id,
   //   trial_id,
@@ -147,7 +137,10 @@ export const KscribeDeliverableUpdate = async (
   //   notes,
   //   updated_at
   // }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update deliverable",
+  })?.data;
 };
 
 const kscribeSectionUpdateSchema = Yup.object().shape({
@@ -190,10 +183,6 @@ export const KscribeSectionUpdate = async (
     body
   );
 
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update section");
-  }
-
   // data: {
   //   id,
   //   trial_id,
@@ -206,5 +195,8 @@ export const KscribeSectionUpdate = async (
   //   notes,
   //   updated_at
   // }
-  return response.data?.data;
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update section",
+  })?.data;
 };
