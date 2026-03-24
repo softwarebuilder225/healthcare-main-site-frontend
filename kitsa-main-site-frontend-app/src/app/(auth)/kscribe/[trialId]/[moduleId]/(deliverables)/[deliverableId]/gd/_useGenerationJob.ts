@@ -10,8 +10,6 @@ import {
   forceStartExistingDocGeneration,
 } from "@/app/api/my-trials/apb";
 import { websocketService } from "@/services/websocket";
-import type { Message } from "@/types/protocol-agent";
-import { buildProgressLine } from "@/utils";
 import {
   INITIAL_STAGES,
   EXISTING_DOC_INITIAL_STAGES,
@@ -120,12 +118,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   // ── Chat ──
   const [chatInput, setChatInput] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
-
-  // ── Chat message streaming (text responses from the GD agent) ──
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [chatSending, setChatSending] = useState(false);
-  // Tracks current AG-UI messageId to detect multiple messages per run
-  const streamingMessageIdRef = useRef<string | null>(null);
 
   // ─── sendWhenReady ─────────────────────────────────────────────────────────
   // Polls isConnected every 200ms (up to ~3s) before sending.
@@ -672,134 +664,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
           makeEntry({ kind: "error", message: msg }),
         ]);
       }),
-
-      // ── Streaming text responses (conversational replies from the GD agent) ──
-      // These events follow the same AG-UI protocol used by the normal chat,
-      // but arrive on the GD action namespace instead of send_chat.
-
-      ...onBoth("RUN_STARTED", () => {
-        streamingMessageIdRef.current = null;
-        setChatSending(true);
-      }),
-
-      ...onBoth("RUN_FINISHED", () => {
-        setChatSending(false);
-      }),
-
-      ...onBoth("TEXT_MESSAGE_START", (data: any) => {
-        const messageId: string | undefined = data.messageId;
-        // Detect message boundary — update ref synchronously before
-        // so React batching doesn't cause stale reads inside the updater.
-        const isNewBoundary = !!(
-          messageId && messageId !== streamingMessageIdRef.current
-        );
-        if (isNewBoundary) streamingMessageIdRef.current = messageId!;
-
-        setMessages((prev) => {
-          // No prior message: create the first agent placeholder.
-          if (prev.length === 0 || prev[prev.length - 1].role !== "agent") {
-            return [
-              ...prev,
-              {
-                id: Date.now(),
-                role: "agent",
-                content: "",
-                created_at: new Date().toISOString(),
-              } as Message,
-            ];
-          }
-          const next = [...prev];
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx];
-          // New message boundary AND previous message already has real content → push new entry.
-          if (isNewBoundary) {
-            const hasContent =
-              last.content &&
-              last.content !== "Analyzing..." &&
-              String(last.content).trim().length > 0;
-            if (hasContent) {
-              next.push({
-                id: Date.now(),
-                role: "agent",
-                content: "",
-                created_at: new Date().toISOString(),
-              } as Message);
-              return next;
-            }
-          }
-          // Replace the placeholder (Analyzing... or empty) with an empty start.
-          next[lastIdx] = { ...last, content: "" };
-          return next;
-        });
-      }),
-
-      ...onBoth("TEXT_MESSAGE_CONTENT", (data: any) => {
-        const delta = data.delta ?? "";
-        setMessages((prev) => {
-          if (prev.length === 0 || prev[prev.length - 1].role !== "agent") {
-            return [
-              ...prev,
-              {
-                id: Date.now(),
-                role: "agent",
-                content: delta,
-                created_at: new Date().toISOString(),
-              } as Message,
-            ];
-          }
-          const next = [...prev];
-          const lastIdx = next.length - 1;
-          const last = next[lastIdx];
-          const base =
-            last.content === "Analyzing..." ? "" : String(last.content || "");
-          next[lastIdx] = { ...last, content: base + delta };
-          return next;
-        });
-      }),
-
-      // Thinking steps / tool calls — appended as progress_updates on the
-      // current agent message so MessageItem can render them as collapsible steps.
-      ...onBoth("TOOL_CALL_START", (data: any) => appendStreamProgress(data)),
-      ...onBoth("TOOL_CALL_END", (data: any) => appendStreamProgress(data)),
-      ...onBoth("TOOL_CALL_ARGS_DELTA", (data: any) =>
-        appendStreamProgress(data),
-      ),
-      ...onBoth("thinking_delta", (data: any) => appendStreamProgress(data)),
-      ...onBoth("output", (data: any) => appendStreamProgress(data)),
     ];
-
-    function appendStreamProgress(payload: any) {
-      const line = buildProgressLine(payload);
-      if (!line) return;
-      setMessages((prev) => {
-        if (prev.length === 0 || prev[prev.length - 1].role !== "agent") {
-          return [
-            ...prev,
-            {
-              id: Date.now(),
-              role: "agent",
-              content: "Analyzing...",
-              created_at: new Date().toISOString(),
-              metadata: { progress_updates: [line] },
-            } as any,
-          ];
-        }
-        const next = [...prev];
-        const lastIdx = next.length - 1;
-        const last = next[lastIdx] as any;
-        const meta = last.metadata ?? {};
-        const existing: string[] = Array.isArray(meta.progress_updates)
-          ? meta.progress_updates
-          : [];
-        // De-duplicate consecutive identical lines.
-        if (existing[existing.length - 1] === line) return next;
-        next[lastIdx] = {
-          ...last,
-          metadata: { ...meta, progress_updates: [...existing, line] },
-        };
-        return next;
-      });
-    }
 
     return () => unsubs.forEach((u) => u());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -929,7 +794,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         Number(deliverableId),
       );
       applyJobResult(result);
-      // websocketService.reconnect();
+      websocketService.reconnect();
 
       if (
         result.status === "awaiting_user" &&
@@ -978,7 +843,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         dataHubIdRef.current ?? 0,
       );
       setJobId(result.job_id);
-      // websocketService.reconnect();
+      websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
@@ -1014,7 +879,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         dataHubId,
       );
       setJobId(result.job_id);
-      // websocketService.reconnect();
+      websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
@@ -1050,7 +915,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         dataHubId,
       );
       setJobId(result.job_id);
-      // websocketService.reconnect();
+      websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
@@ -1087,7 +952,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
         dataHubId,
       );
       setJobId(result.job_id);
-      // websocketService.reconnect();
+      websocketService.reconnect();
       subscribeToJob(result.job_id);
     } catch (err: any) {
       setGenerationStatus("error");
@@ -1153,7 +1018,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       // Mark as resume so generation_started uses the correct stage set.
       isResumeRef.current = true;
       // Use reconnect() (not connect()) to guarantee isManuallyClosed is reset
-      // websocketService.reconnect();
+      websocketService.reconnect();
       // Re-subscribe so the backend resumes streaming to this connection
       subscribeToJob(currentJobId);
     } catch (err: any) {
@@ -1165,7 +1030,7 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
           "[GD] submitGenerationAnswers: job already resumed (409), ignoring.",
         );
         isResumeRef.current = true;
-        // websocketService.reconnect();
+        websocketService.reconnect();
         subscribeToJob(currentJobId);
       }
       // Non-409 REST errors are NOT surfaced here — the WS generation_error
@@ -1222,23 +1087,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       message: msg,
       deliverable_id: Number(deliverableId),
     });
-    // Add the user message to the chat thread and show a loading placeholder.
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        role: "user",
-        content: msg,
-        created_at: new Date().toISOString(),
-      } as Message,
-      {
-        id: Date.now() + 1,
-        role: "agent",
-        content: "Analyzing...",
-        created_at: new Date().toISOString(),
-      } as Message,
-    ]);
-    setChatSending(true);
     setChatInput("");
   };
 
@@ -1270,9 +1118,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     chatInput,
     setChatInput,
     isDownloading,
-    // Streaming chat messages (text responses from the GD agent)
-    messages,
-    chatSending,
     // Handlers
     handleStartGeneration,
     handleForceStartGeneration,
