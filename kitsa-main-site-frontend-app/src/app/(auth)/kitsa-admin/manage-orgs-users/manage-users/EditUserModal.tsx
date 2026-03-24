@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
@@ -517,52 +517,51 @@ export default function EditUserModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div
-        className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative"
-        style={{ zIndex: 51 }}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit User Profile</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Edit User Profile"
+      size="xl"
+      bodyClassName="p-6"
+      disableBackdropClose={loading || fetchLoading}
+      disableEscapeClose={loading || fetchLoading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading || fetchLoading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
+          <Button
+            title="Save Changes"
+            variant="secondary"
+            size="large"
+            onClick={onSubmit}
+            disabled={loading || fetchLoading || !hasFormChanges()}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+          />
         </div>
+      }
+    >
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
 
-        {/* Modal Content */}
-        <div
-          className="p-6 overflow-y-auto"
-          style={{
-            maxHeight: "calc(90vh - 140px)",
-            position: "relative",
-            zIndex: 1,
-          }}
-        >
-          {/* Message display */}
-          {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-              onClose={clearMessage}
-            />
-          )}
-
-          {fetchLoading ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="text-center">
-                <Spin size="large" />
-                <p className="mt-4 text-gray-600">Loading user profile...</p>
-              </div>
-            </div>
-          ) : (
+      {fetchLoading ? (
+        <div className="flex justify-center items-center py-12">
+          <div className="text-center">
+            <Spin size="large" />
+            <p className="mt-4 text-gray-600">Loading user profile...</p>
+          </div>
+        </div>
+      ) : (
             <form onSubmit={onSubmit} className="space-y-6">
               {/* User Information */}
               <MainCard className="p-6" border={true}>
@@ -764,27 +763,6 @@ export default function EditUserModal({
               </MainCard>
             </form>
           )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading || fetchLoading}
-          />
-          <Button
-            title="Save Changes"
-            variant="secondary"
-            size="large"
-            onClick={onSubmit}
-            disabled={loading || fetchLoading || !hasFormChanges()}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
