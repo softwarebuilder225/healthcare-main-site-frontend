@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import { CloseOutlined } from "@ant-design/icons";
-
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -148,31 +147,35 @@ export default function AddOrgModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div
-        className="bg-white rounded-lg max-w-2xl w-full overflow-hidden relative"
-        style={{ zIndex: 51 }}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add New Organization</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Add New Organization"
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
+          <Button
+            title="Add"
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit(onSubmit)}
+            disabled={loading}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+          />
         </div>
-
-        {/* Modal Content */}
-        <div
-          className="p-6 overflow-y-auto"
-          style={{ maxHeight: "calc(90vh - 140px)" }}
-        >
+      }
+    >
+      <div className="p-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="col-span-2">
@@ -278,26 +281,6 @@ export default function AddOrgModal({
             </div>
           </form>
         </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading}
-          />
-          <Button
-            title="Add"
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit(onSubmit)}
-            disabled={loading}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

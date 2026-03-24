@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import ChipItems from "@/components/ui/ChipItems";
 import Spin from "@/components/ui/Spin";
@@ -82,89 +82,16 @@ export const RemoveBulkSiteGroupsModal = ({
     return ` ${siteNames}`;
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] flex flex-col">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Remove Site Groups</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 flex-1 overflow-y-auto">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <div>
-            <p className="text-sm text-gray-500 mb-4">
-              You are about to remove site groups from{getSiteDisplayText()}.
-            </p>
-
-            {/* Available Tags */}
-            <div className="mb-6">
-              <h4 className="font-medium text-gray-900 mb-3">
-                Available Site Groups ({availableSiteGroups.length})
-              </h4>
-              <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
-                {availableSiteGroups.length === 0 ? (
-                  <p className="text-gray-500 text-sm">
-                    No available site groups
-                  </p>
-                ) : (
-                  <ChipItems
-                    items={availableSiteGroups}
-                    chipColor="sponsor"
-                    size="medium"
-                    onChipClick={(item) => handleMoveToRemoved(item)}
-                    showCloseIcon={true}
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* Removed Tags */}
-            <div className="mb-2">
-              <h4 className="font-medium text-gray-900 mb-3">
-                Removed Site Groups ({removedSiteGroups.length})
-              </h4>
-              <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
-                {removedSiteGroups.length === 0 ? (
-                  <p className="text-gray-500 text-sm">
-                    No removed site groups
-                  </p>
-                ) : (
-                  <ChipItems
-                    items={removedSiteGroups}
-                    chipColor="sponsor"
-                    size="medium"
-                    onChipClick={(item) => handleMoveToAvailable(item)}
-                    showCloseIcon={true}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Remove Site Groups"
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -173,7 +100,7 @@ export const RemoveBulkSiteGroupsModal = ({
             disabled={loading}
           />
           <Button
-            title={"Remove Site Groups"}
+            title="Remove Site Groups"
             variant="secondary"
             size="large"
             onClick={handleConfirm}
@@ -181,7 +108,63 @@ export const RemoveBulkSiteGroupsModal = ({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="p-6">
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          </div>
+        )}
+
+        <p className="text-sm text-gray-500 mb-4">
+          You are about to remove site groups from{getSiteDisplayText()}.
+        </p>
+
+        {/* Available Site Groups */}
+        <div className="mb-6">
+          <h4 className="font-medium text-gray-900 mb-3">
+            Available Site Groups ({availableSiteGroups.length})
+          </h4>
+          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+            {availableSiteGroups.length === 0 ? (
+              <p className="text-gray-500 text-sm">No available site groups</p>
+            ) : (
+              <ChipItems
+                items={availableSiteGroups}
+                chipColor="sponsor"
+                size="medium"
+                onChipClick={(item) => handleMoveToRemoved(item)}
+                showCloseIcon={true}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Removed Site Groups */}
+        <div className="mb-2">
+          <h4 className="font-medium text-gray-900 mb-3">
+            Removed Site Groups ({removedSiteGroups.length})
+          </h4>
+          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+            {removedSiteGroups.length === 0 ? (
+              <p className="text-gray-500 text-sm">No removed site groups</p>
+            ) : (
+              <ChipItems
+                items={removedSiteGroups}
+                chipColor="sponsor"
+                size="medium"
+                onChipClick={(item) => handleMoveToAvailable(item)}
+                showCloseIcon={true}
+              />
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

@@ -96,6 +96,7 @@ export default function KScribeDashboardPage() {
         );
       },
       sortable: true,
+      width: "150px",
     },
     {
       label: "Trial Title",
@@ -119,7 +120,7 @@ export default function KScribeDashboardPage() {
     {
       label: "Phase",
       accessor: "phase",
-      renderCell: (row: KScribeTrialListItem) => row.phase || "-",
+      renderCell: (row: KScribeTrialListItem) => row.phase || "",
       sortable: true,
     },
   ];

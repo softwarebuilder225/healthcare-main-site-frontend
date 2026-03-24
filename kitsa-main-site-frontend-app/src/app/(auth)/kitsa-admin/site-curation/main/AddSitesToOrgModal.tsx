@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
@@ -74,96 +74,16 @@ export const AddSitesToOrgModal = ({
     value: org.id,
   }));
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-xl w-full max-h-[90vh] flex flex-col">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add Sites to Organization</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 flex-1 overflow-y-auto">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <div className="">
-            <p className="text-sm text-gray-500 mb-4">
-              You are about to add sites {getSiteDisplayText()} to the
-              organization.
-            </p>
-
-            {/* Organization Selection */}
-            <div className="mb-4">
-              <Select
-                options={orgOptions}
-                value={
-                  orgOptions.find((opt) => opt.value === selectedOrgId) || null
-                }
-                onChange={(selected: any) => {
-                  setSelectedOrgId(
-                    selected &&
-                      typeof selected === "object" &&
-                      "value" in selected
-                      ? selected.value
-                      : null
-                  );
-                }}
-                placeholder="Select an organization"
-                isDisabled={loading}
-                className="w-full"
-                isClearable={false}
-                menuPortalTarget={document.body}
-                styles={{
-                  menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                }}
-              />
-              {!selectedOrgId && message?.type === "error" && (
-                <p className="mt-1 text-sm text-red-600">
-                  Organization is required
-                </p>
-              )}
-            </div>
-
-            {/* Confirmation Field */}
-            <div className="mb-4">
-              <TextField
-                label=""
-                placeholder="Please type Confirm to add sites to the organization"
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                disabled={loading}
-                className="w-full"
-                error={!isConfirmTextValid() && confirmText.trim() !== ""}
-                helperText={
-                  !isConfirmTextValid() && confirmText.trim() !== ""
-                    ? 'Please type "Confirm" exactly'
-                    : ""
-                }
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Add Sites to Organization"
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -172,7 +92,7 @@ export const AddSitesToOrgModal = ({
             disabled={loading}
           />
           <Button
-            title={"Add Sites"}
+            title="Add Sites"
             variant="secondary"
             size="large"
             onClick={handleConfirm}
@@ -180,7 +100,67 @@ export const AddSitesToOrgModal = ({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="p-6">
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          </div>
+        )}
+
+        <p className="text-sm text-gray-500 mb-4">
+          You are about to add sites {getSiteDisplayText()} to the organization.
+        </p>
+
+        {/* Organization Selection */}
+        <div className="mb-4">
+          <Select
+            options={orgOptions}
+            value={orgOptions.find((opt) => opt.value === selectedOrgId) || null}
+            onChange={(selected: any) => {
+              setSelectedOrgId(
+                selected && typeof selected === "object" && "value" in selected
+                  ? selected.value
+                  : null
+              );
+            }}
+            placeholder="Select an organization"
+            isDisabled={loading}
+            className="w-full"
+            isClearable={false}
+            menuPortalTarget={document.body}
+            styles={{
+              menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+            }}
+          />
+          {!selectedOrgId && message?.type === "error" && (
+            <p className="mt-1 text-sm text-red-600">Organization is required</p>
+          )}
+        </div>
+
+        {/* Confirmation Field */}
+        <div className="mb-4">
+          <TextField
+            label=""
+            placeholder="Please type Confirm to add sites to the organization"
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            disabled={loading}
+            className="w-full"
+            error={!isConfirmTextValid() && confirmText.trim() !== ""}
+            helperText={
+              !isConfirmTextValid() && confirmText.trim() !== ""
+                ? 'Please type "Confirm" exactly'
+                : ""
+            }
+          />
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

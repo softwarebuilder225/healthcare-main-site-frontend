@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -97,95 +97,16 @@ export const DeleteSiteModal = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden max-h-[90vh]">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">
-            {isSingleSite ? "Delete Site" : "Delete Sites"}
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <div className="text-center">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Are you sure you want to {getActionText()}?
-            </h3>
-            <p className="text-sm text-gray-500 mb-4">
-              You are about to delete {getSiteDisplayText()}. This action cannot
-              be undone and will delete the {isSingleSite ? "site " : "sites "}
-              permanently.
-            </p>
-
-            {/* Reason Field */}
-            <div className="mb-4">
-              <TextField
-                label="Reason"
-                placeholder={
-                  isSingleSite
-                    ? "Please provide a reason for deleting this site"
-                    : "Please provide a reason for deleting these sites"
-                }
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                disabled={loading}
-                className="w-full"
-                required
-                error={!reason.trim() && message?.type === "error"}
-                helperText={
-                  !reason.trim() && message?.type === "error"
-                    ? "Reason is required"
-                    : ""
-                }
-              />
-            </div>
-
-            {/* Confirmation Field */}
-            <div className="mb-4">
-              <TextField
-                label=""
-                placeholder={getConfirmationPlaceholder()}
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                disabled={loading}
-                className="w-full"
-                error={!isConfirmTextValid() && confirmText.trim() !== ""}
-                helperText={
-                  !isConfirmTextValid() && confirmText.trim() !== ""
-                    ? isSingleSite
-                      ? "Kitsa ID does not match"
-                      : 'Please type "Remove" exactly'
-                    : ""
-                }
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isSingleSite ? "Delete Site" : "Delete Sites"}
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -202,7 +123,70 @@ export const DeleteSiteModal = ({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="p-6 text-center">
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          </div>
+        )}
+
+        <h3 className="text-lg font-medium text-gray-900 mb-2">
+          Are you sure you want to {getActionText()}?
+        </h3>
+        <p className="text-sm text-gray-500 mb-4">
+          You are about to delete {getSiteDisplayText()}. This action cannot be
+          undone and will delete the {isSingleSite ? "site " : "sites "}permanently.
+        </p>
+
+        {/* Reason Field */}
+        <div className="mb-4">
+          <TextField
+            label="Reason"
+            placeholder={
+              isSingleSite
+                ? "Please provide a reason for deleting this site"
+                : "Please provide a reason for deleting these sites"
+            }
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            className="w-full"
+            required
+            error={!reason.trim() && message?.type === "error"}
+            helperText={
+              !reason.trim() && message?.type === "error"
+                ? "Reason is required"
+                : ""
+            }
+          />
+        </div>
+
+        {/* Confirmation Field */}
+        <div className="mb-4">
+          <TextField
+            label=""
+            placeholder={getConfirmationPlaceholder()}
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            disabled={loading}
+            className="w-full"
+            error={!isConfirmTextValid() && confirmText.trim() !== ""}
+            helperText={
+              !isConfirmTextValid() && confirmText.trim() !== ""
+                ? isSingleSite
+                  ? "Kitsa ID does not match"
+                  : 'Please type "Remove" exactly'
+                : ""
+            }
+          />
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

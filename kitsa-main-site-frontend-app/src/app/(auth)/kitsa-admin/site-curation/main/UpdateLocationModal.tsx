@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import PlaceSearchBox from "@/components/ui/PlaceSearchBox";
@@ -201,35 +201,38 @@ export const UpdateLocationModal = ({
     isValidLongitude(parseFloat(longitude.trim())) &&
     reason.trim();
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div
-        className="bg-white rounded-lg max-w-5xl w-full max-h-[95vh] flex flex-col"
-        style={{ overflow: "visible", position: "relative" }}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Update Location</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Update Location"
+      size="xl"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
+          <Button
+            title="Update Location"
+            variant="secondary"
+            size="large"
+            onClick={handleConfirm}
+            disabled={loading || !isFormValid}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+          />
         </div>
-
-        {/* Modal Content */}
-        <div
-          className="p-6 flex-1"
-          style={{
-            overflowY: "auto",
-            overflowX: "visible",
-            position: "relative",
-          }}
-        >
+      }
+    >
+      <div
+        className="p-6"
+        style={{ overflowY: "auto", overflowX: "visible", position: "relative" }}
+      >
           {/* Message display */}
           {message && (
             <div className="mb-4">
@@ -554,27 +557,7 @@ export const UpdateLocationModal = ({
               />
             </div>
           </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={onClose}
-            disabled={loading}
-          />
-          <Button
-            title={"Update Location"}
-            variant="secondary"
-            size="large"
-            onClick={handleConfirm}
-            disabled={loading || !isFormValid}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

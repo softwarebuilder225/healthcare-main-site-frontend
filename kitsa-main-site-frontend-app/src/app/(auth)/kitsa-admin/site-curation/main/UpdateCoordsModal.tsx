@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -201,41 +201,50 @@ export const UpdateCoordsModal = ({
     reason.trim() &&
     !coordinateError;
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full h-5/6 overflow-hidden flex flex-col">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Update Coordinates</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Update Coordinates"
+      size="lg"
+      fullHeight={false}
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
+          <Button
+            title="Update Coordinates"
+            variant="secondary"
+            size="large"
+            onClick={handleConfirm}
+            disabled={loading || !isFormValid}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+          />
         </div>
+      }
+    >
+      <div className="p-6 text-center">
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          </div>
+        )}
 
-        {/* Modal Content */}
-        <div className="p-6 flex-1 overflow-y-auto">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <div className="text-center">
-            <p className="text-sm text-gray-500 mb-4">
-              You are about to update the coordinates for{" "}
-              <span className="font-semibold">"{kitsaId}"</span>.
-            </p>
+        <p className="text-sm text-gray-500 mb-4">
+          You are about to update the coordinates for{" "}
+          <span className="font-semibold">"{kitsaId}"</span>.
+        </p>
 
             {/* Current Coordinates Display */}
             <div className="mb-4 p-3 bg-gray-50 rounded border">
@@ -347,28 +356,7 @@ export const UpdateCoordsModal = ({
                 className="w-full"
               />
             </div>
-          </div>
         </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={onClose}
-            disabled={loading}
-          />
-          <Button
-            title={"Update Coordinates"}
-            variant="secondary"
-            size="large"
-            onClick={handleConfirm}
-            disabled={loading || !isFormValid}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };

@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import { CloseOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, LinkOutlined, HomeOutlined, UserOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, MailOutlined, PhoneOutlined, LinkOutlined, HomeOutlined, UserOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 // import TextField from "@/components/ui/TextField";
 // import Select from "@/components/ui/Select";
 // import Spin from "@/components/ui/Spin";
@@ -139,8 +140,6 @@ export default function RequestDetailsModal({
     }
   };
 
-  if (!isOpen) return null;
-
   // Build full address
   const fullAddress = [
     claimData?.site_info?.locations?.[0]?.address,
@@ -152,28 +151,29 @@ export default function RequestDetailsModal({
     claimData?.site_info?.locations?.[0]?.country,
   ].filter(Boolean).join(", ");
 
-  const kitsaProfileUrl = `${window.location.origin}/s/${claimData?.site_info?.profile_id}`;
+  const kitsaProfileUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/s/${claimData?.site_info?.profile_id}`;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div
-        className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative"
-        style={{ zIndex: 51 }}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b bg-gray-50">
-          <h2 className="text-xl font-semibold text-gray-900">Site Claim Request Details</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Site Claim Request Details"
+      size="xl"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Close"
+            variant="tertiary"
+            size="large"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
+      }
+    >
+      <div className="p-6">
           <div className="space-y-6">
             {/* Site Details Section */}
             <MainCard className="p-0" border={true}>
@@ -382,18 +382,6 @@ export default function RequestDetailsModal({
             </MainCard> */}
           </div>
         </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t bg-gray-50">
-          <Button
-            title="Close"
-            variant="tertiary"
-            size="large"
-            onClick={onClose}
-            disabled={loading}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
