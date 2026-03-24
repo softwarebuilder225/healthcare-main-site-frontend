@@ -38,6 +38,7 @@ export default function MyTrialDeliverableSectionsPage() {
 
   const [myTrialDetails, setMyTrialDetails] = useState<MyTrial | null>(null);
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
+  const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<DeliverableSection[]>([]);
@@ -132,7 +133,7 @@ export default function MyTrialDeliverableSectionsPage() {
       ),
       width: "300px",
     },
-    {
+    ...(isKitsaAdmin ? [{
       label: "Action",
       accessor: "action",
       renderCell: (row: DeliverableSection) => (
@@ -157,7 +158,7 @@ export default function MyTrialDeliverableSectionsPage() {
         />
       ),
       width: "120px",
-    },
+    }] : []),
   ];
 
   // Initialize data
@@ -201,6 +202,14 @@ export default function MyTrialDeliverableSectionsPage() {
           (d: any) => d.id === Number(deliverableId)
         ) || {};
       setCurrentDeliverable(deliverable);
+
+      const knowledgeBaseSection = deliverable?.virtual?.find(
+        (section: DeliverableSection) =>
+          section.section_type === "kscribe_generate_existing_documents" || section.section_type === "kscribe_generate_new_documents"
+      );
+      if (knowledgeBaseSection) {
+        setKnowledgeBaseId(knowledgeBaseSection.id);
+      }
 
       // Set notes from the current deliverable
       setNotes(deliverable?.notes || "");
@@ -307,7 +316,7 @@ export default function MyTrialDeliverableSectionsPage() {
           <div className="col-span-12 sm:col-span-4 md:col-span-5 lg:col-span-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                {isKitsaAdmin && (myTrialDetails?.trial_id || myTrialDetails?.trial_display_id) && (
+                {(myTrialDetails?.trial_id || myTrialDetails?.trial_display_id) && (
                   <Button
                     variant="primary"
                     title="Data Hub"
@@ -331,8 +340,9 @@ export default function MyTrialDeliverableSectionsPage() {
           </div>
 
           {/* Right Section - Actions */}
-          {isKitsaAdmin && (
-            <div className="col-span-12 sm:col-span-8 md:col-span-7 lg:col-span-6 flex justify-end items-center gap-2">
+
+          <div className="col-span-12 sm:col-span-8 md:col-span-7 lg:col-span-6 flex justify-end items-center gap-2">
+            {isKitsaAdmin && (
               <Button
                 variant="primary"
                 title="Add Context"
@@ -342,7 +352,8 @@ export default function MyTrialDeliverableSectionsPage() {
                   );
                 }}
               />
-
+            )}
+            {knowledgeBaseId && (
               <Button
                 variant="primary"
                 title="Generate Document"
@@ -352,19 +363,19 @@ export default function MyTrialDeliverableSectionsPage() {
                   );
                 }}
               />
+            )}
+            <Button
+              variant="secondary"
+              title="Knowledge Base"
+              onClick={() => {
 
-              <Button
-                variant="secondary"
-                title="Knowledge Base"
-                onClick={() => {
+                router.push(
+                  `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb`
+                );
+              }}
+            />
+          </div>
 
-                  router.push(
-                    `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb`
-                  );
-                }}
-              />
-            </div>
-          )}
 
           {/* Divider */}
           <div className="col-span-12">
