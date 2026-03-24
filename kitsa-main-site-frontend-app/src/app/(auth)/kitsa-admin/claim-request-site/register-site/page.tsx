@@ -143,17 +143,19 @@ export default function KitsaAdminRegisterSitePage() {
       accessor: "created_at",
       sortable: true,
       renderCell: (row: Object, value: string) => formatDate(value),
-      width: "150px",
+      width: "120px",
     },
     {
       label: "Name",
       accessor: "site_name",
       sortable: true,
+      width: "130px",
     },
     {
       label: "Contact Name",
       accessor: "contact_name",
       sortable: true,
+      width: "100px",
     },
     {
       label: "Contact Email",
@@ -164,11 +166,13 @@ export default function KitsaAdminRegisterSitePage() {
       label: "Contact Phone",
       accessor: "contact_phone",
       sortable: true,
+      hidden: true,
     },
     {
       label: "Role",
       accessor: "role",
       sortable: true,
+      hidden: true,
     },
     {
       label: "Address",
@@ -200,6 +204,7 @@ export default function KitsaAdminRegisterSitePage() {
             status,
           })}
           availableStatus={availableStatus}
+          className="min-w-[140px]"
         />
       ),
       sortable: true,
@@ -236,7 +241,7 @@ export default function KitsaAdminRegisterSitePage() {
           value={row.tags}
         />
       ),
-      width: "250px",
+      width: "180px",
     },
     {
       label: "Notes",
@@ -254,7 +259,7 @@ export default function KitsaAdminRegisterSitePage() {
         />
       ),
       sortable: true,
-      width: "250px",
+      width: "180px",
     },
     {
       label: "Actions",

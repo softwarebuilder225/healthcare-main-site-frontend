@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -54,96 +54,16 @@ export const RenameSiteModal = ({
   const isFormValid =
     isSiteNameConfirmed && newSiteName.trim() && reason.trim();
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden max-h-[90vh]">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Rename Site</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <div className="text-center">
-            <p className="text-sm text-gray-500 mb-4">
-              You are about to rename{" "}
-              <span className="font-semibold">"{siteName}"</span>.
-            </p>
-
-            {/* Reason Field */}
-            <div className="mb-4">
-              <TextField
-                label="Reason"
-                placeholder="Please provide the reason for renaming the site"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                disabled={loading}
-                className="w-full"
-                required
-                error={!reason.trim() && message?.type === "error"}
-                helperText={
-                  !reason.trim() && message?.type === "error"
-                    ? "Reason is required"
-                    : ""
-                }
-              />
-            </div>
-
-            {/* New Site Name Field */}
-            <div className="mb-4">
-              <TextField
-                label="New Site Name"
-                placeholder="Please provide the new name for the site"
-                value={newSiteName}
-                onChange={(e) => setNewSiteName(e.target.value)}
-                disabled={loading}
-                className="w-full"
-                required
-                error={!newSiteName.trim() && message?.type === "error"}
-                helperText={
-                  !newSiteName.trim() && message?.type === "error"
-                    ? "New site name is required"
-                    : ""
-                }
-              />
-            </div>
-
-            {/* Kitsa ID Confirmation Field */}
-            <div className="mb-4">
-              <TextField
-                label=""
-                placeholder="Please confirm the old site name to rename"
-                value={confirmSiteName}
-                onChange={(e) => setConfirmSiteName(e.target.value)}
-                disabled={loading}
-                className="w-full"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Rename Site"
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -152,7 +72,7 @@ export const RenameSiteModal = ({
             disabled={loading}
           />
           <Button
-            title={"Rename Site"}
+            title="Rename Site"
             variant="secondary"
             size="large"
             onClick={handleConfirm}
@@ -160,7 +80,73 @@ export const RenameSiteModal = ({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="p-6 text-center">
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          </div>
+        )}
+
+        <p className="text-sm text-gray-500 mb-4">
+          You are about to rename <span className="font-semibold">"{siteName}"</span>.
+        </p>
+
+        {/* Reason Field */}
+        <div className="mb-4">
+          <TextField
+            label="Reason"
+            placeholder="Please provide the reason for renaming the site"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            className="w-full"
+            required
+            error={!reason.trim() && message?.type === "error"}
+            helperText={
+              !reason.trim() && message?.type === "error"
+                ? "Reason is required"
+                : ""
+            }
+          />
+        </div>
+
+        {/* New Site Name Field */}
+        <div className="mb-4">
+          <TextField
+            label="New Site Name"
+            placeholder="Please provide the new name for the site"
+            value={newSiteName}
+            onChange={(e) => setNewSiteName(e.target.value)}
+            disabled={loading}
+            className="w-full"
+            required
+            error={!newSiteName.trim() && message?.type === "error"}
+            helperText={
+              !newSiteName.trim() && message?.type === "error"
+                ? "New site name is required"
+                : ""
+            }
+          />
+        </div>
+
+        {/* Site Name Confirmation Field */}
+        <div className="mb-4">
+          <TextField
+            label=""
+            placeholder="Please confirm the old site name to rename"
+            value={confirmSiteName}
+            onChange={(e) => setConfirmSiteName(e.target.value)}
+            disabled={loading}
+            className="w-full"
+          />
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

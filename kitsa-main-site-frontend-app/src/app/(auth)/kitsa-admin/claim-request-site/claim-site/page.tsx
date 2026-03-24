@@ -97,12 +97,13 @@ export default function KitsaAdminClaimSitePage() {
       accessor: "created_at",
       sortable: true,
       renderCell: (row: Object, value: string) => formatDate(value),
-      width: "150px",
+      width: "120px",
     },
     {
       label: "Site ID",
       accessor: "site_info.site_id",
       sortable: true,
+      hidden: true,
       renderCell: (row: any) => <>{row?.site_info?.site_id || ""}</>,
     },
     {
@@ -120,6 +121,7 @@ export default function KitsaAdminClaimSitePage() {
       label: "Contact Email",
       accessor: "contact_email",
       sortable: true,
+      hidden: true,
     },
     {
       label: "Status",
@@ -133,6 +135,7 @@ export default function KitsaAdminClaimSitePage() {
             status,
           })}
           availableStatus={availableStatus}
+          className="min-w-[140px]"
         />
       ),
       sortable: true,
@@ -174,7 +177,7 @@ export default function KitsaAdminClaimSitePage() {
           value={row.tags}
         />
       ),
-      width: "300px",
+      width: "180px",
     },
     {
       label: "Notes",
@@ -192,7 +195,7 @@ export default function KitsaAdminClaimSitePage() {
         />
       ),
       sortable: true,
-      width: "300px",
+      width: "180px",
     },
     {
       label: "Action",

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { CloseOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import * as Yup from "yup";
 
 import Button from "@/components/ui/Button";
@@ -299,75 +300,17 @@ export default function KeyContactModal({
     </div>
   );
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 bg-white z-10">
-          <h2 className="text-xl font-semibold">Key Contacts</h2>
-          <button
-            onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-6">
-          <div className="space-y-4">
-            <h3 className="text-md font-medium">Primary Contact</h3>
-            <div className="space-y-3">
-              {primaryContacts.map((contact, index) =>
-                renderRow(
-                  contact,
-                  index,
-                  "primary",
-                  updatePrimary,
-                  removePrimary,
-                  true
-                )
-              )}
-            </div>
-            {primaryContacts.length < MAX_PRIMARY && (
-              <Button
-                title="Add New"
-                variant="secondary"
-                onClick={addPrimary}
-                startIcon={<PlusOutlined />}
-                disabled={loading}
-              />
-            )}
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="text-md font-medium">Secondary Contact</h3>
-            <div className="space-y-3">
-              {secondaryContacts.map((contact, index) =>
-                renderRow(
-                  contact,
-                  index,
-                  "secondary",
-                  updateSecondary,
-                  removeSecondary,
-                  true
-                )
-              )}
-            </div>
-            {secondaryContacts.length < MAX_SECONDARY && (
-              <Button
-                title="Add New"
-                variant="secondary"
-                onClick={addSecondary}
-                startIcon={<PlusOutlined />}
-                disabled={loading}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-3 p-4 border-t sticky bottom-0 bg-white">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Key Contacts"
+      size="3xl"
+      bodyClassName="p-6"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -384,7 +327,59 @@ export default function KeyContactModal({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="space-y-6">
+        <div className="space-y-4">
+          <h3 className="text-md font-medium">Primary Contact</h3>
+          <div className="space-y-3">
+            {primaryContacts.map((contact, index) =>
+              renderRow(
+                contact,
+                index,
+                "primary",
+                updatePrimary,
+                removePrimary,
+                true
+              )
+            )}
+          </div>
+          {primaryContacts.length < MAX_PRIMARY && (
+            <Button
+              title="Add New"
+              variant="secondary"
+              onClick={addPrimary}
+              startIcon={<PlusOutlined />}
+              disabled={loading}
+            />
+          )}
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="text-md font-medium">Secondary Contact</h3>
+          <div className="space-y-3">
+            {secondaryContacts.map((contact, index) =>
+              renderRow(
+                contact,
+                index,
+                "secondary",
+                updateSecondary,
+                removeSecondary,
+                true
+              )
+            )}
+          </div>
+          {secondaryContacts.length < MAX_SECONDARY && (
+            <Button
+              title="Add New"
+              variant="secondary"
+              onClick={addSecondary}
+              startIcon={<PlusOutlined />}
+              disabled={loading}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

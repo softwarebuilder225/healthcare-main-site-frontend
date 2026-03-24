@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
+import Modal from "@/components/ui/Modal";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
@@ -204,59 +205,49 @@ export default function CreateSiteModal({
     onClose();
   };
 
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "", // Add empty string case
-    };
-
-    return (
-      <div
-        className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}
-      >
-        <div className="pr-8">{message}</div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
-  };
-
-  if (!isOpen) return null;
-
-  const modalTitle = "Register new Site";
   const submitButtonText = "Submit";
   const loadingText = "Submitting...";
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">{modalTitle}</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Register new Site"
+      size="xl"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            type="button"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+            title="Cancel"
+            variant="tertiary"
+            size="large"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="large"
+            onClick={handleSubmit(onSubmit, onFormError)}
+            disabled={loading || !isDirty}
+            title={loading ? loadingText : submitButtonText}
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-          {/* Display message */}
-          {renderMessage()}
+      }
+    >
+      <div className="p-6">
+        {/* Display message */}
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={messageType || "info"}
+              message={message}
+              onClose={clearMessage}
+            />
+          </div>
+        )}
 
           <form
             onSubmit={handleSubmit(onSubmit, onFormError)}
@@ -537,26 +528,6 @@ export default function CreateSiteModal({
 
           </form>
         </div>
-
-        {/* Modal Footer with Submit Buttons */}
-        <div className="flex items-center justify-end space-x-4 p-6 border-t bg-gray-50">
-          <Button
-            type="button"
-            onClick={handleClose}
-            disabled={loading}
-            className="px-6 py-2"
-            title="Cancel"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading || !isDirty}
-            className="px-6 py-2"
-            title={loading ? loadingText : submitButtonText}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

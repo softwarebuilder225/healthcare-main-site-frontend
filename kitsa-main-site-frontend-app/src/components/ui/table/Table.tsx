@@ -123,6 +123,7 @@ type TableProps<T> = {
 
   // Restored: optional header button slot when no pagination “Total items”
   headerButton?: ButtonProps;
+  className?: string;
 };
 
 type LeftDrawerProps = {
@@ -663,6 +664,7 @@ export default function Table<T extends object>({
   onReorderRows,
   loadingRowIds = [],
   headerButton,
+  className,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -986,7 +988,7 @@ export default function Table<T extends object>({
       )}
 
       {/* Main Content */}
-      <div className="flex-1 overflow-x-auto">
+      <div className={`flex-1 overflow-x-auto ${className || ""}`}>
         <div className="w-full">
           {/* Header */}
           {!isBasicTable && (

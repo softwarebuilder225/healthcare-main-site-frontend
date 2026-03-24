@@ -1,6 +1,14 @@
 import React from "react";
 import { EditOutlined } from "@ant-design/icons";
 import { Activity } from "lucide-react";
+import Chip from "@/components/ui/Chip";
+
+interface AssociatedOrganization {
+  org_id: number;
+  profile_id: string;
+  name: string;
+  org_type?: string;
+}
 
 interface OverviewCardProps {
   className?: string;
@@ -8,6 +16,8 @@ interface OverviewCardProps {
   onClick?: () => void;
   qaData?: any;
   onEdit?: () => void;
+  affiliatedGroups?: string[];
+  associatedOrganizations?: AssociatedOrganization[];
 }
 
 const OverviewCard: React.FC<OverviewCardProps> = ({
@@ -16,6 +26,8 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   title,
   qaData,
   onEdit,
+  affiliatedGroups = [],
+  associatedOrganizations = [],
 }) => {
   const baseStyles =
     "flex flex-col gap-1 rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD] shadow-md";
@@ -31,9 +43,11 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   // This allows users to add overview content
   const isEditMode = !!onEdit;
   const hasContent = !!siteOverview;
+  const hasAffiliatedGroups = affiliatedGroups.length > 0;
+  const hasAssociatedOrgs = associatedOrganizations.length > 0;
 
   // Check if we have any content to show (or if we're in edit mode)
-  if (!hasContent && !isEditMode) {
+  if (!hasContent && !hasAffiliatedGroups && !hasAssociatedOrgs && !isEditMode) {
     return null;
   }
 
@@ -82,6 +96,51 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
           </div>
         )}
       </div>
+
+      {/* Affiliated Groups */}
+      {(hasAffiliatedGroups || isEditMode) && (
+        <div className="mt-4">
+          <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+            Affiliated Groups
+          </h4>
+          {hasAffiliatedGroups ? (
+            <div className="flex flex-wrap gap-1">
+              {affiliatedGroups.map((group, idx) => (
+                <Chip key={idx} label={group} status="tag" />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-400 italic">None</p>
+          )}
+        </div>
+      )}
+
+      {/* Associated Organizations */}
+      {(hasAssociatedOrgs || isEditMode) && (
+        <div className="mt-4">
+          <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+            Associated Organizations
+          </h4>
+          {hasAssociatedOrgs ? (
+            <div className="flex flex-wrap gap-1">
+              {associatedOrganizations.map((org, idx) => (
+                <button
+                  key={idx}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.open(`/o/${org.profile_id}`, "_blank");
+                  }}
+                  className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
+                >
+                  {org.name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-400 italic">None</p>
+          )}
+        </div>
+      )}
     </div>
   );
 };

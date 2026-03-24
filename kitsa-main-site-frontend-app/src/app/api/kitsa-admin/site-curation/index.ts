@@ -318,6 +318,35 @@ const BulkRemoveTeamMembersSchema = Yup.object().shape({
     .required("Role is required"),
 });
 
+const UpdateAffiliatedGroupsSchema = Yup.object().shape({
+  kitsa_id: Yup.string().required("Kitsa ID is required"),
+  affiliated_groups: Yup.array()
+    .of(Yup.string())
+    .required("Affiliated groups are required"),
+});
+
+const BulkAddAffiliatedGroupsSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  affiliated_groups: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one affiliated group is required"),
+});
+
+const BulkRemoveAffiliatedGroupsSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  affiliated_groups: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one affiliated group is required"),
+});
+
 const UpdateSiteTagsSchema = Yup.object().shape({
   kitsa_id: Yup.string().required("Kitsa ID is required"),
   site_tags: Yup.array().of(Yup.string()).required("Site tags are required"),
@@ -1298,6 +1327,104 @@ export const mergeSitesImmediate = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while merging sites immediately"
+      );
+    }
+  }
+};
+
+// =========================
+// AFFILIATED GROUPS ROUTES
+// =========================
+
+export const updateAffiliatedGroups = async (data: {
+  kitsa_id: string;
+  affiliated_groups: string[];
+}) => {
+  try {
+    await UpdateAffiliatedGroupsSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/affiliated_groups`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update affiliated groups"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating affiliated groups"
+      );
+    }
+  }
+};
+
+export const bulkAddAffiliatedGroups = async (data: {
+  kitsa_ids: string[];
+  affiliated_groups: string[];
+}) => {
+  try {
+    await BulkAddAffiliatedGroupsSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_add_affiliated_groups`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk add affiliated groups to sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk adding affiliated groups to sites"
+      );
+    }
+  }
+};
+
+export const bulkRemoveAffiliatedGroups = async (data: {
+  kitsa_ids: string[];
+  affiliated_groups: string[];
+}) => {
+  try {
+    await BulkRemoveAffiliatedGroupsSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_remove_affiliated_groups`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message ||
+          "Failed to bulk remove affiliated groups from sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk removing affiliated groups from sites"
       );
     }
   }

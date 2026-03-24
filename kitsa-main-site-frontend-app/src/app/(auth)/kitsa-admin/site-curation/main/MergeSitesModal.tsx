@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import MergeSitesTable from "./MergeSitesTable";
@@ -55,73 +55,16 @@ export const MergeSitesModal = ({
 
   const isFormValid = reason.trim() && selectedParentSiteId !== null;
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-6xl w-full overflow-hidden max-h-[90vh]">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Merge Sites</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <div className="mb-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">
-              Select the parent site to merge into and provide a reason:
-            </h3>
-          </div>
-
-          {/* Sites Table */}
-          <div className="mb-6">
-            <MergeSitesTable
-              sites={sites}
-              selectedSiteId={selectedParentSiteId}
-              onSiteSelect={setSelectedParentSiteId}
-            />
-          </div>
-
-          {/* Reason Field */}
-          <div className="mb-4">
-            <TextField
-              label="Reason"
-              placeholder="Please provide a reason for merging these sites"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              disabled={loading}
-              className="w-full"
-              required
-              error={!reason.trim() && message?.type === "error"}
-              helperText={
-                !reason.trim() && message?.type === "error"
-                  ? "Reason is required"
-                  : ""
-              }
-            />
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Merge Sites"
+      size="3xl"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -130,7 +73,7 @@ export const MergeSitesModal = ({
             disabled={loading}
           />
           <Button
-            title={"Merge Sites"}
+            title="Merge Sites"
             variant="secondary"
             size="large"
             onClick={handleConfirm}
@@ -138,7 +81,51 @@ export const MergeSitesModal = ({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="p-6">
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          </div>
+        )}
+
+        <h3 className="text-lg font-medium text-gray-900 mb-4">
+          Select the parent site to merge into and provide a reason:
+        </h3>
+
+        {/* Sites Table */}
+        <div className="mb-6">
+          <MergeSitesTable
+            sites={sites}
+            selectedSiteId={selectedParentSiteId}
+            onSiteSelect={setSelectedParentSiteId}
+          />
+        </div>
+
+        {/* Reason Field */}
+        <div className="mb-4">
+          <TextField
+            label="Reason"
+            placeholder="Please provide a reason for merging these sites"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            className="w-full"
+            required
+            error={!reason.trim() && message?.type === "error"}
+            helperText={
+              !reason.trim() && message?.type === "error"
+                ? "Reason is required"
+                : ""
+            }
+          />
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

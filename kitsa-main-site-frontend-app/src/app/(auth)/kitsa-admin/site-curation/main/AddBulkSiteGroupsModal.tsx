@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Spin from "@/components/ui/Spin";
@@ -69,67 +69,16 @@ export const AddBulkSiteGroupsModal = ({
     value: t,
   }));
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-xl w-full max-h-[90vh] flex flex-col overflow-visible">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add Site Groups</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 flex-1 ">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <div className="">
-            <p className="text-sm text-gray-500 mb-4">
-              You are about to add site groups to{getSiteDisplayText()}.
-            </p>
-
-            {/* Groups Selection */}
-            <div className="mb-4">
-              <CreatableAutocomplete
-                options={groupOptions}
-                value={selectedSiteGroups}
-                onChange={(selected: any) => {
-                  setSelectedSiteGroups(selected || []);
-                }}
-                placeholder="Type to search or create new site groups..."
-                isMulti={true}
-                className="w-full"
-                isClearable={true}
-                isSearchable={true}
-                hideCreateLabel={false}
-              />
-              {selectedSiteGroups.length === 0 && message?.type === "error" && (
-                <p className="mt-1 text-sm text-red-600">
-                  At least one site group is required
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Add Site Groups"
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -138,7 +87,7 @@ export const AddBulkSiteGroupsModal = ({
             disabled={loading}
           />
           <Button
-            title={"Add Site Groups"}
+            title="Add Site Groups"
             variant="secondary"
             size="large"
             onClick={handleConfirm}
@@ -146,7 +95,44 @@ export const AddBulkSiteGroupsModal = ({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="p-6">
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          </div>
+        )}
+
+        <p className="text-sm text-gray-500 mb-4">
+          You are about to add site groups to{getSiteDisplayText()}.
+        </p>
+
+        <div className="mb-4">
+          <CreatableAutocomplete
+            options={groupOptions}
+            value={selectedSiteGroups}
+            onChange={(selected: any) => {
+              setSelectedSiteGroups(selected || []);
+            }}
+            placeholder="Type to search or create new site groups..."
+            isMulti={true}
+            className="w-full"
+            isClearable={true}
+            isSearchable={true}
+            hideCreateLabel={false}
+          />
+          {selectedSiteGroups.length === 0 && message?.type === "error" && (
+            <p className="mt-1 text-sm text-red-600">
+              At least one site group is required
+            </p>
+          )}
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

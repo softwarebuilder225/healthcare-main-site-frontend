@@ -66,6 +66,11 @@ import {
   updateSiteLocationsImmediate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import {
+  updateAffiliatedGroups,
+  updateOrgSiteAssociation,
+} from "@/app/api/kitsa-admin/site-curation/index";
+import { websiteGeneralFilterValues } from "@/app/api/common";
+import {
   getInitials,
   parseSocialProfileValue,
   formatSocialProfileValue,
@@ -117,6 +122,10 @@ export default function SiteManagePage() {
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [qaData, setQAData] = useState<any>({});
 
+  // Affiliated groups & orgs state
+  const [availableAffiliatedGroups, setAvailableAffiliatedGroups] = useState<string[]>([]);
+  const [allOrgs, setAllOrgs] = useState<any[]>([]);
+
   // Google Maps integration state
   const [googleMapsLink, setGoogleMapsLink] = useState("");
   const [googleMapsLinkError, setGoogleMapsLinkError] = useState("");
@@ -161,6 +170,7 @@ export default function SiteManagePage() {
           fetchSitePhotos(),
           fetchQADefinitions(),
           fetchPrivateContacts(),
+          fetchSiteCurationFilterValues(),
         ]);
         await fetchSiteQA();
         await fetchSiteTrials();
@@ -185,6 +195,18 @@ export default function SiteManagePage() {
       }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch site details.");
+    }
+  };
+
+  const fetchSiteCurationFilterValues = async () => {
+    try {
+      const responseData = await websiteGeneralFilterValues({
+        module: "site_finder",
+      });
+      setAvailableAffiliatedGroups(responseData?.affiliated_groups || []);
+      setAllOrgs(responseData?.organizations || []);
+    } catch (error: any) {
+      console.error(error?.message || "Failed to fetch site curation filter values.");
     }
   };
 
@@ -301,6 +323,35 @@ export default function SiteManagePage() {
       showErrorToast(error?.message || "Failed to fetch team members.");
     } finally {
       setIsLoadingPrivateContacts(false);
+    }
+  };
+
+  const handleSaveAffiliatedGroups = async (groups: string[]) => {
+    if (!siteDetails?.kitsa_id) return;
+    try {
+      await updateAffiliatedGroups({
+        kitsa_id: siteDetails.kitsa_id,
+        affiliated_groups: groups,
+      });
+      setSiteDetails((prev: any) => ({ ...prev, affiliated_groups: groups }));
+      showSuccessToast("Affiliated groups updated successfully");
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update affiliated groups.");
+    }
+  };
+
+  const handleSaveOrgAssociations = async (orgIds: number[]) => {
+    if (!siteDetails?.site_id) return;
+    try {
+      await updateOrgSiteAssociation({
+        site_id: siteDetails.site_id,
+        org_ids: orgIds,
+      });
+      // Refetch so associated_organizations includes profile_id from the server
+      await fetchSiteDetails();
+      showSuccessToast("Associated organizations updated successfully");
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update associated organizations.");
     }
   };
 
@@ -1356,6 +1407,8 @@ export default function SiteManagePage() {
             title="Site Overview"
             qaData={formData}
             onEdit={() => setIsQAModalOpen(true)}
+            affiliatedGroups={siteDetails?.affiliated_groups || []}
+            associatedOrganizations={siteDetails?.associated_organizations || []}
           />
 
           {/* Primary Contact Section */}
@@ -1745,6 +1798,12 @@ export default function SiteManagePage() {
                 formData={formData}
                 onInputChange={handleInputChange}
                 loading={modalLoading}
+                affiliatedGroups={siteDetails?.affiliated_groups || []}
+                availableAffiliatedGroups={availableAffiliatedGroups}
+                onSaveAffiliatedGroups={handleSaveAffiliatedGroups}
+                associatedOrganizations={siteDetails?.associated_organizations || []}
+                allOrgs={allOrgs}
+                onSaveOrgAssociations={handleSaveOrgAssociations}
               />
             )}
             {teamExpertiseGroup && (

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
-
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { OrganizationInfo } from "@/types/org";
 
@@ -48,34 +47,46 @@ export default function ApproveRequestModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
-  const modalTitle = "Site Registration Approval Confirmation";
+  const customHeader = (
+    <div>
+      <h2 className="text-xl font-semibold">Site Registration Approval Confirmation</h2>
+      <div className="flex items-center mt-2 space-x-4">
+        <span className="text-sm text-gray-600">
+          Request ID: <span className="font-mono">{requestId}</span>
+        </span>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <div>
-            <h2 className="text-xl font-semibold">{modalTitle}</h2>
-            <div className="flex items-center mt-2 space-x-4">
-              <span className="text-sm text-gray-600">
-                Request ID: <span className="font-mono">{requestId}</span>
-              </span>
-            </div>
-          </div>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="xl"
+      customHeader={customHeader}
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            type="button"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+            title="Close"
+            variant="tertiary"
+            size="large"
+          />
+          <Button
+            type="button"
+            onClick={onApprove}
+            disabled={loading || !selectedOrgId}
+            className="bg-green-600 hover:bg-green-700 border-green-600"
+            title={loading ? "Processing..." : "Approve"}
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
+      }
+    >
+      <div className="p-6">
           <div className="mb-6">
             <label className="block text-sm font-medium mb-2">
               Select Organization
@@ -106,28 +117,6 @@ export default function ApproveRequestModal({
             </p>
           </div>
         </div>
-
-        {/* Modal Footer */}
-        <div className="flex items-center justify-between p-6 border-t bg-gray-50">
-          <div className="flex items-center space-x-3">
-            <Button
-              type="button"
-              onClick={handleClose}
-              disabled={loading}
-              className="px-6 py-2"
-              title="Close"
-            />
-
-            <Button
-              type="button"
-              onClick={onApprove}
-              disabled={loading || !selectedOrgId}
-              className="px-6 py-2 bg-green-600 hover:bg-green-700 border-green-600"
-              title={loading ? "Processing..." : "Approve"}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
