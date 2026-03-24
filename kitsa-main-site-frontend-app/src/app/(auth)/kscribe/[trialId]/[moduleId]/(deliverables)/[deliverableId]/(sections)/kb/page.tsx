@@ -427,9 +427,9 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
           (d: any) => d.id === Number(deliverableId)
         ) || {};
 
-      const knowledgeBaseSection = deliverable?.sections?.find(
+      const knowledgeBaseSection = deliverable?.virtual?.find(
         (section: DeliverableSection) =>
-          section.section_type === "kb_research_agent"
+          section.section_type === "kscribe_kb_research_agent"
       );
       if (knowledgeBaseSection) {
         setKnowledgeBaseId(knowledgeBaseSection.id);
@@ -530,7 +530,6 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
       ariaLabel: "add-clinical-trials",
       title: "Add Clinical Trials",
       variant: "primary" as const,
-      disabled: !knowledgeBaseId,
     },
   ];
 
@@ -546,7 +545,6 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
         ariaLabel: "research-agent",
         title: "Research Agent",
         variant: "secondary" as const,
-        disabled: !knowledgeBaseId,
       },
     ]
     : baseButtons;
