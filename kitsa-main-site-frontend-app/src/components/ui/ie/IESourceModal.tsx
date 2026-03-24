@@ -669,6 +669,7 @@ export default function IESourceModal({
               <TextField
                 fullWidth
                 multiple
+                maxLength={20000}
                 rows={8}
                 scrollable
                 required
