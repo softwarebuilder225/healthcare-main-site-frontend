@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
@@ -185,25 +185,35 @@ export default function AddUserModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add User to Organization</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Add User to Organization"
+      size="md"
+      bodyClassName="p-6"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
+          <Button
+            title="Add User"
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit(onSubmit)}
+            disabled={loading || !isFormValid()}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6">
+      }
+    >
           {/* Message display */}
           {message && messageType && (
             <InlineMessage
@@ -288,27 +298,6 @@ export default function AddUserModal({
               </div>
             </MainCard>
           </form>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t z-0">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading}
-          />
-          <Button
-            title="Add User"
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit(onSubmit)}
-            disabled={loading || !isFormValid()}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

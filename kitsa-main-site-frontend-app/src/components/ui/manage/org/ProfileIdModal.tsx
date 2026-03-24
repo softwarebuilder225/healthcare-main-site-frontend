@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
@@ -112,67 +112,17 @@ export default function ProfileIdModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[95vh] flex flex-col overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit Profile ID</h2>
-          <button
-            onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 flex-1 overflow-y-auto">
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm text-gray-600 mb-4">
-                  The Profile ID is used in the organization's URL. It can only
-                  contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-),
-                  and underscores (_).
-                </p>
-                <TextField
-                  label="Profile ID"
-                  fullWidth
-                  placeholder="Enter profile ID (alphanumeric, hyphens, underscores only)"
-                  value={watch("profile_id")}
-                  onChange={(e) => {
-                    setValue("profile_id", e.target.value, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
-                    trigger("profile_id");
-                  }}
-                  disabled={loading}
-                  error={!!errors.profile_id}
-                  helperText={errors.profile_id?.message}
-                  required
-                />
-              </div>
-            </div>
-          </form>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Edit Profile ID"
+      size="lg"
+      bodyClassName="p-6"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -189,7 +139,46 @@ export default function ProfileIdModal({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
-      </div>
-    </div>
+      }
+    >
+      {message && (
+        <div className="mb-4">
+          <InlineMessage
+            type={message.type}
+            message={message.text}
+            onClose={() => setMessage(null)}
+          />
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="space-y-4">
+          <div>
+            <p className="text-sm text-gray-600 mb-4">
+              The Profile ID is used in the organization's URL. It can only
+              contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-),
+              and underscores (_).
+            </p>
+            <TextField
+              label="Profile ID"
+              fullWidth
+              placeholder="Enter profile ID (alphanumeric, hyphens, underscores only)"
+              value={watch("profile_id")}
+              onChange={(e) => {
+                setValue("profile_id", e.target.value, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+                trigger("profile_id");
+              }}
+              disabled={loading}
+              error={!!errors.profile_id}
+              helperText={errors.profile_id?.message}
+              required
+            />
+          </div>
+        </div>
+      </form>
+    </Modal>
   );
 }

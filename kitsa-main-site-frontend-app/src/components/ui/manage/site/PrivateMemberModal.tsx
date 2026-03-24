@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { LoadingOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import { PrivateContact } from "@/types/sites/profile";
@@ -114,23 +115,15 @@ export default function PrivateMemberModal({
     if (e.key === "Escape" && !loading) onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40"
-        onClick={!loading ? onClose : undefined}
-      />
-
-      {/* Modal */}
-      <div
-        className="relative bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 z-10 flex flex-col max-h-[90vh]"
-        onKeyDown={handleKeyDown}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-2 flex-shrink-0">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="md"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      customHeader={
+        <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-2">
             <Icon icon="tabler:lock" className="w-4 h-4 text-[#133882]" />
             <h2 className="text-base font-semibold text-gray-800">
@@ -145,139 +138,9 @@ export default function PrivateMemberModal({
             <Icon icon="tabler:x" className="w-5 h-5" />
           </button>
         </div>
-
-        {/* Private notice */}
-        <p className="text-xs text-gray-400 px-6 pb-4 flex items-center gap-1 flex-shrink-0">
-          <Icon icon="tabler:eye-off" className="w-3.5 h-3.5 flex-shrink-0" />
-          This information is private — visible only to sponsors &amp; Kitsa
-          admins.
-        </p>
-
-        {/* Scrollable Fields */}
-        <div className="overflow-y-auto px-6 pb-2 flex-1">
-          <div className="space-y-4">
-            {/* Name row */}
-            <div className="grid grid-cols-2 gap-3">
-              <TextField
-                label="First Name *"
-                id="member-first-name"
-                placeholder="e.g. Jane"
-                value={form.first_name}
-                onChange={(e) => handleChange("first_name", e.target.value)}
-                error={!!errors.first_name}
-                helperText={errors.first_name}
-                disabled={loading}
-                required
-              />
-              <TextField
-                label="Last Name *"
-                id="member-last-name"
-                placeholder="e.g. Smith"
-                value={form.last_name}
-                onChange={(e) => handleChange("last_name", e.target.value)}
-                disabled={loading}
-                required
-              />
-            </div>
-
-            <TextField
-              label="Middle Name"
-              id="member-middle-name"
-              placeholder="e.g. Ann"
-              value={form.middle_name}
-              onChange={(e) => handleChange("middle_name", e.target.value)}
-              disabled={loading}
-            />
-
-            {/* Title / Credentials */}
-            <TextField
-              label="Title / Credentials *"
-              id="member-title"
-              placeholder="e.g. Dr., MD, PhD"
-              value={form.title}
-              onChange={(e) => handleChange("title", e.target.value)}
-              disabled={loading}
-              required
-            />
-
-            {/* Role / Job Title row */}
-            <div className="grid grid-cols-2 gap-3">
-              <TextField
-                label="Role *"
-                id="member-role"
-                placeholder="e.g. Principal Investigator"
-                value={form.role}
-                onChange={(e) => handleChange("role", e.target.value)}
-                disabled={loading}
-                required
-              />
-              <TextField
-                label="Job Title"
-                id="member-job-title"
-                placeholder="e.g. Site Director"
-                value={form.job_title}
-                onChange={(e) => handleChange("job_title", e.target.value)}
-                disabled={loading}
-              />
-            </div>
-
-            <TextField
-              label="Department *"
-              id="member-department"
-              placeholder="e.g. Clinical Research"
-              value={form.department}
-              onChange={(e) => handleChange("department", e.target.value)}
-              disabled={loading}
-              required
-            />
-
-            {/* Contact row */}
-            <div className="grid grid-cols-2 gap-3">
-              <TextField
-                label="Email"
-                id="member-email"
-                type="email"
-                placeholder="e.g. jane@site.org"
-                value={form.email}
-                onChange={(e) => handleChange("email", e.target.value)}
-                error={!!errors.email}
-                helperText={errors.email}
-                disabled={loading}
-              />
-              <TextField
-                label="Phone *"
-                id="member-phone"
-                placeholder="e.g. +1 (555) 000-0000"
-                value={form.phone}
-                onChange={(e) => handleChange("phone", e.target.value)}
-                disabled={loading}
-                required
-              />
-            </div>
-
-            <TextField
-              label="Mobile Phone *"
-              id="member-mobile-phone"
-              placeholder="e.g. +1 (555) 111-2222"
-              value={form.mobile_phone}
-              onChange={(e) => handleChange("mobile_phone", e.target.value)}
-              disabled={loading}
-              required
-            />
-
-            <TextField
-              label="Notes"
-              id="member-notes"
-              placeholder="Any additional notes..."
-              value={form.notes}
-              onChange={(e) => handleChange("notes", e.target.value)}
-              disabled={loading}
-            />
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-100 flex-shrink-0">
+      }
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             type="button"
@@ -293,7 +156,134 @@ export default function PrivateMemberModal({
             endIcon={loading ? <LoadingOutlined /> : undefined}
           />
         </div>
+      }
+    >
+      <div className="space-y-4 px-6 py-4" onKeyDown={handleKeyDown}>
+        {/* Private notice */}
+        <p className="text-xs text-gray-400 flex items-center gap-1">
+          <Icon icon="tabler:eye-off" className="w-3.5 h-3.5 flex-shrink-0" />
+          This information is private — visible only to sponsors &amp; Kitsa
+          admins.
+        </p>
+
+        {/* Name row */}
+        <div className="grid grid-cols-2 gap-3">
+          <TextField
+            label="First Name *"
+            id="member-first-name"
+            placeholder="e.g. Jane"
+            value={form.first_name}
+            onChange={(e) => handleChange("first_name", e.target.value)}
+            error={!!errors.first_name}
+            helperText={errors.first_name}
+            disabled={loading}
+            required
+          />
+          <TextField
+            label="Last Name *"
+            id="member-last-name"
+            placeholder="e.g. Smith"
+            value={form.last_name}
+            onChange={(e) => handleChange("last_name", e.target.value)}
+            disabled={loading}
+            required
+          />
+        </div>
+
+        <TextField
+          label="Middle Name"
+          id="member-middle-name"
+          placeholder="e.g. Ann"
+          value={form.middle_name}
+          onChange={(e) => handleChange("middle_name", e.target.value)}
+          disabled={loading}
+        />
+
+        {/* Title / Credentials */}
+        <TextField
+          label="Title / Credentials *"
+          id="member-title"
+          placeholder="e.g. Dr., MD, PhD"
+          value={form.title}
+          onChange={(e) => handleChange("title", e.target.value)}
+          disabled={loading}
+          required
+        />
+
+        {/* Role / Job Title row */}
+        <div className="grid grid-cols-2 gap-3">
+          <TextField
+            label="Role *"
+            id="member-role"
+            placeholder="e.g. Principal Investigator"
+            value={form.role}
+            onChange={(e) => handleChange("role", e.target.value)}
+            disabled={loading}
+            required
+          />
+          <TextField
+            label="Job Title"
+            id="member-job-title"
+            placeholder="e.g. Site Director"
+            value={form.job_title}
+            onChange={(e) => handleChange("job_title", e.target.value)}
+            disabled={loading}
+          />
+        </div>
+
+        <TextField
+          label="Department *"
+          id="member-department"
+          placeholder="e.g. Clinical Research"
+          value={form.department}
+          onChange={(e) => handleChange("department", e.target.value)}
+          disabled={loading}
+          required
+        />
+
+        {/* Contact row */}
+        <div className="grid grid-cols-2 gap-3">
+          <TextField
+            label="Email"
+            id="member-email"
+            type="email"
+            placeholder="e.g. jane@site.org"
+            value={form.email}
+            onChange={(e) => handleChange("email", e.target.value)}
+            error={!!errors.email}
+            helperText={errors.email}
+            disabled={loading}
+          />
+          <TextField
+            label="Phone *"
+            id="member-phone"
+            placeholder="e.g. +1 (555) 000-0000"
+            value={form.phone}
+            onChange={(e) => handleChange("phone", e.target.value)}
+            disabled={loading}
+            required
+          />
+        </div>
+
+        <TextField
+          label="Mobile Phone *"
+          id="member-mobile-phone"
+          placeholder="e.g. +1 (555) 111-2222"
+          value={form.mobile_phone}
+          onChange={(e) => handleChange("mobile_phone", e.target.value)}
+          disabled={loading}
+          required
+        />
+
+        <TextField
+          label="Notes"
+          id="member-notes"
+          placeholder="Any additional notes..."
+          value={form.notes}
+          onChange={(e) => handleChange("notes", e.target.value)}
+          disabled={loading}
+        />
       </div>
-    </div>
+    </Modal>
   );
 }

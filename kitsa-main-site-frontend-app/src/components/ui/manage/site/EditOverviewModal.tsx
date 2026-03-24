@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
@@ -8,6 +7,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import TiptapEditor from "@/components/ui/protocols/chat/TiptapEditor";
+import Modal from "@/components/ui/Modal";
 
 interface EditOverviewModalProps {
   isOpen: boolean;
@@ -18,6 +18,14 @@ interface EditOverviewModalProps {
   formData: Record<string, any>;
   onInputChange: (questionId: string, value: any) => void;
   loading: boolean;
+  // Affiliated groups
+  affiliatedGroups?: string[];
+  availableAffiliatedGroups?: string[];
+  onSaveAffiliatedGroups?: (groups: string[]) => Promise<void>;
+  // Associated organizations
+  associatedOrganizations?: Array<{ org_id: number; profile_id: string; name: string; org_type?: string }>;
+  allOrgs?: Array<{ id: number; org_id?: number; profile_id: string; name: string }>;
+  onSaveOrgAssociations?: (orgIds: number[]) => Promise<void>;
 }
 
 export default function EditOverviewModal({
@@ -29,8 +37,16 @@ export default function EditOverviewModal({
   formData,
   onInputChange,
   loading,
+  affiliatedGroups = [],
+  availableAffiliatedGroups = [],
+  onSaveAffiliatedGroups,
+  associatedOrganizations = [],
+  allOrgs = [],
+  onSaveOrgAssociations,
 }: EditOverviewModalProps) {
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
+  const [localAffiliatedGroups, setLocalAffiliatedGroups] = useState<Array<{ label: string; value: string }>>([]);
+  const [localOrgIds, setLocalOrgIds] = useState<Array<{ label: string; value: number }>>([]);
   const prevIsOpenRef = useRef<boolean>(false);
 
   // Initialize local form data only when modal first opens (not when formData changes)
@@ -48,9 +64,22 @@ export default function EditOverviewModal({
           sectionData[question.question_id] = formData[question.question_id];
         });
       setLocalFormData(sectionData);
+
+      // Initialize affiliated groups
+      setLocalAffiliatedGroups(
+        affiliatedGroups.map((g) => ({ label: g, value: g }))
+      );
+
+      // Initialize selected orgs
+      setLocalOrgIds(
+        associatedOrganizations.map((org) => ({
+          label: org.name,
+          value: org.org_id,
+        }))
+      );
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, questions, formData]);
+  }, [isOpen, questions, formData, affiliatedGroups, associatedOrganizations]);
 
   // Local input change handler
   const handleLocalInputChange = (questionId: string, value: any) => {
@@ -58,11 +87,24 @@ export default function EditOverviewModal({
   };
 
   const handleSubmit = () => {
+    // Save QA form data
     onConfirm(localFormData);
+
+    // Save affiliated groups if handler provided
+    if (onSaveAffiliatedGroups) {
+      onSaveAffiliatedGroups(localAffiliatedGroups.map((g) => g.value));
+    }
+
+    // Save org associations if handler provided
+    if (onSaveOrgAssociations) {
+      onSaveOrgAssociations(localOrgIds.map((o) => o.value));
+    }
   };
 
   const handleClose = () => {
     setLocalFormData({});
+    setLocalAffiliatedGroups([]);
+    setLocalOrgIds([]);
     onClose();
   };
 
@@ -363,31 +405,16 @@ export default function EditOverviewModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
-          <button
-            onClick={handleClose}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-            title="Close"
-          >
-            <CloseOutlined style={{ fontSize: "20px" }} />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-6">
-          {/* QA Section */}
-          <div className="lg:flex lg:flex-wrap mb-6">
-            {questions
-              .filter(
-                (question: any) =>
-                  question.question_id !== "year_established" &&
-                  !question.label?.toLowerCase().includes("year established")
-              )
-              .map((question: any) => renderFormField(question))}
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={title}
+      size="xl"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      bodyClassName="p-6"
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -404,7 +431,70 @@ export default function EditOverviewModal({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      {/* QA Section */}
+      <div className="lg:flex lg:flex-wrap mb-6">
+        {questions
+          .filter(
+            (question: any) =>
+              question.question_id !== "year_established" &&
+              !question.label?.toLowerCase().includes("year established")
+          )
+          .map((question: any) => renderFormField(question))}
       </div>
-    </div>
+
+      {/* Affiliated Groups */}
+      {onSaveAffiliatedGroups && (
+        <div className="mb-6">
+          <h3 className="text-sm font-semibold text-gray-700 mb-2">
+            Affiliated Groups
+          </h3>
+          <CreatableAutocomplete
+            isMulti={true}
+            options={availableAffiliatedGroups.map((g) => ({
+              label: g,
+              value: g,
+            }))}
+            value={localAffiliatedGroups}
+            onChange={(selected) => setLocalAffiliatedGroups(selected || [])}
+            placeholder="Add or create affiliated groups..."
+            fullWidth
+            menuPortalTarget={
+              typeof document !== "undefined" ? document.body : null
+            }
+            styles={{
+              menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
+            }}
+          />
+        </div>
+      )}
+
+      {/* Associated Organizations */}
+      {onSaveOrgAssociations && (
+        <div className="mb-6">
+          <h3 className="text-sm font-semibold text-gray-700 mb-2">
+            Associated Organizations
+          </h3>
+          <Autocomplete
+            isMulti={true}
+            options={allOrgs.map((org) => ({
+              label: org.name,
+              value: org.id ?? org.org_id,
+            }))}
+            value={localOrgIds}
+            onChange={(selected) => setLocalOrgIds(selected || [])}
+            placeholder="Select organizations..."
+            fullWidth
+            menuPortalTarget={
+              typeof document !== "undefined" ? document.body : null
+            }
+            styles={{
+              menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
+            }}
+          />
+        </div>
+      )}
+    </Modal>
   );
 }
