@@ -216,7 +216,7 @@ export default function ModulesTab() {
 
   const sectionCatalog = useMemo(() => {
     return availableSections.map((section) => ({
-      id: section.section_type,
+      id: section.section_uq_id,
       name: section.title,
       stage: section.section_type,
     }));
