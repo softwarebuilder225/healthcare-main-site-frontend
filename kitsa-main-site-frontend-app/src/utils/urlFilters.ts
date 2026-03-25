@@ -47,6 +47,14 @@ export function filterStateToUrlParams(
       params.set("g", filterState.siteGroups.join(","));
     }
   }
+  if (
+    isKitsaActiveOrg() ||
+    (filterState.affiliatedGroups && filterState.affiliatedGroups.length > 0)
+  ) {
+    if (filterState.affiliatedGroups && filterState.affiliatedGroups.length > 0) {
+      params.set("ag", filterState.affiliatedGroups.join(","));
+    }
+  }
   if (filterState.country && filterState.country.length > 0) {
     params.set("ct", filterState.country.join(","));
   }
@@ -71,6 +79,7 @@ export function urlParamsToFilterState(
   const nctID = searchParams.get("t");
   const organizationId = searchParams.get("o");
   const siteGroups = searchParams.get("g");
+  const affiliatedGroups = searchParams.get("ag");
   const country = searchParams.get("ct");
   const recruitmentStatus = searchParams.get("rs");
 
@@ -91,6 +100,9 @@ export function urlParamsToFilterState(
   }
   if (siteGroups) {
     updates.siteGroups = siteGroups.split(",").filter(Boolean);
+  }
+  if (affiliatedGroups) {
+    updates.affiliatedGroups = affiliatedGroups.split(",").filter(Boolean);
   }
   if (country) {
     updates.country = country.split(",").filter(Boolean);
@@ -122,7 +134,7 @@ export function updateUrlWithFilters(
   const currentParams = new URLSearchParams(url.search);
 
   // Remove existing filter params
-  ["f", "s", "c", "t", "o", "g", "ct", "rs"].forEach((param) => {
+  ["f", "s", "c", "t", "o", "g", "ag", "ct", "rs"].forEach((param) => {
     currentParams.delete(param);
   });
 
@@ -213,7 +225,7 @@ export function getMapPositionFromUrl(): {
  * Check if URL has filter parameters
  */
 export function hasUrlFilters(searchParams: URLSearchParams): boolean {
-  return ["f", "s", "c", "t", "o", "g", "ct", "rs"].some((param) =>
+  return ["f", "s", "c", "t", "o", "g", "ag", "ct", "rs"].some((param) =>
     searchParams.has(param),
   );
 }
