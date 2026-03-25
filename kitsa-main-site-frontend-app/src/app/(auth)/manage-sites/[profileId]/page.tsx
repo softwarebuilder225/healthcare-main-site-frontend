@@ -922,6 +922,43 @@ export default function SiteManagePage() {
         const updatedFormData = { ...formData, ...updatedData };
         setFormData(updatedFormData);
 
+        // Optimistically update qaData so OverviewCard reflects changes immediately,
+        // without waiting for fetchSiteQA (which may return stale data on fast saves)
+        setQAData((prev: any) => {
+          if (!prev) return prev;
+          const newData = { ...prev };
+          Object.entries(updatedData).forEach(([questionId, value]) => {
+            let found = false;
+            // Search existing groups for this question ID and update in place
+            Object.keys(newData).forEach((group) => {
+              if (
+                newData[group] &&
+                typeof newData[group] === "object" &&
+                Object.prototype.hasOwnProperty.call(newData[group], questionId)
+              ) {
+                newData[group] = { ...newData[group], [questionId]: value };
+                found = true;
+              }
+            });
+            // If not found (key was null/missing from API), locate group via qaDefinitions
+            if (!found) {
+              for (const defGroup of qaDefinitions) {
+                const hasQuestion = (defGroup.questions || []).some(
+                  (q: any) => q.question_id === questionId
+                );
+                if (hasQuestion) {
+                  newData[defGroup.group_name] = {
+                    ...(newData[defGroup.group_name] || {}),
+                    [questionId]: value,
+                  };
+                  break;
+                }
+              }
+            }
+          });
+          return newData;
+        });
+
         // Refetch QA data to ensure qaData is in sync with the API
         await fetchSiteQA();
 
@@ -1405,7 +1442,7 @@ export default function SiteManagePage() {
           {/* Overview Section */}
           <OverviewCard
             title="Site Overview"
-            qaData={formData}
+            qaData={qaData}
             onEdit={() => setIsQAModalOpen(true)}
             affiliatedGroups={siteDetails?.affiliated_groups || []}
             associatedOrganizations={siteDetails?.associated_organizations || []}

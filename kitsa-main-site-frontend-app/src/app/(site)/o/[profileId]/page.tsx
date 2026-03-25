@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -19,8 +19,10 @@ import { parseSocialProfileValue, getInitials } from "@/utils/index";
 
 export default function OrganizationViewPage() {
   const { profileId } = useParams();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [orgDetails, setOrgDetails] = useState<any>(null);
   const [orgPhotos, setOrgPhotos] = useState<any[]>([]);
   const [orgSites, setOrgSites] = useState<any[]>([]);
@@ -33,8 +35,18 @@ export default function OrganizationViewPage() {
     const initialize = async () => {
       try {
         setLoading(true);
+        // Fetch org info first so we can check visibility before calling other APIs
+        const responseData = await getOrgInfo(String(profileId));
+        if (responseData.status === "success") {
+          const data = responseData.data;
+          setOrgDetails(data);
+          if (data.is_profile_visible === false) {
+            setIsPrivate(true);
+            return;
+          }
+        }
+        // Only fetch remaining data if the profile is publicly visible
         await Promise.all([
-          fetchOrgDetails(),
           fetchOrgPhotos(),
           fetchOrgSites(),
           fetchOrgQA(),
@@ -240,6 +252,27 @@ export default function OrganizationViewPage() {
     );
   }
 
+  if (isPrivate) {
+    return (
+      <div className="w-full flex flex-col items-center justify-center py-24 gap-4">
+        <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+          <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+        </div>
+        <h2 className="text-xl font-semibold text-gray-700">Private Organization</h2>
+        <p className="text-sm text-gray-500">
+          This organization&apos;s profile is not publicly visible.
+        </p>
+        <button
+          onClick={() => router.back()}
+          className="mt-2 inline-flex items-center gap-2 text-sm text-blue-600 hover:underline"
+        >
+          <Icon icon="tabler:arrow-left" className="w-4 h-4" />
+          Go back
+        </button>
+      </div>
+    );
+  }
+
   if (!orgDetails) {
     return null;
   }
@@ -283,8 +316,8 @@ export default function OrganizationViewPage() {
         <div className="flex flex-col md:flex-row gap-6">
           <div className="flex-shrink-0">
             {orgDetails?.profile_photo_medium_url ||
-            orgDetails?.profile_photo_thumbnail_url ||
-            orgDetails?.logo_url ? (
+              orgDetails?.profile_photo_thumbnail_url ||
+              orgDetails?.logo_url ? (
               <div className="w-24 h-24 rounded-lg overflow-hidden">
                 <ProfileImage
                   src={
@@ -331,11 +364,10 @@ export default function OrganizationViewPage() {
           {hasAboutContent && (
             <button
               onClick={() => setActiveTab("about")}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                activeTab === "about"
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about"
                   ? "text-gray-900 bg-gray-100"
                   : "text-gray-500"
-              }`}
+                }`}
             >
               About
             </button>
@@ -343,11 +375,10 @@ export default function OrganizationViewPage() {
           {orgSites.length > 0 && (
             <button
               onClick={() => setActiveTab("sites")}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                activeTab === "sites"
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites"
                   ? "text-gray-900 bg-gray-100"
                   : "text-gray-500"
-              }`}
+                }`}
             >
               Sites
             </button>
@@ -377,69 +408,69 @@ export default function OrganizationViewPage() {
             secondaryContact?.role ||
             secondaryContact?.email ||
             secondaryContact?.phone) && (
-            <MainCard
-              className="p-4"
-              border={true}
-              boxShadow={true}
-              rounded="rounded-lg"
-            >
-              <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
-                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
-                <h2 className="text-base font-medium text-[#133882]">
-                  Key Contacts
-                </h2>
-              </div>
+              <MainCard
+                className="p-4"
+                border={true}
+                boxShadow={true}
+                rounded="rounded-lg"
+              >
+                <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
+                  <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
+                  <h2 className="text-base font-medium text-[#133882]">
+                    Key Contacts
+                  </h2>
+                </div>
 
-              <div className="space-y-4">
-                {/* Primary Contact */}
-                {primaryContact?.name && (
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                    >
-                      {getInitials(primaryContact.name)}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-gray-800">
-                          {primaryContact.name}
-                        </h3>
-                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                          Primary
-                        </span>
+                <div className="space-y-4">
+                  {/* Primary Contact */}
+                  {primaryContact?.name && (
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                      >
+                        {getInitials(primaryContact.name)}
                       </div>
-                      {primaryContact.role && (
-                        <p className="text-sm text-gray-500">
-                          {primaryContact.role}
-                        </p>
-                      )}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-medium text-gray-800">
+                            {primaryContact.name}
+                          </h3>
+                          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
+                            Primary
+                          </span>
+                        </div>
+                        {primaryContact.role && (
+                          <p className="text-sm text-gray-500">
+                            {primaryContact.role}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Secondary Contact */}
-                {secondaryContact?.name && (
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                    >
-                      {getInitials(secondaryContact.name)}
+                  {/* Secondary Contact */}
+                  {secondaryContact?.name && (
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                      >
+                        {getInitials(secondaryContact.name)}
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-medium text-gray-800 mb-1">
+                          {secondaryContact.name}
+                        </h3>
+                        {secondaryContact.role && (
+                          <p className="text-sm text-gray-500">
+                            {secondaryContact.role}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-medium text-gray-800 mb-1">
-                        {secondaryContact.name}
-                      </h3>
-                      {secondaryContact.role && (
-                        <p className="text-sm text-gray-500">
-                          {secondaryContact.role}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </MainCard>
-          )}
+                  )}
+                </div>
+              </MainCard>
+            )}
         </div>
       )}
 

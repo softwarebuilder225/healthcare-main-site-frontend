@@ -158,9 +158,24 @@ export default function TrialsList({
               className="flex items-center gap-4 py-4 px-2 hover:bg-gray-50 transition-colors rounded-xl"
             >
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-                  <FileText size={20} className="text-blue-600" />
-                </div>
+                {getTrialHref ? (
+                  <Link
+                    href={trialHref}
+                    target={linkTarget}
+                    rel={linkRel}
+                    className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center hover:bg-blue-200 transition-colors"
+                  >
+                    <FileText size={20} className="text-blue-600" />
+                  </Link>
+                ) : (
+                  <a
+                    href={trialHref}
+                    rel={linkRel}
+                    className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center hover:bg-blue-200 transition-colors"
+                  >
+                    <FileText size={20} className="text-blue-600" />
+                  </a>
+                )}
               </div>
 
               {/* Trial ID and Title */}
@@ -202,28 +217,28 @@ export default function TrialsList({
                   value={
                     currentStatus
                       ? (() => {
-                          // Try to find by enum value first
-                          let option = RECRUITMENT_STATUS_OPTIONS.find(
-                            (opt) => opt.value === currentStatus
-                          );
-                          // If not found, try to find by display text (for backward compatibility)
-                          if (!option) {
-                            const enumValue =
-                              getStatusEnumFromDisplay(currentStatus);
-                            if (enumValue) {
-                              option = RECRUITMENT_STATUS_OPTIONS.find(
-                                (opt) => opt.value === enumValue
-                              );
-                            }
+                        // Try to find by enum value first
+                        let option = RECRUITMENT_STATUS_OPTIONS.find(
+                          (opt) => opt.value === currentStatus
+                        );
+                        // If not found, try to find by display text (for backward compatibility)
+                        if (!option) {
+                          const enumValue =
+                            getStatusEnumFromDisplay(currentStatus);
+                          if (enumValue) {
+                            option = RECRUITMENT_STATUS_OPTIONS.find(
+                              (opt) => opt.value === enumValue
+                            );
                           }
-                          // Fallback: create option from current status
-                          return (
-                            option || {
-                              value: currentStatus,
-                              label: getDisplayFromStatusEnum(currentStatus),
-                            }
-                          );
-                        })()
+                        }
+                        // Fallback: create option from current status
+                        return (
+                          option || {
+                            value: currentStatus,
+                            label: getDisplayFromStatusEnum(currentStatus),
+                          }
+                        );
+                      })()
                       : null
                   }
                   onChange={(selected: any) =>

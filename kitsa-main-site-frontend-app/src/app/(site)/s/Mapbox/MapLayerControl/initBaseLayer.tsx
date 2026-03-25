@@ -301,6 +301,7 @@ const handlePopupClick = (event: Event) => {
   // Handle facility modal opening (only if no specific button was clicked)
   const facilityPopup = target.closest(".facility-popup-content");
   if (facilityPopup) {
+    event.preventDefault();
     const facilityId = facilityPopup.getAttribute("data-profile-id");
     const facilityName = facilityPopup.getAttribute("data-facility-name");
     const encodedFeatureProps =
@@ -553,8 +554,9 @@ const createPopupContent = (
   const encodedProps = encodeDataForAttribute(props);
 
   // Store data in data attributes instead of inline handlers
+  const siteUrl = `/s/${profileId}`;
   return `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white border border-blue-200 transition-colors hover:bg-gray-50 facility-popup-content" 
+    <a href="${siteUrl}" rel="noopener noreferrer" class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white border border-blue-200 transition-colors hover:bg-gray-50 facility-popup-content" 
          data-facility-id="${siteId}" 
          data-facility-name="${name}" 
          data-profile-id="${profileId}"
@@ -569,7 +571,7 @@ const createPopupContent = (
     totalTrials
   )}
       ${isMultiPoint ? createNavigationSection(currentIndex, totalCount) : ""}
-    </div>
+    </a>
   `;
 };
 
@@ -925,13 +927,7 @@ if (typeof window !== "undefined") {
     }
 
     const profileId = facilityData.p || facilityId;
-    const url = new URL(window.location.href);
-    const basePath = url.pathname.endsWith("/")
-      ? url.pathname.slice(0, -1)
-      : url.pathname;
-    const newPathname = `${basePath}/${profileId}`;
-    const newUrl = `${newPathname}${url.search}`;
-    window.open(newUrl, "_blank");
+    window.location.href = `/s/${profileId}`;
   };
 
   window.toggleFacilityFavorite = async (facilityId: string, event: Event) => {

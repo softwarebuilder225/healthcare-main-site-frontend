@@ -453,13 +453,11 @@ export default function ListViewPage() {
             ) : (
               <div className="space-y-3">
                 {data.map((site) => (
-                  <div
+                  <a
                     key={site.id}
-                    className="bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50 cursor-pointer relative"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      window.open(`/s/${site.profile_id}`, "_blank");
-                    }}
+                    href={`/s/${site.profile_id}`}
+                    rel="noopener noreferrer"
+                    className="block bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50 cursor-pointer relative"
                   >
                     {/* Cards stack vertically on < 1024px, row layout on desktop */}
                     <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
@@ -580,7 +578,7 @@ export default function ListViewPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            window.open(`/s/${site.profile_id}`, "_blank");
+                            window.location.href = `/s/${site.profile_id}`;
                           }}
                           className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
                           aria-label="View site details"
@@ -594,7 +592,7 @@ export default function ListViewPage() {
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
             )}

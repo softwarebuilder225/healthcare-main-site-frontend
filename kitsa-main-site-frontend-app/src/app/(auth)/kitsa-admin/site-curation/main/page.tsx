@@ -398,6 +398,14 @@ export default function SiteCurationMainPage() {
       options: [],
     },
     {
+      key: "affiliated_groups",
+      label: "Affiliated Groups",
+      chipLabel: "Affiliated Groups",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
       key: "tags",
       label: "Tags",
       chipLabel: "Tags",
@@ -946,6 +954,7 @@ export default function SiteCurationMainPage() {
         ? {
           action_type: ["CREATED", "UPDATED"],
           site_tags: undefined,
+          affiliated_groups: undefined,
           team_member_user_ids: undefined,
           tags: undefined,
           tags_not_flag: false,
@@ -979,6 +988,11 @@ export default function SiteCurationMainPage() {
           site_tags:
             filters
               .filter((f) => f.key === "site_tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || undefined,
+          affiliated_groups:
+            filters
+              .filter((f) => f.key === "affiliated_groups")
               .map((f) => f.value)[0]
               ?.map((v: any) => v.value) || undefined,
           team_member_user_ids:
@@ -1155,6 +1169,11 @@ export default function SiteCurationMainPage() {
                 ...f,
                 options: convertSingleOptions(responseData?.site_tags || []),
               };
+            case "affiliated_groups":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.affiliated_groups || []),
+              };
             case "team_members":
               return {
                 ...f,
@@ -1241,9 +1260,11 @@ export default function SiteCurationMainPage() {
                 ? convertSingleOptions(availableTags || [])
                 : f.key === "site_tags"
                   ? convertSingleOptions(availableSiteGroups || [])
-                  : f.key === "team_members"
-                    ? convertUserFilterOptions(availableTeamMembers || [])
-                    : f.options,
+                  : f.key === "affiliated_groups"
+                    ? convertSingleOptions(availableAffiliatedGroups || [])
+                    : f.key === "team_members"
+                      ? convertUserFilterOptions(availableTeamMembers || [])
+                      : f.options,
         };
       })
     );
@@ -1304,6 +1325,11 @@ export default function SiteCurationMainPage() {
         site_tags:
           filters
             .filter((f) => f.key === "site_tags")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
+        affiliated_groups:
+          filters
+            .filter((f) => f.key === "affiliated_groups")
             .map((f) => f.value)[0]
             ?.map((v: any) => v.value) || undefined,
         team_member_user_ids:

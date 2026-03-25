@@ -165,8 +165,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
 
   const handleArrowClick = (site: Site, event: React.MouseEvent) => {
     event.stopPropagation();
-    // Open site profile in new tab
-    window.open(`/s/${site.profile_id}`, "_blank");
+    window.location.href = `/s/${site.profile_id}`;
   };
 
   const formatAddress = (site: Site): string => {
@@ -336,11 +335,12 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                       )}
                     </button> */}
                     {/* View Details Arrow */}
-
-                    <button
+                    <a
+                      href={`/s/${site.profile_id}`}
+                      rel="noopener noreferrer"
                       onClick={(e) => handleArrowClick(site, e)}
                       className="hover:bg-gray-100 rounded transition-colors cursor-pointer"
-                      aria-label="Open site details in new tab"
+                      aria-label="View site details"
                     >
                       <Icon
                         icon="mdi:chevron-right"
@@ -348,7 +348,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                         height="20"
                         color="#9CA3AF"
                       />
-                    </button>
+                    </a>
                   </div>
                 </div>
               </div>
