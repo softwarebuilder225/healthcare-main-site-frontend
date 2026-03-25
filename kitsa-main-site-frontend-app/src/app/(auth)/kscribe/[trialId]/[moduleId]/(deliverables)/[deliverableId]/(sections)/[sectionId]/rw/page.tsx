@@ -10,13 +10,16 @@ import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import DirectContent from "@/components/ui/protocols/chat/DirectContent";
-import ChatBox from "@/components/ui/protocols/chat/ChatBox";
+import StreamChatPanel from "@/components/ui/protocols/chat/StreamChatPanel";
 import ContentVersionModal from "@/components/ui/protocols/chat/ContentVersionModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChatBoxSkeleton from "@/components/ui/protocols/chat/ChatBoxSkeleton";
 import ApprovalSkeleton from "@/components/ui/protocols/chat/ApprovalSkeleton";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import {
+  MenuOutlined,
+} from "@ant-design/icons";
 
 import {
   enterProtocolSectionChat,
@@ -63,8 +66,7 @@ import {
 import type { MyTrial } from "@/types/my-trials";
 import { OAuthUser } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";
-import { useProtocolChat } from "@/hooks/chatSocketProvider";
-import { safeParseJSON, normalizeMetadata, mergeMetadata, buildProgressLine } from "@/utils";
+import type { InitialMessage } from "@/components/ui/protocols/chat/StreamTypes";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -96,11 +98,9 @@ export default function ResearchWorkflowPage({
   const [conversationsLoading, setConversationsLoading] = useState(true);
   const [chatLoading, setChatLoading] = useState(false);
 
-  const [query, setQuery] = useState("");
   const [newChatCreating, setNewChatCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedbackSaving, setFeedbackSaving] = useState(false);
-  const [sending, setSending] = useState(false);
 
   const [loadingContentVersion, setLoadingContentVersion] = useState(false);
 
@@ -191,7 +191,6 @@ export default function ResearchWorkflowPage({
   const [selectedText, setSelectedText] = useState("");
   const [selectedRange, setSelectedRange] = useState<any | null>(null);
   const [orgMembers, setOrgMembers] = useState<ActiveOrgUser[]>([]);
-  const [chatStatus, setChatStatus] = useState<string>("active");
 
   // Resources (Data Hub + Knowledge Base) for the sidebar
   const [datahubResources, setDatahubResources] = useState<ResourceItem[]>([]);
@@ -207,13 +206,8 @@ export default function ResearchWorkflowPage({
   // Resources attached to the current chat message (drag & drop)
   const [attachedResources, setAttachedResources] = useState<ResourceItem[]>([]);
 
-  const statusCheckedRef = useRef<number | null>(null); // Track which conversation_id we've checked status for
-  const isRefreshingRef = useRef(false); // Prevent concurrent refresh calls
-  const lastSentConversationIdRef = useRef<number | null>(null); // Track which conversation this tab last sent a message for
-  const suppressAnalyzingRef = useRef(false); // Suppress "Analyzing..." placeholder after mid-stream refresh
   const manuallySelectedConversationIdRef = useRef<number | null>(null); // Track manually selected conversation
-  const currentConversationIdRef = useRef<number | null>(null); // Track current conversation ID for refresh logic
-  const streamingMessageIdRef = useRef<string | null>(null); // Track current AG-UI messageId to detect multiple messages per run
+  const currentConversationIdRef = useRef<number | null>(null); // Track current conversation ID
 
   // ---------------------------------------------------------------------------
   // Resource (Data Hub / Knowledge Base) helpers
@@ -308,91 +302,6 @@ export default function ResearchWorkflowPage({
     return response.conversation ?? response;
   }, []);
 
-  const extractChatStatus = useCallback((response: any) => {
-    if (!response) return "active";
-    return (
-      response.chat_status ??
-      response.status ??
-      response?.conversation?.chat_status ??
-      response?.conversation?.status ??
-      "active"
-    );
-  }, []);
-
-  const refreshConversationData = useCallback(async (): Promise<void> => {
-    // Prevent concurrent refresh calls
-    if (isRefreshingRef.current) {
-      return;
-    }
-
-    isRefreshingRef.current = true;
-    try {
-      const [conversationResponse, historyData] = await Promise.all([
-        enterProtocolSectionChat({
-          deliverable_id: deliverableId,
-          section_id: sectionId,
-        }),
-        filterProtocolSectionChatHistory({
-          deliverable_id: deliverableId,
-          section_id: sectionId,
-        }),
-      ]);
-
-      const normalizedConversation =
-        normalizeConversationResponse(conversationResponse);
-
-      // If user has manually selected a different conversation, don't switch to newest
-      const manuallySelectedId = manuallySelectedConversationIdRef.current;
-      const currentConversationId = currentConversationIdRef.current;
-
-      if (
-        manuallySelectedId &&
-        normalizedConversation?.conversation_id !== manuallySelectedId &&
-        currentConversationId === manuallySelectedId
-      ) {
-        // User has manually selected a different conversation that's still active
-        // Only update history, don't change current conversation
-        if (historyData && historyData.length) {
-          setHistory(historyData);
-        }
-        // Update status from the newest conversation but keep the manually selected one
-        setChatStatus(extractChatStatus(conversationResponse));
-      } else {
-        // No manual selection, or it matches the newest, or current conversation changed
-        // Proceed normally and update manual selection to match
-        setCurrentConversation(normalizedConversation);
-        setMessages(normalizedConversation?.messages ?? []);
-        if (normalizedConversation) {
-          manuallySelectedConversationIdRef.current = normalizedConversation.conversation_id;
-          currentConversationIdRef.current = normalizedConversation.conversation_id;
-        }
-        if (historyData && historyData.length) {
-          if (historyData && historyData.length) {
-            setHistory(historyData);
-          } else if (normalizedConversation) {
-            setHistory([
-              {
-                conversation_id: normalizedConversation.conversation_id,
-                title: normalizedConversation.title || "New Chat",
-                last_updated: new Date().toISOString(),
-                message_count: normalizedConversation.message_count ?? 0,
-              },
-            ]);
-          }
-        }
-        setChatStatus(extractChatStatus(conversationResponse));
-      }
-    } catch (error: any) {
-      console.error("Failed to refresh conversation", error);
-    } finally {
-      isRefreshingRef.current = false;
-    }
-  }, [
-    deliverableId,
-    sectionId,
-    normalizeConversationResponse,
-    extractChatStatus,
-  ]);
 
   // Auto-collapse sidebars based on layout mode
   useEffect(() => {
@@ -457,245 +366,13 @@ export default function ResearchWorkflowPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // WebSocket connection with improved lifecycle management
-  // Uses unified WebSocketService with action-based routing
-  const webSocket = useProtocolChat(deliverableId, sectionId, {
-    onError: (message: string) => {
-      console.error(message);
-      setSending(false);
-    },
-    onExpiredToken: () => {
-      logout();
-    },
-    onProcessingStart: () => {
-      // This tab saw the run start; mark as processing
-      setSending(true);
-      setChatStatus("in_progress");
-      // Reset message-boundary tracking so the first TEXT_MESSAGE_START of the
-      // new run replaces the "Analyzing..." placeholder instead of pushing a new entry.
-      streamingMessageIdRef.current = null;
-    },
-    onProcessingComplete: () => {
-      setSending(false);
+  // WebSocket streaming is now handled internally by StreamChatPanel via useStreamChat.
 
-      const currentConversationId = currentConversationIdRef.current;
-      const lastSentConversationId = lastSentConversationIdRef.current;
-
-      // If this tab initiated the run for this conversation, do NOT auto-refresh.
-      if (
-        currentConversationId &&
-        lastSentConversationId &&
-        currentConversationId === lastSentConversationId
-      ) {
-        setChatStatus("active");
-        return;
-      }
-
-      // Tabs that did not initiate the run (including mid-stream joiners)
-      // should refresh once so their history/status matches the backend.
-      if (currentConversationId && !isRefreshingRef.current) {
-        // After this mid-stream refresh completes, we want to avoid showing
-        // the "Analyzing..." placeholder for this run in this tab.
-        suppressAnalyzingRef.current = true;
-        setChatStatus("active");
-
-        // Delay refresh to allow backend time to commit final message to DB
-        // after all streaming events are transmitted (200-300ms is sufficient)
-        setTimeout(() => {
-          refreshConversationData().then(() => {
-            // Ensure status stays "active" after refresh (backend might temporarily return "in_progress")
-            // This prevents "Analyzing..." placeholder from appearing in Browser B
-            setChatStatus("active");
-          });
-        }, 250);
-      } else {
-        setChatStatus("active");
-      }
-    },
-    onConversationStatus: (status) => {
-      // Update chat status from WebSocket response
-      setChatStatus(status.status || "active");
-      // NOTE: We intentionally do NOT trigger refresh here anymore.
-      // Refresh-on-complete is handled in onProcessingComplete based on
-      // whether this tab saw the run start.
-    },
-    onDataReceived: (msg: string) => {
-      // Final message received at once (non-stream)
-      const parsed = safeParseJSON(msg);
-      const content =
-        parsed && typeof parsed.content === "string" ? parsed.content : msg;
-      const metadata = normalizeMetadata(parsed?.metadata);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          role: "agent",
-          content,
-          created_at: new Date().toISOString(),
-          ...(metadata ? ({ metadata } as any) : {}),
-        },
-      ]);
-    },
-    onStreamingReceived: (msg: string) => {
-      // Streamed chunks; msg can be plain text or JSON string with content/metadata
-      const parsed = safeParseJSON(msg);
-      const incomingText =
-        parsed && typeof parsed.content === "string" ? parsed.content : msg;
-      const incomingMeta = normalizeMetadata(parsed?.metadata);
-      const isDelta = !!(
-        parsed &&
-        (parsed.delta || parsed.append || parsed.type === "delta")
-      );
-
-      // Detect if this TEXT_MESSAGE_START belongs to a new AG-UI message boundary.
-      // messageId is only present on TEXT_MESSAGE_START events (non-delta), so this
-      // check only activates when the backend starts a brand-new assistant message
-      // within the same run (e.g. after a display_follow_up_questions tool call).
-      //
-      // IMPORTANT: update the ref synchronously HERE — before setMessages — so
-      // React's automatic batching cannot cause the functional update and the
-      // onProgress("Processing...") update (fired right after by chatSocketProvider)
-      // to see inconsistent state.
-      const incomingMessageId: string | undefined = parsed?.messageId;
-      const isNewMessageBoundary = !!(
-        incomingMessageId &&
-        incomingMessageId !== streamingMessageIdRef.current
-      );
-      if (isNewMessageBoundary) {
-        streamingMessageIdRef.current = incomingMessageId!;
-      }
-
-      setMessages((prev) => {
-        if (prev.length === 0) {
-          // No placeholder yet; create one
-          return [
-            {
-              id: Date.now(),
-              role: "agent",
-              content: incomingText,
-              created_at: new Date().toISOString(),
-              ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-            } as any,
-          ];
-        }
-
-        const next = [...prev];
-        const lastIdx = next.length - 1;
-        const last = next[lastIdx];
-
-        // If the last message is not from the agent, always push a new one.
-        if (!last || last.role !== "agent") {
-          next.push({
-            id: Date.now(),
-            role: "agent",
-            content: incomingText,
-            created_at: new Date().toISOString(),
-            ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-          } as any);
-          return next;
-        }
-
-        // A new messageId signals the backend started a second (or third…) assistant
-        // message within the same run. Push a fresh entry only when the previous
-        // message already has real content — otherwise replace the placeholder
-        // ("Analyzing..." or the empty string left by the first TEXT_MESSAGE_START).
-        if (isNewMessageBoundary) {
-          const lastHasContent =
-            last.content &&
-            last.content !== "Analyzing..." &&
-            String(last.content).trim().length > 0;
-          if (lastHasContent) {
-            next.push({
-              id: Date.now(),
-              role: "agent",
-              content: incomingText,
-              created_at: new Date().toISOString(),
-              ...(incomingMeta ? ({ metadata: incomingMeta } as any) : {}),
-            } as any);
-            return next;
-          }
-          // Fall through: replace the empty/Analyzing placeholder with this new start.
-        }
-
-        const mergedContent = isDelta
-          ? (last.content === "Analyzing..."
-            ? ""
-            : String(last.content || "")) + incomingText
-          : incomingText;
-
-        const mergedMetadata = mergeMetadata(
-          (last as any).metadata,
-          incomingMeta
-        );
-
-        next[lastIdx] = {
-          ...last,
-          content: mergedContent,
-          ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
-        };
-
-        // If server signals an error shape
-        if (parsed && parsed.error && typeof parsed.error === "string") {
-          next[lastIdx] = {
-            ...next[lastIdx],
-            content: parsed.error,
-            ...(incomingMeta
-              ? { metadata: mergeMetadata(mergedMetadata, incomingMeta) }
-              : {}),
-          };
-        }
-
-        return next;
-      });
-    },
-    // NEW: collect progress/unknown messages and surface under the analyzing bubble
-    onProgress: (payload) => {
-      const progressLine = buildProgressLine(payload);
-      if (!progressLine) return;
-
-      setMessages((prev) => {
-        const next = [...prev];
-        if (next.length === 0 || next[next.length - 1].role !== "agent") {
-          next.push({
-            id: Date.now(),
-            role: "agent",
-            content: "Analyzing...",
-            created_at: new Date().toISOString(),
-            metadata: { progress_updates: [progressLine] },
-          } as any);
-          return next;
-        }
-
-        const lastIdx = next.length - 1;
-        const last = next[lastIdx] as any;
-        const meta = last.metadata ?? {};
-        const existing: string[] = Array.isArray(meta.progress_updates)
-          ? meta.progress_updates
-          : [];
-
-        if (existing[existing.length - 1] === progressLine) return next;
-
-        next[lastIdx] = {
-          ...last,
-          metadata: {
-            ...meta,
-            progress_updates: [...existing, progressLine],
-          },
-        };
-        return next;
-      });
-    },
-  });
-
-  // Update messages when conversation changes
+  // Sync messages state when conversation changes (used as initialMessages for StreamChatPanel)
   useEffect(() => {
     if (!currentConversation) return;
     currentConversationIdRef.current = currentConversation.conversation_id;
     setMessages(currentConversation.messages);
-    setChatStatus(
-      currentConversation.chat_status || currentConversation.status || "active"
-    );
   }, [currentConversation]);
 
   useEffect(() => {
@@ -704,87 +381,6 @@ export default function ResearchWorkflowPage({
     setSelectedComment(null);
   }, [selectedText]);
 
-  useEffect(() => {
-    if (!currentConversation) return;
-    // Don't add "Analyzing..." placeholder if we're currently refreshing
-    // (e.g., Browser B refreshing after completion - we don't want to show placeholder)
-    if (isRefreshingRef.current) return;
-    // Also skip if we've explicitly suppressed analyzing after a mid-stream refresh
-    if (suppressAnalyzingRef.current) return;
-
-    if (chatStatus === "initializing" || chatStatus === "in_progress") {
-      if (chatStatus === "in_progress") {
-        setMessages((prev) => {
-          if (prev.length === 0) {
-            return [
-              {
-                id: Date.now(),
-                role: "agent",
-                content: "Analyzing...",
-                created_at: new Date().toISOString(),
-              },
-            ];
-          }
-          const last = prev[prev.length - 1];
-          if (last.role === "agent" && last.content === "Analyzing...") {
-            return prev;
-          }
-          return [
-            ...prev,
-            {
-              id: Date.now(),
-              role: "agent",
-              content: "Analyzing...",
-              created_at: new Date().toISOString(),
-            },
-          ];
-        });
-      }
-    }
-  }, [chatStatus, currentConversation]);
-
-  // Check conversation status via WebSocket when page loads and conversation is available
-  // Only check once per conversation_id to prevent infinite loops
-  useEffect(() => {
-    if (!currentConversation || !webSocket.isConnected) return;
-
-    const conversationId = currentConversation.conversation_id;
-
-    // Reset status check ref when conversation_id changes (new conversation loaded)
-    if (statusCheckedRef.current !== conversationId) {
-      statusCheckedRef.current = null; // Reset for new conversation
-    }
-
-    // Only check status if we haven't checked for this conversation yet
-    if (statusCheckedRef.current === conversationId) {
-      return;
-    }
-
-    // Wait for WebSocket to be ready, then check status
-    const checkStatus = () => {
-      if (webSocket.isConnected && conversationId) {
-        statusCheckedRef.current = conversationId; // Mark as checked before making the call
-        webSocket.checkConversationStatus(conversationId);
-      }
-    };
-
-    // If already connected, check immediately
-    if (webSocket.isConnected) {
-      checkStatus();
-    } else {
-      // Wait for connection
-      const timeout = setTimeout(() => {
-        if (webSocket.isConnected) {
-          checkStatus();
-        }
-      }, 1000);
-      return () => clearTimeout(timeout);
-    }
-  }, [
-    currentConversation?.conversation_id, // Only depend on conversation_id, not the whole object
-    webSocket.isConnected,
-    webSocket.checkConversationStatus,
-  ]);
 
   // Load comments (backend returns SectionCommentSummary with entries)
   const fetchSectionComments = async () => {
@@ -867,9 +463,6 @@ export default function ResearchWorkflowPage({
       );
       setCurrentConversation(conversation);
       currentConversationIdRef.current = conversation?.conversation_id ?? null;
-      setChatStatus(
-        conversation.chat_status || conversation.status || "active"
-      );
     } finally {
       setChatLoading(false);
     }
@@ -912,7 +505,6 @@ export default function ResearchWorkflowPage({
           manuallySelectedConversationIdRef.current = normalizedConversation.conversation_id;
         }
         setMessages(normalizedConversation?.messages ?? []);
-        setChatStatus(extractChatStatus(conversationResponse));
       } catch (error: any) {
         console.error(error?.message || "Failed to load conversations.");
       } finally {
@@ -924,7 +516,6 @@ export default function ResearchWorkflowPage({
   }, [
     deliverableId,
     sectionId,
-    extractChatStatus,
     normalizeConversationResponse,
   ]);
 
@@ -1035,58 +626,6 @@ export default function ResearchWorkflowPage({
     fetchContentAndFeedbacks();
   }, [workflowStages, deliverableId, sectionId, trialId, moduleId]);
 
-  const handlerSendMessage = () => {
-    if (!currentConversation || !query.trim() || !webSocket.isConnected) {
-      return;
-    }
-    if (chatStatus === "initializing" || chatStatus === "in_progress") {
-      console.error("Please wait for the agent to finish processing.");
-      return;
-    }
-
-    // Add user message immediately
-    const userMessage = {
-      id: Date.now(),
-      role: "user" as const,
-      content: query,
-      created_at: new Date().toISOString(),
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
-
-    // Send via WebSocket
-    const success = webSocket.sendChatMessage(
-      currentConversation.conversation_id,
-      query
-    );
-
-    if (!success) {
-      console.error("Failed to send message. Please try again.");
-      // Remove the user message if sending failed
-      setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
-      return;
-    }
-
-    // Mark this conversation as the one initiated from this tab
-    lastSentConversationIdRef.current = currentConversation.conversation_id;
-
-    // New run from this tab: allow "Analyzing..." placeholder again
-    suppressAnalyzingRef.current = false;
-
-    // TODO: include datahub/kb IDs in WS payload when backend supports it
-    // const datahubIds = attachedResources.filter(r => r.resourceType === "datahub").map(r => r.id);
-    // const kbIds = attachedResources.filter(r => r.resourceType === "kb").map(r => r.id);
-    setAttachedResources([]);
-
-    setQuery("");
-    setChatStatus("in_progress");
-  };
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!query.trim()) return;
-    handlerSendMessage();
-  };
 
   const handleOpenMobileMenuFromChat = () => {
     // On mobile, show the left sidebar expanded
@@ -1118,15 +657,10 @@ export default function ResearchWorkflowPage({
       manuallySelectedConversationIdRef.current = conversation.conversation_id;
       fetchConversation(conversation.conversation_id);
     }
-    handleCloseMobileMenu();
     setShowHistoryModal(false);
   };
 
   const handleNewChat = async () => {
-    if (chatStatus === "initializing" || chatStatus === "in_progress") {
-      console.error("Please wait for the agent to finish processing.");
-      return;
-    }
     setNewChatCreating(true);
     try {
       const conversation = await startNewChat({
@@ -1149,13 +683,7 @@ export default function ResearchWorkflowPage({
       setCurrentConversation(conversation);
       currentConversationIdRef.current = conversation?.conversation_id ?? null;
       setMessages(conversation.messages || []);
-      const status =
-        conversation.chat_status || conversation.status || "active";
-      setChatStatus(status);
-      // Update manual selection since we're switching to the new conversation
       manuallySelectedConversationIdRef.current = conversation.conversation_id;
-      if (status === "initializing" || status === "in_progress") {
-      }
       setShowStartModal(false);
     } catch (err: any) {
       console.error(err);
@@ -1547,9 +1075,6 @@ export default function ResearchWorkflowPage({
     trialDetails && section && sectionContent && currentStage
   );
 
-  const isAgentInitializing = chatStatus === "initializing";
-  const isAgentProcessing = chatStatus === "in_progress";
-  const chatActionsDisabled = isAgentInitializing || isAgentProcessing;
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -1587,7 +1112,7 @@ export default function ResearchWorkflowPage({
             showApprovalContent={handleShowApprovalFromSidebar}
             layoutMode={layoutMode}
             loading={conversationsLoading}
-            disableNewChat={chatActionsDisabled || newChatCreating}
+            disableNewChat={newChatCreating}
             datahubItems={datahubResources}
             kbItems={kbResources}
             resourcesLoading={resourcesLoading}
@@ -1613,37 +1138,84 @@ export default function ResearchWorkflowPage({
                     } flex flex-col overflow-hidden`}
                 >
                   {hasCoreDataForChat ? (
-                    <ChatBox
-                      setMobileMenuOpen={handleCloseMobileMenu}
-                      onOpenMobileMenu={handleOpenMobileMenuFromChat}
-                      isNarrowMobile={isNarrowMobile}
-                      mobileActiveSection={mobileActiveSection}
-                      onSwitchToApproval={() => setMobileActiveSection("approval")}
-                      loading={coreLoading || chatLoading}
-                      sending={sending}
-                      messages={messages}
-                      onSendMessage={handlerSendMessage}
-                      onSubmit={handleSubmit}
-                      isAuthenticated={isAuthenticated}
+                    <StreamChatPanel
+                      key={currentConversation?.conversation_id ?? "no-conv"}
+                      conversationId={currentConversation?.conversation_id}
+                      deliverableId={deliverableId}
+                      sectionId={sectionId}
+                      initialMessages={(messages as any[]).map(
+                        (m): InitialMessage => ({
+                          id: m.id,
+                          role: m.role,
+                          content: m.content,
+                          created_at: m.created_at,
+                          metadata: m.metadata,
+                          message_type: m.message_type,
+                          turn_group_id: m.turn_group_id,
+                          tool_name: m.tool_name,
+                        })
+                      )}
                       user={user}
-                      title={currentConversation?.title || ""}
-                      query={query}
-                      setQuery={setQuery}
-                      showApprovalContent={handleShowApprovalFromSidebar}
-                      onExpand={handleExpandChat}
-                      onShowBoth={handleShowBoth}
-                      layoutMode={layoutMode}
-                      inputDisabled={chatActionsDisabled}
-                      inputPlaceholder={
-                        isAgentInitializing
-                          ? "Initializing agent..."
-                          : isAgentProcessing
-                            ? "Waiting for reply..."
-                            : undefined
-                      }
+                      title={currentConversation?.title || "Chat"}
+                      className="h-full"
                       attachedResources={attachedResources}
                       onDropResource={handleDropResource}
                       onRemoveResource={handleRemoveResource}
+                      onClearAttachments={() => setAttachedResources([])}
+                      mobileMenuButton={
+                        <button
+                          type="button"
+                          onClick={handleOpenMobileMenuFromChat}
+                          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                          aria-label="Open menu"
+                        >
+                          <MenuOutlined className="text-xl" />
+                        </button>
+                      }
+                      mobileRightButton={
+                        isNarrowMobile && mobileActiveSection === "chat" && hasRightPanel ? (
+                          <button
+                            type="button"
+                            onClick={() => setMobileActiveSection("approval")}
+                            className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+                          >
+                            Approval Workflow
+                          </button>
+                        ) : (
+                          <div className="w-10 flex-shrink-0" />
+                        )
+                      }
+                      headerExtra={
+                        <>
+                          {!isNarrowMobile && layoutMode !== "chatOnly" && (
+                            <button
+                              type="button"
+                              onClick={handleExpandChat}
+                              title="Expand chat"
+                              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                                <polyline points="15 3 21 3 21 9" />
+                                <polyline points="9 21 3 21 3 15" />
+                                <line x1="21" y1="3" x2="14" y2="10" />
+                                <line x1="3" y1="21" x2="10" y2="14" />
+                              </svg>
+                            </button>
+                          )}
+                          {!isNarrowMobile && layoutMode === "chatOnly" && hasRightPanel && (
+                            <button
+                              type="button"
+                              onClick={handleShowBoth}
+                              title="Show both panels"
+                              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5}>
+                                <path d="M13 4l-6 6 6 6" />
+                              </svg>
+                            </button>
+                          )}
+                        </>
+                      }
                     />
                   ) : (
                     <ChatBoxSkeleton

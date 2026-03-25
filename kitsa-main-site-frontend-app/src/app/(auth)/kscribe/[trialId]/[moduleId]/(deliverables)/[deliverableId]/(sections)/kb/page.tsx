@@ -19,7 +19,7 @@ import {
   deleteKnowledgeBase,
   updateKnowledgeBase,
 } from "@/app/api/my-trials/apb";
-import { getKScribeDeliverables } from '@/app/api/kscribe';
+import { getKScribeDeliverables, getKScribeSections } from '@/app/api/kscribe';
 import { convertSingleOptions } from "@/utils";
 import { AutocompleteOption } from "@/types/pipelines";
 import { DeliverableSection, MyTrial } from "@/types/my-trials";
@@ -274,7 +274,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
           fetchFilterValues(),
           fetchKnowledgeBaseDashboard(false),
           fetchMyTrialsDetail(),
-          fetchMyTrialsDeliverables(),
+          fetchMyTrialsSectionDashboard(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -416,26 +416,24 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     }
   };
 
-  const fetchMyTrialsDeliverables = async () => {
+  const fetchMyTrialsSectionDashboard: () => Promise<void> = async () => {
     try {
-      const responseData = await getKScribeDeliverables({
+      const responseData = await getKScribeSections({
         trial_id: Number(trialId),
         module_id: Number(moduleId),
+        deliverable_id: Number(deliverableId),
       });
-      const deliverable =
-        responseData?.deliverables.find(
-          (d: any) => d.id === Number(deliverableId)
-        ) || {};
 
-      const knowledgeBaseSection = deliverable?.virtual?.find(
+      const knowledgeBaseSection = responseData?.virtual?.find(
         (section: DeliverableSection) =>
           section.section_uq_id === "kscribe_kb_research_agent"
       );
       if (knowledgeBaseSection) {
         setKnowledgeBaseId(knowledgeBaseSection.id);
       }
+
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch trial deliverables");
+      console.error(err?.message || "Failed to fetch sections");
     }
   };
 

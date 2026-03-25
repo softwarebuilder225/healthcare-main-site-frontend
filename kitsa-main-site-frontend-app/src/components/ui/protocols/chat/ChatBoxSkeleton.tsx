@@ -22,7 +22,7 @@ export default function ChatBoxSkeleton({
   return (
     <div className="flex-1 flex flex-col h-full">
       {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between p-3 pb-4 bg-white border-b">
+      <div className="lg:hidden flex items-center justify-between p-3 bg-white border-b">
         <button
           onClick={() =>
             onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)

@@ -203,14 +203,6 @@ export default function MyTrialDeliverableSectionsPage() {
         ) || {};
       setCurrentDeliverable(deliverable);
 
-      const knowledgeBaseSection = deliverable?.virtual?.find(
-        (section: DeliverableSection) =>
-          section.section_uq_id === "kscribe_generate_existing_documents" || section.section_uq_id === "kscribe_generate_new_documents"
-      );
-      if (knowledgeBaseSection) {
-        setKnowledgeBaseId(knowledgeBaseSection.id);
-      }
-
       // Set notes from the current deliverable
       setNotes(deliverable?.notes || "");
     } catch (err: any) {
@@ -253,6 +245,15 @@ export default function MyTrialDeliverableSectionsPage() {
         }));
 
       setSections(mappedSections);
+
+      const knowledgeBaseSection = responseData?.virtual?.find(
+        (section: DeliverableSection) =>
+          section.section_uq_id === "kscribe_generate_existing_documents" || section.section_uq_id === "kscribe_generate_new_documents"
+      );
+      if (knowledgeBaseSection) {
+        setKnowledgeBaseId(knowledgeBaseSection.id);
+      }
+
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch sections");
     }
