@@ -16,9 +16,10 @@ import { getTrialDetail } from "@/app/api/my-trials/apb";
 import type { MyTrial } from "@/types/my-trials";
 
 import { useGenerationJob } from "./_useGenerationJob";
-import { AgentPanel } from "./AgentPanel";
-import { QuestionsModal } from "./QuestionsModal";
 import { AddTemplateModal } from "./AddTemplateModal";
+import StreamChatPanel from "@/components/ui/protocols/chat/StreamChatPanel";
+import { GENERATE_DOC_ACTION } from "@/components/ui/protocols/chat/StreamTypes";
+import { submitGenerationAnswers } from "@/app/api/my-trials/apb";
 import { useGdDataHub } from "./useGdDataHub";
 import { type HubRow, formatFileSize } from "../../../dh/types";
 
@@ -274,45 +275,45 @@ export default function KScribeGeneralDocumentsPage() {
         </MainCard>
       </div>
 
-      {/* Agent panel (sticky sidebar) */}
+      {/* Generation agent panel — replaces AgentPanel + QuestionsModal */}
       {job.showAgentPanel && (
-        <AgentPanel
-          generationStatus={job.generationStatus}
-          jobId={job.jobId}
-          progressPct={job.progressPct}
-          progressLabel={job.progressLabel}
-          stages={job.stages}
-          sectionStages={job.sectionStages}
-          activityFeed={job.activityFeed}
-          messageHistory={job.messageHistory}
-          s3Key={job.s3Key}
-          generationError={job.generationError}
-          agentTimer={job.agentTimer}
-          chatInput={job.chatInput}
-          isDownloading={job.isDownloading}
-          onClose={() => job.setShowAgentPanel(false)}
-          onDownload={job.handleDownloadDocument}
-          onTryAgain={job.handleTryAgain}
-          onChatChange={job.setChatInput}
-          onChatSend={job.handleSendChatMessage}
-          onOpenQuestions={() => job.setShowQuestionsModal(true)}
-        />
-      )}
-
-      {/* Awaiting-user questions modal */}
-      {job.showQuestionsModal && (
-        <QuestionsModal
-          questions={job.awaitingQuestions}
-          answers={job.questionAnswers}
-          mode={job.questionMode}
-          onChangeAnswer={(idx, val) => {
-            const updated = [...job.questionAnswers];
-            updated[idx] = val;
-            job.setQuestionAnswers(updated);
-          }}
-          onCancel={() => job.setShowQuestionsModal(false)}
-          onSubmit={job.handleSubmitAnswers}
-        />
+        <div className="w-[380px] flex-shrink-0 self-stretch">
+          <div className="sticky top-4 h-[calc(100vh-120px)] flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <StreamChatPanel
+              generateAction={GENERATE_DOC_ACTION}
+              deliverableId={Number(deliverableId)}
+              title="Document Generation"
+              className="h-full"
+              headerExtra={
+                <button
+                  type="button"
+                  onClick={() => job.setShowAgentPanel(false)}
+                  className="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+                  title="Close"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              }
+              onGenerationDownload={() => job.handleDownloadDocument()}
+              onGenerationAnswerSubmit={async (answers) => {
+                if (!job.jobId) return;
+                const indexed: Record<string, string> = {};
+                Object.values(answers).forEach((ans, idx) => {
+                  indexed[String(idx)] = ans;
+                });
+                await submitGenerationAnswers(
+                  Number(trialId),
+                  Number(deliverableId),
+                  job.jobId,
+                  indexed,
+                );
+              }}
+              onGenerationRetry={job.handleTryAgain}
+            />
+          </div>
+        </div>
       )}
 
       {/* Add Template modal */}

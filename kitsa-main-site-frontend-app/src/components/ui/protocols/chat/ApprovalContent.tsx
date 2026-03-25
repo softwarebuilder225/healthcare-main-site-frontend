@@ -114,7 +114,7 @@ export default function ApprovalContent({
     <>
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between gap-2 p-4 bg-white border-b flex-shrink-0">
+        <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-white border-b flex-shrink-0">
           <button
             onClick={() =>
               onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)

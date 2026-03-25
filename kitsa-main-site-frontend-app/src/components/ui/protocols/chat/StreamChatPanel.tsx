@@ -1,0 +1,229 @@
+"use client";
+
+import React, { memo } from "react";
+import type { ResourceItem } from "@/types/chat-resources";
+import {
+  CHAT_ACTION,
+  IDLE_GENERATION_STATE,
+  type InitialMessage,
+} from "./StreamTypes";
+import { useStreamChat } from "@/components/ui/protocols/chat/useStreamChat";
+import { StreamMessageList } from "@/components/ui/protocols/chat/StreamMessageList";
+import StreamChatInput from "@/components/ui/protocols/chat/StreamChatInput";
+import StreamQuestionsModal from "@/components/ui/protocols/chat/StreamQuestionsModal";
+
+export interface StreamChatPanelProps {
+  // ── WebSocket subscriptions ─────────────────────────────────────────────────
+  /** Chat WS action. Defaults to `my_trials_deliverables_send_chat`. */
+  chatAction?: string;
+  /** Generation WS action. If provided, generation events are handled inline. */
+  generateAction?: string;
+
+  // ── Context for WS messages ─────────────────────────────────────────────────
+  conversationId?: number;
+  deliverableId: number;
+  sectionId?: number;
+
+  // ── Initial data (from REST API load) ───────────────────────────────────────
+  initialMessages?: InitialMessage[];
+
+  // ── UI customisation ────────────────────────────────────────────────────────
+  title?: string;
+  inputPlaceholder?: string;
+  user?: { name?: string; image?: string | null } | null;
+  /** Extra class applied to the root container. */
+  className?: string;
+  /** Extra class applied to the message list scroll area. */
+  listClassName?: string;
+  /**
+   * Rendered on the right side of the desktop header (`hidden lg:flex`).
+   * Use for layout-toggle buttons (expand, show-both, close, etc.).
+   */
+  headerExtra?: React.ReactNode;
+  /**
+   * Mobile-only bar: button placed on the LEFT — mirrors the original ChatBox
+   * hamburger that opens the sidebar. The bar is suppressed when absent.
+   */
+  mobileMenuButton?: React.ReactNode;
+  /**
+   * Mobile-only bar: node placed on the RIGHT — mirrors the original
+   * "Approval Workflow" switch button (or a spacer when not applicable).
+   */
+  mobileRightButton?: React.ReactNode;
+
+  // ── Drag & drop resource attachments ────────────────────────────────────────
+  /** Resources currently attached to the next message (managed by the parent). */
+  attachedResources?: ResourceItem[];
+  /** Called when a resource is dragged onto the input area. */
+  onDropResource?: (item: ResourceItem) => void;
+  /** Called when the user removes an attached resource chip. */
+  onRemoveResource?: (id: number, resourceType: "datahub" | "kb") => void;
+  /** Called right after a message is sent — use to clear attached resources. */
+  onClearAttachments?: () => void;
+
+  // ── Callbacks ───────────────────────────────────────────────────────────────
+  /** Called when the user clicks a follow-up question chip. Default: sends as chat message. */
+  onFollowUpClick?: (q: string) => void;
+  /** Called when the user clicks "Download Document" in the generation card. */
+  onGenerationDownload?: (s3Key: string, url: string) => void;
+  /** Called when the user submits answers for generation planning questions. */
+  onGenerationAnswerSubmit?: (
+    answers: Record<string, string>,
+    mode: "free_text" | "confirm_reject"
+  ) => void;
+  /** Called when the user retries a failed generation. */
+  onGenerationRetry?: () => void;
+}
+
+/**
+ * StreamChatPanel — universal chat/generation panel.
+ *
+ * Handles two independent WS event streams via a single hook:
+ *
+ * 1. **Chat stream** — AG-UI protocol events (THINKING_*, TEXT_MESSAGE_*,
+ *    TOOL_CALL_*, done, status) rendered as collapsible thinking blocks,
+ *    tool call pills, and markdown message bubbles.
+ *
+ * 2. **Generation stream** — generation_started / generation_stage_* /
+ *    generation_complete events rendered as an inline progress card with
+ *    live stage + section status, a progress bar, and a download button.
+ *
+ * Usage:
+ * ```tsx
+ * <StreamChatPanel
+ *   chatAction="my_trials_deliverables_send_chat"
+ *   generateAction="my_trials_deliverables_generate_doc"  // optional
+ *   deliverableId={42}
+ *   sectionId={7}
+ *   conversationId={123}
+ *   initialMessages={messages}
+ *   title="Section Assistant"
+ *   onGenerationDownload={handleDownload}
+ *   onGenerationAnswerSubmit={handleAnswers}
+ * />
+ * ```
+ */
+function StreamChatPanel({
+  chatAction = CHAT_ACTION,
+  generateAction,
+  conversationId,
+  deliverableId,
+  sectionId,
+  initialMessages = [],
+  title,
+  inputPlaceholder,
+  user,
+  className = "",
+  listClassName = "",
+  headerExtra,
+  mobileMenuButton,
+  mobileRightButton,
+  attachedResources = [],
+  onDropResource,
+  onRemoveResource,
+  onClearAttachments,
+  onFollowUpClick,
+  onGenerationDownload,
+  onGenerationAnswerSubmit,
+  onGenerationRetry,
+}: StreamChatPanelProps) {
+  const { items, isProcessing, generationState, sendMessage } = useStreamChat({
+    chatAction,
+    generateAction,
+    conversationId,
+    deliverableId,
+    sectionId,
+    initialMessages,
+  });
+
+  const handleSend = (content: string) => {
+    sendMessage(content);
+  };
+
+  const handleFollowUp = (q: string) => {
+    if (onFollowUpClick) {
+      onFollowUpClick(q);
+    } else {
+      sendMessage(q);
+    }
+  };
+
+  const handleQuestionSubmit = (answers: Record<string, string>) => {
+    onGenerationAnswerSubmit?.(answers, generationState.questionMode);
+  };
+
+  const showQuestionsModal =
+    generationState.status === "awaiting_user" &&
+    generationState.awaitingQuestions.length > 0;
+
+  return (
+    <div className={`flex flex-col h-full bg-white ${className}`}>
+      {/* Mobile header bar — mirrors original ChatBox lg:hidden row */}
+      {mobileMenuButton && (
+        <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-white border-b flex-shrink-0">
+          {mobileMenuButton}
+          {mobileRightButton ?? <div className="w-10 flex-shrink-0" />}
+        </div>
+      )}
+
+      {/* Desktop header — fixed 65 px, matches original ChatBox exactly */}
+      <div className="h-[65px] p-3 border-b bg-white flex-shrink-0">
+        <div className="flex items-center justify-between h-full">
+          {/* Left: branding + title */}
+          <div className="flex items-center gap-3 text-sm text-gray-600 min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-gray-900">KScribe</h3>
+              {title && <p className="text-xs text-gray-500 truncate">{title}</p>}
+            </div>
+          </div>
+
+          {/* Right: action buttons — each child controls its own breakpoint visibility */}
+          {(headerExtra || isProcessing) && (
+            <div className="flex items-center gap-1 flex-shrink-0">
+              {isProcessing && (
+                <span className="mr-1 inline-flex items-center">
+                  <span className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse" />
+                </span>
+              )}
+              {headerExtra}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Message list */}
+      <StreamMessageList
+        items={items}
+        generationState={generationState}
+        user={user}
+        onFollowUpClick={handleFollowUp}
+        onGenerationDownload={onGenerationDownload}
+        onGenerationRetry={onGenerationRetry}
+        className={`flex-1 overflow-y-auto ${listClassName}`}
+      />
+
+      {/* Input */}
+      <StreamChatInput
+        onSend={handleSend}
+        disabled={isProcessing}
+        placeholder={inputPlaceholder}
+        attachedResources={attachedResources}
+        onDropResource={onDropResource}
+        onRemoveResource={onRemoveResource}
+        onAfterSend={onClearAttachments}
+      />
+
+      {/* Generation questions modal */}
+      {showQuestionsModal && (
+        <StreamQuestionsModal
+          questions={generationState.awaitingQuestions}
+          mode={generationState.questionMode}
+          onSubmit={handleQuestionSubmit}
+          onDismiss={() => onGenerationAnswerSubmit?.({}, generationState.questionMode)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default memo(StreamChatPanel);
