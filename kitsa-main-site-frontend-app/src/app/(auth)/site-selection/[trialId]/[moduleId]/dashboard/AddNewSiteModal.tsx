@@ -247,11 +247,13 @@ export default function AddNewSiteModal({
     try {
       const resp = await getSiteList({
         facility_name: appliedFilters.siteName || undefined,
+        profile_id: appliedFilters.profileId || undefined,
+        kitsa_id: appliedFilters.kitsaId || undefined,
         conditions: appliedFilters.conditions || undefined,
         sponsors: appliedFilters.sponsors || undefined,
         nct_id: appliedFilters.nctId || undefined,
         city: appliedFilters.city || undefined,
-        country: appliedFilters.country?.label || undefined,
+        country: appliedFilters.country?.value || undefined,
         zip: appliedFilters.zip || undefined,
         page: pagination.page - 1,
         limit: pagination.pageSize,
@@ -330,30 +332,39 @@ export default function AddNewSiteModal({
     switch (key) {
       case "site_name":
         setFilters((p) => ({ ...p, siteName: "" }));
+        setAppliedFilters((p) => ({ ...p, siteName: "" }));
         break;
       case "kitsa_id":
         setFilters((p) => ({ ...p, kitsaId: "" }));
+        setAppliedFilters((p) => ({ ...p, kitsaId: "" }));
         break;
       case "profile_id":
         setFilters((p) => ({ ...p, profileId: "" }));
+        setAppliedFilters((p) => ({ ...p, profileId: "" }));
         break;
       case "conditions":
         setFilters((p) => ({ ...p, conditions: "" }));
+        setAppliedFilters((p) => ({ ...p, conditions: "" }));
         break;
       case "sponsors":
         setFilters((p) => ({ ...p, sponsors: "" }));
+        setAppliedFilters((p) => ({ ...p, sponsors: "" }));
         break;
       case "nct_id":
         setFilters((p) => ({ ...p, nctId: "" }));
+        setAppliedFilters((p) => ({ ...p, nctId: "" }));
         break;
       case "country":
-        setFilters((p) => ({ ...p, country: null })); // <-- clear Select
+        setFilters((p) => ({ ...p, country: null }));
+        setAppliedFilters((p) => ({ ...p, country: null }));
         break;
       case "city":
         setFilters((p) => ({ ...p, city: "" }));
+        setAppliedFilters((p) => ({ ...p, city: "" }));
         break;
       case "zip":
         setFilters((p) => ({ ...p, zip: "" }));
+        setAppliedFilters((p) => ({ ...p, zip: "" }));
         break;
       default:
         break;

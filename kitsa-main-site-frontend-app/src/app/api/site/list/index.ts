@@ -10,12 +10,15 @@ const GetSiteListSchema = Yup.object().shape({
   sponsors: Yup.string().optional(),
   facility_name: Yup.string().optional(),
   nct_id: Yup.string().optional(),
+  profile_id: Yup.string().optional(),
+  kitsa_id: Yup.string().optional(),
   city: Yup.string().optional(),
   state: Yup.string().optional(),
   zip: Yup.string().optional(),
   country: Yup.string().optional(),
   org_id: Yup.string().optional(),
   site_tags: Yup.string().optional(),
+  affiliated_groups: Yup.string().optional(),
   recruit_status: Yup.string().optional(),
   west: Yup.number().optional(),
   south: Yup.number().optional(),
@@ -49,12 +52,15 @@ export const getSiteList = async (
     if (data.sponsors) params.sponsors = data.sponsors;
     if (data.facility_name) params.facility_name = data.facility_name;
     if (data.nct_id) params.nct_id = data.nct_id;
+    if (data.profile_id) params.profile_id = data.profile_id;
+    if (data.kitsa_id) params.kitsa_id = data.kitsa_id;
     if (data.city) params.city = data.city;
     if (data.state) params.state = data.state;
     if (data.zip) params.zip = data.zip;
     if (data.country) params.country = data.country;
     if (data.org_id) params.org_id = data.org_id;
     if (data.site_tags) params.site_tags = data.site_tags;
+    if (data.affiliated_groups) params.affiliated_groups = data.affiliated_groups;
     if (data.recruit_status) params.recruit_status = data.recruit_status;
 
     // Add map coordinates if all bounds are provided

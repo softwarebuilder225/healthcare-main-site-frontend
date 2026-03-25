@@ -26,8 +26,11 @@ export interface GetSiteListData {
   sponsors?: string;
   facility_name?: string;
   nct_id?: string;
+  profile_id?: string;
+  kitsa_id?: string;
   org_id?: string;
   site_tags?: string;
+  affiliated_groups?: string;
   city?: string;
   state?: string;
   zip?: string;
