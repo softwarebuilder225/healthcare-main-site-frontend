@@ -1,7 +1,6 @@
 import React from "react";
 import { EditOutlined } from "@ant-design/icons";
 import { Activity } from "lucide-react";
-import Chip from "@/components/ui/Chip";
 
 interface AssociatedOrganization {
   org_id: number;
@@ -35,9 +34,13 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
   // Get site overview from qa data - check multiple possible group names
-  // Also check for flat structure (formData from manage pages)
+  // Supports both nested (raw qaData) and flat (formData) structures
   const siteOverview =
-    qaData?.basic_information?.site_overview || qaData?.site_overview;
+    qaData?.basic_information?.site_overview ||
+    qaData?.site_info?.site_overview ||
+    qaData?.site_overview_group?.site_overview ||
+    qaData?.site_information?.site_overview ||
+    qaData?.site_overview;
 
   // In edit mode (when onEdit is provided), always show the card even if empty
   // This allows users to add overview content
@@ -106,7 +109,14 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
           {hasAffiliatedGroups ? (
             <div className="flex flex-wrap gap-1">
               {affiliatedGroups.map((group, idx) => (
-                <Chip key={idx} label={group} status="tag" />
+                <a
+                  key={idx}
+                  href={`/l?ag=${encodeURIComponent(group)}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+                >
+                  {group}
+                </a>
               ))}
             </div>
           ) : (
@@ -124,16 +134,18 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
           {hasAssociatedOrgs ? (
             <div className="flex flex-wrap gap-1">
               {associatedOrganizations.map((org, idx) => (
-                <button
+                <a
                   key={idx}
+                  href={`/o/${org.profile_id}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    window.open(`/o/${org.profile_id}`, "_blank");
+                    e.preventDefault();
+                    window.location.href = `/o/${org.profile_id}`;
                   }}
                   className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
                 >
                   {org.name}
-                </button>
+                </a>
               ))}
             </div>
           ) : (

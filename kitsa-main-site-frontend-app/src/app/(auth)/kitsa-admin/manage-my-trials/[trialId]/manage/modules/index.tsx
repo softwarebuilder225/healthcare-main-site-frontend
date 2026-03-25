@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   DndContext,
@@ -128,6 +128,7 @@ export default function ModulesTab() {
   const [availableWorkflows, setAvailableWorkflows] = useState<AvailableWorkflowItem[]>([]);
   const [isAvailableWorkflowsLoading, setIsAvailableWorkflowsLoading] = useState(false);
   const [isCreatingStages, setIsCreatingStages] = useState(false);
+  const isSavingStagesRef = useRef(false);
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
   const [activeDeliverableId, setActiveDeliverableId] = useState<string | null>(
     null
@@ -710,6 +711,7 @@ export default function ModulesTab() {
   };
 
   const handleSaveStages = async () => {
+    if (isSavingStagesRef.current) return;
     if (!activeSectionId || selectedStageIds.length === 0) {
       handleCloseAddStage();
       return;
@@ -744,17 +746,16 @@ export default function ModulesTab() {
     }
 
     try {
+      isSavingStagesRef.current = true;
       setIsCreatingStages(true);
-      // Each selected id is a workflow_id (string); create each in sequence
-      for (const workflowIdStr of selectedStageIds) {
-        await adminCreateWorkflowStage(
-          section.sectionId,
-          trialId,
-          parentModule.moduleId,
-          parentDeliverable.deliverableId,
-          Number(workflowIdStr)
-        );
-      }
+      // A section supports only one workflow at a time; use the first selected workflow.
+      await adminCreateWorkflowStage(
+        section.sectionId,
+        trialId,
+        parentModule.moduleId,
+        parentDeliverable.deliverableId,
+        Number(selectedStageIds[0])
+      );
       showSuccessToast("Workflow stages added successfully");
       await loadTrialComponents();
       const data = await adminGetAvailableWorkflowStages(section.sectionId);
@@ -767,6 +768,7 @@ export default function ModulesTab() {
       );
     } finally {
       setIsCreatingStages(false);
+      isSavingStagesRef.current = false;
     }
   };
 
@@ -1188,7 +1190,7 @@ export default function ModulesTab() {
         selectedSections={selectedSectionIds}
         addedSections={availableSections
           .filter((s) => s.is_added)
-          .map((s) => s.section_type)}
+          .map((s) => s.section_uq_id)}
         onToggleSelect={handleToggleSection}
         onRemoveSelected={handleRemoveSelectedSection}
         searchValue={sectionSearchValue}

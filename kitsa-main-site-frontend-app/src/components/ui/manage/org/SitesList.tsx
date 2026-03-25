@@ -170,9 +170,14 @@ export default function SitesList({
               className="flex items-center gap-4 py-4 px-2 hover:bg-gray-50 transition-colors rounded-xl cursor-pointer"
             >
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+                <Link
+                  href={getSiteHref(site.profile_id)}
+                  target={linkTarget}
+                  rel={linkRel}
+                  className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center hover:bg-blue-200 transition-colors"
+                >
                   <Building2 size={20} className="text-blue-600" />
-                </div>
+                </Link>
               </div>
 
               {/* Site Name */}
@@ -199,12 +204,13 @@ export default function SitesList({
               </div>
 
               {/* Trial Count */}
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {hasActiveTrials && (
-                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                )}
-                <span className="text-sm text-gray-500">
-                  {totalTrialsCount} trial{totalTrialsCount !== 1 ? "s" : ""}
+              <div className="flex flex-col items-end gap-0.5 flex-shrink-0 text-sm text-gray-500">
+                <span>
+                  {totalTrialsCount} total trial{totalTrialsCount !== 1 ? "s" : ""}
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className={`w-2 h-2 rounded-full ${recruitingTrialsCount > 0 ? "bg-green-500" : "bg-gray-300"}`}></span>
+                  {recruitingTrialsCount} active
                 </span>
               </div>
 

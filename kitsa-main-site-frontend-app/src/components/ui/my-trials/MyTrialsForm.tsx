@@ -63,7 +63,7 @@ export default function MyTrialsForm({
             placeholder="Enter your Trial ID here"
             value={trial.trial_id}
             onChange={onChange("trial_id")}
-            disabled={!isAddMode}
+            disabled={isAdmin ? false : !isAddMode} // Admins can edit trial_id, regular users cannot edit after creation
             variant="primary"
           />
         </div>

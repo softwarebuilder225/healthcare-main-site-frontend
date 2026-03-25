@@ -48,6 +48,8 @@ export default function EditOverviewModal({
   const [localAffiliatedGroups, setLocalAffiliatedGroups] = useState<Array<{ label: string; value: string }>>([]);
   const [localOrgIds, setLocalOrgIds] = useState<Array<{ label: string; value: number }>>([]);
   const prevIsOpenRef = useRef<boolean>(false);
+  const initialAffiliatedGroupsRef = useRef<string[]>([]);
+  const initialOrgIdsRef = useRef<number[]>([]);
 
   // Initialize local form data only when modal first opens (not when formData changes)
   useEffect(() => {
@@ -65,18 +67,18 @@ export default function EditOverviewModal({
         });
       setLocalFormData(sectionData);
 
-      // Initialize affiliated groups
-      setLocalAffiliatedGroups(
-        affiliatedGroups.map((g) => ({ label: g, value: g }))
-      );
+      // Initialize affiliated groups and snapshot initial values
+      const initialGroups = affiliatedGroups.map((g) => ({ label: g, value: g }));
+      setLocalAffiliatedGroups(initialGroups);
+      initialAffiliatedGroupsRef.current = affiliatedGroups.slice();
 
-      // Initialize selected orgs
-      setLocalOrgIds(
-        associatedOrganizations.map((org) => ({
-          label: org.name,
-          value: org.org_id,
-        }))
-      );
+      // Initialize selected orgs and snapshot initial values
+      const initialOrgs = associatedOrganizations.map((org) => ({
+        label: org.name,
+        value: org.org_id,
+      }));
+      setLocalOrgIds(initialOrgs);
+      initialOrgIdsRef.current = associatedOrganizations.map((org) => org.org_id);
     }
     prevIsOpenRef.current = isOpen;
   }, [isOpen, questions, formData, affiliatedGroups, associatedOrganizations]);
@@ -90,14 +92,24 @@ export default function EditOverviewModal({
     // Save QA form data
     onConfirm(localFormData);
 
-    // Save affiliated groups if handler provided
-    if (onSaveAffiliatedGroups) {
-      onSaveAffiliatedGroups(localAffiliatedGroups.map((g) => g.value));
+    // Save affiliated groups only if they changed
+    const currentGroupValues = localAffiliatedGroups.map((g) => g.value);
+    const groupsChanged =
+      currentGroupValues.length !== initialAffiliatedGroupsRef.current.length ||
+      currentGroupValues.some((g) => !initialAffiliatedGroupsRef.current.includes(g)) ||
+      initialAffiliatedGroupsRef.current.some((g) => !currentGroupValues.includes(g));
+    if (onSaveAffiliatedGroups && groupsChanged) {
+      onSaveAffiliatedGroups(currentGroupValues);
     }
 
-    // Save org associations if handler provided
-    if (onSaveOrgAssociations) {
-      onSaveOrgAssociations(localOrgIds.map((o) => o.value));
+    // Save org associations only if they changed
+    const currentOrgIds = localOrgIds.map((o) => o.value);
+    const orgsChanged =
+      currentOrgIds.length !== initialOrgIdsRef.current.length ||
+      currentOrgIds.some((id) => !initialOrgIdsRef.current.includes(id)) ||
+      initialOrgIdsRef.current.some((id) => !currentOrgIds.includes(id));
+    if (onSaveOrgAssociations && orgsChanged) {
+      onSaveOrgAssociations(currentOrgIds);
     }
   };
 
