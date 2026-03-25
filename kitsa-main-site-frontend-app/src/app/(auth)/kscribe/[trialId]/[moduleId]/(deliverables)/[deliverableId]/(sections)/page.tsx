@@ -205,7 +205,7 @@ export default function MyTrialDeliverableSectionsPage() {
 
       const knowledgeBaseSection = deliverable?.virtual?.find(
         (section: DeliverableSection) =>
-          section.section_type === "kscribe_generate_existing_documents" || section.section_type === "kscribe_generate_new_documents"
+          section.section_uq_id === "kscribe_generate_existing_documents" || section.section_uq_id === "kscribe_generate_new_documents"
       );
       if (knowledgeBaseSection) {
         setKnowledgeBaseId(knowledgeBaseSection.id);
