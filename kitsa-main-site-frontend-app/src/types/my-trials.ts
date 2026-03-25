@@ -54,6 +54,7 @@ export interface DeliverableSection {
   deliverable_id: number;
   section_type: string;
   section_number: string;
+  section_uq_id: string;
   title: string;
   status: string;
   tags: string[];
@@ -61,7 +62,6 @@ export interface DeliverableSection {
   created_at: string;
   updated_at: string;
 }
-
 
 export interface SectionInfo {
   id: number;
