@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { PhoneOutlined, MailOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
@@ -28,26 +29,6 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  useEffect(() => {
-    const handleEscKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      window.addEventListener("keydown", handleEscKey);
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-
-    return () => {
-      window.removeEventListener("keydown", handleEscKey);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose]);
-
   // Reset selections when modal opens with new data
   useEffect(() => {
     if (isOpen && data) {
@@ -64,39 +45,23 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
     }
   }, [isOpen, data]);
 
-  // Don't render if modal is not open, but always clean up body overflow
-  if (!isOpen) return null;
-
   // If no data, show empty state but still render modal
   if (!data || Object.keys(data).length === 0) {
     return (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center w-full h-full overflow-y-auto bg-black bg-opacity-40"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
-      >
-        <div className="relative flex flex-col w-full max-w-2xl bg-white rounded-lg shadow-lg my-8 mx-4 max-h-[90vh] overflow-y-auto">
-          <div className="sticky top-0 bg-white z-10 flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 className="text-xl font-semibold text-gray-800">
-              Google Maps Information
-            </h3>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
-              aria-label="Close"
-            >
-              <Icon icon="tabler:x" className="w-6 h-6" />
-            </button>
-          </div>
-          <div className="p-6">
-            <p className="text-gray-600">No data available to display.</p>
-          </div>
-          <div className="sticky bottom-0 bg-white flex justify-end p-4 border-t border-gray-200 gap-2">
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        title="Google Maps Information"
+        size="lg"
+        bodyClassName="p-6"
+        footer={
+          <div className="flex justify-end">
             <Button title="Close" variant="primary" onClick={onClose} />
           </div>
-        </div>
-      </div>
+        }
+      >
+        <p className="text-gray-600">No data available to display.</p>
+      </Modal>
     );
   }
 
@@ -178,29 +143,32 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center w-full h-full overflow-y-auto bg-black bg-opacity-40"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative flex flex-col w-full max-w-2xl bg-white rounded-lg shadow-lg my-8 mx-4 max-h-[90vh] overflow-y-auto">
-        {/* Modal Header */}
-        <div className="sticky top-0 bg-white z-10 flex items-center justify-between p-4 border-b border-gray-200">
-          <h3 className="text-xl font-semibold text-gray-800">
-            Google Maps Information
-          </h3>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Google Maps Information"
+      size="lg"
+      bodyClassName="p-6 space-y-6"
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button
+            title="Close"
+            variant="primary"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            aria-label="Close"
-          >
-            <Icon icon="tabler:x" className="w-6 h-6" />
-          </button>
+            disabled={isSyncing}
+          />
+          <Button
+            title={"Sync"}
+            variant="secondary"
+            onClick={handleConfirm}
+            disabled={isSyncing}
+            endIcon={
+              isSyncing ? <Spin size="small" color="white" /> : undefined
+            }
+          />
         </div>
-
-        {/* Modal Body */}
-        <div className="p-6 space-y-6">
+      }
+    >
           {/* Main Photo Slider */}
           {photos.length > 0 && (
             <>
@@ -576,28 +544,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
               </div>
             </div>
           )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="sticky bottom-0 bg-white flex justify-end p-4 border-t border-gray-200 gap-2">
-          <Button
-            title="Close"
-            variant="primary"
-            onClick={onClose}
-            disabled={isSyncing}
-          />
-          <Button
-            title={"Sync"}
-            variant="secondary"
-            onClick={handleConfirm}
-            disabled={isSyncing}
-            endIcon={
-              isSyncing ? <Spin size="small" color="white" /> : undefined
-            }
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

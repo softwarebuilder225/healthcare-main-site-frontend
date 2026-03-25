@@ -191,6 +191,7 @@ export default function MyTrialDeliverablesPage() {
     {
       label: "Description",
       accessor: "description",
+      hidden: true,
       renderCell: (row: DeliverableRow, value: any) => (
         <span className="text-sm text-gray-800">
           {value || (row as any).deliverable_description || row.description || ""}
@@ -209,6 +210,7 @@ export default function MyTrialDeliverablesPage() {
     {
       label: "Category",
       accessor: "category",
+      hidden: true,
       renderCell: (row: DeliverableRow) => (
         <span className="text-sm text-gray-800">{row.category || ""}</span>
       ),
@@ -283,11 +285,21 @@ export default function MyTrialDeliverablesPage() {
           tagOptions={availableTags.map((t) => t.value as string)}
           value={row.tags || []}
           onSave={(newTags: string[]) => {
+            console.log("Saving new tags:", newTags);
             onEdit(newTags);
             setVisibleDeliverables((prev) =>
               prev.map((d) => (d.id === row.id ? { ...d, tags: newTags } : d))
             );
+            setAvailableTags((prev) => {
+              const existing = new Set(prev.map((o) => o.value));
+              const merged = [...prev];
+              newTags.forEach((tag) => {
+                if (!existing.has(tag)) merged.push({ value: tag, label: tag });
+              });
+              return merged;
+            });
           }}
+          className="min-w-[120px]"
         />
       ),
     },
@@ -382,7 +394,6 @@ export default function MyTrialDeliverablesPage() {
             </div>
           </div>
         </div>
-
         <Table
           id="my-trial-deliverables-table"
           columns={columns}
@@ -405,6 +416,7 @@ export default function MyTrialDeliverablesPage() {
               }
               : undefined
           }
+          className="overflow-x-hidden"
         />
       </MainCard>
     </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
@@ -234,25 +235,37 @@ export default function EditTeamMemberModal({
     onClose();
   };
 
-  if (!isOpen || !teamMember) return null;
+  if (!teamMember) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit Team Member</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Edit Team Member"
+      size="xl"
+      bodyClassName="p-6"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
+          <Button
+            title="Update Team Member"
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit(onSubmit)}
+            disabled={loading}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6 max-h-[calc(90vh-140px)] overflow-y-auto">
+      }
+    >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Basic Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -503,27 +516,6 @@ export default function EditTeamMemberModal({
               maxLength={1000}
             />
           </form>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading}
-          />
-          <Button
-            title="Update Team Member"
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit(onSubmit)}
-            disabled={loading}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

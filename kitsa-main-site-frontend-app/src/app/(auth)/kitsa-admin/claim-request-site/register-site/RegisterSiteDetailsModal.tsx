@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import {
-  CloseOutlined,
   EnvironmentOutlined,
   MailOutlined,
   PhoneOutlined,
   UserOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -157,37 +158,7 @@ export default function RegisterSiteDetailsModal({
     onClose();
   };
 
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "",
-    };
-
-    return (
-      <div
-        className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}
-      >
-        <div className="pr-8">{message}</div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
-  };
-
-  if (!isOpen || !request) return null;
-
-  const modalTitle = "Site Registration Request Details";
+  if (!request) return null;
 
   // Determine if approve/reject buttons should be shown
   const showApproveReject =
@@ -204,48 +175,108 @@ export default function RegisterSiteDetailsModal({
     .filter(Boolean)
     .join(", ");
 
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b bg-gray-50">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">
-              {modalTitle}
-            </h2>
-            <div className="flex items-center mt-2 space-x-4">
-              <span className="text-sm text-gray-600">
-                Request ID:{" "}
-                <span className="font-mono font-medium">{request.id}</span>
-              </span>
-              <span
-                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                  request.status === "approved"
-                    ? "bg-green-100 text-green-800"
-                    : request.status === "rejected"
-                    ? "bg-red-100 text-red-800"
-                    : request.status === "in_review"
-                    ? "bg-yellow-100 text-yellow-800"
-                    : "bg-gray-100 text-gray-800"
-                }`}
-              >
-                {request.status?.replace("_", " ").toUpperCase()}
-              </span>
-            </div>
-          </div>
-          <button
-            onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
-            disabled={loading}
+  const customHeader = (
+    <div className="flex items-center justify-between w-full">
+      <div>
+        <h2 className="text-xl font-semibold text-gray-900">
+          Site Registration Request Details
+        </h2>
+        <div className="flex items-center mt-2 space-x-4">
+          <span className="text-sm text-gray-600">
+            Request ID:{" "}
+            <span className="font-mono font-medium">{request.id}</span>
+          </span>
+          <span
+            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+              request.status === "approved"
+                ? "bg-green-100 text-green-800"
+                : request.status === "rejected"
+                ? "bg-red-100 text-red-800"
+                : request.status === "in_review"
+                ? "bg-yellow-100 text-yellow-800"
+                : "bg-gray-100 text-gray-800"
+            }`}
           >
-            <CloseOutlined className="text-lg" />
-          </button>
+            {request.status?.replace("_", " ").toUpperCase()}
+          </span>
         </div>
+      </div>
+    </div>
+  );
 
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-          {/* Display message */}
-          {renderMessage()}
+  return (
+    <>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="xl"
+      customHeader={customHeader}
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex items-center justify-between w-full">
+          <div className="text-sm text-gray-500">
+            {request.created_at && (
+              <span className="flex items-center">
+                <span className="font-medium">Submitted:</span>
+                <span className="ml-1">
+                  {new Date(request.created_at).toLocaleDateString()}
+                </span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center space-x-3">
+            <Button
+              type="button"
+              onClick={handleClose}
+              disabled={loading}
+              title="Close"
+              variant="tertiary"
+              size="large"
+            />
+            {showApproveReject && (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => setShowRejectModal(true)}
+                  disabled={loading}
+                  className="text-red-600 border-red-300 hover:bg-red-50 bg-white"
+                  title={loading ? "Processing..." : "Reject"}
+                />
+                {!!request.site_id ? (
+                  <Button
+                    type="button"
+                    onClick={() => setShowApproveModal(true)}
+                    disabled={loading}
+                    className="bg-green-600 hover:bg-green-700 border-green-600 text-white"
+                    title={loading ? "Processing..." : "Approve"}
+                  />
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={handleCreateSite}
+                    disabled={loading}
+                    className="bg-green-600 hover:bg-green-700 border-green-600 text-white"
+                    title={loading ? "Creating site..." : "Create Site"}
+                  />
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      }
+    >
+      <div className="p-6">
+        {/* Display message */}
+        {message && (
+          <div className="mb-4">
+            <InlineMessage
+              type={messageType || "info"}
+              message={message}
+              onClose={clearMessage}
+            />
+          </div>
+        )}
 
           <div className="space-y-6">
             {/* Contact Information */}
@@ -368,65 +399,7 @@ export default function RegisterSiteDetailsModal({
             )}
           </div>
         </div>
-
-        {/* Modal Footer */}
-        <div className="flex items-center justify-between p-6 border-t bg-gray-50">
-          <div className="text-sm text-gray-500">
-            {request.created_at && (
-              <span className="flex items-center">
-                <span className="font-medium">Submitted:</span>
-                <span className="ml-1">
-                  {new Date(request.created_at).toLocaleDateString()}
-                </span>
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <Button
-              type="button"
-              onClick={handleClose}
-              disabled={loading}
-              className="px-6 py-2 bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-              title="Close"
-            />
-
-            {showApproveReject && (
-              <>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setShowRejectModal(true);
-                  }}
-                  disabled={loading}
-                  className="px-6 py-2 text-red-600 border-red-300 hover:bg-red-50 bg-white"
-                  title={loading ? "Processing..." : "Reject"}
-                />
-
-                {!!request.site_id ? (
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      setShowApproveModal(true);
-                    }}
-                    disabled={loading}
-                    className="px-6 py-2 bg-green-600 hover:bg-green-700 border-green-600 text-white"
-                    title={loading ? "Processing..." : "Approve"}
-                  />
-                ) : (
-                  <Button
-                    type="button"
-                    onClick={handleCreateSite}
-                    disabled={loading}
-                    className="px-6 py-2 bg-green-600 hover:bg-green-700 border-green-600 text-white"
-                    title={loading ? "Creating site..." : "Create Site"}
-                  />
-                )}
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+    </Modal>
 
       <ApproveRequestModal
         isOpen={showApproveModal}
@@ -447,6 +420,6 @@ export default function RegisterSiteDetailsModal({
         rejectionReason={rejectionReason}
         setRejectionReason={setRejectionReason}
       />
-    </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import PhotoManagement from "@/components/ui/site-finder/PhotoManagement";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
@@ -372,48 +372,15 @@ export default function EditOverviewModal({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
-          <button
-            onClick={handleClose}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-            title="Close"
-          >
-            <CloseOutlined style={{ fontSize: "20px" }} />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-6">
-          {/* QA Section */}
-          <div className="lg:flex lg:flex-wrap mb-6">
-            {questions
-              .filter(
-                (question: any) =>
-                  question.question_id !== "year_established" && question.question_id !== "site_overview"
-              )
-              .map((question: any) => renderFormField(question))}
-          </div>
-
-          {/* Photo Management Section */}
-          {onUploadPhotos && (
-            <div className="pt-6 border-t border-gray-200">
-              <PhotoManagement
-                photos={photos}
-                maxPhotos={maxPhotos}
-                onUpload={onUploadPhotos}
-                onDelete={onDeletePhoto || (() => Promise.resolve())}
-                onDeleteAll={onDeleteAllPhotos}
-                isUploading={isUploadingPhotos}
-                isDeleting={isDeletingPhotos}
-              />
-            </div>
-          )}
-        </div>
-        <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={title}
+      size="xl"
+      bodyClassName="p-6"
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -430,7 +397,32 @@ export default function EditOverviewModal({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
+      }
+    >
+      {/* QA Section */}
+      <div className="lg:flex lg:flex-wrap mb-6">
+        {questions
+          .filter(
+            (question: any) =>
+              question.question_id !== "year_established" && question.question_id !== "site_overview"
+          )
+          .map((question: any) => renderFormField(question))}
       </div>
-    </div>
+
+      {/* Photo Management Section */}
+      {onUploadPhotos && (
+        <div className="pt-6 border-t border-gray-200">
+          <PhotoManagement
+            photos={photos}
+            maxPhotos={maxPhotos}
+            onUpload={onUploadPhotos}
+            onDelete={onDeletePhoto || (() => Promise.resolve())}
+            onDeleteAll={onDeleteAllPhotos}
+            isUploading={isUploadingPhotos}
+            isDeleting={isDeletingPhotos}
+          />
+        </div>
+      )}
+    </Modal>
   );
 }

@@ -25,6 +25,8 @@ import { AddBulkTagsModal } from "./AddBulkTagsModal";
 import { RemoveBulkTagsModal } from "./RemoveBulkTagsModal";
 import { AddBulkSiteGroupsModal } from "./AddBulkSiteGroupsModal";
 import { RemoveBulkSiteGroupsModal } from "./RemoveBulkSiteGroupsModal";
+import { AddBulkAffiliatedGroupsModal } from "./AddBulkAffiliatedGroupsModal";
+import { RemoveBulkAffiliatedGroupsModal } from "./RemoveBulkAffiliatedGroupsModal";
 import { RemoveSitesFromOrgModal } from "./RemoveSitesFromOrgModal";
 import { AddBulkTeamMembersModal } from "./AddBulkTeamMembersModal";
 import { RemoveBulkTeamMembersModal } from "./RemoveBulkTeamMembersModal";
@@ -51,6 +53,9 @@ import {
   bulkRemoveTeamMembers,
   bulkAddSiteTags,
   bulkRemoveSiteTags,
+  bulkAddAffiliatedGroups,
+  bulkRemoveAffiliatedGroups,
+  updateAffiliatedGroups,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { createSite } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 import { CreateSiteForm } from "@/types/managed_sites/site_register";
@@ -85,6 +90,8 @@ const ExpandedRow = ({
   handleAfterUpdateNotes,
   handleAfterUpdateTeamMembers,
   handleAfterSaveAffiliatedGroups,
+  availableAffiliatedGroups,
+  onMergeAffiliatedGroupOption,
 }: {
   row: any;
   allOrgs: OrganizationInfo[];
@@ -98,6 +105,8 @@ const ExpandedRow = ({
   handleAfterUpdateNotes: (updatedNotes: string, siteId: number) => void;
   handleAfterUpdateTeamMembers: (users: any[], siteId: number) => void;
   handleAfterSaveAffiliatedGroups: (updatedGroups: string[], siteId: number) => void;
+  availableAffiliatedGroups: string[];
+  onMergeAffiliatedGroupOption: (tag: string) => void;
 }) => {
   const updatedRow = {
     ...row,
@@ -170,14 +179,15 @@ const ExpandedRow = ({
           </h3>
           <TagCell
             row={row}
-            api={updateSiteTagsNotes}
+            api={updateAffiliatedGroups}
             buildPayload={(row: any, groups: string[]) => ({
               kitsa_id: row.kitsa_id,
               affiliated_groups: groups,
             })}
-            tagOptions={[]}
+            tagOptions={availableAffiliatedGroups}
             onSave={(updatedGroups: string[]) => {
               handleAfterSaveAffiliatedGroups(updatedGroups, row.site_id);
+              updatedGroups.forEach((g) => onMergeAffiliatedGroupOption(g));
             }}
             value={row.affiliated_groups || []}
             editTooltip="Edit Affiliated Groups"
@@ -189,52 +199,52 @@ const ExpandedRow = ({
             Verified Status
           </h3>
           <StatusCell
-              row={updatedRow}
-              api={updateSiteBadges}
-              buildPayload={(row, status) => ({
-                // use profile_id per updated API
-                profile_id: row.profile_id,
-                is_verified: status === "verified" ? true : false,
-              })}
-              availableStatus={verifiedStatus}
-              valueKey="is_verified"
-              className="min-w-[120px]"
-              onSave={(updatedStatus: string) => {
-                handleAfterUpdateVerifiedStatus(
-                  updatedStatus,
-                  updatedRow.site_id
-                );
-              }}
-            />
+            row={updatedRow}
+            api={updateSiteBadges}
+            buildPayload={(row, status) => ({
+              // use profile_id per updated API
+              profile_id: row.profile_id,
+              is_verified: status === "verified" ? true : false,
+            })}
+            availableStatus={verifiedStatus}
+            valueKey="is_verified"
+            className="min-w-[120px]"
+            onSave={(updatedStatus: string) => {
+              handleAfterUpdateVerifiedStatus(
+                updatedStatus,
+                updatedRow.site_id
+              );
+            }}
+          />
         </div>
         <div className="flex flex-col gap-2">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             EHR Connected
           </h3>
           <StatusCell
-              row={updatedRow}
-              api={updateSiteBadges}
-              buildPayload={(row, status) => ({
-                // use profile_id per updated API
-                profile_id: row.profile_id,
-                is_ehr_connected: status === "yes" ? true : false,
-              })}
-              availableStatus={[
-                {
-                  label: "Yes",
-                  value: "yes",
-                },
-                {
-                  label: "No",
-                  value: "no",
-                },
-              ]}
-              valueKey="is_ehr_connected"
-              className="min-w-[120px]"
-              onSave={(updatedStatus: string) => {
-                handleAfterUpdateEHRStatus(updatedStatus, updatedRow.site_id);
-              }}
-            />
+            row={updatedRow}
+            api={updateSiteBadges}
+            buildPayload={(row, status) => ({
+              // use profile_id per updated API
+              profile_id: row.profile_id,
+              is_ehr_connected: status === "yes" ? true : false,
+            })}
+            availableStatus={[
+              {
+                label: "Yes",
+                value: "yes",
+              },
+              {
+                label: "No",
+                value: "no",
+              },
+            ]}
+            valueKey="is_ehr_connected"
+            className="min-w-[120px]"
+            onSave={(updatedStatus: string) => {
+              handleAfterUpdateEHRStatus(updatedStatus, updatedRow.site_id);
+            }}
+          />
         </div>
         <div className="flex flex-col gap-2">
           <h3 className="text-body-sm font-semibold text-[#262626]">Notes</h3>
@@ -502,6 +512,7 @@ export default function SiteCurationMainPage() {
   const [availableCountries, setAvailableCountries] = useState<string[]>([]);
   const [availableSiteGroups, setAvailableSiteGroups] = useState<string[]>([]);
   const [availableTeamMembers, setAvailableTeamMembers] = useState<any[]>([]);
+  const [availableAffiliatedGroups, setAvailableAffiliatedGroups] = useState<string[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -671,9 +682,20 @@ export default function SiteCurationMainPage() {
             kitsa_id: row.kitsa_id,
             site_tags: tags,
           })}
-          tagOptions={[]}
+          tagOptions={filters.find((f) => f.key === "site_tags")?.options?.map((o) => o.value) || []}
           onSave={(updatedTags: string[]) => {
             handleAfterSaveSiteTag(updatedTags, row.site_id);
+            setFilters((prev) =>
+              prev.map((f) => {
+                if (f.key !== "site_tags") return f;
+                const existing = new Set(f.options?.map((o: any) => o.value) || []);
+                const merged = [...(f.options || [])];
+                updatedTags.forEach((tag) => {
+                  if (!existing.has(tag)) merged.push({ value: tag, label: tag });
+                });
+                return { ...f, options: merged };
+              })
+            );
           }}
           value={row.site_tags || []}
           editTooltip="Edit Site Groups"
@@ -692,11 +714,22 @@ export default function SiteCurationMainPage() {
             kitsa_id: row.kitsa_id,
             tags: tags,
           })}
-          tagOptions={[]}
+          tagOptions={filters.find((f) => f.key === "tags")?.options?.map((o) => o.value) || []}
           onSave={(updatedTags: string[]) => {
             handleAfterSaveTag(updatedTags, row.site_id);
+            setFilters((prev) =>
+              prev.map((f) => {
+                if (f.key !== "tags") return f;
+                const existing = new Set(f.options?.map((o: any) => o.value) || []);
+                const merged = [...(f.options || [])];
+                updatedTags.forEach((tag) => {
+                  if (!existing.has(tag)) merged.push({ value: tag, label: tag });
+                });
+                return { ...f, options: merged };
+              })
+            );
           }}
-          value={row.tags}
+          value={row.tags || []}
         />
       ),
     },
@@ -831,6 +864,22 @@ export default function SiteCurationMainPage() {
   const [removeBulkSiteGroupsLoading, setRemoveBulkSiteGroupsLoading] =
     useState(false);
 
+  // Modal state for bulk add/remove affiliated groups
+  const [isAddBulkAffiliatedGroupsModalOpen, setIsAddBulkAffiliatedGroupsModalOpen] =
+    useState(false);
+  const [sitesToAddBulkAffiliatedGroups, setSitesToAddBulkAffiliatedGroups] = useState<{
+    sites: any[];
+  } | null>(null);
+  const [addBulkAffiliatedGroupsLoading, setAddBulkAffiliatedGroupsLoading] =
+    useState(false);
+
+  const [isRemoveBulkAffiliatedGroupsModalOpen, setIsRemoveBulkAffiliatedGroupsModalOpen] =
+    useState(false);
+  const [sitesToRemoveBulkAffiliatedGroups, setSitesToRemoveBulkAffiliatedGroups] =
+    useState<{ sites: any[] } | null>(null);
+  const [removeBulkAffiliatedGroupsLoading, setRemoveBulkAffiliatedGroupsLoading] =
+    useState(false);
+
   // Modal state for bulk add/remove team members
   const [isAddBulkTeamMembersModalOpen, setIsAddBulkTeamMembersModalOpen] =
     useState(false);
@@ -860,7 +909,6 @@ export default function SiteCurationMainPage() {
       try {
         await Promise.all([
           fetchSiteCurations(false),
-          fetchOrgData(),
           fetchOrgUsers(),
           fetchFilterValues(),
         ]);
@@ -1055,41 +1103,6 @@ export default function SiteCurationMainPage() {
     }
   };
 
-  const fetchOrgData = async () => {
-    try {
-      // Ensure all required parameters are valid
-      if (!activeOrganization?.org_uq_id) {
-        throw new Error("Active organization ID is required");
-      }
-
-      const apiParams = {
-        kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
-        module: "user_management",
-      };
-      const response = await websiteGeneralFilterValues(apiParams);
-
-      // Set the organizations data from the correct response path
-      const orgsData: OrganizationInfo[] = response?.organizations || [];
-      setAllOrgs(orgsData);
-
-      setFilters((prev) =>
-        prev.map((f) => {
-          switch (f.key) {
-            case "org_id":
-              return {
-                ...f,
-                options: convertOrgFilterOptions(orgsData, "id"),
-              };
-            default:
-              return f;
-          }
-        })
-      );
-    } catch (err: any) {
-      console.log(err?.message || "Failed to fetch organizations.");
-    }
-  };
-
   const fetchOrgUsers = async () => {
     try {
       const { data } = await getOrgUsers({
@@ -1113,6 +1126,8 @@ export default function SiteCurationMainPage() {
         module: "site_curation_dashboard",
       });
 
+      const orgsData: OrganizationInfo[] = responseData?.organizations || [];
+      setAllOrgs(orgsData);
       setAvailableTags(responseData?.tags);
       setAvailableStates(responseData?.states);
       setAvailableCities(responseData?.cities);
@@ -1120,10 +1135,16 @@ export default function SiteCurationMainPage() {
       setAvailableCountries(responseData?.countries);
       setAvailableSiteGroups(responseData?.site_tags);
       setAvailableTeamMembers(responseData?.team_members);
+      setAvailableAffiliatedGroups(responseData?.affiliated_groups || []);
 
       setFilters((prev) =>
         prev.map((f) => {
           switch (f.key) {
+            case "org_id":
+              return {
+                ...f,
+                options: convertOrgFilterOptions(orgsData, "id"),
+              };
             case "tags":
               return {
                 ...f,
@@ -2110,6 +2131,98 @@ export default function SiteCurationMainPage() {
     }
   };
 
+  const handleAddAffiliatedGroups = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length < 2) return;
+
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
+    );
+
+    setSitesToAddBulkAffiliatedGroups({ sites: selectedSites });
+    setIsAddBulkAffiliatedGroupsModalOpen(true);
+  };
+
+  const handleRemoveAffiliatedGroups = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length < 2) return;
+
+    const selectedSites = selectedSiteIds.map((key) =>
+      filteredData.find((site) => site.id === Number(key))
+    );
+
+    setSitesToRemoveBulkAffiliatedGroups({ sites: selectedSites });
+    setIsRemoveBulkAffiliatedGroupsModalOpen(true);
+  };
+
+  const handleConfirmAddAffiliatedGroups = async (
+    affiliatedGroups: string[],
+    kitsaIds: string[]
+  ) => {
+    if (!sitesToAddBulkAffiliatedGroups) return;
+
+    setAddBulkAffiliatedGroupsLoading(true);
+    try {
+      const response = await bulkAddAffiliatedGroups({
+        kitsa_ids: kitsaIds,
+        affiliated_groups: affiliatedGroups,
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully added affiliated groups to sites"
+        );
+        setIsAddBulkAffiliatedGroupsModalOpen(false);
+        setSitesToAddBulkAffiliatedGroups(null);
+        setSelectedRows({});
+
+        setLoading(true);
+        await fetchSiteCurations(false);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to add affiliated groups to sites");
+    } finally {
+      setAddBulkAffiliatedGroupsLoading(false);
+    }
+  };
+
+  const handleConfirmRemoveAffiliatedGroups = async (
+    affiliatedGroups: string[],
+    kitsaIds: string[]
+  ) => {
+    if (!sitesToRemoveBulkAffiliatedGroups) return;
+
+    setRemoveBulkAffiliatedGroupsLoading(true);
+    try {
+      const response = await bulkRemoveAffiliatedGroups({
+        kitsa_ids: kitsaIds,
+        affiliated_groups: affiliatedGroups,
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully removed affiliated groups from sites"
+        );
+        setIsRemoveBulkAffiliatedGroupsModalOpen(false);
+        setSitesToRemoveBulkAffiliatedGroups(null);
+        setSelectedRows({});
+
+        setLoading(true);
+        await fetchSiteCurations(false);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to remove affiliated groups from sites");
+    } finally {
+      setRemoveBulkAffiliatedGroupsLoading(false);
+    }
+  };
+
   const handleConfirmRemoveTeamMembers = async (
     userIds: number[],
     kitsaIds: string[]
@@ -2269,6 +2382,20 @@ export default function SiteCurationMainPage() {
       disabled: Object.keys(selectedRows).length < 2,
     },
     {
+      id: "add-affiliated-groups",
+      label: "Add Affiliated Groups",
+      buttonType: "primary" as const,
+      onClick: handleAddAffiliatedGroups,
+      disabled: Object.keys(selectedRows).length < 2,
+    },
+    {
+      id: "remove-affiliated-groups",
+      label: "Remove Affiliated Groups",
+      buttonType: "primary" as const,
+      onClick: handleRemoveAffiliatedGroups,
+      disabled: Object.keys(selectedRows).length < 2,
+    },
+    {
       id: "add-team-members",
       label: "Add Team Members",
       buttonType: "primary" as const,
@@ -2327,6 +2454,12 @@ export default function SiteCurationMainPage() {
               handleAfterUpdateNotes={handleAfterUpdateNotes}
               handleAfterUpdateTeamMembers={handleAfterUpdateTeamMembers}
               handleAfterSaveAffiliatedGroups={handleAfterSaveAffiliatedGroups}
+              availableAffiliatedGroups={availableAffiliatedGroups}
+              onMergeAffiliatedGroupOption={(tag) =>
+                setAvailableAffiliatedGroups((prev) =>
+                  prev.includes(tag) ? prev : [...prev, tag]
+                )
+              }
             />
           )}
           selectableRows={true}
@@ -2444,6 +2577,29 @@ export default function SiteCurationMainPage() {
         onConfirm={handleConfirmRemoveSiteGroups}
         sites={sitesToRemoveBulkSiteGroups?.sites || []}
         loading={removeBulkSiteGroupsLoading}
+      />
+
+      <AddBulkAffiliatedGroupsModal
+        isOpen={isAddBulkAffiliatedGroupsModalOpen}
+        onClose={() => {
+          setIsAddBulkAffiliatedGroupsModalOpen(false);
+          setSitesToAddBulkAffiliatedGroups(null);
+        }}
+        onConfirm={handleConfirmAddAffiliatedGroups}
+        sites={sitesToAddBulkAffiliatedGroups?.sites || []}
+        availableAffiliatedGroups={availableAffiliatedGroups}
+        loading={addBulkAffiliatedGroupsLoading}
+      />
+
+      <RemoveBulkAffiliatedGroupsModal
+        isOpen={isRemoveBulkAffiliatedGroupsModalOpen}
+        onClose={() => {
+          setIsRemoveBulkAffiliatedGroupsModalOpen(false);
+          setSitesToRemoveBulkAffiliatedGroups(null);
+        }}
+        onConfirm={handleConfirmRemoveAffiliatedGroups}
+        sites={sitesToRemoveBulkAffiliatedGroups?.sites || []}
+        loading={removeBulkAffiliatedGroupsLoading}
       />
 
       <AddBulkTeamMembersModal

@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
@@ -252,209 +251,17 @@ export default function AddUserModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-lg font-semibold text-[#262626]">
-            Add User to Organization
-          </h2>
-          <button
-            onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6">
-          {/* Message display */}
-          {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-              onClose={clearMessage}
-            />
-          )}
-
-          {fetchingOrgs ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="text-center">
-                <Spin size="large" />
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <MainCard className="p-4" border={true}>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="block text-sm font-normal text-[#595959]">
-                      Organization <span className="text-red-500">*</span>
-                    </label>
-                    <Select
-                      options={orgs.map((org) => ({
-                        label: org.name,
-                        value: org.id,
-                      }))}
-                      value={
-                        orgs.find((org) => org.id === selectedOrg)
-                          ? {
-                            label: orgs.find((org) => org.id === selectedOrg)!
-                              .name,
-                            value: orgs.find((org) => org.id === selectedOrg)!
-                              .id,
-                          }
-                          : null
-                      }
-                      onChange={(selected: any) => {
-                        handleInputChange();
-                        if (selected && selected.value) {
-                          setValue("organization", selected.value);
-                        }
-                      }}
-                      placeholder="Select an organization"
-                      isDisabled={loading}
-                      isClearable={false}
-                      className={errors.organization ? "border-red-500" : ""}
-                    />
-                    {errors.organization && (
-                      <p className="mt-1 text-sm text-red-600">
-                        {errors.organization.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-normal text-[#595959]">
-                      Email Address <span className="text-red-500">*</span>
-                    </label>
-                    <div className="flex gap-2">
-                      <div className="flex-1">
-                        <TextField
-                          type="email"
-                          fullWidth
-                          showCounter={true}
-                          maxLength={250}
-                          placeholder="Enter user's email address"
-                          required
-                          disabled={loading}
-                          error={!!errors.email}
-                          helperText={errors.email?.message}
-                          {...register("email")}
-                          onChange={(e) => {
-                            handleInputChange();
-                            register("email").onChange(e);
-                          }}
-                        />
-                      </div>
-                      <Button
-                        title="Verify"
-                        variant="secondary"
-                        size="medium"
-                        onClick={handleVerifyEmail}
-                        disabled={
-                          loading ||
-                          isVerifyingEmail ||
-                          !formValues.email?.trim() ||
-                          !validateEmail(formValues.email.trim())
-                        }
-                        endIcon={
-                          isVerifyingEmail ? (
-                            <Spin size="small" color="white" />
-                          ) : undefined
-                        }
-                        className="h-[40px]"
-                      />
-                    </div>
-                    {emailVerificationResult && (
-                      <div
-                        className={`text-sm p-2 rounded ${emailVerificationResult.email_exists
-                          ? "bg-green-50 text-green-700 border border-green-200"
-                          : "bg-green-50 text-green-700 border border-green-200"
-                          }`}
-                      >
-                        {emailVerificationResult.email_exists
-                          ? `Email already exists.`
-                          : "Email does not exist."}
-                      </div>
-                    )}
-                  </div>
-
-                  <TextField
-                    label="Full Name"
-                    type="text"
-                    fullWidth
-                    showCounter={true}
-                    minLength={2}
-                    maxLength={50}
-                    placeholder="Enter user's full name"
-                    required
-                    disabled={loading || isEmailVerified}
-                    error={!!errors.name}
-                    helperText={errors.name?.message}
-                    {...register("name")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("name").onChange(e);
-                    }}
-                  />
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-normal text-[#595959]">
-                      Role <span className="text-red-500">*</span>
-                    </label>
-                    <Select
-                      options={roles.map((role) => ({
-                        label: role.label,
-                        value: role.value,
-                      }))}
-                      value={
-                        roles.find((role) => role.value === formValues.role)
-                          ? {
-                            label: roles.find(
-                              (role) => role.value === formValues.role
-                            )!.label,
-                            value: roles.find(
-                              (role) => role.value === formValues.role
-                            )!.value,
-                          }
-                          : null
-                      }
-                      onChange={(selected: any) => {
-                        handleInputChange();
-                        if (selected && selected.value) {
-                          setValue("role", selected.value);
-                        }
-                      }}
-                      placeholder="Select a role"
-                      isDisabled={loading}
-                      isClearable={false}
-                      className={errors.role ? "border-red-500" : ""}
-                    />
-                    {errors.role && (
-                      <p className="mt-1 text-sm text-red-600">
-                        {errors.role.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
-                    <strong>Note:</strong> Only superadmin or admin can add a
-                    user to an organization.
-                  </div>
-                </div>
-              </MainCard>
-            </form>
-          )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Add User to Organization"
+      size="md"
+      bodyClassName="p-6"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -471,7 +278,184 @@ export default function AddUserModal({
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
-      </div>
-    </div>
+      }
+    >
+      {/* Message display */}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
+
+      {fetchingOrgs ? (
+        <div className="flex justify-center items-center py-12">
+          <div className="text-center">
+            <Spin size="large" />
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="block text-sm font-normal text-[#595959]">
+                Organization <span className="text-red-500">*</span>
+              </label>
+              <Select
+                options={orgs.map((org) => ({
+                  label: org.name,
+                  value: org.id,
+                }))}
+                value={
+                  orgs.find((org) => org.id === selectedOrg)
+                    ? {
+                      label: orgs.find((org) => org.id === selectedOrg)!
+                        .name,
+                      value: orgs.find((org) => org.id === selectedOrg)!
+                        .id,
+                    }
+                    : null
+                }
+                onChange={(selected: any) => {
+                  handleInputChange();
+                  if (selected && selected.value) {
+                    setValue("organization", selected.value);
+                  }
+                }}
+                placeholder="Select an organization"
+                isDisabled={loading}
+                isClearable={false}
+                className={errors.organization ? "border-red-500" : ""}
+              />
+              {errors.organization && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.organization.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-normal text-[#595959]">
+                Email Address <span className="text-red-500">*</span>
+              </label>
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <TextField
+                    type="email"
+                    fullWidth
+                    showCounter={true}
+                    maxLength={250}
+                    placeholder="Enter user's email address"
+                    required
+                    disabled={loading}
+                    error={!!errors.email}
+                    helperText={errors.email?.message}
+                    {...register("email")}
+                    onChange={(e) => {
+                      handleInputChange();
+                      register("email").onChange(e);
+                    }}
+                  />
+                </div>
+                <Button
+                  title="Verify"
+                  variant="secondary"
+                  size="medium"
+                  onClick={handleVerifyEmail}
+                  disabled={
+                    loading ||
+                    isVerifyingEmail ||
+                    !formValues.email?.trim() ||
+                    !validateEmail(formValues.email.trim())
+                  }
+                  endIcon={
+                    isVerifyingEmail ? (
+                      <Spin size="small" color="white" />
+                    ) : undefined
+                  }
+                  className="h-[40px]"
+                />
+              </div>
+              {emailVerificationResult && (
+                <div
+                  className={`text-sm p-2 rounded ${emailVerificationResult.email_exists
+                    ? "bg-green-50 text-green-700 border border-green-200"
+                    : "bg-green-50 text-green-700 border border-green-200"
+                    }`}
+                >
+                  {emailVerificationResult.email_exists
+                    ? `Email already exists.`
+                    : "Email does not exist."}
+                </div>
+              )}
+            </div>
+
+            <TextField
+              label="Full Name"
+              type="text"
+              fullWidth
+              showCounter={true}
+              minLength={2}
+              maxLength={50}
+              placeholder="Enter user's full name"
+              required
+              disabled={loading || isEmailVerified}
+              error={!!errors.name}
+              helperText={errors.name?.message}
+              {...register("name")}
+              onChange={(e) => {
+                handleInputChange();
+                register("name").onChange(e);
+              }}
+            />
+
+            <div className="space-y-2">
+              <label className="block text-sm font-normal text-[#595959]">
+                Role <span className="text-red-500">*</span>
+              </label>
+              <Select
+                options={roles.map((role) => ({
+                  label: role.label,
+                  value: role.value,
+                }))}
+                value={
+                  roles.find((role) => role.value === formValues.role)
+                    ? {
+                      label: roles.find(
+                        (role) => role.value === formValues.role
+                      )!.label,
+                      value: roles.find(
+                        (role) => role.value === formValues.role
+                      )!.value,
+                    }
+                    : null
+                }
+                onChange={(selected: any) => {
+                  handleInputChange();
+                  if (selected && selected.value) {
+                    setValue("role", selected.value);
+                  }
+                }}
+                placeholder="Select a role"
+                isDisabled={loading}
+                isClearable={false}
+                className={errors.role ? "border-red-500" : ""}
+              />
+              {errors.role && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.role.message}
+                </p>
+              )}
+            </div>
+
+            <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
+              <strong>Note:</strong> Only superadmin or admin can add a
+              user to an organization.
+            </div>
+          </div>
+        </form>
+      )}
+    </Modal>
   );
 }

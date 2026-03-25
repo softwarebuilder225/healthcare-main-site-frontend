@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import Modal from "@/components/ui/Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
@@ -412,8 +412,6 @@ export default function ProfileInfoModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   const socialFields = [
     { key: "facebook_page_url", label: "Facebook Page URL" },
     { key: "instagram_profile_url", label: "Instagram Profile URL" },
@@ -424,22 +422,34 @@ export default function ProfileInfoModal({
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-5xl w-full max-h-[95vh] flex flex-col overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit Profile Information</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Edit Profile Information"
+      size="2xl"
+      bodyClassName="p-6"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+          />
+          <Button
+            title="Save"
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit(onSubmit)}
+            disabled={loading || !isDirty}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6 flex-1 overflow-y-auto">
+      }
+    >
           {message && (
             <div className="mb-4">
               <InlineMessage
@@ -833,27 +843,6 @@ export default function ProfileInfoModal({
               ))}
             </div>
           </form>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading}
-          />
-          <Button
-            title="Save"
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit(onSubmit)}
-            disabled={loading || !isDirty}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
