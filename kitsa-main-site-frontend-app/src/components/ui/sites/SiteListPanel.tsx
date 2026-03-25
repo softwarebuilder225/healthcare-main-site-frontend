@@ -49,6 +49,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
           nct_id?: string;
           org_id?: string | number;
           site_tags?: string;
+          affiliated_groups?: string;
           west?: number;
           south?: number;
           east?: number;
@@ -62,6 +63,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
           nct_id: filterState.nctID || "",
           org_id: filterState.organizationId || "",
           site_tags: filterState.siteGroups?.join(",") || "",
+          affiliated_groups: filterState.affiliatedGroups?.join(",") || "",
           country: filterState.country?.join(",") || "",
           recruit_status: filterState.recruitmentStatus || undefined,
         };

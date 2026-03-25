@@ -62,6 +62,7 @@ const DEFAULT_FILTER_STATE: FilterState = {
   nctID: "",
   organizationId: undefined,
   siteGroups: [],
+  affiliatedGroups: [],
   country: [],
   searchQuery: "",
   recruitmentStatus: "",
@@ -333,6 +334,11 @@ export default function SiteFinder() {
         ? filterMetadata.site_tags
         : [filterMetadata.site_tags];
     }
+    if (filterMetadata.affiliated_groups) {
+      updates.affiliatedGroups = Array.isArray(filterMetadata.affiliated_groups)
+        ? filterMetadata.affiliated_groups
+        : [filterMetadata.affiliated_groups];
+    }
 
     updateFilterState(updates);
   }, [filterMetadata, updateFilterState]);
@@ -512,7 +518,7 @@ export default function SiteFinder() {
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       // Remove existing filter params
-      ["f", "s", "c", "t", "o", "g", "ct", "rs"].forEach((param) => {
+      ["f", "s", "c", "t", "o", "g", "ag", "ct", "rs"].forEach((param) => {
         url.searchParams.delete(param);
       });
       window.history.replaceState({}, "", url.toString());

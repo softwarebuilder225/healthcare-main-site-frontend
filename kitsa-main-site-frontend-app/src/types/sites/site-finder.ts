@@ -17,6 +17,7 @@ export interface FilterState {
   nctID: string;
   organizationId?: number; // org filter (id as string for URL/localStorage compatibility)
   siteGroups: string[]; // site groups filter (array of strings for multiple selection)
+  affiliatedGroups: string[]; // affiliated groups filter (array of strings for multiple selection)
   country: string[]; // country filter (array of strings for multiple selection)
   recruitmentStatus: string; // recruitment status filter (single value)
   searchQuery: string;

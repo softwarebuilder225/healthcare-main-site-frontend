@@ -32,6 +32,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
   const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
   const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
+  const [affiliatedGroups, setAffiliatedGroups] = useState<SelectOption[]>([]);
+  const [isLoadingAffiliatedGroups, setIsLoadingAffiliatedGroups] = useState(false);
   const [countries, setCountries] = useState<string[]>([]);
   const [isLoadingCountries, setIsLoadingCountries] = useState(false);
   const [recruitmentStatuses, setRecruitmentStatuses] = useState<SelectOption[]>([]);
@@ -130,6 +132,14 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       options: [],
     },
     {
+      key: "affiliatedGroups" as keyof FilterState,
+      label: "Affiliated Groups",
+      chipLabel: "Affiliated Groups",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
       key: "country" as keyof FilterState,
       label: "Country",
       chipLabel: "Country",
@@ -148,6 +158,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
     setIsLoadingOrgs(true);
     setIsLoadingSiteGroups(true);
+    setIsLoadingAffiliatedGroups(true);
     setIsLoadingCountries(true);
     setIsLoadingRecruitmentStatuses(true);
     try {
@@ -173,6 +184,16 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       );
       setSiteGroups(siteGroupOptions);
 
+      // Set affiliated groups
+      const affiliatedGroupsData = response?.affiliated_groups || [];
+      const affiliatedGroupOptions: SelectOption[] = affiliatedGroupsData.map(
+        (group: string) => ({
+          value: group,
+          label: group,
+        })
+      );
+      setAffiliatedGroups(affiliatedGroupOptions);
+
       // Set countries
       const countriesData = response?.countries || [];
       setCountries(countriesData);
@@ -187,6 +208,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     } finally {
       setIsLoadingOrgs(false);
       setIsLoadingSiteGroups(false);
+      setIsLoadingAffiliatedGroups(false);
       setIsLoadingCountries(false);
       setIsLoadingRecruitmentStatuses(false);
     }
@@ -277,6 +299,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     [siteGroups, filterState.siteGroups]
   );
 
+  // Memoized selected affiliated groups
+  const selectedAffiliatedGroups = useMemo(
+    () =>
+      affiliatedGroups.filter((group) =>
+        filterState.affiliatedGroups?.includes(group.value)
+      ),
+    [affiliatedGroups, filterState.affiliatedGroups]
+  );
+
   // Memoized selected countries
   const selectedCountries = useMemo(() => {
     return (filterState.country || []).map((country) => ({
@@ -345,6 +376,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const handleSiteGroupsChange = (selectedOptions: any) => {
     const values = selectedOptions?.map((option: any) => option.value) || [];
     updateFilterState({ siteGroups: values });
+  };
+
+  const handleAffiliatedGroupsChange = (selectedOptions: any) => {
+    const values = selectedOptions?.map((option: any) => option.value) || [];
+    updateFilterState({ affiliatedGroups: values });
   };
 
   const handleCountryChange = (selectedOptions: any) => {
@@ -480,8 +516,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
         <div className="p-4 flex-1">
           {/* Regular filter fields */}
           {DEFAULT_FILTERS.filter((f) => {
-            // Exclude organizationId and siteGroups when not kitsa
-            const excludeKeys: string[] = !isKitsa ? ["organizationId", "siteGroups"] : [];
+            // Exclude organizationId, siteGroups, and affiliatedGroups when not kitsa
+            const excludeKeys: string[] = !isKitsa ? ["organizationId", "siteGroups", "affiliatedGroups"] : [];
             // Only show Recruitment Status when an NCT ID has been entered
             if (!filterState.nctID) excludeKeys.push("recruitmentStatus");
             return !excludeKeys.includes(f.key);
@@ -514,6 +550,16 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   options={siteGroups}
                   loading={isLoadingSiteGroups}
                   placeholder="Select Site Groups"
+                  isMulti
+                  placeholderFontSize="12px"
+                />
+              ) : field.key === "affiliatedGroups" && isKitsa ? (
+                <Autocomplete
+                  value={selectedAffiliatedGroups}
+                  onChange={handleAffiliatedGroupsChange}
+                  options={affiliatedGroups}
+                  loading={isLoadingAffiliatedGroups}
+                  placeholder="Select Affiliated Groups"
                   isMulti
                   placeholderFontSize="12px"
                 />
@@ -627,6 +673,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     selectedSiteGroups,
     siteGroups,
     isLoadingSiteGroups,
+    selectedAffiliatedGroups,
+    affiliatedGroups,
+    isLoadingAffiliatedGroups,
+    handleAffiliatedGroupsChange,
     selectedCountries,
     countries,    selectedRecruitmentStatus,
     recruitmentStatuses,
@@ -635,6 +685,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     onApply,
     updateFilterState,
     handleSiteGroupsChange,
+    handleAffiliatedGroupsChange,
     handleCountryChange,
     handleInputChange,
     getFieldValue,
