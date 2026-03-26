@@ -27,7 +27,7 @@ export function StreamThinkingBlock({ blocks }: Props) {
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
         </svg>
-        <span>AI thought about this</span>
+        <span>Thinking</span>
         <svg
           width="10"
           height="10"

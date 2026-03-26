@@ -53,6 +53,7 @@ interface ConversationSidebarProps {
   hasMoreKb?: boolean;
   onLoadMoreDatahub?: () => void;
   onLoadMoreKb?: () => void;
+  onOpenDatahubItem?: (item: ResourceItem) => void;
 }
 
 export default function ConversationSidebar({
@@ -77,6 +78,7 @@ export default function ConversationSidebar({
   hasMoreKb = false,
   onLoadMoreDatahub,
   onLoadMoreKb,
+  onOpenDatahubItem,
 }: ConversationSidebarProps) {
   const [resourceTab, setResourceTab] = useState<"datahub" | "kb">("datahub");
   const [searchQuery, setSearchQuery] = useState("");
@@ -311,28 +313,43 @@ export default function ConversationSidebar({
                       {resourceTab === "datahub" ? "Internal Resources" : "External Resources"}
                     </p>
                     <div className="space-y-0.5">
-                      {filteredItems.map((item) => (
-                        <div
-                          key={`${item.resourceType}-${item.id}`}
-                          draggable
-                          onDragStart={(e) => handleDragStart(e, item)}
-                          className="flex items-start gap-2.5 px-2 py-2 rounded-lg hover:bg-gray-50 cursor-grab active:cursor-grabbing group transition-colors"
-                          title={`Drag to attach: ${item.title}`}
-                        >
-                          <div className="mt-0.5">
-                            <ResourceIcon subtype={item.subtype} />
+                      {filteredItems.map((item) => {
+                        const kbHref = item.resourceType === "kb"
+                          ? (item.url || (item.nct_id ? `https://clinicaltrials.gov/study/${item.nct_id}` : null))
+                          : null;
+                        const isClickable = item.resourceType === "kb" ? !!kbHref : !!item.s3_url;
+
+                        return (
+                          <div
+                            key={`${item.resourceType}-${item.id}`}
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, item)}
+                            onClick={() => {
+                              if (item.resourceType === "kb" && kbHref) {
+                                window.open(kbHref, "_blank", "noopener,noreferrer");
+                              } else if (item.resourceType === "datahub" && item.s3_url) {
+                                onOpenDatahubItem?.(item);
+                              }
+                            }}
+                            className={`flex items-start gap-2.5 px-2 py-2 rounded-lg hover:bg-gray-50 group transition-colors ${isClickable ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
+                            title={isClickable ? `Click to open: ${item.title}` : `Drag to attach: ${item.title}`}
+                          >
+                            <div className="mt-0.5">
+                              <ResourceIcon subtype={item.subtype} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-xs font-medium truncate leading-tight ${isClickable ? "text-blue-600 group-hover:text-blue-800 group-hover:underline" : "text-gray-700 group-hover:text-blue-700"}`}>
+                                {item.title}
+                              </p>
+                              <p className="text-[10px] text-gray-400 leading-tight mt-0.5">
+                                {item.subtype}
+                                {item.nct_id && <span className="ml-1">· {item.nct_id}</span>}
+                                {item.date && <span className="ml-1">· {item.date}</span>}
+                              </p>
+                            </div>
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-medium text-gray-700 group-hover:text-blue-700 truncate leading-tight">
-                              {item.title}
-                            </p>
-                            <p className="text-[10px] text-gray-400 leading-tight mt-0.5">
-                              {item.subtype}
-                              {item.date && <span className="ml-1">· {item.date}</span>}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
                     {/* Infinite scroll sentinel */}

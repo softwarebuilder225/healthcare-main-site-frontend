@@ -7,13 +7,13 @@ import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 import { addCtgovToKnowledgeBase } from "@/app/api/my-trials/apb";
 
 interface CtgovProps {
-  trial_id: number;
-  module_id: number;
-  deliverable_id?: number;
-  section_id?: number;
+  trialId: number;
+  moduleId: number;
+  deliverableId?: number;
+  sectionId?: number;
 }
 
-export default function Ctgov({ trial_id, module_id, deliverable_id, section_id }: CtgovProps) {
+export default function Ctgov({ trialId, moduleId, deliverableId, sectionId }: CtgovProps) {
   const FILTERS_STORAGE_KEY = "trial-finder-table-filters";
 
   const defaultFilters: FilterField[] = [
@@ -179,10 +179,10 @@ export default function Ctgov({ trial_id, module_id, deliverable_id, section_id 
     try {
       await addCtgovToKnowledgeBase({
         nct_ids: nctIds,
-        trial_id,
-        module_id,
-        deliverable_id,
-        section_id,
+        trialId,
+        moduleId,
+        deliverableId,
+        sectionId,
       });
 
       showSuccessToast(

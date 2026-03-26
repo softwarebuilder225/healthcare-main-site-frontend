@@ -242,6 +242,8 @@ export function useStreamChat({
 
     // Thinking accumulation — live update on processing item
     sub(chatAction, "THINKING_TEXT_MESSAGE_CONTENT", (data) => {
+      // Guard: if browser was refreshed mid-stream, re-lock the input
+      setIsProcessing(true);
       thinkingBufferRef.current += data.delta || "";
       updateProcessingItem((item) => ({
         ...item,
@@ -250,6 +252,7 @@ export function useStreamChat({
     });
 
     sub(chatAction, "THINKING_END", () => {
+      setIsProcessing(true);
       const content = thinkingBufferRef.current.trim();
       thinkingBufferRef.current = "";
       if (!content) return;
@@ -268,6 +271,8 @@ export function useStreamChat({
         data.toolCallName === "display_follow_up_questions"
       )
         return;
+      // Guard: if browser was refreshed mid-stream, re-lock the input
+      setIsProcessing(true);
       const tc: ToolCall = {
         id: data.toolCallId,
         name: data.toolCallName || "",
@@ -285,6 +290,7 @@ export function useStreamChat({
 
     sub(chatAction, "TOOL_CALL_ARGS", (data) => {
       if (!data.toolCallId) return;
+      setIsProcessing(true);
       const prev = toolQueryBufRef.current.get(data.toolCallId) || "";
       const next = prev + (data.delta || "");
       toolQueryBufRef.current.set(data.toolCallId, next);
@@ -298,6 +304,7 @@ export function useStreamChat({
 
     sub(chatAction, "TOOL_CALL_RESULT", (data) => {
       if (!data.toolCallId) return;
+      setIsProcessing(true);
       const query = toolQueryBufRef.current.get(data.toolCallId) || "";
       // Update pending refs
       pendingToolCallsRef.current = pendingToolCallsRef.current.map((tc) =>
@@ -316,7 +323,9 @@ export function useStreamChat({
     });
 
     // Text message start — promote processing → streaming agent message
+    // Guard: also re-locks the input if the page was refreshed mid-stream
     sub(chatAction, "TEXT_MESSAGE_START", (data) => {
+      setIsProcessing(true);
       const messageId = data.messageId || `msg-${Date.now()}`;
       const thinkingBlocks = [...pendingThinkingBlocksRef.current];
       pendingThinkingBlocksRef.current = [];
@@ -350,6 +359,8 @@ export function useStreamChat({
     sub(chatAction, "TEXT_MESSAGE_CONTENT", (data) => {
       const delta = data.delta || "";
       if (!delta) return;
+      // Guard: covers the case where refresh happens after TEXT_MESSAGE_START
+      setIsProcessing(true);
       updateLastAgentMessage((msg) => ({
         ...msg,
         content: msg.content + delta,

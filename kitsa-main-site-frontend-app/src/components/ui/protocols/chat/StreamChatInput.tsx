@@ -1,4 +1,4 @@
-import React, { memo, useRef, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import type { ResourceItem } from "@/types/chat-resources";
 
 interface Props {
@@ -13,6 +13,8 @@ interface Props {
   onRemoveResource?: (id: number, resourceType: "datahub" | "kb") => void;
   /** Called right after a message is sent — use to clear attached resources. */
   onAfterSend?: () => void;
+  /** When set, pre-fills the textarea with this text. */
+  prefillValue?: string;
 }
 
 const RESOURCE_TYPE_LABEL: Record<string, string> = {
@@ -32,8 +34,13 @@ function StreamChatInput({
   onDropResource,
   onRemoveResource,
   onAfterSend,
+  prefillValue,
 }: Props) {
   const [value, setValue] = useState("");
+
+  useEffect(() => {
+    if (prefillValue !== undefined) setValue(prefillValue);
+  }, [prefillValue]);
   const [isDragOver, setIsDragOver] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dragCounterRef = useRef(0);
@@ -163,7 +170,7 @@ function StreamChatInput({
           disabled={disabled}
           placeholder={
             disabled
-              ? "Waiting for response…"
+              ? "Analyzing…"
               : attachedResources.length > 0
                 ? "Ask anything… (resource attached)"
                 : placeholder

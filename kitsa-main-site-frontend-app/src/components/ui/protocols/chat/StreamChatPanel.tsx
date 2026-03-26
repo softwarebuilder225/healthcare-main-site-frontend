@@ -1,10 +1,9 @@
 "use client";
 
-import React, { memo } from "react";
+import React, { memo, useState } from "react";
 import type { ResourceItem } from "@/types/chat-resources";
 import {
   CHAT_ACTION,
-  IDLE_GENERATION_STATE,
   type InitialMessage,
 } from "./StreamTypes";
 import { useStreamChat } from "@/components/ui/protocols/chat/useStreamChat";
@@ -136,6 +135,8 @@ function StreamChatPanel({
     initialMessages,
   });
 
+  const [inputPrefill, setInputPrefill] = useState<string | undefined>();
+
   const handleSend = (content: string) => {
     sendMessage(content);
   };
@@ -144,7 +145,7 @@ function StreamChatPanel({
     if (onFollowUpClick) {
       onFollowUpClick(q);
     } else {
-      sendMessage(q);
+      setInputPrefill(q);
     }
   };
 
@@ -157,7 +158,7 @@ function StreamChatPanel({
     generationState.awaitingQuestions.length > 0;
 
   return (
-    <div className={`flex flex-col h-full bg-white ${className}`}>
+    <div className={`relative flex-1 flex flex-col h-full overflow-hidden bg-white ${className}`}>
       {/* Mobile header bar — mirrors original ChatBox lg:hidden row */}
       {mobileMenuButton && (
         <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-white border-b flex-shrink-0">
@@ -211,6 +212,7 @@ function StreamChatPanel({
         onDropResource={onDropResource}
         onRemoveResource={onRemoveResource}
         onAfterSend={onClearAttachments}
+        prefillValue={inputPrefill}
       />
 
       {/* Generation questions modal */}

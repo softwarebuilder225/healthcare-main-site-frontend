@@ -7,4 +7,10 @@ export interface ResourceItem {
   /** category for datahub items, human-readable source_type label for KB items */
   subtype: string;
   date?: string;
+  /** Data Hub: authenticated CloudFront URL for document preview/download */
+  s3_url?: string;
+  /** Knowledge Base: direct URL for the source document/article */
+  url?: string;
+  /** Knowledge Base: NCT ID for ClinicalTrials.gov entries */
+  nct_id?: string;
 }
