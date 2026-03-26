@@ -435,7 +435,7 @@ const TrialEligibilityPage = ({
         { title: "My PreScreenings", to: "/prescreening" },
         {
           title: preScreening.trial_identifier,
-          to: `/prescreening/${trialId}`,
+          to: `/prescreening/${trialId}/volunteers`,
         },
         {
           title: "Trial Eligibility",
