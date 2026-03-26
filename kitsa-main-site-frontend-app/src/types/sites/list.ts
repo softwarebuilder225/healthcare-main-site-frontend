@@ -29,8 +29,8 @@ export interface GetSiteListData {
   profile_id?: string;
   kitsa_id?: string;
   org_id?: string;
-  site_tags?: string;
-  affiliated_groups?: string;
+  site_tags?: string[];
+  affiliated_groups?: string[];
   city?: string;
   state?: string;
   zip?: string;

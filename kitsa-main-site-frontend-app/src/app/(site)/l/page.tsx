@@ -256,8 +256,8 @@ export default function ListViewPage() {
         facility_name?: string;
         nct_id?: string;
         org_id?: string | number;
-        site_tags?: string;
-        affiliated_groups?: string;
+        site_tags?: string[];
+        affiliated_groups?: string[];
         country?: string;
         recruit_status?: string;
         west?: number;
@@ -274,8 +274,8 @@ export default function ListViewPage() {
           facility_name: filterState.facilityName || undefined,
           nct_id: filterState.nctID || undefined,
           org_id: filterState.organizationId || undefined,
-          site_tags: filterState.siteGroups?.length ? filterState.siteGroups.join(",") : undefined,
-          affiliated_groups: filterState.affiliatedGroups?.length ? filterState.affiliatedGroups.join(",") : undefined,
+          site_tags: filterState.siteGroups?.length ? filterState.siteGroups : undefined,
+          affiliated_groups: filterState.affiliatedGroups?.length ? filterState.affiliatedGroups : undefined,
           country: filterState.country?.length ? filterState.country.join(",") : undefined,
           recruit_status: filterState.recruitmentStatus || undefined,
         };
@@ -312,8 +312,8 @@ export default function ListViewPage() {
       if (payload.facility_name) apiPayload.facility_name = payload.facility_name;
       if (payload.nct_id) apiPayload.nct_id = payload.nct_id;
       if (payload.org_id !== undefined) apiPayload.org_id = String(payload.org_id);
-      if (payload.site_tags) apiPayload.site_tags = payload.site_tags;
-      if (payload.affiliated_groups) apiPayload.affiliated_groups = payload.affiliated_groups;
+      if (payload.site_tags?.length) apiPayload.site_tags = payload.site_tags;
+      if (payload.affiliated_groups?.length) apiPayload.affiliated_groups = payload.affiliated_groups;
       if (payload.country) apiPayload.country = payload.country;
       if (payload.recruit_status) apiPayload.recruit_status = payload.recruit_status;
       if (payload.west !== undefined) apiPayload.west = payload.west;
