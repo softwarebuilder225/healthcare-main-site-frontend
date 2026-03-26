@@ -462,9 +462,6 @@ export default function PrescreeningDetailsPage({
             }),
       };
 
-      console.log(filters);
-      debugger;
-
       const {
         data: { volunteers = [], total_count = 0 },
       } = await filterPrescreeningTrials(payload);
