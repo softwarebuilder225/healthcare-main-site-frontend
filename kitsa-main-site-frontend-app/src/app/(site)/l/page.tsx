@@ -453,18 +453,22 @@ export default function ListViewPage() {
             ) : (
               <div className="space-y-3">
                 {data.map((site) => (
-                  <a
+                  <div
                     key={site.id}
-                    href={`/s/${site.profile_id}`}
-                    rel="noopener noreferrer"
-                    className="block bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-grey-200/50 cursor-pointer relative"
+                    className="block bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 relative"
                   >
                     {/* Cards stack vertically on < 1024px, row layout on desktop */}
                     <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
                       {/* Part 1: Name + Location (40% on desktop) */}
                       <div className="lg:w-[40%] w-full min-w-0">
                         <h2 className="text-[#262626] text-sm font-semibold line-clamp-2 lg:truncate">
-                          {site.name || site.profile_id}
+                          <a
+                            href={`/s/${site.profile_id}`}
+                            rel="noopener noreferrer"
+                            className="hover:underline hover:text-[#1677FF]"
+                          >
+                            {site.name || site.profile_id}
+                          </a>
                         </h2>
                         <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
                           <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
@@ -575,11 +579,9 @@ export default function ListViewPage() {
                           )}
                         </button>
                         {/* View Details Arrow */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            window.location.href = `/s/${site.profile_id}`;
-                          }}
+                        <a
+                          href={`/s/${site.profile_id}`}
+                          rel="noopener noreferrer"
                           className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
                           aria-label="View site details"
                         >
@@ -589,10 +591,10 @@ export default function ListViewPage() {
                             height="20"
                             color="#9CA3AF"
                           />
-                        </button>
+                        </a>
                       </div>
                     </div>
-                  </a>
+                  </div>
                 ))}
               </div>
             )}

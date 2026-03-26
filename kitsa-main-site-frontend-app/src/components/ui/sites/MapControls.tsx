@@ -309,7 +309,7 @@ const MapControls: React.FC<MapControlsProps> = ({
         onClick={handleListViewToggle}
         className="flex items-center bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors gap-2"
       >
-        <List className="w-4 h-4 mr-2" />
+        <List className="w-4 h-4" />
         <span className="font-medium">List</span>
       </button>
     </div>

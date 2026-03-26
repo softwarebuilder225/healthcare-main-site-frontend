@@ -552,6 +552,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   placeholder="Select Site Groups"
                   isMulti
                   placeholderFontSize="12px"
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : undefined}
+                  menuPosition="fixed"
                 />
               ) : field.key === "affiliatedGroups" && isKitsa ? (
                 <Autocomplete
@@ -562,6 +564,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   placeholder="Select Affiliated Groups"
                   isMulti
                   placeholderFontSize="12px"
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : undefined}
+                  menuPosition="fixed"
                 />
               ) : field.key === "country" ? (
                 <SearchableAutocomplete
@@ -700,7 +704,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Desktop Sidebar - Always visible on desktop, hidden on mobile */}
       <aside
         data-filter-sidebar
-        className={`hidden md:flex bg-white flex-col relative z-10 border-r border-gray-200`}
+        className={`hidden md:flex bg-white flex-col relative z-10 border-r border-gray-200 overflow-hidden`}
         style={{
           width: "260px",
           height: `calc(100dvh - 64px)`,

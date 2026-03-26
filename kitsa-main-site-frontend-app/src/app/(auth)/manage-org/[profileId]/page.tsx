@@ -65,7 +65,7 @@ import {
 } from "@/utils/index";
 import { dispatchActiveOrgUpdated } from '@/utils/activeOrgEvent';
 
-export default function InformationPage() {
+export default function ManageOrgProfilePage() {
   const { profileId } = useParams();
   const router = useRouter();
 
@@ -1027,9 +1027,7 @@ export default function InformationPage() {
             websiteUrl={contactInfo?.website_url}
             socialProfiles={formData}
             isManagePage={true}
-            onViewProfile={() => {
-              window.open(`/o/${profileId}`, "_blank");
-            }}
+            viewProfileHref={`/o/${profileId}`}
             onEdit={() => setIsProfileInfoModalOpen(true)}
             onEditProfileId={() => setIsProfileIdModalOpen(true)}
             isProfilePublic={isProfilePublic}

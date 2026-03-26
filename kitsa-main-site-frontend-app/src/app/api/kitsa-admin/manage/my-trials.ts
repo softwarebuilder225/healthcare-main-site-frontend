@@ -79,6 +79,7 @@ const trialDetailSchema = Yup.object().shape({
 
 const editTrialSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
+  trial_display_id: Yup.string().optional(),
   // Add other fields as needed for EditMyTrialsForm
 });
 
@@ -462,6 +463,7 @@ export const adminEditTrial = async (
     status?: string;
     tags?: string[];
     notes?: string;
+    trial_display_id?: string;
     trial_identifiers?: string[];
     trial_title?: string;
     official_title?: string;
