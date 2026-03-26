@@ -8,6 +8,7 @@ import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import TiptapEditor from "@/components/ui/protocols/chat/TiptapEditor";
 import Modal from "@/components/ui/Modal";
+import ToggleSwitch from "@/components/ui/ToggleSwitch";
 
 interface EditOverviewModalProps {
   isOpen: boolean;
@@ -23,9 +24,8 @@ interface EditOverviewModalProps {
   availableAffiliatedGroups?: string[];
   onSaveAffiliatedGroups?: (groups: string[]) => Promise<void>;
   // Associated organizations
-  associatedOrganizations?: Array<{ org_id: number; profile_id: string; name: string; org_type?: string }>;
-  allOrgs?: Array<{ id: number; org_id?: number; profile_id: string; name: string }>;
-  onSaveOrgAssociations?: (orgIds: number[]) => Promise<void>;
+  associatedOrganizations?: Array<{ org_id: number; profile_id: string; name: string; org_type?: string; is_public?: boolean }>;
+  onUpdateOrgVisibility?: (orgId: number, isPublic: boolean) => Promise<void>;
 }
 
 export default function EditOverviewModal({
@@ -41,15 +41,15 @@ export default function EditOverviewModal({
   availableAffiliatedGroups = [],
   onSaveAffiliatedGroups,
   associatedOrganizations = [],
-  allOrgs = [],
-  onSaveOrgAssociations,
+  onUpdateOrgVisibility,
 }: EditOverviewModalProps) {
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
   const [localAffiliatedGroups, setLocalAffiliatedGroups] = useState<Array<{ label: string; value: string }>>([]);
-  const [localOrgIds, setLocalOrgIds] = useState<Array<{ label: string; value: number }>>([]);
+  const [localOrgVisibility, setLocalOrgVisibility] = useState<Record<number, boolean>>({});
+  const [togglingOrgIds, setTogglingOrgIds] = useState<Set<number>>(new Set());
   const prevIsOpenRef = useRef<boolean>(false);
   const initialAffiliatedGroupsRef = useRef<string[]>([]);
-  const initialOrgIdsRef = useRef<number[]>([]);
+  const initialOrgVisibilityRef = useRef<Record<number, boolean>>();
 
   // Initialize local form data only when modal first opens (not when formData changes)
   useEffect(() => {
@@ -72,13 +72,13 @@ export default function EditOverviewModal({
       setLocalAffiliatedGroups(initialGroups);
       initialAffiliatedGroupsRef.current = affiliatedGroups.slice();
 
-      // Initialize selected orgs and snapshot initial values
-      const initialOrgs = associatedOrganizations.map((org) => ({
-        label: org.name,
-        value: org.org_id,
-      }));
-      setLocalOrgIds(initialOrgs);
-      initialOrgIdsRef.current = associatedOrganizations.map((org) => org.org_id);
+      // Initialize org visibility map and snapshot initial values
+      const visibilityMap: Record<number, boolean> = {};
+      associatedOrganizations.forEach((org) => {
+        visibilityMap[org.org_id] = org.is_public !== false;
+      });
+      setLocalOrgVisibility(visibilityMap);
+      initialOrgVisibilityRef.current = { ...visibilityMap };
     }
     prevIsOpenRef.current = isOpen;
   }, [isOpen, questions, formData, affiliatedGroups, associatedOrganizations]);
@@ -102,21 +102,14 @@ export default function EditOverviewModal({
       onSaveAffiliatedGroups(currentGroupValues);
     }
 
-    // Save org associations only if they changed
-    const currentOrgIds = localOrgIds.map((o) => o.value);
-    const orgsChanged =
-      currentOrgIds.length !== initialOrgIdsRef.current.length ||
-      currentOrgIds.some((id) => !initialOrgIdsRef.current.includes(id)) ||
-      initialOrgIdsRef.current.some((id) => !currentOrgIds.includes(id));
-    if (onSaveOrgAssociations && orgsChanged) {
-      onSaveOrgAssociations(currentOrgIds);
-    }
+    // Org visibility is updated immediately on toggle — nothing deferred here
   };
 
   const handleClose = () => {
     setLocalFormData({});
     setLocalAffiliatedGroups([]);
-    setLocalOrgIds([]);
+    setLocalOrgVisibility({});
+    setTogglingOrgIds(new Set());
     onClose();
   };
 
@@ -483,28 +476,60 @@ export default function EditOverviewModal({
       )}
 
       {/* Associated Organizations */}
-      {onSaveOrgAssociations && (
+      {associatedOrganizations.length > 0 && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">
             Associated Organizations
           </h3>
-          <Autocomplete
-            isMulti={true}
-            options={allOrgs.map((org) => ({
-              label: org.name,
-              value: org.id ?? org.org_id,
-            }))}
-            value={localOrgIds}
-            onChange={(selected) => setLocalOrgIds(selected || [])}
-            placeholder="Select organizations..."
-            fullWidth
-            menuPortalTarget={
-              typeof document !== "undefined" ? document.body : null
-            }
-            styles={{
-              menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
-            }}
-          />
+          <div className="space-y-2">
+            {associatedOrganizations.map((org) => {
+              const isVisible = localOrgVisibility[org.org_id] ?? (org.is_public !== false);
+              return (
+                <div
+                  key={org.org_id}
+                  className="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-xl border border-gray-100"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-gray-800 truncate">{org.name}</p>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0 ml-4">
+                    <span className="text-xs text-gray-500">
+                      {isVisible ? "Public" : "Private"}
+                    </span>
+                    <ToggleSwitch
+                      checked={isVisible}
+                      onChange={async () => {
+                        const newValue = !isVisible;
+                        // Optimistic update
+                        setLocalOrgVisibility((prev) => ({
+                          ...prev,
+                          [org.org_id]: newValue,
+                        }));
+                        if (!onUpdateOrgVisibility) return;
+                        setTogglingOrgIds((prev) => new Set(prev).add(org.org_id));
+                        try {
+                          await onUpdateOrgVisibility(org.org_id, newValue);
+                        } catch {
+                          // Revert on error
+                          setLocalOrgVisibility((prev) => ({
+                            ...prev,
+                            [org.org_id]: isVisible,
+                          }));
+                        } finally {
+                          setTogglingOrgIds((prev) => {
+                            const next = new Set(prev);
+                            next.delete(org.org_id);
+                            return next;
+                          });
+                        }
+                      }}
+                      disabled={!onUpdateOrgVisibility || togglingOrgIds.has(org.org_id)}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </Modal>

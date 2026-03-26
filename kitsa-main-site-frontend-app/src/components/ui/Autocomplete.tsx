@@ -24,6 +24,7 @@ interface AutocompleteProps {
   minLength?: number;
   renderOption?: (option: any) => React.ReactNode;
   menuPortalTarget?: HTMLElement | null;
+  menuPosition?: "absolute" | "fixed";
   styles?: any;
   placeholderFontSize?: string | number; // Font size for placeholder text (default: 14px)
   onMenuScrollToBottom?: () => void;
@@ -55,6 +56,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       minLength,
       renderOption,
       menuPortalTarget,
+      menuPosition,
       styles,
       placeholderFontSize = "14px",
       menuFooter,
@@ -200,6 +202,10 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
         boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
         zIndex: 20,
       }),
+      menuPortal: (provided: any) => ({
+        ...provided,
+        zIndex: 9999,
+      }),
       menuList: (provided: any) => ({
         ...provided,
         padding: "4px",
@@ -260,6 +266,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
           isLoading={loading}
           isDisabled={isDisabled}
           menuPortalTarget={menuPortalTarget}
+          menuPosition={menuPosition}
           {...otherProps}
         />
         {helperText && (

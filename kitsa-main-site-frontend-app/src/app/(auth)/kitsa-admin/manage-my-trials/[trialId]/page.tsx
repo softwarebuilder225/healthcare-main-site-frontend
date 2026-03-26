@@ -8,6 +8,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { MyTrial } from "@/types/my-trials";
 import Spin from "@/components/ui/Spin";
 import { adminGetTrialDetail, adminEditTrial } from "@/app/api/kitsa-admin/manage/my-trials";
+import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import MyTrialsForm from "@/components/ui/my-trials/MyTrialsForm";
 
 export default function KitsaManagementEditMyTrialPage() {
@@ -16,7 +17,9 @@ export default function KitsaManagementEditMyTrialPage() {
   const params = useParams();
   const { trialId } = params;
 
-  const [loading, setLoading] = useState(true);
+  const [trialLoading, setTrialLoading] = useState(true);
+  const [filterLoading, setFilterLoading] = useState(true);
+  const loading = trialLoading || filterLoading;
   const [isSaving, setIsSaving] = useState(false);
   const [changed, setChanged] = useState(false);
   const [myTrial, setMyTrial] = useState<MyTrial>({
@@ -46,7 +49,15 @@ export default function KitsaManagementEditMyTrialPage() {
   >([{ id: Date.now() }]);
 
   useEffect(() => {
-    setLoading(true);
+    agenticPlatformGeneralFilterValues({ module: "my_trials_dashboard" })
+      .catch(console.error)
+      .finally(() => {
+        setFilterLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    setTrialLoading(true);
     adminGetTrialDetail(parseInt(trialId as string))
       .then((responseData: any) => {
         setMyTrial({
@@ -76,7 +87,7 @@ export default function KitsaManagementEditMyTrialPage() {
         showErrorToast(err?.message || "Failed to fetch existing trial");
       })
       .finally(() => {
-        setLoading(false);
+        setTrialLoading(false);
       });
   }, [trialId]);
 
@@ -88,6 +99,7 @@ export default function KitsaManagementEditMyTrialPage() {
         status: myTrial.status,
         tags: myTrial.tags,
         notes: myTrial.notes,
+        trial_display_id: myTrial.trial_id,
         trial_title: myTrial.trial_title,
         conditions: myTrial.conditions,
         trial_identifiers: myTrial.trial_identifiers,

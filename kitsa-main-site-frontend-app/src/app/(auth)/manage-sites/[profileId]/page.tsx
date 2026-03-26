@@ -70,6 +70,7 @@ import {
   updateOrgSiteAssociation,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { websiteGeneralFilterValues } from "@/app/api/common";
+import { updateOrgInfo } from "@/app/api/profiles/org/info";
 import {
   getInitials,
   parseSocialProfileValue,
@@ -340,18 +341,32 @@ export default function SiteManagePage() {
     }
   };
 
-  const handleSaveOrgAssociations = async (orgIds: number[]) => {
+  const handleUpdateOrgVisibility = async (orgId: number, isPublic: boolean) => {
     if (!siteDetails?.site_id) return;
+    // Find the org so we have its profile_id
+    const org = (siteDetails?.associated_organizations || []).find(
+      (o: any) => o.org_id === orgId
+    );
+    if (!org) return;
     try {
-      await updateOrgSiteAssociation({
-        site_id: siteDetails.site_id,
-        org_ids: orgIds,
+      await updateOrgInfo({
+        org_id: orgId,
+        profile_id: org.profile_id,
+        is_profile_visible: isPublic,
       });
-      // Refetch so associated_organizations includes profile_id from the server
-      await fetchSiteDetails();
-      showSuccessToast("Associated organizations updated successfully");
+      // Sync local siteDetails so the chip reflects the new state
+      setSiteDetails((prev: any) => ({
+        ...prev,
+        associated_organizations: (prev?.associated_organizations || []).map(
+          (o: any) => (o.org_id === orgId ? { ...o, is_public: isPublic } : o)
+        ),
+      }));
+      showSuccessToast(
+        `Organization set to ${isPublic ? "Visible" : "Hidden"} successfully`
+      );
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update associated organizations.");
+      showErrorToast(error?.message || "Failed to update organization visibility.");
+      throw error; // re-throw so EditOverviewModal reverts its optimistic state
     }
   };
 
@@ -1839,8 +1854,7 @@ export default function SiteManagePage() {
                 availableAffiliatedGroups={availableAffiliatedGroups}
                 onSaveAffiliatedGroups={handleSaveAffiliatedGroups}
                 associatedOrganizations={siteDetails?.associated_organizations || []}
-                allOrgs={allOrgs}
-                onSaveOrgAssociations={handleSaveOrgAssociations}
+                onUpdateOrgVisibility={handleUpdateOrgVisibility}
               />
             )}
             {teamExpertiseGroup && (

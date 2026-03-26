@@ -24,7 +24,7 @@ interface SiteInfoHeaderProps {
   socialProfiles?: Record<string, string>;
   // Optional props for manage version
   isManagePage?: boolean;
-  onViewProfile?: () => void;
+  viewProfileHref?: string;
   onEdit?: () => void;
   onEditProfileId?: () => void;
   isVerified?: boolean;
@@ -45,7 +45,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   websiteUrl,
   socialProfiles = {},
   isManagePage = false,
-  onViewProfile,
+  viewProfileHref,
   onEdit,
   onEditProfileId,
   isVerified = false,
@@ -64,14 +64,14 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-bold text-gray-800">{orgName}</h1>
-          {isManagePage && onViewProfile && (
-            <Button
-              variant="quaternary"
-              size="small"
-              title="View Profile"
-              onClick={onViewProfile}
-              className="whitespace-nowrap shadow-md"
-            />
+          {isManagePage && viewProfileHref && (
+            <a
+              href={viewProfileHref}
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-all duration-500 ease-in-out"
+            >
+              View Profile
+            </a>
           )}
           {isManagePage && onToggleProfilePublic && (
             <div className="flex items-center gap-1.5">

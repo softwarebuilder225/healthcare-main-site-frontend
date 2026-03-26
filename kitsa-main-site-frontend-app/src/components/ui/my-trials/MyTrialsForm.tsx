@@ -28,7 +28,8 @@ export default function MyTrialsForm({
   onChangeDocFile,
   onRemoveDocFile,
   onChangeConditions,
-}: MyTrialFormProps) {
+  onFilterValuesLoaded,
+}: MyTrialFormProps & { onFilterValuesLoaded?: () => void }) {
   const [filterValues, setFilterValues] = useState<FilterValues>({
     tags: [],
     trial_identifiers: [],
@@ -46,7 +47,10 @@ export default function MyTrialsForm({
           setFilterValues(data);
         }
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => {
+        onFilterValuesLoaded?.();
+      });
   }, []);
 
   return (
