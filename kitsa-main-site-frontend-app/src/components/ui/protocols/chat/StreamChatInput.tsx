@@ -170,7 +170,7 @@ function StreamChatInput({
           disabled={disabled}
           placeholder={
             disabled
-              ? "Waiting for response…"
+              ? "Analyzing…"
               : attachedResources.length > 0
                 ? "Ask anything… (resource attached)"
                 : placeholder
