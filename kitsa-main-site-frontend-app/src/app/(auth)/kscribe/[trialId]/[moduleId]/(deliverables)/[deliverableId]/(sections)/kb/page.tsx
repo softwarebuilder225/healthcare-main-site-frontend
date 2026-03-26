@@ -522,7 +522,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
       icon: <PlusOutlined />,
       onClick: () => {
         router.push(
-          `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb/${knowledgeBaseId}/ct`
+          `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb/ct`
         );
       },
       ariaLabel: "add-clinical-trials",

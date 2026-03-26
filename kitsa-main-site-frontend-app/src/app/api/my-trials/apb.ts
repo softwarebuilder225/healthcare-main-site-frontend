@@ -1048,34 +1048,34 @@ export const deleteKnowledgeBase = async (params: {
 
 const addCtgovToKnowledgeBaseSchema = Yup.object().shape({
   nct_ids: Yup.array().of(Yup.string().required()).min(1).required(),
-  trial_id: Yup.number().required(),
-  module_id: Yup.number().required(),
-  deliverable_id: Yup.number().optional(),
-  section_id: Yup.number().optional(),
+  trialId: Yup.number().required(),
+  moduleId: Yup.number().required(),
+  deliverableId: Yup.number().optional(),
+  sectionId: Yup.number().optional(),
 });
 
 // Add CTGov trials to the Knowledge Base
 export const addCtgovToKnowledgeBase = async (params: {
   nct_ids: string[];
-  trial_id: number;
-  module_id: number;
-  deliverable_id?: number;
-  section_id?: number;
+  trialId: number;
+  moduleId: number;
+  deliverableId?: number;
+  sectionId?: number;
 }) => {
   await addCtgovToKnowledgeBaseSchema.validate(params);
 
-  const { nct_ids, trial_id, module_id, deliverable_id, section_id } = params;
+  const { nct_ids, trialId, moduleId, deliverableId, sectionId } = params;
 
   // Build query string manually so nct_ids is repeated without brackets:
   // nct_ids=NCT1&nct_ids=NCT2 (FastAPI List[str] expects this format)
   const searchParams = new URLSearchParams();
   nct_ids.forEach((id) => searchParams.append("nct_ids", id));
-  searchParams.append("trial_id", String(trial_id));
-  searchParams.append("module_id", String(module_id));
-  if (deliverable_id !== undefined)
-    searchParams.append("deliverable_id", String(deliverable_id));
-  if (section_id !== undefined)
-    searchParams.append("section_id", String(section_id));
+  searchParams.append("trial_id", String(trialId));
+  searchParams.append("module_id", String(moduleId));
+  if (deliverableId !== undefined)
+    searchParams.append("deliverable_id", String(deliverableId));
+  if (sectionId !== undefined)
+    searchParams.append("section_id", String(sectionId));
 
   const response = await apbApiClient.post(
     `/my-trials/kb/ctgov/add?${searchParams.toString()}`,
@@ -1193,10 +1193,12 @@ export const getNewDocGenerationDetail = async (
   const response = await apbApiClient.get(
     `/my-trials/generate/new/detail/${trial_id}/${deliverable_id}`,
   );
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to fetch generation detail",
-  })?.data ?? null;
+  return (
+    handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch generation detail",
+    })?.data ?? null
+  );
 };
 
 // Force-start: cancel any active job and immediately create a fresh one
@@ -1250,10 +1252,12 @@ export const enterExistingDocGeneration = async (
     `/my-trials/generate/existing/${trial_id}/${deliverable_id}`,
     {},
   );
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to enter existing-doc flow",
-  })?.data ?? null;
+  return (
+    handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to enter existing-doc flow",
+    })?.data ?? null
+  );
 };
 
 // POST /existing/start/{trial_id}/{deliverable_id}
@@ -1285,10 +1289,12 @@ export const getExistingDocGenerationDetail = async (
   const response = await apbApiClient.get(
     `/my-trials/generate/existing/detail/${trial_id}/${deliverable_id}`,
   );
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to fetch existing-doc generation detail",
-  })?.data ?? null;
+  return (
+    handleApiResponse(response, {
+      errorStatus: "error",
+      defaultErrorMessage: "Failed to fetch existing-doc generation detail",
+    })?.data ?? null
+  );
 };
 
 // ─── Shared: status by job ID ─────────────────────────────────────────────────

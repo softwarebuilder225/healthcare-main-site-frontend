@@ -71,10 +71,10 @@ const KBAddClinicalTrials = ({
 
         <div className="space-y-6 mt-4">
           <Ctgov
-            trial_id={trialId}
-            module_id={moduleId}
-            deliverable_id={deliverableId}
-            section_id={sectionId}
+            trialId={trialId}
+            moduleId={moduleId}
+            deliverableId={deliverableId}
+            sectionId={sectionId}
           />
         </div>
       </MainCard>
