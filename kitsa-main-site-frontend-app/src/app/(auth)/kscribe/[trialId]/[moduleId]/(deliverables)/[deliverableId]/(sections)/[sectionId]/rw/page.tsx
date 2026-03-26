@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
+import DocumentViewer from "@/components/ui/DocumentViewer";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
@@ -206,6 +208,13 @@ export default function ResearchWorkflowPage({
   // Resources attached to the current chat message (drag & drop)
   const [attachedResources, setAttachedResources] = useState<ResourceItem[]>([]);
 
+  // Document viewer modal (Data Hub items)
+  const [showDocViewerModal, setShowDocViewerModal] = useState(false);
+  const [selectedDocForViewer, setSelectedDocForViewer] = useState<{
+    src: string;
+    file_name?: string;
+  } | null>(null);
+
   const manuallySelectedConversationIdRef = useRef<number | null>(null); // Track manually selected conversation
   const currentConversationIdRef = useRef<number | null>(null); // Track current conversation ID
 
@@ -227,9 +236,9 @@ export default function ResearchWorkflowPage({
         id: Number(item.id),
         resourceType: "datahub",
         title: item.title || item.file_name || `Item #${item.id}`,
-        // Show source in second line; fall back to category, then generic label
         subtype: item.source || item.category || "Document",
-        date: undefined, // response has no date fields
+        date: undefined,
+        s3_url: item.s3_url || undefined,
       }));
       setDatahubResources((prev) => (append ? [...prev, ...mapped] : mapped));
       setHasMoreDatahub(total > (page + 1) * 20);
@@ -254,9 +263,10 @@ export default function ResearchWorkflowPage({
         id: item.kb_id || Number(item.id),
         resourceType: "kb",
         title: item.title || item.nct_id || `KB #${item.id}`,
-        // Show human-readable source_type label in second line
         subtype: KB_SOURCE_TYPE_LABELS[item.source_type] || item.source_type || "Knowledge Base",
         date: undefined,
+        url: item.url || undefined,
+        nct_id: item.nct_id || undefined,
       }));
       setKbResources((prev) => (append ? [...prev, ...mapped] : mapped));
       setHasMoreKb(total > (page + 1) * 20);
@@ -295,6 +305,15 @@ export default function ResearchWorkflowPage({
 
   const handleRemoveResource = useCallback((id: number, resourceType: "datahub" | "kb") => {
     setAttachedResources((prev) => prev.filter((r) => !(r.id === id && r.resourceType === resourceType)));
+  }, []);
+
+  const handleOpenDatahubItem = useCallback((item: ResourceItem) => {
+    if (!item.s3_url) return;
+    setSelectedDocForViewer({
+      src: item.s3_url,
+      file_name: item.title,
+    });
+    setShowDocViewerModal(true);
   }, []);
 
   const normalizeConversationResponse = useCallback((response: any) => {
@@ -1120,6 +1139,7 @@ export default function ResearchWorkflowPage({
             hasMoreKb={hasMoreKb}
             onLoadMoreDatahub={handleLoadMoreDatahub}
             onLoadMoreKb={handleLoadMoreKb}
+            onOpenDatahubItem={handleOpenDatahubItem}
           />
 
           {/* Main Content Area */}
@@ -1377,6 +1397,36 @@ export default function ResearchWorkflowPage({
         }
         onConfirm={handleDeleteConversation}
       />
+
+      {/* Document Viewer modal (Data Hub items) */}
+      <Modal
+        isOpen={showDocViewerModal}
+        onClose={() => { setShowDocViewerModal(false); setSelectedDocForViewer(null); }}
+        title="Document Viewer"
+        size="xl"
+        footer={
+          <div className="flex justify-end">
+            <Button
+              variant="primary"
+              title="Close"
+              onClick={() => { setShowDocViewerModal(false); setSelectedDocForViewer(null); }}
+              className="px-6 py-2"
+            />
+          </div>
+        }
+      >
+        <div className="px-6 py-6">
+          {selectedDocForViewer && (
+            <DocumentViewer
+              src={selectedDocForViewer.src}
+              fileName={selectedDocForViewer.file_name}
+              className="w-full"
+              showPreview={true}
+              compact={true}
+            />
+          )}
+        </div>
+      </Modal>
 
       {/* Feedback Modal */}
       {showFeedbackModal && (

@@ -9,7 +9,7 @@ import { myTrialsDetail } from "@/app/api/my-protocols";
 
 // ===========================|| MY TRIAL - DELIVERABLE - SECTION - KNOWLEDGE BASE - ADD (CLINICALTRIALS.GOV ONLY) ||=========================== //
 
-const MyTrialDeliverableSectionKnowledgeBaseAddClinicalTrials = ({
+const KBAddClinicalTrials = ({
   params,
 }: {
   params: {
@@ -82,5 +82,5 @@ const MyTrialDeliverableSectionKnowledgeBaseAddClinicalTrials = ({
   );
 };
 
-export default MyTrialDeliverableSectionKnowledgeBaseAddClinicalTrials;
+export default KBAddClinicalTrials;
 
