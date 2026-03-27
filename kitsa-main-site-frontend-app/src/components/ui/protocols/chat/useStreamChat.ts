@@ -407,6 +407,7 @@ export function useStreamChat({
       };
 
       genSub("generation_started", () => {
+        setIsProcessing(true);
         const isExisting = ga === GENERATE_EXISTING_ACTION;
         setGenerationState((prev) => ({
           ...IDLE_GENERATION_STATE,
@@ -436,6 +437,8 @@ export function useStreamChat({
       });
 
       genSub("generation_stage_start", (data) => {
+        // Guard: re-locks input if browser was refreshed mid-generation
+        setIsProcessing(true);
         if (data.stage === "section_generation" && data.section_name) {
           // Update / add section inside "building" stage
           updateGenStage("building", (s) => {
@@ -515,6 +518,7 @@ export function useStreamChat({
       });
 
       genSub("awaiting_user", (data) => {
+        setIsProcessing(true);
         setGenerationState((prev) => ({
           ...prev,
           status: "awaiting_user",
@@ -524,6 +528,7 @@ export function useStreamChat({
       });
 
       genSub("generation_question", (data) => {
+        setIsProcessing(true);
         setGenerationState((prev) => ({
           ...prev,
           status: "awaiting_user",
@@ -533,6 +538,7 @@ export function useStreamChat({
       });
 
       genSub("generation_complete", (data) => {
+        setIsProcessing(false);
         setGenerationState((prev) => ({
           ...prev,
           status: "complete",
@@ -550,6 +556,7 @@ export function useStreamChat({
       });
 
       genSub("generation_error", (data) => {
+        setIsProcessing(false);
         setGenerationState((prev) => ({
           ...prev,
           status: "error",
