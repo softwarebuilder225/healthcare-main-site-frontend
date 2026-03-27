@@ -993,41 +993,52 @@ export default function SiteManagePage() {
     }
   };
 
-  const handleAddOrUpdateMember = async (memberData: PrivateContact) => {
+  const handleAddOrUpdateMember = async (memberData: PrivateContact | PrivateContact[]) => {
     try {
       setModalLoading(true);
       if (editingMember) {
+        const data = memberData as PrivateContact;
         await updateSiteTeamMember(String(profileId), editingMember.id, {
-          first_name: memberData.first_name,
-          last_name: memberData.last_name,
-          email: memberData.email,
-          role: memberData.role,
-          phone: memberData.phone,
-          mobile_phone: memberData.mobile_phone,
-          title: memberData.title,
-          department: memberData.department,
-          job_title: memberData.job_title,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          email: data.email,
+          role: data.role,
+          phone: data.phone,
+          title: data.title,
+          department: data.department,
+          credentials: data.credentials,
+          notes: data.notes,
         });
+        showSuccessToast("Team member updated successfully!");
       } else {
-        await createSiteTeamMember({
-          profile_id: String(profileId),
-          first_name: memberData.first_name,
-          last_name: memberData.last_name,
-          middle_name: memberData.middle_name,
-          email: memberData.email,
-          role: memberData.role,
-          phone: memberData.phone,
-          mobile_phone: memberData.mobile_phone,
-          title: memberData.title,
-          department: memberData.department,
-          job_title: memberData.job_title,
+        const members = Array.isArray(memberData) ? memberData : [memberData];
+        const toPayload = (m: PrivateContact) => ({
+          first_name: m.first_name,
+          last_name: m.last_name,
+          role: m.role,
+          email: m.email || undefined,
+          phone: m.phone || undefined,
+          title: m.title || undefined,
+          department: m.department || undefined,
+          credentials: m.credentials,
+          notes: m.notes || undefined,
         });
+        await createSiteTeamMember(
+          members.length === 1
+            ? { profile_id: String(profileId), ...toPayload(members[0]) }
+            : { profile_id: String(profileId), members: members.map(toPayload) }
+        );
+        showSuccessToast(
+          members.length === 1
+            ? "Team member added successfully!"
+            : `${members.length} team members added successfully!`
+        );
       }
       await fetchPrivateContacts();
       setIsPrivateMemberModalOpen(false);
       setEditingMember(null);
     } catch (error: any) {
-      console.log(error?.message || "Failed to save team member.");
+      showErrorToast(error?.message || "Failed to save team member.");
     } finally {
       setModalLoading(false);
     }

@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Building2 } from "lucide-react";
 import { EnvironmentOutlined } from "@ant-design/icons";
 
@@ -57,6 +57,7 @@ export default function SitesList({
   className = "",
   showVisibilityToggle = true,
 }: SitesListProps) {
+  const router = useRouter();
   const [togglingSites, setTogglingSites] = useState<Set<string>>(new Set());
   const [sitesVisibility, setSitesVisibility] = useState<
     Record<string, boolean>
@@ -165,42 +166,35 @@ export default function SitesList({
           const isToggling = togglingSites.has(site.profile_id);
 
           return (
-            <div
+            <a
               key={site.id}
-              className="flex items-center gap-4 py-4 px-2 hover:bg-gray-50 transition-colors rounded-xl cursor-pointer"
+              href={getSiteHref(site.profile_id)}
+              onClick={(e) => {
+                e.preventDefault();
+                router.push(getSiteHref(site.profile_id));
+              }}
+              className="relative flex items-center gap-4 py-4 px-2 hover:bg-gray-50 transition-colors rounded-xl cursor-pointer"
             >
               <div className="flex-shrink-0">
-                <Link
-                  href={getSiteHref(site.profile_id)}
-                  target={linkTarget}
-                  rel={linkRel}
-                  className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center hover:bg-blue-200 transition-colors"
-                >
+                <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
                   <Building2 size={20} className="text-blue-600" />
-                </Link>
+                </div>
               </div>
 
               {/* Site Name */}
               <div className="flex-1 min-w-0">
-                <Link
-                  href={getSiteHref(site.profile_id)}
-                  target={linkTarget}
-                  rel={linkRel}
-                  className="text-base font-medium text-gray-800 hover:text-blue-600 hover:underline"
-                >
+                <p className="text-base font-medium text-gray-800">
                   {siteName}
-                </Link>
+                </p>
                 {/* Location */}
-                <div className="flex-1 min-w-0">
-                  {address ? (
-                    <p className="text-sm text-gray-500">
-                      <EnvironmentOutlined className="text-gray-500 pr-2" />
-                      {address}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-gray-500">No location</p>
-                  )}
-                </div>
+                {address ? (
+                  <p className="text-sm text-gray-500">
+                    <EnvironmentOutlined className="text-gray-500 pr-2" />
+                    {address}
+                  </p>
+                ) : (
+                  <p className="text-sm text-gray-500">No location</p>
+                )}
               </div>
 
               {/* Trial Count */}
@@ -216,7 +210,10 @@ export default function SitesList({
 
               {/* Visibility Toggle */}
               {showVisibilityToggle && (
-                <div className="flex-shrink-0">
+                <div
+                  className="flex-shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <ToggleSwitch
                     checked={
                       sitesVisibility[site.profile_id] ??
@@ -228,7 +225,7 @@ export default function SitesList({
                   />
                 </div>
               )}
-            </div>
+            </a>
           );
         })}
       </div>
