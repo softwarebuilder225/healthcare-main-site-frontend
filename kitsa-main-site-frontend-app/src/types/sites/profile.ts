@@ -27,6 +27,7 @@ export interface PrivateContact {
   role: string;
   job_title: string | null;
   is_active: boolean;
+  credentials?: string[];
   qualifications: Record<string, any>;
   social_profiles: Record<string, any>;
   cv_url: string | null;

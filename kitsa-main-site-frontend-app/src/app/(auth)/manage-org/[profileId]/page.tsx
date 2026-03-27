@@ -1217,7 +1217,6 @@ export default function ManageOrgProfilePage() {
             sites={orgSites}
             isLoading={isLoadingSites}
             getSiteHref={(profileId) => `/manage-sites/${profileId}`}
-            linkTarget="_blank"
             linkRel="noopener noreferrer"
             onToggleVisibility={async (profileId, isVisible) => {
               // Placeholder API call - to be replaced with actual API

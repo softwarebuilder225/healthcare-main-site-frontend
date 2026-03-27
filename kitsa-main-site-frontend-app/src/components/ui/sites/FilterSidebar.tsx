@@ -517,7 +517,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           {/* Regular filter fields */}
           {DEFAULT_FILTERS.filter((f) => {
             // Exclude organizationId, siteGroups, and affiliatedGroups when not kitsa
-            const excludeKeys: string[] = !isKitsa ? ["organizationId", "siteGroups", "affiliatedGroups"] : [];
+            const excludeKeys: string[] = !isKitsa ? ["organizationId", "siteGroups"] : [];
             // Only show Recruitment Status when an NCT ID has been entered
             if (!filterState.nctID) excludeKeys.push("recruitmentStatus");
             return !excludeKeys.includes(f.key);
@@ -555,7 +555,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   menuPortalTarget={typeof document !== "undefined" ? document.body : undefined}
                   menuPosition="fixed"
                 />
-              ) : field.key === "affiliatedGroups" && isKitsa ? (
+              ) : field.key === "affiliatedGroups" ? (
                 <Autocomplete
                   value={selectedAffiliatedGroups}
                   onChange={handleAffiliatedGroupsChange}
@@ -682,9 +682,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     isLoadingAffiliatedGroups,
     handleAffiliatedGroupsChange,
     selectedCountries,
-    countries,    selectedRecruitmentStatus,
+    countries, selectedRecruitmentStatus,
     recruitmentStatuses,
-    isLoadingRecruitmentStatuses,    isFiltersLoading,
+    isLoadingRecruitmentStatuses, isFiltersLoading,
     onReset,
     onApply,
     updateFilterState,

@@ -224,7 +224,18 @@ export default function ListViewPage() {
     const initializeData = async () => {
       updateLoadingState(true, "initial", "Loading sites...");
       try {
-        await fetchSites(false, 1);
+        // Always read URL params client-side to avoid SSR hydration mismatch
+        // (useState initializer may have run on the server where window is undefined)
+        let initialFilter = filterState;
+        if (typeof window !== "undefined") {
+          const urlParams = new URLSearchParams(window.location.search);
+          if (hasUrlFilters(urlParams)) {
+            const urlFilters = urlParamsToFilterState(urlParams);
+            initialFilter = { ...DEFAULT_FILTER_STATE, ...urlFilters };
+            setFilterState(initialFilter);
+          }
+        }
+        await fetchSites(false, 1, initialFilter);
       } catch (error) {
         console.error("Error initializing data: " + error);
       } finally {
@@ -248,8 +259,9 @@ export default function ListViewPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchSites = async (isReset: boolean, page: number) => {
+  const fetchSites = async (isReset: boolean, page: number, filterOverride?: FilterState) => {
     try {
+      const currentFilter = filterOverride ?? filterState;
       type PayloadType = {
         conditions?: string;
         sponsors?: string;
@@ -269,15 +281,15 @@ export default function ListViewPage() {
       const payload: PayloadType = isReset
         ? {}
         : {
-          conditions: filterState.condition || undefined,
-          sponsors: filterState.sponsor || undefined,
-          facility_name: filterState.facilityName || undefined,
-          nct_id: filterState.nctID || undefined,
-          org_id: filterState.organizationId || undefined,
-          site_tags: filterState.siteGroups?.length ? filterState.siteGroups : undefined,
-          affiliated_groups: filterState.affiliatedGroups?.length ? filterState.affiliatedGroups : undefined,
-          country: filterState.country?.length ? filterState.country.join(",") : undefined,
-          recruit_status: filterState.recruitmentStatus || undefined,
+          conditions: currentFilter.condition || undefined,
+          sponsors: currentFilter.sponsor || undefined,
+          facility_name: currentFilter.facilityName || undefined,
+          nct_id: currentFilter.nctID || undefined,
+          org_id: currentFilter.organizationId || undefined,
+          site_tags: currentFilter.siteGroups?.length ? currentFilter.siteGroups : undefined,
+          affiliated_groups: currentFilter.affiliatedGroups?.length ? currentFilter.affiliatedGroups : undefined,
+          country: currentFilter.country?.length ? currentFilter.country.join(",") : undefined,
+          recruit_status: currentFilter.recruitmentStatus || undefined,
         };
 
       // Get bounds from localStorage, but only if URL has map position (x, y, z)
@@ -453,22 +465,18 @@ export default function ListViewPage() {
             ) : (
               <div className="space-y-3">
                 {data.map((site) => (
-                  <div
+                  <a
                     key={site.id}
-                    className="block bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 relative"
+                    href={`/s/${site.profile_id}`}
+                    onClick={(e) => { e.preventDefault(); router.push(`/s/${site.profile_id}`); }}
+                    className="block bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 relative cursor-pointer hover:border-[#BDBDBD] hover:shadow-md transition-all"
                   >
                     {/* Cards stack vertically on < 1024px, row layout on desktop */}
                     <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
                       {/* Part 1: Name + Location (40% on desktop) */}
                       <div className="lg:w-[40%] w-full min-w-0">
                         <h2 className="text-[#262626] text-sm font-semibold line-clamp-2 lg:truncate">
-                          <a
-                            href={`/s/${site.profile_id}`}
-                            rel="noopener noreferrer"
-                            className="hover:underline hover:text-[#1677FF]"
-                          >
-                            {site.name || site.profile_id}
-                          </a>
+                          {site.name || site.profile_id}
                         </h2>
                         <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
                           <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
@@ -556,6 +564,7 @@ export default function ListViewPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
+                            e.preventDefault();
                             toggleFavorite(site, site.is_saved || false);
                           }}
                           className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
@@ -579,9 +588,12 @@ export default function ListViewPage() {
                           )}
                         </button>
                         {/* View Details Arrow */}
-                        <a
-                          href={`/s/${site.profile_id}`}
-                          rel="noopener noreferrer"
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            router.push(`/s/${site.profile_id}`);
+                          }}
                           className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
                           aria-label="View site details"
                         >
@@ -591,10 +603,10 @@ export default function ListViewPage() {
                             height="20"
                             color="#9CA3AF"
                           />
-                        </a>
+                        </button>
                       </div>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
             )}

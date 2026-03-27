@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { useRouter } from "next/navigation";
 import { EditOutlined } from "@ant-design/icons";
 import { Activity } from "lucide-react";
 
@@ -28,6 +31,8 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   affiliatedGroups = [],
   associatedOrganizations = [],
 }) => {
+  const router = useRouter();
+
   const baseStyles =
     "flex flex-col gap-1 rounded-[12px] bg-white p-4 relative border border-solid border-[#DDDDDD] shadow-md";
 
@@ -112,7 +117,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
                 <a
                   key={idx}
                   href={`/l?ag=${encodeURIComponent(group)}`}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => { e.stopPropagation(); e.preventDefault(); router.push(`/l?ag=${encodeURIComponent(group)}`); }}
                   className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
                 >
                   {group}
@@ -140,7 +145,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     e.preventDefault();
-                    window.location.href = `/o/${org.profile_id}`;
+                    router.push(`/o/${org.profile_id}`);
                   }}
                   className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
                 >
