@@ -137,8 +137,8 @@ function StreamChatPanel({
 
   const [inputPrefill, setInputPrefill] = useState<string | undefined>();
 
-  const handleSend = (content: string) => {
-    sendMessage(content);
+  const handleSend = (content: string, datahubIds: number[], kbIds: number[]) => {
+    sendMessage(content, datahubIds, kbIds);
   };
 
   const handleFollowUp = (q: string) => {

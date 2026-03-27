@@ -579,7 +579,7 @@ export function useStreamChat({
   // ── Send chat message ───────────────────────────────────────────────────────
 
   const sendMessage = useCallback(
-    (content: string): boolean => {
+    (content: string, datahubIds: number[] = [], kbIds: number[] = []): boolean => {
       if (!content.trim() || isProcessing) return false;
 
       const userMsg: UserMessage = {
@@ -612,6 +612,8 @@ export function useStreamChat({
         deliverable_id: deliverableId,
         section_id: sectionId,
         metadata: {},
+        ...(datahubIds.length > 0 && { data_hub_ids: datahubIds }),
+        ...(kbIds.length > 0 && { kb_ids: kbIds }),
       });
     },
     [chatAction, conversationId, deliverableId, sectionId, isProcessing],
