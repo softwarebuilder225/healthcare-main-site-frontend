@@ -1023,11 +1023,10 @@ export default function SiteManagePage() {
           credentials: m.credentials,
           notes: m.notes || undefined,
         });
-        await createSiteTeamMember(
-          members.length === 1
-            ? { profile_id: String(profileId), ...toPayload(members[0]) }
-            : { profile_id: String(profileId), members: members.map(toPayload) }
-        );
+        await createSiteTeamMember({
+          profile_id: String(profileId),
+          members: members.map(toPayload),
+        });
         showSuccessToast(
           members.length === 1
             ? "Team member added successfully!"
