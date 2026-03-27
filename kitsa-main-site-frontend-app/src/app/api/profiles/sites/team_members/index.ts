@@ -28,29 +28,7 @@ interface MemberInputData {
 
 interface CreateSiteTeamMemberData {
   profile_id: string;
-  // Single mode — required when members is not provided
-  first_name?: string;
-  last_name?: string;
-  role?: string;
-  middle_name?: string | null;
-  title?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  mobile_phone?: string | null;
-  department?: string | null;
-  job_title?: string | null;
-  is_active?: boolean;
-  credentials?: string[];
-  qualifications?: Record<string, any>;
-  social_profiles?: Record<string, any>;
-  cv_url?: string | null;
-  cv_filename?: string | null;
-  cv_info?: string[];
-  tags?: string[];
-  notes?: string | null;
-  external_references?: Record<string, any>;
-  // Bulk mode
-  members?: MemberInputData[];
+  members: MemberInputData[];
 }
 
 interface UpdateSiteTeamMemberData {
@@ -178,21 +156,12 @@ export const getSiteTeamMembers = async (data: { profile_id: string }) => {
 // Create Site Team Member
 export const createSiteTeamMember = async (data: CreateSiteTeamMemberData) => {
   try {
-    const { profile_id, members, ...singlePayload } = data;
-    let response;
-    if (members && members.length > 0) {
-      await CreateSiteTeamMemberBulkSchema.validate({ profile_id, members });
-      response = await apiClient.post(
-        `/profile/sites/${profile_id}/team-members`,
-        { members }
-      );
-    } else {
-      await CreateSiteTeamMemberSchema.validate(data);
-      response = await apiClient.post(
-        `/profile/sites/${profile_id}/team-members`,
-        singlePayload
-      );
-    }
+    const { profile_id, members } = data;
+    await CreateSiteTeamMemberBulkSchema.validate({ profile_id, members });
+    const response = await apiClient.post(
+      `/profile/sites/${profile_id}/team-members`,
+      { members }
+    );
     return handleApiResponse(response, {
       defaultErrorMessage: "Failed to create site team member",
     });
