@@ -210,9 +210,35 @@ export function useStreamChat({
       unsubs.push(websocketService.on(action, type, handler));
     };
 
+    /**
+     * Like `sub`, but ignores events that belong to a different panel.
+     * The backend echoes deliverable_id / section_id / conversation_id on most
+     * events so we can discriminate between concurrent panels on the same socket.
+     *
+     * Priority:
+     *  1. conversation_id  — most specific, used when both sides have it
+     *  2. deliverable_id   — must match when present in the event
+     *  3. section_id       — must match when both sides have it and event has it
+     */
+    const chatSub = (type: string, handler: (d: any) => void) => {
+      sub(chatAction, type, (data) => {
+        if (conversationId !== undefined && data.conversation_id !== undefined) {
+          // Most specific: match by conversation
+          if (data.conversation_id !== conversationId) return;
+        } else {
+          if (data.deliverable_id !== undefined && data.deliverable_id !== deliverableId) return;
+          // If the event has a section_id it must match ours exactly.
+          // This prevents a gd panel (sectionId=undefined) from receiving
+          // events that belong to a /rw panel (sectionId=2).
+          if (data.section_id !== undefined && data.section_id !== sectionId) return;
+        }
+        handler(data);
+      });
+    };
+
     // ── Chat stream ───────────────────────────────────────────────────────────
 
-    sub(chatAction, "status", (data) => {
+    chatSub("status", (data) => {
       if (data.message === "processing") {
         setIsProcessing(true);
         // Reset buffers for fresh turn
@@ -233,15 +259,15 @@ export function useStreamChat({
       }
     });
 
-    sub(chatAction, "RUN_STARTED", () => setIsProcessing(true));
+    chatSub("RUN_STARTED", () => setIsProcessing(true));
 
-    sub(chatAction, "RUN_FINISHED", () => {
+    chatSub("RUN_FINISHED", () => {
       setIsProcessing(false);
       setItems((prev) => prev.filter((i) => i.kind !== "processing"));
     });
 
     // Thinking accumulation — live update on processing item
-    sub(chatAction, "THINKING_TEXT_MESSAGE_CONTENT", (data) => {
+    chatSub("THINKING_TEXT_MESSAGE_CONTENT", (data) => {
       // Guard: if browser was refreshed mid-stream, re-lock the input
       setIsProcessing(true);
       thinkingBufferRef.current += data.delta || "";
@@ -251,7 +277,7 @@ export function useStreamChat({
       }));
     });
 
-    sub(chatAction, "THINKING_END", () => {
+    chatSub("THINKING_END", () => {
       setIsProcessing(true);
       const content = thinkingBufferRef.current.trim();
       thinkingBufferRef.current = "";
@@ -265,7 +291,7 @@ export function useStreamChat({
     });
 
     // Tool call events — accumulate in processing item + refs
-    sub(chatAction, "TOOL_CALL_START", (data) => {
+    chatSub("TOOL_CALL_START", (data) => {
       if (
         !data.toolCallId ||
         data.toolCallName === "display_follow_up_questions"
@@ -288,7 +314,7 @@ export function useStreamChat({
       }));
     });
 
-    sub(chatAction, "TOOL_CALL_ARGS", (data) => {
+    chatSub("TOOL_CALL_ARGS", (data) => {
       if (!data.toolCallId) return;
       setIsProcessing(true);
       const prev = toolQueryBufRef.current.get(data.toolCallId) || "";
@@ -302,7 +328,7 @@ export function useStreamChat({
       }));
     });
 
-    sub(chatAction, "TOOL_CALL_RESULT", (data) => {
+    chatSub("TOOL_CALL_RESULT", (data) => {
       if (!data.toolCallId) return;
       setIsProcessing(true);
       const query = toolQueryBufRef.current.get(data.toolCallId) || "";
@@ -324,7 +350,7 @@ export function useStreamChat({
 
     // Text message start — promote processing → streaming agent message
     // Guard: also re-locks the input if the page was refreshed mid-stream
-    sub(chatAction, "TEXT_MESSAGE_START", (data) => {
+    chatSub("TEXT_MESSAGE_START", (data) => {
       setIsProcessing(true);
       const messageId = data.messageId || `msg-${Date.now()}`;
       const thinkingBlocks = [...pendingThinkingBlocksRef.current];
@@ -356,7 +382,7 @@ export function useStreamChat({
       });
     });
 
-    sub(chatAction, "TEXT_MESSAGE_CONTENT", (data) => {
+    chatSub("TEXT_MESSAGE_CONTENT", (data) => {
       const delta = data.delta || "";
       if (!delta) return;
       // Guard: covers the case where refresh happens after TEXT_MESSAGE_START
@@ -367,11 +393,11 @@ export function useStreamChat({
       }));
     });
 
-    sub(chatAction, "TEXT_MESSAGE_END", () => {
+    chatSub("TEXT_MESSAGE_END", () => {
       updateLastAgentMessage((msg) => ({ ...msg, isStreaming: false }));
     });
 
-    sub(chatAction, "done", (data) => {
+    chatSub("done", (data) => {
       setIsProcessing(false);
       setItems((prev) => {
         const filtered = prev.filter((i) => i.kind !== "processing");
@@ -391,7 +417,7 @@ export function useStreamChat({
       });
     });
 
-    sub(chatAction, "error", () => {
+    chatSub("error", () => {
       setIsProcessing(false);
       setItems((prev) => prev.filter((i) => i.kind !== "processing"));
     });
@@ -569,6 +595,7 @@ export function useStreamChat({
   }, [
     chatAction,
     generateAction,
+    conversationId,
     deliverableId,
     sectionId,
     updateProcessingItem,
@@ -579,7 +606,7 @@ export function useStreamChat({
   // ── Send chat message ───────────────────────────────────────────────────────
 
   const sendMessage = useCallback(
-    (content: string): boolean => {
+    (content: string, datahubIds: number[] = [], kbIds: number[] = []): boolean => {
       if (!content.trim() || isProcessing) return false;
 
       const userMsg: UserMessage = {
@@ -612,6 +639,8 @@ export function useStreamChat({
         deliverable_id: deliverableId,
         section_id: sectionId,
         metadata: {},
+        ...(datahubIds.length > 0 && { data_hub_ids: datahubIds }),
+        ...(kbIds.length > 0 && { kb_ids: kbIds }),
       });
     },
     [chatAction, conversationId, deliverableId, sectionId, isProcessing],

@@ -2,7 +2,7 @@ import React, { memo, useEffect, useRef, useState } from "react";
 import type { ResourceItem } from "@/types/chat-resources";
 
 interface Props {
-  onSend: (content: string) => void;
+  onSend: (content: string, datahubIds: number[], kbIds: number[]) => void;
   disabled?: boolean;
   placeholder?: string;
   /** Resources attached to the next message (drag & drop from sidebar). */
@@ -50,7 +50,13 @@ function StreamChatInput({
   const handleSend = () => {
     const trimmed = value.trim();
     if (!trimmed || disabled) return;
-    onSend(trimmed);
+    const datahubIds = attachedResources
+      .filter((r) => r.resourceType === "datahub")
+      .map((r) => r.id);
+    const kbIds = attachedResources
+      .filter((r) => r.resourceType === "kb")
+      .map((r) => r.id);
+    onSend(trimmed, datahubIds, kbIds);
     setValue("");
     onAfterSend?.();
     if (textareaRef.current) textareaRef.current.style.height = "auto";
