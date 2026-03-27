@@ -42,54 +42,40 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
       setLoading(true);
       setIsPaginationLoading(isPagination);
       try {
-        const payload: {
-          conditions?: string;
-          sponsors?: string;
-          facility_name?: string;
-          nct_id?: string;
-          org_id?: string | number;
-          site_tags?: string;
-          affiliated_groups?: string;
-          west?: number;
-          south?: number;
-          east?: number;
-          north?: number;
-          country?: string;
-          recruit_status?: string;
-        } = {
-          conditions: filterState.condition || "",
-          sponsors: filterState.sponsor || "",
-          facility_name: filterState.facilityName || "",
-          nct_id: filterState.nctID || "",
-          org_id: filterState.organizationId || "",
-          site_tags: filterState.siteGroups?.join(",") || "",
-          affiliated_groups: filterState.affiliatedGroups?.join(",") || "",
-          country: filterState.country?.join(",") || "",
-          recruit_status: filterState.recruitmentStatus || undefined,
-        };
-
-        // Add map bounds if available
-        if (
-          mapBounds?.west &&
-          mapBounds?.south &&
-          mapBounds?.east &&
-          mapBounds?.north
-        ) {
-          payload.west = mapBounds.west;
-          payload.south = mapBounds.south;
-          payload.east = mapBounds.east;
-          payload.north = mapBounds.north;
-        }
-
-        const responseData = await getSiteList({
+        // Build payload with only defined/non-empty values so empty strings
+        // don't leak into the API request as spurious filter params.
+        const apiPayload: Parameters<typeof getSiteList>[0] = {
           page: page - 1,
           limit: pagination.pageSize,
-          ...{
-            ...payload,
-            org_id:
-              payload.org_id !== undefined ? String(payload.org_id) : undefined,
-          },
-        });
+        };
+
+        if (filterState.condition) apiPayload.conditions = filterState.condition;
+        if (filterState.sponsor) apiPayload.sponsors = filterState.sponsor;
+        if (filterState.facilityName) apiPayload.facility_name = filterState.facilityName;
+        if (filterState.nctID) apiPayload.nct_id = filterState.nctID;
+        if (filterState.organizationId) apiPayload.org_id = String(filterState.organizationId);
+        if (filterState.recruitmentStatus) apiPayload.recruit_status = filterState.recruitmentStatus;
+
+        // Array params — passed as string[] so getSiteList sends repeated keys
+        // (e.g. site_tags=tagA&site_tags=tagB) which FastAPI List[str] expects.
+        if (filterState.siteGroups?.length) apiPayload.site_tags = filterState.siteGroups;
+        if (filterState.affiliatedGroups?.length) apiPayload.affiliated_groups = filterState.affiliatedGroups;
+        if (filterState.country?.length) apiPayload.country = filterState.country.join(",");
+
+        // Add map bounds if all four coordinates are available
+        if (
+          mapBounds?.west !== undefined &&
+          mapBounds?.south !== undefined &&
+          mapBounds?.east !== undefined &&
+          mapBounds?.north !== undefined
+        ) {
+          apiPayload.west = mapBounds.west;
+          apiPayload.south = mapBounds.south;
+          apiPayload.east = mapBounds.east;
+          apiPayload.north = mapBounds.north;
+        }
+
+        const responseData = await getSiteList(apiPayload);
 
         if (responseData.status === "error") {
           console.error(responseData.message || "Failed to fetch sites.");

@@ -17,8 +17,8 @@ const GetSiteListSchema = Yup.object().shape({
   zip: Yup.string().optional(),
   country: Yup.string().optional(),
   org_id: Yup.string().optional(),
-  site_tags: Yup.string().optional(),
-  affiliated_groups: Yup.string().optional(),
+  site_tags: Yup.array().of(Yup.string()).optional(),
+  affiliated_groups: Yup.array().of(Yup.string()).optional(),
   recruit_status: Yup.string().optional(),
   west: Yup.number().optional(),
   south: Yup.number().optional(),
@@ -38,50 +38,51 @@ export const getSiteList = async (
   try {
     await GetSiteListSchema.validate(data);
 
-    // Build query parameters with defaults
-    const params: Record<string, string | number> = {
-      page: data.page ?? 0,
-      limit: data.limit ?? 20,
-      sort_by: data.sort_by ?? "name",
-      sort_dir: data.sort_dir ?? "asc",
-    };
+    // Use URLSearchParams so array fields are sent as repeated keys
+    // (e.g. affiliated_groups=camp&affiliated_groups=devid)
+    // which FastAPI correctly parses as List[str].
+    // Axios default array serialization adds brackets (field[]=val) which FastAPI does NOT recognise.
+    const urlParams = new URLSearchParams();
 
-    // Add optional filter parameters if they exist
-    if (data.nlq) params.nlq = data.nlq;
-    if (data.conditions) params.conditions = data.conditions;
-    if (data.sponsors) params.sponsors = data.sponsors;
-    if (data.facility_name) params.facility_name = data.facility_name;
-    if (data.nct_id) params.nct_id = data.nct_id;
-    if (data.profile_id) params.profile_id = data.profile_id;
-    if (data.kitsa_id) params.kitsa_id = data.kitsa_id;
-    if (data.city) params.city = data.city;
-    if (data.state) params.state = data.state;
-    if (data.zip) params.zip = data.zip;
-    if (data.country) params.country = data.country;
-    if (data.org_id) params.org_id = data.org_id;
-    if (data.site_tags) params.site_tags = data.site_tags;
-    if (data.affiliated_groups) params.affiliated_groups = data.affiliated_groups;
-    if (data.recruit_status) params.recruit_status = data.recruit_status;
+    urlParams.set("page", String(data.page ?? 0));
+    urlParams.set("limit", String(data.limit ?? 20));
+    urlParams.set("sort_by", data.sort_by ?? "name");
+    urlParams.set("sort_dir", data.sort_dir ?? "asc");
 
-    // Add map coordinates if all bounds are provided
-    if (
-      data.west !== undefined &&
-      data.south !== undefined &&
-      data.east !== undefined &&
-      data.north !== undefined
-    ) {
-      params.west = data.west;
-      params.south = data.south;
-      params.east = data.east;
-      params.north = data.north;
+    // Scalar optional params
+    if (data.nlq) urlParams.set("nlq", data.nlq);
+    if (data.conditions) urlParams.set("conditions", data.conditions);
+    if (data.sponsors) urlParams.set("sponsors", data.sponsors);
+    if (data.facility_name) urlParams.set("facility_name", data.facility_name);
+    if (data.nct_id) urlParams.set("nct_id", data.nct_id);
+    if (data.profile_id) urlParams.set("profile_id", data.profile_id);
+    if (data.kitsa_id) urlParams.set("kitsa_id", data.kitsa_id);
+    if (data.city) urlParams.set("city", data.city);
+    if (data.state) urlParams.set("state", data.state);
+    if (data.zip) urlParams.set("zip", data.zip);
+    if (data.country) urlParams.set("country", data.country);
+    if (data.org_id) urlParams.set("org_id", data.org_id);
+    if (data.recruit_status) urlParams.set("recruit_status", data.recruit_status);
+
+    // Array params — each value appended as its own repeated key
+    if (data.site_tags?.length) {
+      data.site_tags.forEach((tag) => urlParams.append("site_tags", tag));
+    }
+    if (data.affiliated_groups?.length) {
+      data.affiliated_groups.forEach((group) =>
+        urlParams.append("affiliated_groups", group)
+      );
     }
 
-    console.log('data', data);
-    console.log('params', params);
+    // Map bounds — only sent when all four are provided
+    if (data.west !== undefined) urlParams.set("west", String(data.west));
+    if (data.south !== undefined) urlParams.set("south", String(data.south));
+    if (data.east !== undefined) urlParams.set("east", String(data.east));
+    if (data.north !== undefined) urlParams.set("north", String(data.north));
 
-    const response = await apiClient.get("/site/site_list_table", {
-      params,
-    });
+    const response = await apiClient.get(
+      `/site/site_list_table?${urlParams.toString()}`
+    );
     const responseData = handleApiResponse<SiteListResponse>(response, {
       skipDataStatusCheck: true,
       defaultErrorMessage: "Failed to fetch site list data",
