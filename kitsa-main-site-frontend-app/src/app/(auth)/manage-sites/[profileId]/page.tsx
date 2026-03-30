@@ -41,6 +41,7 @@ import {
   getSiteInfo,
   updateSiteContact,
   updateSiteProfileId,
+  toggleOrgAssociationIsPublic,
 } from "@/app/api/profiles/sites/info";
 import {
   getSitePhotos,
@@ -70,7 +71,6 @@ import {
   updateOrgSiteAssociation,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { websiteGeneralFilterValues } from "@/app/api/common";
-import { updateOrgInfo } from "@/app/api/profiles/org/info";
 import {
   getInitials,
   parseSocialProfileValue,
@@ -349,10 +349,10 @@ export default function SiteManagePage() {
     );
     if (!org) return;
     try {
-      await updateOrgInfo({
+      await toggleOrgAssociationIsPublic({
+        profile_id: String(profileId),
         org_id: orgId,
-        profile_id: org.profile_id,
-        is_profile_visible: isPublic,
+        is_public: isPublic,
       });
       // Sync local siteDetails so the chip reflects the new state
       setSiteDetails((prev: any) => ({
@@ -1384,7 +1384,7 @@ export default function SiteManagePage() {
               isManagePage={true}
               isVerified={isVerified}
               onViewProfile={() => {
-                window.open(`/s/${profileId}`, "_blank");
+                window.open(`/s/${profileId}`);
               }}
               onEdit={() => setIsProfileInfoModalOpen(true)}
               onEditProfileId={() => setIsProfileIdModalOpen(true)}

@@ -37,6 +37,12 @@ const UpdateSiteContactSchema = Yup.object().shape({
   secondary_contact_info: Yup.mixed().optional(),
 });
 
+const ToggleOrgAssociationIsPublicSchema = Yup.object().shape({
+  profile_id: Yup.string().required("Profile ID is required"),
+  org_id: Yup.number().required("Org ID is required"),
+  is_public: Yup.boolean().required("is_public is required"),
+});
+
 const UpdateSiteProfileIdSchema = Yup.object().shape({
   current_profile_id: Yup.string()
     .required("Current profile ID is required")
@@ -126,6 +132,36 @@ export const updateSiteContact = async (profile_id: string, data: any) => {
     handleApiError(
       error,
       "An unexpected error occurred while updating site contact information",
+    );
+  }
+};
+
+export const toggleOrgAssociationIsPublic = async (data: {
+  profile_id: string;
+  org_id: number;
+  is_public: boolean;
+}): Promise<any> => {
+  try {
+    await ToggleOrgAssociationIsPublicSchema.validate(data);
+
+    const response = await apiClient.patch(
+      `/profile/sites/${data.profile_id}/org_association_is_public`,
+      null,
+      {
+        params: {
+          org_id: data.org_id,
+          is_public: data.is_public,
+        },
+      },
+    );
+    return handleApiResponse(response, {
+      skipDataStatusCheck: true,
+      defaultErrorMessage: "Failed to toggle org association is_public",
+    });
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while toggling org association is_public",
     );
   }
 };
