@@ -68,6 +68,8 @@ export default function InterimCriteriaDashboard({
         trial_id: trialIdentifier,
         split_yn = false,
         query_mapped_yn = false,
+        tags = [],
+        notes = null,
         ...originalQueryData
       } = await adminGetIEGlobalQueries(trial_id);
       setQueryData(originalQueryData);
@@ -75,6 +77,8 @@ export default function InterimCriteriaDashboard({
         trial_identifier: trialIdentifier,
         split_yn,
         query_mapped_yn,
+        tags,
+        notes,
       });
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch IE global queries");
@@ -261,6 +265,8 @@ export default function InterimCriteriaDashboard({
           trialInfoSimple ? trialInfoSimple.trial_identifier : null
         }
         split_yn={trialInfoSimple ? trialInfoSimple.split_yn : false}
+        tags={trialInfoSimple ? trialInfoSimple.tags : []}
+        notes={trialInfoSimple ? trialInfoSimple.notes : null}
         query_mapped_yn={
           trialInfoSimple ? trialInfoSimple.query_mapped_yn : false
         }

@@ -73,6 +73,8 @@ export default function IESplitDashboard({
         trial_identifier: ie_source?.trial_id,
         split_yn: ie_source?.split_yn,
         query_mapped_yn: ie_source?.query_mapped_yn,
+        tags: ie_source?.tags || [],
+        notes: ie_source?.notes || null,
       });
       setMinAge(
         ie_source?.minimum_age ? parseInt(ie_source.minimum_age) : undefined
@@ -420,6 +422,7 @@ export default function IESplitDashboard({
         query_mapped_yn={
           trialInfoSimple ? trialInfoSimple.query_mapped_yn : false
         }
+        tags={trialInfoSimple ? trialInfoSimple.tags : []}
         actions={
           <>
             <Button
