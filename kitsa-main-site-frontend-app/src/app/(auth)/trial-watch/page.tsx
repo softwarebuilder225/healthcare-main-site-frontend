@@ -16,6 +16,7 @@ import Button from "@/components/ui/Button";
 export default function TrialWatchPage() {
   const [feedPosts, setFeedPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -132,10 +133,12 @@ export default function TrialWatchPage() {
     },
   });
 
-  const fetchFeed = async (page: number = 0, append: boolean = false) => {
+  const fetchFeed = async (page: number = 0, append: boolean = false, silent: boolean = false) => {
     try {
       if (append) {
         setLoadingMore(true);
+      } else if (silent) {
+        setIsRefreshing(true);
       } else {
         setLoading(true);
       }
@@ -176,6 +179,7 @@ export default function TrialWatchPage() {
         }
         setHasMore(posts.length === 20);
         setLoading(false);
+        setIsRefreshing(false);
         setCurrentPage(0);
       }
     } catch (err: any) {
@@ -184,6 +188,7 @@ export default function TrialWatchPage() {
         setLoadingMore(false);
       } else {
         setLoading(false);
+        setIsRefreshing(false);
       }
     }
   };
@@ -266,7 +271,12 @@ export default function TrialWatchPage() {
       <div className="flex flex-row gap-4">
         <div className="hidden sm:block sm:w-[20%]"></div>
         <div className="w-full sm:w-[60%] flex flex-col gap-4" ref={feedContainerRef}>
-          <CreatePostBox onPostCreated={() => fetchFeed(0, false)} />
+          <CreatePostBox onPostCreated={() => fetchFeed(0, false, true)} />
+
+          {/* Subtle refresh indicator */}
+          {isRefreshing && (
+            <div className="text-center py-1 text-xs text-gray-400 animate-pulse">Refreshing…</div>
+          )}
 
           {/* New Posts Button */}
           {newPostsCount > 0 && (
@@ -293,7 +303,7 @@ export default function TrialWatchPage() {
               <GeneralPost
                 key={post.post_uq_id}
                 post={post}
-                onPostUpdated={() => fetchFeed(0, false)}
+                onPostUpdated={() => fetchFeed(0, false, true)}
               />
             ))}
 

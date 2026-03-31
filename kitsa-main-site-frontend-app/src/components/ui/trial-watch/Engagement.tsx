@@ -62,9 +62,13 @@ const Engagement = ({
       {/* Section 2: Repost */}
       <button
         onClick={onRepost}
-        title={isReposted ? "Undo repost" : "Repost"}
-        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isReposted ? "text-green-500" : ""
-          }`}
+        title={isReposted ? "Already reposted" : "Repost"}
+        disabled={isReposted}
+        className={`flex items-center gap-1.5 px-[5px] py-[3px] transition-opacity ${
+          isReposted
+            ? "text-green-500 opacity-70 cursor-not-allowed"
+            : "hover:opacity-70 cursor-pointer"
+        }`}
       >
         <Repeat2 className={`h-5 w-5 ${isReposted ? "fill-green-500 stroke-green-500" : ""}`} />
         <span>{formatCount(reposts)}</span>
