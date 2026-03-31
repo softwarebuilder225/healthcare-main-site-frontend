@@ -130,6 +130,8 @@ export default function IECQMDashboard({
         trial_identifier: ie_source?.trial_id,
         split_yn: ie_source?.split_yn,
         query_mapped_yn: ie_source?.query_mapped_yn,
+        tags: ie_source?.tags || [],
+        notes: ie_source?.tags || null,
       });
       setOriginalData({
         inclusion: JSON.parse(JSON.stringify(inclusion)),
@@ -1168,6 +1170,8 @@ export default function IECQMDashboard({
         currentStage="map"
         split_yn={trialInfoSimple?.split_yn}
         query_mapped_yn={trialInfoSimple?.query_mapped_yn}
+        tags={trialInfoSimple?.tags || []}
+        notes={trialInfoSimple?.notes || ""}
         actions={
           <div className="relative" ref={actionMenuRef}>
             <Button
