@@ -52,6 +52,7 @@ const Engagement = ({
       {/* Section 1: Comment */}
       <button
         onClick={onComment}
+        title="Comment"
         className="flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer"
       >
         <MessageCircle className="h-5 w-5" />
@@ -61,25 +62,32 @@ const Engagement = ({
       {/* Section 2: Repost */}
       <button
         onClick={onRepost}
-        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isReposted ? "text-primary" : ""
-          }`}
+        title={isReposted ? "Already reposted" : "Repost"}
+        disabled={isReposted}
+        className={`flex items-center gap-1.5 px-[5px] py-[3px] transition-opacity ${
+          isReposted
+            ? "text-green-500 opacity-70 cursor-not-allowed"
+            : "hover:opacity-70 cursor-pointer"
+        }`}
       >
-        <Repeat2 className={`h-5 w-5 ${isReposted ? "fill-current" : ""}`} />
+        <Repeat2 className={`h-5 w-5 ${isReposted ? "fill-green-500 stroke-green-500" : ""}`} />
         <span>{formatCount(reposts)}</span>
       </button>
 
       {/* Section 3: Like (Heart) */}
       <button
         onClick={onLike}
-        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isLiked ? "text-primary" : ""
+        title={isLiked ? "Unlike" : "Like"}
+        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isLiked ? "text-rose-500" : ""
           }`}
       >
-        <Heart className={`h-5 w-5 ${isLiked ? "fill-current" : ""}`} />
+        <Heart className={`h-5 w-5 ${isLiked ? "fill-rose-500 stroke-rose-500" : ""}`} />
         <span>{formatCount(likes)}</span>
       </button>
 
-      {/* Section 4: Views (BarChart3) - Highlighted in blue/cyan */}
+      {/* Section 4: Views (BarChart3) */}
       <button
+        title="Views"
         className="flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer"
       >
         <BarChart3 className="h-5 w-5" />
@@ -90,13 +98,15 @@ const Engagement = ({
       <div className="flex items-center gap-1">
         <button
           onClick={onSave}
-          className={`flex items-center gap-1 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isSaved ? "text-primary" : ""
+          title={isSaved ? "Unsave" : "Save"}
+          className={`flex items-center gap-1 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isSaved ? "text-blue-500" : ""
             }`}
         >
-          <Bookmark className={`h-5 w-5 ${isSaved ? "fill-current" : ""}`} />
+          <Bookmark className={`h-5 w-5 ${isSaved ? "fill-blue-500 stroke-blue-500" : ""}`} />
         </button>
         <button
           onClick={onShare}
+          title="Share"
           className="flex items-center gap-1 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer"
         >
           <Upload className="h-5 w-5" />
