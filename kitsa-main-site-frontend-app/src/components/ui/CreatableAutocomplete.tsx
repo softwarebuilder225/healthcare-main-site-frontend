@@ -21,6 +21,7 @@ interface CreatableAutocompleteProps {
   hideCreateLabel?: boolean;
   menuPortalTarget?: HTMLElement | null;
   styles?: any;
+  isDisabled?: boolean;
   // Any other react-select props can be added as needed
 }
 
@@ -146,6 +147,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
       hideCreateLabel = true,
       menuPortalTarget,
       styles,
+      isDisabled = false,
       ...otherProps
     },
     ref
@@ -173,6 +175,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
           isClearable={isClearable}
           isSearchable={isSearchable}
           menuPortalTarget={menuPortalTarget}
+          isDisabled={isDisabled}
           components={{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,

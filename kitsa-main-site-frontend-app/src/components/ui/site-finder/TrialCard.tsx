@@ -1,9 +1,14 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import ChipItems from "@/components/ui/ChipItems";
 
 const TrialCard: React.FC<{
   trial: any;
   formatDate: (date: string) => string;
-}> = ({ trial, formatDate }) => (
+}> = ({ trial, formatDate }) => {
+  const router = useRouter();
+  return (
   <div className="bg-white relative rounded-[16px] border border-[#DDDDDD]">
     <div className="p-0">
       <div className="p-4">
@@ -17,6 +22,7 @@ const TrialCard: React.FC<{
           <a
             href={`/l?t=${trial.nct_id}`}
             rel="noopener noreferrer"
+            onClick={(e) => { e.preventDefault(); router.push(`/l?t=${trial.nct_id}`); }}
             className="text-[#133882] font-semibold text-sm hover:underline"
           >
             {trial.nct_id}
@@ -134,6 +140,7 @@ const TrialCard: React.FC<{
       </>
     )} */}
   </div>
-);
+  );
+};
 
 export default TrialCard;

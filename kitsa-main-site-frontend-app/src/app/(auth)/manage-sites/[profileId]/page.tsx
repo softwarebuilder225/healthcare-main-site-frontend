@@ -41,6 +41,7 @@ import {
   getSiteInfo,
   updateSiteContact,
   updateSiteProfileId,
+  toggleOrgAssociationIsPublic,
 } from "@/app/api/profiles/sites/info";
 import {
   getSitePhotos,
@@ -70,7 +71,6 @@ import {
   updateOrgSiteAssociation,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { websiteGeneralFilterValues } from "@/app/api/common";
-import { updateOrgInfo } from "@/app/api/profiles/org/info";
 import {
   getInitials,
   parseSocialProfileValue,
@@ -349,10 +349,10 @@ export default function SiteManagePage() {
     );
     if (!org) return;
     try {
-      await updateOrgInfo({
+      await toggleOrgAssociationIsPublic({
+        profile_id: String(profileId),
         org_id: orgId,
-        profile_id: org.profile_id,
-        is_profile_visible: isPublic,
+        is_public: isPublic,
       });
       // Sync local siteDetails so the chip reflects the new state
       setSiteDetails((prev: any) => ({
@@ -993,41 +993,51 @@ export default function SiteManagePage() {
     }
   };
 
-  const handleAddOrUpdateMember = async (memberData: PrivateContact) => {
+  const handleAddOrUpdateMember = async (memberData: PrivateContact | PrivateContact[]) => {
     try {
       setModalLoading(true);
       if (editingMember) {
+        const data = memberData as PrivateContact;
         await updateSiteTeamMember(String(profileId), editingMember.id, {
-          first_name: memberData.first_name,
-          last_name: memberData.last_name,
-          email: memberData.email,
-          role: memberData.role,
-          phone: memberData.phone,
-          mobile_phone: memberData.mobile_phone,
-          title: memberData.title,
-          department: memberData.department,
-          job_title: memberData.job_title,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          email: data.email,
+          role: data.role,
+          phone: data.phone,
+          title: data.title,
+          department: data.department,
+          credentials: data.credentials,
+          notes: data.notes,
         });
+        showSuccessToast("Team member updated successfully!");
       } else {
+        const members = Array.isArray(memberData) ? memberData : [memberData];
+        const toPayload = (m: PrivateContact) => ({
+          first_name: m.first_name,
+          last_name: m.last_name,
+          role: m.role,
+          email: m.email || undefined,
+          phone: m.phone || undefined,
+          title: m.title || undefined,
+          department: m.department || undefined,
+          credentials: m.credentials,
+          notes: m.notes || undefined,
+        });
         await createSiteTeamMember({
           profile_id: String(profileId),
-          first_name: memberData.first_name,
-          last_name: memberData.last_name,
-          middle_name: memberData.middle_name,
-          email: memberData.email,
-          role: memberData.role,
-          phone: memberData.phone,
-          mobile_phone: memberData.mobile_phone,
-          title: memberData.title,
-          department: memberData.department,
-          job_title: memberData.job_title,
+          members: members.map(toPayload),
         });
+        showSuccessToast(
+          members.length === 1
+            ? "Team member added successfully!"
+            : `${members.length} team members added successfully!`
+        );
       }
       await fetchPrivateContacts();
       setIsPrivateMemberModalOpen(false);
       setEditingMember(null);
     } catch (error: any) {
-      console.log(error?.message || "Failed to save team member.");
+      showErrorToast(error?.message || "Failed to save team member.");
     } finally {
       setModalLoading(false);
     }
@@ -1374,7 +1384,7 @@ export default function SiteManagePage() {
               isManagePage={true}
               isVerified={isVerified}
               onViewProfile={() => {
-                window.open(`/s/${profileId}`, "_blank");
+                window.open(`/s/${profileId}`);
               }}
               onEdit={() => setIsProfileInfoModalOpen(true)}
               onEditProfileId={() => setIsProfileIdModalOpen(true)}
