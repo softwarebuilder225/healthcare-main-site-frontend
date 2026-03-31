@@ -16,6 +16,7 @@ import {
 
 import { ConversationHistoryItem } from "@/types/protocol-agent";
 import type { ResourceItem } from "@/types/chat-resources";
+import { formatRelativeTime } from "@/utils";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
@@ -84,17 +85,6 @@ export default function ConversationSidebar({
   const [searchQuery, setSearchQuery] = useState("");
   const resourcesScrollRef = useRef<HTMLDivElement>(null);
   const observerTargetRef = useRef<HTMLDivElement>(null);
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    if (diffDays === 1) return "Today";
-    if (diffDays === 2) return "Yesterday";
-    if (diffDays <= 7) return `${diffDays - 1} days ago`;
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  };
 
   const handleDelete = (e: React.MouseEvent, conversation: ConversationHistoryItem) => {
     e.stopPropagation();
@@ -261,21 +251,19 @@ export default function ConversationSidebar({
                 <div className="flex gap-1 mb-2">
                   <button
                     onClick={() => { setResourceTab("datahub"); setSearchQuery(""); }}
-                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${
-                      resourceTab === "datahub"
+                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "datahub"
                         ? "bg-blue-100 text-blue-700 border border-blue-200"
                         : "text-gray-600 hover:bg-gray-100"
-                    }`}
+                      }`}
                   >
                     Data Hub
                   </button>
                   <button
                     onClick={() => { setResourceTab("kb"); setSearchQuery(""); }}
-                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${
-                      resourceTab === "kb"
+                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "kb"
                         ? "bg-blue-100 text-blue-700 border border-blue-200"
                         : "text-gray-600 hover:bg-gray-100"
-                    }`}
+                      }`}
                   >
                     Knowledge Base
                   </button>
@@ -405,17 +393,15 @@ export default function ConversationSidebar({
                         <div
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
-                          className={`w-full text-left px-3 py-2 rounded-lg transition-colors group relative cursor-pointer ${
-                            isActive
+                          className={`w-full text-left px-3 py-2 rounded-lg transition-colors group relative cursor-pointer ${isActive
                               ? "bg-blue-50 border border-blue-200"
                               : "hover:bg-gray-50"
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center justify-between mb-0.5">
                             <span
-                              className={`text-xs font-medium truncate pr-7 ${
-                                isActive ? "text-blue-900" : "text-gray-900"
-                              }`}
+                              className={`text-xs font-medium truncate pr-7 ${isActive ? "text-blue-900" : "text-gray-900"
+                                }`}
                             >
                               {conv.title || `Chat #${index + 1}`}
                             </span>
@@ -437,7 +423,7 @@ export default function ConversationSidebar({
                               {conv.message_count} messages
                             </span>
                             <span className={`text-[10px] ${isActive ? "text-blue-500" : "text-gray-400"}`}>
-                              {formatDate(conv.last_updated)}
+                              {formatRelativeTime(conv.last_updated)}
                             </span>
                           </div>
                         </div>

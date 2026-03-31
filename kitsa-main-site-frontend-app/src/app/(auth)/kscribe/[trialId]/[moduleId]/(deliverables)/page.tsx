@@ -45,14 +45,6 @@ export default function MyTrialDeliverablesPage() {
 
   const userData =
     typeof window !== "undefined" ? localStorage.getItem("user-data") : null;
-  const isKitsaAdmin = useMemo(() => {
-    if (!userData) return false;
-    try {
-      return JSON.parse(userData).kitsa_admin;
-    } catch {
-      return false;
-    }
-  }, [userData]);
 
   // ---- helpers: fetch detail, deliverables, filters ----
 
@@ -405,16 +397,13 @@ export default function MyTrialDeliverablesPage() {
           onApplyFilters={() => { }}
           onResetFilters={() => { }}
           onRemoveFilter={() => { }}
-          headerButton={
-            isKitsaAdmin
-              ? {
-                title: "Data Hub",
-                variant: "secondary",
-                onClick: () => {
-                  router.push(`/kscribe/${trialId}/${moduleId}/dh`);
-                },
-              }
-              : undefined
+          headerButton={{
+            title: "Data Hub",
+            variant: "secondary",
+            onClick: () => {
+              router.push(`/kscribe/${trialId}/${moduleId}/dh`);
+            },
+          }
           }
           className="overflow-x-hidden"
         />

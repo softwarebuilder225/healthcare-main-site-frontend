@@ -38,7 +38,8 @@ export default function MyTrialDeliverableSectionsPage() {
 
   const [myTrialDetails, setMyTrialDetails] = useState<MyTrial | null>(null);
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
-  const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
+  /** Which generate-document section types are activated for this deliverable. */
+  const [genSections, setGenSections] = useState<{ new: boolean; existing: boolean }>({ new: false, existing: false });
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<DeliverableSection[]>([]);
@@ -246,13 +247,13 @@ export default function MyTrialDeliverableSectionsPage() {
 
       setSections(mappedSections);
 
-      const knowledgeBaseSection = responseData?.virtual?.find(
-        (section: DeliverableSection) =>
-          section.section_uq_id === "kscribe_generate_existing_documents" || section.section_uq_id === "kscribe_generate_new_documents"
-      );
-      if (knowledgeBaseSection) {
-        setKnowledgeBaseId(knowledgeBaseSection.id);
-      }
+      const hasNew = responseData?.virtual?.some(
+        (s: any) => s.section_uq_id === "kscribe_generate_new_documents"
+      ) ?? false;
+      const hasExisting = responseData?.virtual?.some(
+        (s: any) => s.section_uq_id === "kscribe_generate_existing_documents"
+      ) ?? false;
+      setGenSections({ new: hasNew, existing: hasExisting });
 
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch sections");
@@ -354,14 +355,12 @@ export default function MyTrialDeliverableSectionsPage() {
                 }}
               />
             )}
-            {knowledgeBaseId && (
+            {(genSections.new || genSections.existing) && (
               <Button
                 variant="primary"
                 title="Generate Document"
                 onClick={() => {
-                  router.push(
-                    `/kscribe/${trialId}/${moduleId}/${deliverableId}/gd`
-                  );
+                  router.push(`/kscribe/${trialId}/${moduleId}/${deliverableId}/gd`);
                 }}
               />
             )}

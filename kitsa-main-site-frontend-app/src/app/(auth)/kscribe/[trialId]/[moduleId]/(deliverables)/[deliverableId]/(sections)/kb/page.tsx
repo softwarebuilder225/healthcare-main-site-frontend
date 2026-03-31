@@ -183,7 +183,6 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
               kb_id: row.kb_id,
               module_id: moduleId ? Number(moduleId) : undefined,
               deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-              section_id: knowledgeBaseId ? Number(knowledgeBaseId) : undefined,
               tags: payload.tags,
             });
             setKnowledgeBaseData((prev) =>
@@ -219,7 +218,6 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
               kb_id: row.kb_id,
               module_id: moduleId ? Number(moduleId) : undefined,
               deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-              section_id: knowledgeBaseId ? Number(knowledgeBaseId) : undefined,
               notes: payload.notes,
             });
             setKnowledgeBaseData((prev) =>
@@ -446,7 +444,6 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
         kb_id: rowToDelete.kb_id,
         module_id: moduleId ? Number(moduleId) : undefined,
         deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-        section_id: knowledgeBaseId ? Number(knowledgeBaseId) : undefined,
       });
       setKnowledgeBaseData((prev) => prev.filter((r) => r.id !== rowToDelete.id));
     } catch (err: any) {

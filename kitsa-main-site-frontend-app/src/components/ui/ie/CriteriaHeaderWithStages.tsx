@@ -1,5 +1,9 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { adminUpdateIESource } from "@/app/api/kitsa-admin/ie";
+import TagCell from "@/components/ui/table/cell/TagCell";
 
 interface IEStage {
   stage_id: string;
@@ -15,13 +19,19 @@ interface CriteriaHeaderWithStagesProps {
   currentStage: "split" | "map" | "interim";
   split_yn?: boolean;
   query_mapped_yn?: boolean;
-  actions?: React.ReactNode; // Optional action buttons
+  actions?: React.ReactNode;
+  notes?: string | null;
+  tags?: string[] | null;
+  onNotesUpdate?: (notes: string) => void;
+  onTagsUpdate?: (tags: string[]) => void;
 }
 
 export interface TrialInfoSimple {
   trial_identifier: string;
   split_yn: boolean;
   query_mapped_yn: boolean;
+  notes?: string | null;
+  tags?: string[] | null;
 }
 
 export default function CriteriaHeaderWithStages({
@@ -31,6 +41,10 @@ export default function CriteriaHeaderWithStages({
   split_yn = false,
   query_mapped_yn = false,
   actions,
+  notes,
+  tags,
+  onNotesUpdate,
+  onTagsUpdate,
 }: CriteriaHeaderWithStagesProps) {
   const ieStages: IEStage[] = [
     {
@@ -109,56 +123,73 @@ export default function CriteriaHeaderWithStages({
     }
   };
 
+  // Dummy row object expected by NoteCell / TagCell
+  const row = { id: trialId, notes: notes ?? "", tags: tags ?? [] };
+
   return (
-    <div className="flex justify-between items-center mb-6">
-      <div className="flex items-center gap-4">
-        <div className="text-lg font-normal text-gray-900">
-          {trialIdentifier || `Trial ${trialId}`}
-        </div>
-
-        {/* IE Processing Stages */}
-        <div className="p-1 rounded-xl bg-gray-50">
-          <div className="flex items-center gap-1">
-            {ieStages.map((stage, idx) => (
-              <React.Fragment key={stage.stage_id}>
-                <Link
-                  href={stage.route}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
-                    stage.is_current
-                      ? "bg-white text-blue-500 shadow-sm"
-                      : stage.is_completed
-                      ? "bg-white text-gray-600 hover:text-blue-500"
-                      : "bg-gray-100 text-gray-400"
-                  }`}
-                >
-                  {getStageIcon(stage.stage_id)}
-                  {stage.stage_name}
-                </Link>
-                {idx < ieStages.length - 1 && (
-                  <div className="w-4 flex items-center justify-center">
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-gray-400"
-                    >
-                      <polyline points="9 6 15 12 9 18" />
-                    </svg>
-                  </div>
-                )}
-              </React.Fragment>
-            ))}
+    <div className="mb-6">
+      {/* Original header row — unchanged */}
+      <div className="flex justify-between items-center">
+        <div className="flex items-center gap-4">
+          <div className="text-lg font-normal text-gray-900">
+            {trialIdentifier || `Trial ${trialId}`}
           </div>
-        </div>
-      </div>
 
-      {/* Optional Action Buttons */}
-      {actions && <div className="flex gap-2">{actions}</div>}
+          {/* IE Processing Stages — unchanged */}
+          <div className="p-1 rounded-xl bg-gray-50">
+            <div className="flex items-center gap-1">
+              {ieStages.map((stage, idx) => (
+                <React.Fragment key={stage.stage_id}>
+                  <Link
+                    href={stage.route}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
+                      stage.is_current
+                        ? "bg-white text-blue-500 shadow-sm"
+                        : stage.is_completed
+                        ? "bg-white text-gray-600 hover:text-blue-500"
+                        : "bg-gray-100 text-gray-400"
+                    }`}
+                  >
+                    {getStageIcon(stage.stage_id)}
+                    {stage.stage_name}
+                  </Link>
+                  {idx < ieStages.length - 1 && (
+                    <div className="w-4 flex items-center justify-center">
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="text-gray-400"
+                      >
+                        <polyline points="9 6 15 12 9 18" />
+                      </svg>
+                    </div>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+
+          {/* Tags — inline after stage buttons */}
+          <div className="h-3 w-px bg-gray-300" />
+          <TagCell
+            row={row}
+            value={tags ?? []}
+            api={adminUpdateIESource}
+            buildPayload={(r, t) => ({ trial_id: r.id, tags: t })}
+            onSave={onTagsUpdate}
+            tagOptions={[]}
+          />
+        </div>
+
+        {/* Optional Action Buttons — unchanged */}
+        {actions && <div className="flex gap-2">{actions}</div>}
+      </div>
     </div>
   );
 }

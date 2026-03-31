@@ -128,8 +128,11 @@ export const IDLE_GENERATION_STATE: GenerationState = {
 export const PROGRESS_LABEL_MAP: Record<string, string> = {
   planning: "AI is planning the document…",
   planning_complete: "Planning complete",
+  paused_for_input: "Waiting for your confirmation…",
   in_progress: "Generating sections…",
+  section_generation: "Generating document sections…",
   reviewing: "Running consistency review…",
+  consistency_review: "Running consistency review…",
   template_patching: "Patching document…",
   template_patch: "Patching document…",
 };
