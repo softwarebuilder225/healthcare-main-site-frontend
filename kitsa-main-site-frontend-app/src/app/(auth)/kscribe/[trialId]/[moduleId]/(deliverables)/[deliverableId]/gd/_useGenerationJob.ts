@@ -2,11 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   startNewDocGeneration,
-  getNewDocGenerationDetail,
-  getExistingDocGenerationDetail,
   forceStartNewDocGeneration,
   submitGenerationAnswers,
-  enterExistingDocGeneration,
   forceStartExistingDocGeneration,
 } from "@/app/api/my-trials/apb";
 import { websocketService } from "@/services/websocket";
@@ -70,7 +67,6 @@ type JobResult = {
 export function useGenerationJob(trialId: string, deliverableId: string) {
   // ── Panel visibility ──
   const [showAgentPanel, setShowAgentPanel] = useState(false);
-  const [agentTimer, setAgentTimer] = useState(0);
   // Prevents disconnect() from being called on initial mount
   // (which would poison isManuallyClosed and block all future connect())
   const panelWasOpenRef = useRef(false);
@@ -83,8 +79,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
   // Prevents handleSubmitAnswers from firing a second time while in-flight
   // (React StrictMode double-invoke / accidental double-click).
   const isSubmittingAnswersRef = useRef(false);
-  // Prevents restoreJobState from running twice in React StrictMode.
-  const hasRestoredRef = useRef(false);
   // Set by handleSubmitAnswers before re-subscribing so generation_started knows
   // it is a resume run and should use the resume stage set, not the initial one.
   const isResumeRef = useRef(false);
@@ -238,17 +232,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
       );
     }
   };
-
-  // ─── Timer ────────────────────────────────────────────────────────────────
-  useEffect(() => {
-    if (!showAgentPanel) {
-      setAgentTimer(0);
-      return;
-    }
-    if (generationStatus === "complete" || generationStatus === "error") return;
-    const interval = setInterval(() => setAgentTimer((t) => t + 1), 1000);
-    return () => clearInterval(interval);
-  }, [showAgentPanel, generationStatus]);
 
   // ─── WebSocket subscription (always active while hook is mounted) ──────────
   // Handlers are registered unconditionally so they are ready before any
@@ -681,92 +664,82 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     panelWasOpenRef.current = true;
   }, [showAgentPanel]);
 
-  // ─── Page-load: restore existing job state ────────────────────────────────
-  // Uses GET /new/detail — never triggers the pipeline automatically.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const restoreJobState = async () => {
-      if (hasRestoredRef.current) return;
-      hasRestoredRef.current = true;
-      try {
-        // Fetch both new-doc and existing-doc latest jobs in parallel.
-        // We pick whichever has the higher job_id (most recently created).
-        const [newResult, existingResult] = await Promise.all([
-          getNewDocGenerationDetail(
-            Number(trialId),
-            Number(deliverableId),
-          ).catch(() => null),
-          getExistingDocGenerationDetail(
-            Number(trialId),
-            Number(deliverableId),
-          ).catch(() => null),
-        ]);
-
-        // Prefer the job with the greater job_id (most recent).
-        // Fall back to whichever is non-null.
-        let result: typeof newResult = null;
-        let workflow: "new" | "existing" = "new";
-        if (newResult && existingResult) {
-          if (existingResult.job_id > newResult.job_id) {
-            result = existingResult;
-            workflow = "existing";
-          } else {
-            result = newResult;
-            workflow = "new";
-          }
-        } else if (existingResult) {
-          result = existingResult;
-          workflow = "existing";
-        } else if (newResult) {
-          result = newResult;
-          workflow = "new";
-        }
-
-        if (!result) return;
-
-        activeWorkflowRef.current = workflow;
-        // Initialise stages to the correct set for the restored workflow
-        // before applying the job result (which may overwrite them).
-        setStages(
-          workflow === "existing"
-            ? EXISTING_DOC_INITIAL_STAGES
-            : INITIAL_STAGES,
-        );
-        applyJobResult(result);
-
-        const isActive = [
-          "pending",
-          "planning",
-          "in_progress",
-          "reviewing",
-        ].includes(result.status ?? "");
-
-        if (
-          result.status === "awaiting_user" &&
-          result.questions_for_user?.length
-        ) {
-          setShowAgentPanel(true);
-          setAwaitingQuestions(result.questions_for_user);
-          // Existing-doc jobs pause with confirm/reject; new-doc with free-text
-          const mode = workflow === "existing" ? "confirm_reject" : "free_text";
-          setQuestionMode(mode);
-          setQuestionAnswers(
-            mode === "confirm_reject"
-              ? result.questions_for_user.map(() => "confirm")
-              : result.questions_for_user.map(() => ""),
-          );
-          setShowQuestionsModal(true);
-        } else if (isActive) {
-          setShowAgentPanel(true);
-          websocketService.reconnect();
-          subscribeToJob(result.job_id);
-        }
-      } catch (err) {
-        console.warn("[GD] Could not restore generation job state:", err);
-      }
-    };
-    restoreJobState();
-  }, [trialId, deliverableId]);
+  // ─── Page-load: restore existing job state (TEMPORARILY DISABLED) ──────────
+  // The original behaviour fetched both new-doc and existing-doc latest jobs
+  // on mount, picked the most recent by job_id, and restored the agent panel:
+  //
+  // - If status was active (pending/planning/in_progress/reviewing) it
+  //   reconnected the WebSocket and replayed past events.
+  // - If status was awaiting_user it re-opened the questions modal.
+  //
+  // This entire effect is commented out so the panel starts empty and the user
+  // must explicitly click “Generate New” / “Update Existing” to begin.
+  //
+  // To re-enable, uncomment the block below and restore the supporting imports
+  // (getNewDocGenerationDetail, getExistingDocGenerationDetail) and hasRestoredRef.
+  //
+  // useEffect(() => {
+  //   const restoreJobState = async () => {
+  //     if (hasRestoredRef.current) return;
+  //     hasRestoredRef.current = true;
+  //     try {
+  //       const [newResult, existingResult] = await Promise.all([
+  //         getNewDocGenerationDetail(Number(trialId), Number(deliverableId)).catch(() => null),
+  //         getExistingDocGenerationDetail(Number(trialId), Number(deliverableId)).catch(() => null),
+  //       ]);
+  //
+  //       let result: typeof newResult = null;
+  //       let workflow: "new" | "existing" = "new";
+  //       if (newResult && existingResult) {
+  //         if (existingResult.job_id > newResult.job_id) {
+  //           result = existingResult;
+  //           workflow = "existing";
+  //         } else {
+  //           result = newResult;
+  //           workflow = "new";
+  //         }
+  //       } else if (existingResult) {
+  //         result = existingResult;
+  //         workflow = "existing";
+  //       } else if (newResult) {
+  //         result = newResult;
+  //         workflow = "new";
+  //       }
+  //
+  //       if (!result) return;
+  //
+  //       activeWorkflowRef.current = workflow;
+  //       setStages(
+  //         workflow === "existing" ? EXISTING_DOC_INITIAL_STAGES : INITIAL_STAGES,
+  //       );
+  //       applyJobResult(result);
+  //
+  //       const isActive = ["pending", "planning", "in_progress", "reviewing"].includes(
+  //         result.status ?? "",
+  //       );
+  //
+  //       if (result.status === "awaiting_user" && result.questions_for_user?.length) {
+  //         setShowAgentPanel(true);
+  //         setAwaitingQuestions(result.questions_for_user);
+  //         const mode = workflow === "existing" ? "confirm_reject" : "free_text";
+  //         setQuestionMode(mode);
+  //         setQuestionAnswers(
+  //           mode === "confirm_reject"
+  //             ? result.questions_for_user.map(() => "confirm")
+  //             : result.questions_for_user.map(() => ""),
+  //         );
+  //         setShowQuestionsModal(true);
+  //       } else if (isActive) {
+  //         setShowAgentPanel(true);
+  //         websocketService.reconnect();
+  //         subscribeToJob(result.job_id);
+  //       }
+  //     } catch (err) {
+  //       console.warn("[GD] Could not restore generation job state:", err);
+  //     }
+  //   };
+  //   restoreJobState();
+  // }, [trialId, deliverableId]);
 
   // ─── Handlers ─────────────────────────────────────────────────────────────
 
@@ -785,7 +758,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setDocumentUrl(null);
     setGenerationError(null);
     setJobId(null);
-    setAgentTimer(0);
     setShowAgentPanel(true);
 
     try {
@@ -820,6 +792,18 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
 
   /** POST /new/start — cancels any active job and starts a fresh one. */
   const handleForceStartGeneration = async () => {
+    // data_hub_id is required by the backend. If it isn't stored (e.g. after a
+    // page refresh where the REST detail response doesn't include it), surface a
+    // clear error instead of sending data_hub_id=0 which always returns 404.
+    if (!dataHubIdRef.current) {
+      setGenerationStatus("error");
+      setGenerationError(
+        "Cannot retry: template selection was lost after page refresh. Please use '+ Generate New' to select a template and start again.",
+      );
+      setShowAgentPanel(true);
+      return;
+    }
+
     activeWorkflowRef.current = "new";
     setIsStartingGeneration(true);
     setGenerationStatus("starting");
@@ -833,14 +817,13 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setDocumentUrl(null);
     setGenerationError(null);
     setJobId(null);
-    setAgentTimer(0);
     setShowAgentPanel(true);
 
     try {
       const result = await forceStartNewDocGeneration(
         Number(trialId),
         Number(deliverableId),
-        dataHubIdRef.current ?? 0,
+        dataHubIdRef.current,
       );
       setJobId(result.job_id);
       websocketService.reconnect();
@@ -869,7 +852,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setDocumentUrl(null);
     setGenerationError(null);
     setJobId(null);
-    setAgentTimer(0);
     setShowAgentPanel(true);
 
     try {
@@ -905,7 +887,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setDocumentUrl(null);
     setGenerationError(null);
     setJobId(null);
-    setAgentTimer(0);
     setShowAgentPanel(true);
 
     try {
@@ -942,7 +923,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     setDocumentUrl(null);
     setGenerationError(null);
     setJobId(null);
-    setAgentTimer(0);
     setShowAgentPanel(true);
 
     try {
@@ -1094,7 +1074,6 @@ export function useGenerationJob(trialId: string, deliverableId: string) {
     // Panel
     showAgentPanel,
     setShowAgentPanel,
-    agentTimer,
     // Generation state
     generationStatus,
     jobId,

@@ -297,17 +297,25 @@ export default function KScribeGeneralDocumentsPage() {
                 </button>
               }
               onGenerationDownload={() => job.handleDownloadDocument()}
-              onGenerationAnswerSubmit={async (answers) => {
+              onGenerationAnswerSubmit={async (answers, mode) => {
                 if (!job.jobId) return;
-                const indexed: Record<string, string> = {};
-                Object.values(answers).forEach((ans, idx) => {
-                  indexed[String(idx)] = ans;
-                });
+                // new-doc (free_text): backend expects numeric-indexed keys {"0": "...", "1": "..."}
+                // existing-doc (confirm_reject): pass answers as-is, keyed by question text,
+                // so the backend receives the full question context and can match by position.
+                let payload: Record<string, string>;
+                if (mode === "free_text") {
+                  payload = {};
+                  Object.values(answers).forEach((ans, idx) => {
+                    payload[String(idx)] = ans;
+                  });
+                } else {
+                  payload = answers;
+                }
                 await submitGenerationAnswers(
                   Number(trialId),
                   Number(deliverableId),
                   job.jobId,
-                  indexed,
+                  payload,
                 );
               }}
               onGenerationRetry={job.handleTryAgain}

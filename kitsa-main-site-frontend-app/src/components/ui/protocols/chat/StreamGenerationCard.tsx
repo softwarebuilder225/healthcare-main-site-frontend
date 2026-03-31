@@ -1,13 +1,5 @@
-import React, { memo, useEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useState } from "react";
 import type { GenerationSection, GenerationStage, GenerationState, StageStatus } from "@/components/ui/protocols/chat/StreamTypes";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatAgentTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = (seconds % 60).toString().padStart(2, "0");
-  return `${m}:${s}`;
-}
 
 // ─── Stage status helpers ──────────────────────────────────────────────────────
 
@@ -142,44 +134,6 @@ interface Props {
 function StreamGenerationCard({ state, onDownload, onRetry }: Props) {
   const { status, stages, progressPct, progressLabel, error, documentUrl, s3Key } = state;
 
-  // ── Agent timer ────────────────────────────────────────────────────────────
-  const [elapsedSec, setElapsedSec] = useState(0);
-  const elapsedRef = useRef(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const prevStatusRef = useRef(status);
-
-  useEffect(() => {
-    const prev = prevStatusRef.current;
-    prevStatusRef.current = status;
-
-    // Reset timer when a new generation starts
-    if (status === "running" && prev !== "running" && prev !== "awaiting_user") {
-      elapsedRef.current = 0;
-      setElapsedSec(0);
-    }
-
-    if (status === "running" || status === "awaiting_user") {
-      if (!intervalRef.current) {
-        intervalRef.current = setInterval(() => {
-          elapsedRef.current += 1;
-          setElapsedSec(elapsedRef.current);
-        }, 1000);
-      }
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    }
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-  }, [status]);
-
   // ── Derived header styles ─────────────────────────────────────────────────
   const headerColor =
     status === "complete"
@@ -225,10 +179,6 @@ function StreamGenerationCard({ state, onDownload, onRetry }: Props) {
         </svg>
         <span className="font-medium flex-1">{headerLabel}</span>
         {statusBadge}
-        {/* Timer — shown while running/awaiting/complete/error */}
-        {status !== "idle" && (
-          <span className="text-xs opacity-70 font-mono tabular-nums">{formatAgentTime(elapsedSec)}</span>
-        )}
       </div>
 
       {/* Progress bar (running only) */}
@@ -266,13 +216,6 @@ function StreamGenerationCard({ state, onDownload, onRetry }: Props) {
       {/* Success state */}
       {status === "complete" && documentUrl && (
         <div className="px-4 pb-4 pt-1 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs text-gray-500">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            Completed in {formatAgentTime(elapsedSec)}
-          </div>
           <a
             href={documentUrl}
             target="_blank"

@@ -15,7 +15,10 @@ interface Props {
  */
 function StreamQuestionsModal({ questions, mode, onSubmit, onDismiss }: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
-    Object.fromEntries(questions.map((q) => [q, ""]))
+    // confirm_reject: default every replacement to "confirm" so the Continue
+    // button is enabled immediately — matches the backend default in _apply_user_answers.
+    // free_text: start empty so the user must fill in every field.
+    Object.fromEntries(questions.map((q) => [q, mode === "confirm_reject" ? "confirm" : ""]))
   );
 
   const handleFreeTextChange = (q: string, value: string) => {

@@ -432,9 +432,13 @@ export function useStreamChat({
           sub(GENERATE_EXISTING_ACTION, type, handler);
       };
 
-      genSub("generation_started", () => {
+      genSub("generation_started", (data) => {
         setIsProcessing(true);
-        const isExisting = ga === GENERATE_EXISTING_ACTION;
+        // Check the event's own `action` field first (most reliable).
+        // Fall back to comparing `ga` in case the backend omits `action`.
+        const isExisting =
+          data.action === GENERATE_EXISTING_ACTION ||
+          ga === GENERATE_EXISTING_ACTION;
         setGenerationState((prev) => ({
           ...IDLE_GENERATION_STATE,
           status: "running",
