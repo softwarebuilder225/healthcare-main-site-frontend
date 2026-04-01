@@ -58,7 +58,9 @@ const StatusCell: React.FC<StatusCellProps> = ({
     top: number;
     left: number;
     width: number;
+    maxHeight: number;
   } | null>(null);
+  const [menuPlacement, setMenuPlacement] = useState<"up" | "down">("down");
 
   const currentStatus = useMemo(
     () => (availableStatus || []).find((s) => s.value === status),
@@ -72,12 +74,42 @@ const StatusCell: React.FC<StatusCellProps> = ({
     if (!anchor) return;
 
     const rect = anchor.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    const gap = 4;
+    const minMenuHeight = 160;
+    const maxMenuHeight = 240;
+    const optionHeight = 36;
+    const menuVerticalPadding = 16;
+
+    const spaceBelow = viewportHeight - rect.bottom - gap;
+    const spaceAbove = rect.top - gap;
+    const openUpwards = spaceBelow < minMenuHeight && spaceAbove > spaceBelow;
+    const estimatedMenuHeight = Math.min(
+      maxMenuHeight,
+      Math.max(minMenuHeight, (availableStatus?.length || 0) * optionHeight + menuVerticalPadding)
+    );
+    const computedMaxHeight = Math.max(
+      120,
+      Math.min(maxMenuHeight, openUpwards ? spaceAbove : spaceBelow)
+    );
+    const visibleMenuHeight = Math.min(estimatedMenuHeight, computedMaxHeight);
+    const computedTop = openUpwards
+      ? Math.max(gap, rect.top - visibleMenuHeight - gap)
+      : rect.bottom + gap;
+    const computedLeft = Math.min(
+      rect.left,
+      Math.max(gap, viewportWidth - rect.width - gap)
+    );
+
+    setMenuPlacement(openUpwards ? "up" : "down");
     setMenuPosition({
-      top: rect.bottom + 4,
-      left: rect.left,
+      top: computedTop,
+      left: computedLeft,
       width: rect.width,
+      maxHeight: computedMaxHeight,
     });
-  }, []);
+  }, [availableStatus]);
 
   // Close dropdown on outside click (supports portal)
   useEffect(() => {
@@ -111,6 +143,32 @@ const StatusCell: React.FC<StatusCellProps> = ({
       window.removeEventListener("scroll", onReposition, true);
     };
   }, [open, updateMenuPosition]);
+
+  // Snap to the trigger using the rendered menu height (eliminates visual floating)
+  useEffect(() => {
+    if (!open || !menuRef.current || typeof window === "undefined") return;
+
+    const gap = 4;
+    const anchor = buttonRef.current ?? dropdownRef.current;
+    if (!anchor) return;
+
+    const anchorRect = anchor.getBoundingClientRect();
+    const menuRect = menuRef.current.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+
+    let nextTop =
+      menuPlacement === "up"
+        ? anchorRect.top - menuRect.height - gap
+        : anchorRect.bottom + gap;
+
+    nextTop = Math.max(gap, Math.min(nextTop, viewportHeight - menuRect.height - gap));
+
+    setMenuPosition((prev) => {
+      if (!prev) return prev;
+      if (Math.abs(prev.top - nextTop) < 1) return prev;
+      return { ...prev, top: nextTop };
+    });
+  }, [open, menuPlacement, availableStatus, menuPosition?.maxHeight]);
 
   const handleSelect = async (newValue: string) => {
     if (readonly || !api || !buildPayload) return;
@@ -180,13 +238,14 @@ const StatusCell: React.FC<StatusCellProps> = ({
         createPortal(
           <div
             ref={menuRef}
-            className="bg-white border border-gray-200 rounded-lg shadow-lg py-2 max-h-60 overflow-auto animate-fade-in"
+            className="bg-white border border-gray-200 rounded-lg shadow-lg py-2 overflow-auto animate-fade-in"
             style={{
               position: "fixed",
               zIndex: 9999,
               top: menuPosition?.top ?? 0,
               left: menuPosition?.left ?? 0,
               width: menuPosition?.width ?? undefined,
+              maxHeight: menuPosition?.maxHeight ?? 240,
             }}
             onClick={(e) => e.stopPropagation()}
           >
