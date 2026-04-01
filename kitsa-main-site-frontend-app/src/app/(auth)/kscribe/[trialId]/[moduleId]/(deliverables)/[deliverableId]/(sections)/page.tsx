@@ -86,7 +86,27 @@ export default function MyTrialDeliverableSectionsPage() {
       label: "Status",
       accessor: "status",
       renderCell: (row: DeliverableSection) => (
-        <StatusCell availableStatus={statusOptions} row={row} readonly />
+        <StatusCell
+          key={`${row.id}-${row.status}`}
+          row={row}
+          api={async (payload: any) => {
+            await KscribeSectionUpdate(
+              Number(trialId),
+              Number(moduleId),
+              row.deliverable_id,
+              row.id,
+              payload
+            );
+          }}
+          buildPayload={(_row: DeliverableSection, status: string) => ({ status })}
+          availableStatus={statusOptions}
+          className={"min-w-[130px]"}
+          onSave={(newStatus: string) => {
+            setSections((prev) =>
+              prev.map((s) => (s.id === row.id ? { ...s, status: newStatus } : s))
+            );
+          }}
+        />
       ),
       sortable: true,
       width: "140px",
