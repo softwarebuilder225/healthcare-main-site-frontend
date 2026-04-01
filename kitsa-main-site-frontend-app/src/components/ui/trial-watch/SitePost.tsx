@@ -16,7 +16,12 @@ import {
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/Card";
 import MoreButton from "./MoreButton";
 
 interface SitePostProps {
@@ -58,6 +63,15 @@ const SitePost = ({
   const [isSaved, setIsSaved] = useState(false);
 
   const initials = organization.name.slice(0, 2).toUpperCase();
+
+  const handleBookmarkButton = async () => {
+    /**
+     * Need to complete later
+     */
+    // setIsBookmarking(true);
+    // await onBookmark?.(post.post_uq_id, post.user_bookmarked);
+    // setIsBookmarking(false);
+  };
 
   return (
     <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
@@ -103,10 +117,7 @@ const SitePost = ({
               </div>
             </div>
           </div>
-          <MoreButton
-            isSaved={isSaved}
-            onSave={(saved) => setIsSaved(saved)}
-          />
+          <MoreButton bookmarked={isSaved} onSave={handleBookmarkButton} />
         </div>
       </CardHeader>
 

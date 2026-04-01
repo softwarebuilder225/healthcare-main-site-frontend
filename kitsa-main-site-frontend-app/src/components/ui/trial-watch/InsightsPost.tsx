@@ -15,7 +15,12 @@ import {
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/Card";
 import MoreButton from "./MoreButton";
 
 interface RegionData {
@@ -58,6 +63,15 @@ const InsightsPost = ({
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
+  const handleBookmarkButton = async () => {
+    /**
+     * Need to complete later
+     */
+    // setIsBookmarking(true);
+    // await onBookmark?.(post.post_uq_id, post.user_bookmarked);
+    // setIsBookmarking(false);
+  };
+
   return (
     <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
       <CardHeader className="pb-3">
@@ -80,7 +94,9 @@ const InsightsPost = ({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-gray-900">{source.name}</span>
+                <span className="font-semibold text-gray-900">
+                  {source.name}
+                </span>
                 {source.verified && (
                   <Chip
                     label="Insights"
@@ -91,10 +107,7 @@ const InsightsPost = ({
               <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
             </div>
           </div>
-          <MoreButton
-            isSaved={isSaved}
-            onSave={(saved) => setIsSaved(saved)}
-          />
+          <MoreButton bookmarked={isSaved} onSave={handleBookmarkButton} />
         </div>
       </CardHeader>
 
@@ -117,10 +130,11 @@ const InsightsPost = ({
           {insight.regions.map((region, index) => (
             <div
               key={region.region}
-              className={`p-3 rounded-lg border ${index === 0
-                ? "bg-blue-50 border-blue-200"
-                : "bg-gray-50 border-gray-200"
-                }`}
+              className={`p-3 rounded-lg border ${
+                index === 0
+                  ? "bg-blue-50 border-blue-200"
+                  : "bg-gray-50 border-gray-200"
+              }`}
             >
               <div className="flex items-center gap-1.5 mb-2">
                 <MapPin className="w-3.5 h-3.5 text-blue-600" />
@@ -196,7 +210,9 @@ const InsightsPost = ({
             size="small"
             className="border-none"
             startIcon={
-              <ThumbsUp className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
+              <ThumbsUp
+                className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`}
+              />
             }
             onClick={() => setIsLiked(!isLiked)}
           />
@@ -228,4 +244,3 @@ const InsightsPost = ({
 };
 
 export default InsightsPost;
-

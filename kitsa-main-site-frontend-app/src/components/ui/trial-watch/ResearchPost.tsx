@@ -14,7 +14,12 @@ import {
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/Card";
 import MoreButton from "./MoreButton";
 
 interface ResearchPostProps {
@@ -51,6 +56,15 @@ const ResearchPost = ({
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
+  const handleBookmarkButton = async () => {
+    /**
+     * Need to complete later
+     */
+    // setIsBookmarking(true);
+    // await onBookmark?.(post.post_uq_id, post.user_bookmarked);
+    // setIsBookmarking(false);
+  };
+
   return (
     <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
       <CardHeader className="pb-3">
@@ -64,7 +78,9 @@ const ResearchPost = ({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-gray-900">{source.name}</span>
+                <span className="font-semibold text-gray-900">
+                  {source.name}
+                </span>
                 <Chip
                   label={source.type}
                   className="bg-gray-100 text-gray-700 border border-gray-300 !mr-0 rounded-md text-xs"
@@ -73,10 +89,7 @@ const ResearchPost = ({
               <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
             </div>
           </div>
-          <MoreButton
-            isSaved={isSaved}
-            onSave={(saved) => setIsSaved(saved)}
-          />
+          <MoreButton bookmarked={isSaved} onSave={handleBookmarkButton} />
         </div>
       </CardHeader>
 
@@ -168,7 +181,9 @@ const ResearchPost = ({
             size="small"
             className="border-none"
             startIcon={
-              <ThumbsUp className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
+              <ThumbsUp
+                className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`}
+              />
             }
             onClick={() => setIsLiked(!isLiked)}
           />
@@ -200,4 +215,3 @@ const ResearchPost = ({
 };
 
 export default ResearchPost;
-
