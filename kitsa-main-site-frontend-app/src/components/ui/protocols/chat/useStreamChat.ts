@@ -128,6 +128,14 @@ export interface UseStreamChatOptions {
   deliverableId: number;
   sectionId?: number;
   initialMessages?: InitialMessage[];
+  /**
+   * Set to `true` when the REST API reports `chat_status: "in_progress"` so
+   * the input is disabled immediately on mount (e.g. when the same page is
+   * opened in a second tab while a stream is active in the first tab).
+   * The input is re-enabled as soon as the normal `status: complete` /
+   * `done` / `error` WS event arrives.
+   */
+  initialIsProcessing?: boolean;
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -139,11 +147,17 @@ export function useStreamChat({
   deliverableId,
   sectionId,
   initialMessages = [],
+  initialIsProcessing = false,
 }: UseStreamChatOptions) {
-  const [items, setItems] = useState<StreamItem[]>(() =>
-    normalizeInitialMessages(initialMessages),
-  );
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [items, setItems] = useState<StreamItem[]>(() => {
+    const base = normalizeInitialMessages(initialMessages);
+    // When the conversation is already in-progress (second-tab scenario), seed a
+    // processing item so the pulsing indicator appears immediately on mount.
+    return initialIsProcessing
+      ? [...base, { kind: "processing" as const, thinkingText: "", toolCalls: [] }]
+      : base;
+  });
+  const [isProcessing, setIsProcessing] = useState(initialIsProcessing);
   const [generationState, setGenerationState] = useState<GenerationState>(
     IDLE_GENERATION_STATE,
   );

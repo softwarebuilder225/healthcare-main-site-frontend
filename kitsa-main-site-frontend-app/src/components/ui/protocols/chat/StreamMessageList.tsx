@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import type { GenerationState, StreamItem } from "./StreamTypes";
 import StreamAgentBubble from "@/components/ui/protocols/chat/StreamAgentBubble";
 import StreamUserBubble from "@/components/ui/protocols/chat/StreamUserBubble";
@@ -23,6 +23,9 @@ interface Props {
  * Renders the full list of stream items in order.
  * Auto-scrolls to bottom on new items.
  */
+// How many pixels from the bottom counts as "at the bottom"
+const SCROLL_THRESHOLD = 80;
+
 export function StreamMessageList({
   items,
   generationState,
@@ -32,10 +35,44 @@ export function StreamMessageList({
   onGenerationRetry,
   className = "",
 }: Props) {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // true  → user is near the bottom → auto-scroll is active
+  // false → user has scrolled up    → auto-scroll is paused
+  const isAtBottomRef = useRef(true);
 
+  const checkIfAtBottom = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    isAtBottomRef.current =
+      el.scrollHeight - el.scrollTop - el.clientHeight <= SCROLL_THRESHOLD;
+  }, []);
+
+  // Re-enable auto-scroll when the user scrolls back to the bottom
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = scrollRef.current;
+    if (!el) return;
+    el.addEventListener("scroll", checkIfAtBottom, { passive: true });
+    return () => el.removeEventListener("scroll", checkIfAtBottom);
+  }, [checkIfAtBottom]);
+
+  // Scroll to bottom only when already pinned there
+  useEffect(() => {
+    if (isAtBottomRef.current) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [items]);
+
+  // Always scroll to bottom when a new user message is added (i.e. just sent)
+  const prevItemCountRef = useRef(items.length);
+  useEffect(() => {
+    const prev = prevItemCountRef.current;
+    prevItemCountRef.current = items.length;
+    // A new item was appended and it is a user message → jump to bottom
+    if (items.length > prev && items[items.length - 1]?.kind === "user") {
+      isAtBottomRef.current = true;
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [items]);
 
   const hasContent = items.length > 0;
@@ -43,7 +80,7 @@ export function StreamMessageList({
   return (
     // min-h-0 is required so that flex-1 + overflow-y-auto actually clips and
     // scrolls rather than expanding the flex item beyond the container height.
-    <div className={`min-h-0 ${className}`}>
+    <div ref={scrollRef} className={`min-h-0 ${className}`}>
       <div className="flex flex-col px-4 py-4 min-h-full">
       {!hasContent && (
         <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">

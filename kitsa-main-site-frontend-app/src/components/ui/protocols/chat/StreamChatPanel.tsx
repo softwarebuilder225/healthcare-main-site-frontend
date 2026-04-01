@@ -25,6 +25,12 @@ export interface StreamChatPanelProps {
 
   // ── Initial data (from REST API load) ───────────────────────────────────────
   initialMessages?: InitialMessage[];
+  /**
+   * Pass `true` when the REST API returns `chat_status: "in_progress"` so the
+   * input is locked on mount (handles the second-tab scenario where a stream is
+   * already running in another tab).  Cleared automatically by the WS events.
+   */
+  initialIsProcessing?: boolean;
 
   // ── UI customisation ────────────────────────────────────────────────────────
   title?: string;
@@ -109,6 +115,7 @@ function StreamChatPanel({
   deliverableId,
   sectionId,
   initialMessages = [],
+  initialIsProcessing = false,
   title,
   inputPlaceholder,
   user,
@@ -133,6 +140,7 @@ function StreamChatPanel({
     deliverableId,
     sectionId,
     initialMessages,
+    initialIsProcessing,
   });
 
   const [inputPrefill, setInputPrefill] = useState<string | undefined>();

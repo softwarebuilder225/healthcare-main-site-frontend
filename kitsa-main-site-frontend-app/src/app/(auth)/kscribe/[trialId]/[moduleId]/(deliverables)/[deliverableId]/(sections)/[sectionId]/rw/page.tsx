@@ -1163,6 +1163,7 @@ export default function ResearchWorkflowPage({
                       conversationId={currentConversation?.conversation_id}
                       deliverableId={deliverableId}
                       sectionId={sectionId}
+                      initialIsProcessing={currentConversation?.chat_status === "in_progress"}
                       initialMessages={(messages as any[]).map(
                         (m): InitialMessage => ({
                           id: m.id,
