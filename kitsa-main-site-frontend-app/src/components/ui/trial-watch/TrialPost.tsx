@@ -74,6 +74,15 @@ const TrialPost = ({
   const initials = author.name.slice(0, 2).toUpperCase();
   const postedAt = formatRelativeTime(created_at);
 
+  const handleBookmarkButton = async () => {
+    /**
+     * Need to complete later
+     */
+    // setIsBookmarking(true);
+    // await onBookmark?.(post.post_uq_id, post.user_bookmarked);
+    // setIsBookmarking(false);
+  };
+
   // Helper function to extract plain text from HTML
   const getPlainText = (html: string): string => {
     if (typeof window === "undefined") return html;
@@ -85,7 +94,9 @@ const TrialPost = ({
   // Check if content needs truncation (3+ lines)
   useEffect(() => {
     if (contentRef.current && !expanded) {
-      const lineHeight = parseFloat(getComputedStyle(contentRef.current).lineHeight);
+      const lineHeight = parseFloat(
+        getComputedStyle(contentRef.current).lineHeight
+      );
       const maxHeight = lineHeight * 3;
       const actualHeight = contentRef.current.scrollHeight;
       setNeedsTruncation(actualHeight > maxHeight);
@@ -142,7 +153,12 @@ const TrialPost = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-gray-900">
-                  <a href={`/o/${author.username_or_slug}`} className="text-gray-900 hover:text-[#1677FF] hover:underline">{author.name}</a>
+                  <a
+                    href={`/o/${author.username_or_slug}`}
+                    className="text-gray-900 hover:text-[#1677FF] hover:underline"
+                  >
+                    {author.name}
+                  </a>
                 </span>
                 {author.verified && (
                   <CheckCircle2 className="h-4 w-4 text-blue-500" />
@@ -153,12 +169,14 @@ const TrialPost = ({
           </div>
           <MoreButton
             isAuthor={isAuthor}
-            isSaved={isSaved}
+            bookmarked={isSaved}
             postUqId={post_uq_id}
-            onSave={(saved) => setIsSaved(saved)}
+            onSave={handleBookmarkButton}
             onCopyLink={handleCopyLink}
             onHide={() => showSuccessToast("Post hidden from your feed")}
-            onReport={() => showSuccessToast("Post reported. Thank you for your feedback.")}
+            onReport={() =>
+              showSuccessToast("Post reported. Thank you for your feedback.")
+            }
           />
         </div>
       </CardHeader>
@@ -189,8 +207,9 @@ const TrialPost = ({
         {/* Description */}
         <div
           ref={contentRef}
-          className={`text-gray-900 leading-relaxed ${!expanded && needsTruncation ? "line-clamp-3" : ""
-            }`}
+          className={`text-gray-900 leading-relaxed ${
+            !expanded && needsTruncation ? "line-clamp-3" : ""
+          }`}
           dangerouslySetInnerHTML={{ __html: content }}
         />
 
@@ -297,7 +316,7 @@ const TrialPost = ({
           views={0}
           isLiked={isLiked}
           isReposted={false}
-          isSaved={isSaved}
+          bookmarked={isSaved}
           onComment={() => {
             // Handle comment
           }}
@@ -305,7 +324,7 @@ const TrialPost = ({
             // Handle repost
           }}
           onLike={() => setIsLiked(!isLiked)}
-          onSave={() => setIsSaved(!isSaved)}
+          onSave={handleBookmarkButton}
           onShare={() => {
             // Handle share
           }}
@@ -313,6 +332,6 @@ const TrialPost = ({
       </CardContent>
     </Card>
   );
-}
+};
 
 export default TrialPost;

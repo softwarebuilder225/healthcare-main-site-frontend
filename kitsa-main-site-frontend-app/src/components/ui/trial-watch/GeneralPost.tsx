@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+
 import Link from "next/link";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
@@ -26,7 +27,15 @@ import { createFollow, removeFollow } from "@/app/api/social/follow";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { formatRelativeTime } from "@/utils";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { Send, Trash2, CornerDownRight, X, UserPlus, UserCheck, Repeat2 } from "lucide-react";
+import {
+  Send,
+  Trash2,
+  CornerDownRight,
+  X,
+  UserPlus,
+  UserCheck,
+  Repeat2,
+} from "lucide-react";
 
 interface GeneralPostProps {
   post: {
@@ -58,6 +67,7 @@ interface GeneralPostProps {
     view_count?: number;
     is_liked?: boolean;
     is_reposted?: boolean;
+    user_bookmarked: boolean;
     is_following_author?: boolean;
     post_type?: "POST" | "REPOST" | "QUOTE_REPOST" | string;
     type?: string;
@@ -76,6 +86,7 @@ interface GeneralPostProps {
     };
   };
   onPostUpdated?: () => void;
+  onBookmark?: (post_uq_id: string, currentlySaved: boolean) => Promise<void>;
 }
 
 // ── Comment Row ──────────────────────────────────────────────────────────────
@@ -130,7 +141,9 @@ const CommentRow = ({
             </span>
             <div className="flex items-center gap-1 flex-shrink-0">
               <span className="text-xs text-gray-400">
-                {comment.created_at ? formatRelativeTime(comment.created_at) : ""}
+                {comment.created_at
+                  ? formatRelativeTime(comment.created_at)
+                  : ""}
               </span>
               {isOwner && (
                 <button
@@ -147,7 +160,9 @@ const CommentRow = ({
         </div>
 
         <button
-          onClick={() => onReply(comment.comment_id, comment.author_name || "user")}
+          onClick={() =>
+            onReply(comment.comment_id, comment.author_name || "user")
+          }
           className="text-xs text-gray-500 hover:text-blue-600 mt-0.5 ml-1 transition-colors"
         >
           Reply
@@ -174,7 +189,7 @@ const CommentRow = ({
 
 // ── GeneralPost ──────────────────────────────────────────────────────────────
 
-const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
+const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
   const { user } = useAuth();
 
   // ── Post engagement state ──────────────────────────────────────────────────
@@ -184,8 +199,10 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   const [repostCount, setRepostCount] = useState(post.repost_count ?? 0);
   const [commentCount, setCommentCount] = useState(post.comment_count);
   const [viewCount, setViewCount] = useState(post.view_count ?? 0);
-  const [isSaved, setIsSaved] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(post.is_following_author ?? false);
+  const [isFollowing, setIsFollowing] = useState(
+    post.is_following_author ?? false
+  );
+  const [isBookmarking, setIsBookmarking] = useState(false);
 
   // ── UI state ───────────────────────────────────────────────────────────────
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -227,7 +244,9 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
         if (entries[0].isIntersecting && !viewRecordedRef.current) {
           viewRecordedRef.current = true;
           try {
-            const result = await recordPostView({ post_uq_id: post.post_uq_id });
+            const result = await recordPostView({
+              post_uq_id: post.post_uq_id,
+            });
             if (result?.view_count !== undefined) {
               setViewCount(result.view_count);
             }
@@ -249,7 +268,9 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   // ── Truncation check ──────────────────────────────────────────────────────
   useEffect(() => {
     if (contentRef.current && !isExpanded) {
-      const lineHeight = parseFloat(getComputedStyle(contentRef.current).lineHeight);
+      const lineHeight = parseFloat(
+        getComputedStyle(contentRef.current).lineHeight
+      );
       setNeedsTruncation(contentRef.current.scrollHeight > lineHeight * 3);
     } else if (isExpanded) {
       setNeedsTruncation(false);
@@ -427,6 +448,12 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
     }
   };
 
+  const handleBookmarkButton = async () => {
+    setIsBookmarking(true);
+    await onBookmark?.(post.post_uq_id, post.user_bookmarked);
+    setIsBookmarking(false);
+  };
+
   const handleLoadMoreComments = () => {
     const nextPage = commentPage + 1;
     setCommentPage(nextPage);
@@ -476,24 +503,24 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   const quoteText = post.repost_quote ?? null;
 
   // Original post data — either from the nested object or parsed from content
-  const originalPostData = post.original_post ?? (
-    post.content?.startsWith("Repost of:")
+  const originalPostData =
+    post.original_post ??
+    (post.content?.startsWith("Repost of:")
       ? {
           post_uq_id: "",
           content: post.content.replace(/^Repost of:\s*/i, "").trim(),
           created_at: "",
           author: null as null,
         }
-      : null
-  );
+      : null);
 
   return (
     <div ref={postRef}>
-      <Card className={`bg-white shadow-sm overflow-visible ${
-        isRepostType
-          ? "border-2 border-teal-400"
-          : "border border-gray-200"
-      }`}>
+      <Card
+        className={`bg-white shadow-sm overflow-visible ${
+          isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
+        }`}
+      >
         {/* ── Repost attribution banner ── */}
         {isRepostType && (
           <div className="flex items-center gap-1.5 px-4 pt-3 pb-0">
@@ -540,9 +567,13 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
                   >
                     {post.author.name}
                   </a>
-                  <span className="text-xs text-gray-400">@{post.author.username_or_slug}</span>
+                  <span className="text-xs text-gray-400">
+                    @{post.author.username_or_slug}
+                  </span>
                   <span className="text-gray-300 text-xs">·</span>
-                  <span className="text-xs text-gray-400 whitespace-nowrap">{postedAt}</span>
+                  <span className="text-xs text-gray-400 whitespace-nowrap">
+                    {postedAt}
+                  </span>
 
                   {/* Follow / Unfollow – shown for non-authors when author_id is available */}
                   {!isAuthor && post.author.author_id && (
@@ -573,11 +604,12 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
 
             <MoreButton
               isAuthor={isAuthor}
-              isSaved={isSaved}
+              bookmarked={post.user_bookmarked}
+              isBookmarking={isBookmarking}
               postUqId={post.post_uq_id}
               onEdit={() => setIsEditModalOpen(true)}
               onDelete={() => setShowDeleteModal(true)}
-              onSave={(saved) => setIsSaved(saved)}
+              onSave={handleBookmarkButton}
               onCopyLink={handleCopyLink}
               onHide={() => showSuccessToast("Post hidden from your feed")}
               onReport={() =>
@@ -749,7 +781,8 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
             views={viewCount}
             isLiked={isLiked}
             isReposted={isReposted}
-            isSaved={isSaved}
+            bookmarked={post.user_bookmarked}
+            isBookmarking={isBookmarking}
             onComment={handleToggleComments}
             onRepost={() => {
               if (isReposted) {
@@ -761,7 +794,7 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
               setTimeout(() => repostInputRef.current?.focus(), 50);
             }}
             onLike={handleLike}
-            onSave={() => setIsSaved(!isSaved)}
+            onSave={handleBookmarkButton}
             onShare={handleCopyLink}
           />
 
@@ -773,9 +806,17 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
                 <div className="flex gap-3">
                   <div className="flex-shrink-0 h-9 w-9 rounded-full bg-blue-500 flex items-center justify-center text-sm font-semibold text-white overflow-hidden">
                     {user?.image ? (
-                      <img src={user.image} alt={user.name || "You"} className="w-full h-full object-cover" />
+                      <img
+                        src={user.image}
+                        alt={user.name || "You"}
+                        className="w-full h-full object-cover"
+                      />
                     ) : activeOrganization?.logo_url ? (
-                      <img src={activeOrganization.logo_url} alt={activeOrganization.name || "You"} className="w-full h-full object-cover" />
+                      <img
+                        src={activeOrganization.logo_url}
+                        alt={activeOrganization.name || "You"}
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <span>{currentUserInitials}</span>
                     )}
@@ -783,7 +824,9 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
                   <textarea
                     ref={repostInputRef}
                     value={repostContent}
-                    onChange={(e) => setRepostContent(e.target.value.slice(0, 280))}
+                    onChange={(e) =>
+                      setRepostContent(e.target.value.slice(0, 280))
+                    }
                     placeholder="Add a comment..."
                     rows={2}
                     className="flex-1 text-sm text-gray-900 placeholder-gray-400 resize-none focus:outline-none bg-transparent"
@@ -805,13 +848,21 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
                   <div className="flex items-center gap-2 mb-1">
                     <div className="h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
                       {post.author.profile_photo_url ? (
-                        <img src={post.author.profile_photo_url} alt={post.author.name} className="w-full h-full object-cover" />
+                        <img
+                          src={post.author.profile_photo_url}
+                          alt={post.author.name}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
                         initials
                       )}
                     </div>
-                    <span className="text-sm font-semibold text-gray-900 truncate">{post.author.name}</span>
-                    <span className="text-xs text-gray-400 truncate">@{post.author.username_or_slug}</span>
+                    <span className="text-sm font-semibold text-gray-900 truncate">
+                      {post.author.name}
+                    </span>
+                    <span className="text-xs text-gray-400 truncate">
+                      @{post.author.username_or_slug}
+                    </span>
                   </div>
                   <p className="text-sm text-gray-700 line-clamp-3 break-words">
                     {post.content.replace(/<[^>]+>/g, "")}
@@ -822,7 +873,10 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
               {/* Footer: actions only */}
               <div className="flex items-center justify-end gap-2 mt-2 px-1">
                 <button
-                  onClick={() => { setShowRepostForm(false); setRepostContent(""); }}
+                  onClick={() => {
+                    setShowRepostForm(false);
+                    setRepostContent("");
+                  }}
                   className="px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
                 >
                   Cancel
@@ -927,8 +981,6 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
         </CardContent>
       </Card>
 
-
-
       <EditPostModal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
@@ -963,4 +1015,3 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
 };
 
 export default GeneralPost;
-

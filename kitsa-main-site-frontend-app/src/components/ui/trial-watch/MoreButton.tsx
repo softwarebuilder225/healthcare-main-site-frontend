@@ -11,14 +11,16 @@ import {
   Flag,
 } from "lucide-react";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
+import { LoadingOutlined } from "@ant-design/icons";
 
 interface MoreButtonProps {
   isAuthor?: boolean;
-  isSaved?: boolean;
+  bookmarked?: boolean;
+  isBookmarking?: boolean;
   postUqId?: string;
   onEdit?: () => void;
   onDelete?: () => void;
-  onSave?: (saved: boolean) => void;
+  onSave?: () => void;
   onCopyLink?: () => void;
   onHide?: () => void;
   onReport?: () => void;
@@ -26,7 +28,8 @@ interface MoreButtonProps {
 
 const MoreButton = ({
   isAuthor = false,
-  isSaved = false,
+  bookmarked = false,
+  isBookmarking = false,
   postUqId,
   onEdit,
   onDelete,
@@ -63,7 +66,7 @@ const MoreButton = ({
 
   const handleSave = () => {
     if (onSave) {
-      onSave(!isSaved);
+      onSave();
     }
     setShowMoreMenu(false);
   };
@@ -151,7 +154,9 @@ const MoreButton = ({
                     <span>Delete post</span>
                   </button>
                 )}
-                {(onEdit || onDelete) && <hr className="border-gray-200 my-1" />}
+                {(onEdit || onDelete) && (
+                  <hr className="border-gray-200 my-1" />
+                )}
               </>
             )}
             {onSave && (
@@ -159,8 +164,17 @@ const MoreButton = ({
                 onClick={handleSave}
                 className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none flex items-center gap-2"
               >
-                <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-                <span>{isSaved ? "Unsave post" : "Save post"}</span>
+                {isBookmarking ? (
+                  <LoadingOutlined
+                    className={`h-4 w-4 ${bookmarked ? "fill-current" : ""}`}
+                  />
+                ) : (
+                  <Bookmark
+                    className={`h-4 w-4 ${bookmarked ? "fill-current" : ""}`}
+                  />
+                )}
+
+                <span>{bookmarked ? "Unsave post" : "Save post"}</span>
               </button>
             )}
             {(onCopyLink || postUqId) && (
