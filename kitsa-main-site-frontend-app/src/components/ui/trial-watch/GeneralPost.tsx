@@ -34,6 +34,7 @@ import {
   X,
   UserPlus,
   UserCheck,
+  Repeat2,
 } from "lucide-react";
 
 interface GeneralPostProps {
@@ -68,6 +69,21 @@ interface GeneralPostProps {
     is_reposted?: boolean;
     user_bookmarked: boolean;
     is_following_author?: boolean;
+    post_type?: "POST" | "REPOST" | "QUOTE_REPOST" | string;
+    type?: string;
+    is_repost?: boolean;
+    original_post_uq_id?: string;
+    repost_quote?: string;
+    original_post?: {
+      post_uq_id: string;
+      content: string;
+      created_at: string;
+      author: {
+        name: string;
+        profile_photo_url?: string;
+        username_or_slug: string;
+      };
+    };
   };
   onPostUpdated?: () => void;
   onBookmark?: (post_uq_id: string, currentlySaved: boolean) => Promise<void>;
@@ -195,10 +211,11 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [needsTruncation, setNeedsTruncation] = useState(false);
 
-  // ── Repost modal state ─────────────────────────────────────────────────────
-  const [showRepostModal, setShowRepostModal] = useState(false);
+  // ── Repost inline form state ────────────────────────────────────────────────
+  const [showRepostForm, setShowRepostForm] = useState(false);
   const [repostContent, setRepostContent] = useState("");
   const [isReposting, setIsReposting] = useState(false);
+  const repostInputRef = useRef<HTMLTextAreaElement>(null);
 
   // ── Comment section state ──────────────────────────────────────────────────
   const [showComments, setShowComments] = useState(false);
@@ -324,9 +341,11 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
       });
       setRepostCount(result?.repost_count ?? repostCount + 1);
       setIsReposted(true);
-      setShowRepostModal(false);
+      setShowRepostForm(false);
       setRepostContent("");
       showSuccessToast("Post reposted successfully");
+      // Refresh feed so the new repost appears at the top
+      onPostUpdated?.();
     } catch (err: any) {
       showErrorToast(err.message || "Failed to repost");
     } finally {
@@ -470,9 +489,52 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
   const videoMedia = post.media?.filter((m) => m.media_type === "video") || [];
   const allMedia = post.media || [];
 
+  // ── Repost detection ──────────────────────────────────────────────────────
+  const isRepostType =
+    post.post_type === "REPOST" ||
+    post.post_type === "QUOTE_REPOST" ||
+    post.type?.toLowerCase().includes("repost") ||
+    post.is_repost === true ||
+    !!post.original_post ||
+    !!post.original_post_uq_id ||
+    post.content?.startsWith("Repost of:");
+
+  // The reposter's added quote text (may be empty)
+  const quoteText = post.repost_quote ?? null;
+
+  // Original post data — either from the nested object or parsed from content
+  const originalPostData =
+    post.original_post ??
+    (post.content?.startsWith("Repost of:")
+      ? {
+          post_uq_id: "",
+          content: post.content.replace(/^Repost of:\s*/i, "").trim(),
+          created_at: "",
+          author: null as null,
+        }
+      : null);
+
   return (
     <div ref={postRef}>
-      <Card className="bg-white border border-gray-200 shadow-sm overflow-visible">
+      <Card
+        className={`bg-white shadow-sm overflow-visible ${
+          isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
+        }`}
+      >
+        {/* ── Repost attribution banner ── */}
+        {isRepostType && (
+          <div className="flex items-center gap-1.5 px-4 pt-3 pb-0">
+            <Repeat2 className="h-3.5 w-3.5 text-teal-500 flex-shrink-0" />
+            <span className="text-xs font-medium text-teal-600">
+              {isAuthor ? "You reposted" : `${post.author.name} reposted`}
+            </span>
+            {isAuthor && (
+              <span className="bg-green-100 text-green-700 text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
+                New
+              </span>
+            )}
+          </div>
+        )}
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
@@ -496,14 +558,22 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
                 )}
               </Link>
 
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="min-w-0">
+                {/* Name · @handle · time on one row */}
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <a
                     href={`/o/${post.author.username_or_slug}`}
-                    className="font-semibold text-gray-900 hover:text-[#1677FF] hover:underline"
+                    className="font-semibold text-gray-900 hover:text-[#1677FF] hover:underline leading-tight"
                   >
                     {post.author.name}
                   </a>
+                  <span className="text-xs text-gray-400">
+                    @{post.author.username_or_slug}
+                  </span>
+                  <span className="text-gray-300 text-xs">·</span>
+                  <span className="text-xs text-gray-400 whitespace-nowrap">
+                    {postedAt}
+                  </span>
 
                   {/* Follow / Unfollow – shown for non-authors when author_id is available */}
                   {!isAuthor && post.author.author_id && (
@@ -529,7 +599,6 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
                     </button>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
               </div>
             </div>
 
@@ -551,24 +620,84 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
         </CardHeader>
 
         <CardContent className="pb-4 space-y-4">
-          {/* Content */}
-          <div>
-            <div
-              ref={contentRef}
-              className={`text-gray-900 leading-relaxed ${
-                !isExpanded && needsTruncation ? "line-clamp-3" : ""
-              }`}
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
-            {needsTruncation && !isExpanded && (
-              <button
-                onClick={() => setIsExpanded(true)}
-                className="text-gray-500 hover:underline mt-1"
-              >
-                ... more
-              </button>
-            )}
-          </div>
+          {/* Content / Repost */}
+          {isRepostType && post.original_post ? (
+            // Only use embedded card when we have full original post data from the backend
+            <div className="space-y-2">
+              {/* Reposter's optional quote text */}
+              {quoteText && (
+                <p className="text-gray-900 leading-relaxed">{quoteText}</p>
+              )}
+
+              {/* Embedded original post card */}
+              <div className="border border-gray-200 rounded-xl p-3 bg-gray-50 hover:bg-gray-100 transition-colors">
+                {/* Original author row */}
+                {post.original_post.author && (
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
+                      {post.original_post.author.profile_photo_url ? (
+                        <img
+                          src={post.original_post.author.profile_photo_url}
+                          alt={post.original_post.author.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        post.original_post.author.name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")
+                          .toUpperCase()
+                          .slice(0, 2)
+                      )}
+                    </div>
+                    <a
+                      href={`/o/${post.original_post.author.username_or_slug}`}
+                      className="text-sm font-semibold text-gray-900 hover:underline leading-none"
+                    >
+                      {post.original_post.author.name}
+                    </a>
+                    <span className="text-xs text-gray-400">
+                      @{post.original_post.author.username_or_slug}
+                    </span>
+                    {post.original_post.created_at && (
+                      <>
+                        <span className="text-gray-300 text-xs">·</span>
+                        <span className="text-xs text-gray-400">
+                          {formatRelativeTime(post.original_post.created_at)}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+                <p className="text-sm text-gray-800 leading-relaxed line-clamp-4 break-words">
+                  {post.original_post.content.replace(/<[^>]+>/g, "")}
+                </p>
+              </div>
+            </div>
+          ) : (
+            // Normal content render — strip "Repost of:" prefix if present
+            <div>
+              <div
+                ref={contentRef}
+                className={`text-gray-900 leading-relaxed ${
+                  !isExpanded && needsTruncation ? "line-clamp-3" : ""
+                }`}
+                dangerouslySetInnerHTML={{
+                  __html: isRepostType
+                    ? post.content.replace(/^Repost of:\s*/i, "")
+                    : post.content,
+                }}
+              />
+              {needsTruncation && !isExpanded && (
+                <button
+                  onClick={() => setIsExpanded(true)}
+                  className="text-gray-500 hover:underline mt-1"
+                >
+                  ... more
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Media */}
           {allMedia.length > 0 && (
@@ -655,11 +784,113 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
             bookmarked={post.user_bookmarked}
             isBookmarking={isBookmarking}
             onComment={handleToggleComments}
-            onRepost={() => setShowRepostModal(true)}
+            onRepost={() => {
+              if (isReposted) {
+                showErrorToast("You have already reposted this post");
+                return;
+              }
+              setShowRepostForm(true);
+              setShowComments(false);
+              setTimeout(() => repostInputRef.current?.focus(), 50);
+            }}
             onLike={handleLike}
             onSave={handleBookmarkButton}
             onShare={handleCopyLink}
           />
+
+          {/* ── Inline repost / quote form ── */}
+          {showRepostForm && (
+            <div className="border-t border-gray-100 pt-3">
+              <div className="border border-blue-300 rounded-xl p-3 focus-within:ring-2 focus-within:ring-blue-400 transition-shadow bg-white">
+                {/* Composer row */}
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 h-9 w-9 rounded-full bg-blue-500 flex items-center justify-center text-sm font-semibold text-white overflow-hidden">
+                    {user?.image ? (
+                      <img
+                        src={user.image}
+                        alt={user.name || "You"}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : activeOrganization?.logo_url ? (
+                      <img
+                        src={activeOrganization.logo_url}
+                        alt={activeOrganization.name || "You"}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span>{currentUserInitials}</span>
+                    )}
+                  </div>
+                  <textarea
+                    ref={repostInputRef}
+                    value={repostContent}
+                    onChange={(e) =>
+                      setRepostContent(e.target.value.slice(0, 280))
+                    }
+                    placeholder="Add a comment..."
+                    rows={2}
+                    className="flex-1 text-sm text-gray-900 placeholder-gray-400 resize-none focus:outline-none bg-transparent"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleRepost();
+                      }
+                      if (e.key === "Escape") {
+                        setShowRepostForm(false);
+                        setRepostContent("");
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Original post preview */}
+                <div className="mt-3 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
+                      {post.author.profile_photo_url ? (
+                        <img
+                          src={post.author.profile_photo_url}
+                          alt={post.author.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        initials
+                      )}
+                    </div>
+                    <span className="text-sm font-semibold text-gray-900 truncate">
+                      {post.author.name}
+                    </span>
+                    <span className="text-xs text-gray-400 truncate">
+                      @{post.author.username_or_slug}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-700 line-clamp-3 break-words">
+                    {post.content.replace(/<[^>]+>/g, "")}
+                  </p>
+                </div>
+              </div>
+
+              {/* Footer: actions only */}
+              <div className="flex items-center justify-end gap-2 mt-2 px-1">
+                <button
+                  onClick={() => {
+                    setShowRepostForm(false);
+                    setRepostContent("");
+                  }}
+                  className="px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleRepost}
+                  disabled={isReposting}
+                  className="px-5 py-1.5 text-sm font-semibold bg-blue-500 text-white rounded-full hover:bg-blue-600 disabled:opacity-50 transition-colors"
+                >
+                  {isReposting ? "Posting…" : "Post"}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* ── Inline comment section ── */}
           {showComments && (
@@ -749,123 +980,6 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
           )}
         </CardContent>
       </Card>
-
-      {/* ── Repost / Quote Post modal ── */}
-      {showRepostModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowRepostModal(false);
-              setRepostContent("");
-            }
-          }}
-        >
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 overflow-hidden">
-            {/* Header */}
-            <div className="px-5 pt-5 pb-3">
-              <p className="text-sm text-gray-600">
-                Write your quote post and hit &ldquo;Post&rdquo;:
-              </p>
-            </div>
-
-            {/* Quote compose area */}
-            <div className="px-5 pb-3">
-              <div className="border border-blue-300 rounded-xl p-3 focus-within:ring-2 focus-within:ring-blue-400 transition-shadow">
-                {/* User avatar + textarea */}
-                <div className="flex gap-3">
-                  <div className="flex-shrink-0 h-9 w-9 rounded-full bg-blue-500 flex items-center justify-center text-sm font-semibold text-white overflow-hidden">
-                    {activeOrganization?.logo_url ? (
-                      <img
-                        src={activeOrganization.logo_url}
-                        alt={activeOrganization.name || "You"}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : user?.image ? (
-                      <img
-                        src={user.image}
-                        alt={user.name || "You"}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span>{currentUserInitials}</span>
-                    )}
-                  </div>
-                  <textarea
-                    autoFocus
-                    value={repostContent}
-                    onChange={(e) =>
-                      setRepostContent(e.target.value.slice(0, 280))
-                    }
-                    placeholder="Add a comment..."
-                    rows={3}
-                    className="flex-1 text-sm text-gray-900 placeholder-gray-400 resize-none focus:outline-none bg-transparent"
-                  />
-                </div>
-
-                {/* Quoted original post preview */}
-                <div className="mt-3 border border-gray-200 rounded-lg p-3 bg-white">
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
-                      {post.author.profile_photo_url ? (
-                        <img
-                          src={post.author.profile_photo_url}
-                          alt={post.author.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        initials
-                      )}
-                    </div>
-                    <span className="text-sm font-semibold text-gray-900 truncate">
-                      {post.author.name}
-                    </span>
-                    <span className="text-xs text-gray-400 truncate">
-                      @{post.author.username_or_slug}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-700 line-clamp-3 break-words">
-                    {post.content.replace(/<[^>]+>/g, "")}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Footer: char counter + actions */}
-            <div className="flex items-center justify-between px-5 py-4 border-t border-gray-100">
-              <span
-                className={`text-sm font-medium ${
-                  repostContent.length >= 260
-                    ? repostContent.length >= 280
-                      ? "text-red-500"
-                      : "text-orange-400"
-                    : "text-gray-400"
-                }`}
-              >
-                {280 - repostContent.length}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => {
-                    setShowRepostModal(false);
-                    setRepostContent("");
-                  }}
-                  className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleRepost}
-                  disabled={isReposting}
-                  className="px-5 py-2 text-sm font-semibold bg-blue-500 text-white rounded-full hover:bg-blue-600 disabled:opacity-50 transition-colors"
-                >
-                  {isReposting ? "Posting…" : "Post"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       <EditPostModal
         isOpen={isEditModalOpen}
