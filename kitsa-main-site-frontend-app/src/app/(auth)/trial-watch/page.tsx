@@ -10,6 +10,10 @@ import GeneralPost from "@/components/ui/trial-watch/GeneralPost";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { getFeed } from "@/app/api/social/posts/feed";
 import { getEngagementStatus } from "@/app/api/social/posts/engagement";
+import {
+  createBookmark,
+  deleteBookmark,
+} from "@/app/api/social/posts/bookmarks";
 import { useSocialFeed } from "@/hooks/socialSocketProvider";
 import Button from "@/components/ui/Button";
 
@@ -21,7 +25,9 @@ export default function TrialWatchPage() {
   const [hasMore, setHasMore] = useState(true);
   const [newPostsCount, setNewPostsCount] = useState(0);
   const [newPosts, setNewPosts] = useState<any[]>([]);
-  const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(null);
+  const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(
+    null
+  );
   const latestPostTimestampRef = useRef<string | null>(null); // Ref to avoid stale closure
   const observerTarget = useRef<HTMLDivElement>(null);
   const feedContainerRef = useRef<HTMLDivElement>(null);
@@ -69,14 +75,17 @@ export default function TrialWatchPage() {
       if (newPostsData.length > 0) {
         // Sort new posts by created_at descending (newest first)
         const sortedNewPosts = [...newPostsData].sort(
-          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          (a, b) =>
+            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
         );
 
         // Filter out posts that are already in the current feed
         // Use functional update to get current feed state
         setFeedPosts((currentFeed) => {
           const feedPostIds = new Set(currentFeed.map((p) => p.post_uq_id));
-          const trulyNewPosts = sortedNewPosts.filter((p) => !feedPostIds.has(p.post_uq_id));
+          const trulyNewPosts = sortedNewPosts.filter(
+            (p) => !feedPostIds.has(p.post_uq_id)
+          );
 
           if (trulyNewPosts.length === 0) {
             console.log("[TrialWatch] All detected posts are already in feed");
@@ -97,7 +106,9 @@ export default function TrialWatchPage() {
           setNewPosts((prev) => {
             // Merge and deduplicate by post_uq_id
             const existingIds = new Set(prev.map((p) => p.post_uq_id));
-            const uniqueNew = trulyNewPosts.filter((p) => !existingIds.has(p.post_uq_id));
+            const uniqueNew = trulyNewPosts.filter(
+              (p) => !existingIds.has(p.post_uq_id)
+            );
             const merged = [...uniqueNew, ...prev];
 
             console.log("[TrialWatch] Updated new posts queue:", {
@@ -115,7 +126,7 @@ export default function TrialWatchPage() {
             console.log("[TrialWatch] Updated new posts count:", {
               prev,
               newCount,
-              trulyNewPostsCount: trulyNewPosts.length
+              trulyNewPostsCount: trulyNewPosts.length,
             });
             return newCount;
           });
@@ -123,7 +134,9 @@ export default function TrialWatchPage() {
           return currentFeed;
         });
       } else {
-        console.log("[TrialWatch] No new posts detected (all posts are older or equal to latest timestamp)");
+        console.log(
+          "[TrialWatch] No new posts detected (all posts are older or equal to latest timestamp)"
+        );
       }
     },
     onError: (message: string) => {
@@ -197,6 +210,28 @@ export default function TrialWatchPage() {
     await fetchFeed(nextPage, true);
   }, [currentPage, loadingMore, hasMore]);
 
+  const handleBookmark = useCallback(
+    async (post_uq_id: string, currentlySaved: boolean) => {
+      try {
+        if (currentlySaved) {
+          await deleteBookmark(post_uq_id);
+        } else {
+          await createBookmark({ post_uq_id, collection: null });
+        }
+        setFeedPosts((prev) =>
+          prev.map((p) =>
+            p.post_uq_id === post_uq_id
+              ? { ...p, user_bookmarked: !currentlySaved }
+              : p
+          )
+        );
+      } catch (err: any) {
+        showErrorToast(err.message || "Failed to toggle bookmark");
+      }
+    },
+    []
+  );
+
   // Intersection Observer for infinite scroll
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -245,7 +280,10 @@ export default function TrialWatchPage() {
     // Update latest timestamp
     if (newPosts.length > 0) {
       const newestTimestamp = newPosts[0].created_at;
-      if (!latestPostTimestamp || new Date(newestTimestamp) > new Date(latestPostTimestamp)) {
+      if (
+        !latestPostTimestamp ||
+        new Date(newestTimestamp) > new Date(latestPostTimestamp)
+      ) {
         setLatestPostTimestamp(newestTimestamp);
         latestPostTimestampRef.current = newestTimestamp; // Update ref
       }
@@ -257,7 +295,10 @@ export default function TrialWatchPage() {
 
     // Scroll to top smoothly
     if (feedContainerRef.current) {
-      feedContainerRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      feedContainerRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }
   };
 
@@ -265,7 +306,10 @@ export default function TrialWatchPage() {
     <div className="px-2 py-1 max-w-7xl mx-auto md:px-10 md:py-4 flex-1 font-roboto">
       <div className="flex flex-row gap-4">
         <div className="hidden sm:block sm:w-[20%]"></div>
-        <div className="w-full sm:w-[60%] flex flex-col gap-4" ref={feedContainerRef}>
+        <div
+          className="w-full sm:w-[60%] flex flex-col gap-4"
+          ref={feedContainerRef}
+        >
           <CreatePostBox onPostCreated={() => fetchFeed(0, false)} />
 
           {/* New Posts Button */}
@@ -273,7 +317,9 @@ export default function TrialWatchPage() {
             <div className="sticky top-4 z-10 flex justify-center">
               <Button
                 onClick={handleShowNewPosts}
-                title={`${newPostsCount} new post${newPostsCount !== 1 ? "s" : ""}`}
+                title={`${newPostsCount} new post${
+                  newPostsCount !== 1 ? "s" : ""
+                }`}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full shadow-lg border-none"
               />
             </div>
@@ -281,7 +327,9 @@ export default function TrialWatchPage() {
 
           {/* Feed Posts */}
           {loading && (
-            <div className="text-center py-8 text-gray-500">Loading posts...</div>
+            <div className="text-center py-8 text-gray-500">
+              Loading posts...
+            </div>
           )}
           {!loading && feedPosts.length === 0 && (
             <div className="text-center py-8 text-gray-500">
@@ -294,12 +342,15 @@ export default function TrialWatchPage() {
                 key={post.post_uq_id}
                 post={post}
                 onPostUpdated={() => fetchFeed(0, false)}
+                onBookmark={handleBookmark}
               />
             ))}
 
           {/* Infinite Scroll Loader */}
           {loadingMore && (
-            <div className="text-center py-8 text-gray-500">Loading more posts...</div>
+            <div className="text-center py-8 text-gray-500">
+              Loading more posts...
+            </div>
           )}
 
           {/* Intersection Observer Target */}

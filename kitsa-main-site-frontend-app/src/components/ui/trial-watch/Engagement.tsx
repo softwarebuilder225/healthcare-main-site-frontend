@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingOutlined } from "@ant-design/icons";
 import {
   MessageCircle,
   Repeat2,
@@ -16,7 +17,8 @@ interface EngagementProps {
   views?: number;
   isLiked?: boolean;
   isReposted?: boolean;
-  isSaved?: boolean;
+  bookmarked?: boolean;
+  isBookmarking?: boolean;
   onComment?: () => void;
   onRepost?: () => void;
   onLike?: () => void;
@@ -31,7 +33,8 @@ const Engagement = ({
   views = 0,
   isLiked = false,
   isReposted = false,
-  isSaved = false,
+  bookmarked = false,
+  isBookmarking = false,
   onComment,
   onRepost,
   onLike,
@@ -63,10 +66,15 @@ const Engagement = ({
       <button
         onClick={onRepost}
         title={isReposted ? "Undo repost" : "Repost"}
-        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isReposted ? "text-green-500" : ""
-          }`}
+        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${
+          isReposted ? "text-green-500" : ""
+        }`}
       >
-        <Repeat2 className={`h-5 w-5 ${isReposted ? "fill-green-500 stroke-green-500" : ""}`} />
+        <Repeat2
+          className={`h-5 w-5 ${
+            isReposted ? "fill-green-500 stroke-green-500" : ""
+          }`}
+        />
         <span>{formatCount(reposts)}</span>
       </button>
 
@@ -74,10 +82,15 @@ const Engagement = ({
       <button
         onClick={onLike}
         title={isLiked ? "Unlike" : "Like"}
-        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isLiked ? "text-rose-500" : ""
-          }`}
+        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${
+          isLiked ? "text-rose-500" : ""
+        }`}
       >
-        <Heart className={`h-5 w-5 ${isLiked ? "fill-rose-500 stroke-rose-500" : ""}`} />
+        <Heart
+          className={`h-5 w-5 ${
+            isLiked ? "fill-rose-500 stroke-rose-500" : ""
+          }`}
+        />
         <span>{formatCount(likes)}</span>
       </button>
 
@@ -94,11 +107,24 @@ const Engagement = ({
       <div className="flex items-center gap-1">
         <button
           onClick={onSave}
-          title={isSaved ? "Unsave" : "Save"}
-          className={`flex items-center gap-1 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${isSaved ? "text-blue-500" : ""
-            }`}
+          title={bookmarked ? "Unsave" : "Save"}
+          className={`flex items-center gap-1 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${
+            bookmarked ? "text-blue-500" : ""
+          }`}
         >
-          <Bookmark className={`h-5 w-5 ${isSaved ? "fill-blue-500 stroke-blue-500" : ""}`} />
+          {isBookmarking ? (
+            <LoadingOutlined
+              className={`h-5 w-5 ${
+                bookmarked ? "fill-blue-500 stroke-blue-500" : ""
+              }`}
+            />
+          ) : (
+            <Bookmark
+              className={`h-5 w-5 ${
+                bookmarked ? "fill-blue-500 stroke-blue-500" : ""
+              }`}
+            />
+          )}
         </button>
         <button
           onClick={onShare}

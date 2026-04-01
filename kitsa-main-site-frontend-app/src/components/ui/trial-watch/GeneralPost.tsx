@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+
 import Link from "next/link";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
@@ -26,7 +27,14 @@ import { createFollow, removeFollow } from "@/app/api/social/follow";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { formatRelativeTime } from "@/utils";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { Send, Trash2, CornerDownRight, X, UserPlus, UserCheck } from "lucide-react";
+import {
+  Send,
+  Trash2,
+  CornerDownRight,
+  X,
+  UserPlus,
+  UserCheck,
+} from "lucide-react";
 
 interface GeneralPostProps {
   post: {
@@ -58,9 +66,11 @@ interface GeneralPostProps {
     view_count?: number;
     is_liked?: boolean;
     is_reposted?: boolean;
+    user_bookmarked: boolean;
     is_following_author?: boolean;
   };
   onPostUpdated?: () => void;
+  onBookmark?: (post_uq_id: string, currentlySaved: boolean) => Promise<void>;
 }
 
 // ── Comment Row ──────────────────────────────────────────────────────────────
@@ -115,7 +125,9 @@ const CommentRow = ({
             </span>
             <div className="flex items-center gap-1 flex-shrink-0">
               <span className="text-xs text-gray-400">
-                {comment.created_at ? formatRelativeTime(comment.created_at) : ""}
+                {comment.created_at
+                  ? formatRelativeTime(comment.created_at)
+                  : ""}
               </span>
               {isOwner && (
                 <button
@@ -132,7 +144,9 @@ const CommentRow = ({
         </div>
 
         <button
-          onClick={() => onReply(comment.comment_id, comment.author_name || "user")}
+          onClick={() =>
+            onReply(comment.comment_id, comment.author_name || "user")
+          }
           className="text-xs text-gray-500 hover:text-blue-600 mt-0.5 ml-1 transition-colors"
         >
           Reply
@@ -159,7 +173,7 @@ const CommentRow = ({
 
 // ── GeneralPost ──────────────────────────────────────────────────────────────
 
-const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
+const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
   const { user } = useAuth();
 
   // ── Post engagement state ──────────────────────────────────────────────────
@@ -169,8 +183,10 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   const [repostCount, setRepostCount] = useState(post.repost_count ?? 0);
   const [commentCount, setCommentCount] = useState(post.comment_count);
   const [viewCount, setViewCount] = useState(post.view_count ?? 0);
-  const [isSaved, setIsSaved] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(post.is_following_author ?? false);
+  const [isFollowing, setIsFollowing] = useState(
+    post.is_following_author ?? false
+  );
+  const [isBookmarking, setIsBookmarking] = useState(false);
 
   // ── UI state ───────────────────────────────────────────────────────────────
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -211,7 +227,9 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
         if (entries[0].isIntersecting && !viewRecordedRef.current) {
           viewRecordedRef.current = true;
           try {
-            const result = await recordPostView({ post_uq_id: post.post_uq_id });
+            const result = await recordPostView({
+              post_uq_id: post.post_uq_id,
+            });
             if (result?.view_count !== undefined) {
               setViewCount(result.view_count);
             }
@@ -233,7 +251,9 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
   // ── Truncation check ──────────────────────────────────────────────────────
   useEffect(() => {
     if (contentRef.current && !isExpanded) {
-      const lineHeight = parseFloat(getComputedStyle(contentRef.current).lineHeight);
+      const lineHeight = parseFloat(
+        getComputedStyle(contentRef.current).lineHeight
+      );
       setNeedsTruncation(contentRef.current.scrollHeight > lineHeight * 3);
     } else if (isExpanded) {
       setNeedsTruncation(false);
@@ -409,6 +429,12 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
     }
   };
 
+  const handleBookmarkButton = async () => {
+    setIsBookmarking(true);
+    await onBookmark?.(post.post_uq_id, post.user_bookmarked);
+    setIsBookmarking(false);
+  };
+
   const handleLoadMoreComments = () => {
     const nextPage = commentPage + 1;
     setCommentPage(nextPage);
@@ -509,11 +535,12 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
 
             <MoreButton
               isAuthor={isAuthor}
-              isSaved={isSaved}
+              bookmarked={post.user_bookmarked}
+              isBookmarking={isBookmarking}
               postUqId={post.post_uq_id}
               onEdit={() => setIsEditModalOpen(true)}
               onDelete={() => setShowDeleteModal(true)}
-              onSave={(saved) => setIsSaved(saved)}
+              onSave={handleBookmarkButton}
               onCopyLink={handleCopyLink}
               onHide={() => showSuccessToast("Post hidden from your feed")}
               onReport={() =>
@@ -625,11 +652,12 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
             views={viewCount}
             isLiked={isLiked}
             isReposted={isReposted}
-            isSaved={isSaved}
+            bookmarked={post.user_bookmarked}
+            isBookmarking={isBookmarking}
             onComment={handleToggleComments}
             onRepost={() => setShowRepostModal(true)}
             onLike={handleLike}
-            onSave={() => setIsSaved(!isSaved)}
+            onSave={handleBookmarkButton}
             onShare={handleCopyLink}
           />
 
@@ -873,4 +901,3 @@ const GeneralPost = ({ post, onPostUpdated }: GeneralPostProps) => {
 };
 
 export default GeneralPost;
-
