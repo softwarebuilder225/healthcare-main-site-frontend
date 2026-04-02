@@ -17,6 +17,108 @@ import {
 import { useSocialFeed } from "@/hooks/socialSocketProvider";
 import Button from "@/components/ui/Button";
 
+// ── Sample data for component previews ───────────────────────────────────────
+const sampleTrialPost = {
+  author: {
+    entity_type: "ORG",
+    entity_id: 1,
+    name: "Roche",
+    username_or_slug: "roche",
+    profile_photo_url: null,
+    verified: true,
+  },
+  post_id: 1,
+  post_uq_id: "preview-trial-1",
+  post_type: "TRIAL",
+  created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  title: "Phase III Study of Novel JAK Inhibitor in Rheumatoid Arthritis",
+  indication: "Rheumatoid Arthritis",
+  content:
+    "<p>Seeking qualified clinical research sites for a pivotal Phase III randomized, double-blind, placebo-controlled study evaluating the efficacy and safety of RO-7382 in patients with moderate-to-severe active rheumatoid arthritis who have had an inadequate response to methotrexate.</p>",
+  tags: ["Phase III", "Oncology", "Randomized"],
+  visibility: "PUBLIC",
+  regions: ["North America", "Europe", "Asia Pacific"],
+  statistics: {
+    targetEnrollment: 1200,
+    startDate: "Q3 2026",
+    studyDuration: "24 months",
+    siteCompensation: "$3,500 / patient",
+  },
+  engagement: { likes: 47, comments: 12, reposts: 8, saves: 23 },
+};
+
+const sampleSitePost = {
+  organization: {
+    name: "Meridian Clinical Research",
+    logo: undefined,
+    verified: true,
+    color: "#EFF6FF",
+    location: "Omaha, NE · 12 locations",
+  },
+  site: {
+    headline: "Expanding Phase I–IV Capacity Across the Midwest",
+    description:
+      "Meridian Clinical Research is a multi-site CRO with over 20 years of experience conducting Phase I–IV trials. We specialize in rapid patient recruitment, with a database of 85,000+ pre-screened volunteers.",
+    capabilities: ["Phase I–IV", "Biologics", "Rare Disease", "Pediatric"],
+    therapeuticAreas: ["Oncology", "Immunology", "CNS", "Cardiovascular"],
+    metrics: [
+      { label: "Active Studies", value: "42" },
+      { label: "Enrolled Patients", value: "8.4K" },
+      { label: "Avg Screen Fail", value: "18%" },
+    ],
+    callToAction: "Looking to partner on upcoming trials in your portfolio?",
+  },
+  engagement: { likes: 31, comments: 7, reposts: 5, saves: 14 },
+  postedAt: "3h ago",
+};
+
+const sampleResearchPost = {
+  source: { name: "NEJM", type: "Journal", color: "#FEF3C7" },
+  article: {
+    title:
+      "Efficacy of CAR-T Cell Therapy in Relapsed/Refractory B-Cell Lymphoma: 3-Year Follow-Up",
+    authors: ["Smith J.", "Patel R.", "Chen W.", "Kumar A."],
+    journal: "New England Journal of Medicine",
+    publishedDate: "March 28, 2026",
+    abstract:
+      "In this 3-year follow-up of a multicenter Phase II trial, CD19-directed CAR-T cell therapy demonstrated durable responses in patients with relapsed or refractory large B-cell lymphoma. Overall survival at 36 months was 52.3%, with complete response maintained in 40% of patients.",
+    doi: "10.1056/NEJMoa2026001",
+    tags: ["CAR-T", "Lymphoma", "Immunotherapy", "Phase II"],
+    imageUrl: undefined,
+  },
+  engagement: { likes: 128, comments: 34, reposts: 67, saves: 89 },
+  postedAt: "5h ago",
+};
+
+const sampleInsightsPost = {
+  source: { name: "Kitsa Insights", logo: undefined, verified: true, color: "#EFF6FF" },
+  insight: {
+    title: "Global Site Availability Q1 2026",
+    subtitle: "Oncology trials face site shortage in APAC region",
+    description:
+      "Our latest analysis of 2,400 active clinical trial sites reveals significant regional disparities in site availability for oncology studies. North America maintains strong capacity while Asia-Pacific shows a 23% deficit.",
+    category: "Site Intelligence",
+    regions: [
+      { region: "North America", population: "340M", growthRate: "+4.2%", sitesAvailable: 847 },
+      { region: "Europe", population: "450M", growthRate: "+1.8%", sitesAvailable: 612 },
+      { region: "Asia Pacific", population: "2.1B", growthRate: "-2.3%", sitesAvailable: 389 },
+      { region: "Latin America", population: "650M", growthRate: "+6.1%", sitesAvailable: 201 },
+    ],
+    keyTakeaway:
+      "Sponsors targeting APAC enrollment should plan for 30–45% longer startup timelines and consider site feasibility assessments 6+ months ahead of activation.",
+  },
+  engagement: { likes: 94, comments: 18, reposts: 41, saves: 55 },
+  postedAt: "1d ago",
+};
+
+const PREVIEW_TABS = [
+  { key: "trial", label: "Trial Announcement" },
+  { key: "site", label: "Site Post" },
+  { key: "research", label: "Research Post" },
+  { key: "insights", label: "KITSA_ANNOUNCEMENT" },
+] as const;
+type PreviewTab = (typeof PREVIEW_TABS)[number]["key"];
+
 export default function TrialWatchPage() {
   const [feedPosts, setFeedPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,9 +128,9 @@ export default function TrialWatchPage() {
   const [hasMore, setHasMore] = useState(true);
   const [newPostsCount, setNewPostsCount] = useState(0);
   const [newPosts, setNewPosts] = useState<any[]>([]);
-  const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(
-    null
-  );
+  const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [activePreviewTab, setActivePreviewTab] = useState<PreviewTab>("trial");
   const latestPostTimestampRef = useRef<string | null>(null); // Ref to avoid stale closure
   const observerTarget = useRef<HTMLDivElement>(null);
   const feedContainerRef = useRef<HTMLDivElement>(null);
@@ -321,6 +423,54 @@ export default function TrialWatchPage() {
         >
           <CreatePostBox onPostCreated={() => fetchFeed(0, false, true)} />
 
+          {/* ── Component Preview Panel ── */}
+          <div className="bg-white border border-dashed border-blue-300 rounded-xl overflow-hidden">
+            <button
+              onClick={() => setShowPreview((v) => !v)}
+              className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-blue-600 hover:bg-blue-50 transition-colors"
+            >
+              <span>🧩 Post Component Previews</span>
+              <span className="text-xs text-gray-400">{showPreview ? "▲ Hide" : "▼ Show"}</span>
+            </button>
+
+            {showPreview && (
+              <div className="border-t border-blue-100">
+                {/* Tabs */}
+                <div className="flex border-b border-gray-100 bg-gray-50">
+                  {PREVIEW_TABS.map((tab) => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setActivePreviewTab(tab.key)}
+                      className={`flex-1 py-2 text-xs font-medium transition-colors ${
+                        activePreviewTab === tab.key
+                          ? "border-b-2 border-blue-500 text-blue-600 bg-white"
+                          : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Preview content */}
+                <div className="p-4">
+                  {activePreviewTab === "trial" && (
+                    <TrialPost {...sampleTrialPost} />
+                  )}
+                  {activePreviewTab === "site" && (
+                    <SitePost {...sampleSitePost} />
+                  )}
+                  {activePreviewTab === "research" && (
+                    <ResearchPost {...sampleResearchPost} />
+                  )}
+                  {activePreviewTab === "insights" && (
+                    <InsightsPost {...sampleInsightsPost} />
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Subtle refresh indicator */}
           {isRefreshing && (
             <div className="text-center py-1 text-xs text-gray-400 animate-pulse">
@@ -359,6 +509,9 @@ export default function TrialWatchPage() {
                 post={post}
                 onBookmark={handleBookmark}
                 onPostUpdated={() => fetchFeed(0, false, true)}
+                onPostDeleted={(id) =>
+                  setFeedPosts((prev) => prev.filter((p) => p.post_uq_id !== id))
+                }
               />
             ))}
 

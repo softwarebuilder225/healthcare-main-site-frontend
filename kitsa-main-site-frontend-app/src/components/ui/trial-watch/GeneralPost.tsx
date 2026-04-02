@@ -27,6 +27,7 @@ import { createFollow, removeFollow } from "@/app/api/social/follow";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { formatRelativeTime } from "@/utils";
 import { useAuth } from "@/components/contexts/AuthContext";
+import StructuredPostCard, { parseStructuredContent, type StructuredPost } from "./StructuredPostCard";
 import {
   Send,
   Trash2,
@@ -69,6 +70,7 @@ interface GeneralPostProps {
     is_reposted?: boolean;
     user_bookmarked: boolean;
     is_following_author?: boolean;
+    post_metadata?: Record<string, any>;
     post_type?: "POST" | "REPOST" | "QUOTE_REPOST" | string;
     type?: string;
     is_repost?: boolean;
@@ -86,6 +88,7 @@ interface GeneralPostProps {
     };
   };
   onPostUpdated?: () => void;
+  onPostDeleted?: (post_uq_id: string) => void;
   onBookmark?: (post_uq_id: string, currentlySaved: boolean) => Promise<void>;
 }
 
@@ -189,7 +192,7 @@ const CommentRow = ({
 
 // ── GeneralPost ──────────────────────────────────────────────────────────────
 
-const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
+const GeneralPost = ({ post, onPostUpdated, onPostDeleted, onBookmark }: GeneralPostProps) => {
   const { user } = useAuth();
 
   // ── Post engagement state ──────────────────────────────────────────────────
@@ -477,7 +480,7 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
       await deletePost({ post_uq_id: post.post_uq_id });
       showSuccessToast("Post deleted successfully");
       setShowDeleteModal(false);
-      onPostUpdated?.();
+      onPostDeleted?.(post.post_uq_id);
     } catch (err: any) {
       showErrorToast(err.message || "Failed to delete post");
     } finally {
@@ -513,6 +516,12 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
           author: null as null,
         }
       : null);
+
+  // ── Structured content detection ──────────────────────────────────────────
+  const structuredPost =
+    (post.post_metadata?.__kitsa_structured__ === true
+      ? (post.post_metadata as StructuredPost)
+      : null) ?? parseStructuredContent(post.content ?? "");
 
   return (
     <div ref={postRef}>
@@ -619,9 +628,11 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
           </div>
         </CardHeader>
 
-        <CardContent className="pb-4 space-y-4">
-          {/* Content / Repost */}
-          {isRepostType && post.original_post ? (
+        <CardContent className="pb-0 space-y-0">
+          {/* Content / Repost / Structured */}
+          {structuredPost ? (
+            <StructuredPostCard type={structuredPost.type} data={structuredPost.data} />
+          ) : isRepostType && post.original_post ? (
             // Only use embedded card when we have full original post data from the backend
             <div className="space-y-2">
               {/* Reposter's optional quote text */}
@@ -679,7 +690,7 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
             <div>
               <div
                 ref={contentRef}
-                className={`text-gray-900 leading-relaxed ${
+                className={`prose prose-sm max-w-none text-gray-900 leading-relaxed ${
                   !isExpanded && needsTruncation ? "line-clamp-3" : ""
                 }`}
                 dangerouslySetInnerHTML={{
@@ -698,68 +709,70 @@ const GeneralPost = ({ post, onPostUpdated, onBookmark }: GeneralPostProps) => {
               )}
             </div>
           )}
+        </CardContent>
 
-          {/* Media */}
-          {allMedia.length > 0 && (
-            <div className="space-y-2">
-              {videoMedia.map((media) => (
-                <div
-                  key={media.media_id}
-                  className="rounded-lg overflow-hidden border border-gray-200 bg-black"
+        {/* Media — full-width, outside padded CardContent */}
+        {allMedia.length > 0 && (
+          <div className="mt-3 space-y-1">
+            {videoMedia.map((media) => (
+              <div
+                key={media.media_id}
+                className="bg-black"
+              >
+                <video
+                  src={media.original_url}
+                  controls
+                  className="w-full max-h-[600px] object-contain"
+                  title={media.alt_text || media.title || media.filename}
                 >
-                  <video
-                    src={media.original_url}
-                    controls
-                    className="w-full h-auto max-h-[600px] object-contain"
-                    title={media.alt_text || media.title || media.filename}
-                  >
-                    Your browser does not support the video tag.
-                  </video>
-                </div>
-              ))}
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+            ))}
 
-              {imageMedia.length > 0 && (
-                <div className="rounded-lg overflow-hidden border border-gray-200">
-                  {imageMedia.length === 1 ? (
-                    <img
-                      src={
-                        imageMedia[0].medium_url ||
-                        imageMedia[0].thumbnail_url ||
-                        imageMedia[0].original_url
-                      }
-                      alt={
-                        imageMedia[0].alt_text ||
-                        imageMedia[0].title ||
-                        imageMedia[0].filename
-                      }
-                      className="w-full h-auto object-cover"
-                    />
-                  ) : (
-                    <div className="grid grid-cols-2 gap-1 bg-black">
-                      {imageMedia.map((media) => {
-                        const src =
-                          media.medium_url ||
-                          media.thumbnail_url ||
-                          media.original_url;
-                        if (!src) return null;
-                        return (
-                          <img
-                            key={media.media_id}
-                            src={src}
-                            alt={
-                              media.alt_text || media.title || media.filename
-                            }
-                            className="w-full h-full object-cover"
-                          />
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+            {imageMedia.length > 0 && (
+              <>
+                {imageMedia.length === 1 ? (
+                  <img
+                    src={
+                      imageMedia[0].medium_url ||
+                      imageMedia[0].thumbnail_url ||
+                      imageMedia[0].original_url
+                    }
+                    alt={
+                      imageMedia[0].alt_text ||
+                      imageMedia[0].title ||
+                      imageMedia[0].filename
+                    }
+                    className="w-full block"
+                  />
+                ) : (
+                  <div className="grid grid-cols-2 gap-0.5 bg-black">
+                    {imageMedia.map((media) => {
+                      const src =
+                        media.medium_url ||
+                        media.thumbnail_url ||
+                        media.original_url;
+                      if (!src) return null;
+                      return (
+                        <img
+                          key={media.media_id}
+                          src={src}
+                          alt={
+                            media.alt_text || media.title || media.filename
+                          }
+                          className="w-full h-full object-cover"
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
+        <CardContent className="pt-3 pb-4 space-y-4">
           {/* Tags */}
           {post.tags && post.tags.length > 0 && (
             <div className="flex flex-wrap gap-2">
