@@ -69,9 +69,7 @@ const CreatePostSchema = Yup.object().shape({
         media_type: Yup.string()
           .oneOf(["image", "video", "pdf", "document"], "Invalid media_type")
           .required("media_type is required"),
-        alt_text: Yup.string()
-          .required("alt_text is required")
-          .min(1, "alt_text must be at least 1 character"),
+        alt_text: Yup.string().optional(),
         media_order: Yup.number().min(0).optional(),
       })
     )
@@ -101,9 +99,7 @@ const EditPostSchema = Yup.object().shape({
         media_type: Yup.string()
           .oneOf(["image", "video", "pdf", "document"], "Invalid media_type")
           .required("media_type is required"),
-        alt_text: Yup.string()
-          .required("alt_text is required")
-          .min(1, "alt_text must be at least 1 character"),
+        alt_text: Yup.string().optional(),
         media_order: Yup.number().min(0).optional(),
       })
     )
@@ -122,7 +118,7 @@ const DeletePostSchema = Yup.object().shape({
 export interface MediaItem {
   file: File;
   media_type: MediaType;
-  alt_text: string;
+  alt_text?: string;
   media_order?: number;
 }
 
@@ -133,11 +129,13 @@ export interface CreatePostRequest {
   tags?: string[];
   parent_post_id?: number;
   media?: MediaItem[];
+  post_metadata?: Record<string, any>;
 }
 
 export interface EditPostRequest {
   post_uq_id: string;
   content?: string;
+  post_metadata?: Record<string, any>;
   tags?: string[];
   delete_media_ids?: number[];
   add_media?: MediaItem[];
@@ -153,6 +151,7 @@ export interface PostResponse {
   user_id: number;
   organization_id?: number | null;
   content: string;
+  post_metadata?: Record<string, any>;
   post_type: string;
   visibility: string;
   tags: string[];
@@ -215,6 +214,9 @@ export const createPost = async (
       if (data.tags && data.tags.length > 0) {
         payload.tags = data.tags;
       }
+      if (data.post_metadata && Object.keys(data.post_metadata).length > 0) {
+        payload.post_metadata = data.post_metadata;
+      }
 
       const response = await apiClient.post("/social/posts/create", payload);
 
@@ -250,6 +252,10 @@ export const createPost = async (
     if (data.tags && data.tags.length > 0) {
       formData.append("tags", JSON.stringify(data.tags));
     }
+    // Post metadata as JSON object
+    if (data.post_metadata && Object.keys(data.post_metadata).length > 0) {
+      formData.append("post_metadata", JSON.stringify(data.post_metadata));
+    }
 
     // Media files
     if (data.media && data.media.length > 0) {
@@ -259,7 +265,7 @@ export const createPost = async (
 
         // Append media metadata
         formData.append(`media[${index}][media_type]`, mediaItem.media_type);
-        formData.append(`media[${index}][alt_text]`, mediaItem.alt_text);
+        formData.append(`media[${index}][alt_text]`, mediaItem.alt_text ?? "");
         if (mediaItem.media_order !== undefined) {
           formData.append(
             `media[${index}][media_order]`,
@@ -364,7 +370,7 @@ export const editPost = async (
 
         // Append media metadata
         formData.append(`add_media[${index}][media_type]`, mediaItem.media_type);
-        formData.append(`add_media[${index}][alt_text]`, mediaItem.alt_text);
+        formData.append(`add_media[${index}][alt_text]`, mediaItem.alt_text ?? "");
         if (mediaItem.media_order !== undefined) {
           formData.append(
             `add_media[${index}][media_order]`,
