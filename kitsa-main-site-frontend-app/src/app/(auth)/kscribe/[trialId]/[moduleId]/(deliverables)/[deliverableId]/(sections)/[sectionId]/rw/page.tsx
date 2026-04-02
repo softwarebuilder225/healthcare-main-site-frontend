@@ -1317,6 +1317,7 @@ export default function ResearchWorkflowPage({
                           onOpenMobileMenu={handleOpenMobileMenuFromApproval}
                           isNarrowMobile={isNarrowMobile}
                           onSwitchToChat={() => setMobileActiveSection("chat")}
+                          hasWorkflowStages={hasWorkflowStages}
                         />
                       )
                     )}

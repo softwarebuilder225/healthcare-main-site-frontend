@@ -75,6 +75,7 @@ export default function MyTrialDataHubPage({
     handleNotesSave,
     handleAssocDeliverablesSave,
     handleAddToKnowledgeBase,
+    handleRemoveFromKnowledgeBase,
     showDocumentViewer,
     selectedDocument,
     handleOpenDocument,
@@ -503,11 +504,7 @@ export default function MyTrialDataHubPage({
             setRowToRemoveFromKB(null);
           }}
           onConfirm={() => {
-            setHubRows((prev) =>
-              prev.map((r) =>
-                r.id === rowToRemoveFromKB.id ? { ...r, in_kb: false } : r
-              )
-            );
+            handleRemoveFromKnowledgeBase(rowToRemoveFromKB);
             setShowKBRemoveModal(false);
             setRowToRemoveFromKB(null);
           }}
