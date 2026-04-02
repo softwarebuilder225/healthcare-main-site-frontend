@@ -57,6 +57,8 @@ interface DirectContentProps {
   isNarrowMobile?: boolean;
   /** Mobile: switch active panel to chat */
   onSwitchToChat?: () => void;
+  /** Hide "Add Content Block" when no workflow stages are configured. */
+  hasWorkflowStages?: boolean;
 }
 
 export default function DirectContent({
@@ -70,6 +72,7 @@ export default function DirectContent({
   onOpenMobileMenu,
   isNarrowMobile = false,
   onSwitchToChat,
+  hasWorkflowStages = false,
 }: DirectContentProps) {
   const [expandedBlockId, setExpandedBlockId] = useState<number | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -241,14 +244,16 @@ export default function DirectContent({
       {/* Header */}
       <div className="h-[65px] p-[13px] border-b bg-white flex items-center justify-between flex-shrink-0">
         <h2 className="text-base font-medium text-gray-900">Content</h2>
-        <Button
-          variant="primary"
-          size="small"
-          className="flex items-center gap-2 rounded-full"
-          onClick={handleOpenAddModal}
-          title="Add Content Block"
-          startIcon={<PlusOutlined />}
-        />
+        {hasWorkflowStages && (
+          <Button
+            variant="primary"
+            size="small"
+            className="flex items-center gap-2 rounded-full"
+            onClick={handleOpenAddModal}
+            title="Add Content Block"
+            startIcon={<PlusOutlined />}
+          />
+        )}
       </div>
 
       {/* Blocks list */}
@@ -321,12 +326,27 @@ export default function DirectContent({
 
       {/* Add / Edit modal */}
       {(isAddModalOpen || isEditModalOpen) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              {isAddModalOpen ? "Add Content Block" : "Edit Content Block"}
-            </h3>
-            <div className="space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-40"
+          onClick={() => {
+            setIsAddModalOpen(false);
+            setIsEditModalOpen(false);
+          }}
+        >
+          {/* Stop clicks inside the panel from closing the modal */}
+          <div
+            className="bg-white rounded-lg shadow-xl w-full max-w-lg flex flex-col max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-6 pt-6 pb-4 flex-shrink-0">
+              <h3 className="text-lg font-semibold text-gray-900">
+                {isAddModalOpen ? "Add Content Block" : "Edit Content Block"}
+              </h3>
+            </div>
+
+            {/* Scrollable body */}
+            <div className="px-6 overflow-y-auto flex-1 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Title (optional)
@@ -339,7 +359,7 @@ export default function DirectContent({
                   placeholder="Enter a title for this block"
                 />
               </div>
-              <div className="min-h-[240px]">
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Content
                 </label>
@@ -356,7 +376,9 @@ export default function DirectContent({
                 </div>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-3">
+
+            {/* Footer */}
+            <div className="px-6 py-4 flex-shrink-0 flex justify-end gap-3 border-t border-gray-100">
               <Button
                 variant="tertiary"
                 title="Cancel"
