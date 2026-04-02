@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeftOutlined,
@@ -14,86 +14,95 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { getTrialContexts, updateTrialContexts } from "@/app/api/my-trials/apb";
+import {
+  listDeliverableContext,
+  createDeliverableContext,
+  updateDeliverableContext,
+  deleteDeliverableContext,
+} from "@/app/api/my-trials/apb";
 import { myTrialsDetail } from "@/app/api/my-protocols";
 import type { MyTrial } from "@/types/my-trials";
 
-interface TrialContext {
-  id?: number; // Only present for existing contexts
-  tempId?: number; // Temporary ID for new contexts
-  context_type: string;
-  trial_info: string;
-  source?: string;
-  notes?: string;
-  tags?: string[];
+/** Local row aligned with API `info_type` / `info_content`. */
+interface DeliverableContextRow {
+  id?: number;
+  info_type: string;
+  info_content: string;
 }
 
-interface TrialContextsResponse {
-  deliverable_id: number;
-  deliverable_name: string;
-  trial_contexts: TrialContext[];
-}
-
-export default function MyTrialDeliverableTrialContextPage() {
+export default function DeliverableContextPage() {
   const router = useRouter();
   const params = useParams();
 
   const { trialId, moduleId, deliverableId } = params;
 
+  const numericTrialId = Number(trialId);
+  const numericModuleId = Number(moduleId);
+  const numericDeliverableId = Number(deliverableId);
+
   const [loading, setLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [changed, setChanged] = useState(false);
-  const [contexts, setContexts] = useState<TrialContext[]>([]);
-  const [trialDetail, setTrialDetail] =
-    useState<MyTrial | null>(null);
+  const [contexts, setContexts] = useState<DeliverableContextRow[]>([]);
+  /** Snapshot of rows that existed on server (for delete detection). */
+  const [serverRows, setServerRows] = useState<DeliverableContextRow[]>([]);
+  const [trialDetail, setTrialDetail] = useState<MyTrial | null>(null);
   const [deliverableName, setDeliverableName] = useState<string>("");
 
-  useEffect(() => {
-    fetchTrialDetail();
-    fetchTrialContexts();
-  }, [deliverableId]);
-
-  const fetchTrialDetail = async () => {
-    try {
-      const responseData = await myTrialsDetail({
-        trial_id: trialId,
-      });
-      setTrialDetail(responseData);
-    } catch (err: any) {
-      console.error(
-        err?.message || "Failed to fetch trial detail"
-      );
-    }
-  };
-
-  const fetchTrialContexts = async () => {
+  const loadContexts = useCallback(async () => {
     setLoading(true);
     try {
-      const response: TrialContextsResponse = await getTrialContexts(
-        parseInt(deliverableId as string)
-      );
-      setDeliverableName(response.deliverable_name || "");
-      // Initialize contexts, ensuring trial_info is always present
-      setContexts(
-        response.trial_contexts.length > 0
-          ? response.trial_contexts.map((ctx) => ({
-            id: ctx.id,
-            context_type: ctx.context_type || "",
-            trial_info: ctx.trial_info || "",
-            source: ctx.source,
-            notes: ctx.notes,
-            tags: ctx.tags,
+      const data = await listDeliverableContext({
+        deliverable_id: numericDeliverableId,
+        trial_id: numericTrialId,
+        module_id: numericModuleId,
+      });
+      setDeliverableName(data?.deliverable_name || "");
+      const list: DeliverableContextRow[] = Array.isArray(data?.context)
+        ? data.context.map((c: any) => ({
+            id: c.id,
+            info_type: c.info_type || "",
+            info_content: c.info_content || "",
           }))
-          : [{ context_type: "", trial_info: "" }]
+        : [];
+      const initial =
+        list.length > 0
+          ? list
+          : [{ info_type: "", info_content: "" }];
+      setContexts(initial);
+      setServerRows(
+        list.map((r) => ({
+          id: r.id,
+          info_type: r.info_type,
+          info_content: r.info_content,
+        })),
       );
     } catch (err: any) {
-      console.error(err?.message || "Failed to fetch trial contexts");
-      // Initialize with empty row on error (API not yet implemented)
-      setContexts([{ context_type: "", trial_info: "" }]);
+      console.error(err?.message || "Failed to fetch deliverable context");
+      setContexts([{ info_type: "", info_content: "" }]);
+      setServerRows([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [numericDeliverableId, numericTrialId, numericModuleId]);
+
+  useEffect(() => {
+    void loadContexts();
+  }, [loadContexts]);
+
+  useEffect(() => {
+    const fetchTrialDetail = async () => {
+      try {
+        const responseData = await myTrialsDetail({
+          trial_id: trialId,
+        });
+        setTrialDetail(responseData);
+      } catch (err: any) {
+        console.error(err?.message || "Failed to fetch trial detail");
+      }
+    };
+    void fetchTrialDetail();
+  }, [trialId]);
 
   const handleBack = () => {
     router.back();
@@ -101,17 +110,17 @@ export default function MyTrialDeliverableTrialContextPage() {
 
   const handleContextChange = (
     index: number,
-    field: "context_type" | "trial_info",
-    value: string
+    field: "info_type" | "info_content",
+    value: string,
   ) => {
     setContexts((prev) =>
-      prev.map((ctx, i) => (i === index ? { ...ctx, [field]: value } : ctx))
+      prev.map((ctx, i) => (i === index ? { ...ctx, [field]: value } : ctx)),
     );
     setChanged(true);
   };
 
   const handleAddRow = () => {
-    setContexts((prev) => [...prev, { context_type: "", trial_info: "" }]);
+    setContexts((prev) => [...prev, { info_type: "", info_content: "" }]);
     setChanged(true);
   };
 
@@ -126,35 +135,57 @@ export default function MyTrialDeliverableTrialContextPage() {
     try {
       setIsSaving(true);
 
-      // Filter out empty rows (where trial_info is empty, as it's required)
-      const validContexts = contexts
-        .filter((ctx) => ctx.trial_info.trim() !== "")
-        .map((ctx) => ({
-          context_type: ctx.context_type.trim() || undefined,
-          trial_info: ctx.trial_info.trim(),
-          source: ctx.source?.trim() || undefined,
-          notes: ctx.notes?.trim() || undefined,
-          tags: ctx.tags && ctx.tags.length > 0 ? ctx.tags : undefined,
-        }));
-
-      // If all rows are empty, show error
-      if (validContexts.length === 0) {
-        showErrorToast("Please add at least one context with information");
-        return;
-      }
-
-      await updateTrialContexts(
-        parseInt(deliverableId as string),
-        validContexts
+      const hadServerIds = new Set(
+        serverRows.filter((r) => r.id != null).map((r) => r.id!),
+      );
+      const currentIds = new Set(
+        contexts.filter((c) => c.id != null).map((c) => c.id!),
       );
 
-      showSuccessToast("Successfully updated trial contexts.");
+      for (const id of Array.from(hadServerIds)) {
+        if (!currentIds.has(id)) {
+          await deleteDeliverableContext(id);
+        }
+      }
+
+      for (const ctx of contexts) {
+        const type = (ctx.info_type || "").trim();
+        const content = (ctx.info_content || "").trim();
+
+        if (!content) {
+          if (ctx.id != null) {
+            await deleteDeliverableContext(ctx.id);
+          }
+          continue;
+        }
+
+        if (!type) {
+          showErrorToast("Each context row needs a type (e.g. background).");
+          return;
+        }
+
+        if (ctx.id == null) {
+          await createDeliverableContext({
+            trial_id: numericTrialId,
+            module_id: numericModuleId,
+            deliverable_id: numericDeliverableId,
+            info_type: type,
+            info_content: content,
+          });
+        } else {
+          await updateDeliverableContext(ctx.id, {
+            info_type: type,
+            info_content: content,
+          });
+        }
+      }
+
+      showSuccessToast("Deliverable context saved.");
       setChanged(false);
-      // Refresh the data
-      await fetchTrialContexts();
+      await loadContexts();
     } catch (err: any) {
-      console.error(err?.message || "Failed to update trial contexts");
-      showErrorToast(err?.message || "Failed to update trial contexts");
+      console.error(err?.message || "Failed to save deliverable context");
+      showErrorToast(err?.message || "Failed to save deliverable context");
     } finally {
       setIsSaving(false);
     }
@@ -163,14 +194,17 @@ export default function MyTrialDeliverableTrialContextPage() {
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: trialDetail?.trial_id || trialDetail?.trial_display_id || String(trialId) + " (Deliverables)",
+      title:
+        trialDetail?.trial_id ||
+        trialDetail?.trial_display_id ||
+        String(trialId) + " (Deliverables)",
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
       title: "Section",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
-    { title: "Trial Contexts" },
+    { title: "Deliverable context" },
   ];
 
   return (
@@ -187,16 +221,16 @@ export default function MyTrialDeliverableTrialContextPage() {
           </div>
         ) : (
           <>
-            {/* Header */}
             <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 mb-8 border border-blue-100">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="flex-1">
                   <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                    Trial Contexts
+                    Deliverable context
                   </h1>
                   <p className="text-gray-600 text-base leading-relaxed">
-                    Manage trial context information for{" "}
-                    {deliverableName || "this deliverable"}
+                    Manage context for{" "}
+                    {deliverableName || "this deliverable"} (types such as
+                    background, rationale, or documentation).
                   </p>
                 </div>
                 <div className="flex gap-3 flex-shrink-0">
@@ -223,9 +257,7 @@ export default function MyTrialDeliverableTrialContextPage() {
               </div>
             </div>
 
-            {/* Table */}
             <div className="max-w-[95%] mx-auto">
-              {/* Table Header */}
               <div className="grid grid-cols-12 gap-4 mb-4 pb-3 border-b border-gray-200">
                 <div className="col-span-5">
                   <label className="block text-sm font-semibold text-gray-900">
@@ -240,22 +272,21 @@ export default function MyTrialDeliverableTrialContextPage() {
                 <div className="col-span-1"></div>
               </div>
 
-              {/* Table Rows */}
               <div className="space-y-3">
                 {contexts.map((context, index) => (
                   <div
-                    key={index}
+                    key={context.id ?? `new-${index}`}
                     className="grid grid-cols-12 gap-4 items-start"
                   >
                     <div className="col-span-5">
                       <TextField
-                        placeholder="Enter context type..."
-                        value={context.context_type}
+                        placeholder="e.g. background, rationale"
+                        value={context.info_type}
                         onChange={(e) =>
                           handleContextChange(
                             index,
-                            "context_type",
-                            e.target.value
+                            "info_type",
+                            e.target.value,
                           )
                         }
                         variant="primary"
@@ -265,13 +296,13 @@ export default function MyTrialDeliverableTrialContextPage() {
                     </div>
                     <div className="col-span-6">
                       <TextField
-                        placeholder="Enter trial information..."
-                        value={context.trial_info}
+                        placeholder="Context content..."
+                        value={context.info_content}
                         onChange={(e) =>
                           handleContextChange(
                             index,
-                            "trial_info",
-                            e.target.value
+                            "info_content",
+                            e.target.value,
                           )
                         }
                         variant="primary"
@@ -284,6 +315,7 @@ export default function MyTrialDeliverableTrialContextPage() {
                     </div>
                     <div className="col-span-1 flex justify-center pt-2">
                       <button
+                        type="button"
                         onClick={() => handleRemoveRow(index)}
                         disabled={contexts.length === 1}
                         className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
@@ -296,7 +328,6 @@ export default function MyTrialDeliverableTrialContextPage() {
                 ))}
               </div>
 
-              {/* Add Row Button */}
               <div className="mt-6">
                 <Button
                   title="Add Row"

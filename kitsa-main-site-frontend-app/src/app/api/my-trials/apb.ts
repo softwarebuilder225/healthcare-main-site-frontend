@@ -131,6 +131,64 @@ const updateTrialContextsSchema = Yup.object().shape({
     .required(),
 });
 
+/** Mounted alongside other `/my-trials/components/*` admin component routes. */
+const MY_TRIALS_COMPONENTS_BASE = "/my-trials/components";
+
+const createDeliverableContextSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
+  info_type: Yup.string().required(),
+  info_content: Yup.string().optional(),
+  info_metadata: Yup.mixed().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const listDeliverableContextSchema = Yup.object().shape({
+  deliverable_id: Yup.number().required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+});
+
+const updateDeliverableContextSchema = Yup.object().shape({
+  context_id: Yup.number().required(),
+  info_type: Yup.string().optional(),
+  info_content: Yup.string().optional(),
+  info_metadata: Yup.mixed().optional(),
+  notes: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+});
+
+const deleteDeliverableContextSchema = Yup.object().shape({
+  context_id: Yup.number().required(),
+});
+
+const createSectionContextSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().required(),
+  deliverable_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  info_type: Yup.string().required(),
+  info_content: Yup.string().optional(),
+  info_metadata: Yup.mixed().optional(),
+});
+
+const listSectionContextSchema = Yup.object().shape({
+  section_id: Yup.number().required(),
+});
+
+const updateSectionContextSchema = Yup.object().shape({
+  context_id: Yup.number().required(),
+  info_type: Yup.string().optional(),
+  info_content: Yup.string().optional(),
+  info_metadata: Yup.mixed().optional(),
+});
+
+const deleteSectionContextSchema = Yup.object().shape({
+  context_id: Yup.number().required(),
+});
+
 // NEW: schema to add a Data Hub item (multipart upload)
 const addDataHubItemSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
@@ -507,6 +565,158 @@ export const updateTrialContexts = async (
   return handleApiResponse(response, {
     errorStatus: "error",
     defaultErrorMessage: "Failed to update trial contexts",
+  })?.data;
+};
+
+// --- Deliverable context (MyTrialDeliverableContext) — component_router ---
+
+export const createDeliverableContext = async (params: {
+  trial_id: number;
+  module_id: number;
+  deliverable_id: number;
+  info_type: string;
+  info_content?: string | null;
+  info_metadata?: Record<string, unknown> | null;
+  notes?: string | null;
+  tags?: string[];
+}) => {
+  await createDeliverableContextSchema.validate(params);
+
+  const response = await apbApiClient.post(
+    `${MY_TRIALS_COMPONENTS_BASE}/deliverables/context/create`,
+    params,
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to create deliverable context",
+  })?.data;
+};
+
+export const listDeliverableContext = async (params: {
+  deliverable_id: number;
+  trial_id: number;
+  module_id: number;
+}) => {
+  await listDeliverableContextSchema.validate(params);
+
+  const { deliverable_id, trial_id, module_id } = params;
+
+  const response = await apbApiClient.get(
+    `${MY_TRIALS_COMPONENTS_BASE}/deliverables/${deliverable_id}/context`,
+    { params: { trial_id, module_id } },
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to list deliverable context",
+  })?.data;
+};
+
+export const updateDeliverableContext = async (
+  context_id: number,
+  body: {
+    info_type?: string;
+    info_content?: string | null;
+    info_metadata?: Record<string, unknown> | null;
+    notes?: string | null;
+    tags?: string[];
+  },
+) => {
+  await updateDeliverableContextSchema.validate({ context_id, ...body });
+
+  const response = await apbApiClient.put(
+    `${MY_TRIALS_COMPONENTS_BASE}/deliverables/context/${context_id}`,
+    { ...body, context_id },
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update deliverable context",
+  })?.data;
+};
+
+export const deleteDeliverableContext = async (context_id: number) => {
+  await deleteDeliverableContextSchema.validate({ context_id });
+
+  const response = await apbApiClient.delete(
+    `${MY_TRIALS_COMPONENTS_BASE}/deliverables/context/${context_id}`,
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to delete deliverable context",
+  })?.data;
+};
+
+// --- Section context (MyTrialSectionContext) — component_router ---
+
+export const createSectionContext = async (params: {
+  trial_id: number;
+  module_id: number;
+  deliverable_id: number;
+  section_id: number;
+  info_type: string;
+  info_content?: string | null;
+  info_metadata?: Record<string, unknown> | null;
+}) => {
+  await createSectionContextSchema.validate(params);
+
+  const response = await apbApiClient.post(
+    `${MY_TRIALS_COMPONENTS_BASE}/sections/context/create`,
+    params,
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to create section context",
+  })?.data;
+};
+
+export const listSectionContext = async (section_id: number) => {
+  await listSectionContextSchema.validate({ section_id });
+
+  const response = await apbApiClient.get(
+    `${MY_TRIALS_COMPONENTS_BASE}/sections/${section_id}/context`,
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to list section context",
+  })?.data;
+};
+
+export const updateSectionContext = async (
+  context_id: number,
+  body: {
+    info_type?: string;
+    info_content?: string | null;
+    info_metadata?: Record<string, unknown> | null;
+  },
+) => {
+  await updateSectionContextSchema.validate({ context_id, ...body });
+
+  const response = await apbApiClient.put(
+    `${MY_TRIALS_COMPONENTS_BASE}/sections/context/${context_id}`,
+    { ...body, context_id },
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to update section context",
+  })?.data;
+};
+
+export const deleteSectionContext = async (context_id: number) => {
+  await deleteSectionContextSchema.validate({ context_id });
+
+  const response = await apbApiClient.delete(
+    `${MY_TRIALS_COMPONENTS_BASE}/sections/context/${context_id}`,
+  );
+
+  return handleApiResponse(response, {
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to delete section context",
   })?.data;
 };
 
