@@ -51,11 +51,45 @@ export function useModuleDataHub({
   const [assocSavingIds, setAssocSavingIds] = useState<Set<number>>(new Set());
 
   const defaultHubFilters: FilterField[] = [
-    { key: "search", label: "Search Term", chipLabel: "Search Term", type: "text", value: "" },
-    { key: "category", label: "Category", chipLabel: "Category", type: "autocomplete", value: [], options: [] },
-    { key: "source", label: "Source", chipLabel: "Source", type: "autocomplete", value: [], options: [] },
-    { key: "file_type", label: "File Type", chipLabel: "File Type", type: "autocomplete", value: [], options: [] },
-    { key: "tags", label: "Tags", chipLabel: "Tags", type: "autocomplete", value: [], options: [] },
+    {
+      key: "search",
+      label: "Search Term",
+      chipLabel: "Search Term",
+      type: "text",
+      value: "",
+    },
+    {
+      key: "category",
+      label: "Category",
+      chipLabel: "Category",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
+    {
+      key: "source",
+      label: "Source",
+      chipLabel: "Source",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
+    {
+      key: "file_type",
+      label: "File Type",
+      chipLabel: "File Type",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
+    {
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
   ];
   const [filters, setFilters] = useState<FilterField[]>(defaultHubFilters);
 
@@ -70,8 +104,7 @@ export function useModuleDataHub({
     page: 1,
     pageSize: 10,
     total: 0,
-    onPageChange: (page: number) =>
-      setHubPagination((p) => ({ ...p, page })),
+    onPageChange: (page: number) => setHubPagination((p) => ({ ...p, page })),
     onPageSizeChange: (pageSize: number) =>
       setHubPagination((p) => ({ ...p, pageSize })),
   });
@@ -89,11 +122,16 @@ export function useModuleDataHub({
     const activePageSize = opts?.pageSize ?? hubPagination.pageSize;
     const activeOptions = opts?.overrideOptions ?? deliverableOptions;
 
-    const searchVal = (activeFilters.find((f) => f.key === "search")?.value || "") as string;
-    const categoryVals = (activeFilters.find((f) => f.key === "category")?.value || []) as { value: string }[];
-    const sourceVals = (activeFilters.find((f) => f.key === "source")?.value || []) as { value: string }[];
-    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")?.value || []) as { value: string }[];
-    const tagVals = (activeFilters.find((f) => f.key === "tags")?.value || []) as { value: string }[];
+    const searchVal = (activeFilters.find((f) => f.key === "search")?.value ||
+      "") as string;
+    const categoryVals = (activeFilters.find((f) => f.key === "category")
+      ?.value || []) as { value: string }[];
+    const sourceVals = (activeFilters.find((f) => f.key === "source")?.value ||
+      []) as { value: string }[];
+    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")
+      ?.value || []) as { value: string }[];
+    const tagVals = (activeFilters.find((f) => f.key === "tags")?.value ||
+      []) as { value: string }[];
 
     try {
       setTableLoading(true);
@@ -108,7 +146,8 @@ export function useModuleDataHub({
         page_size: activePageSize,
       });
       const items = Array.isArray(hubResp?.items) ? hubResp.items : [];
-      const total = hubResp?.total ?? hubResp?.pagination?.total ?? items.length;
+      const total =
+        hubResp?.total ?? hubResp?.pagination?.total ?? items.length;
       setHubRows(items.map((it: any) => toHubRow(it, activeOptions)));
       setHubPagination((p) => ({ ...p, total }));
     } catch (err: any) {
@@ -145,18 +184,34 @@ export function useModuleDataHub({
         trial_id: trialId,
       } as any);
       const tagOpts = convertSingleOptions(resp?.tags || []);
-      const categoryOpts = (resp?.categories || []).map((c: string) => ({ label: c, value: c }));
-      const sourceOpts = (resp?.sources || []).map((s: string) => ({ label: s, value: s }));
-      const fileTypeOpts = (resp?.file_types || []).map((ft: string) => ({ label: ft, value: ft }));
+      const categoryOpts = (resp?.categories || []).map((c: string) => ({
+        label: c,
+        value: c,
+      }));
+      const sourceOpts = (resp?.sources || []).map((s: string) => ({
+        label: s,
+        value: s,
+      }));
+      const fileTypeOpts = (resp?.file_types || []).map((ft: string) => ({
+        label: ft,
+        value: ft,
+      }));
       setAvailableTags(tagOpts);
       setFilters((prev) =>
         prev.map((f) => {
           if (f.key === "category") return { ...f, options: categoryOpts };
           if (f.key === "source") return { ...f, options: sourceOpts };
           if (f.key === "file_type") return { ...f, options: fileTypeOpts };
-          if (f.key === "tags") return { ...f, options: tagOpts.map((t: any) => ({ label: String(t.value), value: String(t.value) })) };
+          if (f.key === "tags")
+            return {
+              ...f,
+              options: tagOpts.map((t: any) => ({
+                label: String(t.value),
+                value: String(t.value),
+              })),
+            };
           return f;
-        })
+        }),
       );
     } catch (err: any) {
       console.error("Failed to fetch filter options:", err);
@@ -184,7 +239,11 @@ export function useModuleDataHub({
       });
       setDeliverableOptions(options);
 
-      await fetchHubRows({ overrideOptions: options, page: 1, pageSize: hubPagination.pageSize });
+      await fetchHubRows({
+        overrideOptions: options,
+        page: 1,
+        pageSize: hubPagination.pageSize,
+      });
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch data hub items");
       setDeliverableOptions([]);
@@ -227,9 +286,9 @@ export function useModuleDataHub({
         const entry = entries[0];
         if (!entry) return;
 
-        const assocDeliverableIds = (
-          editingRow?.associatedDeliverables || []
-        ).map((opt) => Number(opt?.value ?? opt?.id));
+        const assocDeliverableIds = (entry.associatedDeliverables || [])
+          .map((opt) => Number(opt?.value ?? opt?.id))
+          .filter((n) => !Number.isNaN(n));
 
         const payload: {
           title?: string;
@@ -317,7 +376,7 @@ export function useModuleDataHub({
       }
 
       const results = await Promise.allSettled(
-        payloads.map(({ payload }) => addDataHubItem(payload as any))
+        payloads.map(({ payload }) => addDataHubItem(payload as any)),
       );
 
       const failures: { idx: number; error: any }[] = [];
@@ -326,7 +385,7 @@ export function useModuleDataHub({
           failures.push({ idx, error: res.reason });
           console.error(
             `[DataHub] Failed to add item '${payloads[idx].entry.title}' (idx=${idx}):`,
-            res.reason?.message || res.reason
+            res.reason?.message || res.reason,
           );
         }
       });
@@ -338,7 +397,7 @@ export function useModuleDataHub({
 
       if (failures.length > 0) {
         console.warn(
-          `[DataHub] ${failures.length} of ${results.length} uploads failed.`
+          `[DataHub] ${failures.length} of ${results.length} uploads failed.`,
         );
       }
     } catch (err: any) {
@@ -409,15 +468,15 @@ export function useModuleDataHub({
     const updatedFilters = filters.map((f) =>
       f.key === key
         ? {
-          ...f,
-          value:
-            f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
               f.type === "select" ||
               f.type === "autocomplete"
-              ? []
-              : "",
-        }
-        : f
+                ? []
+                : "",
+          }
+        : f,
     );
     setFilters(updatedFilters);
     fetchHubRows({ page: 1, overrideFilters: updatedFilters });

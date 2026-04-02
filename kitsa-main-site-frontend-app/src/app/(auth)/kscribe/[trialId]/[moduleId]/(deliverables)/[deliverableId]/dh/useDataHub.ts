@@ -538,9 +538,37 @@ export function useDataHub({
       setHubRows((prev) =>
         prev.map((r) => (r.id === row.id ? { ...r, in_kb: true } : r))
       );
+      setDeliverableRows((prev) =>
+        prev.map((r) => (r.id === row.id ? { ...r, in_kb: true } : r))
+      );
       showSuccessToast(`"${row.title}" queued for knowledge base ingestion`);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to add to knowledge base");
+    } finally {
+      setKbSavingIds((prev) => {
+        const s = new Set(prev);
+        s.delete(row.id);
+        return s;
+      });
+    }
+  };
+
+  const handleRemoveFromKnowledgeBase = async (row: HubRow) => {
+    setKbSavingIds((prev) => {
+      const s = new Set(prev);
+      s.add(row.id);
+      return s;
+    });
+    try {
+      setHubRows((prev) =>
+        prev.map((r) => (r.id === row.id ? { ...r, in_kb: false } : r))
+      );
+      setDeliverableRows((prev) =>
+        prev.map((r) => (r.id === row.id ? { ...r, in_kb: false } : r))
+      );
+      showSuccessToast(`"${row.title}" removed from knowledge base`);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to remove from knowledge base");
     } finally {
       setKbSavingIds((prev) => {
         const s = new Set(prev);
@@ -634,6 +662,7 @@ export function useDataHub({
     handleNotesSave,
     handleAssocDeliverablesSave,
     handleAddToKnowledgeBase,
+    handleRemoveFromKnowledgeBase,
     // Document viewer
     showDocumentViewer,
     selectedDocument,

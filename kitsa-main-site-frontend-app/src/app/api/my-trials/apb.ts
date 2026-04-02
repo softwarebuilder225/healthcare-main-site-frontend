@@ -1125,9 +1125,9 @@ export const addDataHubToKnowledgeBase = async (params: {
     null,
   );
 
-  // Backend returns 202 with { status: "queued", message, data_hub_ids }
+  // Backend returns 200 with { status: "queued", message, data_hub_ids }
   return handleApiResponse(response, {
-    checkHttpStatus: 202,
+    checkHttpStatus: 200,
     errorStatus: "error",
     defaultErrorMessage: "Failed to queue data hub items for knowledge base",
   });

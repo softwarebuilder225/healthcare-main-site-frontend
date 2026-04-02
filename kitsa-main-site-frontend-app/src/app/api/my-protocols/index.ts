@@ -23,8 +23,6 @@ const updateContentSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
   stage_id: Yup.number().required(),
-  // Optional: omit to create new content with a fresh association
-  content_id: Yup.number().nullable().optional(),
   content_text: Yup.string().required(),
 });
 
@@ -194,12 +192,8 @@ export const updateContent = async (data: any) => {
   try {
     await updateContentSchema.validate(data);
 
-    const { deliverable_id, section_id, stage_id, content_id } = data;
-    // content_id is now an optional query param — omit it to create new content
-    const url =
-      content_id != null
-        ? `/my-trials/workflow/approval/content/save/${deliverable_id}/${section_id}/${stage_id}?content_id=${content_id}`
-        : `/my-trials/workflow/approval/content/save/${deliverable_id}/${section_id}/${stage_id}`;
+    const { deliverable_id, section_id, stage_id } = data;
+    const url = `/my-trials/workflow/approval/content/save/${deliverable_id}/${section_id}/${stage_id}`;
     const response = await apbApiClient.put(url, data);
 
     return handleApiResponse(response, {
