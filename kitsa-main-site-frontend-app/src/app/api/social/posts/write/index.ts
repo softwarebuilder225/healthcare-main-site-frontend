@@ -135,6 +135,7 @@ export interface CreatePostRequest {
 export interface EditPostRequest {
   post_uq_id: string;
   content?: string;
+  post_metadata?: Record<string, any>;
   tags?: string[];
   delete_media_ids?: number[];
   add_media?: MediaItem[];

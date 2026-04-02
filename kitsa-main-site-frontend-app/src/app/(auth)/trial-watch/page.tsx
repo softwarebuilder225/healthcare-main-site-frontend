@@ -16,6 +16,7 @@ import {
 } from "@/app/api/social/posts/bookmarks";
 import { useSocialFeed } from "@/hooks/socialSocketProvider";
 import Button from "@/components/ui/Button";
+import { SocialPost } from "@/types/social";
 
 // ── Sample data for component previews ───────────────────────────────────────
 const sampleTrialPost = {
@@ -91,7 +92,12 @@ const sampleResearchPost = {
 };
 
 const sampleInsightsPost = {
-  source: { name: "Kitsa Insights", logo: undefined, verified: true, color: "#EFF6FF" },
+  source: {
+    name: "Kitsa Insights",
+    logo: undefined,
+    verified: true,
+    color: "#EFF6FF",
+  },
   insight: {
     title: "Global Site Availability Q1 2026",
     subtitle: "Oncology trials face site shortage in APAC region",
@@ -99,10 +105,30 @@ const sampleInsightsPost = {
       "Our latest analysis of 2,400 active clinical trial sites reveals significant regional disparities in site availability for oncology studies. North America maintains strong capacity while Asia-Pacific shows a 23% deficit.",
     category: "Site Intelligence",
     regions: [
-      { region: "North America", population: "340M", growthRate: "+4.2%", sitesAvailable: 847 },
-      { region: "Europe", population: "450M", growthRate: "+1.8%", sitesAvailable: 612 },
-      { region: "Asia Pacific", population: "2.1B", growthRate: "-2.3%", sitesAvailable: 389 },
-      { region: "Latin America", population: "650M", growthRate: "+6.1%", sitesAvailable: 201 },
+      {
+        region: "North America",
+        population: "340M",
+        growthRate: "+4.2%",
+        sitesAvailable: 847,
+      },
+      {
+        region: "Europe",
+        population: "450M",
+        growthRate: "+1.8%",
+        sitesAvailable: 612,
+      },
+      {
+        region: "Asia Pacific",
+        population: "2.1B",
+        growthRate: "-2.3%",
+        sitesAvailable: 389,
+      },
+      {
+        region: "Latin America",
+        population: "650M",
+        growthRate: "+6.1%",
+        sitesAvailable: 201,
+      },
     ],
     keyTakeaway:
       "Sponsors targeting APAC enrollment should plan for 30–45% longer startup timelines and consider site feasibility assessments 6+ months ahead of activation.",
@@ -120,15 +146,17 @@ const PREVIEW_TABS = [
 type PreviewTab = (typeof PREVIEW_TABS)[number]["key"];
 
 export default function TrialWatchPage() {
-  const [feedPosts, setFeedPosts] = useState<any[]>([]);
+  const [feedPosts, setFeedPosts] = useState<SocialPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [newPostsCount, setNewPostsCount] = useState(0);
-  const [newPosts, setNewPosts] = useState<any[]>([]);
-  const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(null);
+  const [newPosts, setNewPosts] = useState<SocialPost[]>([]);
+  const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(
+    null
+  );
   const [showPreview, setShowPreview] = useState(false);
   const [activePreviewTab, setActivePreviewTab] = useState<PreviewTab>("trial");
   const latestPostTimestampRef = useRef<string | null>(null); // Ref to avoid stale closure
@@ -430,7 +458,9 @@ export default function TrialWatchPage() {
               className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-blue-600 hover:bg-blue-50 transition-colors"
             >
               <span>🧩 Post Component Previews</span>
-              <span className="text-xs text-gray-400">{showPreview ? "▲ Hide" : "▼ Show"}</span>
+              <span className="text-xs text-gray-400">
+                {showPreview ? "▲ Hide" : "▼ Show"}
+              </span>
             </button>
 
             {showPreview && (
@@ -510,7 +540,9 @@ export default function TrialWatchPage() {
                 onBookmark={handleBookmark}
                 onPostUpdated={() => fetchFeed(0, false, true)}
                 onPostDeleted={(id) =>
-                  setFeedPosts((prev) => prev.filter((p) => p.post_uq_id !== id))
+                  setFeedPosts((prev) =>
+                    prev.filter((p) => p.post_uq_id !== id)
+                  )
                 }
               />
             ))}

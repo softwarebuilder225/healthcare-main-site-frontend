@@ -1,7 +1,14 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Image as ImageIcon, Video, FileText, PenLine, FlaskConical, Megaphone } from "lucide-react";
+import {
+  Image as ImageIcon,
+  Video,
+  FileText,
+  PenLine,
+  FlaskConical,
+  Megaphone,
+} from "lucide-react";
 import { DeleteOutlined } from "@ant-design/icons";
 
 import Modal from "@/components/ui/Modal";
@@ -23,7 +30,8 @@ import KitsaAnnouncementForm, {
 export type PostDisplayType =
   | "general"
   | "trial_announcement"
-  | "kitsa_announcement";
+  | "kitsa_announcement"
+  | "repost";
 
 export const POST_TYPE_OPTIONS: {
   type: PostDisplayType;
@@ -37,21 +45,24 @@ export const POST_TYPE_OPTIONS: {
     label: "General Post",
     Icon: PenLine,
     activeClass: "bg-gray-700 text-white border-gray-700",
-    inactiveClass: "bg-white text-gray-600 border-gray-300 hover:border-gray-500 hover:text-gray-700",
+    inactiveClass:
+      "bg-white text-gray-600 border-gray-300 hover:border-gray-500 hover:text-gray-700",
   },
   {
     type: "trial_announcement",
     label: "Trial Announcement",
     Icon: FlaskConical,
     activeClass: "bg-blue-600 text-white border-blue-600",
-    inactiveClass: "bg-white text-gray-600 border-gray-300 hover:border-blue-400 hover:text-blue-600",
+    inactiveClass:
+      "bg-white text-gray-600 border-gray-300 hover:border-blue-400 hover:text-blue-600",
   },
   {
     type: "kitsa_announcement",
     label: "KITSA Announcement",
     Icon: Megaphone,
     activeClass: "bg-orange-500 text-white border-orange-500",
-    inactiveClass: "bg-white text-gray-600 border-gray-300 hover:border-orange-400 hover:text-orange-600",
+    inactiveClass:
+      "bg-white text-gray-600 border-gray-300 hover:border-orange-400 hover:text-orange-600",
   },
 ];
 
@@ -73,9 +84,13 @@ const CreatePostModal = ({
   const [mediaPreviews, setMediaPreviews] = useState<string[]>([]);
   const [mediaAltTexts, setMediaAltTexts] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [currentPostType, setCurrentPostType] = useState<PostDisplayType>(postType || "general");
-  const [trialData, setTrialData] = useState<TrialAnnouncementData>(DEFAULT_TRIAL_DATA);
-  const [kitsaData, setKitsaData] = useState<KitsaAnnouncementData>(DEFAULT_KITSA_DATA);
+  const [currentPostType, setCurrentPostType] = useState<PostDisplayType>(
+    postType || "general"
+  );
+  const [trialData, setTrialData] =
+    useState<TrialAnnouncementData>(DEFAULT_TRIAL_DATA);
+  const [kitsaData, setKitsaData] =
+    useState<KitsaAnnouncementData>(DEFAULT_KITSA_DATA);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -95,6 +110,7 @@ const CreatePostModal = ({
       general: "general",
       trial_announcement: "trial_announcement",
       kitsa_announcement: "kitsa_announcement",
+      repost: "repost",
     };
     return map[currentPostType] || "general";
   };
@@ -165,12 +181,16 @@ const CreatePostModal = ({
 
   const handleSubmit = async () => {
     const isStructured =
-      currentPostType === "trial_announcement" || currentPostType === "kitsa_announcement";
+      currentPostType === "trial_announcement" ||
+      currentPostType === "kitsa_announcement";
 
     if (isStructured) {
-      const d = currentPostType === "trial_announcement" ? trialData : kitsaData;
+      const d =
+        currentPostType === "trial_announcement" ? trialData : kitsaData;
       if (!d.title?.trim() || !d.description?.trim()) {
-        showErrorToast("Please fill in the required fields (title and description)");
+        showErrorToast(
+          "Please fill in the required fields (title and description)"
+        );
         return;
       }
     } else {
@@ -197,16 +217,28 @@ const CreatePostModal = ({
       const postContent = isStructured
         ? currentPostType === "trial_announcement"
           ? [
-              trialData.title?.trim() ? `<p><strong>${trialData.title.trim()}</strong></p>` : null,
-              trialData.indication?.trim() ? `<p>Indication: ${trialData.indication.trim()}</p>` : null,
-              trialData.description?.trim() ? `<p>${trialData.description.trim()}</p>` : null,
+              trialData.title?.trim()
+                ? `<p><strong>${trialData.title.trim()}</strong></p>`
+                : null,
+              trialData.indication?.trim()
+                ? `<p>Indication: ${trialData.indication.trim()}</p>`
+                : null,
+              trialData.description?.trim()
+                ? `<p>${trialData.description.trim()}</p>`
+                : null,
             ]
               .filter(Boolean)
               .join("")
           : [
-              kitsaData.title?.trim() ? `<p><strong>${kitsaData.title.trim()}</strong></p>` : null,
-              kitsaData.subtitle?.trim() ? `<p>${kitsaData.subtitle.trim()}</p>` : null,
-              kitsaData.description?.trim() ? `<p>${kitsaData.description.trim()}</p>` : null,
+              kitsaData.title?.trim()
+                ? `<p><strong>${kitsaData.title.trim()}</strong></p>`
+                : null,
+              kitsaData.subtitle?.trim()
+                ? `<p>${kitsaData.subtitle.trim()}</p>`
+                : null,
+              kitsaData.description?.trim()
+                ? `<p>${kitsaData.description.trim()}</p>`
+                : null,
             ]
               .filter(Boolean)
               .join("")
@@ -271,7 +303,9 @@ const CreatePostModal = ({
       <div className="space-y-6 p-2">
         {/* Post Type Selector — LinkedIn style */}
         <div className="px-1">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Post type</p>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+            Post type
+          </p>
           <div className="flex gap-3">
             {POST_TYPE_OPTIONS.map((opt) => {
               const active = currentPostType === opt.type;
@@ -367,7 +401,10 @@ const CreatePostModal = ({
                       </span>
                     </div>
                   )}
-                  <DeleteOutlined className="text-red-500 cursor-pointer hover:text-red-600" onClick={() => removeMedia(index)} />
+                  <DeleteOutlined
+                    className="text-red-500 cursor-pointer hover:text-red-600"
+                    onClick={() => removeMedia(index)}
+                  />
                 </div>
               </div>
             ))}
@@ -456,4 +493,3 @@ const CreatePostModal = ({
 };
 
 export default CreatePostModal;
-
