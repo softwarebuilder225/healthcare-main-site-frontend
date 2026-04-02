@@ -23,7 +23,8 @@ const updateContentSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
   stage_id: Yup.number().required(),
-  content_id: Yup.number().required(),
+  // Optional: omit to create new content with a fresh association
+  content_id: Yup.number().nullable().optional(),
   content_text: Yup.string().required(),
 });
 
@@ -100,7 +101,10 @@ export const myTrialsDetail = async (data: any) => {
       defaultErrorMessage: "Failed to fetch my trials details",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while fetching my trials details");
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching my trials details",
+    );
   }
 };
 
@@ -115,7 +119,10 @@ export const listComponentsSections = async (sectionId: number) => {
       defaultErrorMessage: "Failed to fetch components sections",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while fetching components sections");
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching components sections",
+    );
   }
 };
 
@@ -136,7 +143,10 @@ export const getContentDetail = async (
       defaultErrorMessage: "Failed to fetch my trials section content details",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while fetching my trials section content details");
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching my trials section content details",
+    );
   }
 };
 
@@ -173,7 +183,10 @@ export const unlockStage = async (data: any) => {
       defaultErrorMessage: "Failed to unlock stage.",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while unlocking stage.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while unlocking stage.",
+    );
   }
 };
 
@@ -182,17 +195,22 @@ export const updateContent = async (data: any) => {
     await updateContentSchema.validate(data);
 
     const { deliverable_id, section_id, stage_id, content_id } = data;
-    const response = await apbApiClient.put(
-      `/my-trials/workflow/approval/content/save/${deliverable_id}/${section_id}/${stage_id}/${content_id}`,
-      data,
-    );
+    // content_id is now an optional query param — omit it to create new content
+    const url =
+      content_id != null
+        ? `/my-trials/workflow/approval/content/save/${deliverable_id}/${section_id}/${stage_id}?content_id=${content_id}`
+        : `/my-trials/workflow/approval/content/save/${deliverable_id}/${section_id}/${stage_id}`;
+    const response = await apbApiClient.put(url, data);
 
     return handleApiResponse(response, {
       errorStatus: "error",
       defaultErrorMessage: "Failed to update my trials content",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while updating my trials content status.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating my trials content status.",
+    );
   }
 };
 
@@ -219,7 +237,10 @@ export const getSectionWorkflow = async (
       defaultErrorMessage: "Failed to get section workflow",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while getting section workflow");
+    handleApiError(
+      error,
+      "An unexpected error occurred while getting section workflow",
+    );
   }
 };
 
@@ -241,7 +262,10 @@ export const addDirectContentBlock = async (data: any) => {
       defaultErrorMessage: "Failed to add direct content block",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while adding direct content block.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while adding direct content block.",
+    );
   }
 };
 
@@ -269,7 +293,10 @@ export const saveDirectContentBlock = async (data: any) => {
       defaultErrorMessage: "Failed to save direct content block",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while saving direct content block.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while saving direct content block.",
+    );
   }
 };
 
@@ -293,7 +320,10 @@ export const deleteDirectContentBlock = async (params: {
       defaultErrorMessage: "Failed to delete direct content block",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while deleting direct content block.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting direct content block.",
+    );
   }
 };
 
@@ -315,7 +345,10 @@ export const reorderDirectContentBlocks = async (data: any) => {
       defaultErrorMessage: "Failed to reorder direct content blocks",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while reordering direct content blocks.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while reordering direct content blocks.",
+    );
   }
 };
 
@@ -340,7 +373,10 @@ export const advanceStage = async (data: {
       defaultErrorMessage: "Failed to update my trials workflow status",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while updating my trials workflow status status.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating my trials workflow status status.",
+    );
   }
 };
 
@@ -361,7 +397,10 @@ export const getActivityList = async (
       defaultErrorMessage: "Failed to retrieve my trials workflow activities",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while retrieving my trials workflow activities");
+    handleApiError(
+      error,
+      "An unexpected error occurred while retrieving my trials workflow activities",
+    );
   }
 };
 
@@ -380,10 +419,14 @@ export const getActivityDetail = async (
 
     return handleApiResponse(response, {
       errorStatus: "error",
-      defaultErrorMessage: "Failed to retrieve my trials workflow activity details",
+      defaultErrorMessage:
+        "Failed to retrieve my trials workflow activity details",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while retrieving my trials workflow activity details");
+    handleApiError(
+      error,
+      "An unexpected error occurred while retrieving my trials workflow activity details",
+    );
   }
 };
 
@@ -401,7 +444,10 @@ export const filterProtocolSectionChatHistory = async (data: any) => {
       defaultErrorMessage: "Failed to fetch my trials chat history",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while fetching my trials chat history");
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching my trials chat history",
+    );
   }
 };
 
@@ -419,7 +465,10 @@ export const enterProtocolSectionChat = async (data: any) => {
       defaultErrorMessage: "Failed to enter my trials chat",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while entering my trials chat");
+    handleApiError(
+      error,
+      "An unexpected error occurred while entering my trials chat",
+    );
   }
 };
 
@@ -437,7 +486,10 @@ export const getProtocolConverstion = async (
       defaultErrorMessage: "Failed to fetch my trials chat",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while fetching my trials chat");
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching my trials chat",
+    );
   }
 };
 
@@ -458,7 +510,10 @@ export const startNewChat = async (data: any) => {
       defaultErrorMessage: "Failed to start my trials conversation streaming",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while starting my trials chat streaming.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while starting my trials chat streaming.",
+    );
   }
 };
 
@@ -476,7 +531,10 @@ export const deleteConversation = async (
       defaultErrorMessage: "Failed to delete my trials conversation.",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while deleting a my trials conversation.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while deleting a my trials conversation.",
+    );
   }
 };
 
@@ -495,6 +553,9 @@ export const sendMessage = async (data: any) => {
       defaultErrorMessage: "Failed to send my trials message",
     })?.data;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while sending my trials message.");
+    handleApiError(
+      error,
+      "An unexpected error occurred while sending my trials message.",
+    );
   }
 };
