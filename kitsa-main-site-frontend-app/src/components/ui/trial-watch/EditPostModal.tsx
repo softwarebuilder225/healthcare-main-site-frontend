@@ -5,9 +5,6 @@ import {
   Image as ImageIcon,
   Video,
   FileText,
-  PenLine,
-  FlaskConical,
-  Megaphone,
 } from "lucide-react";
 import { DeleteOutlined } from "@ant-design/icons";
 
@@ -25,7 +22,7 @@ import KitsaAnnouncementForm, {
   type KitsaAnnouncementData,
   DEFAULT_KITSA_DATA,
 } from "./KitsaAnnouncementForm";
-import { POST_TYPE_OPTIONS, type PostDisplayType } from "./CreatePostModal";
+import { type PostDisplayType } from "./CreatePostModal";
 
 interface ExistingMedia {
   media_id: number;
@@ -43,7 +40,7 @@ interface EditPostModalProps {
   initialPostType?: PostDisplayType;
   initialPostMetadata?: any;
   initialMedia?: ExistingMedia[];
-  onPostUpdated?: () => void;
+  onPostUpdated?: (updated?: { content: string; post_metadata?: Record<string, any> }) => void;
 }
 
 const EditPostModal = ({
@@ -56,7 +53,21 @@ const EditPostModal = ({
   initialMedia = [],
   onPostUpdated,
 }: EditPostModalProps) => {
-  const [content, setContent] = useState(initialContent);
+  // Convert plain-text (\n\n separated) content to proper HTML paragraphs for Tiptap.
+  // Posts created before Tiptap was introduced may be stored as plain text.
+  const normalizeToHtml = (raw: string): string => {
+    if (!raw) return "";
+    const hasBlockTags = /<(p|div|br|h[1-6]|ul|ol|li|blockquote)\b/i.test(raw);
+    if (hasBlockTags) return raw;
+    return raw
+      .split(/\n{2,}/)
+      .map((para) =>
+        para.trim() === "" ? "<p></p>" : `<p>${para.trim()}</p>`
+      )
+      .join("");
+  };
+
+  const [content, setContent] = useState(() => normalizeToHtml(initialContent));
   const [currentPostType, setCurrentPostType] =
     useState<PostDisplayType>(initialPostType);
 
@@ -65,7 +76,8 @@ const EditPostModal = ({
       initialPostMetadata?.__kitsa_structured__ &&
       initialPostMetadata.type === "trial_announcement"
     ) {
-      return { ...DEFAULT_TRIAL_DATA, ...initialPostMetadata.data };
+      const data = initialPostMetadata.data as TrialAnnouncementData;
+      return { ...DEFAULT_TRIAL_DATA, ...data, description: normalizeToHtml(data.description || "") };
     }
     return DEFAULT_TRIAL_DATA;
   });
@@ -74,7 +86,8 @@ const EditPostModal = ({
       initialPostMetadata?.__kitsa_structured__ &&
       initialPostMetadata.type === "kitsa_announcement"
     ) {
-      return { ...DEFAULT_KITSA_DATA, ...initialPostMetadata.data };
+      const data = initialPostMetadata.data as KitsaAnnouncementData;
+      return { ...DEFAULT_KITSA_DATA, ...data, description: normalizeToHtml(data.description || "") };
     }
     return DEFAULT_KITSA_DATA;
   });
@@ -99,7 +112,7 @@ const EditPostModal = ({
     if (!justOpened) return;
 
     // Reset all state from current props when modal opens
-    setContent(initialContent);
+    setContent(normalizeToHtml(initialContent));
     setCurrentPostType(initialPostType);
     setExistingMedia(initialMedia);
     setRemovedMediaIds([]);
@@ -110,13 +123,15 @@ const EditPostModal = ({
       initialPostMetadata?.__kitsa_structured__ &&
       initialPostMetadata.type === "trial_announcement"
     ) {
-      setTrialData({ ...DEFAULT_TRIAL_DATA, ...initialPostMetadata.data });
+      const data = initialPostMetadata.data as TrialAnnouncementData;
+      setTrialData({ ...DEFAULT_TRIAL_DATA, ...data, description: normalizeToHtml(data.description || "") });
       setKitsaData(DEFAULT_KITSA_DATA);
     } else if (
       initialPostMetadata?.__kitsa_structured__ &&
       initialPostMetadata.type === "kitsa_announcement"
     ) {
-      setKitsaData({ ...DEFAULT_KITSA_DATA, ...initialPostMetadata.data });
+      const data = initialPostMetadata.data as KitsaAnnouncementData;
+      setKitsaData({ ...DEFAULT_KITSA_DATA, ...data, description: normalizeToHtml(data.description || "") });
       setTrialData(DEFAULT_TRIAL_DATA);
     } else {
       setTrialData(DEFAULT_TRIAL_DATA);
@@ -196,7 +211,7 @@ const EditPostModal = ({
     if (isStructured) {
       const d =
         currentPostType === "trial_announcement" ? trialData : kitsaData;
-      if (!d.title?.trim() || !d.description?.trim()) {
+      if (!d.title?.trim() || !getPlainText(d.description || "").trim()) {
         showErrorToast(
           "Please fill in the required fields (title and description)"
         );
@@ -245,8 +260,8 @@ const EditPostModal = ({
                     currentStructuredData as TrialAnnouncementData
                   ).indication!.trim()}</p>`
                 : null,
-              currentStructuredData.description?.trim()
-                ? `<p>${currentStructuredData.description!.trim()}</p>`
+              getPlainText(currentStructuredData.description || "").trim()
+                ? currentStructuredData.description
                 : null,
             ]
               .filter(Boolean)
@@ -260,8 +275,8 @@ const EditPostModal = ({
                     currentStructuredData as KitsaAnnouncementData
                   ).subtitle!.trim()}</p>`
                 : null,
-              currentStructuredData.description?.trim()
-                ? `<p>${currentStructuredData.description!.trim()}</p>`
+              getPlainText(currentStructuredData.description || "").trim()
+                ? currentStructuredData.description
                 : null,
             ]
               .filter(Boolean)
@@ -295,7 +310,7 @@ const EditPostModal = ({
 
       showSuccessToast("Post updated successfully!");
       onClose();
-      if (onPostUpdated) onPostUpdated();
+      if (onPostUpdated) onPostUpdated({ content: postContent, post_metadata: postMetadata });
     } catch (err: any) {
       showErrorToast(err.message || "Failed to update post");
     } finally {
@@ -319,9 +334,9 @@ const EditPostModal = ({
       );
     }
     if (currentPostType === "trial_announcement") {
-      return !trialData.title?.trim() || !trialData.description?.trim();
+      return !trialData.title?.trim() || !getPlainText(trialData.description || "").trim();
     }
-    return !kitsaData.title?.trim() || !kitsaData.description?.trim();
+    return !kitsaData.title?.trim() || !getPlainText(kitsaData.description || "").trim();
   };
 
   return (
@@ -332,44 +347,88 @@ const EditPostModal = ({
       size="lg"
       disableBackdropClose={isSubmitting}
       disableEscapeClose={isSubmitting}
-    >
-      <div className="space-y-6 p-2">
-        {/* Post Type Selector */}
-        <div className="px-1">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-            Post type
-          </p>
-          <div className="flex gap-3">
-            {POST_TYPE_OPTIONS.map((opt) => {
-              const active = currentPostType === opt.type;
-              return (
-                <button
-                  key={opt.type}
-                  type="button"
-                  onClick={() => {
-                    if (opt.type === currentPostType) return;
-                    setCurrentPostType(opt.type);
-                    setContent("");
-                    setTrialData(DEFAULT_TRIAL_DATA);
-                    setKitsaData(DEFAULT_KITSA_DATA);
-                    setNewMediaFiles([]);
-                    setNewMediaPreviews([]);
-                  }}
-                  disabled={isSubmitting}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border-2 transition-all disabled:opacity-50 ${
-                    active ? opt.activeClass : opt.inactiveClass
-                  }`}
-                >
-                  <opt.Icon className="w-4 h-4 flex-shrink-0" />
-                  {opt.label}
-                </button>
-              );
-            })}
+      footer={
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {currentPostType === "general" && (
+              <>
+                <Button
+                  variant="tertiary"
+                  size="small"
+                  title="Photo"
+                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
+                  startIcon={<ImageIcon className="w-4 h-4" />}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={
+                    isSubmitting ||
+                    existingMedia.length + newMediaFiles.length >= 10
+                  }
+                />
+                <Button
+                  variant="tertiary"
+                  size="small"
+                  title="Video"
+                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
+                  startIcon={<Video className="w-4 h-4" />}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={
+                    isSubmitting ||
+                    existingMedia.length + newMediaFiles.length >= 10
+                  }
+                />
+                <Button
+                  variant="tertiary"
+                  size="small"
+                  title="Document"
+                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
+                  startIcon={<FileText className="w-4 h-4" />}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={
+                    isSubmitting ||
+                    existingMedia.length + newMediaFiles.length >= 10
+                  }
+                />
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="tertiary"
+              title="Cancel"
+              size="default"
+              className="!border-none !rounded-full px-5 text-gray-600 hover:bg-gray-100"
+              onClick={handleClose}
+              disabled={isSubmitting}
+            />
+            <Button
+              variant="secondary"
+              title="Save"
+              size="default"
+              className="!rounded-full px-6"
+              onClick={handleSubmit}
+              disabled={isSubmitDisabled()}
+              endIcon={
+                isSubmitting ? <Spin size="small" color="white" /> : undefined
+              }
+            />
           </div>
         </div>
+      }
+    >
+      {/* Hidden File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/*,video/*,.pdf,.doc,.docx"
+        onChange={handleFileSelect}
+        className="hidden"
+        disabled={isSubmitting}
+      />
 
-        {/* Form Body */}
-        <div className="px-1 max-h-[55vh] overflow-y-auto pr-1">
+      <div className="space-y-4 p-2">
+        {/* Form Body — editor scrolls internally, modal itself stays still */}
+        <div className="px-1 max-h-[45vh] overflow-y-auto">
           {currentPostType === "general" && (
             <RichTextEditor
               value={content}
@@ -482,84 +541,6 @@ const EditPostModal = ({
           </div>
         )}
 
-        {/* Hidden File Input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept="image/*,video/*,.pdf,.doc,.docx"
-          onChange={handleFileSelect}
-          className="hidden"
-          disabled={isSubmitting}
-        />
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-1 px-1">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            {currentPostType === "general" && (
-              <>
-                <Button
-                  variant="tertiary"
-                  size="small"
-                  title="Photo"
-                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
-                  startIcon={<ImageIcon className="w-4 h-4" />}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={
-                    isSubmitting ||
-                    existingMedia.length + newMediaFiles.length >= 10
-                  }
-                />
-                <Button
-                  variant="tertiary"
-                  size="small"
-                  title="Video"
-                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
-                  startIcon={<Video className="w-4 h-4" />}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={
-                    isSubmitting ||
-                    existingMedia.length + newMediaFiles.length >= 10
-                  }
-                />
-                <Button
-                  variant="tertiary"
-                  size="small"
-                  title="Document"
-                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
-                  startIcon={<FileText className="w-4 h-4" />}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={
-                    isSubmitting ||
-                    existingMedia.length + newMediaFiles.length >= 10
-                  }
-                />
-              </>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="tertiary"
-              title="Cancel"
-              size="default"
-              className="!border-none !rounded-full px-5 text-gray-600 hover:bg-gray-100"
-              onClick={handleClose}
-              disabled={isSubmitting}
-            />
-            <Button
-              variant="secondary"
-              title="Save"
-              size="default"
-              className="!rounded-full px-6"
-              onClick={handleSubmit}
-              disabled={isSubmitDisabled()}
-              endIcon={
-                isSubmitting ? <Spin size="small" color="white" /> : undefined
-              }
-            />
-          </div>
-        </div>
       </div>
     </Modal>
   );

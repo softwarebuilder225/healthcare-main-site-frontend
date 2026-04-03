@@ -33,18 +33,19 @@ import StructuredPostCard, {
 } from "./StructuredPostCard";
 import {
   Send,
-  Trash2,
   CornerDownRight,
   X,
   UserPlus,
   UserCheck,
   Repeat2,
+  ThumbsUp,
+  MoreHorizontal,
 } from "lucide-react";
 import { SocialPost } from "@/types/social";
 
 interface GeneralPostProps {
   post: SocialPost;
-  onPostUpdated?: () => void;
+  onPostUpdated?: (updated?: { content: string; post_metadata?: Record<string, any> }) => void;
   onPostDeleted?: (post_uq_id: string) => void;
   onBookmark?: (post_uq_id: string, currentlySaved: boolean) => Promise<void>;
 }
@@ -66,6 +67,10 @@ const CommentRow = ({
   onReply,
   isNested = false,
 }: CommentRowProps) => {
+  const [showReplies, setShowReplies] = useState(true);
+  const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
   const initials = comment.author_name
     ? comment.author_name
         .split(" ")
@@ -79,58 +84,138 @@ const CommentRow = ({
     currentUserId !== undefined &&
     String(currentUserId) === String(comment.user_id);
 
+  // Close ··· menu when clicking outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowMenu(false);
+      }
+    };
+    if (showMenu) document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [showMenu]);
+
+  const hasVisibleReplies =
+    !isNested &&
+    showReplies &&
+    comment.replies &&
+    comment.replies.length > 0;
+
   return (
-    <div className={`flex gap-2 ${isNested ? "ml-8" : ""}`}>
-      <div className="flex-shrink-0 h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden">
-        {comment.author_photo_url ? (
-          <img
-            src={comment.author_photo_url}
-            alt={comment.author_name || ""}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          initials
+    <div className={`flex gap-2.5 ${isNested ? "ml-10" : ""}`}>
+      {/* Left column: avatar + vertical thread line */}
+      <div className="flex flex-col items-center flex-shrink-0" style={{ width: 28 }}>
+        <div className="h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
+          {comment.author_photo_url ? (
+            <img
+              src={comment.author_photo_url}
+              alt={comment.author_name || ""}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            initials
+          )}
+        </div>
+        {/* Vertical connector line — only drawn when replies are visible */}
+        {hasVisibleReplies && (
+          <div className="w-0.5 flex-1 bg-gray-200 mt-1 rounded-full" />
         )}
       </div>
 
-      <div className="flex-1 min-w-0">
-        <div className="bg-gray-50 rounded-lg px-3 py-2">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-xs font-semibold text-gray-900 truncate">
-              {comment.author_name || "Unknown"}
+      <div className="flex-1 min-w-0 pb-1">
+        {/* Name row: bold name left · timestamp + ··· right */}
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-sm font-semibold text-gray-900 leading-tight truncate">
+            {comment.author_name || "Unknown"}
+          </span>
+          <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
+            {comment.is_edited && (
+              <span className="text-xs text-gray-400">(edited)</span>
+            )}
+            <span className="text-xs text-gray-400 whitespace-nowrap">
+              {comment.created_at ? formatRelativeTime(comment.created_at) : ""}
             </span>
-            <div className="flex items-center gap-1 flex-shrink-0">
-              <span className="text-xs text-gray-400">
-                {comment.created_at
-                  ? formatRelativeTime(comment.created_at)
-                  : ""}
-              </span>
-              {isOwner && (
-                <button
-                  onClick={() => onDelete(comment.comment_id)}
-                  className="text-gray-400 hover:text-red-500 transition-colors p-0.5"
-                  title="Delete comment"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
+            {/* ··· menu */}
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={() => setShowMenu((v) => !v)}
+                className="text-gray-400 hover:text-gray-600 p-0.5 rounded transition-colors"
+                title="More options"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+              {showMenu && (
+                <div className="absolute right-0 top-6 bg-white border border-gray-200 rounded-lg shadow-lg z-20 min-w-[110px] py-1">
+                  {isOwner ? (
+                    <button
+                      onClick={() => {
+                        setShowMenu(false);
+                        onDelete(comment.comment_id);
+                      }}
+                      className="w-full text-left px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      Delete
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setShowMenu(false)}
+                      className="w-full text-left px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    >
+                      Report
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </div>
-          <p className="text-sm text-gray-800 break-words">{comment.content}</p>
         </div>
 
-        <button
-          onClick={() =>
-            onReply(comment.comment_id, comment.author_name || "user")
-          }
-          className="text-xs text-gray-500 hover:text-blue-600 mt-0.5 ml-1 transition-colors"
-        >
-          Reply
-        </button>
+        {/* Comment text — plain, no bubble */}
+        <p className="text-sm text-gray-800 break-words mt-0.5 leading-snug">
+          {comment.content}
+        </p>
 
-        {comment.replies && comment.replies.length > 0 && (
-          <div className="mt-2 space-y-2">
-            {comment.replies.map((reply) => (
+        {/* Actions row: Like | Reply N */}
+        <div className="flex items-center gap-0.5 mt-1.5">
+          <button className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors px-1 py-0.5 flex items-center gap-1">
+            <ThumbsUp className="h-3 w-3" />
+            {comment.like_count > 0 && (
+              <span className="text-gray-500">{comment.like_count}</span>
+            )}
+            Like
+          </button>
+          <span className="text-gray-300 text-xs select-none">·</span>
+          {!isNested && (
+            <button
+              onClick={() =>
+                onReply(comment.comment_id, comment.author_name || "user")
+              }
+              className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors px-1 py-0.5"
+            >
+              Reply{comment.reply_count > 0 ? ` ${comment.reply_count}` : ""}
+            </button>
+          )}
+        </div>
+
+        {/* Replies toggle */}
+        {!isNested && comment.replies && comment.replies.length > 0 && (
+          <button
+            onClick={() => setShowReplies((v) => !v)}
+            className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 mt-1.5 transition-colors"
+          >
+            <CornerDownRight className="h-3 w-3" />
+            {showReplies
+              ? "Hide replies"
+              : `${comment.replies.length} ${
+                  comment.replies.length === 1 ? "reply" : "replies"
+                }`}
+          </button>
+        )}
+
+        {/* Nested replies — rendered inside the right column, indented by the line */}
+        {hasVisibleReplies && (
+          <div className="mt-3 space-y-3">
+            {comment.replies!.map((reply) => (
               <CommentRow
                 key={reply.comment_id}
                 comment={reply}
@@ -260,11 +345,11 @@ const GeneralPost = ({
   const currentUserInitials =
     activeOrganization?.name || user?.name
       ? (activeOrganization?.name || user?.name || "")
-          .split(" ")
-          .map((n: string) => n[0])
-          .join("")
-          .toUpperCase()
-          .slice(0, 2)
+        .split(" ")
+        .map((n: string) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
       : "Me";
 
   // ── Like / Unlike ─────────────────────────────────────────────────────────
@@ -470,11 +555,11 @@ const GeneralPost = ({
     post.original_post ??
     (post.content?.startsWith("Repost of:")
       ? {
-          post_uq_id: "",
-          content: post.content.replace(/^Repost of:\s*/i, "").trim(),
-          created_at: "",
-          author: null as null,
-        }
+        post_uq_id: "",
+        content: post.content.replace(/^Repost of:\s*/i, "").trim(),
+        created_at: "",
+        author: null as null,
+      }
       : null);
 
   // ── Structured content detection ──────────────────────────────────────────
@@ -518,9 +603,8 @@ const GeneralPost = ({
   return (
     <div ref={postRef}>
       <Card
-        className={`bg-white shadow-sm overflow-visible ${
-          isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
-        }`}
+        className={`bg-white shadow-sm overflow-visible ${isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
+          }`}
       >
         {/* ── Repost attribution banner ── */}
         {isRepostType && (
@@ -580,11 +664,10 @@ const GeneralPost = ({
                   {!isAuthor && post.author.entity_id && (
                     <button
                       onClick={handleFollowToggle}
-                      className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-colors ${
-                        isFollowing
+                      className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-colors ${isFollowing
                           ? "border-gray-300 text-gray-600 hover:bg-gray-50"
                           : "border-blue-500 text-blue-600 hover:bg-blue-50"
-                      }`}
+                        }`}
                     >
                       {isFollowing ? (
                         <>
@@ -685,9 +768,8 @@ const GeneralPost = ({
             <div>
               <div
                 ref={contentRef}
-                className={`post-content text-gray-900 leading-relaxed ${
-                  !isExpanded && needsTruncation ? "line-clamp-3" : ""
-                }`}
+                className={`post-content text-gray-900 leading-relaxed ${!isExpanded && needsTruncation ? "line-clamp-3" : ""
+                  }`}
                 dangerouslySetInnerHTML={{
                   __html: formatContent(
                     isRepostType
@@ -896,36 +978,57 @@ const GeneralPost = ({
           {/* ── Inline comment section ── */}
           {showComments && (
             <div className="border-t border-gray-100 pt-3 space-y-3">
-              {/* Comment input */}
-              <div className="flex gap-2">
-                <div className="flex-shrink-0 h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600">
-                  {currentUserInitials}
+              {/* Comment input — LinkedIn pill style */}
+              <div className="flex gap-2.5 items-start">
+                {/* Current user avatar */}
+                <div className="flex-shrink-0 h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-xs font-semibold text-white overflow-hidden mt-0.5">
+                  {user?.image ? (
+                    <img
+                      src={user.image}
+                      alt={user.name || "You"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : activeOrganization?.logo_url ? (
+                    <img
+                      src={activeOrganization.logo_url}
+                      alt={activeOrganization.name || "You"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xs font-semibold">
+                      {currentUserInitials}
+                    </span>
+                  )}
                 </div>
-                <div className="flex-1 flex flex-col gap-1">
+
+                <div className="flex-1 min-w-0">
+                  {/* Replying-to badge */}
                   {replyTo && (
-                    <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded">
-                      <CornerDownRight className="h-3 w-3" />
-                      <span>Replying to {replyTo.author_name}</span>
+                    <div className="flex items-center gap-1 text-xs text-blue-600 mb-1.5 ml-0.5">
+                      <CornerDownRight className="h-3 w-3 flex-shrink-0" />
+                      <span>
+                        Replying to{" "}
+                        <strong>{replyTo.author_name}</strong>
+                      </span>
                       <button
                         onClick={() => setReplyTo(null)}
-                        className="ml-auto text-gray-400 hover:text-gray-600"
+                        className="ml-1 text-gray-400 hover:text-gray-600 transition-colors"
                       >
                         <X className="h-3 w-3" />
                       </button>
                     </div>
                   )}
-                  <div className="flex gap-2">
+
+                  {/* Pill input row */}
+                  <div className="flex items-center gap-2 border border-gray-300 rounded-full px-4 py-2 focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-100 transition-all bg-white">
                     <textarea
                       ref={commentInputRef}
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
-                      placeholder={
-                        replyTo
-                          ? `Reply to ${replyTo.author_name}...`
-                          : "Write a comment..."
-                      }
+                      placeholder="Add a comment…"
                       rows={1}
-                      className="flex-1 text-sm border border-gray-200 rounded-lg px-3 py-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400"
+                      className="flex-1 text-sm bg-transparent resize-none focus:outline-none placeholder-gray-400 leading-5"
+                      style={{ minHeight: "20px", maxHeight: "80px" }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
                           e.preventDefault();
@@ -933,13 +1036,16 @@ const GeneralPost = ({
                         }
                       }}
                     />
-                    <button
-                      onClick={handleSubmitComment}
-                      disabled={isSubmittingComment || !commentText.trim()}
-                      className="flex-shrink-0 p-2 text-blue-600 hover:text-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
-                    >
-                      <Send className="h-4 w-4" />
-                    </button>
+                    {commentText.trim() && (
+                      <button
+                        onClick={handleSubmitComment}
+                        disabled={isSubmittingComment}
+                        className="flex-shrink-0 text-blue-600 hover:text-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                        title="Post comment"
+                      >
+                        <Send className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -989,9 +1095,16 @@ const GeneralPost = ({
         initialContent={post.content}
         initialPostType={post.post_type}
         initialPostMetadata={post.post_metadata}
-        onPostUpdated={() => {
+        initialMedia={post.media?.map((m) => ({
+          media_id: m.media_id,
+          media_url: m.original_url || m.medium_url || m.thumbnail_url || "",
+          media_type: m.media_type as "image" | "video" | "pdf" | "document",
+          alt_text: m.alt_text,
+          media_order: m.media_order,
+        }))}
+        onPostUpdated={(updated) => {
           setIsEditModalOpen(false);
-          onPostUpdated?.();
+          onPostUpdated?.(updated);
         }}
       />
 

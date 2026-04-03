@@ -84,7 +84,7 @@ const RichTextEditor = ({
   }
 
   return (
-    <div className="border border-gray-200 rounded-2xl bg-gray-50 overflow-hidden">
+    <div className="tiptap-editor border border-gray-200 rounded-2xl bg-gray-50 overflow-hidden">
       {/* Editor Content */}
       <div className="relative">
         <EditorContent editor={editor} />

@@ -471,11 +471,10 @@ export default function TrialWatchPage() {
                     <button
                       key={tab.key}
                       onClick={() => setActivePreviewTab(tab.key)}
-                      className={`flex-1 py-2 text-xs font-medium transition-colors ${
-                        activePreviewTab === tab.key
+                      className={`flex-1 py-2 text-xs font-medium transition-colors ${activePreviewTab === tab.key
                           ? "border-b-2 border-blue-500 text-blue-600 bg-white"
                           : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-                      }`}
+                        }`}
                     >
                       {tab.label}
                     </button>
@@ -513,9 +512,8 @@ export default function TrialWatchPage() {
             <div className="sticky top-4 z-10 flex justify-center">
               <Button
                 onClick={handleShowNewPosts}
-                title={`${newPostsCount} new post${
-                  newPostsCount !== 1 ? "s" : ""
-                }`}
+                title={`${newPostsCount} new post${newPostsCount !== 1 ? "s" : ""
+                  }`}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full shadow-lg border-none"
               />
             </div>
@@ -538,7 +536,22 @@ export default function TrialWatchPage() {
                 key={post.post_uq_id}
                 post={post}
                 onBookmark={handleBookmark}
-                onPostUpdated={() => fetchFeed(0, false, true)}
+                onPostUpdated={(updated) => {
+                  if (updated) {
+                    setFeedPosts((prev) =>
+                      prev.map((p) =>
+                        p.post_uq_id === post.post_uq_id
+                          ? {
+                            ...p,
+                            content: updated.content,
+                            post_metadata: updated.post_metadata,
+                          }
+                          : p
+                      )
+                    );
+                  }
+                  fetchFeed(0, false, true);
+                }}
                 onPostDeleted={(id) =>
                   setFeedPosts((prev) =>
                     prev.filter((p) => p.post_uq_id !== id)
