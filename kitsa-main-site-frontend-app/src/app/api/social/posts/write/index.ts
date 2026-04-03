@@ -55,7 +55,10 @@ const CreatePostSchema = Yup.object().shape({
     )
     .optional(),
   visibility: Yup.string()
-    .oneOf(["public", "network", "organization", "private"], "Invalid visibility")
+    .oneOf(
+      ["public", "network", "organization", "private"],
+      "Invalid visibility"
+    )
     .optional(),
   tags: Yup.array()
     .of(Yup.string().max(50, "Each tag must not exceed 50 characters"))
@@ -85,13 +88,12 @@ const EditPostSchema = Yup.object().shape({
     .min(1, "content must be at least 1 character")
     .max(10000, "content must not exceed 10000 characters")
     .optional(),
+  post_metadata: Yup.object().optional(),
   tags: Yup.array()
     .of(Yup.string().max(50, "Each tag must not exceed 50 characters"))
     .max(20, "Maximum 20 tags allowed")
     .optional(),
-  delete_media_ids: Yup.array()
-    .of(Yup.number().min(1))
-    .optional(),
+  delete_media_ids: Yup.array().of(Yup.number().min(1)).optional(),
   add_media: Yup.array()
     .of(
       Yup.object().shape({
@@ -134,6 +136,7 @@ export interface CreatePostRequest {
 
 export interface EditPostRequest {
   post_uq_id: string;
+  post_type?: string;
   content?: string;
   post_metadata?: Record<string, any>;
   tags?: string[];
@@ -174,11 +177,11 @@ export interface DeletePostResponse {
 
 /**
  * Create a new post with optional media attachments.
- * 
+ *
  * The poster identity is automatically determined from the logged-in user's context:
  * - If user has active_org_id set → Post as organization
  * - Otherwise → Post as user
- * 
+ *
  * @param data - Post creation data
  * @param data.content - Post text content (1-10,000 characters) - REQUIRED
  * @param data.post_type - Type of post (default: "create")
@@ -277,27 +280,25 @@ export const createPost = async (
 
     const response = await customClient.post("/social/posts/create", formData);
 
-    return handleApiResponse<{ status: string; message: string; data: PostResponse }>(
-      response,
-      {
-        defaultErrorMessage: "Failed to create post",
-      }
-    );
+    return handleApiResponse<{
+      status: string;
+      message: string;
+      data: PostResponse;
+    }>(response, {
+      defaultErrorMessage: "Failed to create post",
+    });
   } catch (error) {
-    handleApiError(
-      error,
-      "An unexpected error occurred while creating post"
-    );
+    handleApiError(error, "An unexpected error occurred while creating post");
   }
 };
 
 /**
  * Edit an existing post with optional media management.
- * 
+ *
  * Permissions:
  * - Must be the post creator OR
  * - Organization admin/superadmin can edit posts from their organization
- * 
+ *
  * @param data - Post edit data
  * @param data.post_uq_id - Unique ID of the post to edit - REQUIRED
  * @param data.content - Updated post text (1-10,000 characters)
@@ -326,6 +327,10 @@ export const editPost = async (
       }
       if (data.delete_media_ids && data.delete_media_ids.length > 0) {
         payload.delete_media_ids = data.delete_media_ids;
+      }
+
+      if (data.post_metadata && Object.keys(data.post_metadata).length > 0) {
+        payload.post_metadata = data.post_metadata;
       }
 
       const response = await apiClient.put("/social/posts/edit", payload);
@@ -359,7 +364,10 @@ export const editPost = async (
 
     // Delete media IDs as JSON array
     if (data.delete_media_ids && data.delete_media_ids.length > 0) {
-      formData.append("delete_media_ids", JSON.stringify(data.delete_media_ids));
+      formData.append(
+        "delete_media_ids",
+        JSON.stringify(data.delete_media_ids)
+      );
     }
 
     // Add media files
@@ -369,8 +377,14 @@ export const editPost = async (
         formData.append(`add_media[${index}][file]`, mediaItem.file);
 
         // Append media metadata
-        formData.append(`add_media[${index}][media_type]`, mediaItem.media_type);
-        formData.append(`add_media[${index}][alt_text]`, mediaItem.alt_text ?? "");
+        formData.append(
+          `add_media[${index}][media_type]`,
+          mediaItem.media_type
+        );
+        formData.append(
+          `add_media[${index}][alt_text]`,
+          mediaItem.alt_text ?? ""
+        );
         if (mediaItem.media_order !== undefined) {
           formData.append(
             `add_media[${index}][media_order]`,
@@ -382,32 +396,30 @@ export const editPost = async (
 
     const response = await customClient.put("/social/posts/edit", formData);
 
-    return handleApiResponse<{ status: string; message: string; data: PostResponse }>(
-      response,
-      {
-        defaultErrorMessage: "Failed to edit post",
-      }
-    );
+    return handleApiResponse<{
+      status: string;
+      message: string;
+      data: PostResponse;
+    }>(response, {
+      defaultErrorMessage: "Failed to edit post",
+    });
   } catch (error) {
-    handleApiError(
-      error,
-      "An unexpected error occurred while editing post"
-    );
+    handleApiError(error, "An unexpected error occurred while editing post");
   }
 };
 
 /**
  * Delete a post or specific media from a post.
- * 
+ *
  * Permissions:
  * - Post creator can delete their own post/media
  * - Organization admin/superadmin can delete posts/media from their organization
  * - Kitsa admin/superadmin can delete any post/media
- * 
+ *
  * Behavior:
  * - If media_ids provided: Delete only those specific media files (keep post)
  * - If media_ids not provided: Delete entire post (soft delete) + cleanup all media
- * 
+ *
  * @param data - Post delete request
  * @param data.post_uq_id - Unique ID of the post - REQUIRED
  * @param data.media_ids - Optional array of media IDs to delete (if provided, only media is deleted, not the post)
@@ -438,10 +450,6 @@ export const deletePost = async (
       defaultErrorMessage: "Failed to delete post",
     });
   } catch (error) {
-    handleApiError(
-      error,
-      "An unexpected error occurred while deleting post"
-    );
+    handleApiError(error, "An unexpected error occurred while deleting post");
   }
 };
-

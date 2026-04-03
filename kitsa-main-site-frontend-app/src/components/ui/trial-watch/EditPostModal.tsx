@@ -224,33 +224,44 @@ const EditPostModal = ({
         media_order: existingMedia.length + index,
       }));
 
-      const structuredData =
-        currentPostType === "trial_announcement" ? trialData : kitsaData;
+      // Snapshot the current structured data at submit time
+      const currentStructuredData =
+        currentPostType === "trial_announcement"
+          ? { ...trialData }
+          : { ...kitsaData };
 
       const postContent = isStructured
         ? currentPostType === "trial_announcement"
           ? [
-              trialData.title?.trim()
-                ? `<p><strong>${trialData.title.trim()}</strong></p>`
+              currentStructuredData.title?.trim()
+                ? `<p><strong>${(
+                    currentStructuredData as TrialAnnouncementData
+                  ).title!.trim()}</strong></p>`
                 : null,
-              trialData.indication?.trim()
-                ? `<p>Indication: ${trialData.indication.trim()}</p>`
+              (
+                currentStructuredData as TrialAnnouncementData
+              ).indication?.trim()
+                ? `<p>Indication: ${(
+                    currentStructuredData as TrialAnnouncementData
+                  ).indication!.trim()}</p>`
                 : null,
-              trialData.description?.trim()
-                ? `<p>${trialData.description.trim()}</p>`
+              currentStructuredData.description?.trim()
+                ? `<p>${currentStructuredData.description!.trim()}</p>`
                 : null,
             ]
               .filter(Boolean)
               .join("")
           : [
-              kitsaData.title?.trim()
-                ? `<p><strong>${kitsaData.title.trim()}</strong></p>`
+              currentStructuredData.title?.trim()
+                ? `<p><strong>${currentStructuredData.title!.trim()}</strong></p>`
                 : null,
-              kitsaData.subtitle?.trim()
-                ? `<p>${kitsaData.subtitle.trim()}</p>`
+              (currentStructuredData as KitsaAnnouncementData).subtitle?.trim()
+                ? `<p>${(
+                    currentStructuredData as KitsaAnnouncementData
+                  ).subtitle!.trim()}</p>`
                 : null,
-              kitsaData.description?.trim()
-                ? `<p>${kitsaData.description.trim()}</p>`
+              currentStructuredData.description?.trim()
+                ? `<p>${currentStructuredData.description!.trim()}</p>`
                 : null,
             ]
               .filter(Boolean)
@@ -259,20 +270,27 @@ const EditPostModal = ({
 
       const postMetadata = isStructured
         ? {
-            __kitsa_structured__: true,
-            type: currentPostType,
-            data: structuredData,
+            __kitsa_structured__: true as const,
+            type: currentPostType as
+              | "trial_announcement"
+              | "kitsa_announcement",
+            data: currentStructuredData,
           }
         : undefined;
+
+      console.log("isStructured:", isStructured);
+      console.log("currentPostType:", currentPostType);
+      console.log("currentStructuredData:", currentStructuredData);
+      console.log("postMetadata:", postMetadata);
 
       await editPost({
         post_uq_id: postUqId,
         content: postContent,
-        // post_type: getPostType(),
+        post_type: getPostType(),
         add_media: newMedia.length > 0 ? newMedia : undefined,
         delete_media_ids:
           removedMediaIds.length > 0 ? removedMediaIds : undefined,
-        post_metadata: postMetadata,
+        ...(postMetadata !== undefined && { post_metadata: postMetadata }),
       });
 
       showSuccessToast("Post updated successfully!");
