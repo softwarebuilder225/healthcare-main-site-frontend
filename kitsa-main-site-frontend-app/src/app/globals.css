@@ -359,6 +359,61 @@ body {
   font-style: italic;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   Feed post content (.post-content)
+   Styles HTML output from Tiptap so paragraphs, bold, links etc. display
+   correctly without requiring @tailwindcss/typography.
+───────────────────────────────────────────────────────────────────────────── */
+.post-content p {
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+.post-content p:last-child {
+  margin-bottom: 0;
+}
+.post-content strong,
+.post-content b {
+  font-weight: 700;
+}
+.post-content em,
+.post-content i {
+  font-style: italic;
+}
+.post-content s {
+  text-decoration: line-through;
+}
+.post-content a {
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.post-content a:hover {
+  color: #1d4ed8;
+}
+.post-content ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.post-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.post-content li {
+  margin-bottom: 0.25rem;
+}
+
+/* Hashtag pill styling (injected at render time via formatContent()) */
+.post-hashtag {
+  color: #2563eb;
+  font-weight: 500;
+  cursor: pointer;
+}
+.post-hashtag:hover {
+  text-decoration: underline;
+}
+
 /* Images - simplified, let the extension handle resizing */
 .tiptap-editor img {
   max-width: 100%;
