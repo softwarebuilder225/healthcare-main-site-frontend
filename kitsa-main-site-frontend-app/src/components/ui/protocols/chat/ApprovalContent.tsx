@@ -59,6 +59,8 @@ interface ApprovalContentProps {
   layoutMode: LayoutMode;
   comments: SectionComment[];
   selectedComment: SectionComment | null;
+  /** Clear any selected comment & associated highlight when editor selection is cleared. */
+  onClearSelectedComment: () => void;
 }
 
 export default function ApprovalContent({
@@ -92,6 +94,7 @@ export default function ApprovalContent({
   layoutMode,
   selectedComment,
   comments,
+  onClearSelectedComment,
 }: ApprovalContentProps) {
   const [feedbackCollapsed, setFeedbackCollapsed] = useState(true);
 
@@ -235,6 +238,7 @@ export default function ApprovalContent({
             setSelectedRange={setSelectedRange}
             setSelectedText={setSelectedText}
             selectedComment={selectedComment}
+            onClearSelectedComment={onClearSelectedComment}
           />
         </div>
 

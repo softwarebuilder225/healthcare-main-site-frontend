@@ -1070,6 +1070,12 @@ export default function ResearchWorkflowPage({
     setShowDeleteConversationModal(true);
   };
 
+  const handleClearSelectionAndComment = () => {
+    setSelectedText("");
+    setSelectedRange(null);
+    setSelectedComment(null);
+  };
+
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
@@ -1289,6 +1295,7 @@ export default function ResearchWorkflowPage({
                           deleteFeedback={handleDeleteComment("feedback")}
                           setSelectedRange={setSelectedRange}
                           setSelectedText={setSelectedText}
+                          onClearSelectedComment={handleClearSelectionAndComment}
                           onExpand={handleExpandApproval}
                           onShowBoth={handleShowBoth}
                           layoutMode={layoutMode}
@@ -1351,6 +1358,7 @@ export default function ResearchWorkflowPage({
               loading={coreLoading || saving}
               layoutMode={layoutMode}
               showApprovalContent={handleShowApprovalFromSidebar}
+              onClearSelection={handleClearSelectionAndComment}
             />
           )}
         </MainCard>

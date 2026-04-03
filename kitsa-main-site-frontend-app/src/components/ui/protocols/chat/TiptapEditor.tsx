@@ -8,8 +8,32 @@ import { useEffect, useState, useRef } from "react";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import type { EditorView } from "@tiptap/pm/view";
 import { SectionComment } from "@/types/protocol-agent";
 import { TextStyle } from "@tiptap/extension-text-style";
+
+/** Scroll the scrollable ancestor so `pos` is near the vertical center without changing PM selection. */
+function scrollProseMirrorPosIntoView(view: EditorView, pos: number) {
+  const { doc } = view.state;
+  const size = doc.content.size;
+  if (size <= 0) return;
+  const safe = Math.max(0, Math.min(pos, size));
+
+  try {
+    const { node } = view.domAtPos(safe);
+    const el: HTMLElement | null =
+      node.nodeType === Node.TEXT_NODE
+        ? (node.parentElement as HTMLElement | null)
+        : (node as HTMLElement);
+    el?.scrollIntoView({
+      block: "center",
+      inline: "nearest",
+      behavior: "smooth",
+    });
+  } catch {
+    // ignore invalid positions
+  }
+}
 
 // --- Types ---
 interface SelectionRange {
@@ -29,6 +53,8 @@ interface TiptapEditorProps {
   headerIcon?: React.ReactNode;
   selectedComment: SectionComment | null;
   removeToolbars?: boolean;
+  /** Called when editor selection is cleared so any selected comment can be unselected. */
+  onClearSelectedComment?: () => void;
 }
 
 // --- Extensions ---
@@ -43,21 +69,22 @@ const CommentHighlight = Extension.create({
           init() {
             return DecorationSet.empty;
           },
-          apply(tr, decorationSet) {
-            const selectedComment = tr.getMeta("selectedComment");
-            if (selectedComment) {
-              const { absolute_start, absolute_end } =
-                selectedComment.anchor_data;
-              const decoration = Decoration.inline(
-                absolute_start,
-                absolute_end,
-                {
-                  class: "comment-highlight-decoration",
-                }
-              );
-              return DecorationSet.create(tr.doc, [decoration]);
+          apply(tr, decorationSet, _old, newState) {
+            const meta = tr.getMeta("selectedComment");
+            if (meta !== undefined) {
+              if (!meta || !meta.anchor_data) {
+                return DecorationSet.empty;
+              }
+              const { absolute_start, absolute_end } = meta.anchor_data;
+              const docSize = newState.doc.content.size;
+              const from = Math.max(0, Math.min(absolute_start, docSize));
+              const to = Math.max(from, Math.min(absolute_end, docSize));
+              const decoration = Decoration.inline(from, to, {
+                class: "comment-highlight-decoration",
+              });
+              return DecorationSet.create(newState.doc, [decoration]);
             }
-            return DecorationSet.empty;
+            return decorationSet.map(tr.mapping, newState.doc);
           },
         },
         props: {
@@ -172,6 +199,7 @@ export default function TiptapEditor({
   title,
   headerIcon,
   removeToolbars = false,
+  onClearSelectedComment,
 }: TiptapEditorProps) {
   const [currentSelection, setCurrentSelection] =
     useState<SelectionRange | null>(null);
@@ -220,10 +248,19 @@ export default function TiptapEditor({
         setCurrentSelection(range);
         setSelectedText(range.text);
         setSelectedRange(range);
-      } else if (currentSelection) {
-        setCurrentSelection(null);
+      } else {
+        // No text currently selected in the editor.
+        if (currentSelection) {
+          setCurrentSelection(null);
+        }
         setSelectedText("");
         setSelectedRange(null);
+
+        // Any click that leaves the editor with no selection should also
+        // clear the currently selected comment (and thus its highlight).
+        if (onClearSelectedComment && selectedComment) {
+          onClearSelectedComment();
+        }
       }
     },
   });
@@ -241,11 +278,33 @@ export default function TiptapEditor({
   }, [editor, value]);
 
   useEffect(() => {
-    if (editor) {
-      const tr = editor.state.tr;
-      tr.setMeta("selectedComment", selectedComment);
-      editor.view.dispatch(tr);
+    if (!editor) return;
+
+    const tr = editor.state.tr;
+    tr.setMeta("selectedComment", selectedComment);
+    editor.view.dispatch(tr);
+
+    const anchor = selectedComment?.anchor_data;
+    if (
+      !anchor ||
+      typeof anchor.absolute_start !== "number" ||
+      typeof anchor.absolute_end !== "number"
+    ) {
+      return;
     }
+
+    const docSize = editor.state.doc.content.size;
+    if (docSize <= 0) return;
+
+    const from = Math.min(anchor.absolute_start, anchor.absolute_end);
+    const to = Math.max(anchor.absolute_start, anchor.absolute_end);
+    const mid = Math.floor((from + to) / 2);
+    const scrollPos = Math.max(0, Math.min(mid, docSize));
+
+    requestAnimationFrame(() => {
+      if (!editor || editor.isDestroyed) return;
+      scrollProseMirrorPosIntoView(editor.view, scrollPos);
+    });
   }, [editor, selectedComment]);
 
   const normalizeUrl = (url: string): string => {

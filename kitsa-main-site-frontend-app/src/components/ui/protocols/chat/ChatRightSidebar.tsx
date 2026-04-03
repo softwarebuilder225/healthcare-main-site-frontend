@@ -38,6 +38,8 @@ interface ChatRightSidebarProps {
   loading?: boolean;
   layoutMode?: LayoutMode;
   showApprovalContent?: () => void;
+  /** Clear selection in the document (selected text, range, and selected comment). */
+  onClearSelection: () => void;
 }
 
 export default function ChatRightSideBar({
@@ -64,6 +66,7 @@ export default function ChatRightSideBar({
   loading = false,
   layoutMode = "both",
   showApprovalContent,
+  onClearSelection,
 }: ChatRightSidebarProps) {
 
   if (!comments) return null;
@@ -86,7 +89,8 @@ export default function ChatRightSideBar({
 
   const handleClearSelection = () => {
     setNewComment("");
-    // Clear selected text in parent component would need to be handled there
+    // Also clear the document selection and any active comment highlight in the parent.
+    onClearSelection();
   };
 
   // Handle click on collapsed sidebar - if chatOnly mode, show approval content instead
