@@ -222,16 +222,17 @@ export default function ResearchWorkflowPage({
   // Resource (Data Hub / Knowledge Base) helpers
   // ---------------------------------------------------------------------------
 
+  /** `page` is 1-based (matches listDataHubItems). */
   const fetchDatahubResources = async (page: number, append: boolean) => {
     try {
       const resp = await listDataHubItems({
         my_trials_id: trialId,
         page,
-        page_size: 20,
+        limit: 20,
       });
-      // Response shape: { org_id, my_trials_id, total_items, items: [...], page, page_size }
+      // Response: { org_id, items, pagination: { total_count, page, limit, ... } } plus normalized total_items
       const items: any[] = Array.isArray(resp?.items) ? resp.items : [];
-      const total: number = resp?.total_items ?? items.length;
+      const total: number = resp?.total_items ?? resp?.total ?? items.length;
       const mapped: ResourceItem[] = items.map((item: any) => ({
         id: Number(item.id),
         resourceType: "datahub",
@@ -241,7 +242,8 @@ export default function ResearchWorkflowPage({
         s3_url: item.s3_url || undefined,
       }));
       setDatahubResources((prev) => (append ? [...prev, ...mapped] : mapped));
-      setHasMoreDatahub(total > (page + 1) * 20);
+      setHasMoreDatahub(total > page * 20);
+      setDatahubPage(page);
     } catch (err: any) {
       console.error("Failed to fetch data hub resources:", err?.message);
     }
@@ -279,7 +281,6 @@ export default function ResearchWorkflowPage({
     if (datahubLoadingMoreRef.current || !hasMoreDatahub) return;
     datahubLoadingMoreRef.current = true;
     const nextPage = datahubPage + 1;
-    setDatahubPage(nextPage);
     await fetchDatahubResources(nextPage, true);
     datahubLoadingMoreRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
