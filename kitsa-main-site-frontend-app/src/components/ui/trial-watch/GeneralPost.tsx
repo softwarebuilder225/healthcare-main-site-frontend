@@ -68,11 +68,11 @@ const CommentRow = ({
 }: CommentRowProps) => {
   const initials = comment.author_name
     ? comment.author_name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2)
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
     : "?";
 
   const isOwner =
@@ -260,11 +260,11 @@ const GeneralPost = ({
   const currentUserInitials =
     activeOrganization?.name || user?.name
       ? (activeOrganization?.name || user?.name || "")
-        .split(" ")
-        .map((n: string) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
+          .split(" ")
+          .map((n: string) => n[0])
+          .join("")
+          .toUpperCase()
+          .slice(0, 2)
       : "Me";
 
   // ── Like / Unlike ─────────────────────────────────────────────────────────
@@ -470,11 +470,11 @@ const GeneralPost = ({
     post.original_post ??
     (post.content?.startsWith("Repost of:")
       ? {
-        post_uq_id: "",
-        content: post.content.replace(/^Repost of:\s*/i, "").trim(),
-        created_at: "",
-        author: null as null,
-      }
+          post_uq_id: "",
+          content: post.content.replace(/^Repost of:\s*/i, "").trim(),
+          created_at: "",
+          author: null as null,
+        }
       : null);
 
   // ── Structured content detection ──────────────────────────────────────────
@@ -489,34 +489,38 @@ const GeneralPost = ({
 
     // If there are no block-level HTML tags, treat as plain text and
     // convert newlines into proper <p> / <br> structure.
-    const hasBlockTags = /<(p|div|br|h[1-6]|ul|ol|li|blockquote)\b/i.test(processed);
+    const hasBlockTags = /<(p|div|br|h[1-6]|ul|ol|li|blockquote)\b/i.test(
+      processed
+    );
     if (!hasBlockTags) {
       processed = processed
         .split(/\n{2,}/)
         .map((para) =>
           para.trim() === ""
-            ? "<p><br></p>"          // blank paragraph → visible blank line
+            ? "<p><br></p>"
             : `<p>${para.replace(/\n/g, "<br>")}</p>`
         )
         .join("");
     } else {
-      // For HTML from Tiptap: empty <p></p> have zero height.
-      // Replace them with <p><br></p> so the <br> gives them proper line-height.
       processed = processed.replace(/<p>(\s|&nbsp;)*<\/p>/g, "<p><br></p>");
     }
 
-    // Wrap #hashtags (after whitespace or an opening tag) in styled spans.
+    // Wrap #hashtags (after whitespace or an opening tag) in styled anchor links.
     return processed.replace(
       /(^|[\s>])(#[a-zA-Z][a-zA-Z0-9_]*)/g,
-      (_, before, tag) => `${before}<span class="post-hashtag">${tag}</span>`
+      (_, before, tag) =>
+        `${before}<a href="/trial-watch?tag=${encodeURIComponent(
+          tag.slice(1)
+        )}" class="post-hashtag">${tag}</a>`
     );
   };
 
   return (
     <div ref={postRef}>
       <Card
-        className={`bg-white shadow-sm overflow-visible ${isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
-          }`}
+        className={`bg-white shadow-sm overflow-visible ${
+          isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
+        }`}
       >
         {/* ── Repost attribution banner ── */}
         {isRepostType && (
@@ -576,10 +580,11 @@ const GeneralPost = ({
                   {!isAuthor && post.author.entity_id && (
                     <button
                       onClick={handleFollowToggle}
-                      className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-colors ${isFollowing
-                        ? "border-gray-300 text-gray-600 hover:bg-gray-50"
-                        : "border-blue-500 text-blue-600 hover:bg-blue-50"
-                        }`}
+                      className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-colors ${
+                        isFollowing
+                          ? "border-gray-300 text-gray-600 hover:bg-gray-50"
+                          : "border-blue-500 text-blue-600 hover:bg-blue-50"
+                      }`}
                     >
                       {isFollowing ? (
                         <>
@@ -680,8 +685,9 @@ const GeneralPost = ({
             <div>
               <div
                 ref={contentRef}
-                className={`post-content text-gray-900 leading-relaxed ${!isExpanded && needsTruncation ? "line-clamp-3" : ""
-                  }`}
+                className={`post-content text-gray-900 leading-relaxed ${
+                  !isExpanded && needsTruncation ? "line-clamp-3" : ""
+                }`}
                 dangerouslySetInnerHTML={{
                   __html: formatContent(
                     isRepostType
