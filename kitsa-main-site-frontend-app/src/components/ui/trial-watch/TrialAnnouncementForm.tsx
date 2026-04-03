@@ -1,6 +1,7 @@
 "use client";
 
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 
 export interface TrialAnnouncementData {
   title: string;
@@ -104,13 +105,11 @@ export default function TrialAnnouncementForm({ value, onChange, disabled }: Pro
         <label className={labelCls}>
           Description <span className="text-red-400">*</span>
         </label>
-        <textarea
-          disabled={disabled}
+        <RichTextEditor
           value={value.description}
-          onChange={(e) => update("description", e.target.value)}
+          onChange={(html) => update("description", html)}
           placeholder="Describe the trial, what you're seeking, eligibility criteria…"
-          rows={4}
-          className={`${inputCls} resize-none`}
+          disabled={disabled}
         />
       </div>
 
@@ -175,11 +174,10 @@ export default function TrialAnnouncementForm({ value, onChange, disabled }: Pro
               type="button"
               disabled={disabled}
               onClick={() => toggleRegion(region)}
-              className={`px-2.5 py-1 text-xs rounded-full border font-medium transition-colors ${
-                value.regions.includes(region)
+              className={`px-2.5 py-1 text-xs rounded-full border font-medium transition-colors ${value.regions.includes(region)
                   ? "bg-teal-600 text-white border-teal-600"
                   : "bg-white text-gray-600 border-gray-300 hover:border-teal-400 hover:text-teal-600"
-              }`}
+                }`}
             >
               {region}
             </button>
