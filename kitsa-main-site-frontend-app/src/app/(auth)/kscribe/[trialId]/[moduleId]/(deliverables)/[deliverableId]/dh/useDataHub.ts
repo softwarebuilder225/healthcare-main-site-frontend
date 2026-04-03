@@ -128,10 +128,11 @@ export function useDataHub({
         file_type: fileTypeVals.length > 0 ? fileTypeVals[0].value : undefined,
         tags: tagVals.length > 0 ? tagVals.map((t) => t.value) : undefined,
         page: activePage,
-        page_size: activePageSize,
+        limit: activePageSize,
       });
       const items = Array.isArray(hubResp?.items) ? hubResp.items : [];
-      const total = hubResp?.total ?? hubResp?.pagination?.total ?? items.length;
+      const total =
+        hubResp?.total_items ?? hubResp?.total ?? items.length;
       setHubRows(items.map((it: any) => toHubRow(it, activeOptions)));
       setHubPagination((p) => ({ ...p, total }));
     } catch (err: any) {
@@ -171,10 +172,11 @@ export function useDataHub({
         file_type: fileTypeVals.length > 0 ? fileTypeVals[0].value : undefined,
         tags: tagVals.length > 0 ? tagVals.map((t) => t.value) : undefined,
         page: activePage,
-        page_size: activePageSize,
+        limit: activePageSize,
       });
       const items = Array.isArray(hubResp?.items) ? hubResp.items : [];
-      const total = hubResp?.total ?? hubResp?.pagination?.total ?? items.length;
+      const total =
+        hubResp?.total_items ?? hubResp?.total ?? items.length;
       setDeliverableRows(items.map((it: any) => toHubRow(it, activeOptions)));
       setDeliverablePagination((p) => ({ ...p, total }));
     } catch (err: any) {

@@ -212,7 +212,7 @@ const addDataHubItemSchema = Yup.object().shape({
   associated_trial_ids: Yup.array().of(Yup.number()).optional(),
 });
 
-// List Data Hub items schema
+// List Data Hub items schema (caller uses 1-based page; API uses 0-based page + limit)
 const listDataHubItemsSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
   category: Yup.string().optional(),
@@ -223,9 +223,40 @@ const listDataHubItemsSchema = Yup.object().shape({
   associated_deliverable_id: Yup.number().optional(),
   associated_module_id: Yup.number().optional(),
   associated_trial_id: Yup.number().optional(),
-  page: Yup.number().min(1).default(1),
-  page_size: Yup.number().min(1).max(200).default(25),
+  page: Yup.number().min(1).optional(),
+  limit: Yup.number().min(1).max(200).optional(),
 });
+
+/** Normalized Data Hub list payload (API returns `pagination` with total_count, 0-based page, limit). */
+export type ListDataHubItemsResult = Record<string, unknown> & {
+  items?: unknown[];
+  org_id?: number;
+  my_trials_id?: number;
+  total_items: number;
+  total: number;
+  pagination?: Record<string, unknown>;
+};
+
+/** Normalize list response: backend returns `pagination` ({ total_count, page, limit, ... }). */
+function normalizeDataHubListResponse(
+  data: unknown,
+): ListDataHubItemsResult | undefined {
+  if (!data || typeof data !== "object") return undefined;
+  const d = data as Record<string, unknown>;
+  const p = d.pagination as Record<string, unknown> | undefined;
+  const total =
+    (typeof p?.total_count === "number" ? p.total_count : undefined) ??
+    (typeof p?.total_items === "number" ? p.total_items : undefined) ??
+    (typeof d.total_items === "number" ? d.total_items : undefined) ??
+    (typeof d.total === "number" ? d.total : undefined) ??
+    0;
+  return {
+    ...d,
+    total_items: total,
+    total,
+    pagination: p,
+  };
+}
 
 // NEW: schema to update a Data Hub item
 const updateDataHubItemSchema = Yup.object().shape({
@@ -970,18 +1001,32 @@ export const listDataHubItems = async (params: {
   associated_deliverable_id?: number;
   associated_module_id?: number;
   associated_trial_id?: number;
+  /** 1-based page index (default 1). Sent to API as `page` 0-based. */
   page?: number;
-  page_size?: number;
-}) => {
+  /** Page size (default 25). */
+  limit?: number;
+}): Promise<ListDataHubItemsResult | undefined> => {
   await listDataHubItemsSchema.validate(params);
 
-  const { my_trials_id } = params;
+  const {
+    my_trials_id,
+    tags,
+    page: pageOneBased = 1,
+    limit: limitIn,
+    ...filterParams
+  } = params;
 
-  // Map tags -> tags[] for FastAPI list handling
-  const queryParams: any = { ...params };
-  if (params.tags && params.tags.length > 0) {
-    delete queryParams.tags;
-    queryParams["tags[]"] = params.tags;
+  const limit = limitIn ?? 25;
+  const pageZeroBased = Math.max(0, pageOneBased - 1);
+
+  const queryParams: Record<string, unknown> = {
+    ...filterParams,
+    page: pageZeroBased,
+    limit,
+  };
+
+  if (tags && tags.length > 0) {
+    queryParams["tags[]"] = tags;
   }
 
   const response = await apbApiClient.get(
@@ -991,11 +1036,12 @@ export const listDataHubItems = async (params: {
     },
   );
 
-  // data: { org_id, items: [...], page, page_size }
-  return handleApiResponse(response, {
+  const raw = handleApiResponse(response, {
     errorStatus: "error",
     defaultErrorMessage: "Failed to list data hub items",
   })?.data;
+
+  return normalizeDataHubListResponse(raw);
 };
 
 // Update Data Hub item (full update)

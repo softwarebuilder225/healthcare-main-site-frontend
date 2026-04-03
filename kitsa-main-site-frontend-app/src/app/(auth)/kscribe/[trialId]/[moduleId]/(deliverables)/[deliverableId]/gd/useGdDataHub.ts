@@ -12,6 +12,9 @@ import type { AutocompleteOption } from "@/types/pipelines";
 import { type HubRow, toHubRow } from "../../../dh/types";
 import type { AddTemplateEntry } from "./AddTemplateModal";
 
+/** Minimal shape for Data Hub list rows when merging (API items are untyped in ListDataHubItemsResult). */
+type DataHubListItem = { id: number } & Record<string, unknown>;
+
 export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deliverableId: number }) {
   const [docsRows, setDocsRows] = useState<HubRow[]>([]);
   const [templatesRows, setTemplatesRows] = useState<HubRow[]>([]);
@@ -70,10 +73,10 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
         category: "Regulatory Document",
         source: "System",
         page: activePage,
-        page_size: activePageSize,
+        limit: activePageSize,
       });
       const items = Array.isArray(resp?.items) ? resp.items : [];
-      const total = resp?.total ?? resp?.pagination?.total ?? items.length;
+      const total = resp?.total_items ?? resp?.total ?? items.length;
       setDocsRows(items.map((it: any) => toHubRow(it, [])));
       setDocsPagination((p) => ({ ...p, total }));
     } catch (err: any) {
@@ -92,7 +95,7 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
         my_trials_id: trialId,
         associated_deliverable_id: deliverableId,
         page: 1,
-        page_size: 200,
+        limit: 200,
       });
       const items = Array.isArray(resp?.items) ? resp.items : [];
       setDeliverableRows(items.map((it: any) => toHubRow(it, [])));
@@ -119,23 +122,27 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
           category: "Templates",
           source: "Kitsa",
           page: activePage,
-          page_size: activePageSize,
+          limit: activePageSize,
         }).catch(() => null),
         listDataHubItems({
           my_trials_id: trialId,
           category: "Templates",
           source: "System",
           page: activePage,
-          page_size: activePageSize,
+          limit: activePageSize,
         }).catch(() => null),
       ]);
 
-      const kitsaItems = Array.isArray(kitsaResp?.items) ? kitsaResp.items : [];
-      const systemItems = Array.isArray(systemResp?.items) ? systemResp.items : [];
+      const kitsaItems: DataHubListItem[] = Array.isArray(kitsaResp?.items)
+        ? (kitsaResp.items as DataHubListItem[])
+        : [];
+      const systemItems: DataHubListItem[] = Array.isArray(systemResp?.items)
+        ? (systemResp.items as DataHubListItem[])
+        : [];
 
       // Merge and deduplicate by id
       const seen = new Set<number>();
-      const merged: any[] = [];
+      const merged: DataHubListItem[] = [];
       for (const it of [...kitsaItems, ...systemItems]) {
         if (!seen.has(it.id)) {
           seen.add(it.id);
@@ -143,10 +150,12 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
         }
       }
 
-      const kitsaTotal = kitsaResp?.total ?? kitsaResp?.pagination?.total ?? kitsaItems.length;
-      const systemTotal = systemResp?.total ?? systemResp?.pagination?.total ?? systemItems.length;
+      const kitsaTotal =
+        kitsaResp?.total_items ?? kitsaResp?.total ?? kitsaItems.length;
+      const systemTotal =
+        systemResp?.total_items ?? systemResp?.total ?? systemItems.length;
 
-      setTemplatesRows(merged.map((it: any) => toHubRow(it, [])));
+      setTemplatesRows(merged.map((it) => toHubRow(it, [])));
       setTemplatesPagination((p) => ({ ...p, total: kitsaTotal + systemTotal }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch templates");
