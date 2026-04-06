@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 
 const CATEGORY_OPTIONS = [
   { label: "Site Intelligence", value: "Site Intelligence" },
@@ -175,13 +176,11 @@ export default function KitsaAnnouncementForm({ value, onChange, disabled }: Pro
         <label className={labelCls}>
           Description <span className="text-red-400">*</span>
         </label>
-        <textarea
-          disabled={disabled}
+        <RichTextEditor
           value={value.description}
-          onChange={(e) => update("description", e.target.value)}
+          onChange={(html) => update("description", html)}
           placeholder="Summarize the key insight or announcement…"
-          rows={3}
-          className={`${inputCls} resize-none`}
+          disabled={disabled}
         />
       </div>
 
