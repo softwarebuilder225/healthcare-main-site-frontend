@@ -303,8 +303,8 @@ export default function TrialWatchPage() {
           });
           postsWithStatus = posts.map((p: any) => ({
             ...p,
-            is_liked: statusMap[p.post_uq_id]?.user_liked ?? false,
-            is_reposted: statusMap[p.post_uq_id]?.user_reposted ?? false,
+            user_liked: statusMap[p.post_uq_id]?.user_liked ?? p.user_liked ?? false,
+            user_reposted: statusMap[p.post_uq_id]?.user_reposted ?? false,
           }));
         } catch {
           // Non-fatal – render posts without engagement status

@@ -8,6 +8,7 @@ import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import EditPostModal from "./EditPostModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import RepostModal from "./RepostModal";
 import MoreButton from "./MoreButton";
 import Engagement from "./Engagement";
 import { deletePost } from "@/app/api/social/posts/write";
@@ -58,6 +59,8 @@ interface CommentRowProps {
   onDelete: (comment_id: number) => void;
   onReply: (comment_id: number, author_name: string) => void;
   isNested?: boolean;
+  /** ID of the top-level comment — used so nested replies flatten under the same parent */
+  rootCommentId?: number;
 }
 
 const CommentRow = ({
@@ -66,23 +69,36 @@ const CommentRow = ({
   onDelete,
   onReply,
   isNested = false,
+  rootCommentId,
 }: CommentRowProps) => {
-  const [showReplies, setShowReplies] = useState(true);
+  // Replies start collapsed — user reveals them with "See previous replies"
+  const [showReplies, setShowReplies] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [needsTruncation, setNeedsTruncation] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const initials = comment.author_name
     ? comment.author_name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2)
     : "?";
 
   const isOwner =
     currentUserId !== undefined &&
     String(currentUserId) === String(comment.user_id);
+
+  // Detect whether this comment needs a "…more" truncation toggle
+  useEffect(() => {
+    if (textRef.current) {
+      const lh = parseFloat(getComputedStyle(textRef.current).lineHeight) || 20;
+      setNeedsTruncation(textRef.current.scrollHeight > lh * 3 + 4);
+    }
+  }, [comment.content]);
 
   // Close ··· menu when clicking outside
   useEffect(() => {
@@ -95,14 +111,17 @@ const CommentRow = ({
     return () => document.removeEventListener("mousedown", handler);
   }, [showMenu]);
 
-  const hasVisibleReplies =
-    !isNested &&
-    showReplies &&
-    comment.replies &&
-    comment.replies.length > 0;
+  const hasReplies = !isNested && !!comment.replies && comment.replies.length > 0;
+  const repliesVisible = hasReplies && showReplies;
+
+  // When replying from a nested comment, target the root parent so all
+  // replies stay flat under the same top-level comment (LinkedIn behaviour)
+  const replyTargetId = isNested
+    ? (rootCommentId ?? comment.comment_id)
+    : comment.comment_id;
 
   return (
-    <div className={`flex gap-2.5 ${isNested ? "ml-10" : ""}`}>
+    <div className={`flex gap-2.5 ${isNested ? "ml-9" : ""}`}>
       {/* Left column: avatar + vertical thread line */}
       <div className="flex flex-col items-center flex-shrink-0" style={{ width: 28 }}>
         <div className="h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
@@ -116,19 +135,19 @@ const CommentRow = ({
             initials
           )}
         </div>
-        {/* Vertical connector line — only drawn when replies are visible */}
-        {hasVisibleReplies && (
+        {/* Vertical connector line — only while replies are open */}
+        {repliesVisible && (
           <div className="w-0.5 flex-1 bg-gray-200 mt-1 rounded-full" />
         )}
       </div>
 
-      <div className="flex-1 min-w-0 pb-1">
-        {/* Name row: bold name left · timestamp + ··· right */}
-        <div className="flex items-center justify-between gap-1">
-          <span className="text-sm font-semibold text-gray-900 leading-tight truncate">
+      <div className="flex-1 min-w-0">
+        {/* Name row */}
+        <div className="flex items-start justify-between gap-1">
+          <span className="text-sm font-semibold text-gray-900 leading-tight">
             {comment.author_name || "Unknown"}
           </span>
-          <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
+          <div className="flex items-center gap-1.5 flex-shrink-0 ml-2 mt-0.5">
             {comment.is_edited && (
               <span className="text-xs text-gray-400">(edited)</span>
             )}
@@ -170,35 +189,41 @@ const CommentRow = ({
           </div>
         </div>
 
-        {/* Comment text — plain, no bubble */}
-        <p className="text-sm text-gray-800 break-words mt-0.5 leading-snug">
+        {/* Comment text — truncated to 3 lines with "…more" */}
+        <p
+          ref={textRef}
+          className={`text-sm text-gray-800 break-words mt-0.5 leading-snug${!expanded && needsTruncation ? " line-clamp-3" : ""
+            }`}
+        >
           {comment.content}
         </p>
+        {needsTruncation && !expanded && (
+          <button
+            onClick={() => setExpanded(true)}
+            className="text-xs text-gray-500 hover:text-blue-600 transition-colors"
+          >
+            …more
+          </button>
+        )}
 
-        {/* Actions row: Like | Reply N */}
+        {/* Actions: Like · Reply */}
         <div className="flex items-center gap-0.5 mt-1.5">
           <button className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors px-1 py-0.5 flex items-center gap-1">
             <ThumbsUp className="h-3 w-3" />
-            {comment.like_count > 0 && (
-              <span className="text-gray-500">{comment.like_count}</span>
-            )}
+            {comment.like_count > 0 && <span>{comment.like_count}</span>}
             Like
           </button>
-          <span className="text-gray-300 text-xs select-none">·</span>
-          {!isNested && (
-            <button
-              onClick={() =>
-                onReply(comment.comment_id, comment.author_name || "user")
-              }
-              className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors px-1 py-0.5"
-            >
-              Reply{comment.reply_count > 0 ? ` ${comment.reply_count}` : ""}
-            </button>
-          )}
+          <span className="text-gray-300 text-xs select-none mx-0.5">·</span>
+          <button
+            onClick={() => onReply(replyTargetId, comment.author_name || "user")}
+            className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors px-1 py-0.5"
+          >
+            Reply{!isNested && comment.reply_count > 0 ? ` ${comment.reply_count}` : ""}
+          </button>
         </div>
 
-        {/* Replies toggle */}
-        {!isNested && comment.replies && comment.replies.length > 0 && (
+        {/* "See previous replies" / "Hide replies" toggle */}
+        {hasReplies && (
           <button
             onClick={() => setShowReplies((v) => !v)}
             className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 mt-1.5 transition-colors"
@@ -206,15 +231,16 @@ const CommentRow = ({
             <CornerDownRight className="h-3 w-3" />
             {showReplies
               ? "Hide replies"
-              : `${comment.replies.length} ${
-                  comment.replies.length === 1 ? "reply" : "replies"
-                }`}
+              : `See previous ${comment.replies!.length === 1
+                ? "reply"
+                : `${comment.replies!.length} replies`
+              }`}
           </button>
         )}
 
-        {/* Nested replies — rendered inside the right column, indented by the line */}
-        {hasVisibleReplies && (
-          <div className="mt-3 space-y-3">
+        {/* Nested replies */}
+        {repliesVisible && (
+          <div className="mt-2 space-y-3">
             {comment.replies!.map((reply) => (
               <CommentRow
                 key={reply.comment_id}
@@ -223,6 +249,7 @@ const CommentRow = ({
                 onDelete={onDelete}
                 onReply={onReply}
                 isNested
+                rootCommentId={comment.comment_id}
               />
             ))}
           </div>
@@ -245,7 +272,7 @@ const GeneralPost = ({
   // ── Post engagement state ──────────────────────────────────────────────────
   const [isLiked, setIsLiked] = useState(post.user_liked ?? false);
   const [likeCount, setLikeCount] = useState(post.like_count);
-  const [isReposted, setIsReposted] = useState(post.repost_count > 0);
+  const [isReposted, setIsReposted] = useState(post.user_reposted ?? false);
   const [repostCount, setRepostCount] = useState(post.repost_count ?? 0);
   const [commentCount, setCommentCount] = useState(post.comment_count);
   const [viewCount, setViewCount] = useState(post.view_count ?? 0);
@@ -261,11 +288,8 @@ const GeneralPost = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [needsTruncation, setNeedsTruncation] = useState(false);
 
-  // ── Repost inline form state ────────────────────────────────────────────────
-  const [showRepostForm, setShowRepostForm] = useState(false);
-  const [repostContent, setRepostContent] = useState("");
-  const [isReposting, setIsReposting] = useState(false);
-  const repostInputRef = useRef<HTMLTextAreaElement>(null);
+  // ── Repost modal state ────────────────────────────────────────────────────
+  const [showRepostModal, setShowRepostModal] = useState(false);
 
   // ── Comment section state ──────────────────────────────────────────────────
   const [showComments, setShowComments] = useState(false);
@@ -332,8 +356,17 @@ const GeneralPost = ({
       ? JSON.parse(localStorage.getItem("active-org") || "{}")
       : null;
 
+  console.log('Post data:', post);
+  console.log("activeOrganization:", activeOrganization);
+
   const isAuthor =
-    activeOrganization?.profile_id === post.author?.username_or_slug;
+    // Posting as org: active org's profile_id matches the post author slug
+    (activeOrganization?.profile_id != null &&
+      activeOrganization.profile_id === post.author?.username_or_slug) ||
+    // Posting as user: logged-in user's id matches the post author entity_id
+    (post.author?.entity_type === "USER" &&
+      user?.id != null &&
+      String(user.id) === String(post.author?.entity_id));
 
   const initials = post.author.name
     .split(" ")
@@ -378,29 +411,17 @@ const GeneralPost = ({
   };
 
   // ── Repost ────────────────────────────────────────────────────────────────
-  const handleRepost = async () => {
-    if (isReposted) {
-      showErrorToast("You have already reposted this post");
-      return;
-    }
-    setIsReposting(true);
-    try {
-      const result = await repostPost({
-        post_uq_id: post.post_uq_id,
-        ...(repostContent.trim() && { content: repostContent.trim() }),
-      });
-      setRepostCount(result?.repost_count ?? repostCount + 1);
-      setIsReposted(true);
-      setShowRepostForm(false);
-      setRepostContent("");
-      showSuccessToast("Post reposted successfully");
-      // Refresh feed so the new repost appears at the top
-      onPostUpdated?.();
-    } catch (err: any) {
-      showErrorToast(err.message || "Failed to repost");
-    } finally {
-      setIsReposting(false);
-    }
+  // Called by RepostModal — should throw on failure so the modal stays open
+  const handleRepost = async (content: string) => {
+    const result = await repostPost({
+      post_uq_id: post.post_uq_id,
+      ...(content && { content }),
+    });
+    setRepostCount(result?.repost_count ?? repostCount + 1);
+    setIsReposted(true);
+    setShowRepostModal(false);
+    showSuccessToast("Post reposted successfully");
+    onPostUpdated?.();
   };
 
   // ── Follow / Unfollow ─────────────────────────────────────────────────────
@@ -491,7 +512,14 @@ const GeneralPost = ({
     try {
       await deleteComment({ comment_id });
       setCommentCount((prev) => Math.max(0, prev - 1));
-      setComments((prev) => prev.filter((c) => c.comment_id !== comment_id));
+      setComments((prev) =>
+        prev
+          .filter((c) => c.comment_id !== comment_id)
+          .map((c) => ({
+            ...c,
+            replies: (c.replies ?? []).filter((r) => r.comment_id !== comment_id),
+          }))
+      );
       showSuccessToast("Comment deleted");
     } catch (err: any) {
       showErrorToast(err.message || "Failed to delete comment");
@@ -542,13 +570,13 @@ const GeneralPost = ({
   // ── Repost detection ──────────────────────────────────────────────────────
   const isRepostType =
     post.post_type === "repost" ||
-    post.repost_count > 0 ||
-    !!post.original_post ||
     !!post.original_post ||
     post.content?.startsWith("Repost of:");
 
-  // The reposter's added quote text (may be empty)
-  const quoteText = post.repost_quote ?? null;
+  // The reposter's quote comment — stored in post.repost_quote or post.content for repost-type posts
+  const quoteText: string | null =
+    post.repost_quote ??
+    (isRepostType && !post.content?.startsWith("Repost of:") ? post.content ?? null : null);
 
   // Original post data — either from the nested object or parsed from content
   const originalPostData =
@@ -563,8 +591,10 @@ const GeneralPost = ({
       : null);
 
   // ── Structured content detection ──────────────────────────────────────────
-  const structuredPost =
-    (post.post_metadata?.__kitsa_structured__ === true
+  // Never parse a repost's content as a structured post — it holds the reposter's quote text
+  const structuredPost = isRepostType
+    ? null
+    : (post.post_metadata?.__kitsa_structured__ === true
       ? (post.post_metadata as StructuredPost)
       : null) ?? parseStructuredContent(post.content ?? "");
 
@@ -606,20 +636,6 @@ const GeneralPost = ({
         className={`bg-white shadow-sm overflow-visible ${isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
           }`}
       >
-        {/* ── Repost attribution banner ── */}
-        {isRepostType && (
-          <div className="flex items-center gap-1.5 px-4 pt-3 pb-0">
-            <Repeat2 className="h-3.5 w-3.5 text-teal-500 flex-shrink-0" />
-            <span className="text-xs font-medium text-teal-600">
-              {isAuthor ? "You reposted" : `${post.author.name} reposted`}
-            </span>
-            {isAuthor && (
-              <span className="bg-green-100 text-green-700 text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
-                New
-              </span>
-            )}
-          </div>
-        )}
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
@@ -660,28 +676,7 @@ const GeneralPost = ({
                     {postedAt}
                   </span>
 
-                  {/* Follow / Unfollow – shown for non-authors when author_id is available */}
-                  {!isAuthor && post.author.entity_id && (
-                    <button
-                      onClick={handleFollowToggle}
-                      className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-colors ${isFollowing
-                          ? "border-gray-300 text-gray-600 hover:bg-gray-50"
-                          : "border-blue-500 text-blue-600 hover:bg-blue-50"
-                        }`}
-                    >
-                      {isFollowing ? (
-                        <>
-                          <UserCheck className="h-3 w-3" />
-                          <span>Following</span>
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus className="h-3 w-3" />
-                          <span>Follow</span>
-                        </>
-                      )}
-                    </button>
-                  )}
+                  {/* Follow / Unfollow – temporarily hidden */}
                 </div>
               </div>
             </div>
@@ -710,58 +705,106 @@ const GeneralPost = ({
               type={structuredPost.type}
               data={structuredPost.data}
             />
-          ) : isRepostType && post.original_post ? (
-            // Only use embedded card when we have full original post data from the backend
+          ) : isRepostType ? (
+            // LinkedIn-style repost: reposter's quote above, then bordered original card
             <div className="space-y-2">
               {/* Reposter's optional quote text */}
               {quoteText && (
-                <p className="text-gray-900 leading-relaxed">{quoteText}</p>
+                <div
+                  className="post-content text-gray-900 leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: formatContent(quoteText) }}
+                />
               )}
 
-              {/* Embedded original post card */}
-              <div className="border border-gray-200 rounded-xl p-3 bg-gray-50 hover:bg-gray-100 transition-colors">
-                {/* Original author row */}
-                {post.original_post.author && (
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
-                      {post.original_post.author.profile_photo_url ? (
-                        <img
-                          src={post.original_post.author.profile_photo_url}
-                          alt={post.original_post.author.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        post.original_post.author.name
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")
-                          .toUpperCase()
-                          .slice(0, 2)
-                      )}
+              {/* Embedded post card — same layout as RepostModal preview */}
+              {(() => {
+                const origPost = post.original_post ?? post;
+                const origAuthorInitials = origPost.author?.name
+                  ? origPost.author.name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)
+                  : "?";
+                const origPostedAt = origPost.created_at ? formatRelativeTime(origPost.created_at) : "";
+                // Only parse structured content from a genuine original post (not the repost fallback)
+                const hasOriginal = !!post.original_post;
+                const origStructuredPost = hasOriginal
+                  ? ((origPost.post_metadata?.__kitsa_structured__ === true
+                    ? (origPost.post_metadata as StructuredPost)
+                    : null) ?? parseStructuredContent(origPost.content ?? ""))
+                  : null;
+                const origImages = (origPost.media ?? []).filter((m) => m.media_type === "image");
+                const origVideos = (origPost.media ?? []).filter((m) => m.media_type === "video");
+                return (
+                  <div className="border border-gray-300 rounded-xl overflow-hidden">
+                    {/* Author row */}
+                    <div className="flex items-center gap-2.5 px-3 pt-3 pb-2">
+                      <div className="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
+                        {origPost.author?.profile_photo_url ? (
+                          <img
+                            src={origPost.author.profile_photo_url}
+                            alt={origPost.author.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          origAuthorInitials
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-gray-900 truncate">
+                          {origPost.author?.name}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">
+                          @{origPost.author?.username_or_slug}
+                          {origPostedAt ? ` · ${origPostedAt}` : ""}
+                        </p>
+                      </div>
                     </div>
-                    <a
-                      href={`/o/${post.original_post.author.username_or_slug}`}
-                      className="text-sm font-semibold text-gray-900 hover:underline leading-none"
-                    >
-                      {post.original_post.author.name}
-                    </a>
-                    <span className="text-xs text-gray-400">
-                      @{post.original_post.author.username_or_slug}
-                    </span>
-                    {post.original_post.created_at && (
-                      <>
-                        <span className="text-gray-300 text-xs">·</span>
-                        <span className="text-xs text-gray-400">
-                          {formatRelativeTime(post.original_post.created_at)}
-                        </span>
-                      </>
+
+                    {/* Post content — structured card or plain HTML */}
+                    {origStructuredPost ? (
+                      <div className="px-3 pb-3">
+                        <StructuredPostCard
+                          type={origStructuredPost.type}
+                          data={origStructuredPost.data}
+                        />
+                      </div>
+                    ) : (
+                      <div className="px-3 pb-3">
+                        <div
+                          className="post-content text-sm text-gray-800 leading-relaxed line-clamp-4"
+                          dangerouslySetInnerHTML={{ __html: origPost.content ?? "" }}
+                        />
+                      </div>
+                    )}
+
+                    {/* Media — video first, then all images */}
+                    {!origStructuredPost && origVideos.length > 0 && (
+                      <video
+                        src={origVideos[0].original_url}
+                        controls
+                        className="w-full max-h-48 object-cover"
+                      />
+                    )}
+                    {!origStructuredPost && origImages.length === 1 && (
+                      <img
+                        src={origImages[0].medium_url || origImages[0].original_url}
+                        alt={origImages[0].alt_text || ""}
+                        className="w-full object-cover"
+                      />
+                    )}
+                    {!origStructuredPost && origImages.length > 1 && (
+                      <div className="grid grid-cols-2 gap-0.5 bg-black">
+                        {origImages.map((m) => (
+                          <img
+                            key={m.media_id}
+                            src={m.medium_url || m.original_url}
+                            alt={m.alt_text || ""}
+                            className="w-full h-40 object-cover"
+                          />
+                        ))}
+                      </div>
                     )}
                   </div>
-                )}
-                <p className="text-sm text-gray-800 leading-relaxed line-clamp-4 break-words">
-                  {post.original_post.content.replace(/<[^>]+>/g, "")}
-                </p>
-              </div>
+                );
+              })()}
             </div>
           ) : (
             // Normal content render — strip "Repost of:" prefix if present
@@ -872,108 +915,14 @@ const GeneralPost = ({
                 showErrorToast("You have already reposted this post");
                 return;
               }
-              setShowRepostForm(true);
+              setShowRepostModal(true);
               setShowComments(false);
-              setTimeout(() => repostInputRef.current?.focus(), 50);
             }}
+
             onLike={handleLike}
             onSave={handleBookmarkButton}
             onShare={handleCopyLink}
           />
-
-          {/* ── Inline repost / quote form ── */}
-          {showRepostForm && (
-            <div className="border-t border-gray-100 pt-3">
-              <div className="border border-blue-300 rounded-xl p-3 focus-within:ring-2 focus-within:ring-blue-400 transition-shadow bg-white">
-                {/* Composer row */}
-                <div className="flex gap-3">
-                  <div className="flex-shrink-0 h-9 w-9 rounded-full bg-blue-500 flex items-center justify-center text-sm font-semibold text-white overflow-hidden">
-                    {user?.image ? (
-                      <img
-                        src={user.image}
-                        alt={user.name || "You"}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : activeOrganization?.logo_url ? (
-                      <img
-                        src={activeOrganization.logo_url}
-                        alt={activeOrganization.name || "You"}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span>{currentUserInitials}</span>
-                    )}
-                  </div>
-                  <textarea
-                    ref={repostInputRef}
-                    value={repostContent}
-                    onChange={(e) =>
-                      setRepostContent(e.target.value.slice(0, 280))
-                    }
-                    placeholder="Add a comment..."
-                    rows={2}
-                    className="flex-1 text-sm text-gray-900 placeholder-gray-400 resize-none focus:outline-none bg-transparent"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleRepost();
-                      }
-                      if (e.key === "Escape") {
-                        setShowRepostForm(false);
-                        setRepostContent("");
-                      }
-                    }}
-                  />
-                </div>
-
-                {/* Original post preview */}
-                <div className="mt-3 border border-gray-200 rounded-lg p-3 bg-gray-50">
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
-                      {post.author.profile_photo_url ? (
-                        <img
-                          src={post.author.profile_photo_url}
-                          alt={post.author.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        initials
-                      )}
-                    </div>
-                    <span className="text-sm font-semibold text-gray-900 truncate">
-                      {post.author.name}
-                    </span>
-                    <span className="text-xs text-gray-400 truncate">
-                      @{post.author.username_or_slug}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-700 line-clamp-3 break-words">
-                    {post.content.replace(/<[^>]+>/g, "")}
-                  </p>
-                </div>
-              </div>
-
-              {/* Footer: actions only */}
-              <div className="flex items-center justify-end gap-2 mt-2 px-1">
-                <button
-                  onClick={() => {
-                    setShowRepostForm(false);
-                    setRepostContent("");
-                  }}
-                  className="px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleRepost}
-                  disabled={isReposting}
-                  className="px-5 py-1.5 text-sm font-semibold bg-blue-500 text-white rounded-full hover:bg-blue-600 disabled:opacity-50 transition-colors"
-                >
-                  {isReposting ? "Posting…" : "Post"}
-                </button>
-              </div>
-            </div>
-          )}
 
           {/* ── Inline comment section ── */}
           {showComments && (
@@ -1076,7 +1025,7 @@ const GeneralPost = ({
                   {hasMoreComments && (
                     <button
                       onClick={handleLoadMoreComments}
-                      className="text-sm text-blue-600 hover:underline w-full text-center py-1"
+                      className="text-sm font-semibold text-blue-600 hover:underline py-1"
                     >
                       Load more comments
                     </button>
@@ -1087,6 +1036,14 @@ const GeneralPost = ({
           )}
         </CardContent>
       </Card>
+
+      {/* ── Repost Modal ── */}
+      <RepostModal
+        isOpen={showRepostModal}
+        onClose={() => setShowRepostModal(false)}
+        post={post}
+        onRepost={handleRepost}
+      />
 
       <EditPostModal
         isOpen={isEditModalOpen}
