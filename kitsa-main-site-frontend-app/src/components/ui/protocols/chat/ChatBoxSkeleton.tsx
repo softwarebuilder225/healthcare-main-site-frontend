@@ -10,6 +10,8 @@ interface ChatBoxSkeletonProps {
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
+  /** When false, hides desktop expand / show-both controls. */
+  showLayoutControls?: boolean;
 }
 
 export default function ChatBoxSkeleton({
@@ -18,6 +20,7 @@ export default function ChatBoxSkeleton({
   onExpand,
   onShowBoth,
   layoutMode,
+  showLayoutControls = true,
 }: ChatBoxSkeletonProps) {
   return (
     <div className="flex-1 flex flex-col h-full">
@@ -45,28 +48,30 @@ export default function ChatBoxSkeleton({
               </div>
             </div>
           </div>
-          <div className="hidden lg:flex items-center gap-1">
-            {layoutMode === "both" && (
-              <button
-                onClick={onExpand}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                title="Expand Chat"
-              >
-                <ExpandOutlined className="text-sm" />
-              </button>
-            )}
-            {layoutMode === "chatOnly" && (
-              <button
-                onClick={onShowBoth}
-                className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
-                title="Show approval content"
-              >
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                  <path d="M13 4l-6 6 6 6" />
-                </svg>
-              </button>
-            )}
-          </div>
+          {showLayoutControls ? (
+            <div className="hidden lg:flex items-center gap-1">
+              {layoutMode === "both" && (
+                <button
+                  onClick={onExpand}
+                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                  title="Expand Chat"
+                >
+                  <ExpandOutlined className="text-sm" />
+                </button>
+              )}
+              {layoutMode === "chatOnly" && (
+                <button
+                  onClick={onShowBoth}
+                  className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                  title="Show approval content"
+                >
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5}>
+                    <path d="M13 4l-6 6 6 6" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
 

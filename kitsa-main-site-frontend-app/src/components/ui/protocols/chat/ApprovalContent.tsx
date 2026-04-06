@@ -57,6 +57,8 @@ interface ApprovalContentProps {
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
+  /** When false, hides desktop split/expand controls (e.g. focused Review workspace). */
+  showLayoutToggles?: boolean;
   comments: SectionComment[];
   selectedComment: SectionComment | null;
   /** Clear any selected comment & associated highlight when editor selection is cleared. */
@@ -92,6 +94,7 @@ export default function ApprovalContent({
   onExpand,
   onShowBoth,
   layoutMode,
+  showLayoutToggles = true,
   selectedComment,
   comments,
   onClearSelectedComment,
@@ -145,36 +148,38 @@ export default function ApprovalContent({
             <div className="flex items-center">
               <div className="flex items-center gap-3 pr-3">
                 {/* Layout controls */}
-                <div className="hidden lg:flex items-center gap-1">
-                  {layoutMode === "both" && (
-                    <button
-                      onClick={onExpand}
-                      className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                      title="Expand Document"
-                    >
-                      <ExpandOutlined className="text-sm" />
-                    </button>
-                  )}
-                  {layoutMode === "approvalOnly" && (
-                    <button
-                      onClick={onShowBoth}
-                      className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
-                      title="Show AI Assistant"
-                    >
-                      <svg
-                        className="transform rotate-180"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={1.5}
+                {showLayoutToggles ? (
+                  <div className="hidden lg:flex items-center gap-1">
+                    {layoutMode === "both" && (
+                      <button
+                        onClick={onExpand}
+                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                        title="Expand Document"
                       >
-                        <path d="M13 4l-6 6 6 6" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
+                        <ExpandOutlined className="text-sm" />
+                      </button>
+                    )}
+                    {layoutMode === "approvalOnly" && (
+                      <button
+                        onClick={onShowBoth}
+                        className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                        title="Show AI Assistant"
+                      >
+                        <svg
+                          className="transform rotate-180"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.5}
+                        >
+                          <path d="M13 4l-6 6 6 6" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                ) : null}
               </div>
               <div className="flex items-center gap-4 text-sm text-gray-500">
                 <div className="flex items-center gap-2 text-sm text-gray-600">
