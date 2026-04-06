@@ -112,7 +112,6 @@ export default function ResearchWorkflowPage({
   const [loadingContentVersion, setLoadingContentVersion] = useState(false);
 
   const LAYOUT_MODE_KAY = "analysis-layout-mode";
-  const WORKSPACE_VIEW_KEY = "rw-workspace-view";
   const LEFT_SIDEBAR_COLLAPSED_KEY = "analysis-left-sidebar-collapsed";
   const RIGHT_SIDEBAR_COLLAPSED_KEY = "analysis-right-sidebar-collapsed";
 
@@ -131,15 +130,7 @@ export default function ResearchWorkflowPage({
     return "both";
   });
 
-  const [workspaceView, setWorkspaceView] = useState<WorkspaceView>(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(WORKSPACE_VIEW_KEY);
-      if (stored === "research" || stored === "review" || stored === "full") {
-        return stored;
-      }
-    }
-    return "full";
-  });
+  const [workspaceView, setWorkspaceView] = useState<WorkspaceView>("research");
 
   // Sidebar states
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(
@@ -348,10 +339,6 @@ export default function ResearchWorkflowPage({
     }
     localStorage.setItem(LAYOUT_MODE_KAY, layoutMode);
   }, [layoutMode]);
-
-  useEffect(() => {
-    localStorage.setItem(WORKSPACE_VIEW_KEY, workspaceView);
-  }, [workspaceView]);
 
   useEffect(() => {
     localStorage.setItem(
@@ -1189,9 +1176,9 @@ export default function ResearchWorkflowPage({
       : "w-full min-w-0";
 
   const workspaceTabClass = (active: boolean) =>
-    `inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${active
-      ? "bg-blue-50 text-blue-600 border-blue-200"
-      : "border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${active
+      ? "bg-blue-50 text-blue-600"
+      : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
     }`;
 
   return (
@@ -1205,7 +1192,7 @@ export default function ResearchWorkflowPage({
           title={section ? section.section_name : undefined}
           headingActions={
             <div
-              className="flex flex-wrap gap-2"
+              className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5"
               role="tablist"
               aria-label="Workspace mode"
             >
