@@ -21,6 +21,10 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
   MenuOutlined,
+  MessageOutlined,
+  CheckCircleOutlined,
+  LayoutOutlined,
+  ExpandOutlined
 } from "@ant-design/icons";
 
 import {
@@ -71,6 +75,7 @@ import { ActiveOrgUser } from "@/types/user";
 import type { InitialMessage } from "@/components/ui/protocols/chat/StreamTypes";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+type WorkspaceView = "research" | "review" | "full";
 
 const KB_SOURCE_TYPE_LABELS: Record<string, string> = {
   research_agent: "Research",
@@ -107,6 +112,7 @@ export default function ResearchWorkflowPage({
   const [loadingContentVersion, setLoadingContentVersion] = useState(false);
 
   const LAYOUT_MODE_KAY = "analysis-layout-mode";
+  const WORKSPACE_VIEW_KEY = "rw-workspace-view";
   const LEFT_SIDEBAR_COLLAPSED_KEY = "analysis-left-sidebar-collapsed";
   const RIGHT_SIDEBAR_COLLAPSED_KEY = "analysis-right-sidebar-collapsed";
 
@@ -123,6 +129,16 @@ export default function ResearchWorkflowPage({
       }
     }
     return "both";
+  });
+
+  const [workspaceView, setWorkspaceView] = useState<WorkspaceView>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(WORKSPACE_VIEW_KEY);
+      if (stored === "research" || stored === "review" || stored === "full") {
+        return stored;
+      }
+    }
+    return "full";
   });
 
   // Sidebar states
@@ -332,6 +348,10 @@ export default function ResearchWorkflowPage({
     }
     localStorage.setItem(LAYOUT_MODE_KAY, layoutMode);
   }, [layoutMode]);
+
+  useEffect(() => {
+    localStorage.setItem(WORKSPACE_VIEW_KEY, workspaceView);
+  }, [workspaceView]);
 
   useEffect(() => {
     localStorage.setItem(
@@ -1018,7 +1038,36 @@ export default function ResearchWorkflowPage({
     setRightSidebarCollapsed(true);
   };
 
+  const handleWorkspaceViewChange = useCallback(
+    (next: WorkspaceView) => {
+      setMobileMenuOpen(false);
+      setMobileSidebarTarget(null);
+      setWorkspaceView(next);
+      if (next === "full") {
+        setLeftSidebarCollapsed(true);
+        setRightSidebarCollapsed(true);
+      }
+      if (next === "research") {
+        setLeftSidebarCollapsed(false);
+      }
+      if (next === "review" && workflowStages.length > 0) {
+        setRightSidebarCollapsed(false);
+      }
+    },
+    [workflowStages]
+  );
+
+  const handleSwitchFromApprovalMobileToChat = useCallback(() => {
+    setWorkspaceView((prev) => (prev === "review" ? "research" : prev));
+    setMobileActiveSection("chat");
+  }, []);
+
   const handleShowApprovalFromSidebar = () => {
+    if (workspaceView === "research") {
+      handleWorkspaceViewChange("review");
+      setLayoutMode("both");
+      return;
+    }
     if (layoutMode === "chatOnly") {
       setLayoutMode("both");
     } else {
@@ -1101,6 +1150,49 @@ export default function ResearchWorkflowPage({
     trialDetails && section && sectionContent && currentStage
   );
 
+  const isFullWorkspace = workspaceView === "full";
+  const isResearchView = workspaceView === "research";
+  const isReviewView = workspaceView === "review";
+
+  const showReviewEmpty = isReviewView && !hasWorkflowStages;
+
+  const showChatColumnFull =
+    isFullWorkspace &&
+    ((!isNarrowMobile &&
+      (layoutMode === "both" || layoutMode === "chatOnly")) ||
+      (isNarrowMobile && mobileActiveSection === "chat"));
+
+  const showChatColumn = isResearchView || showChatColumnFull;
+
+  const showApprovalColumnFull =
+    isFullWorkspace &&
+    hasRightPanel &&
+    ((!isNarrowMobile &&
+      (layoutMode === "both" || layoutMode === "approvalOnly")) ||
+      (isNarrowMobile && mobileActiveSection === "approval"));
+
+  const showApprovalColumn =
+    (isReviewView && hasWorkflowStages) || showApprovalColumnFull;
+
+  const showLeftSidebar = isResearchView || isFullWorkspace;
+
+  const chatColumnWidthClass = isResearchView
+    ? "w-full min-w-0 flex-shrink-0"
+    : !isNarrowMobile && layoutMode === "both" && hasRightPanel
+      ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
+      : "w-full min-w-0";
+
+  const approvalColumnWidthClass = isReviewView
+    ? "flex-1 min-w-0 flex-shrink-0"
+    : !isNarrowMobile && layoutMode === "both"
+      ? "w-1/2 min-w-0 flex-shrink-0"
+      : "w-full min-w-0";
+
+  const workspaceTabClass = (active: boolean) =>
+    `inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${active
+      ? "bg-blue-50 text-blue-600 border-blue-200"
+      : "border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+    }`;
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -1111,6 +1203,44 @@ export default function ResearchWorkflowPage({
         <ChatHeader
           links={breadcrumbLinks}
           title={section ? section.section_name : undefined}
+          headingActions={
+            <div
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Workspace mode"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={workspaceView === "research"}
+                className={workspaceTabClass(workspaceView === "research")}
+                onClick={() => handleWorkspaceViewChange("research")}
+              >
+                <MessageOutlined className="text-sm" aria-hidden />
+                Research
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={workspaceView === "review"}
+                className={workspaceTabClass(workspaceView === "review")}
+                onClick={() => handleWorkspaceViewChange("review")}
+              >
+                <CheckCircleOutlined className="text-sm" aria-hidden />
+                Review
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={workspaceView === "full"}
+                className={workspaceTabClass(workspaceView === "full")}
+                onClick={() => handleWorkspaceViewChange("full")}
+              >
+                <LayoutOutlined className="text-sm" aria-hidden />
+                Full Workspace
+              </button>
+            </div>
+          }
         />
 
         {/* Always render the full layout; show skeletons while loading */}
@@ -1123,85 +1253,97 @@ export default function ResearchWorkflowPage({
             />
           )}
 
-          {/* Left Sidebar - Conversations */}
-          <ChatLeftSideBar
-            leftSidebarCollapsed={leftSidebarCollapsed}
-            mobileMenuOpen={mobileMenuOpen}
-            mobileSidebarTarget={mobileSidebarTarget}
-            setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-            setMobileMenuOpen={handleCloseMobileMenu}
-            setShowStartModal={setShowStartModal}
-            conversations={history}
-            onSelectConversation={handleHistoryClick}
-            onDeleteConversation={handleDeleteConversationClick}
-            currentConversationId={currentConversation?.conversation_id}
-            showApprovalContent={handleShowApprovalFromSidebar}
-            layoutMode={layoutMode}
-            loading={conversationsLoading}
-            disableNewChat={newChatCreating}
-            datahubItems={datahubResources}
-            kbItems={kbResources}
-            resourcesLoading={resourcesLoading}
-            hasMoreDatahub={hasMoreDatahub}
-            hasMoreKb={hasMoreKb}
-            onLoadMoreDatahub={handleLoadMoreDatahub}
-            onLoadMoreKb={handleLoadMoreKb}
-            onOpenDatahubItem={handleOpenDatahubItem}
-          />
+          {/* Left Sidebar - Resources & conversations */}
+          {showLeftSidebar && (
+            <ChatLeftSideBar
+              leftSidebarCollapsed={leftSidebarCollapsed}
+              mobileMenuOpen={mobileMenuOpen}
+              mobileSidebarTarget={mobileSidebarTarget}
+              setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+              setMobileMenuOpen={handleCloseMobileMenu}
+              setShowStartModal={setShowStartModal}
+              conversations={history}
+              onSelectConversation={handleHistoryClick}
+              onDeleteConversation={handleDeleteConversationClick}
+              currentConversationId={currentConversation?.conversation_id}
+              showApprovalContent={handleShowApprovalFromSidebar}
+              layoutMode={layoutMode}
+              loading={conversationsLoading}
+              disableNewChat={newChatCreating}
+              datahubItems={datahubResources}
+              kbItems={kbResources}
+              resourcesLoading={resourcesLoading}
+              hasMoreDatahub={hasMoreDatahub}
+              hasMoreKb={hasMoreKb}
+              onLoadMoreDatahub={handleLoadMoreDatahub}
+              onLoadMoreKb={handleLoadMoreKb}
+              onOpenDatahubItem={handleOpenDatahubItem}
+            />
+          )}
 
           {/* Main Content Area */}
           <div className="flex-1 flex min-w-0">
-            {/* Chat Section - hidden on narrow mobile when approval is active.
-                If there are no workflow stages, ChatBox should take full width. */}
-            {((!isNarrowMobile &&
-              (layoutMode === "both" || layoutMode === "chatOnly")) ||
-              (isNarrowMobile && mobileActiveSection === "chat")) && (
-                <div
-                  className={`${!isNarrowMobile &&
-                    layoutMode === "both" &&
-                    hasRightPanel
-                    ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
-                    : "w-full min-w-0"
-                    } flex flex-col overflow-hidden`}
-                >
-                  {hasCoreDataForChat ? (
-                    <StreamChatPanel
-                      key={currentConversation?.conversation_id ?? "no-conv"}
-                      conversationId={currentConversation?.conversation_id}
-                      deliverableId={deliverableId}
-                      sectionId={sectionId}
-                      initialIsProcessing={currentConversation?.chat_status === "in_progress"}
-                      initialMessages={(messages as any[]).map(
-                        (m): InitialMessage => ({
-                          id: m.id,
-                          role: m.role,
-                          content: m.content,
-                          created_at: m.created_at,
-                          metadata: m.metadata,
-                          message_type: m.message_type,
-                          turn_group_id: m.turn_group_id,
-                          tool_name: m.tool_name,
-                        })
-                      )}
-                      user={user}
-                      title={currentConversation?.title || "Chat"}
-                      className="h-full"
-                      attachedResources={attachedResources}
-                      onDropResource={handleDropResource}
-                      onRemoveResource={handleRemoveResource}
-                      onClearAttachments={() => setAttachedResources([])}
-                      mobileMenuButton={
-                        <button
-                          type="button"
-                          onClick={handleOpenMobileMenuFromChat}
-                          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                          aria-label="Open menu"
-                        >
-                          <MenuOutlined className="text-xl" />
-                        </button>
-                      }
-                      mobileRightButton={
-                        isNarrowMobile && mobileActiveSection === "chat" && hasRightPanel ? (
+            {showReviewEmpty && (
+              <div className="flex-1 flex flex-col items-center justify-center bg-gray-50 text-center text-gray-500 text-sm p-8 min-h-[200px] min-w-0">
+                <p>No approval workflow is available for this section.</p>
+              </div>
+            )}
+
+            {/* Chat — Research workspace, or Full workspace when chat is active */}
+            {showChatColumn && (
+              <div
+                className={`${chatColumnWidthClass} flex flex-col overflow-hidden`}
+              >
+                {hasCoreDataForChat ? (
+                  <StreamChatPanel
+                    key={currentConversation?.conversation_id ?? "no-conv"}
+                    conversationId={currentConversation?.conversation_id}
+                    deliverableId={deliverableId}
+                    sectionId={sectionId}
+                    initialIsProcessing={currentConversation?.chat_status === "in_progress"}
+                    initialMessages={(messages as any[]).map(
+                      (m): InitialMessage => ({
+                        id: m.id,
+                        role: m.role,
+                        content: m.content,
+                        created_at: m.created_at,
+                        metadata: m.metadata,
+                        message_type: m.message_type,
+                        turn_group_id: m.turn_group_id,
+                        tool_name: m.tool_name,
+                      })
+                    )}
+                    user={user}
+                    title={currentConversation?.title || "Chat"}
+                    className="h-full"
+                    attachedResources={attachedResources}
+                    onDropResource={handleDropResource}
+                    onRemoveResource={handleRemoveResource}
+                    onClearAttachments={() => setAttachedResources([])}
+                    mobileMenuButton={
+                      <button
+                        type="button"
+                        onClick={handleOpenMobileMenuFromChat}
+                        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                        aria-label="Open menu"
+                      >
+                        <MenuOutlined className="text-xl" />
+                      </button>
+                    }
+                    mobileRightButton={
+                      isNarrowMobile && hasWorkflowStages ? (
+                        workspaceView === "research" ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleWorkspaceViewChange("review");
+                              setMobileActiveSection("approval");
+                            }}
+                            className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+                          >
+                            Review
+                          </button>
+                        ) : workspaceView === "full" && mobileActiveSection === "chat" ? (
                           <button
                             type="button"
                             onClick={() => setMobileActiveSection("approval")}
@@ -1212,8 +1354,12 @@ export default function ResearchWorkflowPage({
                         ) : (
                           <div className="w-10 flex-shrink-0" />
                         )
-                      }
-                      headerExtra={
+                      ) : (
+                        <div className="w-10 flex-shrink-0" />
+                      )
+                    }
+                    headerExtra={
+                      workspaceView === "full" ? (
                         <>
                           {!isNarrowMobile && layoutMode !== "chatOnly" && (
                             <button
@@ -1222,12 +1368,7 @@ export default function ResearchWorkflowPage({
                               title="Expand chat"
                               className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
                             >
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                                <polyline points="15 3 21 3 21 9" />
-                                <polyline points="9 21 3 21 3 15" />
-                                <line x1="21" y1="3" x2="14" y2="10" />
-                                <line x1="3" y1="21" x2="10" y2="14" />
-                              </svg>
+                              <ExpandOutlined className="text-sm" />
                             </button>
                           )}
                           {!isNarrowMobile && layoutMode === "chatOnly" && hasRightPanel && (
@@ -1243,98 +1384,96 @@ export default function ResearchWorkflowPage({
                             </button>
                           )}
                         </>
-                      }
-                    />
-                  ) : (
-                    <ChatBoxSkeleton
-                      setMobileMenuOpen={handleCloseMobileMenu}
-                      onOpenMobileMenu={handleOpenMobileMenuFromChat}
-                      layoutMode={layoutMode}
-                      onExpand={handleExpandChat}
-                      onShowBoth={handleShowBoth}
-                    />
-                  )}
-                </div>
-              )}
+                      ) : null
+                    }
+                  />
+                ) : (
+                  <ChatBoxSkeleton
+                    setMobileMenuOpen={handleCloseMobileMenu}
+                    onOpenMobileMenu={handleOpenMobileMenuFromChat}
+                    layoutMode={layoutMode}
+                    onExpand={handleExpandChat}
+                    onShowBoth={handleShowBoth}
+                    showLayoutControls={workspaceView === "full"}
+                  />
+                )}
+              </div>
+            )}
 
             {/* Right panel: Approval workflow (ApprovalContent) or Direct workflow (DirectContent) */}
-            {hasRightPanel &&
-              (((!isNarrowMobile &&
-                (layoutMode === "both" || layoutMode === "approvalOnly")) ||
-                (isNarrowMobile && mobileActiveSection === "approval")) && (
-                  <div
-                    className={`${!isNarrowMobile && layoutMode === "both"
-                      ? "w-1/2 min-w-0 flex-shrink-0"
-                      : "w-full min-w-0"
-                      } flex flex-col overflow-hidden`}
-                  >
-                    {hasWorkflowStages ? (
-                      hasCoreDataForApprove && user ? (
-                        <ApprovalContent
-                          section={section!}
-                          sectionContent={sectionContent!}
-                          feedbackItems={feedbackItems}
-                          saving={saving}
-                          feedbackSaving={feedbackSaving}
-                          setMobileMenuOpen={handleCloseMobileMenu}
-                          onOpenMobileMenu={handleOpenMobileMenuFromApproval}
-                          isNarrowMobile={isNarrowMobile}
-                          mobileActiveSection={mobileActiveSection}
-                          onSwitchToChat={() => setMobileActiveSection("chat")}
-                          user={user as OAuthUser}
-                          orgUsers={orgMembers}
-                          stages={workflowStages}
-                          currentStage={currentStage!}
-                          lockStage={handleLockStage}
-                          unlockStage={handleUnlockStage}
-                          updateContent={handleContentUpdate}
-                          advanceStage={handleAdvanceStage}
-                          addFeedback={handleAddComment("feedback")}
-                          editFeedback={handleEditComment("feedback")}
-                          resolveFeedback={handleResolveComment("feedback")}
-                          unresolveFeedback={handleUnresolveComment("feedback")}
-                          deleteFeedback={handleDeleteComment("feedback")}
-                          setSelectedRange={setSelectedRange}
-                          setSelectedText={setSelectedText}
-                          onClearSelectedComment={handleClearSelectionAndComment}
-                          onExpand={handleExpandApproval}
-                          onShowBoth={handleShowBoth}
-                          layoutMode={layoutMode}
-                          selectedComment={selectedComment}
-                          comments={comments}
-                        />
-                      ) : (
-                        <ApprovalSkeleton
-                          setMobileMenuOpen={handleCloseMobileMenu}
-                          onOpenMobileMenu={handleOpenMobileMenuFromApproval}
-                          layoutMode={layoutMode}
-                          onExpand={handleExpandApproval}
-                          onShowBoth={handleShowBoth}
-                        />
-                      )
-                    ) : (
-                      isDirectWorkflow && (
-                        <DirectContent
-                          trialId={trialId}
-                          moduleId={moduleId}
-                          deliverableId={deliverableId}
-                          sectionId={sectionId}
-                          blocks={directBlocks}
-                          onBlocksChange={setDirectBlocks}
-                          setMobileMenuOpen={setMobileMenuOpen}
-                          onOpenMobileMenu={handleOpenMobileMenuFromApproval}
-                          isNarrowMobile={isNarrowMobile}
-                          onSwitchToChat={() => setMobileActiveSection("chat")}
-                          hasWorkflowStages={hasWorkflowStages}
-                        />
-                      )
-                    )}
-                  </div>
-                ))}
+            {showApprovalColumn && hasRightPanel && (
+              <div
+                className={`${approvalColumnWidthClass} flex flex-col overflow-hidden`}
+              >
+                {hasWorkflowStages ? (
+                  hasCoreDataForApprove && user ? (
+                    <ApprovalContent
+                      section={section!}
+                      sectionContent={sectionContent!}
+                      feedbackItems={feedbackItems}
+                      saving={saving}
+                      feedbackSaving={feedbackSaving}
+                      setMobileMenuOpen={handleCloseMobileMenu}
+                      onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                      isNarrowMobile={isNarrowMobile}
+                      mobileActiveSection={mobileActiveSection}
+                      onSwitchToChat={handleSwitchFromApprovalMobileToChat}
+                      user={user as OAuthUser}
+                      orgUsers={orgMembers}
+                      stages={workflowStages}
+                      currentStage={currentStage!}
+                      lockStage={handleLockStage}
+                      unlockStage={handleUnlockStage}
+                      updateContent={handleContentUpdate}
+                      advanceStage={handleAdvanceStage}
+                      addFeedback={handleAddComment("feedback")}
+                      editFeedback={handleEditComment("feedback")}
+                      resolveFeedback={handleResolveComment("feedback")}
+                      unresolveFeedback={handleUnresolveComment("feedback")}
+                      deleteFeedback={handleDeleteComment("feedback")}
+                      setSelectedRange={setSelectedRange}
+                      setSelectedText={setSelectedText}
+                      onClearSelectedComment={handleClearSelectionAndComment}
+                      onExpand={handleExpandApproval}
+                      onShowBoth={handleShowBoth}
+                      layoutMode={layoutMode}
+                      showLayoutToggles={workspaceView === "full"}
+                      selectedComment={selectedComment}
+                      comments={comments}
+                    />
+                  ) : (
+                    <ApprovalSkeleton
+                      setMobileMenuOpen={handleCloseMobileMenu}
+                      onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                      layoutMode={layoutMode}
+                      onExpand={handleExpandApproval}
+                      onShowBoth={handleShowBoth}
+                      showLayoutControls={workspaceView === "full"}
+                    />
+                  )
+                ) : (
+                  isDirectWorkflow && (
+                    <DirectContent
+                      trialId={trialId}
+                      moduleId={moduleId}
+                      deliverableId={deliverableId}
+                      sectionId={sectionId}
+                      blocks={directBlocks}
+                      onBlocksChange={setDirectBlocks}
+                      setMobileMenuOpen={setMobileMenuOpen}
+                      onOpenMobileMenu={handleOpenMobileMenuFromApproval}
+                      isNarrowMobile={isNarrowMobile}
+                      onSwitchToChat={handleSwitchFromApprovalMobileToChat}
+                      hasWorkflowStages={hasWorkflowStages}
+                    />
+                  )
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Sidebar - Comments (only if workflow stages exist) */}
-          {hasWorkflowStages && (
+          {hasWorkflowStages && (isFullWorkspace || isReviewView) && (
             <ChatRightSideBar
               rightSidebarCollapsed={rightSidebarCollapsed}
               setRightSidebarCollapsed={setRightSidebarCollapsed}
