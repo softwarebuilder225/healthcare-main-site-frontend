@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 import apiClient from "@/app/api/client";
 import { handleApiResponse, handleApiError } from "@/app/api/util";
+import { SocialPost } from "@/types/social";
 
 // Feed request schema
 const FeedRequestSchema = Yup.object().shape({
@@ -53,6 +54,26 @@ export const getFeed = async (
       error,
       "An unexpected error occurred while fetching feed"
     );
+  }
+};
+
+/**
+ * Fetch a single post by its unique ID.
+ * Unlike the feed endpoint, the single-post response includes
+ * the nested `original_post` for repost-type posts.
+ *
+ * @param post_uq_id - The unique ID of the post to fetch
+ * @returns The full SocialPost object (with original_post if applicable)
+ */
+export const getPost = async (post_uq_id: string): Promise<SocialPost | null> => {
+  try {
+    const response = await apiClient.get(`/social/posts/${post_uq_id}`);
+    return handleApiResponse<SocialPost>(response, {
+      defaultErrorMessage: "Failed to fetch post",
+    });
+  } catch (error) {
+    handleApiError(error, "An unexpected error occurred while fetching post");
+    return null;
   }
 };
 

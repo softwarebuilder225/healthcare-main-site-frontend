@@ -112,7 +112,10 @@ function TrialCard({ data }: { data: TrialData }) {
 
       {/* Description */}
       {data.description && (
-        <p className="text-sm text-gray-700 leading-relaxed">{data.description}</p>
+        <div
+          className="post-content text-sm text-gray-700 leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: data.description }}
+        />
       )}
 
       {/* Stats 2×2 */}
@@ -204,7 +207,10 @@ function KitsaCard({ data }: { data: KitsaData }) {
 
       {/* Description */}
       {data.description && (
-        <p className="text-sm text-gray-700 leading-relaxed">{data.description}</p>
+        <div
+          className="post-content text-sm text-gray-700 leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: data.description }}
+        />
       )}
 
       {/* Dynamic data boxes grid */}

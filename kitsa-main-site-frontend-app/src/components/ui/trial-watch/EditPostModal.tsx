@@ -5,9 +5,12 @@ import {
   Image as ImageIcon,
   Video,
   FileText,
+  Pencil,
+  X,
+  Plus,
+  Copy,
+  Trash2,
 } from "lucide-react";
-import { DeleteOutlined } from "@ant-design/icons";
-
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
@@ -31,6 +34,13 @@ interface ExistingMedia {
   alt_text?: string;
   media_order?: number;
 }
+
+// A staged item is either an already-uploaded file (tracked by media_id) or a
+// brand-new local File the user just picked. Using a union lets the Editor modal
+// manage both in one list.
+type StagedItem =
+  | { kind: "existing"; media: ExistingMedia }
+  | { kind: "new"; file: File; preview: string };
 
 interface EditPostModalProps {
   isOpen: boolean;
@@ -98,6 +108,12 @@ const EditPostModal = ({
     useState<ExistingMedia[]>(initialMedia);
   const [removedMediaIds, setRemovedMediaIds] = useState<number[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // ── Media editor step state ────────────────────────────────────────────────
+  const [step, setStep] = useState<"compose" | "media">("compose");
+  const [stagedItems, setStagedItems] = useState<StagedItem[]>([]);
+  const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // ── Only reset when the modal transitions from closed → open ──────────────
@@ -118,6 +134,9 @@ const EditPostModal = ({
     setRemovedMediaIds([]);
     setNewMediaFiles([]);
     setNewMediaPreviews([]);
+    setStep("compose");
+    setStagedItems([]);
+    setSelectedMediaIndex(0);
 
     if (
       initialPostMetadata?.__kitsa_structured__ &&
@@ -165,42 +184,105 @@ const EditPostModal = ({
     return "document";
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    const totalExisting = existingMedia.length + newMediaFiles.length;
-
-    files.forEach((file) => {
-      if (totalExisting + newMediaFiles.length >= 10) {
-        showErrorToast("Maximum 10 media files allowed");
-        return;
-      }
-
-      setNewMediaFiles((prev) => [...prev, file]);
-
-      if (file.type.startsWith("image/") || file.type.startsWith("video/")) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const result = e.target?.result as string;
-          setNewMediaPreviews((prev) => [...prev, result]);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        setNewMediaPreviews((prev) => [...prev, ""]);
-      }
-    });
-
-    // Reset input so same file can be re-selected
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
   const removeExistingMedia = (mediaId: number) => {
     setExistingMedia((prev) => prev.filter((m) => m.media_id !== mediaId));
     setRemovedMediaIds((prev) => [...prev, mediaId]);
   };
 
-  const removeNewMedia = (index: number) => {
-    setNewMediaFiles((prev) => prev.filter((_, i) => i !== index));
-    setNewMediaPreviews((prev) => prev.filter((_, i) => i !== index));
+  // ── Open media editor — loads ALL media (existing + new) into staged ───────
+  const openMediaStep = () => {
+    const items: StagedItem[] = [
+      ...existingMedia.map((m) => ({ kind: "existing" as const, media: m })),
+      ...newMediaFiles.map((file, i) => ({
+        kind: "new" as const,
+        file,
+        preview: newMediaPreviews[i] ?? "",
+      })),
+    ];
+    setStagedItems(items);
+    setSelectedMediaIndex(items.length > 0 ? items.length - 1 : 0);
+    setStep("media");
+  };
+
+  // ── Media editor: Back — discard staged, return to compose ────────────────
+  const handleMediaBack = () => {
+    setStagedItems([]);
+    setStep("compose");
+  };
+
+  // ── Media editor: Next — reconcile staged back into existing/new state ───────
+  const handleMediaNext = () => {
+    const keptExisting = stagedItems
+      .filter((s): s is Extract<StagedItem, { kind: "existing" }> => s.kind === "existing")
+      .map((s) => s.media);
+
+    const newlyRemovedIds = existingMedia
+      .filter((m) => !keptExisting.some((k) => k.media_id === m.media_id))
+      .map((m) => m.media_id);
+
+    const newItems = stagedItems.filter(
+      (s): s is Extract<StagedItem, { kind: "new" }> => s.kind === "new"
+    );
+
+    setExistingMedia(keptExisting);
+    setRemovedMediaIds((prev) => Array.from(new Set([...prev, ...newlyRemovedIds])));
+    setNewMediaFiles(newItems.map((s) => s.file));
+    setNewMediaPreviews(newItems.map((s) => s.preview));
+    setStagedItems([]);
+    setStep("compose");
+  };
+
+  // ── Media editor: add files to staged ─────────────────────────────────────
+  const handleStagedFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const available = 10 - stagedItems.length;
+    const toAdd = files.slice(0, available);
+    if (files.length > available) showErrorToast("Maximum 10 media files allowed");
+
+    const newItems: StagedItem[] = toAdd.map((file) => ({
+      kind: "new" as const,
+      file,
+      preview:
+        file.type.startsWith("image/") || file.type.startsWith("video/")
+          ? URL.createObjectURL(file)
+          : "",
+    }));
+
+    setStagedItems((prev) => {
+      const updated = [...prev, ...newItems];
+      setSelectedMediaIndex(updated.length - 1);
+      return updated;
+    });
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  // ── Media editor: remove a staged item ────────────────────────────────────
+  const removeStagedMedia = (index: number) => {
+    setStagedItems((prev) => {
+      const updated = prev.filter((_, i) => i !== index);
+      setSelectedMediaIndex((curr) => Math.min(curr, Math.max(0, updated.length - 1)));
+      return updated;
+    });
+  };
+
+  // ── Media editor: duplicate a staged item (only "new" files can be duped) ────
+  const duplicateStagedMedia = (index: number) => {
+    const item = stagedItems[index];
+    if (!item || item.kind !== "new") return;
+    setStagedItems((prev) => {
+      const next = [...prev];
+      next.splice(index + 1, 0, { ...item });
+      setSelectedMediaIndex(index + 1);
+      return next;
+    });
+  };
+
+  // ── Committed new media: clear all ────────────────────────────────────────
+  const clearAllNewMedia = () => {
+    setNewMediaFiles([]);
+    setNewMediaPreviews([]);
   };
 
   const handleSubmit = async () => {
@@ -319,9 +401,12 @@ const EditPostModal = ({
   };
 
   const handleClose = () => {
-    if (!isSubmitting) {
-      onClose();
+    if (isSubmitting) return;
+    if (step === "media") {
+      handleMediaBack();
+      return;
     }
+    onClose();
   };
 
   const isSubmitDisabled = () => {
@@ -340,209 +425,367 @@ const EditPostModal = ({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={handleClose}
-      title="Edit Post"
-      size="lg"
-      disableBackdropClose={isSubmitting}
-      disableEscapeClose={isSubmitting}
-      footer={
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {currentPostType === "general" && (
-              <>
-                <Button
-                  variant="tertiary"
-                  size="small"
-                  title="Photo"
-                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
-                  startIcon={<ImageIcon className="w-4 h-4" />}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={
-                    isSubmitting ||
-                    existingMedia.length + newMediaFiles.length >= 10
-                  }
-                />
-                <Button
-                  variant="tertiary"
-                  size="small"
-                  title="Video"
-                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
-                  startIcon={<Video className="w-4 h-4" />}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={
-                    isSubmitting ||
-                    existingMedia.length + newMediaFiles.length >= 10
-                  }
-                />
-                <Button
-                  variant="tertiary"
-                  size="small"
-                  title="Document"
-                  className="border-none rounded-full !px-3 !py-1.5 text-gray-600 hover:bg-gray-50 flex items-center gap-2"
-                  startIcon={<FileText className="w-4 h-4" />}
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={
-                    isSubmitting ||
-                    existingMedia.length + newMediaFiles.length >= 10
-                  }
-                />
-              </>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="tertiary"
-              title="Cancel"
-              size="default"
-              className="!border-none !rounded-full px-5 text-gray-600 hover:bg-gray-100"
-              onClick={handleClose}
-              disabled={isSubmitting}
-            />
-            <Button
-              variant="secondary"
-              title="Save"
-              size="default"
-              className="!rounded-full px-6"
-              onClick={handleSubmit}
-              disabled={isSubmitDisabled()}
-              endIcon={
-                isSubmitting ? <Spin size="small" color="white" /> : undefined
-              }
-            />
-          </div>
-        </div>
-      }
-    >
-      {/* Hidden File Input */}
+    <>
+      {/* ── Hidden file input (shared by both steps) ── */}
       <input
         ref={fileInputRef}
         type="file"
         multiple
         accept="image/*,video/*,.pdf,.doc,.docx"
-        onChange={handleFileSelect}
+        onChange={step === "media" ? handleStagedFileSelect : undefined}
         className="hidden"
-        disabled={isSubmitting}
       />
 
-      <div className="space-y-4 p-2">
-        {/* Form Body — editor scrolls internally, modal itself stays still */}
-        <div className="px-1 max-h-[45vh] overflow-y-auto">
-          {currentPostType === "general" && (
-            <RichTextEditor
-              value={content}
-              onChange={(html) => setContent(html)}
-              placeholder="What's on your mind?"
-              maxLength={10000}
-              showCounter
-              disabled={isSubmitting}
-            />
-          )}
-          {currentPostType === "trial_announcement" && (
-            <TrialAnnouncementForm
-              value={trialData}
-              onChange={setTrialData}
-              disabled={isSubmitting}
-            />
-          )}
-          {currentPostType === "kitsa_announcement" && (
-            <KitsaAnnouncementForm
-              value={kitsaData}
-              onChange={setKitsaData}
-              disabled={isSubmitting}
-            />
+      {/* ════════════════════════════════════════════════════════════════
+          STEP 1 — Compose
+      ════════════════════════════════════════════════════════════════ */}
+      <Modal
+        isOpen={isOpen && step === "compose"}
+        onClose={handleClose}
+        title="Edit Post"
+        size="lg"
+        disableBackdropClose={isSubmitting}
+        disableEscapeClose={isSubmitting}
+        footer={
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              {currentPostType === "general" && (
+                <>
+                  <button
+                    type="button"
+                    title="Photo"
+                    onClick={openMediaStep}
+                    disabled={isSubmitting || existingMedia.length + newMediaFiles.length >= 10}
+                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors disabled:opacity-40 text-sm"
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    <span>Photo</span>
+                  </button>
+                  <button
+                    type="button"
+                    title="Video"
+                    onClick={openMediaStep}
+                    disabled={isSubmitting || existingMedia.length + newMediaFiles.length >= 10}
+                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors disabled:opacity-40 text-sm"
+                  >
+                    <Video className="w-4 h-4" />
+                    <span>Video</span>
+                  </button>
+                  <button
+                    type="button"
+                    title="Document"
+                    onClick={openMediaStep}
+                    disabled={isSubmitting || existingMedia.length + newMediaFiles.length >= 10}
+                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors disabled:opacity-40 text-sm"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>Document</span>
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="tertiary"
+                title="Cancel"
+                size="default"
+                className="!border-none !rounded-full px-5 text-gray-600 hover:bg-gray-100"
+                onClick={handleClose}
+                disabled={isSubmitting}
+              />
+              <Button
+                variant="secondary"
+                title="Save"
+                size="default"
+                className="!rounded-full px-6"
+                onClick={handleSubmit}
+                disabled={isSubmitDisabled()}
+                endIcon={
+                  isSubmitting ? <Spin size="small" color="white" /> : undefined
+                }
+              />
+            </div>
+          </div>
+        }
+      >
+        <div className="space-y-4 p-2">
+          {/* Form Body — editor scrolls internally, modal itself stays still */}
+          <div className="px-1 max-h-[45vh] overflow-y-auto">
+            {currentPostType === "general" && (
+              <RichTextEditor
+                value={content}
+                onChange={(html) => setContent(html)}
+                placeholder="What's on your mind?"
+                maxLength={10000}
+                showCounter
+                disabled={isSubmitting}
+              />
+            )}
+            {currentPostType === "trial_announcement" && (
+              <TrialAnnouncementForm
+                value={trialData}
+                onChange={setTrialData}
+                disabled={isSubmitting}
+              />
+            )}
+            {currentPostType === "kitsa_announcement" && (
+              <KitsaAnnouncementForm
+                value={kitsaData}
+                onChange={setKitsaData}
+                disabled={isSubmitting}
+              />
+            )}
+          </div>
+
+          {/* Combined media grid — shows existing + new, opens Editor to manage */}
+          {(existingMedia.length > 0 || newMediaFiles.length > 0) && (
+            <div className="relative px-1">
+              {/* Edit overlay button */}
+              <div className="absolute top-0 right-1 z-10 flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Edit media"
+                  onClick={openMediaStep}
+                  disabled={isSubmitting}
+                  className="h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 disabled:opacity-40 transition-colors"
+                >
+                  <Pencil className="w-3 h-3" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {/* Existing media thumbnails */}
+                {existingMedia.map((m, i) => {
+                  const total = existingMedia.length + newMediaFiles.length;
+                  return (
+                    <div
+                      key={`ex-${m.media_id}`}
+                      className="relative w-20 h-20 rounded-lg border border-gray-200 bg-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"
+                    >
+                      {m.media_type === "video" ? (
+                        <video src={m.media_url} className="w-full h-full object-contain" />
+                      ) : m.media_type === "image" ? (
+                        <img src={m.media_url} alt={m.alt_text || ""} className="w-full h-full object-contain" />
+                      ) : (
+                        <div className="flex flex-col items-center gap-1 p-1">
+                          <FileText className="w-5 h-5 text-gray-400" />
+                          <span className="text-[10px] text-gray-500 text-center leading-tight line-clamp-2">{m.media_type.toUpperCase()}</span>
+                        </div>
+                      )}
+                      {i === 3 && total > 4 && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                          <span className="text-white text-sm font-bold">+{total - 4}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* New media thumbnails (only shown if not already hidden by +N) */}
+                {existingMedia.length < 4 && newMediaPreviews.map((preview, i) => {
+                  const total = existingMedia.length + newMediaFiles.length;
+                  const globalIdx = existingMedia.length + i;
+                  return (
+                    <div
+                      key={`new-${i}`}
+                      className="relative w-20 h-20 rounded-lg border border-gray-200 bg-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"
+                    >
+                      {preview ? (
+                        newMediaFiles[i]?.type.startsWith("video/") ? (
+                          <video src={preview} className="w-full h-full object-contain" />
+                        ) : (
+                          <img src={preview} alt="" className="w-full h-full object-contain" />
+                        )
+                      ) : (
+                        <div className="flex flex-col items-center gap-1 p-1">
+                          <FileText className="w-5 h-5 text-gray-400" />
+                          <span className="text-[10px] text-gray-500 text-center leading-tight line-clamp-2">{newMediaFiles[i]?.name}</span>
+                        </div>
+                      )}
+                      {globalIdx === 3 && total > 4 && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                          <span className="text-white text-sm font-bold">+{total - 4}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
         </div>
+      </Modal>
 
-        {/* Existing Media */}
-        {existingMedia.length > 0 && (
-          <div className="space-y-3 px-1">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Current media
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {existingMedia.map((media) => (
-                <div key={media.media_id} className="relative">
-                  {media.media_type === "image" ? (
-                    <img
-                      src={media.media_url}
-                      alt={media.alt_text || "Media"}
-                      className="w-24 h-24 object-cover rounded-lg"
-                    />
-                  ) : media.media_type === "video" ? (
-                    <video
-                      src={media.media_url}
-                      className="w-24 h-24 object-cover rounded-lg"
-                    />
-                  ) : (
-                    <div className="w-24 h-24 bg-gray-100 rounded-lg flex flex-col items-center justify-center gap-1">
-                      <FileText className="w-6 h-6 text-gray-400" />
-                      <span className="text-xs text-gray-500 text-center px-1 truncate w-full">
-                        {media.media_type.toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeExistingMedia(media.media_id)}
-                    disabled={isSubmitting}
-                    className="absolute -top-1.5 -right-1.5 bg-white rounded-full shadow p-0.5 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    <DeleteOutlined className="text-red-500 text-xs" />
-                  </button>
-                </div>
-              ))}
-            </div>
+      {/* ════════════════════════════════════════════════════════════════
+          STEP 2 — Media Editor
+      ════════════════════════════════════════════════════════════════ */}
+      <Modal
+        isOpen={isOpen && step === "media"}
+        onClose={handleMediaBack}
+        title="Editor"
+        size="xl"
+        disableBackdropClose
+        disableEscapeClose
+        footer={
+          <div className="flex items-center justify-end gap-3">
+            <Button
+              variant="tertiary"
+              title="Back"
+              size="default"
+              className="!rounded-full px-6 border border-gray-300 text-gray-700 hover:bg-gray-100"
+              onClick={handleMediaBack}
+            />
+            <Button
+              variant="secondary"
+              title="Next"
+              size="default"
+              className="!rounded-full px-6"
+              onClick={handleMediaNext}
+              disabled={stagedItems.length === 0}
+            />
           </div>
-        )}
-
-        {/* New Media Previews */}
-        {newMediaPreviews.length > 0 && (
-          <div className="space-y-3 px-1">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              New media
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {newMediaPreviews.map((preview, index) => (
-                <div key={index} className="relative">
-                  {preview ? (
-                    newMediaFiles[index]?.type.startsWith("image/") ? (
-                      <img
-                        src={preview}
-                        alt={`New media ${index + 1}`}
-                        className="w-24 h-24 object-cover rounded-lg"
-                      />
+        }
+      >
+        <div className="flex h-[60vh] min-h-[400px]">
+          {/* ── Left: preview area ── */}
+          <div className="flex-1 bg-[#f3f2ee] flex flex-col items-center justify-center overflow-hidden relative">
+            {stagedItems.length === 0 ? (
+              /* Empty state */
+              <div className="flex flex-col items-center gap-4 p-8 text-center">
+                <div className="w-32 h-32 opacity-80">
+                  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="15" y="30" width="70" height="55" rx="4" fill="#c8e6c9" />
+                    <rect x="25" y="20" width="70" height="55" rx="4" fill="#a5d6a7" />
+                    <rect x="35" y="38" width="70" height="55" rx="4" fill="white" stroke="#90caf9" strokeWidth="1.5" />
+                    <rect x="42" y="48" width="56" height="6" rx="3" fill="#90caf9" />
+                    <rect x="42" y="58" width="40" height="4" rx="2" fill="#bbdefb" />
+                    <rect x="42" y="66" width="48" height="4" rx="2" fill="#bbdefb" />
+                    <circle cx="88" cy="95" r="12" fill="#f57c00" />
+                    <path d="M84 95h8M88 91v8" stroke="white" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-lg font-semibold text-gray-800 mb-1">Select files to begin</p>
+                  <p className="text-sm text-gray-500">Share images, videos, or documents in your post.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="mt-2 px-6 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-full hover:bg-blue-700 transition-colors"
+                >
+                  Upload from computer
+                </button>
+              </div>
+            ) : (
+              /* File preview */
+              <div className="w-full h-full flex items-center justify-center p-4">
+                {(() => {
+                  const item = stagedItems[selectedMediaIndex];
+                  if (!item) return null;
+                  const preview = item.kind === "existing" ? item.media.media_url : item.preview;
+                  const isVideo = item.kind === "existing"
+                    ? item.media.media_type === "video"
+                    : item.file.type.startsWith("video/");
+                  const isDoc = item.kind === "existing"
+                    ? item.media.media_type !== "image" && item.media.media_type !== "video"
+                    : !item.file.type.startsWith("image/") && !item.file.type.startsWith("video/");
+                  const name = item.kind === "existing"
+                    ? item.media.media_type.toUpperCase()
+                    : item.file.name;
+                  if (preview && !isDoc) {
+                    return isVideo ? (
+                      <video key={selectedMediaIndex} src={preview} controls className="max-w-full max-h-full rounded-lg shadow-md" />
                     ) : (
-                      <video
-                        src={preview}
-                        className="w-24 h-24 object-cover rounded-lg"
-                      />
-                    )
-                  ) : (
-                    <div className="w-24 h-24 bg-gray-100 rounded-lg flex flex-col items-center justify-center gap-1">
-                      <FileText className="w-6 h-6 text-gray-400" />
-                      <span className="text-xs text-gray-500 text-center px-1 truncate w-full">
-                        {newMediaFiles[index]?.name}
-                      </span>
+                      <img key={selectedMediaIndex} src={preview} alt="" className="max-w-full max-h-full object-contain rounded-lg shadow-md" />
+                    );
+                  }
+                  return (
+                    <div className="flex flex-col items-center gap-3 text-gray-500">
+                      <FileText className="w-16 h-16 text-gray-300" />
+                      <span className="text-sm font-medium">{name}</span>
                     </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeNewMedia(index)}
-                    disabled={isSubmitting}
-                    className="absolute -top-1.5 -right-1.5 bg-white rounded-full shadow p-0.5 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    <DeleteOutlined className="text-red-500 text-xs" />
-                  </button>
-                </div>
-              ))}
-            </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
-        )}
 
-      </div>
-    </Modal>
+          {/* ── Right: thumbnail strip + controls ── */}
+          {stagedItems.length > 0 && (
+            <div className="w-48 flex-shrink-0 border-l border-gray-200 bg-white flex flex-col">
+              {/* Counter */}
+              <div className="px-3 pt-3 pb-2 text-xs text-gray-500 font-medium">
+                {selectedMediaIndex + 1} of {stagedItems.length}
+              </div>
+
+              {/* Thumbnails */}
+              <div className="flex-1 overflow-y-auto px-3 space-y-2">
+                {stagedItems.map((item, i) => {
+                  const preview = item.kind === "existing" ? item.media.media_url : item.preview;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setSelectedMediaIndex(i)}
+                      className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${
+                        i === selectedMediaIndex
+                          ? "border-green-600"
+                          : "border-transparent hover:border-gray-300"
+                      }`}
+                    >
+                      {preview ? (
+                        <img src={preview} alt="" className="w-full h-full object-contain" />
+                      ) : (
+                        <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+                          <FileText className="w-5 h-5 text-gray-400" />
+                        </div>
+                      )}
+                      {/* Badge: "saved" for existing, nothing extra for new */}
+                      {item.kind === "existing" && (
+                        <span className="absolute top-1 right-1 text-[9px] text-white bg-green-600/80 rounded px-1 leading-tight">saved</span>
+                      )}
+                      <span className="absolute bottom-1 left-1 text-[10px] text-white bg-black/50 rounded px-1 leading-tight">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Strip controls */}
+              <div className="px-3 py-3 border-t border-gray-100 flex items-center justify-between">
+                <button
+                  type="button"
+                  title="Duplicate (new files only)"
+                  onClick={() => duplicateStagedMedia(selectedMediaIndex)}
+                  disabled={stagedItems.length >= 10 || stagedItems[selectedMediaIndex]?.kind !== "new"}
+                  className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 disabled:opacity-30 transition-colors"
+                >
+                  <Copy className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Delete"
+                  onClick={() => removeStagedMedia(selectedMediaIndex)}
+                  className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-red-600 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Add more"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={stagedItems.length >= 10}
+                  className="p-1.5 rounded-full border-2 border-gray-400 text-gray-500 hover:border-gray-600 hover:text-gray-800 disabled:opacity-30 transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </Modal>
+    </>
   );
 };
 

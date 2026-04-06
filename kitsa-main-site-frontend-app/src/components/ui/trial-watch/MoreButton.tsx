@@ -131,7 +131,7 @@ const MoreButton = ({
       {showMoreMenu && (
         <div
           ref={moreMenuRef}
-          className="absolute top-10 right-0 z-50 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden min-w-[180px]"
+          className="absolute top-10 right-0 z-40 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden min-w-[180px]"
         >
           <div className="py-1">
             {isAuthor && (
