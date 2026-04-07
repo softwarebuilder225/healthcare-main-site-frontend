@@ -96,7 +96,6 @@ const OrgMultiSelect: React.FC<OrgMultiSelectProps> = ({
   };
 
   const handleCancel = () => {
-    console.log("initialOrgs", initialOrgs);
     setOrgs(initialOrgs);
     setEdit(false);
   };

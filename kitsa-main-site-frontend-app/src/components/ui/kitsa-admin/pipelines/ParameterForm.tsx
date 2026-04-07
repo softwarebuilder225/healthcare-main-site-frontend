@@ -86,9 +86,6 @@ export const ParameterFormModal = ({
   const onParameterSubmit: SubmitHandler<ParameterForm> = (
     data: ParameterForm
   ) => {
-    console.log("Form submitted with data:", data);
-    console.log("Selected stages:", selectedStages);
-
     try {
       const parameter: Parameter = {
         id: data?.id || undefined,

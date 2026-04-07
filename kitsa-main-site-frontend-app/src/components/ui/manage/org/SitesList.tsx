@@ -91,10 +91,6 @@ export default function SitesList({
     setTogglingSites((prev) => new Set(prev).add(siteId));
 
     try {
-      // Placeholder API call - to be replaced with actual API
-      // await onToggleVisibility(siteId, newVisibility);
-      console.log("Toggle visibility - Placeholder:", siteId, newVisibility);
-
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 300));
 
