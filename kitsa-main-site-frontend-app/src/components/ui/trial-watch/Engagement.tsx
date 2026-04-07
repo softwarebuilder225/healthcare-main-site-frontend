@@ -2,12 +2,11 @@
 
 import { LoadingOutlined } from "@ant-design/icons";
 import {
+  ThumbsUp,
   MessageCircle,
   Repeat2,
-  Heart,
-  BarChart3,
   Bookmark,
-  Upload,
+  Share2,
 } from "lucide-react";
 
 interface EngagementProps {
@@ -30,7 +29,6 @@ const Engagement = ({
   comments = 0,
   reposts = 0,
   likes = 0,
-  views = 0,
   isLiked = false,
   isReposted = false,
   bookmarked = false,
@@ -42,101 +40,81 @@ const Engagement = ({
   onShare,
 }: EngagementProps) => {
   const formatCount = (count: number): string => {
-    if (count >= 1000000) {
-      return `${(count / 1000000).toFixed(1)}M`;
-    } else if (count >= 1000) {
-      return `${(count / 1000).toFixed(0)}K`;
-    }
+    if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`;
+    if (count >= 1000) return `${(count / 1000).toFixed(0)}K`;
     return count.toString();
   };
 
   return (
-    <div className="flex items-center justify-between text-sm text-gray-500 w-full">
-      {/* Section 1: Comment */}
+    <div className="flex items-center border-t border-gray-100 pt-1 -mx-1">
+      {/* Like */}
+      <button
+        onClick={onLike}
+        title={isLiked ? "Unlike" : "Like"}
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${
+          isLiked ? "text-blue-600" : "text-gray-500"
+        }`}
+      >
+        <ThumbsUp
+          className={`h-5 w-5 ${isLiked ? "fill-blue-600 stroke-blue-600" : ""}`}
+        />
+        <span>{likes > 0 ? `${formatCount(likes)} ` : ""}Like</span>
+      </button>
+
+      {/* Comment */}
       <button
         onClick={onComment}
         title="Comment"
-        className="flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer"
+        className="flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100"
       >
         <MessageCircle className="h-5 w-5" />
-        <span>{formatCount(comments)}</span>
+        <span>{comments > 0 ? `${formatCount(comments)} ` : ""}Comment</span>
       </button>
 
-      {/* Section 2: Repost */}
+      {/* Repost */}
       <button
         onClick={onRepost}
         title={isReposted ? "Already reposted" : "Repost"}
         disabled={isReposted}
-        className={`flex items-center gap-1.5 px-[5px] py-[3px] transition-opacity ${
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors ${
           isReposted
-            ? "text-green-500 opacity-70 cursor-not-allowed"
-            : "hover:opacity-70 cursor-pointer"
+            ? "text-green-500 cursor-not-allowed"
+            : "text-gray-500 hover:bg-gray-100 cursor-pointer"
         }`}
       >
         <Repeat2
-          className={`h-5 w-5 ${
-            isReposted ? "fill-green-500 stroke-green-500" : ""
-          }`}
+          className={`h-5 w-5 ${isReposted ? "fill-green-500 stroke-green-500" : ""}`}
         />
-        <span>{formatCount(reposts)}</span>
+        <span>{reposts > 0 ? `${formatCount(reposts)} ` : ""}Repost</span>
       </button>
 
-      {/* Section 3: Like (Heart) */}
+      {/* Bookmark */}
       <button
-        onClick={onLike}
-        title={isLiked ? "Unlike" : "Like"}
-        className={`flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${
-          isLiked ? "text-rose-500" : ""
+        onClick={onSave}
+        title={bookmarked ? "Unsave" : "Save"}
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${
+          bookmarked ? "text-blue-600" : "text-gray-500"
         }`}
       >
-        <Heart
-          className={`h-5 w-5 ${
-            isLiked ? "fill-rose-500 stroke-rose-500" : ""
-          }`}
-        />
-        <span>{formatCount(likes)}</span>
+        {isBookmarking ? (
+          <LoadingOutlined className="h-5 w-5" />
+        ) : (
+          <Bookmark
+            className={`h-5 w-5 ${bookmarked ? "fill-blue-600 stroke-blue-600" : ""}`}
+          />
+        )}
+        <span>Save</span>
       </button>
 
-      {/* Section 4: Views (BarChart3) */}
+      {/* Share */}
       <button
-        title="Views"
-        className="flex items-center gap-1.5 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer"
+        onClick={onShare}
+        title="Share"
+        className="flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100"
       >
-        <BarChart3 className="h-5 w-5" />
-        <span>{formatCount(views)}</span>
+        <Share2 className="h-5 w-5" />
+        <span>Share</span>
       </button>
-
-      {/* Section 5: Bookmark & Share */}
-      <div className="flex items-center gap-1">
-        <button
-          onClick={onSave}
-          title={bookmarked ? "Unsave" : "Save"}
-          className={`flex items-center gap-1 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer ${
-            bookmarked ? "text-blue-500" : ""
-          }`}
-        >
-          {isBookmarking ? (
-            <LoadingOutlined
-              className={`h-5 w-5 ${
-                bookmarked ? "fill-blue-500 stroke-blue-500" : ""
-              }`}
-            />
-          ) : (
-            <Bookmark
-              className={`h-5 w-5 ${
-                bookmarked ? "fill-blue-500 stroke-blue-500" : ""
-              }`}
-            />
-          )}
-        </button>
-        <button
-          onClick={onShare}
-          title="Share"
-          className="flex items-center gap-1 px-[5px] py-[3px] hover:opacity-70 transition-opacity cursor-pointer"
-        >
-          <Upload className="h-5 w-5" />
-        </button>
-      </div>
     </div>
   );
 };

@@ -235,14 +235,13 @@ export default function DocumentViewer({
     if (documentUrl) window.open(documentUrl, "_blank");
   };
 
-  const Preview = ({ minHeight }: { minHeight?: number }) => {
-    if (!canPreview) return null;
-    const commonProps = { className: "w-full h-full", title: fileName };
-    // Ensure inner preview fills wrapper height and scrolls inside it
-    const style: React.CSSProperties = {
-      height: "100%",
-      ...(minHeight ? { minHeight } : {}),
-    };
+  // Plain function (not a React component) so the DOCX container div is never
+  // unmounted/remounted when the parent re-renders. Defining it as a component
+  // inside the render body would create a new type identity on every render,
+  // causing React to unmount+remount the div and lose the rendered DOCX content.
+  const renderPreview = (): React.ReactNode => {
+    if (!canPreview || !documentUrl) return null;
+    const style: React.CSSProperties = { height: "100%" };
 
     if (isDocx && wordBlob) {
       return (
@@ -255,13 +254,18 @@ export default function DocumentViewer({
     }
     if (fileType.includes("pdf") || ext === "pdf") {
       return (
-        <iframe src={documentUrl || undefined} {...commonProps} style={style} />
+        <iframe
+          src={documentUrl}
+          className="w-full h-full border-0"
+          title={fileName}
+          style={style}
+        />
       );
     }
     if (fileType.includes("image") || isImageExt) {
       return (
         <img
-          src={documentUrl || ""}
+          src={documentUrl}
           alt={fileName}
           className="max-w-full max-h-full object-contain"
         />
@@ -313,7 +317,7 @@ export default function DocumentViewer({
           style={{ height: 600 }}
         >
           {canPreview ? (
-            <Preview minHeight={600} />
+            renderPreview()
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 border border-gray-200 rounded-lg p-12">
               {getFileTypeIcon()}
@@ -381,7 +385,7 @@ export default function DocumentViewer({
           className="m-4 rounded-lg border border-gray-200 bg-gray-50 overflow-hidden"
           style={{ height: "70vh" }}
         >
-          <Preview />
+          {renderPreview()}
         </div>
       )}
 
