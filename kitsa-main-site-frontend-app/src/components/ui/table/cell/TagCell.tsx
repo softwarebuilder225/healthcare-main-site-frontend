@@ -104,7 +104,6 @@ const TagCell: React.FC<TagCellProps> = ({
   };
 
   const handleCancel = () => {
-    console.log("initialTags", initialTags);
     setTags(initialTags);
     setInputValue("");
     setEdit(false);

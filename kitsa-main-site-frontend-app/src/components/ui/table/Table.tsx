@@ -267,8 +267,6 @@ export function LeftDrawer({
                     value={filter.value}
                     onChange={(newValue) => {
                       const newFilters = [...filters];
-                      console.log(newValue);
-                      console.log(newFilters);
                       newFilters[idx].value = newValue;
                       onChange(newFilters);
                     }}

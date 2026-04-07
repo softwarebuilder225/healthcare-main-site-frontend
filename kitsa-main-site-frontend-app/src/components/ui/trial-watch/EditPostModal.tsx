@@ -375,11 +375,6 @@ const EditPostModal = ({
           }
         : undefined;
 
-      console.log("isStructured:", isStructured);
-      console.log("currentPostType:", currentPostType);
-      console.log("currentStructuredData:", currentStructuredData);
-      console.log("postMetadata:", postMetadata);
-
       await editPost({
         post_uq_id: postUqId,
         content: postContent,

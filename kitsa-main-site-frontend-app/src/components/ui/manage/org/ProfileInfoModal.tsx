@@ -146,8 +146,6 @@ export default function ProfileInfoModal({
 
   // Handle geocoder selection
   const handleGeocoderSelect = (result: any) => {
-    console.log("Selected geocoder result:", result);
-
     const {
       geometry: { coordinates = null } = {},
       properties: {
@@ -245,7 +243,6 @@ export default function ProfileInfoModal({
   }, [isOpen, reset, clearErrors, currentData]);
 
   const onSubmit = async (data: ProfileInfoFormValues) => {
-    console.log("onSubmit called with data:", data);
     setMessage(null);
 
     try {

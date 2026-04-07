@@ -122,7 +122,6 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
         text_filter: searchQuery,
       };
       const response = await websiteGeneralFilterValues(apiParams);
-      console.log(response);
       setResults(response?.nct_ids);
       setIsOpen(true);
       setSelectedIndex(-1);

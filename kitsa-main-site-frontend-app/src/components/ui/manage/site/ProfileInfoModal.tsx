@@ -208,8 +208,6 @@ export default function ProfileInfoModal({
 
   // Handle geocoder selection
   const handleGeocoderSelect = (result: any) => {
-    console.log("Selected geocoder result:", result);
-
     const {
       geometry: { coordinates = null } = {},
       properties: {

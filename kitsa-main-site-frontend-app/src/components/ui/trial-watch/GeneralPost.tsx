@@ -518,9 +518,6 @@ const GeneralPost = ({
       ? JSON.parse(localStorage.getItem("active-org") || "{}")
       : null;
 
-  console.log('Post data:', post);
-  console.log("activeOrganization:", activeOrganization);
-
   const isAuthor =
     // Posting as org: active org's profile_id matches the post author slug
     (activeOrganization?.profile_id != null &&

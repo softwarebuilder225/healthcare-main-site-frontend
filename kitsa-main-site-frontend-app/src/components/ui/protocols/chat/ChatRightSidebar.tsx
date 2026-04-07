@@ -81,7 +81,6 @@ export default function ChatRightSideBar({
     if (!replyText.trim()) return;
 
     onReplyComment(commentId, replyText).then((response) => {
-      console.log(response);
       setReplyText("");
       setReplyToComment(null);
     });
