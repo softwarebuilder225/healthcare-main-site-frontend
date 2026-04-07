@@ -98,6 +98,8 @@ type UserInfoHeaderProps = {
   profile: PersonalInfoFormData;
   userInfo: UserInfoProfile;
   getCountryNameFromCode: (code: string | null | undefined) => string;
+  isPublic: boolean;
+  onTogglePublic: () => void;
   onEdit: () => void;
 };
 
@@ -105,6 +107,8 @@ function UserInfoHeader({
   profile,
   userInfo,
   getCountryNameFromCode,
+  isPublic,
+  onTogglePublic,
   onEdit,
 }: UserInfoHeaderProps) {
   const { online_presence } = userInfo;
@@ -120,8 +124,8 @@ function UserInfoHeader({
 
   return (
     <div className="flex items-start gap-4">
-      {/* Avatar */}
-      <div className="relative flex-shrink-0">
+      {/* Avatar + Public toggle stacked */}
+      <div className="relative flex-shrink-0 flex flex-col items-center gap-2">
         {profile.profile_photo_medium_url ? (
           <img
             src={profile.profile_photo_medium_url}
@@ -133,16 +137,43 @@ function UserInfoHeader({
             {initials}
           </div>
         )}
+        {/* Camera button */}
         <button
           type="button"
-          className="absolute -bottom-1 -right-1 bg-white border border-gray-200 rounded-full p-1 shadow-sm hover:bg-gray-50 transition-colors"
+          className="absolute top-[52px] sm:top-[68px] -right-1 bg-white border border-gray-200 rounded-full p-1 shadow-sm hover:bg-gray-50 transition-colors"
           aria-label="Change profile photo"
         >
           <Icon icon="tabler:camera" className="w-3 h-3 text-gray-500" />
         </button>
+
+        {/* Public / Private toggle pill */}
+        <button
+          type="button"
+          onClick={onTogglePublic}
+          className="flex items-center gap-1.5 mt-1"
+          aria-label={
+            isPublic ? "Set profile to private" : "Set profile to public"
+          }
+        >
+          <span className="text-xs text-gray-500 font-medium">
+            {isPublic ? "Public" : "Private"}
+          </span>
+          {/* Toggle track */}
+          <span
+            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+              isPublic ? "bg-[#3B82F6]" : "bg-gray-300"
+            }`}
+          >
+            <span
+              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                isPublic ? "translate-x-4" : "translate-x-0.5"
+              }`}
+            />
+          </span>
+        </button>
       </div>
 
-      {/* Info */}
+      {/* ...existing code... (rest of info section unchanged) */}
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -161,7 +192,6 @@ function UserInfoHeader({
               </div>
             )}
           </div>
-          {/* Edit pencil */}
           <button
             type="button"
             onClick={onEdit}
@@ -172,7 +202,6 @@ function UserInfoHeader({
           </button>
         </div>
 
-        {/* Contact */}
         <div className="mt-2 flex flex-col gap-1">
           {profile.phone_primary && (
             <a
@@ -205,7 +234,6 @@ function UserInfoHeader({
           )}
         </div>
 
-        {/* Social icons */}
         {(online_presence?.linkedin || online_presence?.twitter) && (
           <div className="flex items-center gap-3 mt-2">
             {online_presence?.linkedin && (
@@ -236,7 +264,6 @@ function UserInfoHeader({
           </div>
         )}
 
-        {/* View Public Profile */}
         <div className="mt-3">
           <button
             type="button"
@@ -363,6 +390,13 @@ export default function UserSettingsPage() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [isProfilePublic, setIsProfilePublic] = useState(true); // ← add
+
+  const handleTogglePublic = () => {
+    setIsProfilePublic((prev) => !prev);
+    // TODO: persist to API when endpoint is ready
+  };
 
   // Notifications (mock)
   const [notifications, setNotifications] = useState({
@@ -728,6 +762,8 @@ export default function UserSettingsPage() {
           profile={profile}
           userInfo={userInfo}
           getCountryNameFromCode={getCountryNameFromCode}
+          isPublic={isProfilePublic} // ← add
+          onTogglePublic={handleTogglePublic} // ← add
           onEdit={handleEditToggle}
         />
       </MainCard>
