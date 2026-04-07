@@ -25,7 +25,7 @@ class PostMediaInfo(BaseModel):
  */
 export interface PostMetadata {
   media_id: number;
-  media_type: "image" | "video";
+  media_type: "image" | "video" | "pdf" | "document";
   url: string;
   filename?: string;
   original_url: string;

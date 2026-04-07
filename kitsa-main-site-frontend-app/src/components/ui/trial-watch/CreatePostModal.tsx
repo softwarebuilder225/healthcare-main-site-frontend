@@ -20,11 +20,10 @@ import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { createPost, MediaItem, PostType } from "@/app/api/social/posts/write";
-import { updateUserActiveOrg } from "@/app/api/user/orgs";
+import { renderAsync } from "docx-preview";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/contexts/AuthContext";
-import { dispatchActiveOrgUpdated } from "@/utils/activeOrgEvent";
 import TrialAnnouncementForm, {
   type TrialAnnouncementData,
   DEFAULT_TRIAL_DATA,
@@ -33,6 +32,95 @@ import KitsaAnnouncementForm, {
   type KitsaAnnouncementData,
   DEFAULT_KITSA_DATA,
 } from "./KitsaAnnouncementForm";
+
+// ── Inline document preview helpers ─────────────────────────────────────────
+const DocxPreview = ({ file }: { file: File }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.innerHTML = "";
+    renderAsync(file, ref.current, undefined, {
+      className: "docx",
+      inWrapper: true,
+      useBase64URL: true,
+      ignoreWidth: true,
+    }).catch((e) => console.error("[CreatePostModal] docx-preview:", e));
+  }, [file]);
+  return <div ref={ref} className="w-full h-full overflow-auto bg-white" />;
+};
+
+const PdfPreview = ({ file }: { file: File }) => {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  if (!url) return null;
+  return <iframe src={url} className="w-full h-full border-0" title={file.name} />;
+};
+
+/**
+ * Thumbnail tile for a media file — handles image, video, PDF, and document
+ * types with distinct visual treatments. Defined outside the modal component
+ * so React never unmounts/remounts it on re-renders.
+ */
+const MediaThumbnail = ({ file, preview }: { file: File; preview: string }) => {
+  if (!file) return null;
+
+  // ── Image ────────────────────────────────────────────────────────────────
+  if (file.type.startsWith("image/") && preview) {
+    return (
+      <img src={preview} alt="" className="w-full h-full object-cover" />
+    );
+  }
+
+  // ── Video — show first frame + play overlay ───────────────────────────────
+  if (file.type.startsWith("video/") && preview) {
+    return (
+      <div className="relative w-full h-full bg-black">
+        <video
+          src={preview}
+          className="w-full h-full object-contain"
+          muted
+          playsInline
+          preload="metadata"
+        />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-black/55 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white ml-0.5" aria-hidden>
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Document / PDF ────────────────────────────────────────────────────────
+  const ext = (file.name.split(".").pop() ?? "file").toUpperCase();
+  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  const isWord =
+    file.name.toLowerCase().endsWith(".docx") ||
+    file.name.toLowerCase().endsWith(".doc") ||
+    file.type.includes("wordprocessingml") ||
+    file.type.includes("msword");
+
+  const bg = isPdf ? "bg-red-500" : isWord ? "bg-blue-600" : "bg-slate-500";
+  const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+
+  return (
+    <div className={`w-full h-full ${bg} flex flex-col items-center justify-center gap-1.5 p-2`}>
+      <FileText className="w-7 h-7 text-white/90 flex-shrink-0" />
+      <span className="text-[10px] font-bold tracking-widest text-white bg-white/20 px-1.5 py-0.5 rounded">
+        {ext}
+      </span>
+      <span className="text-[9px] text-white/75 text-center leading-tight line-clamp-2 w-full">
+        {nameWithoutExt}
+      </span>
+    </div>
+  );
+};
 
 export type PostDisplayType =
   | "general"
@@ -280,30 +368,7 @@ const CreatePostModal = ({
 
     setIsSubmitting(true);
 
-    const userId = Number(user?.id);
-    const canSwitchContext = Number.isFinite(userId) && userId > 0;
-    let previousActiveOrg: any = null;
-    let switchedToUserContext = false;
-
     try {
-      // Ensure Trial Watch posts are created as the logged-in user (not active org)
-      // and restore prior active org context afterward.
-
-      if (canSwitchContext && typeof window !== "undefined") {
-        const stored = localStorage.getItem("active-org");
-        previousActiveOrg = stored ? JSON.parse(stored) : null;
-        const previousOrgId = Number(
-          previousActiveOrg?.org_id ?? previousActiveOrg?.id
-        );
-
-        if (Number.isFinite(previousOrgId) && previousOrgId > 0) {
-          await updateUserActiveOrg({ user_id: userId, org_id: null });
-          localStorage.setItem("active-org", "null");
-          dispatchActiveOrgUpdated();
-          switchedToUserContext = true;
-        }
-      }
-
       const media: MediaItem[] = mediaFiles.map((file, index) => ({
         file,
         media_type: getMediaType(file),
@@ -374,28 +439,6 @@ const CreatePostModal = ({
     } catch (err: any) {
       showErrorToast(err.message || "Failed to create post");
     } finally {
-      if (switchedToUserContext && canSwitchContext) {
-        const previousOrgId = Number(
-          previousActiveOrg?.org_id ?? previousActiveOrg?.id
-        );
-        try {
-          await updateUserActiveOrg({
-            user_id: userId,
-            org_id:
-              Number.isFinite(previousOrgId) && previousOrgId > 0
-                ? previousOrgId
-                : null,
-          });
-        } finally {
-          if (typeof window !== "undefined") {
-            localStorage.setItem(
-              "active-org",
-              previousActiveOrg ? JSON.stringify(previousActiveOrg) : "null"
-            );
-            dispatchActiveOrgUpdated();
-          }
-        }
-      }
       setIsSubmitting(false);
     }
   };
@@ -616,34 +659,14 @@ const CreatePostModal = ({
                 </button>
               </div>
 
-              {/* Thumbnail strip — each item is a fixed small square showing the full image */}
+              {/* Thumbnail strip */}
               <div className="flex flex-wrap gap-2">
                 {mediaPreviews.map((preview, i) => (
                   <div
                     key={i}
-                    className="relative w-20 h-20 rounded-lg border border-gray-200 bg-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"
+                    className="relative w-20 h-20 rounded-lg border border-gray-200 overflow-hidden flex-shrink-0"
                   >
-                    {preview ? (
-                      mediaFiles[i]?.type.startsWith("video/") ? (
-                        <video
-                          src={preview}
-                          className="w-full h-full object-contain"
-                        />
-                      ) : (
-                        <img
-                          src={preview}
-                          alt=""
-                          className="w-full h-full object-contain"
-                        />
-                      )
-                    ) : (
-                      <div className="flex flex-col items-center gap-1 p-1">
-                        <FileText className="w-5 h-5 text-gray-400" />
-                        <span className="text-[10px] text-gray-500 text-center leading-tight line-clamp-2">
-                          {mediaFiles[i]?.name}
-                        </span>
-                      </div>
-                    )}
+                    <MediaThumbnail file={mediaFiles[i]!} preview={preview} />
                     {/* +N overlay on the last visible tile when there are more */}
                     {i === 3 && mediaFiles.length > 4 && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
@@ -721,30 +744,51 @@ const CreatePostModal = ({
               </div>
             ) : (
               /* File preview */
-              <div className="w-full h-full flex items-center justify-center p-4">
-                {stagedPreviews[selectedMediaIndex] ? (
-                  stagedFiles[selectedMediaIndex]?.type.startsWith("video/") ? (
-                    <video
-                      key={selectedMediaIndex}
-                      src={stagedPreviews[selectedMediaIndex]}
-                      controls
-                      className="max-w-full max-h-full rounded-lg shadow-md"
-                    />
-                  ) : (
-                    <img
-                      key={selectedMediaIndex}
-                      src={stagedPreviews[selectedMediaIndex]}
-                      alt=""
-                      className="max-w-full max-h-full object-contain rounded-lg shadow-md"
-                    />
-                  )
-                ) : (
-                  <div className="flex flex-col items-center gap-3 text-gray-500">
+              (() => {
+                const file = stagedFiles[selectedMediaIndex];
+                const preview = stagedPreviews[selectedMediaIndex];
+
+                if (file?.type.startsWith("video/") && preview) {
+                  return (
+                    <div className="w-full h-full flex items-center justify-center p-4">
+                      <video
+                        key={selectedMediaIndex}
+                        src={preview}
+                        controls
+                        className="max-w-full max-h-full rounded-lg shadow-md"
+                      />
+                    </div>
+                  );
+                }
+
+                if (file?.type.startsWith("image/") && preview) {
+                  return (
+                    <div className="w-full h-full flex items-center justify-center p-4">
+                      <img
+                        key={selectedMediaIndex}
+                        src={preview}
+                        alt=""
+                        className="max-w-full max-h-full object-contain rounded-lg shadow-md"
+                      />
+                    </div>
+                  );
+                }
+
+                const isPdf = file?.type === "application/pdf" || file?.name.endsWith(".pdf");
+                const isDocx =
+                  file?.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+                  file?.name.endsWith(".docx");
+
+                if (isPdf && file) return <PdfPreview key={selectedMediaIndex} file={file} />;
+                if (isDocx && file) return <DocxPreview key={selectedMediaIndex} file={file} />;
+
+                return (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-gray-500">
                     <FileText className="w-16 h-16 text-gray-300" />
-                    <span className="text-sm font-medium">{stagedFiles[selectedMediaIndex]?.name}</span>
+                    <span className="text-sm font-medium">{file?.name}</span>
                   </div>
-                )}
-              </div>
+                );
+              })()
             )}
 
 
@@ -770,13 +814,7 @@ const CreatePostModal = ({
                       : "border-transparent hover:border-gray-300"
                       }`}
                   >
-                    {preview ? (
-                      <img src={preview} alt="" className="w-full h-full object-contain" />
-                    ) : (
-                      <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                        <FileText className="w-5 h-5 text-gray-400" />
-                      </div>
-                    )}
+                    <MediaThumbnail file={stagedFiles[i]} preview={preview} />
                     {/* File index label */}
                     <span className="absolute bottom-1 left-1 text-[10px] text-white bg-black/50 rounded px-1 leading-tight">
                       {String(i + 1).padStart(2, "0")}

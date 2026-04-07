@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
 import Link from "next/link";
 import Chip from "@/components/ui/Chip";
@@ -11,7 +12,8 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import RepostModal from "./RepostModal";
 import MoreButton from "./MoreButton";
 import Engagement from "./Engagement";
-import { deletePost } from "@/app/api/social/posts/write";
+import DocumentViewer from "@/components/ui/DocumentViewer";
+import { deletePost, editPost } from "@/app/api/social/posts/write";
 import {
   likePost,
   unlikePost,
@@ -27,6 +29,165 @@ import {
 import { createFollow, removeFollow } from "@/app/api/social/follow";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { formatRelativeTime } from "@/utils";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LinkedIn-style image carousel used when a post has ≥2 images
+// ─────────────────────────────────────────────────────────────────────────────
+interface CarouselImage {
+  src: string;
+  alt: string;
+}
+
+const ImageCarousel = ({ images }: { images: CarouselImage[] }) => {
+  const [idx, setIdx] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  const prev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIdx((i) => (i - 1 + images.length) % images.length);
+  };
+  const next = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIdx((i) => (i + 1) % images.length);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const delta = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(delta) > 40) delta > 0 ? setIdx((i) => (i + 1) % images.length) : setIdx((i) => (i - 1 + images.length) % images.length);
+    touchStartX.current = null;
+  };
+
+  // progress bar width per slide
+  const progress = ((idx + 1) / images.length) * 100;
+
+  return (
+    <>
+      {/* ── Carousel ── */}
+      <div
+        className="relative w-full overflow-hidden select-none"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        {/* Slide strip — each slide is a 3:2 aspect-ratio box so all images
+            occupy identical height and no black letterbox ever appears */}
+        <div
+          className="flex transition-transform duration-300 ease-in-out"
+          style={{ transform: `translateX(-${idx * 100}%)` }}
+        >
+          {images.map((img, i) => (
+            <div key={i} className="w-full flex-shrink-0 relative" style={{ aspectRatio: "3/2" }}>
+              <img
+                src={img.src}
+                alt={img.alt}
+                className="absolute inset-0 w-full h-full object-cover block"
+                draggable={false}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Prev / Next arrows */}
+        <button
+          type="button"
+          onClick={prev}
+          aria-label="Previous image"
+          className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center transition-colors z-10"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={next}
+          aria-label="Next image"
+          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center transition-colors z-10"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        {/* Top-right: title bar with page count */}
+        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2 bg-gradient-to-b from-black/40 to-transparent pointer-events-none">
+          <span className="text-white text-xs font-semibold drop-shadow" />
+          <span className="text-white text-xs font-semibold drop-shadow">
+            {idx + 1} / {images.length}
+          </span>
+        </div>
+
+        {/* Bottom bar: progress + fullscreen */}
+        <div className="absolute bottom-0 left-0 right-0 flex items-center gap-2 px-3 py-2 bg-gradient-to-t from-black/50 to-transparent">
+          <span className="text-white text-xs font-semibold shrink-0">
+            {idx + 1} / {images.length}
+          </span>
+          {/* Progress track */}
+          <div className="flex-1 h-1 rounded-full bg-white/30 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-white transition-all duration-300 ease-in-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          {/* Fullscreen button */}
+          <button
+            type="button"
+            aria-label="View fullscreen"
+            onClick={(e) => { e.stopPropagation(); setLightbox(true); }}
+            className="text-white/80 hover:text-white transition-colors"
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* ── Lightbox ── */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center"
+          onClick={() => setLightbox(false)}
+        >
+          {/* Close */}
+          <button
+            type="button"
+            onClick={() => setLightbox(false)}
+            className="absolute top-4 right-4 text-white/70 hover:text-white text-3xl leading-none z-10"
+            aria-label="Close"
+          >
+            ×
+          </button>
+          {/* Image */}
+          <img
+            src={images[idx].src}
+            alt={images[idx].alt}
+            className="max-w-full max-h-[85vh] object-contain rounded"
+            onClick={(e) => e.stopPropagation()}
+            draggable={false}
+          />
+          {/* Prev / Next in lightbox */}
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+            aria-label="Previous"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
+            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+            aria-label="Next"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
+          {/* Counter */}
+          <p className="mt-3 text-white/60 text-sm">{idx + 1} / {images.length}</p>
+        </div>
+      )}
+    </>
+  );
+};
 import { useAuth } from "@/components/contexts/AuthContext";
 import StructuredPostCard, {
   parseStructuredContent,
@@ -283,6 +444,7 @@ const GeneralPost = ({
 
   // ── UI state ───────────────────────────────────────────────────────────────
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isEditRepostModalOpen, setIsEditRepostModalOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -422,6 +584,18 @@ const GeneralPost = ({
     setShowRepostModal(false);
     showSuccessToast("Post reposted successfully");
     onPostUpdated?.();
+  };
+
+  // ── Edit Repost ───────────────────────────────────────────────────────────
+  // Called by RepostModal in edit mode — should throw on failure so the modal stays open
+  const handleEditRepost = async (content: string) => {
+    await editPost({
+      post_uq_id: post.post_uq_id,
+      ...(content ? { content } : {}),
+    });
+    setIsEditRepostModalOpen(false);
+    showSuccessToast("Repost updated successfully");
+    onPostUpdated?.(content ? { content } : undefined);
   };
 
   // ── Follow / Unfollow ─────────────────────────────────────────────────────
@@ -565,6 +739,7 @@ const GeneralPost = ({
 
   const imageMedia = post.media?.filter((m) => m.media_type === "image") || [];
   const videoMedia = post.media?.filter((m) => m.media_type === "video") || [];
+  const docMedia = post.media?.filter((m) => m.media_type === "pdf" || m.media_type === "document") || [];
   const allMedia = post.media || [];
 
   // ── Repost detection ──────────────────────────────────────────────────────
@@ -686,7 +861,13 @@ const GeneralPost = ({
               bookmarked={post.user_bookmarked}
               isBookmarking={isBookmarking}
               postUqId={post.post_uq_id}
-              onEdit={() => setIsEditModalOpen(true)}
+              onEdit={() => {
+                if (isRepostType) {
+                  setIsEditRepostModalOpen(true);
+                } else {
+                  setIsEditModalOpen(true);
+                }
+              }}
               onDelete={() => setShowDeleteModal(true)}
               onSave={handleBookmarkButton}
               onCopyLink={handleCopyLink}
@@ -862,26 +1043,26 @@ const GeneralPost = ({
                     className="w-full block"
                   />
                 ) : (
-                  <div className="grid grid-cols-2 gap-0.5 bg-black">
-                    {imageMedia.map((media) => {
-                      const src =
-                        media.medium_url ||
-                        media.thumbnail_url ||
-                        media.original_url;
-                      if (!src) return null;
-                      return (
-                        <img
-                          key={media.media_id}
-                          src={src}
-                          alt={media.alt_text || media.filename}
-                          className="w-full h-full object-cover"
-                        />
-                      );
-                    })}
-                  </div>
+                  <ImageCarousel
+                    images={imageMedia.map((m) => ({
+                      src: m.medium_url || m.thumbnail_url || m.original_url,
+                      alt: m.alt_text || m.filename || "",
+                    }))}
+                  />
                 )}
               </>
             )}
+
+            {docMedia.map((media) => (
+              <div key={media.media_id} className="px-4 pb-2">
+                <DocumentViewer
+                  src={media.original_url}
+                  fileName={media.filename || media.alt_text || "document"}
+                  fileSizeBytes={media.file_size}
+                  compact
+                />
+              </div>
+            ))}
           </div>
         )}
 
@@ -1037,12 +1218,22 @@ const GeneralPost = ({
         </CardContent>
       </Card>
 
-      {/* ── Repost Modal ── */}
+      {/* ── Repost Modal (create) ── */}
       <RepostModal
         isOpen={showRepostModal}
         onClose={() => setShowRepostModal(false)}
         post={post}
         onRepost={handleRepost}
+      />
+
+      {/* ── Repost Modal (edit) ── */}
+      <RepostModal
+        isOpen={isEditRepostModalOpen}
+        onClose={() => setIsEditRepostModalOpen(false)}
+        post={post.original_post ?? post}
+        onRepost={handleEditRepost}
+        isEditMode
+        initialContent={quoteText ?? ""}
       />
 
       <EditPostModal

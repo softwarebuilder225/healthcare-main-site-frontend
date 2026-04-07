@@ -134,82 +134,112 @@ export async function GET(request: NextRequest) {
       console.log('⚠️ [DOCUMENT-PROXY] CloudFront error, trying fallback:', cloudFrontError);
     }
 
-    // STEP 2: Direct backend call (fallback solution)
-    console.log("🔄 [DOCUMENT-PROXY] Using direct backend method");
-
-    // Extract the path from CloudFront URL for direct backend call
+    // Extract the path from CloudFront URL for direct backend calls
     const pathPart = documentUrl.split("cloudfront.net")[1];
 
-    // Get backend URL from environment
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_APB_API_URL;
-    if (!backendUrl) {
-      console.error("❌ [DOCUMENT-PROXY] Backend URL not configured");
+    // Helper to build a backend response from a successful fetch
+    const buildDocumentResponse = async (res: Response): Promise<NextResponse> => {
+      const contentType = res.headers.get("content-type") || "application/octet-stream";
+      const contentDisposition = res.headers.get("content-disposition") || "";
+      const arrayBuffer = await res.arrayBuffer();
+
+      const nr = new NextResponse(arrayBuffer, {
+        status: res.status,
+        statusText: res.statusText,
+      });
+      nr.headers.set("Content-Type", contentType);
+      nr.headers.set("Cache-Control", "public, max-age=3600, s-maxage=7200");
+      nr.headers.set("Content-Length", String(arrayBuffer.byteLength));
+      if (contentDisposition) nr.headers.set("Content-Disposition", contentDisposition);
+      return nr;
+    };
+
+    // Shared headers builder for backend requests
+    const buildBackendHeaders = (): Record<string, string> => {
+      const headers: Record<string, string> = {
+        Accept: "*/*",
+        Cookie: request.headers.get("cookie") || "",
+      };
+      const criticalHeaders = [
+        "user-agent",
+        "accept-language",
+        "accept-encoding",
+        "sec-ch-ua-platform",
+        "sec-ch-ua",
+        "referer",
+        "origin",
+        "authorization",
+      ];
+      criticalHeaders.forEach((name) => {
+        const value = request.headers.get(name);
+        if (value) headers[name] = value;
+      });
+      const clientIP =
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        request.headers.get("x-real-ip") ||
+        "127.0.0.1";
+      headers["X-Real-IP"] = clientIP;
+      headers["X-Client-IP"] = clientIP;
+      headers["X-Forwarded-For"] = clientIP;
+      headers["X-Forwarded-Proto"] = request.headers.get("x-forwarded-proto") || "https";
+      headers["X-Forwarded-Host"] =
+        request.headers.get("x-forwarded-host") ||
+        request.headers.get("host") ||
+        "localhost:3000";
+      return headers;
+    };
+
+    // STEP 2: Try website backend (handles social post documents, org media, etc.)
+    const websiteBackendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
+    if (websiteBackendUrl) {
+      const websiteUrl = `${websiteBackendUrl.replace(/\/+$/, "")}/media${pathPart}`;
+      console.log("🔄 [DOCUMENT-PROXY] Trying website backend:", websiteUrl);
+      try {
+        const websiteResponse = await fetch(websiteUrl, {
+          method: "GET",
+          headers: buildBackendHeaders(),
+          signal: AbortSignal.timeout(30000),
+        });
+        console.log(`📥 [DOCUMENT-PROXY] Website backend: ${websiteResponse.status}`);
+        if (websiteResponse.ok) {
+          console.log("✅ [DOCUMENT-PROXY] Website backend success!");
+          return await buildDocumentResponse(websiteResponse);
+        }
+        console.log(`⚠️ [DOCUMENT-PROXY] Website backend failed (${websiteResponse.status}), trying APB backend...`);
+      } catch (websiteError) {
+        console.log("⚠️ [DOCUMENT-PROXY] Website backend error, trying APB backend:", websiteError);
+      }
+    }
+
+    // STEP 3: APB backend fallback (handles APB/clinical trial documents)
+    console.log("🔄 [DOCUMENT-PROXY] Using APB backend method");
+
+    const apbBackendUrl = process.env.NEXT_PUBLIC_BACKEND_APB_API_URL;
+    if (!apbBackendUrl) {
+      console.error("❌ [DOCUMENT-PROXY] No backend URL configured");
       return NextResponse.json(
         { error: "Backend API URL not configured" },
         { status: 500 }
       );
     }
 
-    // Construct direct backend URL - use /document/ prefix
-    const directBackendUrl = `${backendUrl.replace(/\/+$/, "")}/document${pathPart}`;
-    console.log("🎯 [DOCUMENT-PROXY] Direct backend URL:", directBackendUrl);
-
-    // Prepare headers for backend request
-    const backendHeaders: Record<string, string> = {
-      Accept: "*/*",
-      Cookie: request.headers.get("cookie") || "",
-    };
-
-    // Forward critical headers for authentication and device fingerprinting
-    const criticalHeaders = [
-      "user-agent",
-      "accept-language", 
-      "accept-encoding",
-      "sec-ch-ua-platform",
-      "sec-ch-ua",
-      "referer",
-      "origin",
-      "authorization",
-    ];
-
-    criticalHeaders.forEach((headerName) => {
-      const headerValue = request.headers.get(headerName);
-      if (headerValue) {
-        backendHeaders[headerName] = headerValue;
-      }
-    });
-
-    // Set IP and forwarding headers for device fingerprinting
-    const clientIP =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      request.ip ||
-      "127.0.0.1";
-
-    backendHeaders["X-Real-IP"] = clientIP;
-    backendHeaders["X-Client-IP"] = clientIP;
-    backendHeaders["X-Forwarded-For"] = clientIP;
-    backendHeaders["X-Forwarded-Proto"] = 
-      request.headers.get("x-forwarded-proto") || "https";
-    backendHeaders["X-Forwarded-Host"] =
-      request.headers.get("x-forwarded-host") ||
-      request.headers.get("host") ||
-      "localhost:3000";
+    const directBackendUrl = `${apbBackendUrl.replace(/\/+$/, "")}/document${pathPart}`;
+    console.log("🎯 [DOCUMENT-PROXY] APB backend URL:", directBackendUrl);
 
     console.log("📤 [DOCUMENT-PROXY] Request headers:", {
-      ...backendHeaders,
-      Cookie: backendHeaders.Cookie ? "[REDACTED]" : "none",
+      ...buildBackendHeaders(),
+      Cookie: request.headers.get("cookie") ? "[REDACTED]" : "none",
     });
 
-    // Make direct request to backend
+    // Make direct request to APB backend
     const backendResponse = await fetch(directBackendUrl, {
       method: "GET",
-      headers: backendHeaders,
+      headers: buildBackendHeaders(),
       signal: AbortSignal.timeout(30000), // 30 seconds
     });
 
     console.log(
-      `📥 [DOCUMENT-PROXY] Backend response: ${backendResponse.status} ${backendResponse.statusText}`
+      `📥 [DOCUMENT-PROXY] APB backend response: ${backendResponse.status} ${backendResponse.statusText}`
     );
 
     if (!backendResponse.ok) {
@@ -237,30 +267,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    console.log("✅ [DOCUMENT-PROXY] Success! Processing document...");
-
-    const contentType = backendResponse.headers.get("content-type") || "application/octet-stream";
-    const contentDisposition = backendResponse.headers.get("content-disposition") || "";
-    const arrayBuffer = await backendResponse.arrayBuffer();
-
-    // Create CloudFront-cacheable response
-    const response = new NextResponse(arrayBuffer, {
-      status: backendResponse.status,
-      statusText: backendResponse.statusText,
-    });
-
-    // Set cacheable headers - convert private to public, 1 hour cache for document
-    response.headers.set("Content-Type", contentType);
-    response.headers.set("Cache-Control", "public, max-age=3600, s-maxage=7200");
-    response.headers.set("Content-Length", String(arrayBuffer.byteLength));
-    
-    if (contentDisposition) {
-      response.headers.set("Content-Disposition", contentDisposition);
-    }
-    
-    // Do NOT set Vary headers - let CloudFront cache by cookie only
-    
-    return response;
+    console.log("✅ [DOCUMENT-PROXY] APB backend success!");
+    return await buildDocumentResponse(backendResponse);
 
   } catch (error) {
     console.error("💥 [DOCUMENT-PROXY] Fatal error:", error);
