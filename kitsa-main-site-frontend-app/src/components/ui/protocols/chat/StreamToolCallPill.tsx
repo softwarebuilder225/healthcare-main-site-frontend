@@ -43,7 +43,7 @@ export function StreamToolCallPill({ toolCall }: Props) {
         className="inline-flex items-center gap-1.5 text-xs bg-blue-50 border border-blue-100 text-blue-700 hover:bg-blue-100 hover:border-blue-200 px-2.5 py-1 rounded-full transition-colors"
       >
         <span className="text-blue-500">{icon}</span>
-        <span className="font-medium">Tool Called: {label}</span>
+        <span className="font-medium">{label}</span>
         {toolCall.isComplete ? (
           <span className="text-green-500">
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -68,20 +68,12 @@ export function StreamToolCallPill({ toolCall }: Props) {
 
       {open && (
         <div className="mt-1.5 rounded-lg border border-blue-100 bg-blue-50/60 overflow-hidden text-xs">
-          {/* Query */}
-          <div className="px-3 py-2 border-b border-blue-100">
-            <p className="text-[10px] font-semibold text-blue-400 uppercase tracking-wide mb-1">Input</p>
-            <p className="text-gray-700 font-mono leading-relaxed whitespace-pre-wrap max-h-32 overflow-y-auto">
-              {toolCall.query || <span className="text-gray-400 italic">—</span>}
-            </p>
-          </div>
-
           {/* Result */}
           <div className="px-3 py-2">
-            <p className="text-[10px] font-semibold text-blue-400 uppercase tracking-wide mb-1">Output</p>
+            <p className="text-[10px] font-semibold text-blue-400 uppercase tracking-wide mb-1">Content</p>
             {toolCall.isComplete ? (
               <p className="text-gray-700 font-mono leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
-                {toolCall.result || <span className="text-gray-400 italic">No output</span>}
+                {toolCall.result || <span className="text-gray-400 italic">No content</span>}
               </p>
             ) : (
               <span className="text-gray-400 italic">Waiting for result…</span>
