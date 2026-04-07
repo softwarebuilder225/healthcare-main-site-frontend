@@ -203,6 +203,42 @@ export function useStreamChat({
     [],
   );
 
+  /**
+   * Mark every still-pending tool call (isComplete: false) as complete.
+   * Called whenever the stream ends so that tool calls whose TOOL_CALL_RESULT
+   * event never arrived (e.g. the backend skipped it) don't spin forever.
+   */
+  const finalizeAllToolCalls = useCallback(() => {
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.kind === "processing") {
+          const hasPending = item.toolCalls.some((tc) => !tc.isComplete);
+          if (!hasPending) return item;
+          return {
+            ...item,
+            toolCalls: item.toolCalls.map((tc) =>
+              tc.isComplete ? tc : { ...tc, isComplete: true },
+            ),
+          };
+        }
+        if (item.kind === "agent") {
+          const hasPending = item.message.toolCalls.some((tc) => !tc.isComplete);
+          if (!hasPending) return item;
+          return {
+            ...item,
+            message: {
+              ...item.message,
+              toolCalls: item.message.toolCalls.map((tc) =>
+                tc.isComplete ? tc : { ...tc, isComplete: true },
+              ),
+            },
+          };
+        }
+        return item;
+      }),
+    );
+  }, []);
+
   // ── Generation stage updater ────────────────────────────────────────────────
 
   const updateGenStage = useCallback(
@@ -268,6 +304,7 @@ export function useStreamChat({
           ];
         });
       } else if (data.message === "complete") {
+        finalizeAllToolCalls();
         setIsProcessing(false);
         setItems((prev) => prev.filter((i) => i.kind !== "processing"));
       }
@@ -276,6 +313,7 @@ export function useStreamChat({
     chatSub("RUN_STARTED", () => setIsProcessing(true));
 
     chatSub("RUN_FINISHED", () => {
+      finalizeAllToolCalls();
       setIsProcessing(false);
       setItems((prev) => prev.filter((i) => i.kind !== "processing"));
     });
@@ -412,6 +450,7 @@ export function useStreamChat({
     });
 
     chatSub("done", (data) => {
+      finalizeAllToolCalls();
       setIsProcessing(false);
       setItems((prev) => {
         const filtered = prev.filter((i) => i.kind !== "processing");
@@ -432,6 +471,7 @@ export function useStreamChat({
     });
 
     chatSub("error", () => {
+      finalizeAllToolCalls();
       setIsProcessing(false);
       setItems((prev) => prev.filter((i) => i.kind !== "processing"));
     });
@@ -619,6 +659,7 @@ export function useStreamChat({
     updateProcessingItem,
     updateLastAgentMessage,
     updateGenStage,
+    finalizeAllToolCalls,
   ]);
 
   // ── Send chat message ───────────────────────────────────────────────────────
