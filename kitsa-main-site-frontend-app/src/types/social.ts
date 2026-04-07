@@ -71,6 +71,7 @@ export interface SocialPost {
   media_count: number;
   media: PostMetadata[];
   user_liked: boolean;
+  user_reposted?: boolean; // Whether the requesting user has reposted this post
   user_bookmarked: boolean;
   is_following_author: boolean;
   repost_quote?: any;

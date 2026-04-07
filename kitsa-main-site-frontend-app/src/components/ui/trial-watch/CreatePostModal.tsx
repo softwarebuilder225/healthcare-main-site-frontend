@@ -20,8 +20,11 @@ import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { createPost, MediaItem, PostType } from "@/app/api/social/posts/write";
+import { updateUserActiveOrg } from "@/app/api/user/orgs";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { dispatchActiveOrgUpdated } from "@/utils/activeOrgEvent";
 import TrialAnnouncementForm, {
   type TrialAnnouncementData,
   DEFAULT_TRIAL_DATA,
@@ -83,6 +86,7 @@ const CreatePostModal = ({
   postType = "general",
   onPostCreated,
 }: CreatePostModalProps) => {
+  const { user } = useAuth();
   const [content, setContent] = useState("");
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [mediaPreviews, setMediaPreviews] = useState<string[]>([]);
@@ -276,7 +280,30 @@ const CreatePostModal = ({
 
     setIsSubmitting(true);
 
+    const userId = Number(user?.id);
+    const canSwitchContext = Number.isFinite(userId) && userId > 0;
+    let previousActiveOrg: any = null;
+    let switchedToUserContext = false;
+
     try {
+      // Ensure Trial Watch posts are created as the logged-in user (not active org)
+      // and restore prior active org context afterward.
+
+      if (canSwitchContext && typeof window !== "undefined") {
+        const stored = localStorage.getItem("active-org");
+        previousActiveOrg = stored ? JSON.parse(stored) : null;
+        const previousOrgId = Number(
+          previousActiveOrg?.org_id ?? previousActiveOrg?.id
+        );
+
+        if (Number.isFinite(previousOrgId) && previousOrgId > 0) {
+          await updateUserActiveOrg({ user_id: userId, org_id: null });
+          localStorage.setItem("active-org", "null");
+          dispatchActiveOrgUpdated();
+          switchedToUserContext = true;
+        }
+      }
+
       const media: MediaItem[] = mediaFiles.map((file, index) => ({
         file,
         media_type: getMediaType(file),
@@ -347,6 +374,28 @@ const CreatePostModal = ({
     } catch (err: any) {
       showErrorToast(err.message || "Failed to create post");
     } finally {
+      if (switchedToUserContext && canSwitchContext) {
+        const previousOrgId = Number(
+          previousActiveOrg?.org_id ?? previousActiveOrg?.id
+        );
+        try {
+          await updateUserActiveOrg({
+            user_id: userId,
+            org_id:
+              Number.isFinite(previousOrgId) && previousOrgId > 0
+                ? previousOrgId
+                : null,
+          });
+        } finally {
+          if (typeof window !== "undefined") {
+            localStorage.setItem(
+              "active-org",
+              previousActiveOrg ? JSON.stringify(previousActiveOrg) : "null"
+            );
+            dispatchActiveOrgUpdated();
+          }
+        }
+      }
       setIsSubmitting(false);
     }
   };
@@ -517,7 +566,7 @@ const CreatePostModal = ({
           </div>
 
           {/* Form body */}
-          <div className="max-h-[45vh] overflow-y-auto">
+          <div className="px-1 max-h-[45vh] overflow-y-auto">
             {currentPostType === "general" && (
               <RichTextEditor
                 value={content}
