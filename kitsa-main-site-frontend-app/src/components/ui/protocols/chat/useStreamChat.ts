@@ -154,7 +154,10 @@ export function useStreamChat({
     // When the conversation is already in-progress (second-tab scenario), seed a
     // processing item so the pulsing indicator appears immediately on mount.
     return initialIsProcessing
-      ? [...base, { kind: "processing" as const, thinkingText: "", toolCalls: [] }]
+      ? [
+          ...base,
+          { kind: "processing" as const, thinkingText: "", toolCalls: [] },
+        ]
       : base;
   });
   const [isProcessing, setIsProcessing] = useState(initialIsProcessing);
@@ -222,7 +225,9 @@ export function useStreamChat({
           };
         }
         if (item.kind === "agent") {
-          const hasPending = item.message.toolCalls.some((tc) => !tc.isComplete);
+          const hasPending = item.message.toolCalls.some(
+            (tc) => !tc.isComplete,
+          );
           if (!hasPending) return item;
           return {
             ...item,
@@ -272,15 +277,23 @@ export function useStreamChat({
      */
     const chatSub = (type: string, handler: (d: any) => void) => {
       sub(chatAction, type, (data) => {
-        if (conversationId !== undefined && data.conversation_id !== undefined) {
+        if (
+          conversationId !== undefined &&
+          data.conversation_id !== undefined
+        ) {
           // Most specific: match by conversation
           if (data.conversation_id !== conversationId) return;
         } else {
-          if (data.deliverable_id !== undefined && data.deliverable_id !== deliverableId) return;
+          if (
+            data.deliverable_id !== undefined &&
+            data.deliverable_id !== deliverableId
+          )
+            return;
           // If the event has a section_id it must match ours exactly.
           // This prevents a gd panel (sectionId=undefined) from receiving
           // events that belong to a /rw panel (sectionId=2).
-          if (data.section_id !== undefined && data.section_id !== sectionId) return;
+          if (data.section_id !== undefined && data.section_id !== sectionId)
+            return;
         }
         handler(data);
       });
@@ -665,7 +678,11 @@ export function useStreamChat({
   // ── Send chat message ───────────────────────────────────────────────────────
 
   const sendMessage = useCallback(
-    (content: string, datahubIds: number[] = [], kbIds: number[] = []): boolean => {
+    (
+      content: string,
+      datahubIds: number[] = [],
+      kbIds: number[] = [],
+    ): boolean => {
       if (!content.trim() || isProcessing) return false;
 
       const userMsg: UserMessage = {
