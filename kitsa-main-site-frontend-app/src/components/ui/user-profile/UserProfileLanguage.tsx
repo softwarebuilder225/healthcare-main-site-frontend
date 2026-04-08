@@ -14,8 +14,6 @@ export default function UserProfileLanguage({
   const cardBase =
     "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
-  const Divider = () => <div className="border-t border-gray-100 my-3" />;
-
   return (
     <div className={`${cardBase}`}>
       <button

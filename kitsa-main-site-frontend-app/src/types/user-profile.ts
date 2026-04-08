@@ -5,7 +5,7 @@ export type OnlinePresence = {
 };
 
 export type ExperienceEntry = {
-  id?: string;
+  id: string;
   title: string;
   organization: string;
   department?: string;
@@ -16,22 +16,30 @@ export type ExperienceEntry = {
 };
 
 export type EducationEntry = {
-  id?: string;
+  id: string;
   degree: string;
   institution: string;
-  year?: string;
+  start_year?: string;
+  end_year?: string;
+  is_current?: boolean;
+  description?: string;
 };
 
 export type PublicationEntry = {
-  id?: string;
+  id: string;
   title: string;
   journal: string;
   year: string;
+  authors?: string;
+  doi?: string;
+  url?: string;
   citations?: number;
+  trials_led?: number;
+  patients_enrolled?: number;
 };
 
 export type AssociatedOrg = {
-  id?: string;
+  id: string;
   name: string;
   role: string;
   department?: string;

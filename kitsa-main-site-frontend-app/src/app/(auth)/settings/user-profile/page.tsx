@@ -32,30 +32,40 @@ import {
   mockUserInfoProfile,
 } from "@/app/api/profiles/user";
 import { PersonalInfoFormData } from "@/types/user";
-import { UserInfoProfile } from "@/types/user-profile";
+import {
+  EducationEntry,
+  ExperienceEntry,
+  UserInfoProfile,
+  PublicationEntry,
+} from "@/types/user-profile";
 import {
   getCountryOptions,
   getCountryName,
   validateEmail,
   getInitials,
 } from "@/utils";
-import UserProfileAbout from "./UserProfileAbout";
-import UserProfileExperience from "./UserProfileExperience";
-import UserProfileEducation from "./UserProfileEducation";
-import UserProfileSpecialization from "./UserProfileSpecialization";
-import UserProfileLanguage from "./UserProfileLanguage";
-import UserProfileCErtification from "./UserProfileCertification";
-import UserProfileSkill from "./UserProfileSkill";
+import UserProfileAbout from "@/components/ui/user-profile/UserProfileAbout";
+import UserProfileExperience from "@/components/ui/user-profile/UserProfileExperience";
+import UserProfileEducation from "@/components/ui/user-profile/UserProfileEducation";
+import UserProfileSpecialization from "@/components/ui/user-profile/UserProfileSpecialization";
+import UserProfileLanguage from "@/components/ui/user-profile/UserProfileLanguage";
+import UserProfileCErtification from "@/components/ui/user-profile/UserProfileCertification";
+import UserProfileSkill from "@/components/ui/user-profile/UserProfileSkill";
+import UserProfilePublications from "@/components/ui/user-profile/UserProfilePublications";
+import UserProfileAssociatedOrganizations from "@/components/ui/user-profile/UserProfileAssociatedOrganizations";
+import UserAccountSecurityForm from "@/components/ui/user-profile/UserAccountSecurityForm";
+import UserPasswordUpdateForm from "@/components/ui/user-profile/UserPasswordUpdateForm";
+import UserNotificationSettings from "@/components/ui/user-profile/UserNotificationSettings";
+import ProfilePersonalInfoEditModal from "@/components/ui/user-profile/ProfilePersonalInfoEditModal";
+import UserProfileAboutEditModal from "@/components/ui/user-profile/UserProfileAboutEditModal";
+import UserProfileExperienceEditModal from "@/components/ui/user-profile/UserProfileExperienceEditModal";
+import UserProfileEducationEditModal from "@/components/ui/user-profile/UserProfileEducationEditModal";
+import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileExpertise";
+import UserProfileExpertiseEditModal from "@/components/ui/user-profile/UserProfileExpertiseEditModal";
+import UserProfileResearchEditModal from "@/components/ui/user-profile/UserProfileResearchEditModal";
+import UserProfileOrgsEditModal from "@/components/ui/user-profile/UserProfileOrgsEditModal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-
-type FormValidationErrors = {
-  [K in keyof PersonalInfoFormData]: { error: boolean; message: string };
-};
-
-type FormTouchedFields = {
-  [K in keyof PersonalInfoFormData]: boolean;
-};
 
 type ActiveTab = "user_info" | "private";
 
@@ -74,36 +84,6 @@ const initialProfile: PersonalInfoFormData = {
   state: "",
   postal_code: "",
   country: "",
-};
-
-const initialErrors: FormValidationErrors = {
-  name: { error: false, message: "" },
-  profile_photo_medium_url: { error: false, message: "" },
-  email: { error: false, message: "" },
-  company_name: { error: false, message: "" },
-  date_of_birth: { error: false, message: "" },
-  phone_primary: { error: false, message: "" },
-  address_line1: { error: false, message: "" },
-  address_line2: { error: false, message: "" },
-  city: { error: false, message: "" },
-  state: { error: false, message: "" },
-  postal_code: { error: false, message: "" },
-  country: { error: false, message: "" },
-};
-
-const initialTouched: FormTouchedFields = {
-  name: false,
-  profile_photo_medium_url: false,
-  email: false,
-  company_name: false,
-  date_of_birth: false,
-  phone_primary: false,
-  address_line1: false,
-  address_line2: false,
-  city: false,
-  state: false,
-  postal_code: false,
-  country: false,
 };
 
 // ─── Card shell (mirrors Card.tsx / AboutCard.tsx exactly) ───────────────────
@@ -237,81 +217,9 @@ function UserInfoHeader({
   );
 }
 
-// ─── Modal wrapper (no new component — plain overlay div) ─────────────────────
-
-function EditModal({
-  title,
-  open,
-  onClose,
-  children,
-}: {
-  title: string;
-  open: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      {/* Panel */}
-      <div className="relative z-10 bg-white rounded-[12px] border border-solid border-[#DDDDDD] shadow-md w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-4 border-b border-[#DDDDDD]">
-          <h2 className="text-base font-medium text-[#133882]">{title}</h2>
-          <button
-            onClick={onClose}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <CloseOutlined style={{ fontSize: "16px" }} />
-          </button>
-        </div>
-        <div className="p-4">{children}</div>
-      </div>
-    </div>
-  );
-}
-
 // ─── Shared small helpers ─────────────────────────────────────────────────────
 
 const Divider = () => <div className="border-t border-gray-100 my-3" />;
-
-function Req({ met, label }: { met: boolean; label: string }) {
-  return (
-    <li className="flex items-center gap-2">
-      {met ? (
-        <CheckOutlined className="text-[#475569] flex-shrink-0" />
-      ) : (
-        <CloseOutlined className="text-red-500 flex-shrink-0" />
-      )}
-      <span className="text-xs">{label}</span>
-    </li>
-  );
-}
-
-function Toggle({
-  checked,
-  onChange,
-}: {
-  checked: boolean;
-  onChange: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onChange}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-        checked ? "bg-[#3B82F6]" : "bg-gray-300"
-      }`}
-    >
-      <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-          checked ? "translate-x-6" : "translate-x-1"
-        }`}
-      />
-    </button>
-  );
-}
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
@@ -339,20 +247,11 @@ export default function UserSettingsPage() {
   const [editResearchOpen, setEditResearchOpen] = useState(false);
   const [editOrgsOpen, setEditOrgsOpen] = useState(false);
 
-  // Form
-  const [formData, setFormData] =
-    useState<PersonalInfoFormData>(initialProfile);
-  const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
-  const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
-
   // Password
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isPasswordUpdating, setIsPasswordUpdating] = useState(false);
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Notifications (mock)
   const [notifications, setNotifications] = useState({
@@ -390,89 +289,6 @@ export default function UserSettingsPage() {
 
   const getCountryNameFromCode = (code: string | null | undefined) =>
     getCountryName(code, countryOptions);
-
-  // ── Validation ───────────────────────────────────────────────────────────
-
-  const validatePhone = (phone: string) =>
-    !phone || /^(\+)?\d{1,17}$/.test(phone);
-  const validateCountry = (country: string) =>
-    !country || /^[A-Z]{3}$/.test(country.toUpperCase());
-
-  const validateField = (field: keyof FormValidationErrors, value: string) => {
-    const setError = (msg: string) =>
-      setErrors((prev) => ({
-        ...prev,
-        [field]: { error: !!msg, message: msg },
-      }));
-
-    switch (field) {
-      case "name":
-        if (!value.trim()) return setError("Full Name is required");
-        if (value.trim().length < 2)
-          return setError("Name must be at least 2 characters");
-        if (!/^[a-zA-Z\s'-]+$/.test(value))
-          return setError(
-            "Name can only contain letters, spaces, hyphens, and apostrophes"
-          );
-        return setError("");
-      case "email":
-        if (!value.trim()) return setError("Email is required");
-        if (!validateEmail(value))
-          return setError("Must be a valid email address");
-        return setError("");
-      case "phone_primary":
-        return setError(
-          validatePhone(value)
-            ? ""
-            : "Phone must start with optional + and contain 1-17 digits"
-        );
-      case "country":
-        return setError(
-          validateCountry(value)
-            ? ""
-            : "Country must be a valid 3-letter ISO code"
-        );
-      default:
-        return setError("");
-    }
-  };
-
-  const validateFields = (): boolean => {
-    (Object.keys(formData) as (keyof FormValidationErrors)[]).forEach((f) =>
-      validateField(f, formData[f])
-    );
-    return (
-      Boolean(formData.name.trim()) &&
-      formData.name.trim().length >= 2 &&
-      /^[a-zA-Z\s'-]+$/.test(formData.name) &&
-      Boolean(formData.email.trim()) &&
-      validateEmail(formData.email) &&
-      validatePhone(formData.phone_primary) &&
-      validateCountry(formData.country)
-    );
-  };
-
-  const handleBlur = (field: keyof FormTouchedFields) => {
-    setTouched((prev) => ({ ...prev, [field]: true }));
-    validateField(field as keyof FormValidationErrors, formData[field]);
-  };
-
-  const handleChange = (field: keyof PersonalInfoFormData, value: string) => {
-    const transformed =
-      field === "country" && value ? value.toUpperCase() : value;
-    setFormData((prev) => ({ ...prev, [field]: transformed }));
-    if (["name", "email"].includes(field) || touched[field]) {
-      setTouched((prev) => ({ ...prev, [field]: true }));
-      validateField(field as keyof FormValidationErrors, transformed);
-    }
-  };
-
-  const hasFormChanges = () =>
-    Object.keys(formData).some(
-      (k) =>
-        (formData[k as keyof PersonalInfoFormData] || "") !==
-        (profile[k as keyof PersonalInfoFormData] || "")
-    );
 
   // ── Effects ──────────────────────────────────────────────────────────────
 
@@ -521,58 +337,27 @@ export default function UserSettingsPage() {
     }
   };
 
-  // Sync formData when modal opens
-  const openPersonalEdit = () => {
-    setFormData({
-      name: profile.name || "",
-      email: profile.email || "",
-      profile_photo_medium_url: profile.profile_photo_medium_url || "",
-      company_name: profile.company_name || "",
-      date_of_birth: profile.date_of_birth || "",
-      phone_primary: profile.phone_primary || "",
-      address_line1: profile.address_line1 || "",
-      address_line2: profile.address_line2 || "",
-      city: profile.city || "",
-      state: profile.state || "",
-      postal_code: profile.postal_code || "",
-      country: profile.country || "",
-    });
-    setErrors(initialErrors);
-    setTouched(initialTouched);
-    setEditPersonalOpen(true);
-  };
-
   // ── Handlers ─────────────────────────────────────────────────────────────
 
-  const handleSavePersonalInfo = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
-    const allTouched = Object.keys(formData).reduce(
-      (acc, key) => ({ ...acc, [key]: true }),
-      {} as FormTouchedFields
-    );
-    setTouched(allTouched);
-    if (!validateFields()) return;
-
+  const handleSavePersonalInfo = async (data: PersonalInfoFormData) => {
     try {
       setIsProfileUpdating(true);
       if (user?.id) {
         await updateUserProfile({
           user_id: user.id,
-          name: formData.name,
-          email: formData.email,
-          company_name: formData.company_name || "",
-          date_of_birth: formData.date_of_birth || null,
-          phone_primary: formData.phone_primary || "",
-          address_line1: formData.address_line1 || "",
-          address_line2: formData.address_line2 || "",
-          city: formData.city || "",
-          state: formData.state || "",
-          postal_code: formData.postal_code || "",
-          country: formData.country || null,
+          name: data.name,
+          email: data.email,
+          company_name: data.company_name || "",
+          date_of_birth: data.date_of_birth || null,
+          phone_primary: data.phone_primary || "",
+          address_line1: data.address_line1 || "",
+          address_line2: data.address_line2 || "",
+          city: data.city || "",
+          state: data.state || "",
+          postal_code: data.postal_code || "",
+          country: data.country || null,
         });
-        setProfile((prev) => ({ ...prev, ...formData }));
+        setProfile((prev) => ({ ...prev, ...data }));
         setEditPersonalOpen(false);
         showSuccessToast("Profile updated successfully!");
       }
@@ -585,13 +370,130 @@ export default function UserSettingsPage() {
     }
   };
 
-  const handlePasswordInputChange = (
-    field: "current" | "new" | "confirm",
-    value: string
+  const handleSaveAbout = async (data: {
+    job_title: string;
+    bio: string;
+    website: string;
+    linkedin: string;
+    twitter: string;
+  }) => {
+    try {
+      setIsProfileUpdating(true);
+      // TODO: replace with real API call when endpoint is available
+      setUserInfo((prev) => ({
+        ...prev,
+        job_title: data.job_title,
+        bio: data.bio,
+        online_presence: {
+          ...prev.online_presence,
+          website: data.website,
+          linkedin: data.linkedin,
+          twitter: data.twitter,
+        },
+      }));
+      setEditAboutOpen(false);
+      showSuccessToast("About updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update about. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveExperience = async (items: Array<ExperienceEntry>) => {
+    try {
+      setIsProfileUpdating(true);
+      // TODO: replace with real API call when endpoint is available
+      setUserInfo((prev) => ({
+        ...prev,
+        experience: items,
+      }));
+      setEditExperienceOpen(false);
+      showSuccessToast("Experience updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update experience. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveEducation = async (items: Array<EducationEntry>) => {
+    try {
+      setIsProfileUpdating(true);
+      // TODO: replace with real API call when endpoint is available
+      setUserInfo((prev) => ({
+        ...prev,
+        education: items,
+      }));
+      setEditEducationOpen(false);
+      showSuccessToast("Education updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update education. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveExpertise = async (data: {
+    specializations: { label: string; value: string }[];
+    languages: { label: string; value: string }[];
+    skills: { label: string; value: string }[];
+    certifications: { label: string; value: string }[];
+  }) => {
+    try {
+      setIsProfileUpdating(true);
+      // TODO: replace with real API call when endpoint is available
+      setUserInfo((prev) => ({
+        ...prev,
+        specializations: data.specializations.map((s) => s.value),
+        languages: data.languages.map((l) => l.value),
+        skills: data.skills.map((s) => s.value),
+        certifications: data.certifications.map((c) => c.value),
+      }));
+      setEditSpecializationsOpen(false);
+      showSuccessToast("Expertise & skills updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update expertise. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveResearch = async (items: PublicationEntry[]) => {
+    try {
+      setIsProfileUpdating(true);
+      // TODO: replace with real API call when endpoint is available
+      setUserInfo((prev) => ({ ...prev, publications: items }));
+      setEditResearchOpen(false);
+      showSuccessToast("Research & publications updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update publications. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleToggleOrgVisibility = async (
+    orgId: string,
+    isActive: boolean
   ) => {
-    if (field === "current") setCurrentPassword(value);
-    else if (field === "new") setNewPassword(value);
-    else setConfirmPassword(value);
+    // TODO: replace with real API call when endpoint is available
+    setUserInfo((prev) => ({
+      ...prev,
+      associated_orgs: (prev.associated_orgs || []).map((org) =>
+        org.id === orgId ? { ...org, is_active: isActive } : org
+      ),
+    }));
   };
 
   const handleUpdatePassword = async () => {
@@ -689,7 +591,7 @@ export default function UserSettingsPage() {
           profile={profile}
           userInfo={userInfo}
           getCountryNameFromCode={getCountryNameFromCode}
-          onEdit={openPersonalEdit}
+          onEdit={() => setEditPersonalOpen(true)}
         />
       </div>
 
@@ -733,184 +635,47 @@ export default function UserSettingsPage() {
           />
 
           {/* Specializations — mirrors AboutCard chip pattern */}
-          <UserProfileSpecialization
+          {/* <UserProfileSpecialization
             userInfo={userInfo}
             setEditSpecializationsOpen={setEditSpecializationsOpen}
-          />
+          /> */}
 
           {/* Languages */}
-          <UserProfileLanguage
+          {/* <UserProfileLanguage
             userInfo={userInfo}
             setEditLanguagesOpen={setEditLanguagesOpen}
-          />
+          /> */}
 
           {/* Certifications */}
-          <UserProfileCErtification
+          {/* <UserProfileCErtification
             userInfo={userInfo}
             setEditCertificationsOpen={setEditCertificationsOpen}
-          />
+          /> */}
 
           {/* Skills */}
-          <UserProfileSkill
+          {/* <UserProfileSkill
             userInfo={userInfo}
             setEditSkillsOpen={setEditSkillsOpen}
+          /> */}
+
+          {/* Expertise & Skills card */}
+          <UserProfileExpertiseCard
+            userInfo={userInfo}
+            cardBase={cardBase}
+            onEdit={() => setEditSpecializationsOpen(true)}
           />
 
           {/* Research & Publications */}
-          <div className={`${cardBase}`}>
-            <button
-              onClick={() => setEditResearchOpen(true)}
-              className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
-              title="Edit Research & Publications"
-            >
-              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-            </button>
-            <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-              Research &amp; Publications
-            </h3>
-            <div className="px-4 sm:px-8">
-              {userInfo.research_impact && (
-                <div className="grid grid-cols-3 divide-x divide-gray-200 border border-gray-200 rounded-xl mb-4">
-                  {[
-                    {
-                      label: "Publications",
-                      value: userInfo.research_impact.publications,
-                    },
-                    {
-                      label: "Trials Led",
-                      value: userInfo.research_impact.trials_led,
-                    },
-                    {
-                      label: "Patients Enrolled",
-                      value:
-                        userInfo.research_impact.patients_enrolled.toLocaleString(),
-                    },
-                  ].map(({ label, value }) => (
-                    <div
-                      key={label}
-                      className="flex flex-col items-center py-3 px-2"
-                    >
-                      <span className="text-lg font-bold text-[#101828]">
-                        {value}
-                      </span>
-                      <span className="text-xs text-gray-500 text-center mt-0.5">
-                        {label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {userInfo.publications?.length ? (
-                <Table
-                  id="publications-table"
-                  columns={[
-                    {
-                      label: "Title",
-                      accessor: "title",
-                      sortable: true,
-                      renderCell: (row: any) => (
-                        <div>
-                          <p className="text-sm font-medium text-[#101828]">
-                            {row.title}
-                          </p>
-                          <p className="text-xs text-gray-500 mt-0.5">
-                            {row.journal} · {row.year}
-                          </p>
-                        </div>
-                      ),
-                    },
-                    {
-                      label: "Citations",
-                      accessor: "citations",
-                      sortable: true,
-                      renderCell: (row: any) => (
-                        <span className="text-sm text-gray-600">
-                          {row.citations ?? "—"}
-                        </span>
-                      ),
-                    },
-                  ]}
-                  data={userInfo.publications}
-                  loading={false}
-                  searchPlaceholder="Search publications..."
-                  filters={[]}
-                  onFilterChange={() => {}}
-                  onApplyFilters={() => {}}
-                  onRemoveFilter={() => {}}
-                  onResetFilters={() => {}}
-                />
-              ) : null}
-            </div>
-          </div>
+          <UserProfilePublications
+            userInfo={userInfo}
+            setEditResearchOpen={setEditResearchOpen}
+          />
 
           {/* Associated Organizations */}
-          <div className={`${cardBase}`}>
-            <button
-              onClick={() => setEditOrgsOpen(true)}
-              className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
-              title="Edit Associated Organizations"
-            >
-              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-            </button>
-            <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-              Associated Organizations
-            </h3>
-            <div className="px-4 sm:px-8">
-              <Table
-                id="associated-orgs-table"
-                columns={[
-                  {
-                    label: "Organization",
-                    accessor: "name",
-                    sortable: true,
-                    renderCell: (row: any) => (
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#101828] truncate">
-                          {row.name}
-                        </p>
-                        <p className="text-xs text-gray-500 truncate">
-                          {row.role}
-                          {row.department ? ` · ${row.department}` : ""}
-                        </p>
-                      </div>
-                    ),
-                  },
-                  {
-                    label: "Since",
-                    accessor: "since_year",
-                    sortable: true,
-                    renderCell: (row: any) => (
-                      <span className="text-sm text-gray-500">
-                        Since {row.since_year}
-                      </span>
-                    ),
-                  },
-                  {
-                    label: "Status",
-                    accessor: "is_active",
-                    sortable: false,
-                    renderCell: (row: any) => (
-                      <span
-                        className={`text-xs font-medium ${
-                          row.is_active ? "text-green-600" : "text-gray-400"
-                        }`}
-                      >
-                        {row.is_active ? "Active" : "Past"}
-                      </span>
-                    ),
-                  },
-                ]}
-                data={userInfo.associated_orgs ?? []}
-                loading={false}
-                searchPlaceholder="Search organizations..."
-                filters={[]}
-                onFilterChange={() => {}}
-                onApplyFilters={() => {}}
-                onRemoveFilter={() => {}}
-                onResetFilters={() => {}}
-              />
-            </div>
-          </div>
+          {/* <UserProfileAssociatedOrganizations
+            userInfo={userInfo}
+            setEditOrgsOpen={setEditOrgsOpen}
+          /> */}
         </div>
       )}
 
@@ -920,232 +685,23 @@ export default function UserSettingsPage() {
       {activeTab === "private" && (
         <div className="space-y-6">
           {/* Account & Security */}
-          <div className={`${cardBase}`}>
-            <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-              Account &amp; Security
-            </h3>
-            <div className="px-4 sm:px-8">
-              <div className="flex items-center justify-between py-2">
-                <div>
-                  <p className="text-sm font-medium text-[#101828]">
-                    Email Address
-                  </p>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {profile.email || "—"}
-                  </p>
-                </div>
-                <Button
-                  title="Change"
-                  variant="tertiary"
-                  size="small"
-                  onClick={() => console.log("TODO: change email")}
-                />
-              </div>
-              <Divider />
-              <div className="flex items-center justify-between py-2">
-                <div>
-                  <p className="text-sm font-medium text-[#101828]">
-                    {shouldShowSetPassword ? "Set Password" : "Password"}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {shouldShowSetPassword
-                      ? "No password set — using Google login"
-                      : "Last changed 3 months ago"}
-                  </p>
-                </div>
-                <Button
-                  title="Update"
-                  variant="tertiary"
-                  size="small"
-                  onClick={() => console.log("TODO: scroll to password form")}
-                />
-              </div>
-            </div>
-          </div>
+          <UserAccountSecurityForm
+            profile={profile}
+            shouldShowSetPassword={shouldShowSetPassword}
+          />
 
           {/* Change / Set Password */}
-          <div className={`${cardBase}`}>
-            <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-              {shouldShowSetPassword ? "Set Password" : "Change Password"}
-            </h3>
-            <div className="px-4 sm:px-8">
-              {shouldShowSetPassword && (
-                <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800">
-                    <strong>Set up a password</strong> to enable email/password
-                    login in addition to your Google account.
-                  </p>
-                </div>
-              )}
-              <form onSubmit={handlePasswordFormSubmit}>
-                <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
-                  <div className="flex flex-col w-full gap-4">
-                    {!shouldShowSetPassword && (
-                      <div className="relative">
-                        <TextField
-                          label="Current Password"
-                          type={showCurrentPassword ? "text" : "password"}
-                          autoComplete="current-password"
-                          fullWidth
-                          value={currentPassword}
-                          onChange={(e) =>
-                            handlePasswordInputChange("current", e.target.value)
-                          }
-                          showCounter={false}
-                        />
-                        <button
-                          type="button"
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
-                          onClick={() =>
-                            setShowCurrentPassword(!showCurrentPassword)
-                          }
-                          tabIndex={-1}
-                        >
-                          {showCurrentPassword ? (
-                            <EyeInvisibleOutlined className="text-lg" />
-                          ) : (
-                            <EyeOutlined className="text-lg" />
-                          )}
-                        </button>
-                      </div>
-                    )}
-                    <div className="relative">
-                      <TextField
-                        label="New Password"
-                        type={showNewPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        fullWidth
-                        value={newPassword}
-                        onChange={(e) =>
-                          handlePasswordInputChange("new", e.target.value)
-                        }
-                        showCounter={false}
-                      />
-                      <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        tabIndex={-1}
-                      >
-                        {showNewPassword ? (
-                          <EyeInvisibleOutlined className="text-lg" />
-                        ) : (
-                          <EyeOutlined className="text-lg" />
-                        )}
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <TextField
-                        label="Confirm Password"
-                        type={showConfirmPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        fullWidth
-                        value={confirmPassword}
-                        onChange={(e) =>
-                          handlePasswordInputChange("confirm", e.target.value)
-                        }
-                        showCounter={false}
-                      />
-                      <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
-                        onClick={() =>
-                          setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        tabIndex={-1}
-                      >
-                        {showConfirmPassword ? (
-                          <EyeInvisibleOutlined className="text-lg" />
-                        ) : (
-                          <EyeOutlined className="text-lg" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-col w-full lg:max-w-sm">
-                    <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
-                      <div className="font-medium mb-3 text-[#133882] text-sm">
-                        Password Requirements
-                      </div>
-                      <ul className="space-y-3">
-                        <Req
-                          met={passwordLength}
-                          label="At least 8 characters"
-                        />
-                        <Req met={hasLowercase} label="One lowercase letter" />
-                        <Req met={hasUppercase} label="One uppercase letter" />
-                        <Req met={hasNumber} label="One number" />
-                        <Req
-                          met={hasSpecial}
-                          label="One special character (e.g. ! @ # $ %)"
-                        />
-                        <Req met={passwordsMatch} label="Passwords match" />
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex justify-end mt-4 sm:mt-6">
-                  <Button
-                    title={
-                      shouldShowSetPassword ? "Set Password" : "Update Password"
-                    }
-                    variant="secondary"
-                    size="large"
-                    type="submit"
-                    disabled={!allRequirementsMet || isPasswordUpdating}
-                    className="w-full sm:w-auto"
-                    endIcon={
-                      isPasswordUpdating ? (
-                        <Spin size="small" color="white" />
-                      ) : undefined
-                    }
-                  />
-                </div>
-              </form>
-            </div>
-          </div>
+          <UserPasswordUpdateForm
+            shouldShowSetPassword={shouldShowSetPassword}
+            handlePasswordFormSubmit={handlePasswordFormSubmit}
+            isPasswordUpdating={isPasswordUpdating}
+          />
 
           {/* Notification Preferences */}
-          <div className={`${cardBase}`}>
-            <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-              Notification Preferences
-            </h3>
-            <div className="px-4 sm:px-8">
-              {(
-                [
-                  {
-                    key: "email_trial_invitations",
-                    label: "Email notifications for new trial invitations",
-                  },
-                  {
-                    key: "weekly_digest",
-                    label: "Weekly digest of network activity",
-                  },
-                  {
-                    key: "push_messages",
-                    label: "Push notifications for messages",
-                  },
-                  { key: "protocol_updates", label: "Protocol update alerts" },
-                ] as { key: keyof typeof notifications; label: string }[]
-              ).map(({ key, label }, i) => (
-                <div key={key}>
-                  {i > 0 && <Divider />}
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-sm text-gray-700">{label}</span>
-                    <Toggle
-                      checked={notifications[key]}
-                      onChange={() =>
-                        setNotifications((prev) => ({
-                          ...prev,
-                          [key]: !prev[key],
-                        }))
-                      }
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <UserNotificationSettings
+            notifications={notifications}
+            setNotifications={setNotifications}
+          />
         </div>
       )}
 
@@ -1154,262 +710,66 @@ export default function UserSettingsPage() {
       ══════════════════════════════════════════════════════════════════════ */}
 
       {/* Personal Info modal */}
-      <EditModal
-        title="Edit Personal Information"
-        open={editPersonalOpen}
+      <ProfilePersonalInfoEditModal
+        isOpen={editPersonalOpen}
         onClose={() => setEditPersonalOpen(false)}
-      >
-        <form onSubmit={handleSavePersonalInfo}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
-              <TextField
-                label="Full Name"
-                fullWidth
-                required
-                showCounter
-                maxLength={50}
-                minLength={2}
-                value={formData.name}
-                onChange={(e) => handleChange("name", e.target.value)}
-                onBlur={() => handleBlur("name")}
-                error={touched.name && errors.name.error}
-                helperText={touched.name ? errors.name.message : ""}
-              />
-            </div>
-            <TextField
-              label="Date of Birth"
-              type="date"
-              fullWidth
-              value={formData.date_of_birth}
-              onChange={(e) => handleChange("date_of_birth", e.target.value)}
-              onBlur={() => handleBlur("date_of_birth")}
-              error={touched.date_of_birth && errors.date_of_birth.error}
-              helperText={
-                touched.date_of_birth ? errors.date_of_birth.message : ""
-              }
-              min={minDate}
-              max={maxDate}
-            />
-            <TextField
-              label="Company Name"
-              fullWidth
-              showCounter
-              maxLength={150}
-              value={formData.company_name}
-              onChange={(e) => handleChange("company_name", e.target.value)}
-              onBlur={() => handleBlur("company_name")}
-              error={touched.company_name && errors.company_name.error}
-              helperText={
-                touched.company_name ? errors.company_name.message : ""
-              }
-            />
-            <TextField
-              label="Phone"
-              type="tel"
-              fullWidth
-              showCounter
-              maxLength={17}
-              value={formData.phone_primary}
-              onChange={(e) => handleChange("phone_primary", e.target.value)}
-              onBlur={() => handleBlur("phone_primary")}
-              error={touched.phone_primary && errors.phone_primary.error}
-              helperText={
-                touched.phone_primary ? errors.phone_primary.message : ""
-              }
-            />
-            <TextField
-              label="Email"
-              fullWidth
-              required
-              showCounter
-              maxLength={150}
-              value={formData.email}
-              onChange={(e) => handleChange("email", e.target.value)}
-              onBlur={() => handleBlur("email")}
-              error={touched.email && errors.email.error}
-              helperText={touched.email ? errors.email.message : ""}
-              disabled
-            />
-          </div>
-          <div className="mt-4 flex flex-col gap-4">
-            <TextField
-              label="Address Line 1"
-              fullWidth
-              showCounter
-              maxLength={150}
-              value={formData.address_line1}
-              onChange={(e) => handleChange("address_line1", e.target.value)}
-              onBlur={() => handleBlur("address_line1")}
-              error={touched.address_line1 && errors.address_line1.error}
-              helperText={
-                touched.address_line1 ? errors.address_line1.message : ""
-              }
-            />
-            <TextField
-              label="Address Line 2"
-              fullWidth
-              showCounter
-              maxLength={150}
-              value={formData.address_line2}
-              onChange={(e) => handleChange("address_line2", e.target.value)}
-              onBlur={() => handleBlur("address_line2")}
-              error={touched.address_line2 && errors.address_line2.error}
-              helperText={
-                touched.address_line2 ? errors.address_line2.message : ""
-              }
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextField
-                label="City"
-                fullWidth
-                showCounter
-                maxLength={50}
-                value={formData.city}
-                onChange={(e) => handleChange("city", e.target.value)}
-                onBlur={() => handleBlur("city")}
-                error={touched.city && errors.city.error}
-                helperText={touched.city ? errors.city.message : ""}
-              />
-              <TextField
-                label="State"
-                fullWidth
-                showCounter
-                maxLength={50}
-                value={formData.state}
-                onChange={(e) => handleChange("state", e.target.value)}
-                onBlur={() => handleBlur("state")}
-                error={touched.state && errors.state.error}
-                helperText={touched.state ? errors.state.message : ""}
-              />
-              <TextField
-                label="Postal Code"
-                fullWidth
-                showCounter
-                maxLength={50}
-                value={formData.postal_code}
-                onChange={(e) => handleChange("postal_code", e.target.value)}
-                onBlur={() => handleBlur("postal_code")}
-                error={touched.postal_code && errors.postal_code.error}
-                helperText={
-                  touched.postal_code ? errors.postal_code.message : ""
-                }
-              />
-              <CountrySelect
-                label="Country"
-                value={formData.country || ""}
-                onChange={(v) => handleChange("country", v)}
-                onBlur={() => handleBlur("country")}
-                error={touched.country && errors.country.error}
-                helperText={touched.country ? errors.country.message : ""}
-              />
-            </div>
-          </div>
-          <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6">
-            <Button
-              title="Cancel"
-              variant="tertiary"
-              size="large"
-              type="button"
-              onClick={() => setEditPersonalOpen(false)}
-              className="w-full sm:w-auto order-2 sm:order-1"
-            />
-            <Button
-              title="Save"
-              variant="secondary"
-              size="large"
-              type="submit"
-              disabled={!hasFormChanges()}
-              className="w-full sm:w-auto order-1 sm:order-2"
-              endIcon={
-                isProfileUpdating ? (
-                  <Spin size="small" color="white" />
-                ) : undefined
-              }
-            />
-          </div>
-        </form>
-      </EditModal>
+        initialData={profile}
+        onConfirm={handleSavePersonalInfo}
+        loading={isProfileUpdating}
+      />
 
       {/* About modal — placeholder */}
-      <EditModal
-        title="Edit About"
-        open={editAboutOpen}
+      <UserProfileAboutEditModal
+        isOpen={editAboutOpen}
         onClose={() => setEditAboutOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: About edit form</p>
-      </EditModal>
+        userInfo={userInfo}
+        onConfirm={handleSaveAbout}
+        loading={isProfileUpdating}
+      />
 
       {/* Experience modal — placeholder */}
-      <EditModal
-        title="Edit Experience"
-        open={editExperienceOpen}
+      <UserProfileExperienceEditModal
+        isOpen={editExperienceOpen}
         onClose={() => setEditExperienceOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Experience edit form</p>
-      </EditModal>
+        userInfo={userInfo}
+        onConfirm={handleSaveExperience}
+        loading={isProfileUpdating}
+      />
 
       {/* Education modal — placeholder */}
-      <EditModal
-        title="Edit Education"
-        open={editEducationOpen}
+      <UserProfileEducationEditModal
+        isOpen={editEducationOpen}
         onClose={() => setEditEducationOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Education edit form</p>
-      </EditModal>
+        userInfo={userInfo}
+        onConfirm={handleSaveEducation}
+        loading={isProfileUpdating}
+      />
 
-      {/* Specializations modal — placeholder */}
-      <EditModal
-        title="Edit Specializations"
-        open={editSpecializationsOpen}
+      <UserProfileExpertiseEditModal
+        isOpen={editSpecializationsOpen}
         onClose={() => setEditSpecializationsOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Specializations edit form</p>
-      </EditModal>
+        userInfo={userInfo}
+        onConfirm={handleSaveExpertise}
+        loading={isProfileUpdating}
+      />
 
-      {/* Languages modal — placeholder */}
-      <EditModal
-        title="Edit Languages"
-        open={editLanguagesOpen}
-        onClose={() => setEditLanguagesOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Languages edit form</p>
-      </EditModal>
-
-      {/* Certifications modal — placeholder */}
-      <EditModal
-        title="Edit Certifications"
-        open={editCertificationsOpen}
-        onClose={() => setEditCertificationsOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Certifications edit form</p>
-      </EditModal>
-
-      {/* Skills modal — placeholder */}
-      <EditModal
-        title="Edit Skills"
-        open={editSkillsOpen}
-        onClose={() => setEditSkillsOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Skills edit form</p>
-      </EditModal>
-
-      {/* Research modal — placeholder */}
-      <EditModal
-        title="Edit Research & Publications"
-        open={editResearchOpen}
+      {/* Research modal */}
+      <UserProfileResearchEditModal
+        isOpen={editResearchOpen}
         onClose={() => setEditResearchOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Research edit form</p>
-      </EditModal>
+        userInfo={userInfo}
+        onConfirm={handleSaveResearch}
+        loading={isProfileUpdating}
+      />
 
-      {/* Associated Orgs modal — placeholder */}
-      <EditModal
-        title="Edit Associated Organizations"
-        open={editOrgsOpen}
+      {/* Associated Orgs modal */}
+      <UserProfileOrgsEditModal
+        isOpen={editOrgsOpen}
         onClose={() => setEditOrgsOpen(false)}
-      >
-        <p className="text-sm text-gray-500">TODO: Organizations edit form</p>
-      </EditModal>
+        userInfo={userInfo}
+        onToggleVisibility={handleToggleOrgVisibility}
+        loading={isProfileUpdating}
+      />
     </div>
   );
 }
