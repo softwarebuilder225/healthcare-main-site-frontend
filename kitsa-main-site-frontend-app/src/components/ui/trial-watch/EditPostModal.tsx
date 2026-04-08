@@ -52,12 +52,37 @@ const PdfPreview = ({ file }: { file: File }) => {
     return () => URL.revokeObjectURL(u);
   }, [file]);
   if (!url) return null;
-  return <iframe src={url} className="w-full h-full border-0" title={file.name} />;
+  return <iframe src={`${url}#toolbar=0`} className="w-full h-full border-0" title={file.name} />;
 };
 
-const UrlPdfPreview = ({ url }: { url: string }) => (
-  <iframe src={url} className="w-full h-full border-0" title="document" />
-);
+const UrlPdfPreview = ({ url }: { url: string }) => {
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  useEffect(() => {
+    // CloudFront authenticated URLs must be fetched via the document proxy so
+    // the server-side auth cookies are forwarded. A bare iframe src against a
+    // CloudFront URL fails because the browser has no access to the auth token.
+    const needsProxy = url.includes("cloudfront.net");
+    const fetchUrl = needsProxy
+      ? `/api/proxy/document-proxy?url=${encodeURIComponent(url)}`
+      : url;
+    let objectUrl: string | null = null;
+    fetch(fetchUrl, { credentials: "include" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Document proxy returned ${res.status}`);
+        return res.blob();
+      })
+      .then((blob) => {
+        objectUrl = URL.createObjectURL(blob);
+        setBlobUrl(objectUrl);
+      })
+      .catch((e) => console.error("[EditPostModal] url-pdf-preview:", e));
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [url]);
+  if (!blobUrl) return null;
+  return <iframe src={`${blobUrl}#toolbar=0`} className="w-full h-full border-0" title="document" />;
+};
 
 const UrlDocxPreview = ({ url }: { url: string }) => {
   const ref = useRef<HTMLDivElement>(null);
