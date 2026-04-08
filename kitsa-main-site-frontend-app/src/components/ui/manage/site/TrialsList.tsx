@@ -1,7 +1,9 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { FileText } from "lucide-react";
+
+import { components as ReactSelectComponents } from "react-select";
 
 import MainCard from "@/components/ui/MainCard";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
@@ -39,7 +41,8 @@ interface TrialsListProps {
   onAddTrial?: (nctId: string) => Promise<void>;
   className?: string;
   showVisibilityToggle?: boolean;
-  updatingTrialStatus?: string | null; // nct_id of the trial being updated
+  updatingTrialStatus?: string | null; // nct_id of the trial whose recruitment status is being updated
+  togglingVisibilityNctId?: string | null; // nct_id of the trial whose visibility toggle is being updated
 }
 
 // Recruitment status enum values (backend expects these)
@@ -95,10 +98,25 @@ export default function TrialsList({
   className = "",
   showVisibilityToggle = true,
   updatingTrialStatus = null,
+  togglingVisibilityNctId = null,
 }: TrialsListProps) {
+  // Optimistic UI: track the value the user just selected before the API resolves
+  const [pendingStatuses, setPendingStatuses] = useState<Record<string, string>>({});
+  // Optimistic UI: track the visibility the user just toggled before the API resolves
+  const [pendingVisibility, setPendingVisibility] = useState<Record<string, boolean>>({});
+
   const handleStatusChange = (trial: Trial, selected: any) => {
     if (!onUpdateRecruitmentStatus || !selected?.value) return;
+    // Immediately show the newly selected value while the API request is in flight
+    setPendingStatuses((prev) => ({ ...prev, [trial.nct_id]: selected.value }));
     onUpdateRecruitmentStatus(trial, selected.value);
+  };
+
+  const handleToggleChange = (trial: Trial) => {
+    if (!onToggleVisibility) return;
+    // Optimistically flip the toggle immediately
+    setPendingVisibility((prev) => ({ ...prev, [trial.nct_id]: !trial.is_visible }));
+    onToggleVisibility(trial);
   };
 
   if (isLoading) {
@@ -147,6 +165,11 @@ export default function TrialsList({
         {trials.map((trial) => {
           const trialTitle = trial.brief_title || "No title available";
           const currentStatus = trial.recruitment_status || "";
+          // While the API is in flight, show the value the user just picked
+          const displayStatus =
+            updatingTrialStatus === trial.nct_id && pendingStatuses[trial.nct_id]
+              ? pendingStatuses[trial.nct_id]
+              : currentStatus;
 
           const trialHref = getTrialHref
             ? getTrialHref(trial.nct_id)
@@ -208,23 +231,18 @@ export default function TrialsList({
 
               {/* Recruitment Status Dropdown */}
               <div className="flex-shrink-0 w-48 relative">
-                {updatingTrialStatus === trial.nct_id && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-white rounded z-10">
-                    <Spin size="small" />
-                  </div>
-                )}
                 <Select
                   value={
-                    currentStatus
+                    displayStatus
                       ? (() => {
                         // Try to find by enum value first
                         let option = RECRUITMENT_STATUS_OPTIONS.find(
-                          (opt) => opt.value === currentStatus
+                          (opt) => opt.value === displayStatus
                         );
                         // If not found, try to find by display text (for backward compatibility)
                         if (!option) {
                           const enumValue =
-                            getStatusEnumFromDisplay(currentStatus);
+                            getStatusEnumFromDisplay(displayStatus);
                           if (enumValue) {
                             option = RECRUITMENT_STATUS_OPTIONS.find(
                               (opt) => opt.value === enumValue
@@ -234,8 +252,8 @@ export default function TrialsList({
                         // Fallback: create option from current status
                         return (
                           option || {
-                            value: currentStatus,
-                            label: getDisplayFromStatusEnum(currentStatus),
+                            value: displayStatus,
+                            label: getDisplayFromStatusEnum(displayStatus),
                           }
                         );
                       })()
@@ -247,11 +265,36 @@ export default function TrialsList({
                   options={RECRUITMENT_STATUS_OPTIONS}
                   placeholder="Select status"
                   isSearchable={false}
+                  isDisabled={updatingTrialStatus === trial.nct_id}
+                  components={{
+                    DropdownIndicator: (props: any) =>
+                      updatingTrialStatus === trial.nct_id ? (
+                        <div className="flex items-center justify-center px-2">
+                          <Spin size="small" color="#6b7280" />
+                        </div>
+                      ) : (
+                        <ReactSelectComponents.DropdownIndicator {...props} />
+                      ),
+                  }}
                   styles={{
                     control: (provided: any, state: any) => ({
                       ...provided,
                       minHeight: "36px",
                       fontSize: "14px",
+                      borderRadius: "10px",
+                      borderColor: state.isFocused
+                        ? "#3b82f6"
+                        : state.isDisabled
+                        ? "#d1d5db"
+                        : "#e5e7eb",
+                      backgroundColor: state.isDisabled ? "#f9fafb" : "white",
+                      "&:hover": {
+                        borderColor: state.isFocused
+                          ? "#3b82f6"
+                          : state.isDisabled
+                          ? "#d1d5db"
+                          : "#e5e7eb",
+                      },
                     }),
                   }}
                   menuPortalTarget={
@@ -265,9 +308,18 @@ export default function TrialsList({
               {showVisibilityToggle && (
                 <div className="flex-shrink-0">
                   <ToggleSwitch
-                    checked={trial.is_visible !== false}
-                    onChange={() => onToggleVisibility?.(trial)}
-                    disabled={!onToggleVisibility}
+                    checked={
+                      togglingVisibilityNctId === trial.nct_id &&
+                      pendingVisibility[trial.nct_id] !== undefined
+                        ? pendingVisibility[trial.nct_id]
+                        : trial.is_visible !== false
+                    }
+                    onChange={() => handleToggleChange(trial)}
+                    disabled={
+                      !onToggleVisibility ||
+                      updatingTrialStatus === trial.nct_id ||
+                      togglingVisibilityNctId === trial.nct_id
+                    }
                   />
                 </div>
               )}
