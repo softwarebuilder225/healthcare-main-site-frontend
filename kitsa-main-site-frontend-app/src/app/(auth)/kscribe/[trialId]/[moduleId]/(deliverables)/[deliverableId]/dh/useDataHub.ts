@@ -9,7 +9,7 @@ import {
   patchDataHubItem,
   deleteDataHubItem,
   updateDataHubItem,
-  addDataHubToKnowledgeBase,
+  embedDataHubItems,
 } from "@/app/api/my-trials/apb";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 import { getKScribeDeliverables } from "@/app/api/kscribe";
@@ -531,7 +531,7 @@ export function useDataHub({
       return s;
     });
     try {
-      await addDataHubToKnowledgeBase({
+      await embedDataHubItems({
         data_hub_ids: [row.id],
         trial_id: trialId,
         module_id: moduleId,
@@ -543,7 +543,7 @@ export function useDataHub({
       setDeliverableRows((prev) =>
         prev.map((r) => (r.id === row.id ? { ...r, in_kb: true } : r))
       );
-      showSuccessToast(`"${row.title}" queued for knowledge base ingestion`);
+      showSuccessToast(`"${row.title}" queued for embedding`);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to add to knowledge base");
     } finally {

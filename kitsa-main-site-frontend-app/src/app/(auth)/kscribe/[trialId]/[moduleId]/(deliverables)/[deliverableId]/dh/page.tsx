@@ -259,7 +259,7 @@ export default function MyTrialDataHubPage({
       },
     },
     {
-      label: "Knowledge Base",
+      label: "Searchable",
       accessor: "knowledge_base",
       renderCell: (row: HubRow) => {
         const isInKB = row.in_kb ?? false;
@@ -272,7 +272,7 @@ export default function MyTrialDataHubPage({
             render: (
               <div
                 title={
-                  isInKB ? "Added to Knowledge Base" : "Add to Knowledge Base"
+                  isInKB ? "Searchable" : "Make Searchable"
                 }
                 className="flex items-center gap-1"
               >
