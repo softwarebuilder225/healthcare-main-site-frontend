@@ -23,7 +23,7 @@ interface MemberFormEntry {
   title: string;
   credentials: { value: string; label: string }[];
   role: string;
-  department: string;
+  department?: string;
   email: string;
   phone: string;
   notes: string;
@@ -82,11 +82,15 @@ export default function PrivateMemberModal({
 
   const [entries, setEntries] = useState<MemberFormEntry[]>([newEntry()]);
   const [allErrors, setAllErrors] = useState<Record<string, EntryErrors>>({});
-  const [credentialsInputs, setCredentialsInputs] = useState<Record<string, string>>({});
+  const [credentialsInputs, setCredentialsInputs] = useState<
+    Record<string, string>
+  >({});
 
   useEffect(() => {
     if (isOpen) {
-      setEntries(currentData ? [fromPrivateContact(currentData)] : [newEntry()]);
+      setEntries(
+        currentData ? [fromPrivateContact(currentData)] : [newEntry()]
+      );
       setAllErrors({});
       setCredentialsInputs({});
     }
@@ -144,9 +148,7 @@ export default function PrivateMemberModal({
     const newTag = { value: raw, label: raw };
     setEntries((prev) =>
       prev.map((e) =>
-        e._id === id
-          ? { ...e, credentials: [...e.credentials, newTag] }
-          : e
+        e._id === id ? { ...e, credentials: [...e.credentials, newTag] } : e
       )
     );
     setCredentialsInputs((prev) => ({ ...prev, [id]: "" }));
@@ -171,7 +173,7 @@ export default function PrivateMemberModal({
     email: entry.email.trim() || null,
     phone: entry.phone.trim() || null,
     mobile_phone: currentData?.mobile_phone ?? null,
-    department: entry.department.trim() || null,
+    department: entry.department ? entry.department.trim() : null,
     role: entry.role.trim(),
     job_title: currentData?.job_title ?? null,
     is_active: currentData?.is_active ?? true,
@@ -220,8 +222,8 @@ export default function PrivateMemberModal({
   const submitLabel = isEditing
     ? "Save Changes"
     : isSingle
-      ? "Add Member"
-      : `Add ${entries.length} Members`;
+    ? "Add Member"
+    : `Add ${entries.length} Members`;
 
   return (
     <Modal
@@ -378,9 +380,7 @@ export default function PrivateMemberModal({
                   onInputChange={(val) =>
                     handleCredentialsInputChange(entry._id, val)
                   }
-                  onKeyDown={(e) =>
-                    handleCredentialsKeyDown(entry._id, e)
-                  }
+                  onKeyDown={(e) => handleCredentialsKeyDown(entry._id, e)}
                   placeholder="e.g. MD, PhD, RN"
                   isClearable={false}
                   menuPortalTarget={

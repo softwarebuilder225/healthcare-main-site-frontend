@@ -85,24 +85,24 @@ const CreateSiteTeamMemberSchema = Yup.object().shape({
 const UpdateSiteTeamMemberSchema = Yup.object().shape({
   first_name: Yup.string().min(1).max(100).optional(),
   last_name: Yup.string().min(1).max(100).optional(),
-  middle_name: Yup.string().max(100).optional().nullable(),
-  title: Yup.string().max(255).optional().nullable(),
-  email: Yup.string().email("Must be a valid email").optional(),
-  phone: Yup.string().max(50).optional(),
-  mobile_phone: Yup.string().max(50).optional(),
-  department: Yup.string().max(255).optional(),
-  role: Yup.string().min(1).max(100).optional(),
-  job_title: Yup.string().max(255).optional(),
-  is_active: Yup.boolean().optional(),
-  credentials: Yup.array().of(Yup.string()).optional(),
-  qualifications: Yup.object().optional(),
-  social_profiles: Yup.object().optional(),
-  cv_url: Yup.string().max(512).optional(),
-  cv_filename: Yup.string().max(255).optional(),
-  cv_info: Yup.array().of(Yup.string()).optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional().nullable(),
-  external_references: Yup.object().optional(),
+  middle_name: Yup.string().max(100).nullable(),
+  title: Yup.string().max(255).nullable().nullable(),
+  email: Yup.string().email("Must be a valid email").nullable(),
+  phone: Yup.string().max(50).nullable(),
+  mobile_phone: Yup.string().max(50).nullable(),
+  department: Yup.string().max(255).nullable(),
+  role: Yup.string().min(1).max(100).nullable(),
+  job_title: Yup.string().max(255).nullable(),
+  is_active: Yup.boolean().nullable(),
+  credentials: Yup.array().of(Yup.string()).nullable(),
+  qualifications: Yup.object().nullable(),
+  social_profiles: Yup.object().nullable(),
+  cv_url: Yup.string().max(512).nullable(),
+  cv_filename: Yup.string().max(255).nullable(),
+  cv_info: Yup.array().of(Yup.string()).nullable(),
+  tags: Yup.array().of(Yup.string()).nullable(),
+  notes: Yup.string().nullable(),
+  external_references: Yup.object().nullable(),
 });
 
 const MemberInputSchema = Yup.object().shape({
@@ -130,7 +130,10 @@ const MemberInputSchema = Yup.object().shape({
 
 const CreateSiteTeamMemberBulkSchema = Yup.object().shape({
   profile_id: Yup.string().required("profile_id is required"),
-  members: Yup.array().of(MemberInputSchema).min(1).required("members is required"),
+  members: Yup.array()
+    .of(MemberInputSchema)
+    .min(1)
+    .required("members is required"),
 });
 
 // Get Site Team Members
