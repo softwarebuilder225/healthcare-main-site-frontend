@@ -107,19 +107,19 @@ export const mockUserInfoProfile: UserInfoProfile = {
       id: "1",
       degree: "MD",
       institution: "Johns Hopkins School of Medicine",
-      year: "2005",
+      start_year: "2005",
     },
     {
       id: "2",
       degree: "PhD, Molecular Biology",
       institution: "MIT",
-      year: "2002",
+      start_year: "2002",
     },
     {
       id: "3",
       degree: "BS, Biochemistry",
       institution: "Stanford University",
-      year: "1998",
+      start_year: "1998",
     },
   ],
   specializations: [
