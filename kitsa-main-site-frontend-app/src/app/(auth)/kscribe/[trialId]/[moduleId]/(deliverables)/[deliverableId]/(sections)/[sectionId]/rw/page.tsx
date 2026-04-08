@@ -1123,7 +1123,7 @@ export default function ResearchWorkflowPage({
       title: `Section`,
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
-    { title: "Workspace" },
+    { title: section?.section_name ?? "" },
   ];
 
   const hasWorkflowStages = workflowStages && workflowStages.length > 0;

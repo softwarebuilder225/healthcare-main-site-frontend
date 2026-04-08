@@ -4,6 +4,8 @@ import StreamAgentBubble from "@/components/ui/protocols/chat/StreamAgentBubble"
 import StreamUserBubble from "@/components/ui/protocols/chat/StreamUserBubble";
 import StreamGenerationCard from "@/components/ui/protocols/chat/StreamGenerationCard";
 import { StreamProcessingIndicator } from "@/components/ui/protocols/chat/StreamProcessingIndicator";
+import StreamThinkingItem from "@/components/ui/protocols/chat/StreamThinkingItem";
+import { StreamToolCallPill } from "@/components/ui/protocols/chat/StreamToolCallPill";
 
 interface Props {
   items: StreamItem[];
@@ -102,7 +104,7 @@ export function StreamMessageList({
           <p className="text-xs text-gray-400">Ask anything about the protocol</p>
         </div>
       )}
-      {items.map((item) => {
+      {items.map((item, idx) => {
         switch (item.kind) {
           case "user":
             return (
@@ -111,6 +113,28 @@ export function StreamMessageList({
                 message={item.message}
                 user={user}
               />
+            );
+
+          case "thinking":
+            return (
+              <StreamThinkingItem
+                key={item.id}
+                id={item.id}
+                content={item.content}
+                isStreaming={item.isStreaming}
+              />
+            );
+
+          case "tool_result":
+            return (
+              <div key={item.toolCall.id} className="flex items-start gap-2 mb-1 justify-start">
+                <div className="w-6 h-6 mt-1 rounded flex-shrink-0 overflow-hidden opacity-40">
+                  <img src="/images/Logo/logo-small.png" alt="Agent" className="w-full h-full object-cover" />
+                </div>
+                <div className="flex-1 min-w-0 max-w-[85%]">
+                  <StreamToolCallPill toolCall={item.toolCall} />
+                </div>
+              </div>
             );
 
           case "agent":
@@ -123,13 +147,7 @@ export function StreamMessageList({
             );
 
           case "processing":
-            return (
-              <StreamProcessingIndicator
-                key="processing"
-                thinkingText={item.thinkingText}
-                toolCalls={item.toolCalls}
-              />
-            );
+            return <StreamProcessingIndicator key="processing" />;
 
           case "generation":
             return (

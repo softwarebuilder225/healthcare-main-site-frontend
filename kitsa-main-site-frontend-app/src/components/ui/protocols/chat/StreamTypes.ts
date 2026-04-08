@@ -39,8 +39,6 @@ export interface AgentMessage {
   content: string;
   createdAt: string;
   isStreaming: boolean;
-  thinkingBlocks: ThinkingBlock[];
-  toolCalls: ToolCall[];
   metadata?: MessageMetadata;
 }
 
@@ -88,8 +86,10 @@ export interface GenerationState {
 
 export type StreamItem =
   | { kind: "user"; message: UserMessage }
+  | { kind: "thinking"; id: string; content: string; isStreaming: boolean }
+  | { kind: "tool_result"; toolCall: ToolCall }
   | { kind: "agent"; message: AgentMessage }
-  | { kind: "processing"; thinkingText: string; toolCalls: ToolCall[] }
+  | { kind: "processing" }
   | { kind: "generation" };
 
 // ─── Action constants ─────────────────────────────────────────────────────────
@@ -142,16 +142,13 @@ export const PROGRESS_LABEL_MAP: Record<string, string> = {
 /**
  * Raw message row returned by `enterProtocolSectionChat`.
  *
- * `message_type` drives how we render each row:
- *  - user_input   → user bubble
- *  - agent_thinking → collapsible thinking block (grouped with its turn)
- *  - tool_call    → tool call pill (grouped with its turn)
- *  - tool_result  → result attached to matching tool_call (grouped with its turn)
- *  - agent_final  → main agent reply bubble; carries `metadata`
- *
- * All rows belonging to one request/response cycle share the same `turn_group_id`.
- * We group them into a single `AgentMessage` with populated `thinkingBlocks` /
- * `toolCalls` so the history renders identically to a live streaming turn.
+ * Rows are emitted as sequential `StreamItem`s in the exact order the API
+ * returns them — mirroring how live WS events arrive:
+ *  - user_input    → { kind: "user" }
+ *  - agent_thinking → { kind: "thinking" }
+ *  - tool_call     → skipped (no renderable content; tool_name/result on tool_result)
+ *  - tool_result   → { kind: "tool_result" }
+ *  - agent_final   → { kind: "agent" }  carries `metadata`
  */
 export interface InitialMessage {
   id: string | number;
