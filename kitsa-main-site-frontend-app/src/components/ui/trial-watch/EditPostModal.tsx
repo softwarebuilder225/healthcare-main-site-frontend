@@ -16,6 +16,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { editPost, MediaItem, PostType } from "@/app/api/social/posts/write";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import TrialAnnouncementForm, {
@@ -263,6 +264,26 @@ const EditPostModal = ({
   const [removedMediaIds, setRemovedMediaIds] = useState<number[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [tagOptions, setTagOptions] = useState<{ label: string; value: string }[] | undefined>(undefined);
+  const [categoryOptions, setCategoryOptions] = useState<{ label: string; value: string }[] | undefined>(undefined);
+
+  // Fetch filter values once when the modal first opens
+  const hasFetchedFilterValues = useRef(false);
+  useEffect(() => {
+    if (!isOpen || hasFetchedFilterValues.current) return;
+    hasFetchedFilterValues.current = true;
+    websiteGeneralFilterValues({ module: "trial_watch" })
+      .then((data) => {
+        if (data?.tags?.length) {
+          setTagOptions(data.tags.map((t: string) => ({ label: t, value: t })));
+        }
+        if (data?.categories?.length) {
+          setCategoryOptions(data.categories.map((c: string) => ({ label: c, value: c })));
+        }
+      })
+      .catch((e) => console.error("[EditPostModal] filter values:", e));
+  }, [isOpen]);
+
   // ── Media editor step state ────────────────────────────────────────────────
   const [step, setStep] = useState<"compose" | "media">("compose");
   const [stagedItems, setStagedItems] = useState<StagedItem[]>([]);
@@ -484,49 +505,49 @@ const EditPostModal = ({
       const postContent = isStructured
         ? currentPostType === "trial_announcement"
           ? [
-              currentStructuredData.title?.trim()
-                ? `<p><strong>${(
-                    currentStructuredData as TrialAnnouncementData
-                  ).title!.trim()}</strong></p>`
-                : null,
-              (
+            currentStructuredData.title?.trim()
+              ? `<p><strong>${(
                 currentStructuredData as TrialAnnouncementData
-              ).indication?.trim()
-                ? `<p>Indication: ${(
-                    currentStructuredData as TrialAnnouncementData
-                  ).indication!.trim()}</p>`
-                : null,
-              getPlainText(currentStructuredData.description || "").trim()
-                ? currentStructuredData.description
-                : null,
-            ]
-              .filter(Boolean)
-              .join("")
+              ).title!.trim()}</strong></p>`
+              : null,
+            (
+              currentStructuredData as TrialAnnouncementData
+            ).indication?.trim()
+              ? `<p>Indication: ${(
+                currentStructuredData as TrialAnnouncementData
+              ).indication!.trim()}</p>`
+              : null,
+            getPlainText(currentStructuredData.description || "").trim()
+              ? currentStructuredData.description
+              : null,
+          ]
+            .filter(Boolean)
+            .join("")
           : [
-              currentStructuredData.title?.trim()
-                ? `<p><strong>${currentStructuredData.title!.trim()}</strong></p>`
-                : null,
-              (currentStructuredData as KitsaAnnouncementData).subtitle?.trim()
-                ? `<p>${(
-                    currentStructuredData as KitsaAnnouncementData
-                  ).subtitle!.trim()}</p>`
-                : null,
-              getPlainText(currentStructuredData.description || "").trim()
-                ? currentStructuredData.description
-                : null,
-            ]
-              .filter(Boolean)
-              .join("")
+            currentStructuredData.title?.trim()
+              ? `<p><strong>${currentStructuredData.title!.trim()}</strong></p>`
+              : null,
+            (currentStructuredData as KitsaAnnouncementData).subtitle?.trim()
+              ? `<p>${(
+                currentStructuredData as KitsaAnnouncementData
+              ).subtitle!.trim()}</p>`
+              : null,
+            getPlainText(currentStructuredData.description || "").trim()
+              ? currentStructuredData.description
+              : null,
+          ]
+            .filter(Boolean)
+            .join("")
         : content;
 
       const postMetadata = isStructured
         ? {
-            __kitsa_structured__: true as const,
-            type: currentPostType as
-              | "trial_announcement"
-              | "kitsa_announcement",
-            data: currentStructuredData,
-          }
+          __kitsa_structured__: true as const,
+          type: currentPostType as
+            | "trial_announcement"
+            | "kitsa_announcement",
+          data: currentStructuredData,
+        }
         : undefined;
 
       await editPost({
@@ -675,6 +696,7 @@ const EditPostModal = ({
                 value={trialData}
                 onChange={setTrialData}
                 disabled={isSubmitting}
+                tagOptions={tagOptions}
               />
             )}
             {currentPostType === "kitsa_announcement" && (
@@ -682,6 +704,7 @@ const EditPostModal = ({
                 value={kitsaData}
                 onChange={setKitsaData}
                 disabled={isSubmitting}
+                categoryOptions={categoryOptions}
               />
             )}
           </div>
@@ -889,11 +912,10 @@ const EditPostModal = ({
                       key={i}
                       type="button"
                       onClick={() => setSelectedMediaIndex(i)}
-                      className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${
-                        i === selectedMediaIndex
+                      className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${i === selectedMediaIndex
                           ? "border-green-600"
                           : "border-transparent hover:border-gray-300"
-                      }`}
+                        }`}
                     >
                       <StagedThumbnail item={item} />
                       {/* Badge: "saved" for existing, nothing extra for new */}
