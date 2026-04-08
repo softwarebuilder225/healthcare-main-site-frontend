@@ -34,8 +34,8 @@ export default function UserProfileEducation({
             {i > 0 && <Divider />}
             <p className="text-sm font-semibold text-[#101828]">{edu.degree}</p>
             <p className="text-sm text-[#3B82F6]">{edu.institution}</p>
-            {edu.year && (
-              <p className="text-xs text-gray-400 mt-0.5">{edu.year}</p>
+            {edu.start_year && (
+              <p className="text-xs text-gray-400 mt-0.5">{edu.start_year}</p>
             )}
           </div>
         ))}

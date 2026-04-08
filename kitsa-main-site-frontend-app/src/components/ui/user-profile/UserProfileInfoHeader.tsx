@@ -1,0 +1,225 @@
+import React, { useRef, useState } from "react";
+import {
+  EditOutlined,
+  CameraOutlined,
+  EnvironmentOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  GlobalOutlined,
+} from "@ant-design/icons";
+
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import ContactInfo from "@/components/ui/ContactInfo";
+import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
+import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
+import { updateUserPhoto } from "@/app/api/user/profile";
+import { PersonalInfoFormData } from "@/types/user";
+import { UserInfoProfile } from "@/types/user-profile";
+import { getInitials } from "@/utils";
+
+type UserProfileInfoHeaderProps = {
+  profile: PersonalInfoFormData;
+  userInfo: UserInfoProfile;
+  getCountryNameFromCode: (code: string | null | undefined) => string;
+  onEdit: () => void;
+  onProfilePhotoUpdate: (url: string) => void;
+};
+
+export default function UserProfileInfoHeader({
+  profile,
+  userInfo,
+  getCountryNameFromCode,
+  onEdit,
+  onProfilePhotoUpdate,
+}: UserProfileInfoHeaderProps) {
+  const { online_presence } = userInfo;
+
+  // ── Photo upload state ────────────────────────────────────────────────
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showCropModal, setShowCropModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handlePhotoClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      setSelectedImage(file);
+      setShowCropModal(true);
+    } else if (file) {
+      showErrorToast("Please select a valid image file.");
+    }
+    e.target.value = "";
+  };
+
+  const handleCropComplete = async (croppedImageBlob: Blob) => {
+    try {
+      setIsUploading(true);
+      const { profile_photo_medium_url = "" } = await updateUserPhoto(
+        croppedImageBlob
+      );
+      if (profile_photo_medium_url) {
+        onProfilePhotoUpdate(profile_photo_medium_url);
+        showSuccessToast("Profile photo updated successfully!");
+      }
+      setShowCropModal(false);
+      setSelectedImage(null);
+    } catch (error: any) {
+      showErrorToast(
+        error?.message || "Failed to upload photo. Please try again."
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleCropCancel = () => {
+    setShowCropModal(false);
+    setSelectedImage(null);
+  };
+  // ─────────────────────────────────────────────────────────────────────
+
+  const locationParts = [
+    profile.city,
+    profile.state,
+    profile.postal_code,
+    getCountryNameFromCode(profile.country),
+  ].filter(Boolean);
+  const fullAddress = locationParts.join(", ");
+
+  const initials = getInitials(profile.name || "?");
+
+  const socialProfiles: Record<string, string> = {};
+  if (online_presence?.linkedin)
+    socialProfiles.linkedin = online_presence.linkedin;
+  if (online_presence?.twitter)
+    socialProfiles.twitter = online_presence.twitter;
+
+  return (
+    <>
+      <div className="flex-1 flex flex-col">
+        {/* Name + Edit button */}
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-3">
+            {/* Avatar with camera overlay */}
+            <div className="relative flex-shrink-0 group">
+              {profile.profile_photo_medium_url ? (
+                <img
+                  src={profile.profile_photo_medium_url}
+                  alt={profile.name}
+                  className="w-16 h-16 rounded-full object-cover" // ← rounded-xl → rounded-full
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-[#3B82F6] flex items-center justify-center text-white text-xl font-semibold select-none">
+                  {" "}
+                  // ← rounded-xl → rounded-full
+                  {initials}
+                </div>
+              )}
+
+              {/* Camera overlay — visible on hover */}
+              <div
+                className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer" // ← rounded-xl → rounded-full
+                onClick={handlePhotoClick}
+              >
+                <CameraOutlined style={{ fontSize: "18px", color: "white" }} />
+              </div>
+
+              {/* Hidden file input */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+            </div>
+
+            <div>
+              <h1 className="text-xl font-semibold text-gray-800">
+                {profile.name || "—"}
+              </h1>
+              {userInfo.job_title && (
+                <p className="text-sm text-[#3E3E3E]">{userInfo.job_title}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Edit button */}
+          <button
+            onClick={onEdit}
+            className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+            title="Edit profile information"
+          >
+            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+          </button>
+        </div>
+
+        {/* Address */}
+        {fullAddress && (
+          <div className="text-[#3E3E3E] text-sm mb-2 flex items-start gap-2">
+            <EnvironmentOutlined className="text-[#3E3E3E] mt-0.5 flex-shrink-0" />
+            <span className="break-words leading-relaxed">{fullAddress}</span>
+          </div>
+        )}
+
+        {/* Contact */}
+        <div className="mb-2">
+          <div className="flex gap-3 flex-wrap">
+            {profile.phone_primary && (
+              <ContactInfo
+                icon={<PhoneOutlined className="text-sm text-[#4A5565]" />}
+                title="Phone"
+                value={profile.phone_primary}
+                linkType="tel"
+                showTitle={false}
+              />
+            )}
+            {profile.email && (
+              <ContactInfo
+                icon={<MailOutlined className="text-sm text-[#4A5565]" />}
+                title="Email"
+                value={profile.email}
+                linkType="mailto"
+                showTitle={false}
+              />
+            )}
+            {online_presence?.website && (
+              <ContactInfo
+                icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
+                title="Website"
+                value={online_presence.website}
+                linkType="url"
+                showTitle={false}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Social profiles */}
+        {Object.keys(socialProfiles).length > 0 && (
+          <div className="flex gap-3 items-center mb-2">
+            <SocialProfiles
+              socialProfiles={socialProfiles}
+              iconOnly={true}
+              className=""
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Photo Crop Modal */}
+      {showCropModal && selectedImage && (
+        <PhotoCropModal
+          image={selectedImage}
+          onCropComplete={handleCropComplete}
+          onCancel={handleCropCancel}
+          isUploading={isUploading}
+        />
+      )}
+    </>
+  );
+}

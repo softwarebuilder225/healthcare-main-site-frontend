@@ -1,31 +1,15 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import Image from "next/image";
-import {
-  EditOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  EyeOutlined,
-  EyeInvisibleOutlined,
-  EnvironmentOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  GlobalOutlined,
-} from "@ant-design/icons";
 
 import { useAuth } from "@/components/contexts/AuthContext";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { CountrySelect } from "@/components/ui/CountrySelect";
-import ChipItems from "@/components/ui/ChipItems";
-import Table from "@/components/ui/table/Table";
-import ContactInfo from "@/components/ui/ContactInfo";
-import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
-import Card from "@/components/ui/site-finder/Card";
-import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
+import {
+  getUserProfile,
+  updateUserProfile,
+  updateUserPhoto,
+} from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
 import {
   getUserInfoProfile,
@@ -44,6 +28,7 @@ import {
   validateEmail,
   getInitials,
 } from "@/utils";
+import UserProfileInfoHeader from "@/components/ui/user-profile/UserProfileInfoHeader";
 import UserProfileAbout from "@/components/ui/user-profile/UserProfileAbout";
 import UserProfileExperience from "@/components/ui/user-profile/UserProfileExperience";
 import UserProfileEducation from "@/components/ui/user-profile/UserProfileEducation";
@@ -67,7 +52,7 @@ import UserProfileOrgsEditModal from "@/components/ui/user-profile/UserProfileOr
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type ActiveTab = "user_info" | "private";
+type ActiveTab = "user_info" | "security";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -90,132 +75,6 @@ const initialProfile: PersonalInfoFormData = {
 
 const cardBase =
   "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
-
-// ─── UserInfoHeader (mirrors SiteInfoHeader structure & icons) ────────────────
-
-type UserInfoHeaderProps = {
-  profile: PersonalInfoFormData;
-  userInfo: UserInfoProfile;
-  getCountryNameFromCode: (code: string | null | undefined) => string;
-  onEdit: () => void;
-};
-
-function UserInfoHeader({
-  profile,
-  userInfo,
-  getCountryNameFromCode,
-  onEdit,
-}: UserInfoHeaderProps) {
-  const { online_presence } = userInfo;
-
-  const locationParts = [
-    profile.city,
-    profile.state,
-    profile.postal_code,
-    getCountryNameFromCode(profile.country),
-  ].filter(Boolean);
-  const fullAddress = locationParts.join(", ");
-
-  const initials = getInitials(profile.name || "?");
-
-  const socialProfiles: Record<string, string> = {};
-  if (online_presence?.linkedin)
-    socialProfiles.linkedin = online_presence.linkedin;
-  if (online_presence?.twitter)
-    socialProfiles.twitter = online_presence.twitter;
-
-  return (
-    <div className="flex-1 flex flex-col">
-      {/* Name + Edit button — mirrors SiteInfoHeader exactly */}
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-3">
-          {/* Avatar */}
-          <div className="relative flex-shrink-0">
-            {profile.profile_photo_medium_url ? (
-              <img
-                src={profile.profile_photo_medium_url}
-                alt={profile.name}
-                className="w-16 h-16 rounded-xl object-cover"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-xl bg-[#3B82F6] flex items-center justify-center text-white text-xl font-semibold select-none">
-                {initials}
-              </div>
-            )}
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-gray-800">
-              {profile.name || "—"}
-            </h1>
-            {userInfo.job_title && (
-              <p className="text-sm text-[#3E3E3E]">{userInfo.job_title}</p>
-            )}
-          </div>
-        </div>
-        {/* EditOutlined — same as SiteInfoHeader */}
-        <button
-          onClick={onEdit}
-          className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-          title="Edit profile information"
-        >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-        </button>
-      </div>
-
-      {/* Address — same pattern as SiteInfoHeader */}
-      {fullAddress && (
-        <div className="text-[#3E3E3E] text-sm mb-2 flex items-start gap-2">
-          <EnvironmentOutlined className="text-[#3E3E3E] mt-0.5 flex-shrink-0" />
-          <span className="break-words leading-relaxed">{fullAddress}</span>
-        </div>
-      )}
-
-      {/* Contact — reuses ContactInfo exactly like SiteInfoHeader */}
-      <div className="mb-2">
-        <div className="flex gap-3 flex-wrap">
-          {profile.phone_primary && (
-            <ContactInfo
-              icon={<PhoneOutlined className="text-sm text-[#4A5565]" />}
-              title="Phone"
-              value={profile.phone_primary}
-              linkType="tel"
-              showTitle={false}
-            />
-          )}
-          {profile.email && (
-            <ContactInfo
-              icon={<MailOutlined className="text-sm text-[#4A5565]" />}
-              title="Email"
-              value={profile.email}
-              linkType="mailto"
-              showTitle={false}
-            />
-          )}
-          {online_presence?.website && (
-            <ContactInfo
-              icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
-              title="Website"
-              value={online_presence.website}
-              linkType="url"
-              showTitle={false}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Social Profiles — reuses SocialProfiles exactly like SiteInfoHeader */}
-      {Object.keys(socialProfiles).length > 0 && (
-        <div className="flex gap-3 items-center mb-2">
-          <SocialProfiles
-            socialProfiles={socialProfiles}
-            iconOnly={true}
-            className=""
-          />
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ─── Shared small helpers ─────────────────────────────────────────────────────
 
@@ -338,6 +197,9 @@ export default function UserSettingsPage() {
   };
 
   // ── Handlers ─────────────────────────────────────────────────────────────
+  const handleProfilePhotoUpdate = (url: string) => {
+    setProfile((prev) => ({ ...prev, profile_photo_medium_url: url }));
+  };
 
   const handleSavePersonalInfo = async (data: PersonalInfoFormData) => {
     try {
@@ -587,17 +449,18 @@ export default function UserSettingsPage() {
     <div className="w-full max-w-3xl mx-auto">
       {/* ── Top Profile Card — same shell as Card.tsx / SiteInfoHeader ──────── */}
       <div className={`${cardBase} p-4 mb-6`}>
-        <UserInfoHeader
+        <UserProfileInfoHeader
           profile={profile}
           userInfo={userInfo}
           getCountryNameFromCode={getCountryNameFromCode}
           onEdit={() => setEditPersonalOpen(true)}
+          onProfilePhotoUpdate={handleProfilePhotoUpdate}
         />
       </div>
 
       {/* ── Tabs — same pattern as site profile page ──────────────────────── */}
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
-        {(["user_info", "private"] as ActiveTab[]).map((tab) => (
+        {(["user_info", "security"] as ActiveTab[]).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -606,7 +469,7 @@ export default function UserSettingsPage() {
               activeTab === tab ? "text-gray-900 bg-gray-100" : "text-gray-500"
             }`}
           >
-            {tab === "user_info" ? "User Info" : "Private"}
+            {tab === "user_info" ? "User Info" : "Security"}
           </button>
         ))}
       </div>
@@ -682,13 +545,13 @@ export default function UserSettingsPage() {
       {/* ══════════════════════════════════════════════════════════════════════
           PRIVATE TAB
       ══════════════════════════════════════════════════════════════════════ */}
-      {activeTab === "private" && (
+      {activeTab === "security" && (
         <div className="space-y-6">
           {/* Account & Security */}
-          <UserAccountSecurityForm
+          {/* <UserAccountSecurityForm
             profile={profile}
             shouldShowSetPassword={shouldShowSetPassword}
-          />
+          /> */}
 
           {/* Change / Set Password */}
           <UserPasswordUpdateForm
@@ -698,10 +561,10 @@ export default function UserSettingsPage() {
           />
 
           {/* Notification Preferences */}
-          <UserNotificationSettings
+          {/* <UserNotificationSettings
             notifications={notifications}
             setNotifications={setNotifications}
-          />
+          /> */}
         </div>
       )}
 
