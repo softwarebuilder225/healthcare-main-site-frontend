@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
 import { formatRelativeTime } from "@/utils";
@@ -21,12 +22,23 @@ interface RepostModalProps {
   post: SocialPost;
   /** Called with the reposter's optional comment; should throw on failure */
   onRepost: (content: string) => Promise<void>;
+  /** When true the modal edits an existing repost instead of creating a new one */
+  isEditMode?: boolean;
+  /** Pre-fill the textarea when isEditMode is true */
+  initialContent?: string;
 }
 
-const RepostModal = ({ isOpen, onClose, post, onRepost }: RepostModalProps) => {
+const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, initialContent = "" }: RepostModalProps) => {
   const { user } = useAuth();
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Reset textarea whenever the modal is opened, pre-filling in edit mode
+  useEffect(() => {
+    if (isOpen) {
+      setContent(isEditMode ? initialContent : "");
+    }
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeOrganization =
     typeof window !== "undefined" && localStorage.getItem("active-org")
@@ -66,8 +78,10 @@ const RepostModal = ({ isOpen, onClose, post, onRepost }: RepostModalProps) => {
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
+    // Tiptap emits "<p></p>" for an empty editor — treat that as no comment
+    const isEmpty = !content || content.replace(/<[^>]*>/g, "").trim() === "";
     try {
-      await onRepost(content.trim());
+      await onRepost(isEmpty ? "" : content);
       setContent("");
       onClose();
     } catch (err: any) {
@@ -81,7 +95,7 @@ const RepostModal = ({ isOpen, onClose, post, onRepost }: RepostModalProps) => {
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Repost"
+      title={isEditMode ? "Edit Repost" : "Repost"}
       size="lg"
       disableBackdropClose={isSubmitting}
       disableEscapeClose={isSubmitting}
@@ -97,7 +111,7 @@ const RepostModal = ({ isOpen, onClose, post, onRepost }: RepostModalProps) => {
           />
           <Button
             variant="secondary"
-            title="Post"
+            title={isEditMode ? "Save" : "Post"}
             size="default"
             className="!rounded-full px-6"
             onClick={handleSubmit}
@@ -137,21 +151,13 @@ const RepostModal = ({ isOpen, onClose, post, onRepost }: RepostModalProps) => {
           </div>
         </div>
 
-        {/* Reposter's comment textarea */}
-        <textarea
+        {/* Reposter's comment — rich text editor */}
+        <RichTextEditor
           value={content}
-          onChange={(e) => setContent(e.target.value.slice(0, 3000))}
+          onChange={setContent}
           placeholder="What do you want to talk about?"
-          rows={3}
-          autoFocus
           disabled={isSubmitting}
-          className="w-full text-base text-gray-900 placeholder-gray-400 resize-none focus:outline-none bg-transparent leading-relaxed disabled:opacity-60"
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-              e.preventDefault();
-              handleSubmit();
-            }
-          }}
+          maxLength={3000}
         />
 
         {/* Embedded original post preview */}

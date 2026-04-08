@@ -197,8 +197,6 @@ export const createPost = async (
   try {
     await CreatePostSchema.validate(data);
 
-    console.log("data", data);
-
     // If there is no media, send JSON body (backend expects a JSON model)
     if (!data.media || data.media.length === 0) {
       const payload: any = {

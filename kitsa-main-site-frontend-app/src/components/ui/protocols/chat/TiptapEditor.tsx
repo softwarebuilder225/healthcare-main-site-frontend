@@ -448,16 +448,6 @@ export default function TiptapEditor({
 
       const tr = state.tr.setNodeMarkup(pos, undefined, newAttrs);
       dispatch(tr);
-
-      // Log for debugging
-      console.log(
-        "Setting alignment:",
-        alignment,
-        "at pos:",
-        pos,
-        "attrs:",
-        newAttrs
-      );
     } else {
       // Search up the tree for paragraph or heading
       for (let depth = $from.depth; depth > 0; depth--) {

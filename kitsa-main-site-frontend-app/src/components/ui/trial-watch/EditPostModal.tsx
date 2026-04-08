@@ -11,6 +11,7 @@ import {
   Copy,
   Trash2,
 } from "lucide-react";
+import { renderAsync } from "docx-preview";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
@@ -26,6 +27,134 @@ import KitsaAnnouncementForm, {
   DEFAULT_KITSA_DATA,
 } from "./KitsaAnnouncementForm";
 import { type PostDisplayType } from "./CreatePostModal";
+
+// ── Inline document preview helpers ─────────────────────────────────────────
+const DocxPreview = ({ file }: { file: File }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.innerHTML = "";
+    renderAsync(file, ref.current, undefined, {
+      className: "docx",
+      inWrapper: true,
+      useBase64URL: true,
+      ignoreWidth: true,
+    }).catch((e) => console.error("[EditPostModal] docx-preview:", e));
+  }, [file]);
+  return <div ref={ref} className="w-full h-full overflow-auto bg-white" />;
+};
+
+const PdfPreview = ({ file }: { file: File }) => {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  if (!url) return null;
+  return <iframe src={url} className="w-full h-full border-0" title={file.name} />;
+};
+
+const UrlPdfPreview = ({ url }: { url: string }) => (
+  <iframe src={url} className="w-full h-full border-0" title="document" />
+);
+
+const UrlDocxPreview = ({ url }: { url: string }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.innerHTML = "";
+    setError(false);
+    fetch(url)
+      .then((res) => res.blob())
+      .then((blob) =>
+        renderAsync(blob, ref.current!, undefined, {
+          className: "docx",
+          inWrapper: true,
+          useBase64URL: true,
+          ignoreWidth: true,
+        })
+      )
+      .catch((e) => {
+        console.error("[EditPostModal] url-docx-preview:", e);
+        setError(true);
+      });
+  }, [url]);
+  if (error) return (
+    <div className="flex flex-col items-center gap-3 text-gray-500">
+      <FileText className="w-16 h-16 text-gray-300" />
+      <span className="text-sm font-medium">DOCX</span>
+      <span className="text-xs text-gray-400">(Preview not available for this file type)</span>
+    </div>
+  );
+  return <div ref={ref} className="w-full h-full overflow-auto bg-white" />;
+};
+
+// ── Thumbnail tile for the right-hand strip ─────────────────────────────────
+const StagedThumbnail = ({ item }: { item: StagedItem }) => {
+  if (item.kind === "existing") {
+    const { media_type, media_url } = item.media;
+    if (media_type === "image") {
+      return <img src={media_url} alt="" className="w-full h-full object-cover" />;
+    }
+    if (media_type === "video") {
+      return (
+        <div className="relative w-full h-full bg-black">
+          <video src={media_url} className="w-full h-full object-contain" muted playsInline preload="metadata" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-black/55 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white ml-0.5" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    const isPdf = media_type === "pdf";
+    const bg = isPdf ? "bg-red-500" : "bg-blue-600";
+    const ext = media_type.toUpperCase();
+    return (
+      <div className={`w-full h-full ${bg} flex flex-col items-center justify-center gap-1.5 p-2`}>
+        <FileText className="w-7 h-7 text-white/90 flex-shrink-0" />
+        <span className="text-[10px] font-bold tracking-widest text-white bg-white/20 px-1.5 py-0.5 rounded">{ext}</span>
+      </div>
+    );
+  }
+
+  // kind === "new"
+  const { file, preview } = item;
+  if (file.type.startsWith("image/") && preview) {
+    return <img src={preview} alt="" className="w-full h-full object-cover" />;
+  }
+  if (file.type.startsWith("video/") && preview) {
+    return (
+      <div className="relative w-full h-full bg-black">
+        <video src={preview} className="w-full h-full object-contain" muted playsInline preload="metadata" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-black/55 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white ml-0.5" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const ext = (file.name.split(".").pop() ?? "file").toUpperCase();
+  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  const isWord =
+    file.name.toLowerCase().endsWith(".docx") ||
+    file.name.toLowerCase().endsWith(".doc") ||
+    file.type.includes("wordprocessingml") ||
+    file.type.includes("msword");
+  const bg = isPdf ? "bg-red-500" : isWord ? "bg-blue-600" : "bg-slate-500";
+  const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+  return (
+    <div className={`w-full h-full ${bg} flex flex-col items-center justify-center gap-1.5 p-2`}>
+      <FileText className="w-7 h-7 text-white/90 flex-shrink-0" />
+      <span className="text-[10px] font-bold tracking-widest text-white bg-white/20 px-1.5 py-0.5 rounded">{ext}</span>
+      <span className="text-[9px] text-white/75 text-center leading-tight line-clamp-2 w-full">{nameWithoutExt}</span>
+    </div>
+  );
+};
 
 interface ExistingMedia {
   media_id: number;
@@ -375,11 +504,6 @@ const EditPostModal = ({
           }
         : undefined;
 
-      console.log("isStructured:", isStructured);
-      console.log("currentPostType:", currentPostType);
-      console.log("currentStructuredData:", currentStructuredData);
-      console.log("postMetadata:", postMetadata);
-
       await editPost({
         post_uq_id: postUqId,
         content: postContent,
@@ -682,27 +806,41 @@ const EditPostModal = ({
                 {(() => {
                   const item = stagedItems[selectedMediaIndex];
                   if (!item) return null;
-                  const preview = item.kind === "existing" ? item.media.media_url : item.preview;
-                  const isVideo = item.kind === "existing"
-                    ? item.media.media_type === "video"
-                    : item.file.type.startsWith("video/");
-                  const isDoc = item.kind === "existing"
-                    ? item.media.media_type !== "image" && item.media.media_type !== "video"
-                    : !item.file.type.startsWith("image/") && !item.file.type.startsWith("video/");
-                  const name = item.kind === "existing"
-                    ? item.media.media_type.toUpperCase()
-                    : item.file.name;
-                  if (preview && !isDoc) {
-                    return isVideo ? (
-                      <video key={selectedMediaIndex} src={preview} controls className="max-w-full max-h-full rounded-lg shadow-md" />
-                    ) : (
-                      <img key={selectedMediaIndex} src={preview} alt="" className="max-w-full max-h-full object-contain rounded-lg shadow-md" />
-                    );
+
+                  if (item.kind === "existing") {
+                    const { media_type, media_url, alt_text } = item.media;
+                    if (media_type === "video") {
+                      return <video key={selectedMediaIndex} src={media_url} controls className="max-w-full max-h-full rounded-lg shadow-md" />;
+                    }
+                    if (media_type === "image") {
+                      return <img key={selectedMediaIndex} src={media_url} alt={alt_text || ""} className="max-w-full max-h-full object-contain rounded-lg shadow-md" />;
+                    }
+                    if (media_type === "pdf") {
+                      // PDFs can be rendered inline in an iframe
+                      return <UrlPdfPreview key={selectedMediaIndex} url={media_url} />;
+                    }
+                    // document (docx, etc.) — fetch the remote file and render via docx-preview
+                    return <UrlDocxPreview key={selectedMediaIndex} url={media_url} />;
                   }
+
+                  // kind === "new"
+                  const { file, preview } = item;
+                  if (file.type.startsWith("video/") && preview) {
+                    return <video key={selectedMediaIndex} src={preview} controls className="max-w-full max-h-full rounded-lg shadow-md" />;
+                  }
+                  if (file.type.startsWith("image/") && preview) {
+                    return <img key={selectedMediaIndex} src={preview} alt="" className="max-w-full max-h-full object-contain rounded-lg shadow-md" />;
+                  }
+                  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+                  const isDocx =
+                    file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+                    file.name.toLowerCase().endsWith(".docx");
+                  if (isPdf) return <PdfPreview key={selectedMediaIndex} file={file} />;
+                  if (isDocx) return <DocxPreview key={selectedMediaIndex} file={file} />;
                   return (
                     <div className="flex flex-col items-center gap-3 text-gray-500">
                       <FileText className="w-16 h-16 text-gray-300" />
-                      <span className="text-sm font-medium">{name}</span>
+                      <span className="text-sm font-medium">{file.name}</span>
                     </div>
                   );
                 })()}
@@ -721,7 +859,6 @@ const EditPostModal = ({
               {/* Thumbnails */}
               <div className="flex-1 overflow-y-auto px-3 space-y-2">
                 {stagedItems.map((item, i) => {
-                  const preview = item.kind === "existing" ? item.media.media_url : item.preview;
                   return (
                     <button
                       key={i}
@@ -733,13 +870,7 @@ const EditPostModal = ({
                           : "border-transparent hover:border-gray-300"
                       }`}
                     >
-                      {preview ? (
-                        <img src={preview} alt="" className="w-full h-full object-contain" />
-                      ) : (
-                        <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                          <FileText className="w-5 h-5 text-gray-400" />
-                        </div>
-                      )}
+                      <StagedThumbnail item={item} />
                       {/* Badge: "saved" for existing, nothing extra for new */}
                       {item.kind === "existing" && (
                         <span className="absolute top-1 right-1 text-[9px] text-white bg-green-600/80 rounded px-1 leading-tight">saved</span>
