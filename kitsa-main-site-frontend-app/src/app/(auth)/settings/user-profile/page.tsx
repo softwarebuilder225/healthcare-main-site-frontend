@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Icon } from "@iconify/react";
 import {
+  EnvironmentOutlined,
+  DownOutlined,
+  RightOutlined,
   CheckOutlined,
   CloseOutlined,
   EyeOutlined,
@@ -14,26 +16,13 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { CountrySelect } from "@/components/ui/CountrySelect";
-import ChipItems from "@/components/ui/ChipItems";
-import Table from "@/components/ui/table/Table";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
-import {
-  getUserInfoProfile,
-  mockUserInfoProfile,
-} from "@/app/api/profiles/user";
 import { PersonalInfoFormData, Profile } from "@/types/user";
-import { UserInfoProfile } from "@/types/user-profile";
-import {
-  getCountryOptions,
-  getCountryName,
-  validateEmail,
-  getInitials,
-} from "@/utils";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+import { getCountryOptions, getCountryName, validateEmail } from "@/utils";
+import ContactInfo from "@/components/ui/profile/ContactInfo";
 
 type FormValidationErrors = {
   [K in keyof PersonalInfoFormData]: { error: boolean; message: string };
@@ -42,10 +31,6 @@ type FormValidationErrors = {
 type FormTouchedFields = {
   [K in keyof PersonalInfoFormData]: boolean;
 };
-
-type ActiveTab = "user_info" | "private";
-
-// ─── Constants ────────────────────────────────────────────────────────────────
 
 const initialProfile: PersonalInfoFormData = {
   name: "",
@@ -92,445 +77,431 @@ const initialTouched: FormTouchedFields = {
   country: false,
 };
 
-// ─── UserInfoHeader (inline, mirrors SiteInfoHeader pattern) ─────────────────
-
-type UserInfoHeaderProps = {
-  profile: PersonalInfoFormData;
-  userInfo: UserInfoProfile;
-  getCountryNameFromCode: (code: string | null | undefined) => string;
-  onEdit: () => void;
-};
-
-function UserInfoHeader({
-  profile,
-  userInfo,
-  getCountryNameFromCode,
-  onEdit,
-}: UserInfoHeaderProps) {
-  const { online_presence } = userInfo;
-
-  const locationParts = [
-    profile.city,
-    profile.state,
-    getCountryNameFromCode(profile.country),
-  ].filter(Boolean);
-  const location = locationParts.join(", ");
-
-  const initials = getInitials(profile.name || "?");
-
-  return (
-    <div className="flex items-start gap-4">
-      {/* Avatar */}
-      <div className="relative flex-shrink-0">
-        {profile.profile_photo_medium_url ? (
-          <img
-            src={profile.profile_photo_medium_url}
-            alt={profile.name}
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover"
-          />
-        ) : (
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#3B82F6] flex items-center justify-center text-white text-xl font-semibold select-none">
-            {initials}
-          </div>
-        )}
-        <button
-          type="button"
-          className="absolute -bottom-1 -right-1 bg-white border border-gray-200 rounded-full p-1 shadow-sm hover:bg-gray-50 transition-colors"
-          aria-label="Change profile photo"
-        >
-          <Icon icon="tabler:camera" className="w-3 h-3 text-gray-500" />
-        </button>
-      </div>
-
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-bold text-[#101828] truncate">
-              {profile.name || "—"}
-            </h2>
-            {userInfo.job_title && (
-              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                {userInfo.job_title}
-              </p>
-            )}
-            {location && (
-              <div className="flex items-center gap-1 mt-1 text-xs text-gray-500">
-                <Icon icon="tabler:map-pin" className="w-3 h-3 flex-shrink-0" />
-                <span>{location}</span>
-              </div>
-            )}
-          </div>
-          {/* Edit pencil */}
-          <button
-            type="button"
-            onClick={onEdit}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded flex-shrink-0"
-            aria-label="Edit profile"
-          >
-            <Icon icon="tabler:edit" className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Contact */}
-        <div className="mt-2 flex flex-col gap-1">
-          {profile.phone_primary && (
-            <a
-              href={`tel:${profile.phone_primary}`}
-              className="flex items-center gap-1.5 text-xs text-[#3B82F6] hover:underline w-fit"
-            >
-              <Icon icon="tabler:phone" className="w-3 h-3 flex-shrink-0" />
-              <span>{profile.phone_primary}</span>
-            </a>
-          )}
-          {profile.email && (
-            <a
-              href={`mailto:${profile.email}`}
-              className="flex items-center gap-1.5 text-xs text-[#3B82F6] hover:underline w-fit"
-            >
-              <Icon icon="tabler:mail" className="w-3 h-3 flex-shrink-0" />
-              <span className="truncate">{profile.email}</span>
-            </a>
-          )}
-          {online_presence?.website && (
-            <a
-              href={`https://${online_presence.website}`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1.5 text-xs text-[#3B82F6] hover:underline w-fit"
-            >
-              <Icon icon="tabler:world" className="w-3 h-3 flex-shrink-0" />
-              <span className="truncate">{online_presence.website}</span>
-            </a>
-          )}
-        </div>
-
-        {/* Social icons */}
-        {(online_presence?.linkedin || online_presence?.twitter) && (
-          <div className="flex items-center gap-3 mt-2">
-            {online_presence?.linkedin && (
-              <a
-                href={`https://${online_presence.linkedin}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#3B82F6] hover:text-[#2563EB] transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Icon icon="tabler:brand-linkedin" className="w-4 h-4" />
-              </a>
-            )}
-            {online_presence?.twitter && (
-              <a
-                href={`https://twitter.com/${online_presence.twitter.replace(
-                  "@",
-                  ""
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#3B82F6] hover:text-[#2563EB] transition-colors"
-                aria-label="Twitter"
-              >
-                <Icon icon="tabler:brand-twitter" className="w-4 h-4" />
-              </a>
-            )}
-          </div>
-        )}
-
-        {/* View Public Profile */}
-        <div className="mt-3">
-          <button
-            type="button"
-            className="flex items-center gap-1.5 text-xs border border-gray-300 rounded-full px-3 py-1.5 text-gray-600 hover:bg-gray-50 transition-colors"
-          >
-            <Icon icon="tabler:external-link" className="w-3 h-3" />
-            View Public Profile
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Small reusable helpers ───────────────────────────────────────────────────
-
-/** Section card consistent with the site profile page pattern */
-function SectionCard({
-  icon,
-  title,
-  onEdit,
-  children,
-  className = "",
-}: {
-  icon: string;
-  title: string;
-  onEdit?: () => void;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <MainCard
-      className={`p-4 ${className}`}
-      border={true}
-      boxShadow={true}
-      rounded="rounded-lg"
-    >
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Icon icon={icon} className="w-4 h-4 text-[#133882]" />
-          <h2 className="text-base font-medium text-[#133882]">{title}</h2>
-        </div>
-        {onEdit && (
-          <button
-            type="button"
-            onClick={onEdit}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded"
-            aria-label={`Edit ${title}`}
-          >
-            <Icon icon="tabler:edit" className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-      {children}
-    </MainCard>
-  );
-}
-
-const Divider = () => <div className="border-t border-gray-100 my-3" />;
-
-function Toggle({
-  checked,
-  onChange,
-}: {
-  checked: boolean;
-  onChange: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onChange}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-        checked ? "bg-[#3B82F6]" : "bg-gray-300"
-      }`}
-    >
-      <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-          checked ? "translate-x-6" : "translate-x-1"
-        }`}
-      />
-    </button>
-  );
-}
-
-function Req({ met, label }: { met: boolean; label: string }) {
-  return (
-    <li className="flex items-center gap-2">
-      {met ? (
-        <CheckOutlined className="text-[#475569] flex-shrink-0" />
-      ) : (
-        <CloseOutlined className="text-red-500 flex-shrink-0" />
-      )}
-      <span className="text-xs">{label}</span>
-    </li>
-  );
-}
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
 export default function UserSettingsPage() {
   const { user, updateUser } = useAuth();
 
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<ActiveTab>("user_info");
-
-  // Profile & extended info
-  const [profile, setProfile] = useState(initialProfile);
-  const [userInfo, setUserInfo] =
-    useState<UserInfoProfile>(mockUserInfoProfile);
   const [editMode, setEditMode] = useState(false);
+  const [profile, setProfile] = useState(initialProfile);
+  const [showAddress, setShowAddress] = useState(false);
   const [isProfileUpdating, setIsProfileUpdating] = useState(false);
 
-  // Form
+  // Form data and validation states
   const [formData, setFormData] =
     useState<PersonalInfoFormData>(initialProfile);
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
-  // Password
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isPasswordUpdating, setIsPasswordUpdating] = useState(false);
+
+  // Password visibility states
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Notifications (mock)
-  const [notifications, setNotifications] = useState({
-    email_trial_invitations: true,
-    weekly_digest: true,
-    push_messages: false,
-    protocol_updates: true,
-  });
+  // Message state
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
-  const hasFetchedProfile = useRef(false);
-  const shouldShowSetPassword =
-    user?.has_password === false && user?.provider === "google";
-
-  const countryOptions = useMemo(() => getCountryOptions(), []);
-
+  // Calculate dynamic date limits based on age constraints
   const { minDate, maxDate } = useMemo(() => {
     const today = new Date();
+
+    // Max date: 18 years ago (for minimum age requirement)
+    const maxDate = new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
+
+    // Min date: 120 years ago (for maximum age limit)
+    const minDate = new Date(
+      today.getFullYear() - 120,
+      today.getMonth(),
+      today.getDate()
+    );
+
     return {
-      maxDate: new Date(
-        today.getFullYear() - 18,
-        today.getMonth(),
-        today.getDate()
-      )
-        .toISOString()
-        .split("T")[0],
-      minDate: new Date(
-        today.getFullYear() - 120,
-        today.getMonth(),
-        today.getDate()
-      )
-        .toISOString()
-        .split("T")[0],
+      minDate: minDate.toISOString().split("T")[0],
+      maxDate: maxDate.toISOString().split("T")[0],
     };
   }, []);
 
-  const getCountryNameFromCode = (code: string | null | undefined) =>
-    getCountryName(code, countryOptions);
+  // Track if we've already fetched the user profile to prevent duplicate calls
+  const hasFetchedProfile = useRef(false);
 
-  // ── Validation ───────────────────────────────────────────────────────────
+  // Determine if user should see "Set Password" instead of "Change Password"
+  const shouldShowSetPassword =
+    user?.has_password === false && user?.provider === "google";
 
-  const validatePhone = (phone: string) =>
-    !phone || /^(\+)?\d{1,17}$/.test(phone);
-  const validateCountry = (country: string) =>
-    !country || /^[A-Z]{3}$/.test(country.toUpperCase());
+  // Get country options and conversion functions
+  const countryOptions = useMemo(() => {
+    return getCountryOptions();
+  }, []);
 
-  const validateField = (field: keyof FormValidationErrors, value: string) => {
-    const setError = (msg: string) =>
-      setErrors((prev) => ({
-        ...prev,
-        [field]: { error: !!msg, message: msg },
-      }));
+  // Helper function to get country name from 3-letter code
+  const getCountryNameFromCode = (
+    countryCode: string | null | undefined
+  ): string => {
+    return getCountryName(countryCode, countryOptions);
+  };
 
-    switch (field) {
-      case "name":
-        if (!value.trim()) return setError("Full Name is required");
-        if (value.trim().length < 2)
-          return setError("Name must be at least 2 characters");
-        if (!/^[a-zA-Z\s'-]+$/.test(value))
-          return setError(
-            "Name can only contain letters, spaces, hyphens, and apostrophes"
-          );
-        return setError("");
-      case "email":
-        if (!value.trim()) return setError("Email is required");
-        if (!validateEmail(value))
-          return setError("Must be a valid email address");
-        return setError("");
-      case "phone_primary":
-        return setError(
-          validatePhone(value)
-            ? ""
-            : "Phone must start with optional + and contain 1-17 digits"
-        );
-      case "country":
-        return setError(
-          validateCountry(value)
-            ? ""
-            : "Country must be a valid 3-letter ISO code"
-        );
-      default:
-        return setError("");
+  // Clear messages when user interacts with forms
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
     }
   };
 
+  // Validate phone format
+  const validatePhone = (phone: string): boolean => {
+    if (!phone) return true; // Optional field
+    return /^(\+)?\d{1,17}$/.test(phone);
+  };
+
+  // Validate country format
+  const validateCountry = (country: string): boolean => {
+    if (!country) return false; // Required field
+    return /^[A-Z]{3}$/.test(country.toUpperCase());
+  };
+
+  const validateField = (
+    field: keyof FormValidationErrors,
+    value: string
+  ): void => {
+    switch (field) {
+      case "name":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            name: { error: true, message: "Full Name is required" },
+          }));
+        } else if (value.trim().length < 2) {
+          setErrors((prev) => ({
+            ...prev,
+            name: {
+              error: true,
+              message: "Name must be at least 2 characters",
+            },
+          }));
+        } else if (!/^[a-zA-Z\s'-]+$/.test(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            name: {
+              error: true,
+              message:
+                "Name can only contain letters, spaces, hyphens, and apostrophes",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            name: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "email":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: true, message: "Email is required" },
+          }));
+        } else if (!validateEmail(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Must be a valid email address",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "date_of_birth":
+        if (!value.trim()) {
+          // Date of Birth is optional, so no error if empty
+          setErrors((prev) => ({
+            ...prev,
+            date_of_birth: { error: false, message: "" },
+          }));
+        } else {
+          // Parse the date value (YYYY-MM-DD format from date input)
+          const dateParts = value.split("-");
+          if (dateParts.length !== 3) {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: {
+                error: true,
+                message: "Please enter a valid date",
+              },
+            }));
+            return;
+          }
+
+          const year = parseInt(dateParts[0]);
+          const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+          const day = parseInt(dateParts[2]);
+
+          const selectedDate = new Date(year, month, day);
+          const today = new Date();
+
+          // Check if date is in the future
+          if (selectedDate > today) {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: {
+                error: true,
+                message: "Date of birth cannot be in the future",
+              },
+            }));
+          } else {
+            // Calculate age more precisely
+            let age = today.getFullYear() - selectedDate.getFullYear();
+            const monthDifference = today.getMonth() - selectedDate.getMonth();
+
+            // Adjust age if birthday hasn't occurred this year
+            if (
+              monthDifference < 0 ||
+              (monthDifference === 0 &&
+                today.getDate() < selectedDate.getDate())
+            ) {
+              age--;
+            }
+
+            // Check if age is reasonable (not older than 120)
+            if (age > 120) {
+              setErrors((prev) => ({
+                ...prev,
+                date_of_birth: {
+                  error: true,
+                  message: "Please enter a valid date of birth",
+                },
+              }));
+            } else {
+              setErrors((prev) => ({
+                ...prev,
+                date_of_birth: { error: false, message: "" },
+              }));
+            }
+          }
+        }
+        break;
+
+      case "country":
+        if (!value.trim()) {
+          // Country is optional, so no error if empty
+          setErrors((prev) => ({
+            ...prev,
+            country: { error: false, message: "" },
+          }));
+        } else if (!validateCountry(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            country: {
+              error: true,
+              message:
+                "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            country: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "phone_primary":
+        if (value && !validatePhone(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            phone_primary: {
+              error: true,
+              message:
+                "Phone must start with optional + and contain 1-17 digits",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            phone_primary: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      default:
+        // For fields without specific validation (company_name, address fields)
+        setErrors((prev) => ({
+          ...prev,
+          [field]: { error: false, message: "" },
+        }));
+        break;
+    }
+  };
+
+  // Simplified validateFields function
   const validateFields = (): boolean => {
-    (Object.keys(formData) as (keyof FormValidationErrors)[]).forEach((f) =>
-      validateField(f, formData[f])
-    );
-    return (
+    // Validate each field
+    const fieldsToValidate = Object.keys(
+      formData
+    ) as (keyof FormValidationErrors)[];
+
+    fieldsToValidate.forEach((field) => {
+      validateField(field, formData[field]);
+    });
+
+    // Check if form is valid based on current values
+    const nameValid =
       Boolean(formData.name.trim()) &&
       formData.name.trim().length >= 2 &&
-      /^[a-zA-Z\s'-]+$/.test(formData.name) &&
-      Boolean(formData.email.trim()) &&
-      validateEmail(formData.email) &&
-      validatePhone(formData.phone_primary) &&
-      validateCountry(formData.country)
+      /^[a-zA-Z\s'-]+$/.test(formData.name);
+
+    const emailValid =
+      Boolean(formData.email.trim()) && validateEmail(formData.email);
+
+    const dateOfBirthValid =
+      !formData.date_of_birth.trim() ||
+      (() => {
+        const dateParts = formData.date_of_birth.split("-");
+        if (dateParts.length !== 3) {
+          return false;
+        }
+        const year = parseInt(dateParts[0]);
+        const month = parseInt(dateParts[1]) - 1;
+        const day = parseInt(dateParts[2]);
+        const selectedDate = new Date(year, month, day);
+        const today = new Date();
+        if (selectedDate > today) {
+          return false;
+        }
+        let age = today.getFullYear() - selectedDate.getFullYear();
+        const monthDifference = today.getMonth() - selectedDate.getMonth();
+        if (
+          monthDifference < 0 ||
+          (monthDifference === 0 && today.getDate() < selectedDate.getDate())
+        ) {
+          age--;
+        }
+        return age <= 120;
+      })();
+
+    const countryValid =
+      !formData.country.trim() || validateCountry(formData.country);
+
+    const phoneValid =
+      !formData.phone_primary || validatePhone(formData.phone_primary);
+
+    return (
+      nameValid && emailValid && dateOfBirthValid && countryValid && phoneValid
     );
   };
 
-  const handleBlur = (field: keyof FormTouchedFields) => {
+  // Handle input blur
+  const handleBlur = (field: keyof FormTouchedFields): void => {
     setTouched((prev) => ({ ...prev, [field]: true }));
     validateField(field as keyof FormValidationErrors, formData[field]);
   };
 
-  const handleChange = (field: keyof PersonalInfoFormData, value: string) => {
-    const transformed =
+  // Handle input change
+  const handleChange = (
+    field: keyof PersonalInfoFormData,
+    value: string
+  ): void => {
+    // Transform country to uppercase if it's the country field
+    const transformedValue =
       field === "country" && value ? value.toUpperCase() : value;
-    setFormData((prev) => ({ ...prev, [field]: transformed }));
-    if (["name", "email"].includes(field) || touched[field]) {
-      setTouched((prev) => ({ ...prev, [field]: true }));
-      validateField(field as keyof FormValidationErrors, transformed);
+
+    setFormData((prev) => ({ ...prev, [field]: transformedValue }));
+
+    // Clear any existing messages when user starts typing
+    clearMessage();
+
+    // For required fields, validate immediately to provide instant feedback
+    const requiredFields = ["name", "email"];
+    if (requiredFields.includes(field) || touched[field]) {
+      // Mark the field as touched so error messages can display
+      if (requiredFields.includes(field)) {
+        setTouched((prev) => ({ ...prev, [field]: true }));
+      }
+      validateField(field as keyof FormValidationErrors, transformedValue);
     }
   };
 
-  const hasFormChanges = () =>
-    Object.keys(formData).some(
-      (k) =>
-        (formData[k as keyof PersonalInfoFormData] || "") !==
-        (profile[k as keyof PersonalInfoFormData] || "")
-    );
-
-  // ── Effects ──────────────────────────────────────────────────────────────
+  // Check if form has changes
+  const hasFormChanges = (): boolean => {
+    return Object.keys(formData).some((key) => {
+      const field = key as keyof PersonalInfoFormData;
+      return (formData[field] || "") !== (profile[field] || "");
+    });
+  };
 
   useEffect(() => {
-    if (profile)
+    if (profile) {
       updateUser({
         ...user,
         name: profile.name,
         image: profile.profile_photo_medium_url,
       });
+    }
   }, [profile]);
 
+  // Optimized effect - only depends on user.id and tracks if already fetched
   useEffect(() => {
     const fetchData = async () => {
+      // Only fetch if we have a user ID and haven't fetched before
       if (user?.id && !hasFetchedProfile.current) {
         setLoading(true);
-        hasFetchedProfile.current = true;
+        hasFetchedProfile.current = true; // Mark as fetched to prevent duplicate calls
+
         try {
           await fetchUser();
-          const info = await getUserInfoProfile({ user_id: user.id });
-          setUserInfo(info);
         } catch (error) {
-          console.error("Error initializing data:", error);
-          hasFetchedProfile.current = false;
+          console.log("Error initializing data: " + error);
+          hasFetchedProfile.current = false; // Reset on error to allow retry
         } finally {
           setLoading(false);
         }
       } else if (!user?.id) {
+        // Reset if user is logged out
         hasFetchedProfile.current = false;
         setProfile(initialProfile);
         setLoading(false);
       }
     };
+
     fetchData();
-  }, [user?.id]);
+  }, [user?.id]); // Only depend on user ID, not the entire user object
 
   const fetchUser = async () => {
     if (user?.id) {
       try {
-        const responseData = await getUserProfile({ user_id: user.id });
-        setProfile({ ...user, ...responseData });
+        const responseData = await getUserProfile({ user_id: user?.id });
+        const updatedProfile = { ...user, ...responseData };
+        setProfile(updatedProfile);
       } catch (err: any) {
-        showErrorToast(err?.message || "Failed to fetch user profile.");
-        throw err;
+        const errorMessage =
+          err?.message ||
+          "Failed to fetch user profile. Please refresh the page to try again.";
+        setMessage(errorMessage);
+        setMessageType("error");
+        throw err; // Re-throw to handle in the calling effect
       }
     }
   };
 
+  // Keep form in sync with profile when not editing
   useEffect(() => {
     if (!editMode) {
       setFormData({
@@ -552,10 +523,11 @@ export default function UserSettingsPage() {
     }
   }, [profile, editMode]);
 
-  // ── Handlers ─────────────────────────────────────────────────────────────
-
+  // Enter edit mode: initialize form with profile
   const handleEditToggle = () => {
+    clearMessage(); // Clear any existing messages
     setEditMode(true);
+    setShowAddress(true);
     setFormData({
       name: profile.name || "",
       email: profile.email || "",
@@ -574,26 +546,65 @@ export default function UserSettingsPage() {
     setTouched(initialTouched);
   };
 
+  // Cancel edit: discard changes
   const handleCancelEdit = () => {
+    clearMessage(); // Clear any existing messages
     setEditMode(false);
+    setShowAddress(false);
+    setFormData({
+      name: profile.name || "",
+      email: profile.email || "",
+      profile_photo_medium_url: profile.profile_photo_medium_url || "",
+      company_name: profile.company_name || "",
+      date_of_birth: profile.date_of_birth || "",
+      phone_primary: profile.phone_primary || "",
+      address_line1: profile.address_line1 || "",
+      address_line2: profile.address_line2 || "",
+      city: profile.city || "",
+      state: profile.state || "",
+      postal_code: profile.postal_code || "",
+      country: profile.country || "",
+    });
+    setErrors(initialErrors);
+    setTouched(initialTouched);
   };
 
+  // Save: update profile and exit edit mode
   const handleSavePersonalInfo = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
-    const allTouched = Object.keys(formData).reduce(
-      (acc, key) => ({ ...acc, [key]: true }),
+
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
+
+    // Mark all fields as touched
+    const allTouched: FormTouchedFields = Object.keys(formData).reduce(
+      (acc, key) => ({
+        ...acc,
+        [key]: true,
+      }),
       {} as FormTouchedFields
     );
     setTouched(allTouched);
-    if (!validateFields()) return;
+
+    // Validate all fields
+    const isValid = validateFields();
+
+    if (!isValid) {
+      setMessage("Please correct the errors below and try again.");
+      setMessageType("error");
+      return;
+    }
 
     try {
       setIsProfileUpdating(true);
+      clearMessage(); // Clear any existing messages
+
       if (user?.id) {
         await updateUserProfile({
-          user_id: user.id,
+          user_id: user?.id,
           name: formData.name,
           email: formData.email,
           company_name: formData.company_name || "",
@@ -606,81 +617,276 @@ export default function UserSettingsPage() {
           postal_code: formData.postal_code || "",
           country: formData.country || null,
         });
-        setProfile((prev) => ({ ...prev, ...formData }));
+
+        setProfile((prev) => ({
+          ...prev,
+          ...formData,
+        }));
+
         setEditMode(false);
-        showSuccessToast("Profile updated successfully!");
+        setShowAddress(false);
+
+        setMessage("Profile updated successfully!");
+        setMessageType("success");
+
+        // Clear success message after 3 seconds
+        setTimeout(() => {
+          clearMessage();
+        }, 3000);
       }
     } catch (err: any) {
-      showErrorToast(
-        err?.message || "Failed to update profile. Please try again."
-      );
+      let errorMessage =
+        err.message || "Failed to update profile. Please try again.";
+
+      setMessage(errorMessage);
+      setMessageType("error");
     } finally {
       setIsProfileUpdating(false);
     }
   };
 
-  const handlePasswordInputChange = (
-    field: "current" | "new" | "confirm",
-    value: string
-  ) => {
-    if (field === "current") setCurrentPassword(value);
-    else if (field === "new") setNewPassword(value);
-    else setConfirmPassword(value);
-  };
-
   const handleUpdatePassword = async () => {
-    if (!user?.id) return;
-    try {
-      setIsPasswordUpdating(true);
-      await changePassword({
-        current_password: currentPassword,
-        new_password: newPassword,
-      });
-      showSuccessToast("Password updated successfully!");
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-    } catch (err: any) {
-      showErrorToast(
-        err?.message || "Failed to update password. Please try again."
-      );
-    } finally {
-      setIsPasswordUpdating(false);
+    if (user?.id) {
+      try {
+        setIsPasswordUpdating(true);
+        clearMessage(); // Clear any existing messages
+
+        await changePassword({
+          current_password: currentPassword,
+          new_password: newPassword,
+        });
+
+        setMessage("Password updated successfully!");
+        setMessageType("success");
+
+        // Clear password fields after successful update
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+
+        // Clear success message after 3 seconds
+        setTimeout(() => {
+          clearMessage();
+        }, 3000);
+      } catch (err: any) {
+        let errorMessage =
+          err.message || "Failed to update password. Please try again.";
+
+        setMessage(errorMessage);
+        setMessageType("error");
+      } finally {
+        setIsPasswordUpdating(false);
+      }
     }
   };
 
   const handleSetPassword = async () => {
-    if (!user?.id) return;
-    try {
-      setIsPasswordUpdating(true);
-      await setPassword({ new_password: newPassword });
-      showSuccessToast(
-        "Password set successfully! You can now login with email and password."
-      );
-      setNewPassword("");
-      setConfirmPassword("");
-      updateUser({ has_password: true });
-    } catch (err: any) {
-      showErrorToast(
-        err?.message || "Failed to set password. Please try again."
-      );
-    } finally {
-      setIsPasswordUpdating(false);
+    if (user?.id) {
+      try {
+        setIsPasswordUpdating(true);
+        clearMessage(); // Clear any existing messages
+
+        await setPassword({
+          new_password: newPassword,
+        });
+
+        setMessage(
+          "Password set successfully! You can now login with email and password."
+        );
+        setMessageType("success");
+
+        // Clear password fields after successful update
+        setNewPassword("");
+        setConfirmPassword("");
+        updateUser({ has_password: true });
+
+        // Clear success message after 5 seconds (longer for this important message)
+        setTimeout(() => {
+          clearMessage();
+        }, 5000);
+      } catch (err: any) {
+        let errorMessage = "Failed to set password. Please try again.";
+
+        if (err?.message) {
+          if (err.message.toLowerCase().includes("network")) {
+            errorMessage =
+              "Network error. Please check your connection and try again.";
+          } else {
+            errorMessage = err.message;
+          }
+        }
+
+        setMessage(errorMessage);
+        setMessageType("error");
+      } finally {
+        setIsPasswordUpdating(false);
+      }
     }
   };
 
+  // Handle password form submission (when Enter is pressed)
   const handlePasswordFormSubmit = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
+
+    // Only submit if all requirements are met
     if (allRequirementsMet && !isPasswordUpdating) {
-      shouldShowSetPassword
-        ? await handleSetPassword()
-        : await handleUpdatePassword();
+      if (shouldShowSetPassword) {
+        await handleSetPassword();
+      } else {
+        await handleUpdatePassword();
+      }
     }
   };
 
-  // ── Password requirements ─────────────────────────────────────────────────
+  // Handle input changes for password fields to clear messages
+  const handlePasswordInputChange = (
+    field: "current" | "new" | "confirm",
+    value: string
+  ) => {
+    clearMessage(); // Clear messages when user starts typing
+
+    switch (field) {
+      case "current":
+        setCurrentPassword(value);
+        break;
+      case "new":
+        setNewPassword(value);
+        break;
+      case "confirm":
+        setConfirmPassword(value);
+        break;
+    }
+  };
+
+  // Address info section
+  const AddressInfo = editMode ? (
+    <div className="grid grid-cols-1 gap-4 mt-4">
+      <div className="flex flex-col gap-4">
+        <TextField
+          label="Address Line 1"
+          fullWidth
+          showCounter={true}
+          maxLength={150}
+          value={formData.address_line1}
+          onChange={(e) => handleChange("address_line1", e.target.value)}
+          onBlur={() => handleBlur("address_line1")}
+          error={touched.address_line1 && errors.address_line1.error}
+          helperText={touched.address_line1 ? errors.address_line1.message : ""}
+        />
+        <TextField
+          label="Address Line 2"
+          fullWidth
+          showCounter={true}
+          maxLength={150}
+          value={formData.address_line2}
+          onChange={(e) => handleChange("address_line2", e.target.value)}
+          onBlur={() => handleBlur("address_line2")}
+          error={touched.address_line2 && errors.address_line2.error}
+          helperText={touched.address_line2 ? errors.address_line2.message : ""}
+        />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <TextField
+          label="City"
+          fullWidth
+          showCounter={true}
+          maxLength={50}
+          value={formData.city}
+          onChange={(e) => handleChange("city", e.target.value)}
+          onBlur={() => handleBlur("city")}
+          error={touched.city && errors.city.error}
+          helperText={touched.city ? errors.city.message : ""}
+        />
+        <TextField
+          label="State"
+          fullWidth
+          showCounter={true}
+          maxLength={50}
+          value={formData.state}
+          onChange={(e) => handleChange("state", e.target.value)}
+          onBlur={() => handleBlur("state")}
+          error={touched.state && errors.state.error}
+          helperText={touched.state ? errors.state.message : ""}
+        />
+        <TextField
+          label="Postal Code"
+          fullWidth
+          showCounter={true}
+          maxLength={50}
+          value={formData.postal_code}
+          onChange={(e) => handleChange("postal_code", e.target.value)}
+          onBlur={() => handleBlur("postal_code")}
+          error={touched.postal_code && errors.postal_code.error}
+          helperText={touched.postal_code ? errors.postal_code.message : ""}
+        />
+        <CountrySelect
+          label="Country"
+          value={formData.country || ""}
+          onChange={(selectedValue) => handleChange("country", selectedValue)}
+          onBlur={() => handleBlur("country")}
+          error={touched.country && errors.country.error}
+          helperText={touched.country ? errors.country.message : ""}
+        />
+      </div>
+    </div>
+  ) : (
+    <div className="grid grid-cols-1 gap-4 mt-4">
+      <div className="flex flex-col gap-4">
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Address Line 1
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300 break-words">
+            {profile.address_line1 || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Address Line 2
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300 break-words">
+            {profile.address_line2 || "_"}
+          </span>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            City
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {profile.city || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            State
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {profile.state || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Zip code
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {profile.postal_code || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Country
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {getCountryNameFromCode(profile.country) || "_"}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 
   const passwordLength = newPassword.length >= 8;
   const hasLowercase = /[a-z]/.test(newPassword);
@@ -688,246 +894,302 @@ export default function UserSettingsPage() {
   const hasNumber = /[0-9]/.test(newPassword);
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
   const passwordsMatch = newPassword === confirmPassword && newPassword !== "";
+
+  // For set password, we don't need current password validation
   const allRequirementsMet = shouldShowSetPassword
     ? passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch
     : passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch &&
-      currentPassword !== "";
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // Render
-  // ─────────────────────────────────────────────────────────────────────────
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch &&
+    currentPassword !== "";
 
   if (loading) {
     return (
-      <div className="w-full flex justify-center py-10">
+      <div className="flex justify-center items-center min-h-[300px] w-full">
         <Spin size="large" />
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto">
-      {/* ── Top Profile Card ──────────────────────────────────────────────── */}
-      <MainCard
-        className="p-6 mb-6"
-        border={true}
-        boxShadow={true}
-        rounded="rounded-lg"
-      >
-        <UserInfoHeader
-          profile={profile}
-          userInfo={userInfo}
-          getCountryNameFromCode={getCountryNameFromCode}
-          onEdit={handleEditToggle}
+    <div className="p-0">
+      {/* Display message at the top for mobile view */}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
         />
-      </MainCard>
+      )}
 
-      {/* ── Tabs ──────────────────────────────────────────────────────────── */}
-      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
-        {(["user_info", "private"] as ActiveTab[]).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-              activeTab === tab ? "text-gray-900 bg-gray-100" : "text-gray-500"
-            }`}
-          >
-            {tab === "user_info" ? "User Info" : "Private"}
-          </button>
-        ))}
-      </div>
+      <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6">
+        {/* Profile Card */}
+        {user && (
+          <ContactInfo
+            profile={profile as Profile}
+            currentUser={user}
+            editMode={editMode}
+            getCountryNameFromCode={getCountryNameFromCode}
+            handleCancelEdit={handleCancelEdit}
+            handleEditToggle={handleEditToggle}
+            onProfilePhotoUpdate={(url: string) => {
+              setProfile((prev) => ({
+                ...prev,
+                profile_photo_medium_url: url,
+              }));
+            }}
+          />
+        )}
 
-      {/* ══════════════════════════════════════════════════════════════════════
-          USER INFO TAB
-      ══════════════════════════════════════════════════════════════════════ */}
-      {activeTab === "user_info" && (
-        <div className="space-y-6">
-          {/* Personal Info edit form (shown when pencil icon clicked) */}
-          {editMode && (
-            <MainCard
-              className="p-4"
-              border={true}
-              boxShadow={true}
-              rounded="rounded-lg"
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <Icon icon="tabler:user" className="w-4 h-4 text-[#133882]" />
-                <h2 className="text-base font-medium text-[#133882]">
-                  Personal Information
-                </h2>
-              </div>
-              <form onSubmit={handleSavePersonalInfo}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col gap-4 sm:gap-6">
+          {/* Personal Info */}
+          <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
+            <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">
+              Personal Information
+            </div>
+            <form onSubmit={handleSavePersonalInfo}>
+              {editMode ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div className="sm:col-span-2">
+                      <TextField
+                        label={"Full Name"}
+                        id="full name"
+                        fullWidth
+                        required
+                        showCounter={true}
+                        value={formData.name}
+                        onChange={(e) => handleChange("name", e.target.value)}
+                        onBlur={() => handleBlur("name")}
+                        error={touched.name && errors.name.error}
+                        helperText={touched.name ? errors.name.message : ""}
+                        maxLength={50}
+                        minLength={2}
+                      />
+                    </div>
                     <TextField
-                      label="Full Name"
+                      label="Date of Birth"
+                      id="data of birth"
+                      type="date"
+                      fullWidth
+                      value={formData.date_of_birth}
+                      onChange={(e) =>
+                        handleChange("date_of_birth", e.target.value)
+                      }
+                      onBlur={() => handleBlur("date_of_birth")}
+                      error={
+                        touched.date_of_birth && errors.date_of_birth.error
+                      }
+                      helperText={
+                        touched.date_of_birth
+                          ? errors.date_of_birth.message
+                          : ""
+                      }
+                      min={minDate}
+                      max={maxDate}
+                    />
+                    <TextField
+                      label="Company Name"
+                      fullWidth
+                      showCounter={true}
+                      maxLength={150}
+                      value={formData.company_name}
+                      onChange={(e) =>
+                        handleChange("company_name", e.target.value)
+                      }
+                      onBlur={() => handleBlur("company_name")}
+                      error={touched.company_name && errors.company_name.error}
+                      helperText={
+                        touched.company_name ? errors.company_name.message : ""
+                      }
+                    />
+                    <TextField
+                      label="Phone"
+                      fullWidth
+                      type="tel"
+                      showCounter={true}
+                      maxLength={17}
+                      value={formData.phone_primary}
+                      onChange={(e) =>
+                        handleChange("phone_primary", e.target.value)
+                      }
+                      onBlur={() => handleBlur("phone_primary")}
+                      error={
+                        touched.phone_primary && errors.phone_primary.error
+                      }
+                      helperText={
+                        touched.phone_primary
+                          ? errors.phone_primary.message
+                          : ""
+                      }
+                    />
+                    <TextField
+                      label={"Email"}
+                      id="email"
                       fullWidth
                       required
-                      showCounter
-                      maxLength={50}
-                      minLength={2}
-                      value={formData.name}
-                      onChange={(e) => handleChange("name", e.target.value)}
-                      onBlur={() => handleBlur("name")}
-                      error={touched.name && errors.name.error}
-                      helperText={touched.name ? errors.name.message : ""}
+                      showCounter={true}
+                      maxLength={150}
+                      value={formData.email}
+                      onChange={(e) => handleChange("email", e.target.value)}
+                      onBlur={() => handleBlur("email")}
+                      error={touched.email && errors.email.error}
+                      helperText={touched.email ? errors.email.message : ""}
+                      disabled
                     />
                   </div>
-                  <TextField
-                    label="Date of Birth"
-                    type="date"
-                    fullWidth
-                    value={formData.date_of_birth}
-                    onChange={(e) =>
-                      handleChange("date_of_birth", e.target.value)
-                    }
-                    onBlur={() => handleBlur("date_of_birth")}
-                    error={touched.date_of_birth && errors.date_of_birth.error}
-                    helperText={
-                      touched.date_of_birth ? errors.date_of_birth.message : ""
-                    }
-                    min={minDate}
-                    max={maxDate}
-                  />
-                  <TextField
-                    label="Company Name"
-                    fullWidth
-                    showCounter
-                    maxLength={150}
-                    value={formData.company_name}
-                    onChange={(e) =>
-                      handleChange("company_name", e.target.value)
-                    }
-                    onBlur={() => handleBlur("company_name")}
-                    error={touched.company_name && errors.company_name.error}
-                    helperText={
-                      touched.company_name ? errors.company_name.message : ""
-                    }
-                  />
-                  <TextField
-                    label="Phone"
-                    type="tel"
-                    fullWidth
-                    showCounter
-                    maxLength={17}
-                    value={formData.phone_primary}
-                    onChange={(e) =>
-                      handleChange("phone_primary", e.target.value)
-                    }
-                    onBlur={() => handleBlur("phone_primary")}
-                    error={touched.phone_primary && errors.phone_primary.error}
-                    helperText={
-                      touched.phone_primary ? errors.phone_primary.message : ""
-                    }
-                  />
-                  <TextField
-                    label="Email"
-                    fullWidth
-                    required
-                    showCounter
-                    maxLength={150}
-                    value={formData.email}
-                    onChange={(e) => handleChange("email", e.target.value)}
-                    onBlur={() => handleBlur("email")}
-                    error={touched.email && errors.email.error}
-                    helperText={touched.email ? errors.email.message : ""}
-                    disabled
-                  />
-                </div>
-
-                {/* Address */}
-                <div className="mt-4 flex flex-col gap-4">
-                  <TextField
-                    label="Address Line 1"
-                    fullWidth
-                    showCounter
-                    maxLength={150}
-                    value={formData.address_line1}
-                    onChange={(e) =>
-                      handleChange("address_line1", e.target.value)
-                    }
-                    onBlur={() => handleBlur("address_line1")}
-                    error={touched.address_line1 && errors.address_line1.error}
-                    helperText={
-                      touched.address_line1 ? errors.address_line1.message : ""
-                    }
-                  />
-                  <TextField
-                    label="Address Line 2"
-                    fullWidth
-                    showCounter
-                    maxLength={150}
-                    value={formData.address_line2}
-                    onChange={(e) =>
-                      handleChange("address_line2", e.target.value)
-                    }
-                    onBlur={() => handleBlur("address_line2")}
-                    error={touched.address_line2 && errors.address_line2.error}
-                    helperText={
-                      touched.address_line2 ? errors.address_line2.message : ""
-                    }
-                  />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <TextField
-                      label="City"
-                      fullWidth
-                      showCounter
-                      maxLength={50}
-                      value={formData.city}
-                      onChange={(e) => handleChange("city", e.target.value)}
-                      onBlur={() => handleBlur("city")}
-                      error={touched.city && errors.city.error}
-                      helperText={touched.city ? errors.city.message : ""}
-                    />
-                    <TextField
-                      label="State"
-                      fullWidth
-                      showCounter
-                      maxLength={50}
-                      value={formData.state}
-                      onChange={(e) => handleChange("state", e.target.value)}
-                      onBlur={() => handleBlur("state")}
-                      error={touched.state && errors.state.error}
-                      helperText={touched.state ? errors.state.message : ""}
-                    />
-                    <TextField
-                      label="Postal Code"
-                      fullWidth
-                      showCounter
-                      maxLength={50}
-                      value={formData.postal_code}
-                      onChange={(e) =>
-                        handleChange("postal_code", e.target.value)
-                      }
-                      onBlur={() => handleBlur("postal_code")}
-                      error={touched.postal_code && errors.postal_code.error}
-                      helperText={
-                        touched.postal_code ? errors.postal_code.message : ""
-                      }
-                    />
-                    <CountrySelect
-                      label="Country"
-                      value={formData.country || ""}
-                      onChange={(v) => handleChange("country", v)}
-                      onBlur={() => handleBlur("country")}
-                      error={touched.country && errors.country.error}
-                      helperText={touched.country ? errors.country.message : ""}
-                    />
+                  <div className="grid grid-cols-1 gap-4 mt-4">
+                    <div className="flex flex-col gap-4">
+                      <TextField
+                        label="Address Line 1"
+                        fullWidth
+                        showCounter={true}
+                        maxLength={150}
+                        value={formData.address_line1}
+                        onChange={(e) =>
+                          handleChange("address_line1", e.target.value)
+                        }
+                        onBlur={() => handleBlur("address_line1")}
+                        error={
+                          touched.address_line1 && errors.address_line1.error
+                        }
+                        helperText={
+                          touched.address_line1
+                            ? errors.address_line1.message
+                            : ""
+                        }
+                      />
+                      <TextField
+                        label="Address Line 2"
+                        fullWidth
+                        showCounter={true}
+                        maxLength={150}
+                        value={formData.address_line2}
+                        onChange={(e) =>
+                          handleChange("address_line2", e.target.value)
+                        }
+                        onBlur={() => handleBlur("address_line2")}
+                        error={
+                          touched.address_line2 && errors.address_line2.error
+                        }
+                        helperText={
+                          touched.address_line2
+                            ? errors.address_line2.message
+                            : ""
+                        }
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <TextField
+                        label="City"
+                        fullWidth
+                        showCounter={true}
+                        maxLength={50}
+                        value={formData.city}
+                        onChange={(e) => handleChange("city", e.target.value)}
+                        onBlur={() => handleBlur("city")}
+                        error={touched.city && errors.city.error}
+                        helperText={touched.city ? errors.city.message : ""}
+                      />
+                      <TextField
+                        label="State"
+                        fullWidth
+                        showCounter={true}
+                        maxLength={50}
+                        value={formData.state}
+                        onChange={(e) => handleChange("state", e.target.value)}
+                        onBlur={() => handleBlur("state")}
+                        error={touched.state && errors.state.error}
+                        helperText={touched.state ? errors.state.message : ""}
+                      />
+                      <TextField
+                        label="Postal Code"
+                        fullWidth
+                        showCounter={true}
+                        maxLength={50}
+                        value={formData.postal_code}
+                        onChange={(e) =>
+                          handleChange("postal_code", e.target.value)
+                        }
+                        onBlur={() => handleBlur("postal_code")}
+                        error={touched.postal_code && errors.postal_code.error}
+                        helperText={
+                          touched.postal_code ? errors.postal_code.message : ""
+                        }
+                      />
+                      <CountrySelect
+                        label="Country"
+                        id="country"
+                        value={formData.country || ""}
+                        onChange={(selectedValue) =>
+                          handleChange("country", selectedValue)
+                        }
+                        onBlur={() => handleBlur("country")}
+                        error={touched.country && errors.country.error}
+                        helperText={
+                          touched.country ? errors.country.message : ""
+                        }
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="sm:col-span-2">
+                    <div>
+                      <span className="block text-xs text-gray-500 font-medium mb-1">
+                        Full Name
+                      </span>
+                      <span className="block text-sm sm:text-md font-medium text-link-300">
+                        {profile.name || "_"}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <span className="block text-xs text-gray-500 font-medium mb-1">
+                      Date of Birth
+                    </span>
+                    <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
+                      {profile.date_of_birth || "_"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-xs text-gray-500 font-medium mb-1">
+                      Company Name
+                    </span>
+                    <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
+                      {profile.company_name || "_"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-xs text-gray-500 font-medium mb-1">
+                      Email
+                    </span>
+                    <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
+                      {profile.email || "_"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-xs text-gray-500 font-medium mb-1">
+                      Phone
+                    </span>
+                    <span className="block text-sm sm:text-md font-medium text-link-300">
+                      {profile.phone_primary || "_"}
+                    </span>
                   </div>
                 </div>
-
-                <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6">
+              )}
+              {editMode ? (
+                <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 sm:mt-8">
                   <Button
                     title="Cancel"
                     variant="tertiary"
@@ -950,531 +1212,223 @@ export default function UserSettingsPage() {
                     }
                   />
                 </div>
-              </form>
-            </MainCard>
-          )}
-
-          {/* About */}
-          <SectionCard
-            icon="tabler:user-circle"
-            title="About"
-            onEdit={() => console.log("TODO: edit About")}
-          >
-            <p className="text-sm text-gray-600 leading-relaxed">
-              {userInfo.about || (
-                <span className="text-gray-400">No bio added yet.</span>
-              )}
-            </p>
-          </SectionCard>
-
-          {/* Experience */}
-          <SectionCard
-            icon="tabler:briefcase"
-            title="Experience"
-            onEdit={() => console.log("TODO: edit Experience")}
-          >
-            <div className="space-y-0">
-              {userInfo.experience?.map((exp, i) => (
-                <div key={exp.id ?? i}>
-                  {i > 0 && <Divider />}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-semibold text-[#101828]">
-                      {exp.title}
-                    </span>
-                    {exp.is_current && (
-                      <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded-xl">
-                        Current
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-[#3B82F6] mt-0.5">
-                    {exp.organization}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {exp.start_year} –{" "}
-                    {exp.is_current ? "Present" : exp.end_year}
-                  </p>
-                  {exp.description && (
-                    <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                      {exp.description}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </SectionCard>
-
-          {/* Education */}
-          <SectionCard
-            icon="tabler:school"
-            title="Education"
-            onEdit={() => console.log("TODO: edit Education")}
-          >
-            <div className="space-y-0">
-              {userInfo.education?.map((edu, i) => (
-                <div key={edu.id ?? i}>
-                  {i > 0 && <Divider />}
-                  <p className="text-sm font-semibold text-[#101828]">
-                    {edu.degree}
-                  </p>
-                  <p className="text-sm text-[#3B82F6]">{edu.institution}</p>
-                  {edu.year && (
-                    <p className="text-xs text-gray-400 mt-0.5">{edu.year}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </SectionCard>
-
-          {/* Specializations + Languages — 2 col */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <SectionCard
-              icon="tabler:award"
-              title="Specializations"
-              onEdit={() => console.log("TODO: edit Specializations")}
-            >
-              <div className="flex flex-wrap gap-2">
-                {userInfo.specializations?.length ? (
-                  <ChipItems items={userInfo.specializations} size="medium" />
-                ) : (
-                  <span className="text-sm text-gray-400">None added</span>
-                )}
-              </div>
-            </SectionCard>
-
-            <SectionCard
-              icon="tabler:language"
-              title="Languages"
-              onEdit={() => console.log("TODO: edit Languages")}
-            >
-              <div className="flex flex-wrap gap-2">
-                {userInfo.languages?.length ? (
-                  <ChipItems items={userInfo.languages} size="medium" />
-                ) : (
-                  <span className="text-sm text-gray-400">None added</span>
-                )}
-              </div>
-            </SectionCard>
-          </div>
-
-          {/* Certifications */}
-          <SectionCard
-            icon="tabler:certificate"
-            title="Certifications"
-            onEdit={() => console.log("TODO: edit Certifications")}
-          >
-            <div className="flex flex-wrap gap-3">
-              {userInfo.certifications?.length ? (
-                userInfo.certifications.map((c) => (
-                  <div key={c} className="flex items-center gap-1.5">
-                    <Icon
-                      icon="tabler:certificate"
-                      className="w-3.5 h-3.5 text-[#3B82F6] flex-shrink-0"
-                    />
-                    <span className="text-sm text-gray-700">{c}</span>
-                  </div>
-                ))
               ) : (
-                <span className="text-sm text-gray-400">None added</span>
-              )}
-            </div>
-          </SectionCard>
-
-          {/* Skills */}
-          <SectionCard
-            icon="tabler:tool"
-            title="Skills"
-            onEdit={() => console.log("TODO: edit Skills")}
-          >
-            <div className="flex flex-wrap gap-2">
-              {userInfo.skills?.length ? (
-                <ChipItems items={userInfo.skills} size="medium" />
-              ) : (
-                <span className="text-sm text-gray-400">None added</span>
-              )}
-            </div>
-          </SectionCard>
-
-          {/* Research & Publications */}
-          <SectionCard
-            icon="tabler:book"
-            title="Research & Publications"
-            onEdit={() => console.log("TODO: edit Research & Publications")}
-          >
-            {/* Impact stats */}
-            {userInfo.research_impact && (
-              <div className="grid grid-cols-3 divide-x divide-gray-200 border border-gray-200 rounded-xl mb-4">
-                {[
-                  {
-                    label: "Publications",
-                    value: userInfo.research_impact.publications,
-                  },
-                  {
-                    label: "Trials Led",
-                    value: userInfo.research_impact.trials_led,
-                  },
-                  {
-                    label: "Patients Enrolled",
-                    value:
-                      userInfo.research_impact.patients_enrolled.toLocaleString(),
-                  },
-                ].map(({ label, value }) => (
-                  <div
-                    key={label}
-                    className="flex flex-col items-center py-3 px-2"
+                /* Address Info Accordion */
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 text-sm sm:text-base font-medium text-[#212121] min-h-[44px] w-full justify-start"
+                    onClick={() => setShowAddress((v) => !v)}
+                    tabIndex={-1}
+                    disabled={editMode}
                   >
-                    <span className="text-lg font-bold text-[#101828]">
-                      {value}
-                    </span>
-                    <span className="text-xs text-gray-500 text-center mt-0.5">
-                      {label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Publications table */}
-            {userInfo.publications?.length ? (
-              <Table
-                id="publications-table"
-                columns={[
-                  {
-                    label: "Title",
-                    accessor: "title",
-                    sortable: true,
-                    renderCell: (row: any) => (
-                      <div>
-                        <p className="text-sm font-medium text-[#101828]">
-                          {row.title}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                          {row.journal} · {row.year}
-                        </p>
-                      </div>
-                    ),
-                  },
-                  {
-                    label: "Citations",
-                    accessor: "citations",
-                    sortable: true,
-                    renderCell: (row: any) => (
-                      <span className="text-sm text-gray-600">
-                        {row.citations ?? "—"}
-                      </span>
-                    ),
-                  },
-                ]}
-                data={userInfo.publications}
-                loading={false}
-                searchPlaceholder="Search publications..."
-                filters={[]}
-                onFilterChange={() => {}}
-                onApplyFilters={() => {}}
-                onRemoveFilter={() => {}}
-                onResetFilters={() => {}}
-              />
-            ) : null}
-          </SectionCard>
-
-          {/* Associated Organizations */}
-          <SectionCard
-            icon="tabler:building"
-            title="Associated Organizations"
-            onEdit={() => console.log("TODO: edit Associated Organizations")}
-          >
-            <Table
-              id="associated-orgs-table"
-              columns={[
-                {
-                  label: "Organization",
-                  accessor: "name",
-                  sortable: true,
-                  renderCell: (row: any) => (
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-                        <Icon
-                          icon="tabler:building"
-                          className="w-4 h-4 text-[#3B82F6]"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#101828] truncate">
-                          {row.name}
-                        </p>
-                        <p className="text-xs text-gray-500 truncate">
-                          {row.role}
-                          {row.department ? ` · ${row.department}` : ""}
-                        </p>
-                      </div>
+                    {showAddress ? (
+                      <DownOutlined className="text-xs text-[#212121]" />
+                    ) : (
+                      <RightOutlined className="text-xs text-[#212121]" />
+                    )}
+                    <EnvironmentOutlined className="text-[#212121]" />
+                    Address Information
+                  </button>
+                  {(showAddress || editMode) && !editMode && (
+                    <div className="transition-all duration-200">
+                      {AddressInfo}
                     </div>
-                  ),
-                },
-                {
-                  label: "Since",
-                  accessor: "since_year",
-                  sortable: true,
-                  renderCell: (row: any) => (
-                    <span className="text-sm text-gray-500">
-                      Since {row.since_year}
-                    </span>
-                  ),
-                },
-                {
-                  label: "Status",
-                  accessor: "is_active",
-                  sortable: false,
-                  renderCell: (row: any) => (
-                    <span
-                      className={`text-xs font-medium ${
-                        row.is_active ? "text-green-600" : "text-gray-400"
-                      }`}
-                    >
-                      {row.is_active ? "Active" : "Past"}
-                    </span>
-                  ),
-                },
-              ]}
-              data={userInfo.associated_orgs ?? []}
-              loading={false}
-              searchPlaceholder="Search organizations..."
-              filters={[]}
-              onFilterChange={() => {}}
-              onApplyFilters={() => {}}
-              onRemoveFilter={() => {}}
-              onResetFilters={() => {}}
-            />
-          </SectionCard>
-        </div>
-      )}
+                  )}
+                </div>
+              )}
+            </form>
+          </MainCard>
 
-      {/* ══════════════════════════════════════════════════════════════════════
-          PRIVATE TAB
-      ══════════════════════════════════════════════════════════════════════ */}
-      {activeTab === "private" && (
-        <div className="space-y-6">
-          {/* Account & Security */}
-          <SectionCard icon="tabler:shield-lock" title="Account & Security">
-            <div className="flex items-center justify-between py-2">
-              <div>
-                <p className="text-sm font-medium text-[#101828]">
-                  Email Address
-                </p>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {profile.email || "—"}
-                </p>
-              </div>
-              <Button
-                title="Change"
-                variant="tertiary"
-                size="small"
-                onClick={() => console.log("TODO: change email")}
-              />
-            </div>
-            <Divider />
-            <div className="flex items-center justify-between py-2">
-              <div>
-                <p className="text-sm font-medium text-[#101828]">
-                  {shouldShowSetPassword ? "Set Password" : "Password"}
-                </p>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {shouldShowSetPassword
-                    ? "No password set — using Google login"
-                    : "Last changed 3 months ago"}
-                </p>
-              </div>
-              <Button
-                title="Update"
-                variant="tertiary"
-                size="small"
-                onClick={() => console.log("TODO: scroll to password form")}
-              />
-            </div>
-          </SectionCard>
-
-          {/* Change / Set Password */}
-          <MainCard
-            className="p-4"
-            border={true}
-            boxShadow={true}
-            rounded="rounded-lg"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <Icon icon="tabler:lock" className="w-4 h-4 text-[#133882]" />
-              <h2 className="text-base font-medium text-[#133882]">
+          {/* Set Password or Change Password */}
+          <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
+            <div id="change-password">
+              <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">
                 {shouldShowSetPassword ? "Set Password" : "Change Password"}
-              </h2>
-            </div>
-            {shouldShowSetPassword && (
-              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm text-blue-800">
-                  <strong>Set up a password</strong> to enable email/password
-                  login in addition to your Google account.
-                </p>
               </div>
-            )}
-            <form onSubmit={handlePasswordFormSubmit}>
-              <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
-                <div className="flex flex-col w-full gap-4">
-                  {!shouldShowSetPassword && (
+
+              {shouldShowSetPassword && (
+                <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    <strong>Set up a password</strong> to enable email/password
+                    login in addition to your Google account.
+                  </p>
+                </div>
+              )}
+
+              <form onSubmit={handlePasswordFormSubmit}>
+                <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+                  <div className="flex flex-col w-full gap-4">
+                    {!shouldShowSetPassword && (
+                      <div className="relative">
+                        <TextField
+                          label="Current Password"
+                          type={showCurrentPassword ? "text" : "password"}
+                          autoComplete="current-password"
+                          fullWidth
+                          value={currentPassword}
+                          onChange={(e) =>
+                            handlePasswordInputChange("current", e.target.value)
+                          }
+                          showCounter={false}
+                        />
+                        <button
+                          type="button"
+                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                          onClick={() =>
+                            setShowCurrentPassword(!showCurrentPassword)
+                          }
+                          tabIndex={-1}
+                        >
+                          <div className="pt-7">
+                            {showCurrentPassword ? (
+                              <EyeInvisibleOutlined className="text-lg" />
+                            ) : (
+                              <EyeOutlined className="text-lg" />
+                            )}
+                          </div>
+                        </button>
+                      </div>
+                    )}
                     <div className="relative">
                       <TextField
-                        label="Current Password"
-                        type={showCurrentPassword ? "text" : "password"}
-                        autoComplete="current-password"
+                        label="New Password"
+                        type={showNewPassword ? "text" : "password"}
+                        autoComplete="new-password"
                         fullWidth
-                        value={currentPassword}
+                        value={newPassword}
                         onChange={(e) =>
-                          handlePasswordInputChange("current", e.target.value)
+                          handlePasswordInputChange("new", e.target.value)
                         }
                         showCounter={false}
                       />
                       <button
                         type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        tabIndex={-1}
+                      >
+                        <div className="pt-7">
+                          {showNewPassword ? (
+                            <EyeInvisibleOutlined className="text-lg" />
+                          ) : (
+                            <EyeOutlined className="text-lg" />
+                          )}
+                        </div>
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <TextField
+                        label="Confirm Password"
+                        type={showConfirmPassword ? "text" : "password"}
+                        autoComplete="new-password"
+                        fullWidth
+                        value={confirmPassword}
+                        onChange={(e) =>
+                          handlePasswordInputChange("confirm", e.target.value)
+                        }
+                        showCounter={false}
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
                         onClick={() =>
-                          setShowCurrentPassword(!showCurrentPassword)
+                          setShowConfirmPassword(!showConfirmPassword)
                         }
                         tabIndex={-1}
                       >
-                        {showCurrentPassword ? (
-                          <EyeInvisibleOutlined className="text-lg" />
-                        ) : (
-                          <EyeOutlined className="text-lg" />
-                        )}
+                        <div className="pt-7">
+                          {showConfirmPassword ? (
+                            <EyeInvisibleOutlined className="text-lg" />
+                          ) : (
+                            <EyeOutlined className="text-lg" />
+                          )}
+                        </div>
                       </button>
                     </div>
-                  )}
-                  <div className="relative">
-                    <TextField
-                      label="New Password"
-                      type={showNewPassword ? "text" : "password"}
-                      autoComplete="new-password"
-                      fullWidth
-                      value={newPassword}
-                      onChange={(e) =>
-                        handlePasswordInputChange("new", e.target.value)
-                      }
-                      showCounter={false}
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
-                      tabIndex={-1}
-                    >
-                      {showNewPassword ? (
-                        <EyeInvisibleOutlined className="text-lg" />
-                      ) : (
-                        <EyeOutlined className="text-lg" />
-                      )}
-                    </button>
                   </div>
-                  <div className="relative">
-                    <TextField
-                      label="Confirm Password"
-                      type={showConfirmPassword ? "text" : "password"}
-                      autoComplete="new-password"
-                      fullWidth
-                      value={confirmPassword}
-                      onChange={(e) =>
-                        handlePasswordInputChange("confirm", e.target.value)
-                      }
-                      showCounter={false}
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                      tabIndex={-1}
-                    >
-                      {showConfirmPassword ? (
-                        <EyeInvisibleOutlined className="text-lg" />
-                      ) : (
-                        <EyeOutlined className="text-lg" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <div className="flex flex-col w-full lg:max-w-sm">
-                  <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
-                    <div className="font-medium mb-3 text-[#133882] text-sm">
-                      Password Requirements
+                  <div className="flex flex-col w-full lg:max-w-sm">
+                    <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
+                      <div className="font-medium mb-3 text-link-400 text-sm">
+                        Password Requirements
+                      </div>
+                      <ul className="space-y-3">
+                        <li className="flex items-center gap-2">
+                          {passwordLength ? (
+                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                          ) : (
+                            <CloseOutlined className="text-red-500 flex-shrink-0" />
+                          )}
+                          <span className="text-xs">At least 8 characters</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          {hasLowercase ? (
+                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                          ) : (
+                            <CloseOutlined className="text-red-500 flex-shrink-0" />
+                          )}
+                          <span className="text-xs">One lowercase letter</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          {hasUppercase ? (
+                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                          ) : (
+                            <CloseOutlined className="text-red-500 flex-shrink-0" />
+                          )}
+                          <span className="text-xs">One uppercase letter</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          {hasNumber ? (
+                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                          ) : (
+                            <CloseOutlined className="text-red-500 flex-shrink-0" />
+                          )}
+                          <span className="text-xs">One number</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          {hasSpecial ? (
+                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                          ) : (
+                            <CloseOutlined className="text-red-500 flex-shrink-0" />
+                          )}
+                          <span className="text-xs">
+                            One special character (e.g. ! @ # $ %)
+                          </span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          {passwordsMatch ? (
+                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                          ) : (
+                            <CloseOutlined className="text-red-500 flex-shrink-0" />
+                          )}
+                          <span className="text-xs">Passwords match</span>
+                        </li>
+                      </ul>
                     </div>
-                    <ul className="space-y-3">
-                      <Req met={passwordLength} label="At least 8 characters" />
-                      <Req met={hasLowercase} label="One lowercase letter" />
-                      <Req met={hasUppercase} label="One uppercase letter" />
-                      <Req met={hasNumber} label="One number" />
-                      <Req
-                        met={hasSpecial}
-                        label="One special character (e.g. ! @ # $ %)"
-                      />
-                      <Req met={passwordsMatch} label="Passwords match" />
-                    </ul>
                   </div>
                 </div>
-              </div>
-              <div className="flex justify-end mt-4 sm:mt-6">
-                <Button
-                  title={
-                    shouldShowSetPassword ? "Set Password" : "Update Password"
-                  }
-                  variant="secondary"
-                  size="large"
-                  type="submit"
-                  disabled={!allRequirementsMet || isPasswordUpdating}
-                  className="w-full sm:w-auto"
-                  endIcon={
-                    isPasswordUpdating ? (
-                      <Spin size="small" color="white" />
-                    ) : undefined
-                  }
-                />
-              </div>
-            </form>
-          </MainCard>
-
-          {/* Notification Preferences */}
-          <SectionCard icon="tabler:bell" title="Notification Preferences">
-            {(
-              [
-                {
-                  key: "email_trial_invitations",
-                  label: "Email notifications for new trial invitations",
-                },
-                {
-                  key: "weekly_digest",
-                  label: "Weekly digest of network activity",
-                },
-                {
-                  key: "push_messages",
-                  label: "Push notifications for messages",
-                },
-                { key: "protocol_updates", label: "Protocol update alerts" },
-              ] as { key: keyof typeof notifications; label: string }[]
-            ).map(({ key, label }, i) => (
-              <div key={key}>
-                {i > 0 && <Divider />}
-                <div className="flex items-center justify-between py-1">
-                  <span className="text-sm text-gray-700">{label}</span>
-                  <Toggle
-                    checked={notifications[key]}
-                    onChange={() =>
-                      setNotifications((prev) => ({
-                        ...prev,
-                        [key]: !prev[key],
-                      }))
+                <div className="flex justify-end mt-4 sm:mt-6">
+                  <Button
+                    title={
+                      shouldShowSetPassword ? "Set Password" : "Update Password"
+                    }
+                    variant="secondary"
+                    size="large"
+                    type="submit"
+                    disabled={!allRequirementsMet || isPasswordUpdating}
+                    className="w-full sm:w-auto"
+                    endIcon={
+                      isPasswordUpdating ? (
+                        <Spin size="small" color="white" />
+                      ) : undefined
                     }
                   />
                 </div>
-              </div>
-            ))}
-          </SectionCard>
+              </form>
+            </div>
+          </MainCard>
         </div>
-      )}
+      </div>
     </div>
   );
 }
