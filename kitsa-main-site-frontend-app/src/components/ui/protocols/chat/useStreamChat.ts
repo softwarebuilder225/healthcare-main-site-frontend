@@ -14,7 +14,6 @@ import {
   type InitialMessage,
   type StageStatus,
   type StreamItem,
-  type ThinkingBlock,
   type ToolCall,
   type UserMessage,
 } from "./StreamTypes";
@@ -31,87 +30,77 @@ function findLastIndex<T>(arr: T[], pred: (item: T) => boolean): number {
 /**
  * Converts raw REST API messages into `StreamItem[]` for rendering.
  *
- * Agent rows that share a `turn_group_id` are collapsed into a single
- * `AgentMessage` that carries `thinkingBlocks` (from `agent_thinking` rows)
- * and `toolCalls` (from `tool_call` / `tool_result` row pairs) — exactly as
- * if the turn had been received over the live WebSocket stream.
+ * Items are emitted in the **exact order** the API returns them — matching how
+ * live WS events arrive — so the history renders identically to a live stream.
+ *
+ * Rules:
+ *  - `tool_call` rows are skipped (no renderable content; info is on tool_result)
+ *  - "Follow-up Questions" tool_result rows are skipped (carried in agent_final metadata)
+ *  - Every other row becomes its own sequential StreamItem
  */
 function normalizeInitialMessages(raw: InitialMessage[] = []): StreamItem[] {
   const result: StreamItem[] = [];
-  const processedGroups = new Set<string>();
 
-  for (const m of raw) {
-    // ── User message ──────────────────────────────────────────────────────────
+  for (let i = 0; i < raw.length; i++) {
+    const m = raw[i];
+
+    // Skip tool_call rows — they have no renderable content
+    if (m.message_type === "tool_call") continue;
+
+    // (Follow-up Questions tool results are shown as tool pills, same as any other tool)
+
+    // Stable unique ID for React keys (null ids are present for in-progress turns)
+    const uid =
+      m.id != null
+        ? String(m.id)
+        : `${m.turn_group_id ?? "ng"}-${m.message_type ?? "msg"}-${i}`;
+
+    // ── User message ─────────────────────────────────────────────────────────
     if (m.role === "user" || m.message_type === "user_input") {
-      const userMsg: UserMessage = {
-        id: String(m.id),
-        role: "user",
-        content: m.content,
-        createdAt: m.created_at,
-      };
-      result.push({ kind: "user", message: userMsg });
+      result.push({
+        kind: "user",
+        message: { id: uid, role: "user", content: m.content, createdAt: m.created_at },
+      });
       continue;
     }
 
-    // ── Agent turn group ──────────────────────────────────────────────────────
-    if (m.turn_group_id) {
-      if (processedGroups.has(m.turn_group_id)) continue; // already handled
-      processedGroups.add(m.turn_group_id);
-
-      const group = raw.filter((r) => r.turn_group_id === m.turn_group_id);
-
-      // Thinking blocks — one per `agent_thinking` row
-      const thinkingBlocks: ThinkingBlock[] = group
-        .filter((r) => r.message_type === "agent_thinking")
-        .map((r) => ({ id: `think-${r.id}`, content: r.content }));
-
-      // Tool calls — pair each `tool_call` with its matching `tool_result`
-      const toolCalls: ToolCall[] = group
-        .filter((r) => r.message_type === "tool_call")
-        .map((r) => {
-          const resultRow = group.find(
-            (res) =>
-              res.message_type === "tool_result" &&
-              res.tool_name === r.tool_name,
-          );
-          return {
-            id: String(r.id),
-            name: r.tool_name || r.content.slice(0, 60),
-            displayName: r.tool_name ?? undefined,
-            query: r.content,
-            result: resultRow?.content,
-            isComplete: !!resultRow,
-          };
-        });
-
-      const finalRow = group.find((r) => r.message_type === "agent_final");
-
-      const agentMsg: AgentMessage = {
-        id: finalRow ? String(finalRow.id) : `group-${m.turn_group_id}`,
-        role: "agent",
-        content: finalRow?.content ?? "",
-        createdAt: finalRow?.created_at ?? m.created_at,
-        isStreaming: false,
-        thinkingBlocks,
-        toolCalls,
-        metadata: finalRow?.metadata,
-      };
-      result.push({ kind: "agent", message: agentMsg });
+    // ── Agent thinking ────────────────────────────────────────────────────────
+    if (m.message_type === "agent_thinking") {
+      result.push({ kind: "thinking", id: `think-${uid}`, content: m.content, isStreaming: false });
       continue;
     }
 
-    // ── Agent message without turn_group_id (legacy / fallback) ───────────────
-    const agentMsg: AgentMessage = {
-      id: String(m.id),
-      role: "agent",
-      content: m.content,
-      createdAt: m.created_at,
-      isStreaming: false,
-      thinkingBlocks: [],
-      toolCalls: [],
-      metadata: m.metadata,
-    };
-    result.push({ kind: "agent", message: agentMsg });
+    // ── Tool result ───────────────────────────────────────────────────────────
+    if (m.message_type === "tool_result") {
+      result.push({
+        kind: "tool_result",
+        toolCall: {
+          id: uid,
+          name: m.tool_name?.toLowerCase().replace(/\s+/g, "_") ?? "tool",
+          displayName: m.tool_name ?? undefined,
+          query: "",
+          result: m.content,
+          isComplete: true,
+        },
+      });
+      continue;
+    }
+
+    // ── Agent final / legacy agent row ────────────────────────────────────────
+    if (m.message_type === "agent_final" || m.role === "agent") {
+      result.push({
+        kind: "agent",
+        message: {
+          id: uid,
+          role: "agent",
+          content: m.content,
+          createdAt: m.created_at,
+          isStreaming: false,
+          metadata: m.metadata,
+        },
+      });
+      continue;
+    }
   }
 
   return result;
@@ -151,46 +140,20 @@ export function useStreamChat({
 }: UseStreamChatOptions) {
   const [items, setItems] = useState<StreamItem[]>(() => {
     const base = normalizeInitialMessages(initialMessages);
-    // When the conversation is already in-progress (second-tab scenario), seed a
-    // processing item so the pulsing indicator appears immediately on mount.
-    return initialIsProcessing
-      ? [
-          ...base,
-          { kind: "processing" as const, thinkingText: "", toolCalls: [] },
-        ]
-      : base;
+    // When the conversation is already in-progress (second-tab scenario), append
+    // a processing indicator so the input is locked immediately on mount.
+    return initialIsProcessing ? [...base, { kind: "processing" as const }] : base;
   });
   const [isProcessing, setIsProcessing] = useState(initialIsProcessing);
   const [generationState, setGenerationState] = useState<GenerationState>(
     IDLE_GENERATION_STATE,
   );
 
-  // ── Refs for buffering events that arrive before TEXT_MESSAGE_START ─────────
+  // ── Stream buffering refs ────────────────────────────────────────────────────
+  // Accumulates THINKING_TEXT_MESSAGE_CONTENT deltas for the live thinking item
   const thinkingBufferRef = useRef("");
-  const pendingThinkingBlocksRef = useRef<ThinkingBlock[]>([]);
-  const pendingToolCallsRef = useRef<ToolCall[]>([]);
+  // Accumulates TOOL_CALL_ARGS deltas per tool-call id
   const toolQueryBufRef = useRef(new Map<string, string>());
-
-  // ── Item updaters ───────────────────────────────────────────────────────────
-
-  const updateProcessingItem = useCallback(
-    (
-      updater: (item: {
-        kind: "processing";
-        thinkingText: string;
-        toolCalls: ToolCall[];
-      }) => StreamItem,
-    ) => {
-      setItems((prev) => {
-        const idx = findLastIndex(prev, (i) => i.kind === "processing");
-        if (idx < 0) return prev;
-        const next = [...prev];
-        next[idx] = updater(prev[idx] as any);
-        return next;
-      });
-    },
-    [],
-  );
 
   const updateLastAgentMessage = useCallback(
     (updater: (msg: AgentMessage) => AgentMessage) => {
@@ -207,37 +170,14 @@ export function useStreamChat({
   );
 
   /**
-   * Mark every still-pending tool call (isComplete: false) as complete.
-   * Called whenever the stream ends so that tool calls whose TOOL_CALL_RESULT
-   * event never arrived (e.g. the backend skipped it) don't spin forever.
+   * Mark every still-pending `tool_result` item (isComplete: false) as complete.
+   * Called when the stream ends so spinner tool calls don't spin indefinitely.
    */
   const finalizeAllToolCalls = useCallback(() => {
     setItems((prev) =>
       prev.map((item) => {
-        if (item.kind === "processing") {
-          const hasPending = item.toolCalls.some((tc) => !tc.isComplete);
-          if (!hasPending) return item;
-          return {
-            ...item,
-            toolCalls: item.toolCalls.map((tc) =>
-              tc.isComplete ? tc : { ...tc, isComplete: true },
-            ),
-          };
-        }
-        if (item.kind === "agent") {
-          const hasPending = item.message.toolCalls.some(
-            (tc) => !tc.isComplete,
-          );
-          if (!hasPending) return item;
-          return {
-            ...item,
-            message: {
-              ...item.message,
-              toolCalls: item.message.toolCalls.map((tc) =>
-                tc.isComplete ? tc : { ...tc, isComplete: true },
-              ),
-            },
-          };
+        if (item.kind === "tool_result" && !item.toolCall.isComplete) {
+          return { ...item, toolCall: { ...item.toolCall, isComplete: true } };
         }
         return item;
       }),
@@ -304,17 +244,12 @@ export function useStreamChat({
     chatSub("status", (data) => {
       if (data.message === "processing") {
         setIsProcessing(true);
-        // Reset buffers for fresh turn
         thinkingBufferRef.current = "";
-        pendingThinkingBlocksRef.current = [];
-        pendingToolCallsRef.current = [];
         toolQueryBufRef.current.clear();
+        // Add a simple processing indicator (removed when the first content arrives)
         setItems((prev) => {
           if (prev.some((i) => i.kind === "processing")) return prev;
-          return [
-            ...prev,
-            { kind: "processing", thinkingText: "", toolCalls: [] },
-          ];
+          return [...prev, { kind: "processing" }];
         });
       } else if (data.message === "complete") {
         finalizeAllToolCalls();
@@ -331,39 +266,48 @@ export function useStreamChat({
       setItems((prev) => prev.filter((i) => i.kind !== "processing"));
     });
 
-    // Thinking accumulation — live update on processing item
+    // ── Thinking — each THINKING block becomes its own sequential StreamItem ──
+
     chatSub("THINKING_TEXT_MESSAGE_CONTENT", (data) => {
-      // Guard: if browser was refreshed mid-stream, re-lock the input
       setIsProcessing(true);
       thinkingBufferRef.current += data.delta || "";
-      updateProcessingItem((item) => ({
-        ...item,
-        thinkingText: thinkingBufferRef.current,
-      }));
+      const currentText = thinkingBufferRef.current;
+      setItems((prev) => {
+        // Remove the processing indicator the first time real content arrives
+        const base = prev.filter((i) => i.kind !== "processing");
+        // Update the last streaming thinking item if one exists
+        const idx = findLastIndex(base, (i) => i.kind === "thinking" && (i as any).isStreaming);
+        if (idx >= 0) {
+          const next = [...base];
+          next[idx] = { ...(next[idx] as any), content: currentText };
+          return next;
+        }
+        // Otherwise create a new streaming thinking item
+        return [
+          ...base,
+          { kind: "thinking" as const, id: `think-live-${Date.now()}`, content: currentText, isStreaming: true },
+        ];
+      });
     });
 
     chatSub("THINKING_END", () => {
-      setIsProcessing(true);
-      const content = thinkingBufferRef.current.trim();
       thinkingBufferRef.current = "";
-      if (!content) return;
-      pendingThinkingBlocksRef.current.push({
-        id: `think-${Date.now()}`,
-        content,
+      // Finalize the current streaming thinking item
+      setItems((prev) => {
+        const idx = findLastIndex(prev, (i) => i.kind === "thinking" && (i as any).isStreaming);
+        if (idx < 0) return prev;
+        const next = [...prev];
+        next[idx] = { ...(next[idx] as any), isStreaming: false };
+        return next;
       });
-      // Clear live text from processing item
-      updateProcessingItem((item) => ({ ...item, thinkingText: "" }));
     });
 
-    // Tool call events — accumulate in processing item + refs
+    // ── Tool calls — each TOOL_CALL becomes its own sequential StreamItem ──────
+
     chatSub("TOOL_CALL_START", (data) => {
-      if (
-        !data.toolCallId ||
-        data.toolCallName === "display_follow_up_questions"
-      )
-        return;
-      // Guard: if browser was refreshed mid-stream, re-lock the input
+      if (!data.toolCallId) return;
       setIsProcessing(true);
+      toolQueryBufRef.current.set(data.toolCallId, "");
       const tc: ToolCall = {
         id: data.toolCallId,
         name: data.toolCallName || "",
@@ -371,91 +315,74 @@ export function useStreamChat({
         query: "",
         isComplete: false,
       };
-      pendingToolCallsRef.current.push(tc);
-      toolQueryBufRef.current.set(data.toolCallId, "");
-      updateProcessingItem((item) => ({
-        ...item,
-        toolCalls: [...item.toolCalls, tc],
-      }));
+      setItems((prev) => [
+        ...prev.filter((i) => i.kind !== "processing"),
+        { kind: "tool_result" as const, toolCall: tc },
+      ]);
     });
 
     chatSub("TOOL_CALL_ARGS", (data) => {
       if (!data.toolCallId) return;
-      setIsProcessing(true);
-      const prev = toolQueryBufRef.current.get(data.toolCallId) || "";
-      const next = prev + (data.delta || "");
-      toolQueryBufRef.current.set(data.toolCallId, next);
-      updateProcessingItem((item) => ({
-        ...item,
-        toolCalls: item.toolCalls.map((tc) =>
-          tc.id === data.toolCallId ? { ...tc, query: next } : tc,
-        ),
-      }));
+      const prevQ = toolQueryBufRef.current.get(data.toolCallId) || "";
+      const nextQ = prevQ + (data.delta || "");
+      toolQueryBufRef.current.set(data.toolCallId, nextQ);
+      // Update the matching tool_result item's query text
+      setItems((prev) => {
+        const idx = findLastIndex(
+          prev,
+          (i) => i.kind === "tool_result" && (i as any).toolCall.id === data.toolCallId,
+        );
+        if (idx < 0) return prev;
+        const next = [...prev];
+        const item = next[idx] as { kind: "tool_result"; toolCall: ToolCall };
+        next[idx] = { ...item, toolCall: { ...item.toolCall, query: nextQ } };
+        return next;
+      });
     });
 
     chatSub("TOOL_CALL_RESULT", (data) => {
       if (!data.toolCallId) return;
       setIsProcessing(true);
       const query = toolQueryBufRef.current.get(data.toolCallId) || "";
-      // Update pending refs
-      pendingToolCallsRef.current = pendingToolCallsRef.current.map((tc) =>
-        tc.id === data.toolCallId
-          ? { ...tc, query, result: data.content, isComplete: true }
-          : tc,
-      );
-      updateProcessingItem((item) => ({
-        ...item,
-        toolCalls: item.toolCalls.map((tc) =>
-          tc.id === data.toolCallId
-            ? { ...tc, query, result: data.content, isComplete: true }
-            : tc,
-        ),
-      }));
+      setItems((prev) => {
+        const idx = findLastIndex(
+          prev,
+          (i) => i.kind === "tool_result" && (i as any).toolCall.id === data.toolCallId,
+        );
+        if (idx < 0) return prev;
+        const next = [...prev];
+        const item = next[idx] as { kind: "tool_result"; toolCall: ToolCall };
+        next[idx] = {
+          ...item,
+          toolCall: { ...item.toolCall, query, result: data.content, isComplete: true },
+        };
+        return next;
+      });
     });
 
-    // Text message start — promote processing → streaming agent message
-    // Guard: also re-locks the input if the page was refreshed mid-stream
+    // ── Text message — becomes its own sequential StreamItem ──────────────────
+
     chatSub("TEXT_MESSAGE_START", (data) => {
       setIsProcessing(true);
       const messageId = data.messageId || `msg-${Date.now()}`;
-      const thinkingBlocks = [...pendingThinkingBlocksRef.current];
-      pendingThinkingBlocksRef.current = [];
-      setItems((prev) => {
-        const processingItem = prev.find(
-          (
-            i,
-          ): i is {
-            kind: "processing";
-            thinkingText: string;
-            toolCalls: ToolCall[];
-          } => i.kind === "processing",
-        );
-        const toolCalls = processingItem?.toolCalls ?? [];
-        const newMsg: AgentMessage = {
-          id: messageId,
-          role: "agent",
-          content: "",
-          createdAt: new Date().toISOString(),
-          isStreaming: true,
-          thinkingBlocks,
-          toolCalls,
-        };
-        return [
-          ...prev.filter((i) => i.kind !== "processing"),
-          { kind: "agent", message: newMsg },
-        ];
-      });
+      const newMsg: AgentMessage = {
+        id: messageId,
+        role: "agent",
+        content: "",
+        createdAt: new Date().toISOString(),
+        isStreaming: true,
+      };
+      setItems((prev) => [
+        ...prev.filter((i) => i.kind !== "processing"),
+        { kind: "agent", message: newMsg },
+      ]);
     });
 
     chatSub("TEXT_MESSAGE_CONTENT", (data) => {
       const delta = data.delta || "";
       if (!delta) return;
-      // Guard: covers the case where refresh happens after TEXT_MESSAGE_START
       setIsProcessing(true);
-      updateLastAgentMessage((msg) => ({
-        ...msg,
-        content: msg.content + delta,
-      }));
+      updateLastAgentMessage((msg) => ({ ...msg, content: msg.content + delta }));
     });
 
     chatSub("TEXT_MESSAGE_END", () => {
@@ -473,11 +400,7 @@ export function useStreamChat({
         const item = filtered[idx] as { kind: "agent"; message: AgentMessage };
         next[idx] = {
           ...item,
-          message: {
-            ...item.message,
-            isStreaming: false,
-            metadata: data.metadata,
-          },
+          message: { ...item.message, isStreaming: false, metadata: data.metadata },
         };
         return next;
       });
@@ -669,7 +592,6 @@ export function useStreamChat({
     conversationId,
     deliverableId,
     sectionId,
-    updateProcessingItem,
     updateLastAgentMessage,
     updateGenStage,
     finalizeAllToolCalls,
@@ -699,13 +621,11 @@ export function useStreamChat({
       setItems((prev) => [
         ...prev,
         { kind: "user", message: userMsg },
-        { kind: "processing", thinkingText: "", toolCalls: [] },
+        { kind: "processing" },
       ]);
 
       // Reset per-turn buffers
       thinkingBufferRef.current = "";
-      pendingThinkingBlocksRef.current = [];
-      pendingToolCallsRef.current = [];
       toolQueryBufRef.current.clear();
 
       return websocketService.send({

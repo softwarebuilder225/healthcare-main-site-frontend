@@ -4,8 +4,6 @@ import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
 import type { AgentMessage } from "./StreamTypes";
 import MarkdownContent from "./MarkdownContent";
-import { StreamThinkingBlock } from "@/components/ui/protocols/chat/StreamThinkingBlock";
-import { StreamToolCallPill } from "@/components/ui/protocols/chat/StreamToolCallPill";
 import { StreamFollowUpChips } from "@/components/ui/protocols/chat/StreamFollowUpChips";
 import { StreamReferences } from "@/components/ui/protocols/chat/StreamReferences";
 import { DotEllipsis } from "@/components/ui/protocols/chat/DotEllipsis";
@@ -65,11 +63,14 @@ function CopyButton({ text }: { text: string }) {
 
 /**
  * Agent message bubble.
- * Renders: thinking blocks → tool call pills → streamed/complete markdown content
- * → copy button → references → follow-up chips.
+ * Renders: streamed/complete markdown content → copy button → references
+ * → follow-up chips.
+ *
+ * Thinking blocks and tool call pills are now separate sequential StreamItems
+ * that appear directly above this bubble in `StreamMessageList`.
  */
 function StreamAgentBubble({ message, onFollowUpClick }: Props) {
-  const { content, isStreaming, thinkingBlocks, toolCalls, metadata } = message;
+  const { content, isStreaming, metadata } = message;
   const hasContent = content.trim().length > 0;
 
   const followUps = metadata?.follow_up_questions ?? [];
@@ -83,18 +84,6 @@ function StreamAgentBubble({ message, onFollowUpClick }: Props) {
       </div>
 
       <div className="flex-1 min-w-0 max-w-[85%]">
-        {/* Thinking blocks (collapsed) */}
-        {thinkingBlocks.length > 0 && <StreamThinkingBlock blocks={thinkingBlocks} />}
-
-        {/* Tool call pills */}
-        {toolCalls.length > 0 && (
-          <div className="mb-2 flex flex-wrap">
-            {toolCalls.map((tc) => (
-              <StreamToolCallPill key={tc.id} toolCall={tc} />
-            ))}
-          </div>
-        )}
-
         {/* Message bubble */}
         <div className="relative group px-3 py-2 rounded-lg rounded-bl-sm bg-gray-100 text-gray-800 text-sm max-w-full min-w-0 overflow-hidden">
           {/* Hover copy button */}
