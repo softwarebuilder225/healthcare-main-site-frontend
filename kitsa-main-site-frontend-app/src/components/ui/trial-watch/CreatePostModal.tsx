@@ -20,6 +20,7 @@ import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { createPost, MediaItem, PostType } from "@/app/api/social/posts/write";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import { renderAsync } from "docx-preview";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
@@ -187,6 +188,26 @@ const CreatePostModal = ({
     useState<TrialAnnouncementData>(DEFAULT_TRIAL_DATA);
   const [kitsaData, setKitsaData] =
     useState<KitsaAnnouncementData>(DEFAULT_KITSA_DATA);
+
+  const [tagOptions, setTagOptions] = useState<{ label: string; value: string }[] | undefined>(undefined);
+  const [categoryOptions, setCategoryOptions] = useState<{ label: string; value: string }[] | undefined>(undefined);
+
+  // Fetch filter values once when the modal first opens
+  const hasFetchedFilterValues = useRef(false);
+  useEffect(() => {
+    if (!isOpen || hasFetchedFilterValues.current) return;
+    hasFetchedFilterValues.current = true;
+    websiteGeneralFilterValues({ module: "trial_watch" })
+      .then((data) => {
+        if (data?.tags?.length) {
+          setTagOptions(data.tags.map((t: string) => ({ label: t, value: t })));
+        }
+        if (data?.categories?.length) {
+          setCategoryOptions(data.categories.map((c: string) => ({ label: c, value: c })));
+        }
+      })
+      .catch((e) => console.error("[CreatePostModal] filter values:", e));
+  }, [isOpen]);
 
   // ── Media editor step state ────────────────────────────────────────────────
   const [step, setStep] = useState<"compose" | "media">("compose");
@@ -625,6 +646,7 @@ const CreatePostModal = ({
                 value={trialData}
                 onChange={setTrialData}
                 disabled={isSubmitting}
+                tagOptions={tagOptions}
               />
             )}
             {currentPostType === "kitsa_announcement" && (
@@ -632,6 +654,7 @@ const CreatePostModal = ({
                 value={kitsaData}
                 onChange={setKitsaData}
                 disabled={isSubmitting}
+                categoryOptions={categoryOptions}
               />
             )}
           </div>
