@@ -1,14 +1,14 @@
 import React from "react";
 
 import { EditOutlined } from "@ant-design/icons";
-import { UserInfoProfile } from "@/types/user-profile";
+import { UserAnswer } from '@/types/user';
 
 interface UserProfileEducationProps {
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   setEditEducationOpen: (check: boolean) => void;
 }
 export default function UserProfileEducation({
-  userInfo,
+  answers,
   setEditEducationOpen,
 }: UserProfileEducationProps) {
   const cardBase =
@@ -29,7 +29,7 @@ export default function UserProfileEducation({
         Education
       </h3>
       <div className="flex flex-col gap-0 px-4 sm:px-8">
-        {userInfo.education?.map((edu, i) => (
+        {answers?.team_expertise?.personal_education ? answers.team_expertise.personal_education.map((edu, i) => (
           <div key={edu.id ?? i}>
             {i > 0 && <Divider />}
             <p className="text-sm font-semibold text-[#101828]">{edu.degree}</p>
@@ -38,7 +38,11 @@ export default function UserProfileEducation({
               <p className="text-xs text-gray-400 mt-0.5">{edu.start_year}</p>
             )}
           </div>
-        ))}
+        )) : (
+          <p className="text-sm text-gray-600 leading-relaxed">
+            <span className="text-gray-400">No education yet.</span>
+          </p>
+        )}
       </div>
     </div>
   );

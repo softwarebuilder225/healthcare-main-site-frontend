@@ -6,7 +6,8 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
-import { EducationEntry, UserInfoProfile } from "@/types/user-profile";
+import { EducationEntry } from "@/types/user-profile";
+import { UserAnswer } from '@/types/user';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -43,16 +44,16 @@ const emptyItemErrors = (): ItemErrors => ({
 interface UserProfileEducationEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   onConfirm: (items: EducationEntry[]) => Promise<void>;
   loading: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const toFormItems = (userInfo: UserInfoProfile): EducationEntry[] => {
-  if (!userInfo.education?.length) return [emptyItem()];
-  return userInfo.education.map((edu: EducationEntry) => ({
+const toFormItems = (answers: UserAnswer): EducationEntry[] => {
+  if (!answers?.team_expertise?.personal_education?.length) return [emptyItem()];
+  return answers.team_expertise.personal_education.map((edu: EducationEntry) => ({
     id: crypto.randomUUID(),
     institution: edu.institution || "",
     degree: edu.degree || "",
@@ -68,12 +69,12 @@ const toFormItems = (userInfo: UserInfoProfile): EducationEntry[] => {
 export default function UserProfileEducationEditModal({
   isOpen,
   onClose,
-  userInfo,
+  answers,
   onConfirm,
   loading,
 }: UserProfileEducationEditModalProps) {
   const [items, setItems] = useState<EducationEntry[]>(() =>
-    toFormItems(userInfo)
+    toFormItems(answers)
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<
@@ -85,12 +86,12 @@ export default function UserProfileEducationEditModal({
   // Initialize only when modal transitions from closed → open
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
-      setItems(toFormItems(userInfo));
+      setItems(toFormItems(answers));
       setErrors({});
       setTouched({});
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, userInfo]);
+  }, [isOpen, answers]);
 
   // ── Validation ──────────────────────────────────────────────────────────────
 
@@ -195,7 +196,7 @@ export default function UserProfileEducationEditModal({
   };
 
   const hasFormChanges = () => {
-    const original = toFormItems(userInfo);
+    const original = toFormItems(answers);
     if (items.length !== original.length) return true;
     return items.some((item, i) => {
       const orig = original[i];
@@ -231,7 +232,7 @@ export default function UserProfileEducationEditModal({
   // ── Close ───────────────────────────────────────────────────────────────────
 
   const handleClose = () => {
-    setItems(toFormItems(userInfo));
+    setItems(toFormItems(answers));
     setErrors({});
     setTouched({});
     onClose();

@@ -24,22 +24,14 @@ import {
 import {
   getCountryOptions,
   getCountryName,
-  validateEmail,
-  getInitials,
 } from "@/utils";
 import UserProfileInfoHeader from "@/components/ui/user-profile/UserProfileInfoHeader";
 import UserProfileAbout from "@/components/ui/user-profile/UserProfileAbout";
 import UserProfileExperience from "@/components/ui/user-profile/UserProfileExperience";
 import UserProfileEducation from "@/components/ui/user-profile/UserProfileEducation";
-import UserProfileSpecialization from "@/components/ui/user-profile/UserProfileSpecialization";
-import UserProfileLanguage from "@/components/ui/user-profile/UserProfileLanguage";
-import UserProfileCErtification from "@/components/ui/user-profile/UserProfileCertification";
-import UserProfileSkill from "@/components/ui/user-profile/UserProfileSkill";
 import UserProfilePublications from "@/components/ui/user-profile/UserProfilePublications";
-import UserProfileAssociatedOrganizations from "@/components/ui/user-profile/UserProfileAssociatedOrganizations";
-import UserAccountSecurityForm from "@/components/ui/user-profile/UserAccountSecurityForm";
 import UserPasswordUpdateForm from "@/components/ui/user-profile/UserPasswordUpdateForm";
-import UserNotificationSettings from "@/components/ui/user-profile/UserNotificationSettings";
+// import UserNotificationSettings from "@/components/ui/user-profile/UserNotificationSettings";
 import ProfilePersonalInfoEditModal from "@/components/ui/user-profile/ProfilePersonalInfoEditModal";
 import UserProfileAboutEditModal from "@/components/ui/user-profile/UserProfileAboutEditModal";
 import UserProfileExperienceEditModal from "@/components/ui/user-profile/UserProfileExperienceEditModal";
@@ -99,9 +91,6 @@ export default function UserSettingsPage() {
   const [editExperienceOpen, setEditExperienceOpen] = useState(false);
   const [editEducationOpen, setEditEducationOpen] = useState(false);
   const [editSpecializationsOpen, setEditSpecializationsOpen] = useState(false);
-  const [editLanguagesOpen, setEditLanguagesOpen] = useState(false);
-  const [editCertificationsOpen, setEditCertificationsOpen] = useState(false);
-  const [editSkillsOpen, setEditSkillsOpen] = useState(false);
   const [editResearchOpen, setEditResearchOpen] = useState(false);
   const [editOrgsOpen, setEditOrgsOpen] = useState(false);
 
@@ -311,11 +300,7 @@ export default function UserSettingsPage() {
   const handleSaveEducation = async (items: Array<EducationEntry>) => {
     try {
       setIsProfileUpdating(true);
-      // TODO: replace with real API call when endpoint is available
-      setUserInfo((prev) => ({
-        ...prev,
-        education: items,
-      }));
+      await handleSaveAnswers({ personal_education: items });
       setEditEducationOpen(false);
       showSuccessToast("Education updated successfully!");
     } catch (err: any) {
@@ -519,7 +504,7 @@ export default function UserSettingsPage() {
 
           {/* Education */}
           <UserProfileEducation
-            userInfo={userInfo}
+            answers={qaAnswers}
             setEditEducationOpen={setEditEducationOpen}
           />
 
@@ -629,7 +614,7 @@ export default function UserSettingsPage() {
       <UserProfileEducationEditModal
         isOpen={editEducationOpen}
         onClose={() => setEditEducationOpen(false)}
-        userInfo={userInfo}
+        answers={qaAnswers}
         onConfirm={handleSaveEducation}
         loading={isProfileUpdating}
       />
