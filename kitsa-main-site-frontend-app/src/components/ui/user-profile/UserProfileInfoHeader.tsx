@@ -32,7 +32,7 @@ export default function UserProfileInfoHeader({
   onEdit,
   onProfilePhotoUpdate,
 }: UserProfileInfoHeaderProps) {
-  const { online_presence } = userInfo;
+  const { social_profiles = {} } = userInfo;
 
   // ── Photo upload state ────────────────────────────────────────────────
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -93,10 +93,10 @@ export default function UserProfileInfoHeader({
   const initials = getInitials(profile.name || "?");
 
   const socialProfiles: Record<string, string> = {};
-  if (online_presence?.linkedin)
-    socialProfiles.linkedin = online_presence.linkedin;
-  if (online_presence?.twitter)
-    socialProfiles.twitter = online_presence.twitter;
+  if (social_profiles?.linkedIn_page_url)
+    socialProfiles.linkedIn_page_url = social_profiles.linkedIn_page_url;
+  if (social_profiles?.twitter)
+    socialProfiles.twitter = social_profiles.twitter;
 
   return (
     <>
@@ -110,19 +110,18 @@ export default function UserProfileInfoHeader({
                 <img
                   src={profile.profile_photo_medium_url}
                   alt={profile.name}
-                  className="w-16 h-16 rounded-full object-cover" // ← rounded-xl → rounded-full
+                  className="w-16 h-16 rounded-full object-cover"
                 />
               ) : (
                 <div className="w-16 h-16 rounded-full bg-[#3B82F6] flex items-center justify-center text-white text-xl font-semibold select-none">
                   {" "}
-                  // ← rounded-xl → rounded-full
                   {initials}
                 </div>
               )}
 
               {/* Camera overlay — visible on hover */}
               <div
-                className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer" // ← rounded-xl → rounded-full
+                className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 onClick={handlePhotoClick}
               >
                 <CameraOutlined style={{ fontSize: "18px", color: "white" }} />
@@ -187,11 +186,11 @@ export default function UserProfileInfoHeader({
                 showTitle={false}
               />
             )}
-            {online_presence?.website && (
+            {social_profiles?.website && (
               <ContactInfo
                 icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
                 title="Website"
-                value={online_presence.website}
+                value={social_profiles.website}
                 linkType="url"
                 showTitle={false}
               />

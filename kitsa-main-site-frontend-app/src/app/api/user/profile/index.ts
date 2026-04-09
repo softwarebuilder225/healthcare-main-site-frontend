@@ -98,3 +98,60 @@ export const updateUserPhoto = async (photo: Blob) => {
     );
   }
 };
+
+export const getQADefinitions = async () => {
+  try {
+    const response = await apiClient.get("/profile/user/qa/def");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch Q&A definitions",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching Q&A definitions"
+    );
+  }
+};
+
+export const getUserQA = async () => {
+  try {
+    const response = await apiClient.get("/profile/user/qa");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch user Q&A data",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching user Q&A data"
+    );
+  }
+};
+
+export const updateUserQA = async (answers: Record<string, any>) => {
+  try {
+    const payload = {
+      answers,
+    };
+    const response = await apiClient.put("/profile/user/qa", payload);
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to update user Q&A data",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating user Q&A data"
+    );
+  }
+};

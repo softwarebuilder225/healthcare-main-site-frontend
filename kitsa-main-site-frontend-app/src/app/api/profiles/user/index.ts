@@ -68,9 +68,8 @@ export const mockUserInfoProfile: UserInfoProfile = {
   job_title: "Principal Investigator | Clinical Research Director",
   about:
     "Board-certified physician and clinical researcher with over 15 years of experience leading multi-site clinical trials in oncology and immunology. Currently serving as Principal Investigator at Johns Hopkins Clinical Center, where I oversee a portfolio of Phase II-IV trials across multiple therapeutic areas.",
-  online_presence: {
+  social_profiles: {
     website: "hopkinsmedicine.org/profiles/sarah-chen",
-    linkedin: "linkedin.com/in/sarahchen-research",
     twitter: "@sarahchen_md",
   },
   experience: [

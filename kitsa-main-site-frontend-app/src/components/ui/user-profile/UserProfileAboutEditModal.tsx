@@ -13,7 +13,7 @@ interface AboutFormData {
   job_title: string;
   bio: string;
   website: string;
-  linkedin: string;
+  linkedIn_page_url: string;
   twitter: string;
 }
 
@@ -31,7 +31,7 @@ const initialErrors: FormValidationErrors = {
   job_title: { error: false, message: "" },
   bio: { error: false, message: "" },
   website: { error: false, message: "" },
-  linkedin: { error: false, message: "" },
+  linkedIn_page_url: { error: false, message: "" },
   twitter: { error: false, message: "" },
 };
 
@@ -39,7 +39,7 @@ const initialTouched: FormTouchedFields = {
   job_title: false,
   bio: false,
   website: false,
-  linkedin: false,
+  linkedIn_page_url: false,
   twitter: false,
 };
 
@@ -58,9 +58,9 @@ interface UserProfileAboutEditModalProps {
 const toFormData = (userInfo: UserInfoProfile): AboutFormData => ({
   job_title: userInfo.job_title || "",
   bio: userInfo.about || "",
-  website: userInfo.online_presence?.website || "",
-  linkedin: userInfo.online_presence?.linkedin || "",
-  twitter: userInfo.online_presence?.twitter || "",
+  website: userInfo.social_profiles?.website || "",
+  linkedIn_page_url: userInfo.social_profiles?.linkedIn_page_url || "",
+  twitter: userInfo.social_profiles?.twitter || "",
 });
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@ export default function UserProfileAboutEditModal({
         return setError("");
       case "website":
         return setError(validateUrl(value) ? "" : "Must be a valid URL");
-      case "linkedin":
+      case "linkedIn_page_url":
         return setError(validateUrl(value) ? "" : "Must be a valid URL");
       case "twitter":
         return setError(validateUrl(value) ? "" : "Must be a valid URL");
@@ -137,7 +137,7 @@ export default function UserProfileAboutEditModal({
       data.job_title.length <= 100 &&
       data.bio.length <= 2000 &&
       validateUrl(data.website) &&
-      validateUrl(data.linkedin) &&
+      validateUrl(data.linkedIn_page_url) &&
       validateUrl(data.twitter)
     );
   };
@@ -265,11 +265,19 @@ export default function UserProfileAboutEditModal({
                 label="LinkedIn"
                 fullWidth
                 placeholder="https://linkedin.com/in/yourprofile"
-                value={formData.linkedin}
-                onChange={(e) => handleChange("linkedin", e.target.value)}
-                onBlur={() => handleBlur("linkedin")}
-                error={touched.linkedin && errors.linkedin.error}
-                helperText={touched.linkedin ? errors.linkedin.message : ""}
+                value={formData.linkedIn_page_url}
+                onChange={(e) =>
+                  handleChange("linkedIn_page_url", e.target.value)
+                }
+                onBlur={() => handleBlur("linkedIn_page_url")}
+                error={
+                  touched.linkedIn_page_url && errors.linkedIn_page_url.error
+                }
+                helperText={
+                  touched.linkedIn_page_url
+                    ? errors.linkedIn_page_url.message
+                    : ""
+                }
               />
               <TextField
                 label="Twitter / X"

@@ -1,6 +1,6 @@
-export type OnlinePresence = {
+export type SocialProfile = {
   website?: string;
-  linkedin?: string;
+  linkedIn_page_url?: string;
   twitter?: string;
 };
 
@@ -56,7 +56,7 @@ export type ResearchImpact = {
 export type UserInfoProfile = {
   job_title?: string;
   about?: string;
-  online_presence?: OnlinePresence;
+  social_profiles?: SocialProfile;
   experience?: ExperienceEntry[];
   education?: EducationEntry[];
   specializations?: string[];

@@ -144,3 +144,48 @@ export type PersonalInfoFormData = {
   postal_code: string;
   country: string;
 };
+
+export interface UserQADefinition {
+  question_id: string;
+  label: string;
+  category: string;
+  subcategory: string;
+  form_field_type:
+    | "text"
+    | "textarea"
+    | "number"
+    | "select"
+    | "multiselect"
+    | "multiselect_with_other"
+    | "checkbox"
+    | "radio"
+    | "date"
+    | "time"
+    | "datetime"
+    | "email"
+    | "phone"
+    | "url"
+    | "file"
+    | "image"
+    | "signature"
+    | "address"
+    | "boolean"
+    | "json"
+    | "richtext";
+  answer_data_type:
+    | "array"
+    | "boolean"
+    | "date"
+    | "datetime"
+    | "time"
+    | "string"
+    | "float"
+    | "integer"
+    | "json"
+    | "string";
+  is_required: boolean;
+  allow_multiple: boolean;
+  default_value: any;
+  allowed_values: string[] | null;
+  is_active: boolean;
+}

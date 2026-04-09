@@ -8,14 +8,13 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
   getUserProfile,
   updateUserProfile,
-  updateUserPhoto,
+  getQADefinitions,
+  getUserQA,
+  updateUserQA,
 } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
-import {
-  getUserInfoProfile,
-  mockUserInfoProfile,
-} from "@/app/api/profiles/user";
-import { PersonalInfoFormData } from "@/types/user";
+import { mockUserInfoProfile } from "@/app/api/profiles/user";
+import { PersonalInfoFormData, UserQADefinition } from "@/types/user";
 import {
   EducationEntry,
   ExperienceEntry,
@@ -112,6 +111,9 @@ export default function UserSettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isPasswordUpdating, setIsPasswordUpdating] = useState(false);
 
+  const [qaDefinitions, setQADefinitions] = useState<UserQADefinition[]>([]);
+  const [qaAnswers, setQAAnswers] = useState<Record<string, any>>({});
+
   // Notifications (mock)
   const [notifications, setNotifications] = useState({
     email_trial_invitations: true,
@@ -166,9 +168,11 @@ export default function UserSettingsPage() {
         setLoading(true);
         hasFetchedProfile.current = true;
         try {
-          await fetchUser();
-          const info = await getUserInfoProfile({ user_id: user.id });
-          setUserInfo(info);
+          await Promise.all([
+            fetchUserQAData(),
+            fetchUser(),
+            fetchQADefinitions(),
+          ]);
         } catch (error) {
           console.error("Error initializing data:", error);
           hasFetchedProfile.current = false;
@@ -193,6 +197,24 @@ export default function UserSettingsPage() {
         showErrorToast(err?.message || "Failed to fetch user profile.");
         throw err;
       }
+    }
+  };
+
+  const fetchQADefinitions = async () => {
+    try {
+      const { groups = [] } = await getQADefinitions();
+      setQADefinitions(groups);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch Q&A definitions.");
+    }
+  };
+
+  const fetchUserQAData = async () => {
+    try {
+      const { groups = {} } = await getUserQA();
+      setQAAnswers(groups);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch user Q&A data.");
     }
   };
 
@@ -236,7 +258,7 @@ export default function UserSettingsPage() {
     job_title: string;
     bio: string;
     website: string;
-    linkedin: string;
+    linkedIn_page_url: string;
     twitter: string;
   }) => {
     try {
@@ -246,10 +268,10 @@ export default function UserSettingsPage() {
         ...prev,
         job_title: data.job_title,
         bio: data.bio,
-        online_presence: {
-          ...prev.online_presence,
+        social_profiles: {
+          ...prev.social_profiles,
           website: data.website,
-          linkedin: data.linkedin,
+          linkedIn_page_url: data.linkedIn_page_url,
           twitter: data.twitter,
         },
       }));
