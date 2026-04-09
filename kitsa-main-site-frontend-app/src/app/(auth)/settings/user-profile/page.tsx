@@ -13,7 +13,6 @@ import {
   updateUserQA,
 } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
-import { mockUserInfoProfile } from "@/app/api/profiles/user";
 import { PersonalInfoFormData, UserAnswer, UserQADefinition } from "@/types/user";
 import {
   EducationEntry,
@@ -82,7 +81,7 @@ export default function UserSettingsPage() {
   // Profile & extended info
   const [profile, setProfile] = useState(initialProfile);
   const [userInfo, setUserInfo] =
-    useState<UserInfoProfile>(mockUserInfoProfile);
+    useState<UserInfoProfile>({});
   const [isProfileUpdating, setIsProfileUpdating] = useState(false);
 
   // Modal open states — one per section
@@ -341,8 +340,7 @@ export default function UserSettingsPage() {
   const handleSaveResearch = async (items: PublicationEntry[]) => {
     try {
       setIsProfileUpdating(true);
-      // TODO: replace with real API call when endpoint is available
-      setUserInfo((prev) => ({ ...prev, publications: items }));
+      await handleSaveAnswers({ personal_research_publications: items });
       setEditResearchOpen(false);
       showSuccessToast("Research & publications updated successfully!");
     } catch (err: any) {
@@ -539,7 +537,7 @@ export default function UserSettingsPage() {
 
           {/* Research & Publications */}
           <UserProfilePublications
-            userInfo={userInfo}
+            answers={qaAnswers}
             setEditResearchOpen={setEditResearchOpen}
           />
 
@@ -629,7 +627,7 @@ export default function UserSettingsPage() {
       <UserProfileResearchEditModal
         isOpen={editResearchOpen}
         onClose={() => setEditResearchOpen(false)}
-        userInfo={userInfo}
+        answers={qaAnswers}
         onConfirm={handleSaveResearch}
         loading={isProfileUpdating}
       />

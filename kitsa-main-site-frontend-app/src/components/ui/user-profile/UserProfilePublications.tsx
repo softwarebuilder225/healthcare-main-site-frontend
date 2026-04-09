@@ -1,8 +1,8 @@
 import React from "react";
 
 import { EditOutlined, LinkOutlined } from "@ant-design/icons";
-import { UserInfoProfile } from "@/types/user-profile";
 import Table from "@/components/ui/table/Table";
+import { UserAnswer } from '@/types/user';
 
 const formatPublicationDate = (value: string | undefined): string => {
   if (!value) return "";
@@ -14,16 +14,16 @@ const formatPublicationDate = (value: string | undefined): string => {
 };
 
 export default function UserProfilePublications({
-  userInfo,
+  answers,
   setEditResearchOpen,
 }: {
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   setEditResearchOpen: (open: boolean) => void;
 }) {
   const cardBase =
     "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
-  const publications = userInfo.publications ?? [];
+  const publications = answers?.team_expertise?.personal_research_publications ?? [];
 
   // Compute totals from individual publication entries
   const totalPublications = publications.length;

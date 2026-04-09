@@ -7,6 +7,7 @@ import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
 import { PublicationEntry, UserInfoProfile } from "@/types/user-profile";
+import { ResearchAndPublication, UserAnswer } from '@/types/user';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -42,16 +43,16 @@ const emptyItemErrors = (): ItemErrors => ({
 interface UserProfileResearchEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   onConfirm: (items: PublicationEntry[]) => Promise<void>;
   loading: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const toFormItems = (userInfo: UserInfoProfile): PublicationEntry[] => {
-  if (!userInfo.publications?.length) return [];
-  return userInfo.publications.map((pub: PublicationEntry) => ({
+const toFormItems = (answers: UserAnswer): PublicationEntry[] => {
+  if (!answers?.team_expertise?.personal_research_publications?.length) return [];
+  return answers.team_expertise.personal_research_publications.map((pub: ResearchAndPublication) => ({
     id: crypto.randomUUID(),
     title: pub.title || "",
     journal: pub.journal || "",
@@ -70,12 +71,12 @@ const toFormItems = (userInfo: UserInfoProfile): PublicationEntry[] => {
 export default function UserProfileResearchEditModal({
   isOpen,
   onClose,
-  userInfo,
+  answers,
   onConfirm,
   loading,
 }: UserProfileResearchEditModalProps) {
   const [items, setItems] = useState<PublicationEntry[]>(() =>
-    toFormItems(userInfo)
+    toFormItems(answers)
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<
@@ -87,12 +88,12 @@ export default function UserProfileResearchEditModal({
   // Initialize only when modal transitions from closed → open
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
-      setItems(toFormItems(userInfo));
+      setItems(toFormItems(answers));
       setErrors({});
       setTouched({});
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, userInfo]);
+  }, [isOpen, answers]);
 
   // ── Validation ──────────────────────────────────────────────────────────────
 
@@ -188,7 +189,7 @@ export default function UserProfileResearchEditModal({
   };
 
   const hasFormChanges = () => {
-    const original = toFormItems(userInfo);
+    const original = toFormItems(answers);
     if (items.length !== original.length) return true;
     return items.some((item, i) => {
       const orig = original[i];
@@ -222,7 +223,7 @@ export default function UserProfileResearchEditModal({
   // ── Close ───────────────────────────────────────────────────────────────────
 
   const handleClose = () => {
-    setItems(toFormItems(userInfo));
+    setItems(toFormItems(answers));
     setErrors({});
     setTouched({});
     onClose();

@@ -214,8 +214,17 @@ export interface PersonalEducation {
 }
 
 export interface ResearchAndPublication {
-
+  trials_led?: number;
+  patients_enrolled?: number;
+  citations?: number;
+  doi?: string;
+  journal?: string;
+  title: string;
+  year: string;
+  authors?: string;
+  url?: string;
 }
+
 export interface UserAnswer {
   basic_information?: {
     personal_job_title?: string;
