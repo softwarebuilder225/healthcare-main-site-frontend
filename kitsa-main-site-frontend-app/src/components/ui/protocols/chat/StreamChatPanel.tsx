@@ -166,7 +166,7 @@ function StreamChatPanel({
     generationState.awaitingQuestions.length > 0;
 
   return (
-    <div className={`relative flex-1 flex flex-col h-full overflow-hidden bg-white ${className}`}>
+    <div className={`relative flex-1 flex flex-col h-full overflow-hidden bg-white ${className}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif' }}>
       {/* Mobile header bar — mirrors original ChatBox lg:hidden row */}
       {mobileMenuButton && (
         <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-white border-b flex-shrink-0">
