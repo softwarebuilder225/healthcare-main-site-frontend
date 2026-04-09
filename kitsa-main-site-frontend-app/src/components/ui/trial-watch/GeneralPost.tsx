@@ -880,8 +880,7 @@ const GeneralPost = ({
           {/* Content / Repost / Structured */}
           {structuredPost ? (
             <StructuredPostCard
-              type={structuredPost.type}
-              data={structuredPost.data}
+              postMetadata={post.post_metadata}
             />
           ) : isRepostType ? (
             // LinkedIn-style repost: reposter's quote above, then bordered original card
@@ -940,8 +939,7 @@ const GeneralPost = ({
                     {origStructuredPost ? (
                       <div className="px-3 pb-3">
                         <StructuredPostCard
-                          type={origStructuredPost.type}
-                          data={origStructuredPost.data}
+                          postMetadata={origPost.post_metadata}
                         />
                       </div>
                     ) : (
@@ -1238,7 +1236,6 @@ const GeneralPost = ({
         onClose={() => setIsEditModalOpen(false)}
         postUqId={post.post_uq_id}
         initialContent={post.content}
-        initialPostType={post.post_type}
         initialPostMetadata={post.post_metadata}
         initialMedia={post.media?.map((m) => ({
           media_id: m.media_id,

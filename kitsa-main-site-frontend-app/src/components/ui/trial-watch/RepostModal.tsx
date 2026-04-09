@@ -189,8 +189,7 @@ const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, init
           {structuredPost ? (
             <div className="px-3 pb-3">
               <StructuredPostCard
-                type={structuredPost.type}
-                data={structuredPost.data}
+                postMetadata={post.post_metadata}
               />
             </div>
           ) : (

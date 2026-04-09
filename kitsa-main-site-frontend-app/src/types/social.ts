@@ -46,19 +46,12 @@ export interface SocialPost {
   author: PostAuthor;
   content: string;
   post_metadata?: Record<string, any>;
-  post_type: "general" | "kitsa_announcement" | "trial_announcement" | "repost";
-  // | "kitsa_post"
-  // | "trial_update"
-  // | "update"
-  // | "achievement"
-  // | "question"
-  // | "poll
-  // | "advertisement"
-  // | "highlight"
-  // | "publication"
-  // | "event"
-  // | "job_posting"
-  // | "other";
+  post_type:
+    | "general"
+    | "kitsa_announcement"
+    | "trial_announcement"
+    | "repost"
+    | (string & {}); // template slugs (e.g. "site_profile", "research_paper")
   visibility: "public" | "private";
   tags: string[];
   like_count: number;
