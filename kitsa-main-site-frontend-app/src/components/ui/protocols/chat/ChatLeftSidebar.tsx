@@ -55,6 +55,7 @@ interface ConversationSidebarProps {
   onLoadMoreDatahub?: () => void;
   onLoadMoreKb?: () => void;
   onOpenDatahubItem?: (item: ResourceItem) => void;
+  hideConversations?: boolean;
 }
 
 export default function ConversationSidebar({
@@ -80,6 +81,7 @@ export default function ConversationSidebar({
   onLoadMoreDatahub,
   onLoadMoreKb,
   onOpenDatahubItem,
+  hideConversations = false,
 }: ConversationSidebarProps) {
   const [resourceTab, setResourceTab] = useState<"datahub" | "kb">("datahub");
   const [searchQuery, setSearchQuery] = useState("");
@@ -226,18 +228,21 @@ export default function ConversationSidebar({
               </div>
             ) : null}
 
-            <div className="w-6 border-t border-gray-200" />
-
-            {loading ? (
-              <LoadingOutlined className="text-blue-500 animate-spin" />
-            ) : conversations.length > 0 ? (
-              <div className="text-center">
-                <div className="w-2 h-2 bg-blue-500 rounded-full mb-1 mx-auto" />
-                <div className="text-xs text-gray-500 font-medium">
-                  {conversations.length}
-                </div>
-              </div>
-            ) : null}
+            {!hideConversations && (
+              <>
+                <div className="w-6 border-t border-gray-200" />
+                {loading ? (
+                  <LoadingOutlined className="text-blue-500 animate-spin" />
+                ) : conversations.length > 0 ? (
+                  <div className="text-center">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full mb-1 mx-auto" />
+                    <div className="text-xs text-gray-500 font-medium">
+                      {conversations.length}
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
         ) : (
           /* Expanded state — two independent panes inside a flex column */
@@ -354,7 +359,7 @@ export default function ConversationSidebar({
             </div>
 
             {/* ── Conversations Pane (fixed 30% height at bottom) ── */}
-            <div className="h-[30%] flex flex-col border-t border-gray-200 min-h-0">
+            {!hideConversations && <div className="h-[30%] flex flex-col border-t border-gray-200 min-h-0">
 
               {/* Sticky conversations header */}
               <div className="flex-shrink-0 flex items-center justify-between px-4 py-2.5 bg-white">
@@ -432,7 +437,7 @@ export default function ConversationSidebar({
                   </div>
                 )}
               </div>
-            </div>
+            </div>}
 
           </div>
         )}
