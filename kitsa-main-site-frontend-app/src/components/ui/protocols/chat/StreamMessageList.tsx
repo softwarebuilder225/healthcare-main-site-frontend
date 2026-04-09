@@ -105,6 +105,20 @@ export function StreamMessageList({
           </div>
         )}
         {items.map((item, idx) => {
+          const isAgentSide = (kind: string) =>
+            ["thinking", "tool_result", "agent", "processing", "generation"].includes(kind);
+          const isFirstOfAgentTurn =
+            isAgentSide(item.kind) && (idx === 0 || !isAgentSide(items[idx - 1].kind));
+
+          const agentLogo = isFirstOfAgentTurn ? (
+            <div className="flex items-center gap-2 mt-3 mb-1">
+              <div className="w-6 h-6 rounded overflow-hidden flex-shrink-0">
+                <img src="/images/Logo/logo-small.png" alt="Agent" className="w-full h-full object-cover" />
+              </div>
+              <span className="text-xs font-semibold text-black">KScribe</span>
+            </div>
+          ) : null;
+
           switch (item.kind) {
             case "user":
               return (
@@ -117,34 +131,42 @@ export function StreamMessageList({
 
             case "thinking":
               return (
-                <StreamThinkingItem
-                  key={item.id}
-                  id={item.id}
-                  content={item.content}
-                  isStreaming={item.isStreaming}
-                />
+                <React.Fragment key={item.id}>
+                  {agentLogo}
+                  <StreamThinkingItem
+                    id={item.id}
+                    content={item.content}
+                    isStreaming={item.isStreaming}
+                  />
+                </React.Fragment>
               );
 
             case "tool_result":
               return (
-                <div key={item.toolCall.id} className="flex items-start gap-2 mb-1 justify-start">
-                  <div className="flex-1 min-w-0 max-w-[85%]">
-                    <StreamToolCallPill toolCall={item.toolCall} />
-                  </div>
-                </div>
+                <React.Fragment key={item.toolCall.id}>
+                  {agentLogo}
+                  <StreamToolCallPill toolCall={item.toolCall} />
+                </React.Fragment>
               );
 
             case "agent":
               return (
-                <StreamAgentBubble
-                  key={item.message.id}
-                  message={item.message}
-                  onFollowUpClick={onFollowUpClick}
-                />
+                <React.Fragment key={item.message.id}>
+                  {agentLogo}
+                  <StreamAgentBubble
+                    message={item.message}
+                    onFollowUpClick={onFollowUpClick}
+                  />
+                </React.Fragment>
               );
 
             case "processing":
-              return <StreamProcessingIndicator key="processing" />;
+              return (
+                <React.Fragment key="processing">
+                  {agentLogo}
+                  <StreamProcessingIndicator />
+                </React.Fragment>
+              );
 
             case "generation":
               return (

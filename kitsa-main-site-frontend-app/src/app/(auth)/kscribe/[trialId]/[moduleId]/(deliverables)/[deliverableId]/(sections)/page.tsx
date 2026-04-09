@@ -335,7 +335,7 @@ export default function MyTrialDeliverableSectionsPage() {
         {/* Trial Header Section */}
         <div className="grid grid-cols-12 gap-4 mb-6">
           {/* Left Section - Trial Info */}
-          <div className="col-span-12 sm:col-span-4 md:col-span-5 lg:col-span-6">
+          <div className="col-span-12 sm:col-span-3 md:col-span-3 lg:col-span-3">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 {(myTrialDetails?.trial_id || myTrialDetails?.trial_display_id) && (
@@ -363,7 +363,7 @@ export default function MyTrialDeliverableSectionsPage() {
 
           {/* Right Section - Actions */}
 
-          <div className="col-span-12 sm:col-span-8 md:col-span-7 lg:col-span-6 flex justify-end items-center gap-2">
+          <div className="col-span-12 sm:col-span-9 md:col-span-9 lg:col-span-9 flex justify-end items-center gap-2">
             {isKitsaAdmin && (
               <Button
                 variant="primary"
@@ -384,6 +384,13 @@ export default function MyTrialDeliverableSectionsPage() {
                 }}
               />
             )}
+            <Button
+              variant="primary"
+              title="Validate"
+              onClick={() => {
+                router.push(`/kscribe/${trialId}/${moduleId}/${deliverableId}/va`);
+              }}
+            />
             <Button
               variant="secondary"
               title="Knowledge Base"
