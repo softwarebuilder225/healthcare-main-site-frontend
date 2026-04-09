@@ -3,11 +3,10 @@
 import React from "react";
 import { EditOutlined } from "@ant-design/icons";
 import ChipItems from "@/components/ui/ChipItems";
-import { UserInfoProfile } from "@/types/user-profile";
+import { UserAnswer } from '@/types/user';
 
 interface UserProfileExpertiseCardProps {
-  userInfo: UserInfoProfile;
-  cardBase: string;
+  answers: UserAnswer;
   onEdit: () => void;
 }
 
@@ -31,11 +30,17 @@ const EmptyHint = ({ text }: { text: string }) => (
 );
 
 export default function UserProfileExpertiseCard({
-  userInfo,
-  cardBase,
+  answers,
   onEdit,
 }: UserProfileExpertiseCardProps) {
-  const { specializations, languages, skills, certifications } = userInfo;
+  const { 
+    personal_specializations: specializations = [], 
+    personal_languages: languages = [], 
+    personal_skills: skills = [], 
+    personal_certifications: certifications = []
+  } = answers?.team_expertise || {};
+  const cardBase =
+  "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
   const hasAny =
     specializations?.length ||
@@ -63,41 +68,32 @@ export default function UserProfileExpertiseCard({
       <div className="border-t border-gray-100 mx-5" />
 
       <div className="px-5 flex flex-col gap-5 pb-2">
-        {/* Specializations */}
-        <SectionBlock title="Specializations">
-          {specializations?.length ? (
-            <ChipItems items={specializations} size="medium" />
-          ) : (
-            <EmptyHint text="No specializations added yet." />
-          )}
-        </SectionBlock>
-
-        {/* Languages */}
-        <SectionBlock title="Languages">
-          {languages?.length ? (
-            <ChipItems items={languages} size="medium" />
-          ) : (
-            <EmptyHint text="No languages added yet." />
-          )}
-        </SectionBlock>
-
-        {/* Skills */}
-        <SectionBlock title="Skills">
-          {skills?.length ? (
-            <ChipItems items={skills} size="medium" />
-          ) : (
-            <EmptyHint text="No skills added yet." />
-          )}
-        </SectionBlock>
-
-        {/* Certifications */}
-        <SectionBlock title="Certifications &amp; Licenses">
-          {certifications?.length ? (
-            <ChipItems items={certifications} size="medium" />
-          ) : (
-            <EmptyHint text="No certifications added yet." />
-          )}
-        </SectionBlock>
+        {hasAny ? (
+          <>
+            {!!specializations?.length && (
+              <SectionBlock title="Specializations">
+                <ChipItems items={specializations} size="medium" />
+              </SectionBlock>
+            )}
+            {!!languages?.length && (
+              <SectionBlock title="Languages">
+                <ChipItems items={languages} size="medium" />
+              </SectionBlock>
+            )}
+            {!!skills?.length && (
+              <SectionBlock title="Skills">
+                <ChipItems items={skills} size="medium" />
+              </SectionBlock>
+            )}
+            {!!certifications?.length && (
+              <SectionBlock title="Certifications &amp; Licenses">
+                <ChipItems items={certifications} size="medium" />
+              </SectionBlock>
+            )}
+          </>
+        ) : (
+          <EmptyHint text="No expertise or skills added yet." />
+        )}
       </div>
     </div>
   );

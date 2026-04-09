@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
-import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
-import { UserInfoProfile } from "@/types/user-profile";
+import { UserAnswer } from '@/types/user';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -32,7 +30,7 @@ type FormErrors = Record<string, CertificationErrors>;
 interface UserProfileExpertiseEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   onConfirm: (data: ExpertiseFormData) => Promise<void>;
   loading: boolean;
   // Optional available options for autocomplete suggestions
@@ -47,11 +45,11 @@ interface UserProfileExpertiseEditModalProps {
 const toTagOptions = (items: string[] | undefined): TagOption[] =>
   (items || []).map((v) => ({ label: v, value: v }));
 
-const toFormData = (userInfo: UserInfoProfile): ExpertiseFormData => ({
-  specializations: toTagOptions(userInfo.specializations),
-  languages: toTagOptions(userInfo.languages),
-  skills: toTagOptions(userInfo.skills),
-  certifications: toTagOptions(userInfo.certifications),
+const toFormData = (answers: UserAnswer): ExpertiseFormData => ({
+  specializations: toTagOptions(answers?.team_expertise?.personal_specializations),
+  languages: toTagOptions(answers?.team_expertise?.personal_languages),
+  skills: toTagOptions(answers?.team_expertise?.personal_skills),
+  certifications: toTagOptions(answers?.team_expertise?.personal_certifications),
 });
 
 const tagOptionsEqual = (a: TagOption[], b: TagOption[]) =>
@@ -62,7 +60,7 @@ const tagOptionsEqual = (a: TagOption[], b: TagOption[]) =>
 export default function UserProfileExpertiseEditModal({
   isOpen,
   onClose,
-  userInfo,
+  answers,
   onConfirm,
   loading,
   availableSpecializations = [],
@@ -71,7 +69,7 @@ export default function UserProfileExpertiseEditModal({
   availableCertifications = [],
 }: UserProfileExpertiseEditModalProps) {
   const [formData, setFormData] = useState<ExpertiseFormData>(() =>
-    toFormData(userInfo)
+    toFormData(answers)
   );
   const [certErrors, setCertErrors] = useState<FormErrors>({});
   const [certTouched, setCertTouched] = useState<
@@ -83,25 +81,32 @@ export default function UserProfileExpertiseEditModal({
   // Initialize only when modal transitions from closed → open
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
-      setFormData(toFormData(userInfo));
+      setFormData(toFormData(answers));
       setCertErrors({});
       setCertTouched({});
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, userInfo]);
+  }, [isOpen, answers]);
 
   // ── Change detection ─────────────────────────────────────────────────────
 
-  const hasFormChanges = () => {
-    const original = toFormData(userInfo);
+  const getChangedFields = (): Partial<ExpertiseFormData> => {
+    const original = toFormData(answers);
+    const changed: Partial<ExpertiseFormData> = {};
+
     if (!tagOptionsEqual(formData.specializations, original.specializations))
-      return true;
-    if (!tagOptionsEqual(formData.languages, original.languages)) return true;
-    if (!tagOptionsEqual(formData.skills, original.skills)) return true;
+      changed.specializations = formData.specializations;
+    if (!tagOptionsEqual(formData.languages, original.languages))
+      changed.languages = formData.languages;
+    if (!tagOptionsEqual(formData.skills, original.skills))
+      changed.skills = formData.skills;
     if (!tagOptionsEqual(formData.certifications, original.certifications))
-      return true;
-    return false;
+      changed.certifications = formData.certifications;
+
+    return changed;
   };
+
+  const hasFormChanges = () => Object.keys(getChangedFields()).length > 0;
 
   // ── Submit ───────────────────────────────────────────────────────────────
 
@@ -113,7 +118,7 @@ export default function UserProfileExpertiseEditModal({
   // ── Close ────────────────────────────────────────────────────────────────
 
   const handleClose = () => {
-    setFormData(toFormData(userInfo));
+    setFormData(toFormData(answers));
     setCertErrors({});
     setCertTouched({});
     onClose();

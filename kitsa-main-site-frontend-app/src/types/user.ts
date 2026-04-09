@@ -235,7 +235,7 @@ export interface UserAnswer {
   
   team_expertise?: {
     personal_research_publications?: ResearchAndPublication[];
-    personal_certifications?: PersonalCertification[];
+    personal_certifications?: string[];
     personal_experience?: PersonalExperience[];
     personal_education?: PersonalEducation[];
     personal_languages?: string[];

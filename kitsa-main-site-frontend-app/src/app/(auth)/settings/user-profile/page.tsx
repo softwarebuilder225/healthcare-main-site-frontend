@@ -320,14 +320,13 @@ export default function UserSettingsPage() {
   }) => {
     try {
       setIsProfileUpdating(true);
-      // TODO: replace with real API call when endpoint is available
-      setUserInfo((prev) => ({
-        ...prev,
-        specializations: data.specializations.map((s) => s.value),
-        languages: data.languages.map((l) => l.value),
-        skills: data.skills.map((s) => s.value),
-        certifications: data.certifications.map((c) => c.value),
-      }));
+      await handleSaveAnswers({
+        personal_specializations: data.specializations.map((s) => s.value),
+        personal_languages: data.languages.map((l) => l.value),
+        personal_skills: data.skills.map((s) => s.value),
+        personal_certifications: data.certifications.map((c) => c.value),
+      });
+
       setEditSpecializationsOpen(false);
       showSuccessToast("Expertise & skills updated successfully!");
     } catch (err: any) {
@@ -534,8 +533,7 @@ export default function UserSettingsPage() {
 
           {/* Expertise & Skills card */}
           <UserProfileExpertiseCard
-            userInfo={userInfo}
-            cardBase={cardBase}
+            answers={qaAnswers}
             onEdit={() => setEditSpecializationsOpen(true)}
           />
 
@@ -622,7 +620,7 @@ export default function UserSettingsPage() {
       <UserProfileExpertiseEditModal
         isOpen={editSpecializationsOpen}
         onClose={() => setEditSpecializationsOpen(false)}
-        userInfo={userInfo}
+        answers={qaAnswers}
         onConfirm={handleSaveExpertise}
         loading={isProfileUpdating}
       />
