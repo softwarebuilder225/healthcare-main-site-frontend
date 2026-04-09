@@ -4,16 +4,6 @@ import { Plus, Trash2 } from "lucide-react";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 
-const CATEGORY_OPTIONS = [
-  { label: "Site Intelligence", value: "Site Intelligence" },
-  { label: "Market Trends", value: "Market Trends" },
-  { label: "Clinical Data", value: "Clinical Data" },
-  { label: "Regulatory Update", value: "Regulatory Update" },
-  { label: "Partnerships", value: "Partnerships" },
-  { label: "Pipeline News", value: "Pipeline News" },
-  { label: "Patient Recruitment", value: "Patient Recruitment" },
-];
-
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export interface KitsaField {
@@ -62,9 +52,10 @@ interface Props {
   value: KitsaAnnouncementData;
   onChange: (data: KitsaAnnouncementData) => void;
   disabled?: boolean;
+  categoryOptions?: { label: string; value: string }[];
 }
 
-export default function KitsaAnnouncementForm({ value, onChange, disabled }: Props) {
+export default function KitsaAnnouncementForm({ value, onChange, disabled, categoryOptions }: Props) {
   const update = (field: keyof KitsaAnnouncementData, val: any) =>
     onChange({ ...value, [field]: val });
 
@@ -129,7 +120,7 @@ export default function KitsaAnnouncementForm({ value, onChange, disabled }: Pro
         <label className={labelCls}>Category</label>
         <CreatableAutocomplete
           isMulti
-          options={CATEGORY_OPTIONS}
+          options={categoryOptions ?? []}
           value={value.category ? [{ label: value.category, value: value.category }] : []}
           onChange={(newValues: any) => {
             const vals = newValues || [];

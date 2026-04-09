@@ -260,6 +260,11 @@ export const mobileAuthMenu: HeaderItem[] = [
         id: "kitsa-admin-manage-pipelines",
         href: "/kitsa-admin/pipelines/definitions",
       },
+      {
+        label: "Post Templates",
+        id: "kitsa-admin-post-templates",
+        href: "/kitsa-admin/post-templates",
+      },
     ],
   },
   {
@@ -526,6 +531,11 @@ export const desktopAuthMenu: HeaderItem[] = [
         label: "Manage Pipelines",
         id: "kitsa-admin-manage-pipelines",
         href: "/kitsa-admin/pipelines/definitions",
+      },
+      {
+        label: "Post Templates",
+        id: "kitsa-admin-post-templates",
+        href: "/kitsa-admin/post-templates",
       },
     ],
   },

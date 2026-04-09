@@ -255,7 +255,7 @@ export default function DocumentViewer({
     if (fileType.includes("pdf") || ext === "pdf") {
       return (
         <iframe
-          src={documentUrl}
+          src={`${documentUrl}#toolbar=0`}
           className="w-full h-full border-0"
           title={fileName}
           style={style}

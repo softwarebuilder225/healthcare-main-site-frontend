@@ -27,8 +27,6 @@ export const DEFAULT_TRIAL_DATA: TrialAnnouncementData = {
   regions: [],
 };
 
-const PHASE_PRESETS = ["Phase I", "Phase II", "Phase III", "Phase IV"];
-const STUDY_TYPE_PRESETS = ["Randomized", "Double-blind", "Placebo-controlled", "Open-label"];
 const REGION_PRESETS = ["North America", "Europe", "Asia Pacific", "Latin America", "Middle East & Africa"];
 
 const inputCls =
@@ -39,9 +37,10 @@ interface Props {
   value: TrialAnnouncementData;
   onChange: (data: TrialAnnouncementData) => void;
   disabled?: boolean;
+  tagOptions?: { label: string; value: string }[];
 }
 
-export default function TrialAnnouncementForm({ value, onChange, disabled }: Props) {
+export default function TrialAnnouncementForm({ value, onChange, disabled, tagOptions }: Props) {
   const update = (field: keyof TrialAnnouncementData, val: any) =>
     onChange({ ...value, [field]: val });
 
@@ -59,7 +58,7 @@ export default function TrialAnnouncementForm({ value, onChange, disabled }: Pro
         </label>
         <CreatableAutocomplete
           isMulti
-          options={[...PHASE_PRESETS, ...STUDY_TYPE_PRESETS].map((t) => ({ label: t, value: t }))}
+          options={tagOptions ?? []}
           value={value.tags.map((t) => ({ label: t, value: t }))}
           onChange={(newValues: any) =>
             update("tags", (newValues || []).map((v: any) => v.value))
@@ -175,8 +174,8 @@ export default function TrialAnnouncementForm({ value, onChange, disabled }: Pro
               disabled={disabled}
               onClick={() => toggleRegion(region)}
               className={`px-2.5 py-1 text-xs rounded-full border font-medium transition-colors ${value.regions.includes(region)
-                  ? "bg-teal-600 text-white border-teal-600"
-                  : "bg-white text-gray-600 border-gray-300 hover:border-teal-400 hover:text-teal-600"
+                ? "bg-teal-600 text-white border-teal-600"
+                : "bg-white text-gray-600 border-gray-300 hover:border-teal-400 hover:text-teal-600"
                 }`}
             >
               {region}
