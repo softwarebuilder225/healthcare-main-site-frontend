@@ -6,7 +6,8 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
-import { UserInfoProfile, ExperienceEntry } from "@/types/user-profile";
+import { ExperienceEntry } from "@/types/user-profile";
+import { UserAnswer } from '@/types/user';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -44,16 +45,16 @@ const emptyItemErrors = (): ItemErrors => ({
 interface UserProfileExperienceEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   onConfirm: (items: ExperienceEntry[]) => Promise<void>;
   loading: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const toFormItems = (userInfo: UserInfoProfile): ExperienceEntry[] => {
-  if (!userInfo.experience?.length) return [emptyItem()];
-  return userInfo.experience.map((exp: ExperienceEntry) => ({
+const toFormItems = (answers: UserAnswer): ExperienceEntry[] => {
+  if (!answers?.team_expertise?.personal_experience?.length) return [emptyItem()];
+  return answers.team_expertise.personal_experience.map((exp: ExperienceEntry) => ({
     id: crypto.randomUUID(),
     title: exp.title || "",
     organization: exp.organization || "",
@@ -70,12 +71,12 @@ const toFormItems = (userInfo: UserInfoProfile): ExperienceEntry[] => {
 export default function UserProfileExperienceEditModal({
   isOpen,
   onClose,
-  userInfo,
+  answers,
   onConfirm,
   loading,
 }: UserProfileExperienceEditModalProps) {
   const [items, setItems] = useState<ExperienceEntry[]>(() =>
-    toFormItems(userInfo)
+    toFormItems(answers)
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<
@@ -87,12 +88,12 @@ export default function UserProfileExperienceEditModal({
   // Initialize only when modal transitions from closed → open
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
-      setItems(toFormItems(userInfo));
+      setItems(toFormItems(answers));
       setErrors({});
       setTouched({});
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, userInfo]);
+  }, [isOpen, answers]);
 
   // ── Validation ──────────────────────────────────────────────────────────────
 
@@ -197,7 +198,7 @@ export default function UserProfileExperienceEditModal({
   };
 
   const hasFormChanges = () => {
-    const original = toFormItems(userInfo);
+    const original = toFormItems(answers);
     if (items.length !== original.length) return true;
     return items.some((item, i) => {
       const orig = original[i];
@@ -235,7 +236,7 @@ export default function UserProfileExperienceEditModal({
   // ── Close ───────────────────────────────────────────────────────────────────
 
   const handleClose = () => {
-    setItems(toFormItems(userInfo));
+    setItems(toFormItems(answers));
     setErrors({});
     setTouched({});
     onClose();

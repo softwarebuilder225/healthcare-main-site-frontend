@@ -5,16 +5,16 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
-import { UserInfoProfile } from "@/types/user-profile";
+import { UserAnswer } from '@/types/user';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface AboutFormData {
-  job_title: string;
-  bio: string;
-  website: string;
-  linkedIn_page_url: string;
-  twitter: string;
+  personal_job_title?: string;
+  personal_bio?: string;
+  website_url?: string;
+  linkedin_profile_url?: string;
+  twitter_profile_url?: string;
 }
 
 type FormValidationErrors = {
@@ -28,19 +28,19 @@ type FormTouchedFields = {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const initialErrors: FormValidationErrors = {
-  job_title: { error: false, message: "" },
-  bio: { error: false, message: "" },
-  website: { error: false, message: "" },
-  linkedIn_page_url: { error: false, message: "" },
-  twitter: { error: false, message: "" },
+  personal_job_title: { error: false, message: "" },
+  personal_bio: { error: false, message: "" },
+  website_url: { error: false, message: "" },
+  linkedin_profile_url: { error: false, message: "" },
+  twitter_profile_url: { error: false, message: "" },
 };
 
 const initialTouched: FormTouchedFields = {
-  job_title: false,
-  bio: false,
-  website: false,
-  linkedIn_page_url: false,
-  twitter: false,
+  personal_job_title: false,
+  personal_bio: false,
+  website_url: false,
+  linkedin_profile_url: false,
+  twitter_profile_url: false,
 };
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -48,19 +48,19 @@ const initialTouched: FormTouchedFields = {
 interface UserProfileAboutEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  userInfo: UserInfoProfile;
-  onConfirm: (data: AboutFormData) => Promise<void>;
+  answers: UserAnswer;
+  onConfirm: (data: Partial<AboutFormData>) => Promise<void>;
   loading: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const toFormData = (userInfo: UserInfoProfile): AboutFormData => ({
-  job_title: userInfo.job_title || "",
-  bio: userInfo.about || "",
-  website: userInfo.social_profiles?.website || "",
-  linkedIn_page_url: userInfo.social_profiles?.linkedIn_page_url || "",
-  twitter: userInfo.social_profiles?.twitter || "",
+const toFormData = (answers: UserAnswer): AboutFormData => ({
+  personal_job_title: answers?.basic_information?.personal_job_title ?? "",
+  personal_bio: answers?.basic_information?.personal_bio ?? "",
+  website_url: answers?.social_profiles?.website_url ?? "",
+  linkedin_profile_url: answers?.social_profiles?.linkedin_profile_url ?? "",
+  twitter_profile_url: answers?.social_profiles?.twitter_profile_url ?? "",
 });
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -68,12 +68,12 @@ const toFormData = (userInfo: UserInfoProfile): AboutFormData => ({
 export default function UserProfileAboutEditModal({
   isOpen,
   onClose,
-  userInfo,
+  answers,
   onConfirm,
   loading,
 }: UserProfileAboutEditModalProps) {
   const [formData, setFormData] = useState<AboutFormData>(() =>
-    toFormData(userInfo)
+    toFormData(answers)
   );
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
@@ -83,12 +83,12 @@ export default function UserProfileAboutEditModal({
   // Initialize local form data only when modal transitions from closed to open
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
-      setFormData(toFormData(userInfo));
+      setFormData(toFormData(answers));
       setErrors(initialErrors);
       setTouched(initialTouched);
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, userInfo]);
+  }, [isOpen, answers]);
 
   // ── Validation ──────────────────────────────────────────────────────────────
 
@@ -102,7 +102,7 @@ export default function UserProfileAboutEditModal({
     }
   };
 
-  const validateField = (field: keyof FormValidationErrors, value: string) => {
+  const validateField = (field: keyof FormValidationErrors, value: string = "") => {
     const setError = (msg: string) =>
       setErrors((prev) => ({
         ...prev,
@@ -110,19 +110,19 @@ export default function UserProfileAboutEditModal({
       }));
 
     switch (field) {
-      case "job_title":
+      case "personal_job_title":
         if (value.length > 100)
           return setError("Job title must be 100 characters or fewer");
         return setError("");
-      case "bio":
+      case "personal_bio":
         if (value.length > 2000)
           return setError("Bio must be 2000 characters or fewer");
         return setError("");
-      case "website":
+      case "website_url":
         return setError(validateUrl(value) ? "" : "Must be a valid URL");
-      case "linkedIn_page_url":
+      case "linkedin_profile_url":
         return setError(validateUrl(value) ? "" : "Must be a valid URL");
-      case "twitter":
+      case "twitter_profile_url":
         return setError(validateUrl(value) ? "" : "Must be a valid URL");
       default:
         return setError("");
@@ -130,15 +130,15 @@ export default function UserProfileAboutEditModal({
   };
 
   const validateAll = (data: AboutFormData): boolean => {
-    (Object.keys(data) as (keyof FormValidationErrors)[]).forEach((f) =>
+    (Object.keys(data) as (keyof AboutFormData)[]).forEach((f) =>
       validateField(f, data[f])
     );
     return (
-      data.job_title.length <= 100 &&
-      data.bio.length <= 2000 &&
-      validateUrl(data.website) &&
-      validateUrl(data.linkedIn_page_url) &&
-      validateUrl(data.twitter)
+      (data.personal_job_title?.length ?? 0) <= 100 &&
+      (data.personal_bio?.length ?? 0) <= 2000 &&
+      validateUrl(data.website_url ?? "") &&
+      validateUrl(data.linkedin_profile_url ?? "") &&
+      validateUrl(data.twitter_profile_url ?? "")
     );
   };
 
@@ -155,7 +155,7 @@ export default function UserProfileAboutEditModal({
   };
 
   const hasFormChanges = () => {
-    const original = toFormData(userInfo);
+    const original = toFormData(answers);
     return (Object.keys(formData) as (keyof AboutFormData)[]).some(
       (k) => (formData[k] || "") !== (original[k] || "")
     );
@@ -172,13 +172,19 @@ export default function UserProfileAboutEditModal({
       )
     );
     if (!validateAll(formData)) return;
-    await onConfirm(formData);
+
+    const original = toFormData(answers);
+    const changedFields = (Object.keys(formData) as (keyof AboutFormData)[])
+      .filter((k) => (formData[k] || "") !== (original[k] || ""))
+      .reduce((acc, k) => ({ ...acc, [k]: formData[k] }), {} as Partial<AboutFormData>);
+
+    await onConfirm(changedFields);
   };
 
   // ── Close ───────────────────────────────────────────────────────────────────
 
   const handleClose = () => {
-    setFormData(toFormData(userInfo));
+    setFormData(toFormData(answers));
     setErrors(initialErrors);
     setTouched(initialTouched);
     onClose();
@@ -226,11 +232,11 @@ export default function UserProfileAboutEditModal({
             fullWidth
             showCounter
             maxLength={100}
-            value={formData.job_title}
-            onChange={(e) => handleChange("job_title", e.target.value)}
-            onBlur={() => handleBlur("job_title")}
-            error={touched.job_title && errors.job_title.error}
-            helperText={touched.job_title ? errors.job_title.message : ""}
+            value={formData.personal_job_title}
+            onChange={(e) => handleChange("personal_job_title", e.target.value)}
+            onBlur={() => handleBlur("personal_job_title")}
+            error={touched.personal_job_title && errors.personal_job_title?.error}
+            helperText={touched.personal_job_title ? errors.personal_job_title?.message : ""}
           />
           <TextField
             label="Bio"
@@ -239,11 +245,11 @@ export default function UserProfileAboutEditModal({
             rows={5}
             showCounter
             maxLength={2000}
-            value={formData.bio}
-            onChange={(e) => handleChange("bio", e.target.value)}
-            onBlur={() => handleBlur("bio")}
-            error={touched.bio && errors.bio.error}
-            helperText={touched.bio ? errors.bio.message : ""}
+            value={formData.personal_bio}
+            onChange={(e) => handleChange("personal_bio", e.target.value)}
+            onBlur={() => handleBlur("personal_bio")}
+            error={touched.personal_bio && errors.personal_bio?.error}
+            helperText={touched.personal_bio ? errors.personal_bio?.message : ""}
           />
 
           <div className="border-t border-gray-100 pt-4">
@@ -255,39 +261,31 @@ export default function UserProfileAboutEditModal({
                 label="Website"
                 fullWidth
                 placeholder="https://yourwebsite.com"
-                value={formData.website}
-                onChange={(e) => handleChange("website", e.target.value)}
-                onBlur={() => handleBlur("website")}
-                error={touched.website && errors.website.error}
-                helperText={touched.website ? errors.website.message : ""}
+                value={formData.website_url}
+                onChange={(e) => handleChange("website_url", e.target.value)}
+                onBlur={() => handleBlur("website_url")}
+                error={touched.website_url && errors.website_url?.error}
+                helperText={touched.website_url ? errors.website_url?.message : ""}
               />
               <TextField
                 label="LinkedIn"
                 fullWidth
                 placeholder="https://linkedin.com/in/yourprofile"
-                value={formData.linkedIn_page_url}
-                onChange={(e) =>
-                  handleChange("linkedIn_page_url", e.target.value)
-                }
-                onBlur={() => handleBlur("linkedIn_page_url")}
-                error={
-                  touched.linkedIn_page_url && errors.linkedIn_page_url.error
-                }
-                helperText={
-                  touched.linkedIn_page_url
-                    ? errors.linkedIn_page_url.message
-                    : ""
-                }
+                value={formData.linkedin_profile_url}
+                onChange={(e) => handleChange("linkedin_profile_url", e.target.value)}
+                onBlur={() => handleBlur("linkedin_profile_url")}
+                error={touched.linkedin_profile_url && errors.linkedin_profile_url?.error}
+                helperText={touched.linkedin_profile_url ? errors.linkedin_profile_url?.message : ""}
               />
               <TextField
                 label="Twitter / X"
                 fullWidth
                 placeholder="https://twitter.com/yourhandle"
-                value={formData.twitter}
-                onChange={(e) => handleChange("twitter", e.target.value)}
-                onBlur={() => handleBlur("twitter")}
-                error={touched.twitter && errors.twitter.error}
-                helperText={touched.twitter ? errors.twitter.message : ""}
+                value={formData.twitter_profile_url}
+                onChange={(e) => handleChange("twitter_profile_url", e.target.value)}
+                onBlur={() => handleBlur("twitter_profile_url")}
+                error={touched.twitter_profile_url && errors.twitter_profile_url?.error}
+                helperText={touched.twitter_profile_url ? errors.twitter_profile_url?.message : ""}
               />
             </div>
           </div>

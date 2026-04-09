@@ -2,14 +2,15 @@ import React from "react";
 
 import { UserInfoProfile } from "@/types/user-profile";
 import { EditOutlined } from "@ant-design/icons";
+import { UserAnswer } from '@/types/user';
 
 interface UserProfileExperienceProps {
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   setEditExperienceOpen: (open: boolean) => void;
 }
 
 export default function UserProfileExperience({
-  userInfo,
+  answers,
   setEditExperienceOpen,
 }: UserProfileExperienceProps) {
   const cardBase =
@@ -30,7 +31,7 @@ export default function UserProfileExperience({
         Experience
       </h3>
       <div className="flex flex-col gap-0 px-4 sm:px-8">
-        {userInfo.experience?.map((exp, i) => (
+        {answers?.team_expertise?.personal_experience ? answers?.team_expertise?.personal_experience?.map((exp, i) => (
           <div key={exp.id ?? i}>
             {i > 0 && <Divider />}
             <div className="flex items-center gap-2 flex-wrap">
@@ -53,7 +54,11 @@ export default function UserProfileExperience({
               </p>
             )}
           </div>
-        ))}
+        )): (
+          <p className="text-sm text-gray-600 leading-relaxed">
+            <span className="text-gray-400">No experience yet.</span>
+          </p>
+        )}
       </div>
     </div>
   );

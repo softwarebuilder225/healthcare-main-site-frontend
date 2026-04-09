@@ -14,7 +14,7 @@ import {
 } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
 import { mockUserInfoProfile } from "@/app/api/profiles/user";
-import { PersonalInfoFormData, UserQADefinition } from "@/types/user";
+import { PersonalInfoFormData, UserAnswer, UserQADefinition } from "@/types/user";
 import {
   EducationEntry,
   ExperienceEntry,
@@ -112,7 +112,7 @@ export default function UserSettingsPage() {
   const [isPasswordUpdating, setIsPasswordUpdating] = useState(false);
 
   const [qaDefinitions, setQADefinitions] = useState<UserQADefinition[]>([]);
-  const [qaAnswers, setQAAnswers] = useState<Record<string, any>>({});
+  const [qaAnswers, setQAAnswers] = useState<UserAnswer>({});
 
   // Notifications (mock)
   const [notifications, setNotifications] = useState({
@@ -218,6 +218,24 @@ export default function UserSettingsPage() {
     }
   };
 
+  const handleSaveAnswers = async (answers: Record<string, any>) => {
+    try {
+      const payload = Object.fromEntries(
+        Object.entries(answers).filter(
+          ([_, value]) => value !== undefined && value !== null && value !== ""
+        )
+      );
+      if (Object.keys(payload).length > 0) {
+        await updateUserQA(payload);
+        await fetchUserQAData(); // Refresh answers after update
+      } else {
+        showErrorToast("Please provide answers to at least one question.");
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update Q&A answers.");
+    }
+  };
+
   // ── Handlers ─────────────────────────────────────────────────────────────
   const handleProfilePhotoUpdate = (url: string) => {
     setProfile((prev) => ({ ...prev, profile_photo_medium_url: url }));
@@ -255,26 +273,15 @@ export default function UserSettingsPage() {
   };
 
   const handleSaveAbout = async (data: {
-    job_title: string;
-    bio: string;
-    website: string;
-    linkedIn_page_url: string;
-    twitter: string;
+    personal_job_title?: string;
+    personal_bio?: string;
+    website_url?: string;
+    linkedin_profile_url?: string;
+    twitter_profile_url?: string;
   }) => {
     try {
       setIsProfileUpdating(true);
-      // TODO: replace with real API call when endpoint is available
-      setUserInfo((prev) => ({
-        ...prev,
-        job_title: data.job_title,
-        bio: data.bio,
-        social_profiles: {
-          ...prev.social_profiles,
-          website: data.website,
-          linkedIn_page_url: data.linkedIn_page_url,
-          twitter: data.twitter,
-        },
-      }));
+      await handleSaveAnswers(data);
       setEditAboutOpen(false);
       showSuccessToast("About updated successfully!");
     } catch (err: any) {
@@ -289,11 +296,7 @@ export default function UserSettingsPage() {
   const handleSaveExperience = async (items: Array<ExperienceEntry>) => {
     try {
       setIsProfileUpdating(true);
-      // TODO: replace with real API call when endpoint is available
-      setUserInfo((prev) => ({
-        ...prev,
-        experience: items,
-      }));
+      await handleSaveAnswers({ personal_experience: items });
       setEditExperienceOpen(false);
       showSuccessToast("Experience updated successfully!");
     } catch (err: any) {
@@ -474,6 +477,7 @@ export default function UserSettingsPage() {
         <UserProfileInfoHeader
           profile={profile}
           userInfo={userInfo}
+          answers={qaAnswers}
           getCountryNameFromCode={getCountryNameFromCode}
           onEdit={() => setEditPersonalOpen(true)}
           onProfilePhotoUpdate={handleProfilePhotoUpdate}
@@ -503,13 +507,13 @@ export default function UserSettingsPage() {
         <div className="space-y-6">
           {/* About — uses Card.tsx shell with EditOutlined absolute top-right */}
           <UserProfileAbout
-            userInfo={userInfo}
+            answers={qaAnswers}
             setEditAboutOpen={setEditAboutOpen}
           />
 
           {/* Experience */}
           <UserProfileExperience
-            userInfo={userInfo}
+            answers={qaAnswers}
             setEditExperienceOpen={setEditExperienceOpen}
           />
 
@@ -607,7 +611,7 @@ export default function UserSettingsPage() {
       <UserProfileAboutEditModal
         isOpen={editAboutOpen}
         onClose={() => setEditAboutOpen(false)}
-        userInfo={userInfo}
+        answers={qaAnswers} 
         onConfirm={handleSaveAbout}
         loading={isProfileUpdating}
       />
@@ -616,7 +620,7 @@ export default function UserSettingsPage() {
       <UserProfileExperienceEditModal
         isOpen={editExperienceOpen}
         onClose={() => setEditExperienceOpen(false)}
-        userInfo={userInfo}
+        answers={qaAnswers}
         onConfirm={handleSaveExperience}
         loading={isProfileUpdating}
       />

@@ -1,15 +1,15 @@
 import React from "react";
 
 import { EditOutlined } from "@ant-design/icons";
-import { UserInfoProfile } from "@/types/user-profile";
+import { UserAnswer } from '@/types/user';
 
 interface UserProfileAboutProps {
-  userInfo: UserInfoProfile;
+  answers: UserAnswer;
   setEditAboutOpen: (open: boolean) => void;
 }
 
 export default function UserProfileAbout({
-  userInfo,
+  answers,
   setEditAboutOpen,
 }: UserProfileAboutProps) {
   const cardBase =
@@ -31,7 +31,7 @@ export default function UserProfileAbout({
       <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
         <div className="flex flex-1 items-start text-left px-4 sm:px-8">
           <p className="text-sm text-gray-600 leading-relaxed">
-            {userInfo.about || (
+            {answers?.basic_information?.personal_bio || (
               <span className="text-gray-400">No bio added yet.</span>
             )}
           </p>

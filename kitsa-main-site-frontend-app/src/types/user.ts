@@ -189,3 +189,52 @@ export interface UserQADefinition {
   allowed_values: string[] | null;
   is_active: boolean;
 }
+
+export interface PersonalCertification {
+  name: string;
+}
+
+export interface PersonalExperience {
+  id: string;
+  title: string;
+  is_current: boolean;
+  organization: string;
+  start_year: string;
+  end_year?: string;
+  description?: string;
+}
+
+export interface PersonalEducation {
+  degree: string;
+}
+
+export interface ResearchAndPublication {
+
+}
+export interface UserAnswer {
+  basic_information?: {
+    personal_job_title?: string;
+    personal_bio?: string;
+  }
+
+  social_profiles?: {
+    facebook_profile_url?: string;
+    github_profile_url?: string;
+    instagram_profile_url?: string;
+    linkedin_profile_url?: string;
+    pinterest_profile_url?: string;
+    tiktok_profile_url?: string;
+    twitter_profile_url?: string;
+    website_url?: string;
+  }
+  
+  team_expertise?: {
+    personal_research_publications?: ResearchAndPublication[];
+    personal_certifications?: PersonalCertification[];
+    personal_experience?: PersonalExperience[];
+    personal_education?: PersonalEducation[];
+    personal_languages?: string[];
+    personal_specializations?: string[];
+    personal_skills?: string[];
+  }
+}

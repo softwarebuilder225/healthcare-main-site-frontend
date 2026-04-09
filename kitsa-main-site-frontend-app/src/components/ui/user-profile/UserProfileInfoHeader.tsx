@@ -13,13 +13,14 @@ import ContactInfo from "@/components/ui/ContactInfo";
 import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import { updateUserPhoto } from "@/app/api/user/profile";
-import { PersonalInfoFormData } from "@/types/user";
+import { PersonalInfoFormData, UserAnswer } from "@/types/user";
 import { UserInfoProfile } from "@/types/user-profile";
 import { getInitials } from "@/utils";
 
 type UserProfileInfoHeaderProps = {
   profile: PersonalInfoFormData;
   userInfo: UserInfoProfile;
+  answers: UserAnswer;
   getCountryNameFromCode: (code: string | null | undefined) => string;
   onEdit: () => void;
   onProfilePhotoUpdate: (url: string) => void;
@@ -28,11 +29,11 @@ type UserProfileInfoHeaderProps = {
 export default function UserProfileInfoHeader({
   profile,
   userInfo,
+  answers,
   getCountryNameFromCode,
   onEdit,
   onProfilePhotoUpdate,
 }: UserProfileInfoHeaderProps) {
-  const { social_profiles = {} } = userInfo;
 
   // ── Photo upload state ────────────────────────────────────────────────
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -93,10 +94,10 @@ export default function UserProfileInfoHeader({
   const initials = getInitials(profile.name || "?");
 
   const socialProfiles: Record<string, string> = {};
-  if (social_profiles?.linkedIn_page_url)
-    socialProfiles.linkedIn_page_url = social_profiles.linkedIn_page_url;
-  if (social_profiles?.twitter)
-    socialProfiles.twitter = social_profiles.twitter;
+  if (answers?.social_profiles?.linkedin_profile_url)
+    socialProfiles.linkedin_profile_url = answers.social_profiles.linkedin_profile_url;
+  if (answers?.social_profiles?.twitter_profile_url)
+    socialProfiles.twitter_profile_url = answers.social_profiles.twitter_profile_url;
 
   return (
     <>
@@ -141,8 +142,8 @@ export default function UserProfileInfoHeader({
               <h1 className="text-xl font-semibold text-gray-800">
                 {profile.name || "—"}
               </h1>
-              {userInfo.job_title && (
-                <p className="text-sm text-[#3E3E3E]">{userInfo.job_title}</p>
+              {answers?.basic_information?.personal_job_title && (
+                <p className="text-sm text-[#3E3E3E]">{answers?.basic_information?.personal_job_title}</p>
               )}
             </div>
           </div>
@@ -186,11 +187,11 @@ export default function UserProfileInfoHeader({
                 showTitle={false}
               />
             )}
-            {social_profiles?.website && (
+            {answers?.social_profiles?.website_url && (
               <ContactInfo
                 icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
                 title="Website"
-                value={social_profiles.website}
+                value={answers.social_profiles.website_url}
                 linkType="url"
                 showTitle={false}
               />
