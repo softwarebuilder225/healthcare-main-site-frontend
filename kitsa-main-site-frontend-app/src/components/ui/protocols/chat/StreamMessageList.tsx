@@ -84,86 +84,83 @@ export function StreamMessageList({
     // scrolls rather than expanding the flex item beyond the container height.
     <div ref={scrollRef} className={`min-h-0 ${className}`}>
       <div className="flex flex-col px-4 py-4 min-h-full">
-      {!hasContent && (
-        <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            className="text-gray-300 mb-3"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-            <line x1="9" y1="9" x2="9.01" y2="9" />
-            <line x1="15" y1="9" x2="15.01" y2="9" />
-          </svg>
-          <p className="text-sm text-gray-500 mb-1">No messages yet</p>
-          <p className="text-xs text-gray-400">Ask anything about the protocol</p>
-        </div>
-      )}
-      {items.map((item, idx) => {
-        switch (item.kind) {
-          case "user":
-            return (
-              <StreamUserBubble
-                key={item.message.id}
-                message={item.message}
-                user={user}
-              />
-            );
+        {!hasContent && (
+          <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              className="text-gray-300 mb-3"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+              <line x1="9" y1="9" x2="9.01" y2="9" />
+              <line x1="15" y1="9" x2="15.01" y2="9" />
+            </svg>
+            <p className="text-sm text-gray-500 mb-1">No messages yet</p>
+            <p className="text-xs text-gray-400">Ask anything about the protocol</p>
+          </div>
+        )}
+        {items.map((item, idx) => {
+          switch (item.kind) {
+            case "user":
+              return (
+                <StreamUserBubble
+                  key={item.message.id}
+                  message={item.message}
+                  user={user}
+                />
+              );
 
-          case "thinking":
-            return (
-              <StreamThinkingItem
-                key={item.id}
-                id={item.id}
-                content={item.content}
-                isStreaming={item.isStreaming}
-              />
-            );
+            case "thinking":
+              return (
+                <StreamThinkingItem
+                  key={item.id}
+                  id={item.id}
+                  content={item.content}
+                  isStreaming={item.isStreaming}
+                />
+              );
 
-          case "tool_result":
-            return (
-              <div key={item.toolCall.id} className="flex items-start gap-2 mb-1 justify-start">
-                <div className="w-6 h-6 mt-1 rounded flex-shrink-0 overflow-hidden opacity-40">
-                  <img src="/images/Logo/logo-small.png" alt="Agent" className="w-full h-full object-cover" />
+            case "tool_result":
+              return (
+                <div key={item.toolCall.id} className="flex items-start gap-2 mb-1 justify-start">
+                  <div className="flex-1 min-w-0 max-w-[85%]">
+                    <StreamToolCallPill toolCall={item.toolCall} />
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0 max-w-[85%]">
-                  <StreamToolCallPill toolCall={item.toolCall} />
-                </div>
-              </div>
-            );
+              );
 
-          case "agent":
-            return (
-              <StreamAgentBubble
-                key={item.message.id}
-                message={item.message}
-                onFollowUpClick={onFollowUpClick}
-              />
-            );
+            case "agent":
+              return (
+                <StreamAgentBubble
+                  key={item.message.id}
+                  message={item.message}
+                  onFollowUpClick={onFollowUpClick}
+                />
+              );
 
-          case "processing":
-            return <StreamProcessingIndicator key="processing" />;
+            case "processing":
+              return <StreamProcessingIndicator key="processing" />;
 
-          case "generation":
-            return (
-              <StreamGenerationCard
-                key="generation"
-                state={generationState}
-                onDownload={onGenerationDownload}
-                onRetry={onGenerationRetry}
-              />
-            );
+            case "generation":
+              return (
+                <StreamGenerationCard
+                  key="generation"
+                  state={generationState}
+                  onDownload={onGenerationDownload}
+                  onRetry={onGenerationRetry}
+                />
+              );
 
-          default:
-            return null;
-        }
-      })}
-      <div ref={bottomRef} />
+            default:
+              return null;
+          }
+        })}
+        <div ref={bottomRef} />
       </div>
     </div>
   );
