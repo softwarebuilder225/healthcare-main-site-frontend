@@ -1,13 +1,18 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
-import { MapPin } from "lucide-react";
+import { Plus, Trash2, MapPin } from "lucide-react";
 import type {
   PostBlockDefinition,
   DataBoxesConfig,
   DataBoxValue,
   DataBoxFieldValue,
 } from "@/types/post-template";
+
+const GRID_COLS: Record<number, string> = {
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+};
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -108,7 +113,7 @@ export function DataBoxesForm({
       )}
 
       {value.length > 0 && (
-        <div className={`grid grid-cols-${cfg.columns} gap-3`}>
+        <div className={`grid ${GRID_COLS[cfg.columns] ?? "grid-cols-2"} gap-3`}>
           {value.map((box, boxIdx) => (
             <div
               key={boxIdx}
@@ -212,7 +217,7 @@ export function DataBoxesDisplay({
   if (!validBoxes.length) return null;
 
   return (
-    <div className={`grid grid-cols-${cfg.columns} gap-2`}>
+    <div className={`grid ${GRID_COLS[cfg.columns] ?? "grid-cols-2"} gap-2`}>
       {validBoxes.map((box, i) => (
         <div
           key={i}

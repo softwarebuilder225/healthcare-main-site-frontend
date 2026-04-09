@@ -25,10 +25,12 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import DynamicPostForm from "./template-engine/DynamicPostForm";
 import TemplateTypeSelector from "./template-engine/TemplateTypeSelector";
 import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
+import { listPostTemplates } from "@/app/api/social/templates";
 import type {
   PostTemplate,
   PostBlockValue,
   StructuredPostV2,
+  DataBoxValue,
 } from "@/types/post-template";
 import { initBlockValues } from "@/types/post-template";
 
@@ -126,9 +128,13 @@ const CreatePostModal = ({
 }: CreatePostModalProps) => {
   const { user } = useAuth();
 
-  // Template state
-  const templates = SYSTEM_TEMPLATES; // TODO: fetch from API when backend is ready
+  // Template state — fetch from API with fallback to system templates
+  const [templates, setTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(initialTemplateSlug);
+
+  useEffect(() => {
+    listPostTemplates().then(setTemplates);
+  }, []);
   const selectedTemplate = selectedSlug
     ? templates.find((t) => t.slug === selectedSlug) ?? null
     : null;
@@ -192,8 +198,19 @@ const CreatePostModal = ({
       const val = blockValues[block.id];
       if (!val) return false;
       const raw = val.value;
+      if (raw === null || raw === undefined) return false;
       if (typeof raw === "string" && !getPlainText(raw).trim()) return false;
       if (Array.isArray(raw) && raw.length === 0) return false;
+      // Object-typed blocks: stat_grid/metric_row (Record<string, string>)
+      if (typeof raw === "object" && !Array.isArray(raw) && raw !== null) {
+        if (block.type === "stat_grid" || block.type === "metric_row") {
+          const hasAnyValue = Object.values(raw as Record<string, string>).some((v) => v?.trim());
+          if (!hasAnyValue) return false;
+        }
+        if (block.type === "author_line") {
+          if (!(raw as any).authors?.trim()) return false;
+        }
+      }
     }
     return true;
   };
@@ -212,14 +229,28 @@ const CreatePostModal = ({
     });
   };
 
+  const [pendingSwitch, setPendingSwitch] = useState<{
+    slug: string | null;
+    template: PostTemplate | null;
+  } | null>(null);
+
   const handleTemplateSelect = (slug: string | null, template: PostTemplate | null) => {
     if (slug === selectedSlug) return;
+    if (hasChanges()) {
+      setPendingSwitch({ slug, template });
+    } else {
+      applyTemplateSwitch(slug, template);
+    }
+  };
+
+  const applyTemplateSwitch = (slug: string | null, template: PostTemplate | null) => {
     setSelectedSlug(slug);
     setContent("");
     setBlockValues(template ? initBlockValues(template) : {});
     setMediaFiles([]);
     setMediaPreviews([]);
     setMediaAltTexts([]);
+    setPendingSwitch(null);
   };
 
   // ── Media editor helpers (unchanged from original) ─────────────────────────
@@ -331,9 +362,39 @@ const CreatePostModal = ({
         } else {
           parts.push(`<p>${raw.trim()}</p>`);
         }
+      } else if (Array.isArray(raw) && raw.length > 0) {
+        // tag_chips, chip_group
+        if (typeof raw[0] === "string") {
+          parts.push(`<p>${(raw as string[]).join(", ")}</p>`);
+        }
+        // data_boxes
+        if (typeof raw[0] === "object" && "name" in raw[0]) {
+          for (const box of raw as DataBoxValue[]) {
+            const fields = box.fields
+              .filter((f) => f.key || f.value)
+              .map((f) => `${f.key}: ${f.value}`)
+              .join(", ");
+            if (box.name || fields) parts.push(`<p>${box.name}${fields ? ` — ${fields}` : ""}</p>`);
+          }
+        }
+      } else if (raw && typeof raw === "object" && !Array.isArray(raw) && raw !== null) {
+        // stat_grid, metric_row (Record<string, string>), cta_button, author_line
+        if (block.type === "stat_grid" || block.type === "metric_row") {
+          const entries = Object.entries(raw as Record<string, string>).filter(([, v]) => v);
+          if (entries.length > 0) {
+            parts.push(`<p>${entries.map(([, v]) => v).join(" | ")}</p>`);
+          }
+        } else if (block.type === "author_line") {
+          const al = raw as { authors: string; date?: string };
+          if (al.authors) parts.push(`<p>${al.authors}${al.date ? ` — ${al.date}` : ""}</p>`);
+        } else if (block.type === "cta_button") {
+          const cta = raw as { label?: string; url?: string };
+          if (cta.label) parts.push(`<p>${cta.label}</p>`);
+        }
       }
     }
-    return parts.join("");
+    // Ensure at least some content so the API doesn't reject it
+    return parts.length > 0 ? parts.join("") : "<p>&#8203;</p>";
   };
 
   const handleSubmit = async () => {
@@ -765,6 +826,19 @@ const CreatePostModal = ({
         description="Are you sure you want to discard this post? Your changes will be lost."
         confirmText="Discard"
         cancelText="Keep editing"
+      />
+
+      {/* ── Template switch confirmation ── */}
+      <ConfirmModal
+        isOpen={!!pendingSwitch}
+        onClose={() => setPendingSwitch(null)}
+        onConfirm={() => {
+          if (pendingSwitch) applyTemplateSwitch(pendingSwitch.slug, pendingSwitch.template);
+        }}
+        title="Switch post type?"
+        description="Switching will discard your current content. Continue?"
+        confirmText="Switch"
+        cancelText="Cancel"
       />
     </>
   );

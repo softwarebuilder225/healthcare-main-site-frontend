@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { PenLine } from "lucide-react";
 
@@ -8,6 +8,7 @@ import ProfileImage from "@/components/ui/ProfileImage";
 import { Card } from "@/components/ui/Card";
 import CreatePostModal from "./CreatePostModal";
 import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
+import { listPostTemplates } from "@/app/api/social/templates";
 import { getIcon } from "@/utils/icon-map";
 import type { PostTemplate } from "@/types/post-template";
 
@@ -26,6 +27,11 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalTemplateSlug, setModalTemplateSlug] = useState<string | null>(null);
+  const [templates, setTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
+
+  useEffect(() => {
+    listPostTemplates().then(setTemplates);
+  }, []);
 
   const initials = activeOrganization?.name
     ? activeOrganization.name
@@ -86,7 +92,7 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
 
         {/* Post type action row — dynamically built from templates */}
         <div className="flex items-center justify-around pt-1">
-          {SYSTEM_TEMPLATES.map((tmpl) => {
+          {templates.map((tmpl) => {
             const Icon = getIcon(tmpl.icon) ?? PenLine;
             return (
               <button

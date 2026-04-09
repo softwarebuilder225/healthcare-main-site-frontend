@@ -19,6 +19,7 @@ import type {
   PostBlockType,
   PostBlockConfig,
 } from "@/types/post-template";
+import ICON_MAP from "@/utils/icon-map";
 import TemplatePalette from "../components/TemplatePalette";
 import TemplateCanvas from "../components/TemplateCanvas";
 import BlockPropertyEditor from "../components/BlockPropertyEditor";
@@ -86,24 +87,9 @@ const BLOCK_TYPE_LABELS: Record<PostBlockType, string> = {
   author_line: "Author Line",
 };
 
-// ── Available icons for the template picker ─────────────────────────────────
+// ── Available icons for the template picker (derived from icon-map.ts) ───────
 
-const ICON_OPTIONS = [
-  "FlaskConical",
-  "TrendingUp",
-  "Building2",
-  "BookOpen",
-  "Megaphone",
-  "Users",
-  "Target",
-  "Globe",
-  "Award",
-  "Heart",
-  "Shield",
-  "Zap",
-  "BarChart3",
-  "Activity",
-];
+const ICON_OPTIONS = Object.keys(ICON_MAP);
 
 export default function TemplateBuilderPage() {
   const params = useParams();
@@ -393,7 +379,7 @@ export default function TemplateBuilderPage() {
         {/* Center: Canvas */}
         <div
           className={`${
-            showPreview ? "lg:col-span-3" : "lg:col-span-3"
+            showPreview ? "lg:col-span-3" : "lg:col-span-4"
           } rounded-xl border border-gray-100 p-3 max-h-[70vh] overflow-y-auto`}
         >
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
@@ -411,7 +397,7 @@ export default function TemplateBuilderPage() {
         {/* Right: Property editor */}
         <div
           className={`${
-            showPreview ? "lg:col-span-3" : "lg:col-span-3"
+            showPreview ? "lg:col-span-3" : "lg:col-span-4"
           } bg-gray-50 rounded-xl p-3 max-h-[70vh] overflow-y-auto`}
         >
           {selectedBlock ? (

@@ -9,6 +9,12 @@ import type {
 const inputCls =
   "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50";
 
+const GRID_COLS: Record<number, string> = {
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+};
+
 // ── Form ─────────────────────────────────────────────────────────────────────
 
 interface StatGridFormProps {
@@ -35,7 +41,7 @@ export function StatGridForm({
       <label className="block text-xs font-semibold text-gray-600 mb-1">
         {definition.label}
       </label>
-      <div className={`grid grid-cols-${cfg.columns} gap-3`}>
+      <div className={`grid ${GRID_COLS[cfg.columns] ?? "grid-cols-2"} gap-3`}>
         {cfg.stats.map((stat) => (
           <div key={stat.key}>
             <label className="text-xs text-gray-500 mb-1 block">
@@ -72,7 +78,7 @@ export function StatGridDisplay({
   if (!filledStats.length) return null;
 
   return (
-    <div className={`grid grid-cols-${cfg.columns} gap-2`}>
+    <div className={`grid ${GRID_COLS[cfg.columns] ?? "grid-cols-2"} gap-2`}>
       {filledStats.map((stat) => {
         const Icon = getIcon(stat.icon);
         return (

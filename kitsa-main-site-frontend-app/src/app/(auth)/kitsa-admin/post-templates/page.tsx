@@ -120,18 +120,20 @@ export default function PostTemplatesPage() {
 
               {/* Actions */}
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
-                  onClick={() =>
-                    router.push(
-                      `/kitsa-admin/post-templates/${tmpl.template_uq_id}`
-                    )
-                  }
-                  title="Edit template"
-                >
-                  <EditOutlined />
-                </button>
+                {!tmpl.is_system && (
+                  <button
+                    type="button"
+                    className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
+                    onClick={() =>
+                      router.push(
+                        `/kitsa-admin/post-templates/${tmpl.template_uq_id}`
+                      )
+                    }
+                    title="Edit template"
+                  >
+                    <EditOutlined />
+                  </button>
+                )}
                 {!tmpl.is_system && (
                   <button
                     type="button"

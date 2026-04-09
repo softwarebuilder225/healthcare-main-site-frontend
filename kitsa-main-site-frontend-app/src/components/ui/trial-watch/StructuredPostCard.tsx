@@ -47,5 +47,23 @@ export default function StructuredPostCard({
     );
   }
 
+  // V1 structured post — render plain text fallback from data fields
+  if (postMetadata.type && postMetadata.data) {
+    const data = postMetadata.data as Record<string, any>;
+    const parts: string[] = [];
+    if (data.title) parts.push(`<p><strong>${data.title}</strong></p>`);
+    if (data.subtitle) parts.push(`<p>${data.subtitle}</p>`);
+    if (data.description) parts.push(data.description);
+    if (data.content) parts.push(data.content);
+    if (parts.length > 0) {
+      return (
+        <div
+          className="post-content text-sm text-gray-800 leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: parts.join("") }}
+        />
+      );
+    }
+  }
+
   return null;
 }
