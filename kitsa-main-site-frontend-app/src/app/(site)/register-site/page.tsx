@@ -15,7 +15,7 @@ import Spin from "@/components/ui/Spin";
 import PlaceSearchBox from "@/components/ui/PlaceSearchBox";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
-import { getUserProfile } from "@/app/api/user/profile";
+import { getMyProfile } from "@/app/api/user/profile";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 import { getCountryOptions, getCountryName } from "@/utils";
 
@@ -143,7 +143,7 @@ const RegisterSite = () => {
   const fetchUser = async () => {
     if (user?.id) {
       try {
-        const responseData = await getUserProfile({ user_id: user?.id });
+        const responseData = await getMyProfile();
         const updatedProfile = { ...user, ...responseData };
         setProfile(updatedProfile);
       } catch (err: any) {
