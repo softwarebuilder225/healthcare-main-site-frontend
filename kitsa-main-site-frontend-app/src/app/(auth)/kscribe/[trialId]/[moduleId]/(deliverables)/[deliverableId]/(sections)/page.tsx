@@ -38,8 +38,13 @@ export default function MyTrialDeliverableSectionsPage() {
 
   const [myTrialDetails, setMyTrialDetails] = useState<MyTrial | null>(null);
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
-  /** Which generate-document section types are activated for this deliverable. */
-  const [genSections, setGenSections] = useState<{ new: boolean; existing: boolean }>({ new: false, existing: false });
+  /** Virtual section_uq_id flags that gate Generate / Validate actions for this deliverable. */
+  const [genSections, setGenSections] = useState<{
+    new: boolean;
+    existing: boolean;
+    validator: boolean;
+  }>({ new: false, existing: false, validator: false });
+  const [validatorSectionId, setValidatorSectionId] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<DeliverableSection[]>([]);
@@ -273,7 +278,14 @@ export default function MyTrialDeliverableSectionsPage() {
       const hasExisting = responseData?.virtual?.some(
         (s: any) => s.section_uq_id === "kscribe_generate_existing_documents"
       ) ?? false;
-      setGenSections({ new: hasNew, existing: hasExisting });
+      const hasValidator = responseData?.virtual?.some(
+        (s: any) => s.section_uq_id === "kscribe_validator_orchestrator"
+      ) ?? false;
+      setGenSections({ new: hasNew, existing: hasExisting, validator: hasValidator });
+      const validatorSection = responseData?.virtual?.find(
+        (s: any) => s.section_uq_id === "kscribe_validator_orchestrator"
+      );
+      setValidatorSectionId(validatorSection?.id || null);
 
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch sections");
@@ -384,13 +396,15 @@ export default function MyTrialDeliverableSectionsPage() {
                 }}
               />
             )}
-            <Button
-              variant="primary"
-              title="Validate"
-              onClick={() => {
-                router.push(`/kscribe/${trialId}/${moduleId}/${deliverableId}/va`);
-              }}
-            />
+            {genSections.validator && (
+              <Button
+                variant="primary"
+                title="Validate"
+                onClick={() => {
+                  router.push(`/kscribe/${trialId}/${moduleId}/${deliverableId}/${validatorSectionId}/va`);
+                }}
+              />
+            )}
             <Button
               variant="secondary"
               title="Knowledge Base"
