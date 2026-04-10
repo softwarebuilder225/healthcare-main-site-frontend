@@ -312,7 +312,7 @@ export default function MyTrialDataHubPage({
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: deliverableName || "Deliverable",
+      title: deliverableName || "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Data Hub" },
@@ -321,7 +321,7 @@ export default function MyTrialDataHubPage({
   const tabs = [
     {
       key: "deliverable",
-      label: deliverableName || "Deliverable",
+      label: deliverableName || "",
       count: deliverablePagination.total,
     },
     { key: "all", label: "All Data", count: hubPagination.total },
