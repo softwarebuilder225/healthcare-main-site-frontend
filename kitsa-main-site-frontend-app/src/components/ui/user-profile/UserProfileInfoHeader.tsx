@@ -14,27 +14,25 @@ import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import { updateUserPhoto } from "@/app/api/user/profile";
 import { PersonalInfoFormData, UserAnswer } from "@/types/user";
-import { UserInfoProfile } from "@/types/user-profile";
 import { getInitials } from "@/utils";
 
 type UserProfileInfoHeaderProps = {
   profile: PersonalInfoFormData;
-  userInfo: UserInfoProfile;
+  editable?: boolean;
   answers: UserAnswer;
   getCountryNameFromCode: (code: string | null | undefined) => string;
-  onEdit: () => void;
-  onProfilePhotoUpdate: (url: string) => void;
+  onEdit?: () => void;
+  onProfilePhotoUpdate?: (url: string) => void;
 };
 
 export default function UserProfileInfoHeader({
   profile,
-  userInfo,
+  editable = false,
   answers,
   getCountryNameFromCode,
-  onEdit,
-  onProfilePhotoUpdate,
+  onEdit = () => {},
+  onProfilePhotoUpdate = (url: string) => {},
 }: UserProfileInfoHeaderProps) {
-
   // ── Photo upload state ────────────────────────────────────────────────
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showCropModal, setShowCropModal] = useState(false);
@@ -95,9 +93,11 @@ export default function UserProfileInfoHeader({
 
   const socialProfiles: Record<string, string> = {};
   if (answers?.social_profiles?.linkedin_profile_url)
-    socialProfiles.linkedin_profile_url = answers.social_profiles.linkedin_profile_url;
+    socialProfiles.linkedin_profile_url =
+      answers.social_profiles.linkedin_profile_url;
   if (answers?.social_profiles?.twitter_profile_url)
-    socialProfiles.twitter_profile_url = answers.social_profiles.twitter_profile_url;
+    socialProfiles.twitter_profile_url =
+      answers.social_profiles.twitter_profile_url;
 
   return (
     <>
@@ -121,21 +121,27 @@ export default function UserProfileInfoHeader({
               )}
 
               {/* Camera overlay — visible on hover */}
-              <div
-                className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                onClick={handlePhotoClick}
-              >
-                <CameraOutlined style={{ fontSize: "18px", color: "white" }} />
-              </div>
+              {editable && (
+                <>
+                  <div
+                    className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    onClick={handlePhotoClick}
+                  >
+                    <CameraOutlined
+                      style={{ fontSize: "18px", color: "white" }}
+                    />
+                  </div>
 
-              {/* Hidden file input */}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleFileSelect}
-              />
+                  {/* Hidden file input */}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleFileSelect}
+                  />
+                </>
+              )}
             </div>
 
             <div>
@@ -143,19 +149,23 @@ export default function UserProfileInfoHeader({
                 {profile.name || "—"}
               </h1>
               {answers?.basic_information?.personal_job_title && (
-                <p className="text-sm text-[#3E3E3E]">{answers?.basic_information?.personal_job_title}</p>
+                <p className="text-sm text-[#3E3E3E]">
+                  {answers?.basic_information?.personal_job_title}
+                </p>
               )}
             </div>
           </div>
 
           {/* Edit button */}
-          <button
-            onClick={onEdit}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-            title="Edit profile information"
-          >
-            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-          </button>
+          {editable && (
+            <button
+              onClick={onEdit}
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+              title="Edit profile information"
+            >
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            </button>
+          )}
         </div>
 
         {/* Address */}

@@ -3,11 +3,12 @@
 import React from "react";
 import { EditOutlined } from "@ant-design/icons";
 import ChipItems from "@/components/ui/ChipItems";
-import { UserAnswer } from '@/types/user';
+import { UserAnswer } from "@/types/user";
 
 interface UserProfileExpertiseCardProps {
   answers: UserAnswer;
-  onEdit: () => void;
+  editable?: boolean;
+  onEdit?: () => void;
 }
 
 const SectionBlock = ({
@@ -31,16 +32,17 @@ const EmptyHint = ({ text }: { text: string }) => (
 
 export default function UserProfileExpertiseCard({
   answers,
-  onEdit,
+  editable = false,
+  onEdit = () => {},
 }: UserProfileExpertiseCardProps) {
-  const { 
-    personal_specializations: specializations = [], 
-    personal_languages: languages = [], 
-    personal_skills: skills = [], 
-    personal_certifications: certifications = []
+  const {
+    personal_specializations: specializations = [],
+    personal_languages: languages = [],
+    personal_skills: skills = [],
+    personal_certifications: certifications = [],
   } = answers?.team_expertise || {};
   const cardBase =
-  "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
+    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
   const hasAny =
     specializations?.length ||
@@ -55,14 +57,16 @@ export default function UserProfileExpertiseCard({
         <h2 className="text-base font-semibold text-[#133882]">
           Expertise &amp; Skills
         </h2>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-          title="Edit expertise & skills"
-        >
-          <EditOutlined style={{ fontSize: "16px" }} />
-        </button>
+        {editable && (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            title="Edit expertise & skills"
+          >
+            <EditOutlined style={{ fontSize: "16px" }} />
+          </button>
+        )}
       </div>
 
       <div className="border-t border-gray-100 mx-5" />

@@ -13,29 +13,30 @@ import {
   updateUserQA,
 } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
-import { PersonalInfoFormData, UserAnswer, UserQADefinition } from "@/types/user";
+import {
+  PersonalInfoFormData,
+  UserAnswer,
+  UserQADefinition,
+} from "@/types/user";
 import {
   EducationEntry,
   ExperienceEntry,
   UserInfoProfile,
   PublicationEntry,
 } from "@/types/user-profile";
-import {
-  getCountryOptions,
-  getCountryName,
-} from "@/utils";
+import { getCountryOptions, getCountryName } from "@/utils";
 import UserProfileInfoHeader from "@/components/ui/user-profile/UserProfileInfoHeader";
 import UserProfileAbout from "@/components/ui/user-profile/UserProfileAbout";
 import UserProfileExperience from "@/components/ui/user-profile/UserProfileExperience";
 import UserProfileEducation from "@/components/ui/user-profile/UserProfileEducation";
 import UserProfilePublications from "@/components/ui/user-profile/UserProfilePublications";
+import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileExpertise";
 import UserPasswordUpdateForm from "@/components/ui/user-profile/UserPasswordUpdateForm";
 // import UserNotificationSettings from "@/components/ui/user-profile/UserNotificationSettings";
 import ProfilePersonalInfoEditModal from "@/components/ui/user-profile/ProfilePersonalInfoEditModal";
 import UserProfileAboutEditModal from "@/components/ui/user-profile/UserProfileAboutEditModal";
 import UserProfileExperienceEditModal from "@/components/ui/user-profile/UserProfileExperienceEditModal";
 import UserProfileEducationEditModal from "@/components/ui/user-profile/UserProfileEducationEditModal";
-import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileExpertise";
 import UserProfileExpertiseEditModal from "@/components/ui/user-profile/UserProfileExpertiseEditModal";
 import UserProfileResearchEditModal from "@/components/ui/user-profile/UserProfileResearchEditModal";
 import UserProfileOrgsEditModal from "@/components/ui/user-profile/UserProfileOrgsEditModal";
@@ -80,8 +81,7 @@ export default function UserSettingsPage() {
 
   // Profile & extended info
   const [profile, setProfile] = useState(initialProfile);
-  const [userInfo, setUserInfo] =
-    useState<UserInfoProfile>({});
+  const [userInfo, setUserInfo] = useState<UserInfoProfile>({});
   const [isProfileUpdating, setIsProfileUpdating] = useState(false);
 
   // Modal open states — one per section
@@ -458,7 +458,7 @@ export default function UserSettingsPage() {
       <div className={`${cardBase} p-4 mb-6`}>
         <UserProfileInfoHeader
           profile={profile}
-          userInfo={userInfo}
+          editable
           answers={qaAnswers}
           getCountryNameFromCode={getCountryNameFromCode}
           onEdit={() => setEditPersonalOpen(true)}
@@ -490,18 +490,21 @@ export default function UserSettingsPage() {
           {/* About — uses Card.tsx shell with EditOutlined absolute top-right */}
           <UserProfileAbout
             answers={qaAnswers}
+            editable
             setEditAboutOpen={setEditAboutOpen}
           />
 
           {/* Experience */}
           <UserProfileExperience
             answers={qaAnswers}
+            editable
             setEditExperienceOpen={setEditExperienceOpen}
           />
 
           {/* Education */}
           <UserProfileEducation
             answers={qaAnswers}
+            editable
             setEditEducationOpen={setEditEducationOpen}
           />
 
@@ -532,12 +535,14 @@ export default function UserSettingsPage() {
           {/* Expertise & Skills card */}
           <UserProfileExpertiseCard
             answers={qaAnswers}
+            editable
             onEdit={() => setEditSpecializationsOpen(true)}
           />
 
           {/* Research & Publications */}
           <UserProfilePublications
             answers={qaAnswers}
+            editable
             setEditResearchOpen={setEditResearchOpen}
           />
 
@@ -592,7 +597,7 @@ export default function UserSettingsPage() {
       <UserProfileAboutEditModal
         isOpen={editAboutOpen}
         onClose={() => setEditAboutOpen(false)}
-        answers={qaAnswers} 
+        answers={qaAnswers}
         onConfirm={handleSaveAbout}
         loading={isProfileUpdating}
       />

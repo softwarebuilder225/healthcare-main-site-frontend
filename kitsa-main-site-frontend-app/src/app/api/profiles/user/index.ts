@@ -10,29 +10,6 @@ export const getUserQAData = async (userId: number) => {
   return response.data;
 };
 
-/** Updates profile + contact fields (name, dob, company, phone, address, etc.) */
-export const updateUserProfile = async (
-  userId: number,
-  payload: any
-  // {
-  //   name?: string;
-  //   date_of_birth?: string;
-  //   company_name?: string;
-  //   phone_primary?: string;
-  //   address_line1?: string;
-  //   address_line2?: string;
-  //   city?: string;
-  //   state?: string;
-  //   postal_code?: string;
-  //   country?: string;
-  // }
-) => {
-  const response = await apiClient.put(`/user/${userId}/profile`, {
-    user_id: userId,
-    ...payload,
-  });
-  return response.data;
-};
 
 /** Updates Q&A answers — key: question_name, value: answer */
 export const updateUserQA = async (

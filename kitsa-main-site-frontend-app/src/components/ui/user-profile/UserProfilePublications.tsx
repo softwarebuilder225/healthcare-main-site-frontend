@@ -2,7 +2,7 @@ import React from "react";
 
 import { EditOutlined, LinkOutlined } from "@ant-design/icons";
 import Table from "@/components/ui/table/Table";
-import { UserAnswer } from '@/types/user';
+import { UserAnswer } from "@/types/user";
 
 const formatPublicationDate = (value: string | undefined): string => {
   if (!value) return "";
@@ -15,15 +15,18 @@ const formatPublicationDate = (value: string | undefined): string => {
 
 export default function UserProfilePublications({
   answers,
+  editable = false,
   setEditResearchOpen,
 }: {
   answers: UserAnswer;
-  setEditResearchOpen: (open: boolean) => void;
+  editable?: boolean;
+  setEditResearchOpen?: (open: boolean) => void;
 }) {
   const cardBase =
     "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
-  const publications = answers?.team_expertise?.personal_research_publications ?? [];
+  const publications =
+    answers?.team_expertise?.personal_research_publications ?? [];
 
   // Compute totals from individual publication entries
   const totalPublications = publications.length;
@@ -55,13 +58,15 @@ export default function UserProfilePublications({
 
   return (
     <div className={`${cardBase}`}>
-      <button
-        onClick={() => setEditResearchOpen(true)}
-        className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
-        title="Edit Research & Publications"
-      >
-        <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-      </button>
+      {editable && (
+        <button
+          onClick={() => setEditResearchOpen?.(true)}
+          className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
+          title="Edit Research & Publications"
+        >
+          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+        </button>
+      )}
       <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
         Research &amp; Publications
       </h3>

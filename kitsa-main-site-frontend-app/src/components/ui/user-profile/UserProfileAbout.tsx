@@ -1,15 +1,17 @@
 import React from "react";
 
 import { EditOutlined } from "@ant-design/icons";
-import { UserAnswer } from '@/types/user';
+import { UserAnswer } from "@/types/user";
 
 interface UserProfileAboutProps {
   answers: UserAnswer;
-  setEditAboutOpen: (open: boolean) => void;
+  editable?: boolean;
+  setEditAboutOpen?: (open: boolean) => void;
 }
 
 export default function UserProfileAbout({
   answers,
+  editable = false,
   setEditAboutOpen,
 }: UserProfileAboutProps) {
   const cardBase =
@@ -17,14 +19,16 @@ export default function UserProfileAbout({
 
   return (
     <div className={`${cardBase}`}>
-      {/* EditOutlined — same as AboutCard.tsx */}
-      <button
-        onClick={() => setEditAboutOpen(true)}
-        className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
-        title="Edit About"
-      >
-        <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-      </button>
+      {/* EditOutlined */}
+      {editable && (
+        <button
+          onClick={() => setEditAboutOpen?.(true)}
+          className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
+          title="Edit About"
+        >
+          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+        </button>
+      )}
       <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
         About
       </h3>
