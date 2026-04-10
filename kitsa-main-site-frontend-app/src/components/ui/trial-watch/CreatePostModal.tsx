@@ -133,8 +133,9 @@ const CreatePostModal = ({
   const [selectedSlug, setSelectedSlug] = useState<string | null>(initialTemplateSlug);
 
   useEffect(() => {
+    if (!isOpen) return;
     listPostTemplates().then(setTemplates);
-  }, []);
+  }, [isOpen]);
   const selectedTemplate = selectedSlug
     ? templates.find((t) => t.slug === selectedSlug) ?? null
     : null;
@@ -440,7 +441,11 @@ const CreatePostModal = ({
 
       await createPost({
         content: postContent,
-        post_type: selectedTemplate?.slug ?? "general",
+        post_type: selectedTemplate
+          ? selectedTemplate.is_system
+            ? selectedTemplate.slug
+            : "other"
+          : "general",
         visibility: "public",
         media: media.length > 0 ? media : undefined,
         post_metadata: postMetadata as any,
@@ -596,7 +601,7 @@ const CreatePostModal = ({
           />
 
           {/* Form body */}
-          <div className="px-1 max-h-[45vh] overflow-y-auto">
+          <div className="px-1 pb-4 max-h-[45vh] overflow-y-auto">
             {isGeneral && (
               <RichTextEditor
                 value={content}

@@ -92,7 +92,22 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
 
         {/* Post type action row — dynamically built from templates */}
         <div className="flex items-center justify-around pt-1">
-          {templates.map((tmpl) => {
+          {/* General Post — always shown first */}
+          <button
+            type="button"
+            onClick={() => handleOpenModal(null)}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors group"
+          >
+            <PenLine className="w-5 h-5 flex-shrink-0 text-blue-500" />
+            <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-800 hidden sm:block">
+              General Post
+            </span>
+          </button>
+
+          {templates
+            .filter((tmpl) => tmpl.is_system === true && tmpl.is_active)
+            .slice(0, 4)
+            .map((tmpl) => {
             const Icon = getIcon(tmpl.icon) ?? PenLine;
             return (
               <button

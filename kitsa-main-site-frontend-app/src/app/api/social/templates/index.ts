@@ -78,7 +78,7 @@ export const createPostTemplate = async (
   data: Omit<PostTemplate, "template_uq_id" | "created_at" | "updated_at">
 ): Promise<{ status: string; message: string; data: PostTemplate }> => {
   try {
-    const response = await apiClient.post("/social/post-templates", data);
+    const response = await apiClient.post("/manage/post-templates", data);
     return handleApiResponse<{
       status: string;
       message: string;
@@ -103,7 +103,7 @@ export const updatePostTemplate = async (
 ): Promise<{ status: string; message: string; data: PostTemplate }> => {
   try {
     const response = await apiClient.put(
-      `/social/post-templates/${encodeURIComponent(templateUqId)}`,
+      `/manage/post-templates/${encodeURIComponent(templateUqId)}`,
       data
     );
     return handleApiResponse<{
@@ -129,7 +129,7 @@ export const deletePostTemplate = async (
 ): Promise<{ status: string; message: string; data: { template_uq_id: string; deleted_at: string } }> => {
   try {
     const response = await apiClient.delete(
-      `/social/post-templates/${encodeURIComponent(templateUqId)}`
+      `/manage/post-templates/${encodeURIComponent(templateUqId)}`
     );
     return handleApiResponse<TemplateDeleteResponse>(response, {
       defaultErrorMessage: "Failed to delete post template",

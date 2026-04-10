@@ -19,7 +19,6 @@ import { editPost, MediaItem } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import DynamicPostForm from "./template-engine/DynamicPostForm";
-import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
 import type {
   PostTemplate,
   PostBlockValue,
@@ -227,7 +226,10 @@ const EditPostModal = ({
   };
 
   // Resolve template from metadata
-  const templates = SYSTEM_TEMPLATES;
+  // EditPostModal always uses the post's own frozen template_snapshot so that
+  // editing is consistent regardless of whether the admin has since changed the
+  // template.
+
   const resolveTemplate = (): PostTemplate | null => {
     if (initialPostMetadata?.version === 2 && initialPostMetadata.template_snapshot) {
       return initialPostMetadata.template_snapshot as PostTemplate;
@@ -612,7 +614,7 @@ const EditPostModal = ({
       >
         <div className="space-y-4 p-2">
           {/* Form Body — editor scrolls internally, modal itself stays still */}
-          <div className="px-1 max-h-[45vh] overflow-y-auto">
+          <div className="px-1 pb-4 max-h-[45vh] overflow-y-auto">
             {isGeneral && (
               <RichTextEditor
                 value={content}

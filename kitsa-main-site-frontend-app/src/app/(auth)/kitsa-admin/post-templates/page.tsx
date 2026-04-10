@@ -102,11 +102,10 @@ export default function PostTemplatesPage() {
                     </span>
                   )}
                   <span
-                    className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
-                      tmpl.is_active
+                    className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${tmpl.is_active
                         ? "text-green-600 bg-green-50"
                         : "text-gray-400 bg-gray-100"
-                    }`}
+                      }`}
                   >
                     {tmpl.is_active ? "Active" : "Inactive"}
                   </span>
@@ -120,30 +119,27 @@ export default function PostTemplatesPage() {
 
               {/* Actions */}
               <div className="flex items-center gap-1">
-                {!tmpl.is_system && (
-                  <button
-                    type="button"
-                    className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
-                    onClick={() =>
-                      router.push(
-                        `/kitsa-admin/post-templates/${tmpl.template_uq_id}`
-                      )
-                    }
-                    title="Edit template"
-                  >
-                    <EditOutlined />
-                  </button>
-                )}
-                {!tmpl.is_system && (
-                  <button
-                    type="button"
-                    className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                    onClick={() => setDeleteTarget(tmpl)}
-                    title="Delete template"
-                  >
-                    <DeleteOutlined />
-                  </button>
-                )}
+                {/* Edit — always available */}
+                <button
+                  type="button"
+                  className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
+                  onClick={() =>
+                    router.push(
+                      `/kitsa-admin/post-templates/${tmpl.template_uq_id}`
+                    )
+                  }
+                  title="Edit template"
+                >
+                  <EditOutlined />
+                </button>
+                <button
+                  type="button"
+                  className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  onClick={() => setDeleteTarget(tmpl)}
+                  title="Delete template"
+                >
+                  <DeleteOutlined />
+                </button>
               </div>
             </div>
           );

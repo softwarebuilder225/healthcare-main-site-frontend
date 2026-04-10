@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
+import ICON_MAP from "@/utils/icon-map";
 import type {
   PostBlockDefinition,
   PostBlockConfig,
@@ -804,16 +805,51 @@ const CtaButtonEditor = ({
         />
       </Field>
       <Field label="Icon">
-        <TextInput
+        <SelectInput
           value={config.icon ?? ""}
           onChange={(v) =>
             updateConfig<CtaButtonConfig>(block, onChange, {
               icon: v || undefined,
             })
           }
-          placeholder="Lucide icon name"
+          options={[
+            { label: "— None —", value: "" },
+            ...Object.keys(ICON_MAP).map((ic) => ({ label: ic, value: ic })),
+          ]}
         />
       </Field>
+      <Field label="Width">
+        <SelectInput
+          value={config.width ?? "full"}
+          onChange={(v) =>
+            updateConfig<CtaButtonConfig>(block, onChange, {
+              width: v as CtaButtonConfig["width"],
+            })
+          }
+          options={[
+            { label: "Full width", value: "full" },
+            { label: "Half width", value: "half" },
+            { label: "Auto (fit content)", value: "auto" },
+          ]}
+        />
+      </Field>
+      {(config.width === "half" || config.width === "auto") && (
+        <Field label="Alignment">
+          <SelectInput
+            value={config.align ?? "center"}
+            onChange={(v) =>
+              updateConfig<CtaButtonConfig>(block, onChange, {
+                align: v as CtaButtonConfig["align"],
+              })
+            }
+            options={[
+              { label: "Left", value: "left" },
+              { label: "Center", value: "center" },
+              { label: "Right", value: "right" },
+            ]}
+          />
+        </Field>
+      )}
     </>
   );
 };

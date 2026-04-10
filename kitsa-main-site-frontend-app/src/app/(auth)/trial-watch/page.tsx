@@ -452,7 +452,7 @@ export default function TrialWatchPage() {
           <CreatePostBox onPostCreated={() => fetchFeed(0, false, true)} />
 
           {/* ── Component Preview Panel ── */}
-          <div className="bg-white border border-dashed border-blue-300 rounded-xl overflow-hidden">
+          {/* <div className="bg-white border border-dashed border-blue-300 rounded-xl overflow-hidden">
             <button
               onClick={() => setShowPreview((v) => !v)}
               className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-blue-600 hover:bg-blue-50 transition-colors"
@@ -465,7 +465,6 @@ export default function TrialWatchPage() {
 
             {showPreview && (
               <div className="border-t border-blue-100">
-                {/* Tabs */}
                 <div className="flex border-b border-gray-100 bg-gray-50">
                   {PREVIEW_TABS.map((tab) => (
                     <button
@@ -481,7 +480,6 @@ export default function TrialWatchPage() {
                   ))}
                 </div>
 
-                {/* Preview content */}
                 <div className="p-4">
                   {activePreviewTab === "trial" && (
                     <TrialPost {...sampleTrialPost} />
@@ -498,7 +496,7 @@ export default function TrialWatchPage() {
                 </div>
               </div>
             )}
-          </div>
+          </div> */}
 
           {/* Subtle refresh indicator */}
           {isRefreshing && (

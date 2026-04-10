@@ -119,6 +119,8 @@ export interface CtaButtonConfig {
   variant?: "primary" | "secondary";
   icon?: string;
   actionType?: "link" | "callback";
+  width?: "full" | "half" | "auto";
+  align?: "left" | "center" | "right";
 }
 
 export interface DividerConfig {
@@ -164,8 +166,6 @@ export interface PostTemplate {
   slug: string;
   description?: string;
   icon?: string;
-  activeClass?: string;
-  inactiveClass?: string;
   blocks: PostBlockDefinition[];
   is_system?: boolean;
   is_active: boolean;

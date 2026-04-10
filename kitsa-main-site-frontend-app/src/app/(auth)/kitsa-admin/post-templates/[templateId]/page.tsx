@@ -6,6 +6,8 @@ import { ArrowLeft, Save, Eye, EyeOff } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
+import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 import {
   getPostTemplate,
@@ -106,8 +108,9 @@ export default function TemplateBuilderPage() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
-  const [icon, setIcon] = useState("FlaskConical");
+  const [icon, setIcon] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [isSystem, setIsSystem] = useState(false);
   const [blocks, setBlocks] = useState<PostBlockDefinition[]>([]);
 
   // Auto-generate slug from name (only for new templates)
@@ -139,8 +142,9 @@ export default function TemplateBuilderPage() {
         setName(tmpl.name);
         setSlug(tmpl.slug);
         setDescription(tmpl.description ?? "");
-        setIcon(tmpl.icon ?? "FlaskConical");
+        setIcon(tmpl.icon ?? "");
         setIsActive(tmpl.is_active);
+        setIsSystem(tmpl.is_system ?? false);
         setBlocks(tmpl.blocks);
         slugManuallyEdited.current = true;
       } catch {
@@ -160,6 +164,7 @@ export default function TemplateBuilderPage() {
     icon,
     blocks,
     is_active: isActive,
+    is_system: isSystem,
   };
 
   // Selected block
@@ -222,6 +227,7 @@ export default function TemplateBuilderPage() {
           icon,
           blocks,
           is_active: isActive,
+          is_system: isSystem,
         });
         showSuccessToast("Template created");
       } else {
@@ -232,6 +238,7 @@ export default function TemplateBuilderPage() {
           icon,
           blocks,
           is_active: isActive,
+          is_system: isSystem,
         });
         showSuccessToast("Template updated");
       }
@@ -274,18 +281,19 @@ export default function TemplateBuilderPage() {
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="tertiary"
+            title={showPreview ? "Hide Preview" : "Show Preview"}
+            size="small"
+            startIcon={
+              showPreview ? (
+                <EyeOff className="w-3.5 h-3.5" />
+              ) : (
+                <Eye className="w-3.5 h-3.5" />
+              )
+            }
             onClick={() => setShowPreview((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-gray-500 hover:bg-gray-100"
-          >
-            {showPreview ? (
-              <EyeOff className="w-3.5 h-3.5" />
-            ) : (
-              <Eye className="w-3.5 h-3.5" />
-            )}
-            {showPreview ? "Hide Preview" : "Show Preview"}
-          </button>
+          />
           <Button
             variant="secondary"
             title={saving ? "Saving..." : "Save Template"}
@@ -299,77 +307,87 @@ export default function TemplateBuilderPage() {
             }
             onClick={handleSave}
             disabled={saving}
+            className="min-w-[135px]"
           />
         </div>
       </div>
 
       {/* Template metadata */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 p-4 bg-gray-50 rounded-xl">
-        <label className="block text-xs text-gray-600">
-          <span className="font-medium">Name *</span>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Trial Announcement"
-            className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400"
-          />
-        </label>
-        <label className="block text-xs text-gray-600">
-          <span className="font-medium">Slug *</span>
-          <input
-            type="text"
-            value={slug}
-            onChange={(e) => {
-              slugManuallyEdited.current = true;
-              setSlug(e.target.value);
+        <TextField
+          label="Name"
+          required
+          fullWidth
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Trial Announcement"
+        />
+        <TextField
+          label="Slug"
+          required
+          fullWidth
+          value={slug}
+          onChange={(e) => {
+            slugManuallyEdited.current = true;
+            setSlug(e.target.value);
+          }}
+          placeholder="e.g. trial_announcement"
+        />
+        <div>
+          <label className="block text-sm text-link-100 mb-1 h-6">Icon</label>
+          <Select
+            options={ICON_OPTIONS.map((ic) => ({ value: ic, label: ic }))}
+            value={icon ? { value: icon, label: icon } : null}
+            placeholder="Select an icon"
+            onChange={(selected: any) => setIcon(selected?.value ?? "")}
+            formatOptionLabel={(option: any) => {
+              const IconComp = ICON_MAP[option.value];
+              return (
+                <div className="flex items-center gap-2">
+                  {IconComp && <IconComp className="w-4 h-4 shrink-0" />}
+                  <span>{option.label}</span>
+                </div>
+              );
             }}
-            placeholder="e.g. trial_announcement"
-            className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400"
           />
-        </label>
-        <label className="block text-xs text-gray-600">
-          <span className="font-medium">Icon</span>
-          <select
-            value={icon}
-            onChange={(e) => setIcon(e.target.value)}
-            className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-white"
-          >
-            {ICON_OPTIONS.map((ic) => (
-              <option key={ic} value={ic}>
-                {ic}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-xs text-gray-600">
-          <span className="font-medium">Description</span>
+        </div>
+        <TextField
+          label="Description"
+          fullWidth
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Short description"
+        />
+      </div>
+
+      {/* Flags row */}
+      <div className="flex flex-wrap gap-4">
+        <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
           <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Short description"
-            className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400"
+            type="checkbox"
+            checked={isActive}
+            onChange={(e) => setIsActive(e.target.checked)}
+            className="accent-blue-500"
           />
+          Active
+          <span className="text-gray-400">(visible in post creation)</span>
+        </label>
+        <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={isSystem}
+            onChange={(e) => setIsSystem(e.target.checked)}
+            className="accent-amber-500"
+          />
+          System template
+          <span className="text-gray-400">(pinned shortcut in feed)</span>
         </label>
       </div>
 
-      {/* Active toggle */}
-      <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={isActive}
-          onChange={(e) => setIsActive(e.target.checked)}
-          className="accent-blue-500"
-        />
-        Template is active (visible in post creation)
-      </label>
-
       {/* 3-panel builder */}
       <div
-        className={`grid gap-4 ${
-          showPreview ? "grid-cols-1 lg:grid-cols-12" : "grid-cols-1 lg:grid-cols-8"
-        }`}
+        className={`grid gap-4 ${showPreview ? "grid-cols-1 lg:grid-cols-12" : "grid-cols-1 lg:grid-cols-8"
+          }`}
       >
         {/* Left: Palette */}
         <div className="lg:col-span-2 bg-gray-50 rounded-xl p-3 max-h-[70vh] overflow-y-auto">
@@ -378,9 +396,8 @@ export default function TemplateBuilderPage() {
 
         {/* Center: Canvas */}
         <div
-          className={`${
-            showPreview ? "lg:col-span-3" : "lg:col-span-4"
-          } rounded-xl border border-gray-100 p-3 max-h-[70vh] overflow-y-auto`}
+          className={`${showPreview ? "lg:col-span-3" : "lg:col-span-4"
+            } rounded-xl border border-gray-100 p-3 max-h-[70vh] overflow-y-auto`}
         >
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
             Block Order ({blocks.length})
@@ -396,9 +413,8 @@ export default function TemplateBuilderPage() {
 
         {/* Right: Property editor */}
         <div
-          className={`${
-            showPreview ? "lg:col-span-3" : "lg:col-span-4"
-          } bg-gray-50 rounded-xl p-3 max-h-[70vh] overflow-y-auto`}
+          className={`${showPreview ? "lg:col-span-3" : "lg:col-span-4"
+            } bg-gray-50 rounded-xl p-3 max-h-[70vh] overflow-y-auto`}
         >
           {selectedBlock ? (
             <BlockPropertyEditor

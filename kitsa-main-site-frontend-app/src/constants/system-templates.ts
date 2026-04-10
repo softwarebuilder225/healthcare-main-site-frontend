@@ -8,9 +8,6 @@ export const TRIAL_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
   slug: "trial_announcement",
   description: "Announce a clinical trial with key study details",
   icon: "FlaskConical",
-  activeClass: "bg-blue-600 text-white border-blue-600",
-  inactiveClass:
-    "bg-white text-gray-600 border-gray-300 hover:border-blue-400 hover:text-blue-600",
   is_system: true,
   is_active: true,
   blocks: [
@@ -125,19 +122,6 @@ export const TRIAL_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
         allowCreate: true,
       },
     },
-    {
-      id: "ta_cta",
-      type: "cta_button",
-      label: "Call to Action",
-      required: false,
-      order: 7,
-      config: {
-        type: "cta_button",
-        buttonLabel: "Easy Apply",
-        variant: "primary",
-        actionType: "callback",
-      },
-    },
   ],
 };
 
@@ -147,9 +131,6 @@ export const KITSA_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
   slug: "kitsa_announcement",
   description: "Share market intelligence and data-driven insights",
   icon: "Megaphone",
-  activeClass: "bg-orange-500 text-white border-orange-500",
-  inactiveClass:
-    "bg-white text-gray-600 border-gray-300 hover:border-orange-400 hover:text-orange-600",
   is_system: true,
   is_active: true,
   blocks: [
@@ -240,9 +221,6 @@ export const SITE_PROFILE_TEMPLATE: PostTemplate = {
   slug: "site_profile",
   description: "Showcase a research site's capabilities and track record",
   icon: "Building2",
-  activeClass: "bg-teal-600 text-white border-teal-600",
-  inactiveClass:
-    "bg-white text-gray-600 border-gray-300 hover:border-teal-400 hover:text-teal-600",
   is_system: true,
   is_active: true,
   blocks: [
@@ -345,15 +323,15 @@ export const SITE_PROFILE_TEMPLATE: PostTemplate = {
     {
       id: "sp_cta",
       type: "cta_button",
-      label: "Call to Action",
+      label: "Connect with Site",
       required: false,
       order: 6,
       config: {
         type: "cta_button",
         buttonLabel: "Connect with Site",
-        variant: "primary",
-        icon: "Users",
-        actionType: "callback",
+        variant: "secondary",
+        icon: "Link",
+        actionType: "link",
       },
     },
   ],
@@ -365,9 +343,6 @@ export const RESEARCH_PAPER_TEMPLATE: PostTemplate = {
   slug: "research_paper",
   description: "Share a peer-reviewed publication or journal article",
   icon: "BookOpen",
-  activeClass: "bg-gray-800 text-white border-gray-800",
-  inactiveClass:
-    "bg-white text-gray-600 border-gray-300 hover:border-gray-500 hover:text-gray-800",
   is_system: true,
   is_active: true,
   blocks: [
