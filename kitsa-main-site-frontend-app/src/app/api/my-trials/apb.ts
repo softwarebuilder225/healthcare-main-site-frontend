@@ -1182,15 +1182,19 @@ export const embedDataHubItems = async (params: {
 }): Promise<{ status: string; message: string; data_hub_ids: number[] }> => {
   await embedDataHubItemsSchema.validate(params);
 
-  const { data_hub_ids, trial_id, module_id, deliverable_id, section_id } = params;
+  const { data_hub_ids, trial_id, module_id, deliverable_id, section_id } =
+    params;
 
   // FastAPI expects repeated query params for List[int]: data_hub_ids=1&data_hub_ids=2
   const searchParams = new URLSearchParams();
   data_hub_ids.forEach((id) => searchParams.append("data_hub_ids", String(id)));
   searchParams.append("trial_id", String(trial_id));
-  if (module_id !== undefined) searchParams.append("module_id", String(module_id));
-  if (deliverable_id !== undefined) searchParams.append("deliverable_id", String(deliverable_id));
-  if (section_id !== undefined) searchParams.append("section_id", String(section_id));
+  if (module_id !== undefined)
+    searchParams.append("module_id", String(module_id));
+  if (deliverable_id !== undefined)
+    searchParams.append("deliverable_id", String(deliverable_id));
+  if (section_id !== undefined)
+    searchParams.append("section_id", String(section_id));
 
   const response = await apbApiClient.post(
     `/my-trials/data_hub/embed?${searchParams.toString()}`,
@@ -1198,7 +1202,7 @@ export const embedDataHubItems = async (params: {
   );
 
   return handleApiResponse(response, {
-    checkHttpStatus: 202,
+    checkHttpStatus: 200,
     errorStatus: "error",
     defaultErrorMessage: "Failed to queue data hub items for embedding",
   });
