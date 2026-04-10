@@ -160,9 +160,12 @@ export default function ProfilePersonalInfoEditModal({
   };
 
   const validateAll = (data: PersonalInfoFormData): boolean => {
-    (Object.keys(data) as (keyof FormValidationErrors)[]).forEach((f) =>
-      validateField(f, data[f])
-    );
+    (Object.keys(data) as (keyof FormValidationErrors)[]).forEach((f) => {
+      const val = data[f as keyof PersonalInfoFormData];
+      if (typeof val === "string") {
+        validateField(f, val);
+      }
+    });
     return (
       Boolean(data.name.trim()) &&
       data.name.trim().length >= 2 &&
@@ -176,14 +179,20 @@ export default function ProfilePersonalInfoEditModal({
 
   const handleBlur = (field: keyof FormTouchedFields) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    validateField(field as keyof FormValidationErrors, formData[field]);
+    const val = formData[field as keyof PersonalInfoFormData];
+    if (typeof val === "string") {
+      validateField(field as keyof FormValidationErrors, val);
+    }
   };
 
   const handleChange = (field: keyof PersonalInfoFormData, value: string) => {
     const transformed =
       field === "country" && value ? value.toUpperCase() : value;
     setFormData((prev) => ({ ...prev, [field]: transformed }));
-    if (["name", "email"].includes(field) || touched[field]) {
+    if (
+      ["name", "email"].includes(field) ||
+      touched[field as keyof FormTouchedFields]
+    ) {
       setTouched((prev) => ({ ...prev, [field]: true }));
       validateField(field as keyof FormValidationErrors, transformed);
     }
