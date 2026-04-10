@@ -1,36 +1,52 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import {
-  EnvironmentOutlined,
-  DownOutlined,
-  RightOutlined,
-  CheckOutlined,
-  CloseOutlined,
-  EyeOutlined,
-  EyeInvisibleOutlined,
-} from "@ant-design/icons";
 
 import { useAuth } from "@/components/contexts/AuthContext";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { InlineMessage } from "@/components/ui/InlineMessage";
-import { CountrySelect } from "@/components/ui/CountrySelect";
-import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import {
+  getMyProfile,
+  updateMyProfile,
+  updateMyProfileVisibility,
+  getQADefinitions,
+  getMyQA,
+  updateMyQA,
+} from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
-import { PersonalInfoFormData, Profile } from "@/types/user";
-import { getCountryOptions, getCountryName, validateEmail } from "@/utils";
-import ContactInfo from "@/components/ui/profile/ContactInfo";
+import {
+  PersonalInfoFormData,
+  UserAnswer,
+  UserQADefinition,
+} from "@/types/user";
+import {
+  EducationEntry,
+  ExperienceEntry,
+  UserInfoProfile,
+  PublicationEntry,
+} from "@/types/user-profile";
+import { getCountryOptions, getCountryName } from "@/utils";
+import UserProfileInfoHeader from "@/components/ui/user-profile/UserProfileInfoHeader";
+import UserProfileAbout from "@/components/ui/user-profile/UserProfileAbout";
+import UserProfileExperience from "@/components/ui/user-profile/UserProfileExperience";
+import UserProfileEducation from "@/components/ui/user-profile/UserProfileEducation";
+import UserProfilePublications from "@/components/ui/user-profile/UserProfilePublications";
+import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileExpertise";
+import UserPasswordUpdateForm from "@/components/ui/user-profile/UserPasswordUpdateForm";
+// import UserNotificationSettings from "@/components/ui/user-profile/UserNotificationSettings";
+import ProfilePersonalInfoEditModal from "@/components/ui/user-profile/ProfilePersonalInfoEditModal";
+import UserProfileAboutEditModal from "@/components/ui/user-profile/UserProfileAboutEditModal";
+import UserProfileExperienceEditModal from "@/components/ui/user-profile/UserProfileExperienceEditModal";
+import UserProfileEducationEditModal from "@/components/ui/user-profile/UserProfileEducationEditModal";
+import UserProfileExpertiseEditModal from "@/components/ui/user-profile/UserProfileExpertiseEditModal";
+import UserProfileResearchEditModal from "@/components/ui/user-profile/UserProfileResearchEditModal";
+import UserProfileOrgsEditModal from "@/components/ui/user-profile/UserProfileOrgsEditModal";
 
-type FormValidationErrors = {
-  [K in keyof PersonalInfoFormData]: { error: boolean; message: string };
-};
+// ─── Types ────────────────────────────────────────────────────────────────────
 
-type FormTouchedFields = {
-  [K in keyof PersonalInfoFormData]: boolean;
-};
+type ActiveTab = "user_info" | "security";
+
+// ─── Constants ────────────────────────────────────────────────────────────────
 
 const initialProfile: PersonalInfoFormData = {
   name: "",
@@ -38,6 +54,7 @@ const initialProfile: PersonalInfoFormData = {
   email: "",
   company_name: "",
   date_of_birth: "",
+  is_profile_visible: false,
   phone_primary: "",
   address_line1: "",
   address_line2: "",
@@ -47,846 +64,380 @@ const initialProfile: PersonalInfoFormData = {
   country: "",
 };
 
-const initialErrors: FormValidationErrors = {
-  name: { error: false, message: "" },
-  profile_photo_medium_url: { error: false, message: "" },
-  email: { error: false, message: "" },
-  company_name: { error: false, message: "" },
-  date_of_birth: { error: false, message: "" },
-  phone_primary: { error: false, message: "" },
-  address_line1: { error: false, message: "" },
-  address_line2: { error: false, message: "" },
-  city: { error: false, message: "" },
-  state: { error: false, message: "" },
-  postal_code: { error: false, message: "" },
-  country: { error: false, message: "" },
-};
+// ─── Card shell (mirrors Card.tsx / AboutCard.tsx exactly) ───────────────────
 
-const initialTouched: FormTouchedFields = {
-  name: false,
-  profile_photo_medium_url: false,
-  email: false,
-  company_name: false,
-  date_of_birth: false,
-  phone_primary: false,
-  address_line1: false,
-  address_line2: false,
-  city: false,
-  state: false,
-  postal_code: false,
-  country: false,
-};
+const cardBase =
+  "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
+
+// ─── Shared small helpers ─────────────────────────────────────────────────────
+
+const Divider = () => <div className="border-t border-gray-100 my-3" />;
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function UserSettingsPage() {
   const { user, updateUser } = useAuth();
 
   const [loading, setLoading] = useState(true);
-  const [editMode, setEditMode] = useState(false);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("user_info");
+
+  // Profile & extended info
   const [profile, setProfile] = useState(initialProfile);
-  const [showAddress, setShowAddress] = useState(false);
+  const [userInfo, setUserInfo] = useState<UserInfoProfile>({});
   const [isProfileUpdating, setIsProfileUpdating] = useState(false);
 
-  // Form data and validation states
-  const [formData, setFormData] =
-    useState<PersonalInfoFormData>(initialProfile);
-  const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
-  const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
+  // Modal open states — one per section
+  const [editPersonalOpen, setEditPersonalOpen] = useState(false);
+  const [editAboutOpen, setEditAboutOpen] = useState(false);
+  const [editExperienceOpen, setEditExperienceOpen] = useState(false);
+  const [editEducationOpen, setEditEducationOpen] = useState(false);
+  const [editSpecializationsOpen, setEditSpecializationsOpen] = useState(false);
+  const [editResearchOpen, setEditResearchOpen] = useState(false);
+  const [editOrgsOpen, setEditOrgsOpen] = useState(false);
 
+  // Password
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isPasswordUpdating, setIsPasswordUpdating] = useState(false);
 
-  // Password visibility states
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [qaDefinitions, setQADefinitions] = useState<UserQADefinition[]>([]);
+  const [qaAnswers, setQAAnswers] = useState<UserAnswer>({});
 
-  // Message state
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | "info" | ""
-  >("");
+  // Notifications (mock)
+  const [notifications, setNotifications] = useState({
+    email_trial_invitations: true,
+    weekly_digest: true,
+    push_messages: false,
+    protocol_updates: true,
+  });
 
-  // Calculate dynamic date limits based on age constraints
-  const { minDate, maxDate } = useMemo(() => {
-    const today = new Date();
-
-    // Max date: 18 years ago (for minimum age requirement)
-    const maxDate = new Date(
-      today.getFullYear() - 18,
-      today.getMonth(),
-      today.getDate()
-    );
-
-    // Min date: 120 years ago (for maximum age limit)
-    const minDate = new Date(
-      today.getFullYear() - 120,
-      today.getMonth(),
-      today.getDate()
-    );
-
-    return {
-      minDate: minDate.toISOString().split("T")[0],
-      maxDate: maxDate.toISOString().split("T")[0],
-    };
-  }, []);
-
-  // Track if we've already fetched the user profile to prevent duplicate calls
   const hasFetchedProfile = useRef(false);
-
-  // Determine if user should see "Set Password" instead of "Change Password"
   const shouldShowSetPassword =
     user?.has_password === false && user?.provider === "google";
 
-  // Get country options and conversion functions
-  const countryOptions = useMemo(() => {
-    return getCountryOptions();
+  const countryOptions = useMemo(() => getCountryOptions(), []);
+
+  const { minDate, maxDate } = useMemo(() => {
+    const today = new Date();
+    return {
+      maxDate: new Date(
+        today.getFullYear() - 18,
+        today.getMonth(),
+        today.getDate()
+      )
+        .toISOString()
+        .split("T")[0],
+      minDate: new Date(
+        today.getFullYear() - 120,
+        today.getMonth(),
+        today.getDate()
+      )
+        .toISOString()
+        .split("T")[0],
+    };
   }, []);
 
-  // Helper function to get country name from 3-letter code
-  const getCountryNameFromCode = (
-    countryCode: string | null | undefined
-  ): string => {
-    return getCountryName(countryCode, countryOptions);
-  };
+  const getCountryNameFromCode = (code: string | null | undefined) =>
+    getCountryName(code, countryOptions);
 
-  // Clear messages when user interacts with forms
-  const clearMessage = () => {
-    if (message) {
-      setMessage("");
-      setMessageType("");
-    }
-  };
-
-  // Validate phone format
-  const validatePhone = (phone: string): boolean => {
-    if (!phone) return true; // Optional field
-    return /^(\+)?\d{1,17}$/.test(phone);
-  };
-
-  // Validate country format
-  const validateCountry = (country: string): boolean => {
-    if (!country) return false; // Required field
-    return /^[A-Z]{3}$/.test(country.toUpperCase());
-  };
-
-  const validateField = (
-    field: keyof FormValidationErrors,
-    value: string
-  ): void => {
-    switch (field) {
-      case "name":
-        if (!value.trim()) {
-          setErrors((prev) => ({
-            ...prev,
-            name: { error: true, message: "Full Name is required" },
-          }));
-        } else if (value.trim().length < 2) {
-          setErrors((prev) => ({
-            ...prev,
-            name: {
-              error: true,
-              message: "Name must be at least 2 characters",
-            },
-          }));
-        } else if (!/^[a-zA-Z\s'-]+$/.test(value)) {
-          setErrors((prev) => ({
-            ...prev,
-            name: {
-              error: true,
-              message:
-                "Name can only contain letters, spaces, hyphens, and apostrophes",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            name: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "email":
-        if (!value.trim()) {
-          setErrors((prev) => ({
-            ...prev,
-            email: { error: true, message: "Email is required" },
-          }));
-        } else if (!validateEmail(value)) {
-          setErrors((prev) => ({
-            ...prev,
-            email: {
-              error: true,
-              message: "Must be a valid email address",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            email: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "date_of_birth":
-        if (!value.trim()) {
-          // Date of Birth is optional, so no error if empty
-          setErrors((prev) => ({
-            ...prev,
-            date_of_birth: { error: false, message: "" },
-          }));
-        } else {
-          // Parse the date value (YYYY-MM-DD format from date input)
-          const dateParts = value.split("-");
-          if (dateParts.length !== 3) {
-            setErrors((prev) => ({
-              ...prev,
-              date_of_birth: {
-                error: true,
-                message: "Please enter a valid date",
-              },
-            }));
-            return;
-          }
-
-          const year = parseInt(dateParts[0]);
-          const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
-          const day = parseInt(dateParts[2]);
-
-          const selectedDate = new Date(year, month, day);
-          const today = new Date();
-
-          // Check if date is in the future
-          if (selectedDate > today) {
-            setErrors((prev) => ({
-              ...prev,
-              date_of_birth: {
-                error: true,
-                message: "Date of birth cannot be in the future",
-              },
-            }));
-          } else {
-            // Calculate age more precisely
-            let age = today.getFullYear() - selectedDate.getFullYear();
-            const monthDifference = today.getMonth() - selectedDate.getMonth();
-
-            // Adjust age if birthday hasn't occurred this year
-            if (
-              monthDifference < 0 ||
-              (monthDifference === 0 &&
-                today.getDate() < selectedDate.getDate())
-            ) {
-              age--;
-            }
-
-            // Check if age is reasonable (not older than 120)
-            if (age > 120) {
-              setErrors((prev) => ({
-                ...prev,
-                date_of_birth: {
-                  error: true,
-                  message: "Please enter a valid date of birth",
-                },
-              }));
-            } else {
-              setErrors((prev) => ({
-                ...prev,
-                date_of_birth: { error: false, message: "" },
-              }));
-            }
-          }
-        }
-        break;
-
-      case "country":
-        if (!value.trim()) {
-          // Country is optional, so no error if empty
-          setErrors((prev) => ({
-            ...prev,
-            country: { error: false, message: "" },
-          }));
-        } else if (!validateCountry(value)) {
-          setErrors((prev) => ({
-            ...prev,
-            country: {
-              error: true,
-              message:
-                "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            country: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "phone_primary":
-        if (value && !validatePhone(value)) {
-          setErrors((prev) => ({
-            ...prev,
-            phone_primary: {
-              error: true,
-              message:
-                "Phone must start with optional + and contain 1-17 digits",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            phone_primary: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      default:
-        // For fields without specific validation (company_name, address fields)
-        setErrors((prev) => ({
-          ...prev,
-          [field]: { error: false, message: "" },
-        }));
-        break;
-    }
-  };
-
-  // Simplified validateFields function
-  const validateFields = (): boolean => {
-    // Validate each field
-    const fieldsToValidate = Object.keys(
-      formData
-    ) as (keyof FormValidationErrors)[];
-
-    fieldsToValidate.forEach((field) => {
-      validateField(field, formData[field]);
-    });
-
-    // Check if form is valid based on current values
-    const nameValid =
-      Boolean(formData.name.trim()) &&
-      formData.name.trim().length >= 2 &&
-      /^[a-zA-Z\s'-]+$/.test(formData.name);
-
-    const emailValid =
-      Boolean(formData.email.trim()) && validateEmail(formData.email);
-
-    const dateOfBirthValid =
-      !formData.date_of_birth.trim() ||
-      (() => {
-        const dateParts = formData.date_of_birth.split("-");
-        if (dateParts.length !== 3) {
-          return false;
-        }
-        const year = parseInt(dateParts[0]);
-        const month = parseInt(dateParts[1]) - 1;
-        const day = parseInt(dateParts[2]);
-        const selectedDate = new Date(year, month, day);
-        const today = new Date();
-        if (selectedDate > today) {
-          return false;
-        }
-        let age = today.getFullYear() - selectedDate.getFullYear();
-        const monthDifference = today.getMonth() - selectedDate.getMonth();
-        if (
-          monthDifference < 0 ||
-          (monthDifference === 0 && today.getDate() < selectedDate.getDate())
-        ) {
-          age--;
-        }
-        return age <= 120;
-      })();
-
-    const countryValid =
-      !formData.country.trim() || validateCountry(formData.country);
-
-    const phoneValid =
-      !formData.phone_primary || validatePhone(formData.phone_primary);
-
-    return (
-      nameValid && emailValid && dateOfBirthValid && countryValid && phoneValid
-    );
-  };
-
-  // Handle input blur
-  const handleBlur = (field: keyof FormTouchedFields): void => {
-    setTouched((prev) => ({ ...prev, [field]: true }));
-    validateField(field as keyof FormValidationErrors, formData[field]);
-  };
-
-  // Handle input change
-  const handleChange = (
-    field: keyof PersonalInfoFormData,
-    value: string
-  ): void => {
-    // Transform country to uppercase if it's the country field
-    const transformedValue =
-      field === "country" && value ? value.toUpperCase() : value;
-
-    setFormData((prev) => ({ ...prev, [field]: transformedValue }));
-
-    // Clear any existing messages when user starts typing
-    clearMessage();
-
-    // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ["name", "email"];
-    if (requiredFields.includes(field) || touched[field]) {
-      // Mark the field as touched so error messages can display
-      if (requiredFields.includes(field)) {
-        setTouched((prev) => ({ ...prev, [field]: true }));
-      }
-      validateField(field as keyof FormValidationErrors, transformedValue);
-    }
-  };
-
-  // Check if form has changes
-  const hasFormChanges = (): boolean => {
-    return Object.keys(formData).some((key) => {
-      const field = key as keyof PersonalInfoFormData;
-      return (formData[field] || "") !== (profile[field] || "");
-    });
-  };
+  // ── Effects ──────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (profile) {
+    if (profile)
       updateUser({
         ...user,
         name: profile.name,
         image: profile.profile_photo_medium_url,
       });
-    }
   }, [profile]);
 
-  // Optimized effect - only depends on user.id and tracks if already fetched
   useEffect(() => {
     const fetchData = async () => {
-      // Only fetch if we have a user ID and haven't fetched before
       if (user?.id && !hasFetchedProfile.current) {
         setLoading(true);
-        hasFetchedProfile.current = true; // Mark as fetched to prevent duplicate calls
-
+        hasFetchedProfile.current = true;
         try {
-          await fetchUser();
+          await Promise.all([
+            fetchUserQAData(),
+            fetchUser(),
+            fetchQADefinitions(),
+          ]);
         } catch (error) {
-          console.log("Error initializing data: " + error);
-          hasFetchedProfile.current = false; // Reset on error to allow retry
+          console.error("Error initializing data:", error);
+          hasFetchedProfile.current = false;
         } finally {
           setLoading(false);
         }
       } else if (!user?.id) {
-        // Reset if user is logged out
         hasFetchedProfile.current = false;
         setProfile(initialProfile);
         setLoading(false);
       }
     };
-
     fetchData();
-  }, [user?.id]); // Only depend on user ID, not the entire user object
+  }, [user?.id]);
 
   const fetchUser = async () => {
     if (user?.id) {
       try {
-        const responseData = await getUserProfile({ user_id: user?.id });
-        const updatedProfile = { ...user, ...responseData };
-        setProfile(updatedProfile);
+        const responseData = await getMyProfile();
+        setProfile({ ...user, ...responseData });
       } catch (err: any) {
-        const errorMessage =
-          err?.message ||
-          "Failed to fetch user profile. Please refresh the page to try again.";
-        setMessage(errorMessage);
-        setMessageType("error");
-        throw err; // Re-throw to handle in the calling effect
+        showErrorToast(err?.message || "Failed to fetch user profile.");
+        throw err;
       }
     }
   };
 
-  // Keep form in sync with profile when not editing
-  useEffect(() => {
-    if (!editMode) {
-      setFormData({
-        name: profile.name || "",
-        email: profile.email || "",
-        profile_photo_medium_url: profile.profile_photo_medium_url || "",
-        company_name: profile.company_name || "",
-        date_of_birth: profile.date_of_birth || "",
-        phone_primary: profile.phone_primary || "",
-        address_line1: profile.address_line1 || "",
-        address_line2: profile.address_line2 || "",
-        city: profile.city || "",
-        state: profile.state || "",
-        postal_code: profile.postal_code || "",
-        country: profile.country || "",
-      });
-      setErrors(initialErrors);
-      setTouched(initialTouched);
+  const fetchQADefinitions = async () => {
+    try {
+      const { groups = [] } = await getQADefinitions();
+      setQADefinitions(groups);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch Q&A definitions.");
     }
-  }, [profile, editMode]);
-
-  // Enter edit mode: initialize form with profile
-  const handleEditToggle = () => {
-    clearMessage(); // Clear any existing messages
-    setEditMode(true);
-    setShowAddress(true);
-    setFormData({
-      name: profile.name || "",
-      email: profile.email || "",
-      profile_photo_medium_url: profile.profile_photo_medium_url || "",
-      company_name: profile.company_name || "",
-      date_of_birth: profile.date_of_birth || "",
-      phone_primary: profile.phone_primary || "",
-      address_line1: profile.address_line1 || "",
-      address_line2: profile.address_line2 || "",
-      city: profile.city || "",
-      state: profile.state || "",
-      postal_code: profile.postal_code || "",
-      country: profile.country || "",
-    });
-    setErrors(initialErrors);
-    setTouched(initialTouched);
   };
 
-  // Cancel edit: discard changes
-  const handleCancelEdit = () => {
-    clearMessage(); // Clear any existing messages
-    setEditMode(false);
-    setShowAddress(false);
-    setFormData({
-      name: profile.name || "",
-      email: profile.email || "",
-      profile_photo_medium_url: profile.profile_photo_medium_url || "",
-      company_name: profile.company_name || "",
-      date_of_birth: profile.date_of_birth || "",
-      phone_primary: profile.phone_primary || "",
-      address_line1: profile.address_line1 || "",
-      address_line2: profile.address_line2 || "",
-      city: profile.city || "",
-      state: profile.state || "",
-      postal_code: profile.postal_code || "",
-      country: profile.country || "",
-    });
-    setErrors(initialErrors);
-    setTouched(initialTouched);
+  const fetchUserQAData = async () => {
+    try {
+      const { groups = {} } = await getMyQA();
+      setQAAnswers(groups);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to fetch user Q&A data.");
+    }
   };
 
-  // Save: update profile and exit edit mode
-  const handleSavePersonalInfo = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
-
-    // Clear any existing messages
-    setMessage("");
-    setMessageType("");
-
-    // Mark all fields as touched
-    const allTouched: FormTouchedFields = Object.keys(formData).reduce(
-      (acc, key) => ({
-        ...acc,
-        [key]: true,
-      }),
-      {} as FormTouchedFields
-    );
-    setTouched(allTouched);
-
-    // Validate all fields
-    const isValid = validateFields();
-
-    if (!isValid) {
-      setMessage("Please correct the errors below and try again.");
-      setMessageType("error");
-      return;
+  const handleSaveAnswers = async (answers: Record<string, any>) => {
+    try {
+      const payload = Object.fromEntries(
+        Object.entries(answers).filter(
+          ([_, value]) => value !== undefined && value !== null && value !== ""
+        )
+      );
+      if (Object.keys(payload).length > 0) {
+        await updateMyQA(payload);
+        await fetchUserQAData(); // Refresh answers after update
+      } else {
+        showErrorToast("Please provide answers to at least one question.");
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update Q&A answers.");
     }
+  };
 
+  // ── Handlers ─────────────────────────────────────────────────────────────
+  const handleProfilePhotoUpdate = (url: string) => {
+    setProfile((prev) => ({ ...prev, profile_photo_medium_url: url }));
+  };
+
+  const handleSavePersonalInfo = async (data: PersonalInfoFormData) => {
     try {
       setIsProfileUpdating(true);
-      clearMessage(); // Clear any existing messages
-
       if (user?.id) {
-        await updateUserProfile({
-          user_id: user?.id,
-          name: formData.name,
-          email: formData.email,
-          company_name: formData.company_name || "",
-          date_of_birth: formData.date_of_birth || null,
-          phone_primary: formData.phone_primary || "",
-          address_line1: formData.address_line1 || "",
-          address_line2: formData.address_line2 || "",
-          city: formData.city || "",
-          state: formData.state || "",
-          postal_code: formData.postal_code || "",
-          country: formData.country || null,
+        await updateMyProfile({
+          user_id: user.id,
+          name: data.name,
+          email: data.email,
+          company_name: data.company_name || "",
+          date_of_birth: data.date_of_birth || null,
+          phone_primary: data.phone_primary || "",
+          address_line1: data.address_line1 || "",
+          address_line2: data.address_line2 || "",
+          city: data.city || "",
+          state: data.state || "",
+          postal_code: data.postal_code || "",
+          country: data.country || null,
         });
-
-        setProfile((prev) => ({
-          ...prev,
-          ...formData,
-        }));
-
-        setEditMode(false);
-        setShowAddress(false);
-
-        setMessage("Profile updated successfully!");
-        setMessageType("success");
-
-        // Clear success message after 3 seconds
-        setTimeout(() => {
-          clearMessage();
-        }, 3000);
+        setProfile((prev) => ({ ...prev, ...data }));
+        setEditPersonalOpen(false);
+        showSuccessToast("Profile updated successfully!");
       }
     } catch (err: any) {
-      let errorMessage =
-        err.message || "Failed to update profile. Please try again.";
-
-      setMessage(errorMessage);
-      setMessageType("error");
+      showErrorToast(
+        err?.message || "Failed to update profile. Please try again."
+      );
     } finally {
       setIsProfileUpdating(false);
     }
   };
 
+  const handleSaveAbout = async (data: {
+    personal_job_title?: string;
+    personal_bio?: string;
+    website_url?: string;
+    linkedin_profile_url?: string;
+    twitter_profile_url?: string;
+  }) => {
+    try {
+      setIsProfileUpdating(true);
+      await handleSaveAnswers(data);
+      setEditAboutOpen(false);
+      showSuccessToast("About updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update about. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveExperience = async (items: Array<ExperienceEntry>) => {
+    try {
+      setIsProfileUpdating(true);
+      await handleSaveAnswers({ personal_experience: items });
+      setEditExperienceOpen(false);
+      showSuccessToast("Experience updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update experience. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveEducation = async (items: Array<EducationEntry>) => {
+    try {
+      setIsProfileUpdating(true);
+      await handleSaveAnswers({ personal_education: items });
+      setEditEducationOpen(false);
+      showSuccessToast("Education updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update education. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveExpertise = async (data: {
+    specializations: { label: string; value: string }[];
+    languages: { label: string; value: string }[];
+    skills: { label: string; value: string }[];
+    certifications: { label: string; value: string }[];
+  }) => {
+    try {
+      setIsProfileUpdating(true);
+      await handleSaveAnswers({
+        personal_specializations: data.specializations.map((s) => s.value),
+        personal_languages: data.languages.map((l) => l.value),
+        personal_skills: data.skills.map((s) => s.value),
+        personal_certifications: data.certifications.map((c) => c.value),
+      });
+
+      setEditSpecializationsOpen(false);
+      showSuccessToast("Expertise & skills updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update expertise. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleSaveResearch = async (items: PublicationEntry[]) => {
+    try {
+      setIsProfileUpdating(true);
+      await handleSaveAnswers({ personal_research_publications: items });
+      setEditResearchOpen(false);
+      showSuccessToast("Research & publications updated successfully!");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update publications. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleToggleProfilePublic = async (newVal: boolean) => {
+    setIsProfileUpdating(true);
+    try {
+      await updateMyProfileVisibility(user!.id, newVal);
+      setProfile({
+        ...profile,
+        is_profile_visible: newVal,
+      });
+      showSuccessToast(
+        `Profile set to ${newVal ? "Public" : "Private"} successfully`
+      );
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to update profile visibility");
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleToggleOrgVisibility = async (
+    orgId: string,
+    isActive: boolean
+  ) => {
+    // TODO: replace with real API call when endpoint is available
+    setUserInfo((prev) => ({
+      ...prev,
+      associated_orgs: (prev.associated_orgs || []).map((org) =>
+        org.id === orgId ? { ...org, is_active: isActive } : org
+      ),
+    }));
+  };
+
   const handleUpdatePassword = async () => {
-    if (user?.id) {
-      try {
-        setIsPasswordUpdating(true);
-        clearMessage(); // Clear any existing messages
-
-        await changePassword({
-          current_password: currentPassword,
-          new_password: newPassword,
-        });
-
-        setMessage("Password updated successfully!");
-        setMessageType("success");
-
-        // Clear password fields after successful update
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-
-        // Clear success message after 3 seconds
-        setTimeout(() => {
-          clearMessage();
-        }, 3000);
-      } catch (err: any) {
-        let errorMessage =
-          err.message || "Failed to update password. Please try again.";
-
-        setMessage(errorMessage);
-        setMessageType("error");
-      } finally {
-        setIsPasswordUpdating(false);
-      }
+    if (!user?.id) return;
+    try {
+      setIsPasswordUpdating(true);
+      await changePassword({
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
+      showSuccessToast("Password updated successfully!");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update password. Please try again."
+      );
+    } finally {
+      setIsPasswordUpdating(false);
     }
   };
 
   const handleSetPassword = async () => {
-    if (user?.id) {
-      try {
-        setIsPasswordUpdating(true);
-        clearMessage(); // Clear any existing messages
-
-        await setPassword({
-          new_password: newPassword,
-        });
-
-        setMessage(
-          "Password set successfully! You can now login with email and password."
-        );
-        setMessageType("success");
-
-        // Clear password fields after successful update
-        setNewPassword("");
-        setConfirmPassword("");
-        updateUser({ has_password: true });
-
-        // Clear success message after 5 seconds (longer for this important message)
-        setTimeout(() => {
-          clearMessage();
-        }, 5000);
-      } catch (err: any) {
-        let errorMessage = "Failed to set password. Please try again.";
-
-        if (err?.message) {
-          if (err.message.toLowerCase().includes("network")) {
-            errorMessage =
-              "Network error. Please check your connection and try again.";
-          } else {
-            errorMessage = err.message;
-          }
-        }
-
-        setMessage(errorMessage);
-        setMessageType("error");
-      } finally {
-        setIsPasswordUpdating(false);
-      }
+    if (!user?.id) return;
+    try {
+      setIsPasswordUpdating(true);
+      await setPassword({ new_password: newPassword });
+      showSuccessToast(
+        "Password set successfully! You can now login with email and password."
+      );
+      setNewPassword("");
+      setConfirmPassword("");
+      updateUser({ has_password: true });
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to set password. Please try again."
+      );
+    } finally {
+      setIsPasswordUpdating(false);
     }
   };
 
-  // Handle password form submission (when Enter is pressed)
   const handlePasswordFormSubmit = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
-
-    // Only submit if all requirements are met
     if (allRequirementsMet && !isPasswordUpdating) {
-      if (shouldShowSetPassword) {
-        await handleSetPassword();
-      } else {
-        await handleUpdatePassword();
-      }
+      shouldShowSetPassword
+        ? await handleSetPassword()
+        : await handleUpdatePassword();
     }
   };
 
-  // Handle input changes for password fields to clear messages
-  const handlePasswordInputChange = (
-    field: "current" | "new" | "confirm",
-    value: string
-  ) => {
-    clearMessage(); // Clear messages when user starts typing
-
-    switch (field) {
-      case "current":
-        setCurrentPassword(value);
-        break;
-      case "new":
-        setNewPassword(value);
-        break;
-      case "confirm":
-        setConfirmPassword(value);
-        break;
-    }
-  };
-
-  // Address info section
-  const AddressInfo = editMode ? (
-    <div className="grid grid-cols-1 gap-4 mt-4">
-      <div className="flex flex-col gap-4">
-        <TextField
-          label="Address Line 1"
-          fullWidth
-          showCounter={true}
-          maxLength={150}
-          value={formData.address_line1}
-          onChange={(e) => handleChange("address_line1", e.target.value)}
-          onBlur={() => handleBlur("address_line1")}
-          error={touched.address_line1 && errors.address_line1.error}
-          helperText={touched.address_line1 ? errors.address_line1.message : ""}
-        />
-        <TextField
-          label="Address Line 2"
-          fullWidth
-          showCounter={true}
-          maxLength={150}
-          value={formData.address_line2}
-          onChange={(e) => handleChange("address_line2", e.target.value)}
-          onBlur={() => handleBlur("address_line2")}
-          error={touched.address_line2 && errors.address_line2.error}
-          helperText={touched.address_line2 ? errors.address_line2.message : ""}
-        />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <TextField
-          label="City"
-          fullWidth
-          showCounter={true}
-          maxLength={50}
-          value={formData.city}
-          onChange={(e) => handleChange("city", e.target.value)}
-          onBlur={() => handleBlur("city")}
-          error={touched.city && errors.city.error}
-          helperText={touched.city ? errors.city.message : ""}
-        />
-        <TextField
-          label="State"
-          fullWidth
-          showCounter={true}
-          maxLength={50}
-          value={formData.state}
-          onChange={(e) => handleChange("state", e.target.value)}
-          onBlur={() => handleBlur("state")}
-          error={touched.state && errors.state.error}
-          helperText={touched.state ? errors.state.message : ""}
-        />
-        <TextField
-          label="Postal Code"
-          fullWidth
-          showCounter={true}
-          maxLength={50}
-          value={formData.postal_code}
-          onChange={(e) => handleChange("postal_code", e.target.value)}
-          onBlur={() => handleBlur("postal_code")}
-          error={touched.postal_code && errors.postal_code.error}
-          helperText={touched.postal_code ? errors.postal_code.message : ""}
-        />
-        <CountrySelect
-          label="Country"
-          value={formData.country || ""}
-          onChange={(selectedValue) => handleChange("country", selectedValue)}
-          onBlur={() => handleBlur("country")}
-          error={touched.country && errors.country.error}
-          helperText={touched.country ? errors.country.message : ""}
-        />
-      </div>
-    </div>
-  ) : (
-    <div className="grid grid-cols-1 gap-4 mt-4">
-      <div className="flex flex-col gap-4">
-        <div>
-          <span className="block text-xs text-gray-500 font-medium mb-1">
-            Address Line 1
-          </span>
-          <span className="block text-sm sm:text-md font-medium text-link-300 break-words">
-            {profile.address_line1 || "_"}
-          </span>
-        </div>
-        <div>
-          <span className="block text-xs text-gray-500 font-medium mb-1">
-            Address Line 2
-          </span>
-          <span className="block text-sm sm:text-md font-medium text-link-300 break-words">
-            {profile.address_line2 || "_"}
-          </span>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <span className="block text-xs text-gray-500 font-medium mb-1">
-            City
-          </span>
-          <span className="block text-sm sm:text-md font-medium text-link-300">
-            {profile.city || "_"}
-          </span>
-        </div>
-        <div>
-          <span className="block text-xs text-gray-500 font-medium mb-1">
-            State
-          </span>
-          <span className="block text-sm sm:text-md font-medium text-link-300">
-            {profile.state || "_"}
-          </span>
-        </div>
-        <div>
-          <span className="block text-xs text-gray-500 font-medium mb-1">
-            Zip code
-          </span>
-          <span className="block text-sm sm:text-md font-medium text-link-300">
-            {profile.postal_code || "_"}
-          </span>
-        </div>
-        <div>
-          <span className="block text-xs text-gray-500 font-medium mb-1">
-            Country
-          </span>
-          <span className="block text-sm sm:text-md font-medium text-link-300">
-            {getCountryNameFromCode(profile.country) || "_"}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
+  // ── Password requirements ─────────────────────────────────────────────────
 
   const passwordLength = newPassword.length >= 8;
   const hasLowercase = /[a-z]/.test(newPassword);
@@ -894,541 +445,230 @@ export default function UserSettingsPage() {
   const hasNumber = /[0-9]/.test(newPassword);
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
   const passwordsMatch = newPassword === confirmPassword && newPassword !== "";
-
-  // For set password, we don't need current password validation
   const allRequirementsMet = shouldShowSetPassword
     ? passwordLength &&
-    hasLowercase &&
-    hasUppercase &&
-    hasNumber &&
-    hasSpecial &&
-    passwordsMatch
+      hasLowercase &&
+      hasUppercase &&
+      hasNumber &&
+      hasSpecial &&
+      passwordsMatch
     : passwordLength &&
-    hasLowercase &&
-    hasUppercase &&
-    hasNumber &&
-    hasSpecial &&
-    passwordsMatch &&
-    currentPassword !== "";
+      hasLowercase &&
+      hasUppercase &&
+      hasNumber &&
+      hasSpecial &&
+      passwordsMatch &&
+      currentPassword !== "";
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Render
+  // ─────────────────────────────────────────────────────────────────────────
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-[300px] w-full">
+      <div className="w-full flex justify-center py-10">
         <Spin size="large" />
       </div>
     );
   }
 
   return (
-    <div className="p-0">
-      {/* Display message at the top for mobile view */}
-      {message && messageType && (
-        <InlineMessage
-          type={messageType}
-          message={message}
-          onClose={clearMessage}
+    <div className="w-full max-w-3xl mx-auto">
+      {/* ── Top Profile Card — same shell as Card.tsx / SiteInfoHeader ──────── */}
+      <div className={`${cardBase} p-4 mb-6`}>
+        <UserProfileInfoHeader
+          profile={profile}
+          editable
+          answers={qaAnswers}
+          getCountryNameFromCode={getCountryNameFromCode}
+          onEdit={() => setEditPersonalOpen(true)}
+          onProfilePhotoUpdate={handleProfilePhotoUpdate}
+          isProfilePublic={profile.is_profile_visible || false}
+          isProfilePublicToggling={isProfileUpdating}
+          onToggleProfilePublic={handleToggleProfilePublic}
+          viewProfileHref={user?.id ? `/user/${user.id}` : undefined}
         />
+      </div>
+
+      {/* ── Tabs — same pattern as site profile page ──────────────────────── */}
+      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
+        {(["user_info", "security"] as ActiveTab[]).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+              activeTab === tab ? "text-gray-900 bg-gray-100" : "text-gray-500"
+            }`}
+          >
+            {tab === "user_info" ? "User Info" : "Security"}
+          </button>
+        ))}
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          USER INFO TAB
+      ══════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "user_info" && (
+        <div className="space-y-6">
+          {/* About — uses Card.tsx shell with EditOutlined absolute top-right */}
+          <UserProfileAbout
+            answers={qaAnswers}
+            editable
+            setEditAboutOpen={setEditAboutOpen}
+          />
+
+          {/* Experience */}
+          <UserProfileExperience
+            answers={qaAnswers}
+            editable
+            setEditExperienceOpen={setEditExperienceOpen}
+          />
+
+          {/* Education */}
+          <UserProfileEducation
+            answers={qaAnswers}
+            editable
+            setEditEducationOpen={setEditEducationOpen}
+          />
+
+          {/* Specializations — mirrors AboutCard chip pattern */}
+          {/* <UserProfileSpecialization
+            userInfo={userInfo}
+            setEditSpecializationsOpen={setEditSpecializationsOpen}
+          /> */}
+
+          {/* Languages */}
+          {/* <UserProfileLanguage
+            userInfo={userInfo}
+            setEditLanguagesOpen={setEditLanguagesOpen}
+          /> */}
+
+          {/* Certifications */}
+          {/* <UserProfileCErtification
+            userInfo={userInfo}
+            setEditCertificationsOpen={setEditCertificationsOpen}
+          /> */}
+
+          {/* Skills */}
+          {/* <UserProfileSkill
+            userInfo={userInfo}
+            setEditSkillsOpen={setEditSkillsOpen}
+          /> */}
+
+          {/* Expertise & Skills card */}
+          <UserProfileExpertiseCard
+            answers={qaAnswers}
+            editable
+            onEdit={() => setEditSpecializationsOpen(true)}
+          />
+
+          {/* Research & Publications */}
+          <UserProfilePublications
+            answers={qaAnswers}
+            editable
+            setEditResearchOpen={setEditResearchOpen}
+          />
+
+          {/* Associated Organizations */}
+          {/* <UserProfileAssociatedOrganizations
+            userInfo={userInfo}
+            setEditOrgsOpen={setEditOrgsOpen}
+          /> */}
+        </div>
       )}
 
-      <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6">
-        {/* Profile Card */}
-        {user && (
-          <ContactInfo
-            profile={profile as Profile}
-            currentUser={user}
-            editMode={editMode}
-            getCountryNameFromCode={getCountryNameFromCode}
-            handleCancelEdit={handleCancelEdit}
-            handleEditToggle={handleEditToggle}
-            onProfilePhotoUpdate={(url: string) => {
-              setProfile((prev) => ({
-                ...prev,
-                profile_photo_medium_url: url,
-              }));
-            }}
+      {/* ══════════════════════════════════════════════════════════════════════
+          PRIVATE TAB
+      ══════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "security" && (
+        <div className="space-y-6">
+          {/* Account & Security */}
+          {/* <UserAccountSecurityForm
+            profile={profile}
+            shouldShowSetPassword={shouldShowSetPassword}
+          /> */}
+
+          {/* Change / Set Password */}
+          <UserPasswordUpdateForm
+            shouldShowSetPassword={shouldShowSetPassword}
+            handlePasswordFormSubmit={handlePasswordFormSubmit}
+            isPasswordUpdating={isPasswordUpdating}
           />
-        )}
 
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col gap-4 sm:gap-6">
-          {/* Personal Info */}
-          <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
-            <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">
-              Personal Information
-            </div>
-            <form onSubmit={handleSavePersonalInfo}>
-              {editMode ? (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                    <div className="sm:col-span-2">
-                      <TextField
-                        label={"Full Name"}
-                        id="full name"
-                        fullWidth
-                        required
-                        showCounter={true}
-                        value={formData.name}
-                        onChange={(e) => handleChange("name", e.target.value)}
-                        onBlur={() => handleBlur("name")}
-                        error={touched.name && errors.name.error}
-                        helperText={touched.name ? errors.name.message : ""}
-                        maxLength={50}
-                        minLength={2}
-                      />
-                    </div>
-                    <TextField
-                      label="Date of Birth"
-                      id="data of birth"
-                      type="date"
-                      fullWidth
-                      value={formData.date_of_birth}
-                      onChange={(e) =>
-                        handleChange("date_of_birth", e.target.value)
-                      }
-                      onBlur={() => handleBlur("date_of_birth")}
-                      error={
-                        touched.date_of_birth && errors.date_of_birth.error
-                      }
-                      helperText={
-                        touched.date_of_birth
-                          ? errors.date_of_birth.message
-                          : ""
-                      }
-                      min={minDate}
-                      max={maxDate}
-                    />
-                    <TextField
-                      label="Company Name"
-                      fullWidth
-                      showCounter={true}
-                      maxLength={150}
-                      value={formData.company_name}
-                      onChange={(e) =>
-                        handleChange("company_name", e.target.value)
-                      }
-                      onBlur={() => handleBlur("company_name")}
-                      error={touched.company_name && errors.company_name.error}
-                      helperText={
-                        touched.company_name ? errors.company_name.message : ""
-                      }
-                    />
-                    <TextField
-                      label="Phone"
-                      fullWidth
-                      type="tel"
-                      showCounter={true}
-                      maxLength={17}
-                      value={formData.phone_primary}
-                      onChange={(e) =>
-                        handleChange("phone_primary", e.target.value)
-                      }
-                      onBlur={() => handleBlur("phone_primary")}
-                      error={
-                        touched.phone_primary && errors.phone_primary.error
-                      }
-                      helperText={
-                        touched.phone_primary
-                          ? errors.phone_primary.message
-                          : ""
-                      }
-                    />
-                    <TextField
-                      label={"Email"}
-                      id="email"
-                      fullWidth
-                      required
-                      showCounter={true}
-                      maxLength={150}
-                      value={formData.email}
-                      onChange={(e) => handleChange("email", e.target.value)}
-                      onBlur={() => handleBlur("email")}
-                      error={touched.email && errors.email.error}
-                      helperText={touched.email ? errors.email.message : ""}
-                      disabled
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 mt-4">
-                    <div className="flex flex-col gap-4">
-                      <TextField
-                        label="Address Line 1"
-                        fullWidth
-                        showCounter={true}
-                        maxLength={150}
-                        value={formData.address_line1}
-                        onChange={(e) =>
-                          handleChange("address_line1", e.target.value)
-                        }
-                        onBlur={() => handleBlur("address_line1")}
-                        error={
-                          touched.address_line1 && errors.address_line1.error
-                        }
-                        helperText={
-                          touched.address_line1
-                            ? errors.address_line1.message
-                            : ""
-                        }
-                      />
-                      <TextField
-                        label="Address Line 2"
-                        fullWidth
-                        showCounter={true}
-                        maxLength={150}
-                        value={formData.address_line2}
-                        onChange={(e) =>
-                          handleChange("address_line2", e.target.value)
-                        }
-                        onBlur={() => handleBlur("address_line2")}
-                        error={
-                          touched.address_line2 && errors.address_line2.error
-                        }
-                        helperText={
-                          touched.address_line2
-                            ? errors.address_line2.message
-                            : ""
-                        }
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <TextField
-                        label="City"
-                        fullWidth
-                        showCounter={true}
-                        maxLength={50}
-                        value={formData.city}
-                        onChange={(e) => handleChange("city", e.target.value)}
-                        onBlur={() => handleBlur("city")}
-                        error={touched.city && errors.city.error}
-                        helperText={touched.city ? errors.city.message : ""}
-                      />
-                      <TextField
-                        label="State"
-                        fullWidth
-                        showCounter={true}
-                        maxLength={50}
-                        value={formData.state}
-                        onChange={(e) => handleChange("state", e.target.value)}
-                        onBlur={() => handleBlur("state")}
-                        error={touched.state && errors.state.error}
-                        helperText={touched.state ? errors.state.message : ""}
-                      />
-                      <TextField
-                        label="Postal Code"
-                        fullWidth
-                        showCounter={true}
-                        maxLength={50}
-                        value={formData.postal_code}
-                        onChange={(e) =>
-                          handleChange("postal_code", e.target.value)
-                        }
-                        onBlur={() => handleBlur("postal_code")}
-                        error={touched.postal_code && errors.postal_code.error}
-                        helperText={
-                          touched.postal_code ? errors.postal_code.message : ""
-                        }
-                      />
-                      <CountrySelect
-                        label="Country"
-                        id="country"
-                        value={formData.country || ""}
-                        onChange={(selectedValue) =>
-                          handleChange("country", selectedValue)
-                        }
-                        onBlur={() => handleBlur("country")}
-                        error={touched.country && errors.country.error}
-                        helperText={
-                          touched.country ? errors.country.message : ""
-                        }
-                      />
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                  <div className="sm:col-span-2">
-                    <div>
-                      <span className="block text-xs text-gray-500 font-medium mb-1">
-                        Full Name
-                      </span>
-                      <span className="block text-sm sm:text-md font-medium text-link-300">
-                        {profile.name || "_"}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <span className="block text-xs text-gray-500 font-medium mb-1">
-                      Date of Birth
-                    </span>
-                    <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
-                      {profile.date_of_birth || "_"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-xs text-gray-500 font-medium mb-1">
-                      Company Name
-                    </span>
-                    <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
-                      {profile.company_name || "_"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-xs text-gray-500 font-medium mb-1">
-                      Email
-                    </span>
-                    <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
-                      {profile.email || "_"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-xs text-gray-500 font-medium mb-1">
-                      Phone
-                    </span>
-                    <span className="block text-sm sm:text-md font-medium text-link-300">
-                      {profile.phone_primary || "_"}
-                    </span>
-                  </div>
-                </div>
-              )}
-              {editMode ? (
-                <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 sm:mt-8">
-                  <Button
-                    title="Cancel"
-                    variant="tertiary"
-                    size="large"
-                    type="button"
-                    onClick={handleCancelEdit}
-                    className="w-full sm:w-auto order-2 sm:order-1"
-                  />
-                  <Button
-                    title="Save"
-                    variant="secondary"
-                    size="large"
-                    type="submit"
-                    disabled={!hasFormChanges()}
-                    className="w-full sm:w-auto order-1 sm:order-2"
-                    endIcon={
-                      isProfileUpdating ? (
-                        <Spin size="small" color="white" />
-                      ) : undefined
-                    }
-                  />
-                </div>
-              ) : (
-                /* Address Info Accordion */
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    className="flex items-center gap-2 text-sm sm:text-base font-medium text-[#212121] min-h-[44px] w-full justify-start"
-                    onClick={() => setShowAddress((v) => !v)}
-                    tabIndex={-1}
-                    disabled={editMode}
-                  >
-                    {showAddress ? (
-                      <DownOutlined className="text-xs text-[#212121]" />
-                    ) : (
-                      <RightOutlined className="text-xs text-[#212121]" />
-                    )}
-                    <EnvironmentOutlined className="text-[#212121]" />
-                    Address Information
-                  </button>
-                  {(showAddress || editMode) && !editMode && (
-                    <div className="transition-all duration-200">
-                      {AddressInfo}
-                    </div>
-                  )}
-                </div>
-              )}
-            </form>
-          </MainCard>
-
-          {/* Set Password or Change Password */}
-          <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
-            <div id="change-password">
-              <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">
-                {shouldShowSetPassword ? "Set Password" : "Change Password"}
-              </div>
-
-              {shouldShowSetPassword && (
-                <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800">
-                    <strong>Set up a password</strong> to enable email/password
-                    login in addition to your Google account.
-                  </p>
-                </div>
-              )}
-
-              <form onSubmit={handlePasswordFormSubmit}>
-                <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
-                  <div className="flex flex-col w-full gap-4">
-                    {!shouldShowSetPassword && (
-                      <div className="relative">
-                        <TextField
-                          label="Current Password"
-                          type={showCurrentPassword ? "text" : "password"}
-                          autoComplete="current-password"
-                          fullWidth
-                          value={currentPassword}
-                          onChange={(e) =>
-                            handlePasswordInputChange("current", e.target.value)
-                          }
-                          showCounter={false}
-                        />
-                        <button
-                          type="button"
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                          onClick={() =>
-                            setShowCurrentPassword(!showCurrentPassword)
-                          }
-                          tabIndex={-1}
-                        >
-                          <div className="pt-7">
-                            {showCurrentPassword ? (
-                              <EyeInvisibleOutlined className="text-lg" />
-                            ) : (
-                              <EyeOutlined className="text-lg" />
-                            )}
-                          </div>
-                        </button>
-                      </div>
-                    )}
-                    <div className="relative">
-                      <TextField
-                        label="New Password"
-                        type={showNewPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        fullWidth
-                        value={newPassword}
-                        onChange={(e) =>
-                          handlePasswordInputChange("new", e.target.value)
-                        }
-                        showCounter={false}
-                      />
-                      <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        tabIndex={-1}
-                      >
-                        <div className="pt-7">
-                          {showNewPassword ? (
-                            <EyeInvisibleOutlined className="text-lg" />
-                          ) : (
-                            <EyeOutlined className="text-lg" />
-                          )}
-                        </div>
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <TextField
-                        label="Confirm Password"
-                        type={showConfirmPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        fullWidth
-                        value={confirmPassword}
-                        onChange={(e) =>
-                          handlePasswordInputChange("confirm", e.target.value)
-                        }
-                        showCounter={false}
-                      />
-                      <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                        onClick={() =>
-                          setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        tabIndex={-1}
-                      >
-                        <div className="pt-7">
-                          {showConfirmPassword ? (
-                            <EyeInvisibleOutlined className="text-lg" />
-                          ) : (
-                            <EyeOutlined className="text-lg" />
-                          )}
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-col w-full lg:max-w-sm">
-                    <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
-                      <div className="font-medium mb-3 text-link-400 text-sm">
-                        Password Requirements
-                      </div>
-                      <ul className="space-y-3">
-                        <li className="flex items-center gap-2">
-                          {passwordLength ? (
-                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                          ) : (
-                            <CloseOutlined className="text-red-500 flex-shrink-0" />
-                          )}
-                          <span className="text-xs">At least 8 characters</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          {hasLowercase ? (
-                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                          ) : (
-                            <CloseOutlined className="text-red-500 flex-shrink-0" />
-                          )}
-                          <span className="text-xs">One lowercase letter</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          {hasUppercase ? (
-                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                          ) : (
-                            <CloseOutlined className="text-red-500 flex-shrink-0" />
-                          )}
-                          <span className="text-xs">One uppercase letter</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          {hasNumber ? (
-                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                          ) : (
-                            <CloseOutlined className="text-red-500 flex-shrink-0" />
-                          )}
-                          <span className="text-xs">One number</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          {hasSpecial ? (
-                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                          ) : (
-                            <CloseOutlined className="text-red-500 flex-shrink-0" />
-                          )}
-                          <span className="text-xs">
-                            One special character (e.g. ! @ # $ %)
-                          </span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          {passwordsMatch ? (
-                            <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                          ) : (
-                            <CloseOutlined className="text-red-500 flex-shrink-0" />
-                          )}
-                          <span className="text-xs">Passwords match</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex justify-end mt-4 sm:mt-6">
-                  <Button
-                    title={
-                      shouldShowSetPassword ? "Set Password" : "Update Password"
-                    }
-                    variant="secondary"
-                    size="large"
-                    type="submit"
-                    disabled={!allRequirementsMet || isPasswordUpdating}
-                    className="w-full sm:w-auto"
-                    endIcon={
-                      isPasswordUpdating ? (
-                        <Spin size="small" color="white" />
-                      ) : undefined
-                    }
-                  />
-                </div>
-              </form>
-            </div>
-          </MainCard>
+          {/* Notification Preferences */}
+          {/* <UserNotificationSettings
+            notifications={notifications}
+            setNotifications={setNotifications}
+          /> */}
         </div>
-      </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          EDIT MODALS
+      ══════════════════════════════════════════════════════════════════════ */}
+
+      {/* Personal Info modal */}
+      <ProfilePersonalInfoEditModal
+        isOpen={editPersonalOpen}
+        onClose={() => setEditPersonalOpen(false)}
+        initialData={profile}
+        onConfirm={handleSavePersonalInfo}
+        loading={isProfileUpdating}
+      />
+
+      {/* About modal — placeholder */}
+      <UserProfileAboutEditModal
+        isOpen={editAboutOpen}
+        onClose={() => setEditAboutOpen(false)}
+        answers={qaAnswers}
+        onConfirm={handleSaveAbout}
+        loading={isProfileUpdating}
+      />
+
+      {/* Experience modal — placeholder */}
+      <UserProfileExperienceEditModal
+        isOpen={editExperienceOpen}
+        onClose={() => setEditExperienceOpen(false)}
+        answers={qaAnswers}
+        onConfirm={handleSaveExperience}
+        loading={isProfileUpdating}
+      />
+
+      {/* Education modal — placeholder */}
+      <UserProfileEducationEditModal
+        isOpen={editEducationOpen}
+        onClose={() => setEditEducationOpen(false)}
+        answers={qaAnswers}
+        onConfirm={handleSaveEducation}
+        loading={isProfileUpdating}
+      />
+
+      <UserProfileExpertiseEditModal
+        isOpen={editSpecializationsOpen}
+        onClose={() => setEditSpecializationsOpen(false)}
+        answers={qaAnswers}
+        onConfirm={handleSaveExpertise}
+        loading={isProfileUpdating}
+      />
+
+      {/* Research modal */}
+      <UserProfileResearchEditModal
+        isOpen={editResearchOpen}
+        onClose={() => setEditResearchOpen(false)}
+        answers={qaAnswers}
+        onConfirm={handleSaveResearch}
+        loading={isProfileUpdating}
+      />
+
+      {/* Associated Orgs modal */}
+      <UserProfileOrgsEditModal
+        isOpen={editOrgsOpen}
+        onClose={() => setEditOrgsOpen(false)}
+        userInfo={userInfo}
+        onToggleVisibility={handleToggleOrgVisibility}
+        loading={isProfileUpdating}
+      />
     </div>
   );
 }

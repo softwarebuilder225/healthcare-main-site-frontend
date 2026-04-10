@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
@@ -41,13 +41,12 @@ interface KnowledgeBaseItem {
   notes: string | null;
 }
 
-export default function MyTrialDeliverableSectionKnowledgeBasePage({
-  params,
-}: {
-  params: { trialId: number; moduleId: number; deliverableId: number; };
-}) {
+export default function MyTrialDeliverableSectionKnowledgeBasePage() {
   const router = useRouter();
-  const { trialId, moduleId, deliverableId } = params;
+  const routeParams = useParams();
+  const trialId = routeParams.trialId as string;
+  const moduleId = routeParams.moduleId as string;
+  const deliverableId = routeParams.deliverableId as string;
 
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
 
@@ -97,6 +96,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
   });
 
   const [trialDetails, setTrialDetails] = useState<MyTrial | null>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [knowledgeBaseData, setKnowledgeBaseData] = useState<KnowledgeBaseItem[]>([]);
   const [knowledgeBaseId, setKnowledgeBaseId] = useState<number | null>(null);
 
@@ -272,6 +272,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
           fetchFilterValues(),
           fetchKnowledgeBaseDashboard(false),
           fetchMyTrialsDetail(),
+          fetchMyTrialsDeliverables(),
           fetchMyTrialsSectionDashboard(),
         ]);
       } catch (error) {
@@ -302,7 +303,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     try {
       const { tags = [], sources = [] } = await agenticPlatformGeneralFilterValues({
         module: "knowledge_base_dashboard",
-        deliverable_id: deliverableId,
+        deliverable_id: Number(deliverableId),
       });
 
       setFilterTags(convertSingleOptions(tags));
@@ -414,6 +415,22 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
     }
   };
 
+  const fetchMyTrialsDeliverables = async () => {
+    try {
+      const responseData = await getKScribeDeliverables({
+        trial_id: Number(trialId),
+        module_id: Number(moduleId),
+      });
+      const deliverable =
+        responseData?.deliverables.find(
+          (d: any) => d.id === Number(deliverableId)
+        ) || null;
+      setCurrentDeliverable(deliverable);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial deliverables");
+    }
+  };
+
   const fetchMyTrialsSectionDashboard: () => Promise<void> = async () => {
     try {
       const responseData = await getKScribeSections({
@@ -504,11 +521,11 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: (trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
+      title: (trialDetails?.trial_display_id || String(trialId)),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Sections",
+      title: currentDeliverable?.deliverable_name || currentDeliverable?.name || "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Knowledge Base" },

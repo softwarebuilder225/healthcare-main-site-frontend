@@ -252,9 +252,8 @@ export default function MyTrialDataHubPage({
     { title: "KScribe", to: "/kscribe" },
     {
       title:
-        trialDetails?.trial_id ||
         trialDetails?.trial_display_id ||
-        String(trialId) + " (Deliverables)",
+        String(trialId),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     { title: "Data Hub" },

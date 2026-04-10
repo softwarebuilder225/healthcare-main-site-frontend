@@ -38,8 +38,13 @@ export default function MyTrialDeliverableSectionsPage() {
 
   const [myTrialDetails, setMyTrialDetails] = useState<MyTrial | null>(null);
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
-  /** Which generate-document section types are activated for this deliverable. */
-  const [genSections, setGenSections] = useState<{ new: boolean; existing: boolean }>({ new: false, existing: false });
+  /** Virtual section_uq_id flags that gate Generate / Validate actions for this deliverable. */
+  const [genSections, setGenSections] = useState<{
+    new: boolean;
+    existing: boolean;
+    validator: boolean;
+  }>({ new: false, existing: false, validator: false });
+  const [validatorSectionId, setValidatorSectionId] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<DeliverableSection[]>([]);
@@ -273,7 +278,14 @@ export default function MyTrialDeliverableSectionsPage() {
       const hasExisting = responseData?.virtual?.some(
         (s: any) => s.section_uq_id === "kscribe_generate_existing_documents"
       ) ?? false;
-      setGenSections({ new: hasNew, existing: hasExisting });
+      const hasValidator = responseData?.virtual?.some(
+        (s: any) => s.section_uq_id === "kscribe_validator_orchestrator"
+      ) ?? false;
+      setGenSections({ new: hasNew, existing: hasExisting, validator: hasValidator });
+      const validatorSection = responseData?.virtual?.find(
+        (s: any) => s.section_uq_id === "kscribe_validator_orchestrator"
+      );
+      setValidatorSectionId(validatorSection?.id || null);
 
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch sections");
@@ -304,11 +316,11 @@ export default function MyTrialDeliverableSectionsPage() {
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: (myTrialDetails?.trial_id || myTrialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
+      title: (myTrialDetails?.trial_display_id || String(trialId)),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Sections",
+      title: currentDeliverable?.deliverable_name || currentDeliverable?.name || "",
     },
   ];
 
@@ -335,7 +347,7 @@ export default function MyTrialDeliverableSectionsPage() {
         {/* Trial Header Section */}
         <div className="grid grid-cols-12 gap-4 mb-6">
           {/* Left Section - Trial Info */}
-          <div className="col-span-12 sm:col-span-4 md:col-span-5 lg:col-span-6">
+          <div className="col-span-12 sm:col-span-3 md:col-span-3 lg:col-span-3">
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
                 {(myTrialDetails?.trial_id || myTrialDetails?.trial_display_id) && (
@@ -363,7 +375,7 @@ export default function MyTrialDeliverableSectionsPage() {
 
           {/* Right Section - Actions */}
 
-          <div className="col-span-12 sm:col-span-8 md:col-span-7 lg:col-span-6 flex justify-end items-center gap-2">
+          <div className="col-span-12 sm:col-span-9 md:col-span-9 lg:col-span-9 flex justify-end items-center gap-2">
             {isKitsaAdmin && (
               <Button
                 variant="primary"
@@ -381,6 +393,15 @@ export default function MyTrialDeliverableSectionsPage() {
                 title="Generate Document"
                 onClick={() => {
                   router.push(`/kscribe/${trialId}/${moduleId}/${deliverableId}/gd`);
+                }}
+              />
+            )}
+            {genSections.validator && (
+              <Button
+                variant="primary"
+                title="Validate"
+                onClick={() => {
+                  router.push(`/kscribe/${trialId}/${moduleId}/${deliverableId}/${validatorSectionId}/va`);
                 }}
               />
             )}

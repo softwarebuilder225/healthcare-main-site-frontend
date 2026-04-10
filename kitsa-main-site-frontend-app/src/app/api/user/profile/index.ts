@@ -1,13 +1,7 @@
 import * as Yup from "yup";
 import apiClient, { createClient } from "../../client";
-import { AxiosError } from "axios";
 import { GetUserData, UpdateUserData } from "@/types/user";
 import { handleApiResponse, handleApiError } from "@/app/api/util";
-
-const GetUserDataSchema = Yup.object().shape({
-  // user_id is no longer required by the backend; keep it optional for callers
-  user_id: Yup.mixed().optional(),
-});
 
 const UpdateUserDataSchema = Yup.object().shape({
   // user_id now comes from auth context on the backend; treat it as optional here
@@ -16,6 +10,7 @@ const UpdateUserDataSchema = Yup.object().shape({
   name: Yup.string().required("Name is required"),
   company_name: Yup.string().optional(),
   date_of_birth: Yup.string().nullable().optional(),
+  is_profile_visible: Yup.boolean().optional(),
   phone_primary: Yup.string().optional(),
   address_line1: Yup.string().optional(),
   address_line2: Yup.string().optional(),
@@ -25,11 +20,27 @@ const UpdateUserDataSchema = Yup.object().shape({
   country: Yup.string().nullable().optional(),
 });
 
-export const getUserProfile = async (data: GetUserData) => {
+export const getMyProfile = async () => {
   try {
-    // Validate but ignore the payload; backend uses auth context only
-    await GetUserDataSchema.validate(data || ({} as GetUserData));
     const response = await apiClient.get("/profile/user/profile");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch my profile",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching profile"
+    );
+  }
+};
+
+export const getUserProfile = async (userId: number) => {
+  try {
+    const response = await apiClient.get(`/profile/user/${userId}`);
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {
@@ -42,7 +53,7 @@ export const getUserProfile = async (data: GetUserData) => {
   }
 };
 
-export const updateUserProfile = async (data: UpdateUserData) => {
+export const updateMyProfile = async (data: UpdateUserData) => {
   try {
     await UpdateUserDataSchema.validate(data);
 
@@ -52,6 +63,7 @@ export const updateUserProfile = async (data: UpdateUserData) => {
       email: data.email,
       company_name: data.company_name || null,
       date_of_birth: data.date_of_birth || null,
+      is_profile_visible: data.is_profile_visible || false,
       phone_primary: data.phone_primary || null,
       address_line1: data.address_line1 || null,
       address_line2: data.address_line2 || null,
@@ -62,6 +74,30 @@ export const updateUserProfile = async (data: UpdateUserData) => {
     };
 
     const response = await apiClient.put("/profile/user/profile", payload);
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to update user",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating user profile"
+    );
+  }
+};
+
+export const updateMyProfileVisibility = async (
+  userId: string,
+  visible: boolean
+) => {
+  try {
+    const response = await apiClient.put("/profile/user/profile", {
+      user_id: userId,
+      is_profile_visible: visible,
+    });
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {
@@ -95,6 +131,81 @@ export const updateUserPhoto = async (photo: Blob) => {
     handleApiError(
       error,
       "An unexpected error occurred while updating user profile photo"
+    );
+  }
+};
+
+export const getQADefinitions = async () => {
+  try {
+    const response = await apiClient.get("/profile/user/qa/def");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch Q&A definitions",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching Q&A definitions"
+    );
+  }
+};
+
+export const getUserQA = async (userId: number) => {
+  try {
+    const response = await apiClient.get(`/profile/user/qa/${userId}`);
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch user Q&A data",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching user Q&A data"
+    );
+  }
+};
+
+export const getMyQA = async () => {
+  try {
+    const response = await apiClient.get("/profile/user/qa");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch user Q&A data",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching user Q&A data"
+    );
+  }
+};
+
+export const updateMyQA = async (answers: Record<string, any>) => {
+  try {
+    const payload = {
+      answers,
+    };
+    const response = await apiClient.put("/profile/user/qa", payload);
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to update user Q&A data",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating user Q&A data"
     );
   }
 };

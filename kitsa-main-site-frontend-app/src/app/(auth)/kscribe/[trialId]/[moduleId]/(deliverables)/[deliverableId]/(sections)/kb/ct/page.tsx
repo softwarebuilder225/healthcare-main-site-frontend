@@ -1,55 +1,70 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
 import Ctgov from "@/components/ui/protocols/knowledge-base/Ctgov";
 import { myTrialsDetail } from "@/app/api/my-protocols";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 
 // ===========================|| MY TRIAL - DELIVERABLE - SECTION - KNOWLEDGE BASE - ADD (CLINICALTRIALS.GOV ONLY) ||=========================== //
 
-const KBAddClinicalTrials = ({
-  params,
-}: {
-  params: {
-    trialId: number;
-    moduleId: number;
-    deliverableId: number;
-    sectionId: number;
-  };
-}) => {
-  const { trialId, moduleId, deliverableId, sectionId } = params;
+const KBAddClinicalTrials = () => {
+  const routeParams = useParams();
+  const trialId = routeParams.trialId as string;
+  const moduleId = routeParams.moduleId as string;
+  const deliverableId = routeParams.deliverableId as string;
+
   const [trialDetails, setTrialDetails] = useState<any>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
 
   useEffect(() => {
-    const fetchMyTrialsDetail = async () => {
+    let cancelled = false;
+    const load = async () => {
       try {
-        const responseData = await myTrialsDetail({
-          trial_id: trialId,
-        });
-        setTrialDetails(responseData);
+        const [trialResp, deliverablesResp] = await Promise.all([
+          myTrialsDetail({ trial_id: Number(trialId) }),
+          getKScribeDeliverables({
+            trial_id: Number(trialId),
+            module_id: Number(moduleId),
+          }),
+        ]);
+        if (cancelled) return;
+        setTrialDetails(trialResp);
+        const deliverable =
+          deliverablesResp?.deliverables.find(
+            (d: any) => d.id === Number(deliverableId)
+          ) || null;
+        setCurrentDeliverable(deliverable);
       } catch (err: any) {
-        console.error(
-          err?.message || "Failed to fetch protocol sponsor trial detail",
-        );
+        if (!cancelled) {
+          console.error(
+            err?.message || "Failed to fetch protocol sponsor trial detail",
+          );
+        }
       }
     };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [trialId, moduleId, deliverableId]);
 
-    fetchMyTrialsDetail();
-  }, [trialId]);
+  const deliverableTitle =
+    currentDeliverable?.deliverable_name || currentDeliverable?.name || "";
 
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
       title:
-        trialDetails?.trial_id ||
         trialDetails?.trial_display_id ||
-        trialId + " (Deliverables)",
+        String(trialId),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Sections",
+      title: deliverableTitle || "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     {
@@ -71,10 +86,9 @@ const KBAddClinicalTrials = ({
 
         <div className="space-y-6 mt-4">
           <Ctgov
-            trialId={trialId}
-            moduleId={moduleId}
-            deliverableId={deliverableId}
-            sectionId={sectionId}
+            trialId={Number(trialId)}
+            moduleId={Number(moduleId)}
+            deliverableId={Number(deliverableId)}
           />
         </div>
       </MainCard>

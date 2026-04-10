@@ -53,10 +53,6 @@ export default function MyTrialDataHubPage({
     setShowDeleteModal,
     isDeleting,
     handleConfirmDelete,
-    rowToRemoveFromKB,
-    setRowToRemoveFromKB,
-    showKBRemoveModal,
-    setShowKBRemoveModal,
     uploadModalOpen,
     setUploadModalOpen,
     uploadModalMode,
@@ -65,7 +61,7 @@ export default function MyTrialDataHubPage({
     setEditingRow,
     handleUploadModalSave,
     assocSavingIds,
-    kbSavingIds,
+    embeddingSavingIds,
     filters,
     handleFilterChange,
     handleApplyFilters,
@@ -74,8 +70,7 @@ export default function MyTrialDataHubPage({
     handleTagsSave,
     handleNotesSave,
     handleAssocDeliverablesSave,
-    handleAddToKnowledgeBase,
-    handleRemoveFromKnowledgeBase,
+    handleMakeSearchable,
     showDocumentViewer,
     selectedDocument,
     handleOpenDocument,
@@ -260,10 +255,10 @@ export default function MyTrialDataHubPage({
     },
     {
       label: "Searchable",
-      accessor: "knowledge_base",
+      accessor: "is_searchable",
       renderCell: (row: HubRow) => {
-        const isInKB = row.in_kb ?? false;
-        const isSaving = kbSavingIds.has(row.id);
+        const isSearchable = row.is_searchable ?? false;
+        const isSaving = embeddingSavingIds.has(row.id);
         const buttons = [
           {
             icon: null,
@@ -272,19 +267,16 @@ export default function MyTrialDataHubPage({
             render: (
               <div
                 title={
-                  isInKB ? "Searchable" : "Make Searchable"
+                  isSearchable ? "Searchable" : "Make Searchable"
                 }
                 className="flex items-center gap-1"
               >
                 <ToggleSwitch
-                  checked={isInKB}
-                  disabled={isSaving}
+                  checked={isSearchable}
+                  disabled={isSaving || isSearchable}
                   onChange={() => {
-                    if (isInKB) {
-                      setRowToRemoveFromKB(row);
-                      setShowKBRemoveModal(true);
-                    } else {
-                      handleAddToKnowledgeBase(row);
+                    if (!isSearchable) {
+                      handleMakeSearchable(row);
                     }
                   }}
                   className="h-4 w-8"
@@ -315,13 +307,12 @@ export default function MyTrialDataHubPage({
     { title: "KScribe", to: "/kscribe" },
     {
       title:
-        trialDetails?.trial_id ||
         trialDetails?.trial_display_id ||
-        String(trialId) + " (Deliverables)",
+        String(trialId),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Sections",
+      title: deliverableName || "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Data Hub" },
@@ -330,7 +321,7 @@ export default function MyTrialDataHubPage({
   const tabs = [
     {
       key: "deliverable",
-      label: deliverableName || "Deliverable",
+      label: deliverableName || "",
       count: deliverablePagination.total,
     },
     { key: "all", label: "All Data", count: hubPagination.total },
@@ -491,31 +482,6 @@ export default function MyTrialDataHubPage({
           }
           loading={isDeleting}
           confirmText={isDeleting ? "Deleting..." : "Delete"}
-          cancelText="Cancel"
-        />
-      )}
-
-      {/* KB remove confirm */}
-      {rowToRemoveFromKB && (
-        <ConfirmModal
-          isOpen={showKBRemoveModal}
-          onClose={() => {
-            setShowKBRemoveModal(false);
-            setRowToRemoveFromKB(null);
-          }}
-          onConfirm={() => {
-            handleRemoveFromKnowledgeBase(rowToRemoveFromKB);
-            setShowKBRemoveModal(false);
-            setRowToRemoveFromKB(null);
-          }}
-          title="Remove from Knowledge Base"
-          description={
-            <>
-              Are you sure you want to remove{" "}
-              <b>{rowToRemoveFromKB.title}</b> from the Knowledge Base?
-            </>
-          }
-          confirmText="Remove"
           cancelText="Cancel"
         />
       )}

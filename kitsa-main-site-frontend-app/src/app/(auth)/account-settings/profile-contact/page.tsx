@@ -12,7 +12,7 @@ import {
   ContactInfo,
   UserProfile,
 } from "@/types/user";
-import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
+import { getMyProfile, updateMyProfile } from "@/app/api/user/profile";
 import Link from "next/link";
 import { useState, useEffect, FormEvent, useMemo, useRef } from "react";
 import Select from "react-select";
@@ -147,7 +147,7 @@ export default function AccountProfileContactPage() {
 
     if (user?.id) {
       try {
-        const response = await getUserProfile({ user_id: user?.id });
+        const response = await getMyProfile();
         if (response?.status !== "success") {
           throw new Error(response?.message || "No user profile data found");
         }
@@ -536,7 +536,7 @@ export default function AccountProfileContactPage() {
         };
 
         // Send data to API
-        const response = await updateUserProfile(profileData);
+        const response = await updateMyProfile(profileData);
 
         if (!response) {
           throw new Error("Failed to update profile: No response from server");
@@ -923,8 +923,8 @@ export default function AccountProfileContactPage() {
                           backgroundColor: state.isSelected
                             ? "#EFF6FF"
                             : state.isFocused
-                              ? "#F9FAFB"
-                              : "white",
+                            ? "#F9FAFB"
+                            : "white",
                           color: state.isSelected ? "#1E40AF" : "#4B5563",
                           "&:active": {
                             backgroundColor: "#EFF6FF",

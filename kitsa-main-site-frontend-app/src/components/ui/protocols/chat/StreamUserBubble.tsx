@@ -15,7 +15,7 @@ function StreamUserBubble({ message, user }: Props) {
   return (
     <div className="flex items-end gap-2 mb-3 justify-end">
       <div className="flex flex-col items-end min-w-0 max-w-[85%]">
-        <div className="px-3 py-2 rounded-lg rounded-br-sm bg-blue-500 text-white text-sm break-words">
+        <div className="bg-[#1279F8] text-white rounded-2xl rounded-br-md px-4 py-3 text-[14px] leading-relaxed break-words">
           {message.content}
         </div>
         {message.createdAt && (

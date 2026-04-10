@@ -226,18 +226,19 @@ export default function ConversationSidebar({
               </div>
             ) : null}
 
-            <div className="w-6 border-t border-gray-200" />
-
-            {loading ? (
-              <LoadingOutlined className="text-blue-500 animate-spin" />
-            ) : conversations.length > 0 ? (
-              <div className="text-center">
-                <div className="w-2 h-2 bg-blue-500 rounded-full mb-1 mx-auto" />
-                <div className="text-xs text-gray-500 font-medium">
-                  {conversations.length}
+            <>
+              <div className="w-6 border-t border-gray-200" />
+              {loading ? (
+                <LoadingOutlined className="text-blue-500 animate-spin" />
+              ) : conversations.length > 0 ? (
+                <div className="text-center">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full mb-1 mx-auto" />
+                  <div className="text-xs text-gray-500 font-medium">
+                    {conversations.length}
+                  </div>
                 </div>
-              </div>
-            ) : null}
+              ) : null}
+            </>
           </div>
         ) : (
           /* Expanded state — two independent panes inside a flex column */

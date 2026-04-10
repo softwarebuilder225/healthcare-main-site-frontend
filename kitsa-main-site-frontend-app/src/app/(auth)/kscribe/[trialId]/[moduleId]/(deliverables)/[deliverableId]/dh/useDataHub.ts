@@ -21,7 +21,11 @@ import type { AutocompleteOption } from "@/types/pipelines";
 import type { FilterField } from "@/types";
 import type { UploadFormEntry } from "../../../dh/UploadModal";
 
-import { type HubRow, type DeliverableOption, toHubRow } from "../../../dh/types";
+import {
+  type HubRow,
+  type DeliverableOption,
+  toHubRow,
+} from "../../../dh/types";
 
 export function useDataHub({
   trialId,
@@ -50,24 +54,55 @@ export function useDataHub({
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const [rowToRemoveFromKB, setRowToRemoveFromKB] = useState<HubRow | null>(
-    null
-  );
-  const [showKBRemoveModal, setShowKBRemoveModal] = useState(false);
-
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [uploadModalMode, setUploadModalMode] = useState<"add" | "edit">("add");
   const [editingRow, setEditingRow] = useState<HubRow | null>(null);
 
   const [assocSavingIds, setAssocSavingIds] = useState<Set<number>>(new Set());
-  const [kbSavingIds, setKbSavingIds] = useState<Set<number>>(new Set());
+  const [embeddingSavingIds, setEmbeddingSavingIds] = useState<Set<number>>(
+    new Set(),
+  );
 
   const defaultHubFilters: FilterField[] = [
-    { key: "search", label: "Search Term", chipLabel: "Search Term", type: "text", value: "" },
-    { key: "category", label: "Category", chipLabel: "Category", type: "autocomplete", value: [], options: [] },
-    { key: "source", label: "Source", chipLabel: "Source", type: "autocomplete", value: [], options: [] },
-    { key: "file_type", label: "File Type", chipLabel: "File Type", type: "autocomplete", value: [], options: [] },
-    { key: "tags", label: "Tags", chipLabel: "Tags", type: "autocomplete", value: [], options: [] },
+    {
+      key: "search",
+      label: "Search Term",
+      chipLabel: "Search Term",
+      type: "text",
+      value: "",
+    },
+    {
+      key: "category",
+      label: "Category",
+      chipLabel: "Category",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
+    {
+      key: "source",
+      label: "Source",
+      chipLabel: "Source",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
+    {
+      key: "file_type",
+      label: "File Type",
+      chipLabel: "File Type",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
+    {
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete",
+      value: [],
+      options: [],
+    },
   ];
   const [filters, setFilters] = useState<FilterField[]>(defaultHubFilters);
 
@@ -82,8 +117,7 @@ export function useDataHub({
     page: 1,
     pageSize: 10,
     total: 0,
-    onPageChange: (page: number) =>
-      setHubPagination((p) => ({ ...p, page })),
+    onPageChange: (page: number) => setHubPagination((p) => ({ ...p, page })),
     onPageSizeChange: (pageSize: number) =>
       setHubPagination((p) => ({ ...p, pageSize })),
   });
@@ -112,11 +146,16 @@ export function useDataHub({
     const activePageSize = opts?.pageSize ?? hubPagination.pageSize;
     const activeOptions = opts?.overrideOptions ?? deliverableOptions;
 
-    const searchVal = (activeFilters.find((f) => f.key === "search")?.value || "") as string;
-    const categoryVals = (activeFilters.find((f) => f.key === "category")?.value || []) as { value: string }[];
-    const sourceVals = (activeFilters.find((f) => f.key === "source")?.value || []) as { value: string }[];
-    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")?.value || []) as { value: string }[];
-    const tagVals = (activeFilters.find((f) => f.key === "tags")?.value || []) as { value: string }[];
+    const searchVal = (activeFilters.find((f) => f.key === "search")?.value ||
+      "") as string;
+    const categoryVals = (activeFilters.find((f) => f.key === "category")
+      ?.value || []) as { value: string }[];
+    const sourceVals = (activeFilters.find((f) => f.key === "source")?.value ||
+      []) as { value: string }[];
+    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")
+      ?.value || []) as { value: string }[];
+    const tagVals = (activeFilters.find((f) => f.key === "tags")?.value ||
+      []) as { value: string }[];
 
     try {
       setTableLoading(true);
@@ -131,8 +170,7 @@ export function useDataHub({
         limit: activePageSize,
       });
       const items = Array.isArray(hubResp?.items) ? hubResp.items : [];
-      const total =
-        hubResp?.total_items ?? hubResp?.total ?? items.length;
+      const total = hubResp?.total_items ?? hubResp?.total ?? items.length;
       setHubRows(items.map((it: any) => toHubRow(it, activeOptions)));
       setHubPagination((p) => ({ ...p, total }));
     } catch (err: any) {
@@ -155,11 +193,16 @@ export function useDataHub({
     const activePageSize = opts?.pageSize ?? deliverablePagination.pageSize;
     const activeOptions = opts?.overrideOptions ?? deliverableOptions;
 
-    const searchVal = (activeFilters.find((f) => f.key === "search")?.value || "") as string;
-    const categoryVals = (activeFilters.find((f) => f.key === "category")?.value || []) as { value: string }[];
-    const sourceVals = (activeFilters.find((f) => f.key === "source")?.value || []) as { value: string }[];
-    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")?.value || []) as { value: string }[];
-    const tagVals = (activeFilters.find((f) => f.key === "tags")?.value || []) as { value: string }[];
+    const searchVal = (activeFilters.find((f) => f.key === "search")?.value ||
+      "") as string;
+    const categoryVals = (activeFilters.find((f) => f.key === "category")
+      ?.value || []) as { value: string }[];
+    const sourceVals = (activeFilters.find((f) => f.key === "source")?.value ||
+      []) as { value: string }[];
+    const fileTypeVals = (activeFilters.find((f) => f.key === "file_type")
+      ?.value || []) as { value: string }[];
+    const tagVals = (activeFilters.find((f) => f.key === "tags")?.value ||
+      []) as { value: string }[];
 
     try {
       setTableLoading(true);
@@ -175,8 +218,7 @@ export function useDataHub({
         limit: activePageSize,
       });
       const items = Array.isArray(hubResp?.items) ? hubResp.items : [];
-      const total =
-        hubResp?.total_items ?? hubResp?.total ?? items.length;
+      const total = hubResp?.total_items ?? hubResp?.total ?? items.length;
       setDeliverableRows(items.map((it: any) => toHubRow(it, activeOptions)));
       setDeliverablePagination((p) => ({ ...p, total }));
     } catch (err: any) {
@@ -220,18 +262,34 @@ export function useDataHub({
         trial_id: trialId,
       } as any);
       const tagOpts = convertSingleOptions(resp?.tags || []);
-      const categoryOpts = (resp?.categories || []).map((c: string) => ({ label: c, value: c }));
-      const sourceOpts = (resp?.sources || []).map((s: string) => ({ label: s, value: s }));
-      const fileTypeOpts = (resp?.file_types || []).map((ft: string) => ({ label: ft, value: ft }));
+      const categoryOpts = (resp?.categories || []).map((c: string) => ({
+        label: c,
+        value: c,
+      }));
+      const sourceOpts = (resp?.sources || []).map((s: string) => ({
+        label: s,
+        value: s,
+      }));
+      const fileTypeOpts = (resp?.file_types || []).map((ft: string) => ({
+        label: ft,
+        value: ft,
+      }));
       setAvailableTags(tagOpts);
       setFilters((prev) =>
         prev.map((f) => {
           if (f.key === "category") return { ...f, options: categoryOpts };
           if (f.key === "source") return { ...f, options: sourceOpts };
           if (f.key === "file_type") return { ...f, options: fileTypeOpts };
-          if (f.key === "tags") return { ...f, options: tagOpts.map((t: any) => ({ label: String(t.value), value: String(t.value) })) };
+          if (f.key === "tags")
+            return {
+              ...f,
+              options: tagOpts.map((t: any) => ({
+                label: String(t.value),
+                value: String(t.value),
+              })),
+            };
           return f;
-        })
+        }),
       );
     } catch (err: any) {
       console.error("Failed to fetch filter options:", err);
@@ -260,8 +318,16 @@ export function useDataHub({
       setDeliverableOptions(options);
 
       await Promise.all([
-        fetchHubRows({ overrideOptions: options, page: 1, pageSize: hubPagination.pageSize }),
-        fetchDeliverableRows({ overrideOptions: options, page: 1, pageSize: deliverablePagination.pageSize }),
+        fetchHubRows({
+          overrideOptions: options,
+          page: 1,
+          pageSize: hubPagination.pageSize,
+        }),
+        fetchDeliverableRows({
+          overrideOptions: options,
+          page: 1,
+          pageSize: deliverablePagination.pageSize,
+        }),
       ]);
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch data hub items");
@@ -271,7 +337,11 @@ export function useDataHub({
   };
 
   const refreshHubRows = async () => {
-    await Promise.all([fetchHubRows(), fetchDeliverableRows(), fetchFilterOptions()]);
+    await Promise.all([
+      fetchHubRows(),
+      fetchDeliverableRows(),
+      fetchFilterOptions(),
+    ]);
   };
 
   // Init on mount
@@ -305,12 +375,12 @@ export function useDataHub({
           module_id: moduleId,
         });
         const deliverable = responseData?.deliverables?.find(
-          (d: any) => d.id === deliverableId
+          (d: any) => d.id === deliverableId,
         );
         setDeliverableName(
           deliverable?.deliverable_name ||
-          deliverable?.name ||
-          `Deliverable #${deliverableId}`
+            deliverable?.name ||
+            `Deliverable #${deliverableId}`,
         );
       } catch {
         setDeliverableName(`Deliverable #${deliverableId}`);
@@ -413,7 +483,7 @@ export function useDataHub({
       }
 
       const results = await Promise.allSettled(
-        payloads.map(({ payload }) => addDataHubItem(payload as any))
+        payloads.map(({ payload }) => addDataHubItem(payload as any)),
       );
 
       const failures: { idx: number; error: any }[] = [];
@@ -422,7 +492,7 @@ export function useDataHub({
           failures.push({ idx, error: res.reason });
           console.error(
             `[DataHub] Failed to add item '${payloads[idx].entry.title}' (idx=${idx}):`,
-            res.reason?.message || res.reason
+            res.reason?.message || res.reason,
           );
         }
       });
@@ -434,7 +504,7 @@ export function useDataHub({
 
       if (failures.length > 0) {
         console.warn(
-          `[DataHub] ${failures.length} of ${results.length} uploads failed.`
+          `[DataHub] ${failures.length} of ${results.length} uploads failed.`,
         );
       }
     } catch (err: any) {
@@ -509,23 +579,23 @@ export function useDataHub({
     const updatedFilters = filters.map((f) =>
       f.key === key
         ? {
-          ...f,
-          value:
-            f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
               f.type === "select" ||
               f.type === "autocomplete"
-              ? []
-              : "",
-        }
-        : f
+                ? []
+                : "",
+          }
+        : f,
     );
     setFilters(updatedFilters);
     fetchHubRows({ page: 1, overrideFilters: updatedFilters });
     fetchDeliverableRows({ page: 1, overrideFilters: updatedFilters });
   };
 
-  const handleAddToKnowledgeBase = async (row: HubRow) => {
-    setKbSavingIds((prev) => {
+  const handleMakeSearchable = async (row: HubRow) => {
+    setEmbeddingSavingIds((prev) => {
       const s = new Set(prev);
       s.add(row.id);
       return s;
@@ -538,41 +608,16 @@ export function useDataHub({
         deliverable_id: deliverableId,
       });
       setHubRows((prev) =>
-        prev.map((r) => (r.id === row.id ? { ...r, in_kb: true } : r))
+        prev.map((r) => (r.id === row.id ? { ...r, is_searchable: true } : r)),
       );
       setDeliverableRows((prev) =>
-        prev.map((r) => (r.id === row.id ? { ...r, in_kb: true } : r))
+        prev.map((r) => (r.id === row.id ? { ...r, is_searchable: true } : r)),
       );
       showSuccessToast(`"${row.title}" queued for embedding`);
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to add to knowledge base");
+      showErrorToast(error?.message || "Failed to embed data hub item");
     } finally {
-      setKbSavingIds((prev) => {
-        const s = new Set(prev);
-        s.delete(row.id);
-        return s;
-      });
-    }
-  };
-
-  const handleRemoveFromKnowledgeBase = async (row: HubRow) => {
-    setKbSavingIds((prev) => {
-      const s = new Set(prev);
-      s.add(row.id);
-      return s;
-    });
-    try {
-      setHubRows((prev) =>
-        prev.map((r) => (r.id === row.id ? { ...r, in_kb: false } : r))
-      );
-      setDeliverableRows((prev) =>
-        prev.map((r) => (r.id === row.id ? { ...r, in_kb: false } : r))
-      );
-      showSuccessToast(`"${row.title}" removed from knowledge base`);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to remove from knowledge base");
-    } finally {
-      setKbSavingIds((prev) => {
+      setEmbeddingSavingIds((prev) => {
         const s = new Set(prev);
         s.delete(row.id);
         return s;
@@ -637,11 +682,6 @@ export function useDataHub({
     setShowDeleteModal,
     isDeleting,
     handleConfirmDelete,
-    // KB remove
-    rowToRemoveFromKB,
-    setRowToRemoveFromKB,
-    showKBRemoveModal,
-    setShowKBRemoveModal,
     // Upload modal
     uploadModalOpen,
     setUploadModalOpen,
@@ -652,7 +692,7 @@ export function useDataHub({
     handleUploadModalSave,
     // Saving indicators
     assocSavingIds,
-    kbSavingIds,
+    embeddingSavingIds,
     // Filters
     filters,
     handleFilterChange,
@@ -663,8 +703,7 @@ export function useDataHub({
     handleTagsSave,
     handleNotesSave,
     handleAssocDeliverablesSave,
-    handleAddToKnowledgeBase,
-    handleRemoveFromKnowledgeBase,
+    handleMakeSearchable,
     // Document viewer
     showDocumentViewer,
     selectedDocument,

@@ -79,9 +79,6 @@ function StreamAgentBubble({ message, onFollowUpClick }: Props) {
   return (
     <div className="flex items-start gap-2 mb-3 justify-start">
       {/* Avatar */}
-      <div className="w-6 h-6 mt-1 rounded flex-shrink-0 overflow-hidden">
-        <img src="/images/Logo/logo-small.png" alt="Agent" className="w-full h-full object-cover" />
-      </div>
 
       <div className="flex-1 min-w-0 max-w-[85%]">
         {/* Message bubble */}

@@ -1,14 +1,11 @@
 import React, { useState } from "react";
+import { ChevronRight, Lightbulb } from "lucide-react";
 import type { ThinkingBlock } from "@/components/ui/protocols/chat/StreamTypes";
 
 interface Props {
   blocks: ThinkingBlock[];
 }
 
-/**
- * Collapsible "AI thought about this" panel.
- * Shows a summary chip; expands to full thinking text.
- */
 export function StreamThinkingBlock({ blocks }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -17,33 +14,22 @@ export function StreamThinkingBlock({ blocks }: Props) {
   const fullText = blocks.map((b) => b.content).join("\n\n---\n\n");
 
   return (
-    <div className="mb-2">
+    <div className="my-2">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-full transition-colors"
+        className="flex items-center gap-2 py-1 text-xs text-gray-500 hover:text-gray-800 transition-colors"
       >
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 16v-4M12 8h.01" />
-        </svg>
-        <span>Thinking</span>
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          className={`transition-transform ${open ? "rotate-180" : ""}`}
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <ChevronRight
+          className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
+        />
+        <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+        <span className="font-medium">Thought process</span>
       </button>
 
       {open && (
-        <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600 leading-relaxed whitespace-pre-wrap font-mono max-h-48 overflow-y-auto">
-          {fullText}
+        <div className="ml-[22px] mt-1.5 pl-4 border-l-2 border-gray-200">
+          <p className="text-xs text-gray-500 leading-relaxed whitespace-pre-wrap">{fullText}</p>
         </div>
       )}
     </div>
