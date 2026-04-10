@@ -38,9 +38,9 @@ export const getMyProfile = async () => {
   }
 };
 
-export const getUserProfile = async (userId: number) => {
+export const getUserProfile = async (profileId: string) => {
   try {
-    const response = await apiClient.get(`/profile/user/${userId}`);
+    const response = await apiClient.get(`/profile/user/${profileId}`);
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {
@@ -153,9 +153,9 @@ export const getQADefinitions = async () => {
   }
 };
 
-export const getUserQA = async (userId: number) => {
+export const getUserQA = async (profileId: string) => {
   try {
-    const response = await apiClient.get(`/profile/user/qa/${userId}`);
+    const response = await apiClient.get(`/profile/user/qa/${profileId}`);
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {

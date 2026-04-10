@@ -133,6 +133,8 @@ export type SimplifiedUserDetails = {
 // Types for form data and validation
 export type PersonalInfoFormData = {
   name: string;
+  user_uq_id: string;
+  profile_id: string;
   profile_photo_medium_url: string;
   email: string;
   company_name: string;

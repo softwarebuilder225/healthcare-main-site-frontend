@@ -22,6 +22,8 @@ import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileEx
 
 const initialProfile: PersonalInfoFormData = {
   name: "",
+  user_uq_id: "",
+  profile_id: "",
   profile_photo_medium_url: "",
   email: "",
   company_name: "",
@@ -45,9 +47,9 @@ const cardBase =
 export default function UserProfilePage({
   params,
 }: {
-  params: { userId: string };
+  params: { profileId: string };
 }) {
-  const { userId } = params;
+  const { profileId } = params;
   const router = useRouter();
   const { user } = useAuth();
 
@@ -57,8 +59,6 @@ export default function UserProfilePage({
 
   const hasFetched = useRef(false);
 
-  const isOwnProfile = user?.id === userId;
-
   const countryOptions = useMemo(() => getCountryOptions(), []);
 
   const getCountryNameFromCode = (code: string | null | undefined) =>
@@ -67,7 +67,7 @@ export default function UserProfilePage({
   // ── Effects ────────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (!userId || hasFetched.current) return;
+    if (hasFetched.current) return;
 
     const fetchData = async () => {
       hasFetched.current = true;
@@ -83,11 +83,11 @@ export default function UserProfilePage({
     };
 
     fetchData();
-  }, [userId]);
+  }, [profileId]);
 
   const fetchUserProfile = async () => {
     try {
-      const responseData = await getUserProfile(Number(userId));
+      const responseData = await getUserProfile(profileId);
       setProfile(responseData);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch user profile.");
@@ -97,7 +97,7 @@ export default function UserProfilePage({
 
   const fetchUserQAData = async () => {
     try {
-      const { groups = {} } = await getUserQA(Number(userId));
+      const { groups = {} } = await getUserQA(profileId);
       setQAAnswers(groups);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch user Q&A data.");
@@ -126,19 +126,6 @@ export default function UserProfilePage({
           onEdit={undefined}
           onProfilePhotoUpdate={undefined}
         />
-
-        {/* Edit profile button — only visible to the profile owner */}
-        {isOwnProfile && (
-          <div className="px-4">
-            <Button
-              variant="quaternary"
-              size="small"
-              title="Edit Profile"
-              onClick={() => router.push("/settings/user-profile")}
-              className="whitespace-nowrap shadow-md"
-            />
-          </div>
-        )}
       </div>
 
       {/* ── Profile Sections ──────────────────────────────────────────────── */}

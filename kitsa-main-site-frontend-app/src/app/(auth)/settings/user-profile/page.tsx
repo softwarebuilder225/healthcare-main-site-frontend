@@ -50,6 +50,8 @@ type ActiveTab = "user_info" | "security";
 
 const initialProfile: PersonalInfoFormData = {
   name: "",
+  user_uq_id: "",
+  profile_id: "",
   profile_photo_medium_url: "",
   email: "",
   company_name: "",
@@ -486,7 +488,7 @@ export default function UserSettingsPage() {
           isProfilePublic={profile.is_profile_visible || false}
           isProfilePublicToggling={isProfileUpdating}
           onToggleProfilePublic={handleToggleProfilePublic}
-          viewProfileHref={user?.id ? `/user/${user.id}` : undefined}
+          viewProfileHref={user?.id ? `/u/${profile.profile_id}` : undefined}
         />
       </div>
 
