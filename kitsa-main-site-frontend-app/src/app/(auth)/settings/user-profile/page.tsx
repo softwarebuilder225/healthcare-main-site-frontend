@@ -6,11 +6,11 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
-  getUserProfile,
-  updateUserProfile,
+  getMyProfile,
+  updateMyProfile,
   getQADefinitions,
-  getUserQA,
-  updateUserQA,
+  getMyQA,
+  updateMyQA,
 } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
 import {
@@ -179,7 +179,7 @@ export default function UserSettingsPage() {
   const fetchUser = async () => {
     if (user?.id) {
       try {
-        const responseData = await getUserProfile({ user_id: user.id });
+        const responseData = await getMyProfile();
         setProfile({ ...user, ...responseData });
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch user profile.");
@@ -199,7 +199,7 @@ export default function UserSettingsPage() {
 
   const fetchUserQAData = async () => {
     try {
-      const { groups = {} } = await getUserQA();
+      const { groups = {} } = await getMyQA();
       setQAAnswers(groups);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch user Q&A data.");
@@ -214,7 +214,7 @@ export default function UserSettingsPage() {
         )
       );
       if (Object.keys(payload).length > 0) {
-        await updateUserQA(payload);
+        await updateMyQA(payload);
         await fetchUserQAData(); // Refresh answers after update
       } else {
         showErrorToast("Please provide answers to at least one question.");
@@ -233,7 +233,7 @@ export default function UserSettingsPage() {
     try {
       setIsProfileUpdating(true);
       if (user?.id) {
-        await updateUserProfile({
+        await updateMyProfile({
           user_id: user.id,
           name: data.name,
           email: data.email,

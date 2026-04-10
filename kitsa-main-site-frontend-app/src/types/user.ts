@@ -229,7 +229,7 @@ export interface UserAnswer {
   basic_information?: {
     personal_job_title?: string;
     personal_bio?: string;
-  }
+  };
 
   social_profiles?: {
     facebook_profile_url?: string;
@@ -240,8 +240,8 @@ export interface UserAnswer {
     tiktok_profile_url?: string;
     twitter_profile_url?: string;
     website_url?: string;
-  }
-  
+  };
+
   team_expertise?: {
     personal_research_publications?: ResearchAndPublication[];
     personal_certifications?: string[];
@@ -250,5 +250,5 @@ export interface UserAnswer {
     personal_languages?: string[];
     personal_specializations?: string[];
     personal_skills?: string[];
-  }
+  };
 }

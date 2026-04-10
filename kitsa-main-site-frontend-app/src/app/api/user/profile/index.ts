@@ -25,11 +25,27 @@ const UpdateUserDataSchema = Yup.object().shape({
   country: Yup.string().nullable().optional(),
 });
 
-export const getUserProfile = async (data: GetUserData) => {
+export const getMyProfile = async () => {
   try {
-    // Validate but ignore the payload; backend uses auth context only
-    await GetUserDataSchema.validate(data || ({} as GetUserData));
     const response = await apiClient.get("/profile/user/profile");
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch my profile",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching profile"
+    );
+  }
+};
+
+export const getUserProfile = async (userId: number) => {
+  try {
+    const response = await apiClient.get(`/profile/user/${userId}`);
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {
@@ -42,7 +58,7 @@ export const getUserProfile = async (data: GetUserData) => {
   }
 };
 
-export const updateUserProfile = async (data: UpdateUserData) => {
+export const updateMyProfile = async (data: UpdateUserData) => {
   try {
     await UpdateUserDataSchema.validate(data);
 
@@ -117,7 +133,25 @@ export const getQADefinitions = async () => {
   }
 };
 
-export const getUserQA = async () => {
+export const getUserQA = async (userId: number) => {
+  try {
+    const response = await apiClient.get(`/profile/user/qa/${userId}`);
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to fetch user Q&A data",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching user Q&A data"
+    );
+  }
+};
+
+export const getMyQA = async () => {
   try {
     const response = await apiClient.get("/profile/user/qa");
     const responseData = handleApiResponse<{ status: string; data: any }>(
@@ -135,7 +169,7 @@ export const getUserQA = async () => {
   }
 };
 
-export const updateUserQA = async (answers: Record<string, any>) => {
+export const updateMyQA = async (answers: Record<string, any>) => {
   try {
     const payload = {
       answers,

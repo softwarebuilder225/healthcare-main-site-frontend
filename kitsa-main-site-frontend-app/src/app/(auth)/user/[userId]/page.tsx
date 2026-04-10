@@ -1,17 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
-import {
-  getUserProfile,
-  getQADefinitions,
-  getUserQA,
-} from "@/app/api/user/profile";
-import { UserAnswer, UserQADefinition } from "@/types/user";
+import { getUserProfile, getUserQA } from "@/app/api/user/profile";
+import { UserAnswer } from "@/types/user";
 import { PersonalInfoFormData } from "@/types/user";
 import { getCountryOptions, getCountryName } from "@/utils";
 import Button from "@/components/ui/Button";
@@ -46,14 +42,17 @@ const cardBase =
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-export default function UserProfilePage() {
-  const { userId } = useParams<{ userId: string }>();
+export default function UserProfilePage({
+  params,
+}: {
+  params: { userId: string };
+}) {
+  const { userId } = params;
   const router = useRouter();
   const { user } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(initialProfile);
-  const [qaDefinitions, setQADefinitions] = useState<UserQADefinition[]>([]);
   const [qaAnswers, setQAAnswers] = useState<UserAnswer>({});
 
   const hasFetched = useRef(false);
@@ -74,11 +73,7 @@ export default function UserProfilePage() {
       hasFetched.current = true;
       setLoading(true);
       try {
-        await Promise.all([
-          fetchUserProfile(),
-          fetchQADefinitions(),
-          fetchUserQAData(),
-        ]);
+        await Promise.all([fetchUserProfile(), fetchUserQAData()]);
       } catch (error) {
         console.error("Error loading user profile:", error);
         hasFetched.current = false;
@@ -92,7 +87,7 @@ export default function UserProfilePage() {
 
   const fetchUserProfile = async () => {
     try {
-      const responseData = await getUserProfile({ user_id: userId });
+      const responseData = await getUserProfile(Number(userId));
       setProfile(responseData);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch user profile.");
@@ -100,18 +95,9 @@ export default function UserProfilePage() {
     }
   };
 
-  const fetchQADefinitions = async () => {
-    try {
-      const { groups = [] } = await getQADefinitions();
-      setQADefinitions(groups);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch Q&A definitions.");
-    }
-  };
-
   const fetchUserQAData = async () => {
     try {
-      const { groups = {} } = await getUserQA();
+      const { groups = {} } = await getUserQA(Number(userId));
       setQAAnswers(groups);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch user Q&A data.");

@@ -15,7 +15,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
 import { getSiteSimplified } from "@/app/api/profiles/sites/info";
-import { getUserProfile } from "@/app/api/user/profile";
+import { getMyProfile } from "@/app/api/user/profile";
 
 import SiteLocationMap from "@/components/ui/SiteLocationMap";
 import { validateEmail } from "@/utils";
@@ -121,7 +121,7 @@ const ClaimSite = () => {
   const fetchUserProfile = async () => {
     if (user?.id) {
       try {
-        const responseData = await getUserProfile({ user_id: user?.id });
+        const responseData = await getMyProfile();
         const updatedProfile = { ...user, ...responseData };
         console.log("updatedProfile", updatedProfile);
         setProfile(updatedProfile);
@@ -256,16 +256,16 @@ const ClaimSite = () => {
                         <span className="text-base font-medium text-green-700 dark:text-white">
                           {siteDetails?.locations?.[0]?.address ||
                             "" +
-                            " " +
-                            [
-                              siteDetails?.locations?.[0]?.city,
-                              siteDetails?.locations?.[0]?.state,
-                              siteDetails?.locations?.[0]?.zip,
-                            ]
-                              .filter(Boolean)
-                              .join(", ") +
-                            " " +
-                            siteDetails?.locations?.[0]?.country ||
+                              " " +
+                              [
+                                siteDetails?.locations?.[0]?.city,
+                                siteDetails?.locations?.[0]?.state,
+                                siteDetails?.locations?.[0]?.zip,
+                              ]
+                                .filter(Boolean)
+                                .join(", ") +
+                              " " +
+                              siteDetails?.locations?.[0]?.country ||
                             "" ||
                             "N/A"}
                         </span>
