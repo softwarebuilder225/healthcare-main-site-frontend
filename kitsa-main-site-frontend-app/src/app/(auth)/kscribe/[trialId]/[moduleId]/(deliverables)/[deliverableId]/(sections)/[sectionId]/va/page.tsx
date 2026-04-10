@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -23,6 +24,7 @@ import {
   deleteConversation,
 } from "@/app/api/my-protocols";
 import { listDataHubItems, getKnowledgeBaseList } from "@/app/api/my-trials/apb";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 
 import type { ResourceItem } from "@/types/chat-resources";
 import type { MyTrial } from "@/types/my-trials";
@@ -62,22 +64,14 @@ const VALIDATOR_WELCOME_FALLBACK: InitialMessage[] = [
   },
 ];
 
-export default function KScribeValidatePage({
-  params,
-}: {
-  params: {
-    trialId: string;
-    moduleId: string;
-    deliverableId: string;
-    sectionId: string;
-  };
-}) {
+export default function KScribeValidatePage() {
   const { user } = useAuth();
 
-  const trialId = parseInt(params.trialId);
-  const moduleId = parseInt(params.moduleId);
-  const deliverableId = parseInt(params.deliverableId);
-  const sectionId = parseInt(params.sectionId);
+  const routeParams = useParams();
+  const trialId = parseInt(routeParams.trialId as string, 10);
+  const moduleId = parseInt(routeParams.moduleId as string, 10);
+  const deliverableId = parseInt(routeParams.deliverableId as string, 10);
+  const sectionId = parseInt(routeParams.sectionId as string, 10);
 
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
@@ -99,6 +93,7 @@ export default function KScribeValidatePage({
 
   // Data states
   const [trialDetails, setTrialDetails] = useState<MyTrial | null>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
 
   // Validator orchestrator chat — same entry + history as rw/page.tsx
   const [conversationsLoading, setConversationsLoading] = useState(true);
@@ -235,10 +230,31 @@ export default function KScribeValidatePage({
   }, []);
 
   useEffect(() => {
-    myTrialsDetail({ trial_id: String(trialId) })
-      .then((data: MyTrial) => setTrialDetails(data))
-      .catch((err: any) => console.error(err?.message));
-  }, [trialId]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const [data, deliverablesResp] = await Promise.all([
+          myTrialsDetail({ trial_id: String(trialId) }) as Promise<MyTrial>,
+          getKScribeDeliverables({
+            trial_id: trialId,
+            module_id: moduleId,
+          }),
+        ]);
+        if (cancelled) return;
+        setTrialDetails(data);
+        const deliverable =
+          deliverablesResp?.deliverables.find(
+            (d: any) => d.id === deliverableId
+          ) || null;
+        setCurrentDeliverable(deliverable);
+      } catch (err: any) {
+        if (!cancelled) console.error(err?.message);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [trialId, moduleId, deliverableId]);
 
   const fetchConversation = useCallback(async (conversationId: number) => {
     try {
@@ -435,8 +451,8 @@ export default function KScribeValidatePage({
 
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
-    { title: `${trialLabel} (Deliverables)`, to: `/kscribe/${trialId}/${moduleId}` },
-    { title: "Sections", to: `/kscribe/${trialId}/${moduleId}/${deliverableId}` },
+    { title: `${trialLabel}`, to: `/kscribe/${trialId}/${moduleId}` },
+    { title: currentDeliverable?.deliverable_name || currentDeliverable?.name || "", to: `/kscribe/${trialId}/${moduleId}/${deliverableId}` },
     { title: "Validate" },
   ];
 

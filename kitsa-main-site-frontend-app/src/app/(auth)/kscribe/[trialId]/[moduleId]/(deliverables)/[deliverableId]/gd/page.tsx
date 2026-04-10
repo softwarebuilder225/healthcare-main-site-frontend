@@ -13,6 +13,7 @@ import Modal from "@/components/ui/Modal";
 import DocumentViewer from "@/components/ui/DocumentViewer";
 import Button from "@/components/ui/Button";
 import { getTrialDetail } from "@/app/api/my-trials/apb";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 import type { MyTrial } from "@/types/my-trials";
 
 import { useGenerationJob } from "./_useGenerationJob";
@@ -32,6 +33,7 @@ export default function KScribeGeneralDocumentsPage() {
   const deliverableId = params.deliverableId as string;
 
   const [trialDetails, setTrialDetails] = useState<(MyTrial & { id?: number }) | null>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [showAddTemplateModal, setShowAddTemplateModal] = useState(false);
   const [activeTab, setActiveTab] = useState<GdTab>("documents");
@@ -40,10 +42,33 @@ export default function KScribeGeneralDocumentsPage() {
   const [selectedDocumentToUpdate, setSelectedDocumentToUpdate] = useState("");
 
   useEffect(() => {
-    getTrialDetail(Number(trialId))
-      .then(setTrialDetails)
-      .catch((err: any) => console.error(err?.message || "Failed to fetch trial detail"));
-  }, [trialId]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const [trialResp, deliverablesResp] = await Promise.all([
+          getTrialDetail(Number(trialId)),
+          getKScribeDeliverables({
+            trial_id: Number(trialId),
+            module_id: Number(moduleId),
+          }),
+        ]);
+        if (cancelled) return;
+        setTrialDetails(trialResp);
+        const deliverable =
+          deliverablesResp?.deliverables.find(
+            (d: any) => d.id === Number(deliverableId)
+          ) || null;
+        setCurrentDeliverable(deliverable);
+      } catch (err: any) {
+        if (!cancelled) {
+          console.error(err?.message || "Failed to fetch trial or deliverables");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [trialId, moduleId, deliverableId]);
 
   const job = useGenerationJob(trialId, deliverableId);
 
@@ -183,8 +208,8 @@ export default function KScribeGeneralDocumentsPage() {
           <Breadcrumbs
             links={[
               { title: "KScribe", to: "/kscribe" },
-              { title: `${trialLabel} (Deliverables)`, to: `/kscribe/${trialId}/${moduleId}` },
-              { title: "Sections", to: `/kscribe/${trialId}/${moduleId}/${deliverableId}` },
+              { title: `${trialLabel}`, to: `/kscribe/${trialId}/${moduleId}` },
+              { title: currentDeliverable?.deliverable_name || currentDeliverable?.name || "", to: `/kscribe/${trialId}/${moduleId}/${deliverableId}` },
               { title: "Generated Documents" },
             ]}
           // heading="Generated Documents"

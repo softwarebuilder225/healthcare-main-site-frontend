@@ -316,11 +316,11 @@ export default function MyTrialDeliverableSectionsPage() {
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: (myTrialDetails?.trial_id || myTrialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
+      title: (myTrialDetails?.trial_display_id || String(trialId)),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Sections",
+      title: currentDeliverable?.deliverable_name || currentDeliverable?.name || "",
     },
   ];
 

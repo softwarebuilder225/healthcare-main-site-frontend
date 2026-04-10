@@ -169,10 +169,7 @@ export default function MyTrialDeliverablesPage() {
             size="small"
             title={displayTitle}
             onClick={() => {
-              window.open(
-                `/kscribe/${trialId}/${moduleId}/${row.id}`,
-                "_blank"
-              );
+              router.push(`/kscribe/${trialId}/${moduleId}/${row.id}`);
             }}
             className="whitespace-nowrap shadow-md"
           />

@@ -60,10 +60,10 @@ export default function DeliverableContextPage() {
       setDeliverableName(data?.deliverable_name || "");
       const list: DeliverableContextRow[] = Array.isArray(data?.context)
         ? data.context.map((c: any) => ({
-            id: c.id,
-            info_type: c.info_type || "",
-            info_content: c.info_content || "",
-          }))
+          id: c.id,
+          info_type: c.info_type || "",
+          info_content: c.info_content || "",
+        }))
         : [];
       const initial =
         list.length > 0
@@ -195,13 +195,12 @@ export default function DeliverableContextPage() {
     { title: "KScribe", to: "/kscribe" },
     {
       title:
-        trialDetail?.trial_id ||
         trialDetail?.trial_display_id ||
-        String(trialId) + " (Deliverables)",
+        String(trialId),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Section",
+      title: deliverableName || "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Deliverable context" },

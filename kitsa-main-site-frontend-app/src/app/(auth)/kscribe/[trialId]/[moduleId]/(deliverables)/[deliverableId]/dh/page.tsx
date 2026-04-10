@@ -307,13 +307,12 @@ export default function MyTrialDataHubPage({
     { title: "KScribe", to: "/kscribe" },
     {
       title:
-        trialDetails?.trial_id ||
         trialDetails?.trial_display_id ||
-        String(trialId) + " (Deliverables)",
+        String(trialId),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Sections",
+      title: deliverableName || "Deliverable",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Data Hub" },
