@@ -8,6 +8,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
   getMyProfile,
   updateMyProfile,
+  updateMyProfileVisibility,
   getQADefinitions,
   getMyQA,
   updateMyQA,
@@ -53,6 +54,7 @@ const initialProfile: PersonalInfoFormData = {
   email: "",
   company_name: "",
   date_of_birth: "",
+  is_profile_visible: false,
   phone_primary: "",
   address_line1: "",
   address_line2: "",
@@ -352,6 +354,24 @@ export default function UserSettingsPage() {
     }
   };
 
+  const handleToggleProfilePublic = async (newVal: boolean) => {
+    setIsProfileUpdating(true);
+    try {
+      await updateMyProfileVisibility(user!.id, newVal);
+      setProfile({
+        ...profile,
+        is_profile_visible: newVal,
+      });
+      showSuccessToast(
+        `Profile set to ${newVal ? "Public" : "Private"} successfully`
+      );
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to update profile visibility");
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
   const handleToggleOrgVisibility = async (
     orgId: string,
     isActive: boolean
@@ -463,6 +483,10 @@ export default function UserSettingsPage() {
           getCountryNameFromCode={getCountryNameFromCode}
           onEdit={() => setEditPersonalOpen(true)}
           onProfilePhotoUpdate={handleProfilePhotoUpdate}
+          isProfilePublic={profile.is_profile_visible || false}
+          isProfilePublicToggling={isProfileUpdating}
+          onToggleProfilePublic={handleToggleProfilePublic}
+          viewProfileHref={user?.id ? `/user/${user.id}` : undefined}
         />
       </div>
 

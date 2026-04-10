@@ -93,17 +93,18 @@ export interface UpdateUserActiveOrgData {
 
 export interface UpdateUserData {
   user_id: string;
-  email: string;
-  name: string;
+  email?: string;
+  name?: string;
   company_name?: string;
   date_of_birth?: string | null;
-  phone_primary: string;
-  address_line1: string;
-  address_line2: string;
-  city: string;
-  state: string;
-  postal_code: string;
-  country: string | null;
+  is_profile_visible?: boolean;
+  phone_primary?: string;
+  address_line1?: string;
+  address_line2?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string | null;
 }
 
 export type Profile = {
@@ -136,6 +137,7 @@ export type PersonalInfoFormData = {
   email: string;
   company_name: string;
   date_of_birth: string;
+  is_profile_visible?: boolean;
   phone_primary: string;
   address_line1: string;
   address_line2: string;

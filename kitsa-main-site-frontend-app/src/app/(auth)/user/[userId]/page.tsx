@@ -143,11 +143,7 @@ export default function UserProfilePage({
 
       {/* ── Profile Sections ──────────────────────────────────────────────── */}
       <div className="space-y-6">
-        <UserProfileAbout
-          answers={qaAnswers}
-          // No edit action for public view
-          setEditAboutOpen={undefined}
-        />
+        <UserProfileAbout answers={qaAnswers} setEditAboutOpen={undefined} />
 
         <UserProfileExperience
           answers={qaAnswers}

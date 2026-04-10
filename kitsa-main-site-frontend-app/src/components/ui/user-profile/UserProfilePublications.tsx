@@ -13,6 +13,10 @@ const formatPublicationDate = (value: string | undefined): string => {
   return date.toLocaleDateString("en-US", { year: "numeric", month: "short" });
 };
 
+const EmptyHint = ({ text }: { text: string }) => (
+  <p className="text-sm text-gray-400 italic">{text}</p>
+);
+
 export default function UserProfilePublications({
   answers,
   editable = false,
@@ -178,9 +182,7 @@ export default function UserProfilePublications({
             onResetFilters={() => {}}
           />
         ) : (
-          <p className="text-sm text-gray-400 italic text-center py-4">
-            No publications yet.
-          </p>
+          <EmptyHint text="No publications yet." />
         )}
       </div>
     </div>
