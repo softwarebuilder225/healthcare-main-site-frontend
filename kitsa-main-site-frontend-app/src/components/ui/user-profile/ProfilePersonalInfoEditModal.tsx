@@ -23,6 +23,8 @@ type FormTouchedFields = {
 
 const initialErrors: FormValidationErrors = {
   name: { error: false, message: "" },
+  user_uq_id: { error: false, message: "" },
+  profile_id: { error: false, message: "" },
   profile_photo_medium_url: { error: false, message: "" },
   email: { error: false, message: "" },
   company_name: { error: false, message: "" },
@@ -38,6 +40,8 @@ const initialErrors: FormValidationErrors = {
 
 const initialTouched: FormTouchedFields = {
   name: false,
+  user_uq_id: false,
+  profile_id: false,
   profile_photo_medium_url: false,
   email: false,
   company_name: false,

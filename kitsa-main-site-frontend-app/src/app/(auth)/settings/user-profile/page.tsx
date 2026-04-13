@@ -8,6 +8,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
   getMyProfile,
   updateMyProfile,
+  updateMyProfileID,
   updateMyProfileVisibility,
   getQADefinitions,
   getMyQA,
@@ -41,6 +42,7 @@ import UserProfileEducationEditModal from "@/components/ui/user-profile/UserProf
 import UserProfileExpertiseEditModal from "@/components/ui/user-profile/UserProfileExpertiseEditModal";
 import UserProfileResearchEditModal from "@/components/ui/user-profile/UserProfileResearchEditModal";
 import UserProfileOrgsEditModal from "@/components/ui/user-profile/UserProfileOrgsEditModal";
+import ProfileIdModal from "@/components/ui/user-profile/ProfileIdModal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,6 +52,8 @@ type ActiveTab = "user_info" | "security";
 
 const initialProfile: PersonalInfoFormData = {
   name: "",
+  user_uq_id: "",
+  profile_id: "",
   profile_photo_medium_url: "",
   email: "",
   company_name: "",
@@ -94,6 +98,7 @@ export default function UserSettingsPage() {
   const [editSpecializationsOpen, setEditSpecializationsOpen] = useState(false);
   const [editResearchOpen, setEditResearchOpen] = useState(false);
   const [editOrgsOpen, setEditOrgsOpen] = useState(false);
+  const [editProfileIDOpen, setEditProfileIDOpen] = useState(false);
 
   // Password
   const [currentPassword, setCurrentPassword] = useState("");
@@ -354,6 +359,23 @@ export default function UserSettingsPage() {
     }
   };
 
+  const handleProfileIDChange = async (newProfileID: string) => {
+    if (!user) return;
+    try {
+      setIsProfileUpdating(true);
+      await updateMyProfileID(profile.profile_id, newProfileID);
+      setProfile((prev) => ({ ...prev, profile_id: newProfileID }));
+      showSuccessToast("Profile URL updated successfully!");
+      setEditProfileIDOpen(false);
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to update profile URL. Please try again."
+      );
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
   const handleToggleProfilePublic = async (newVal: boolean) => {
     setIsProfileUpdating(true);
     try {
@@ -483,10 +505,14 @@ export default function UserSettingsPage() {
           getCountryNameFromCode={getCountryNameFromCode}
           onEdit={() => setEditPersonalOpen(true)}
           onProfilePhotoUpdate={handleProfilePhotoUpdate}
+          onEditProfileId={() => {
+            setEditProfileIDOpen(true);
+          }}
+          qrCodeUrl={profile.qr_code_url}
           isProfilePublic={profile.is_profile_visible || false}
           isProfilePublicToggling={isProfileUpdating}
           onToggleProfilePublic={handleToggleProfilePublic}
-          viewProfileHref={user?.id ? `/user/${user.id}` : undefined}
+          viewProfileHref={user?.id ? `/u/${profile.profile_id}` : undefined}
         />
       </div>
 
@@ -667,6 +693,15 @@ export default function UserSettingsPage() {
         onClose={() => setEditOrgsOpen(false)}
         userInfo={userInfo}
         onToggleVisibility={handleToggleOrgVisibility}
+        loading={isProfileUpdating}
+      />
+
+      {/* Profile ID modal */}
+      <ProfileIdModal
+        isOpen={editProfileIDOpen}
+        onClose={() => setEditProfileIDOpen(false)}
+        currentProfileId={profile.profile_id}
+        onConfirm={handleProfileIDChange}
         loading={isProfileUpdating}
       />
     </div>
