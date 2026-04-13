@@ -418,11 +418,16 @@ export default function MyTrialDataHubPage({
                     columns={hubColumnsDeliverable}
                     data={deliverableRows}
                     loading={tableLoading}
-                    filters={[]}
-                    onFilterChange={() => { }}
-                    onApplyFilters={() => { }}
-                    onResetFilters={() => { }}
-                    onRemoveFilter={() => { }}
+                    filters={filters}
+                    staticFilterChips={
+                      deliverableName
+                        ? [`Associated Deliverable: ${deliverableName}`]
+                        : []
+                    }
+                    onFilterChange={handleFilterChange}
+                    onApplyFilters={handleApplyFilters}
+                    onResetFilters={handleResetFilters}
+                    onRemoveFilter={handleRemoveFilter}
                     pagination={deliverablePagination}
                   />
                 </div>
