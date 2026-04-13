@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { useParams } from "next/navigation";
 
 // project imports
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -31,20 +32,21 @@ import {
 import { useAuth } from "@/components/contexts/AuthContext";
 import { OAuthUser } from "@/types/auth";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 
 // ===========================|| MY TRIAL - DELIVERABLE - SECTION - KNOWLEDGE BASE - ADD (RESEARCH AGENT ONLY) ||=========================== //
 
-const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
-  params,
-}: {
-  params: {
-    trialId: number;
-    moduleId: number;
-    deliverableId: number;
-    sectionId: number;
-  };
-}) => {
-  const { trialId, moduleId, deliverableId, sectionId } = params;
+const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = () => {
+  const routeParams = useParams();
+  const trialId = routeParams.trialId as string;
+  const moduleId = routeParams.moduleId as string;
+  const deliverableId = routeParams.deliverableId as string;
+  const sectionId = routeParams.sectionId as string;
+
+  const trialIdNum = Number(trialId);
+  const moduleIdNum = Number(moduleId);
+  const deliverableIdNum = Number(deliverableId);
+  const sectionIdNum = Number(sectionId);
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
   const defaultKBFilters: FilterField[] = [
     {
@@ -112,6 +114,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
   });
 
   const [trialDetails, setTrialDetails] = useState<any>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
 
   const [knowledgeBaseItems, setKnowledgeBaseItems] = useState<KnowledgeBase[]>(
     [],
@@ -125,15 +128,31 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
   const refreshConversationData = useCallback(async () => {
     try {
       const [conversation, historyData] = await Promise.all([
-        enterResearchAgentChat(deliverableId, sectionId),
-        filterResearchAgentChatHistory(deliverableId, sectionId),
+        enterResearchAgentChat(deliverableIdNum, sectionIdNum),
+        filterResearchAgentChatHistory(deliverableIdNum, sectionIdNum),
       ]);
       setCurrentConversation(conversation);
       setHistory(historyData ?? []);
     } catch (error: any) {
       console.error("Failed to refresh conversation", error);
     }
-  }, [deliverableId, sectionId]);
+  }, [deliverableIdNum, sectionIdNum]);
+
+  const fetchMyTrialsDeliverables = async () => {
+    try {
+      const responseData = await getKScribeDeliverables({
+        trial_id: trialIdNum,
+        module_id: moduleIdNum,
+      });
+      const deliverable =
+        responseData?.deliverables.find(
+          (d: any) => d.id === deliverableIdNum
+        ) || null;
+      setCurrentDeliverable(deliverable);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch trial deliverables");
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -141,10 +160,11 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
 
       try {
         const [conversation, historyData] = await Promise.all([
-          enterResearchAgentChat(deliverableId, sectionId),
-          filterResearchAgentChatHistory(deliverableId, sectionId),
+          enterResearchAgentChat(deliverableIdNum, sectionIdNum),
+          filterResearchAgentChatHistory(deliverableIdNum, sectionIdNum),
           fetchKnowledgeBaseDashboard(false),
           fetchMyTrialsDetail(),
+          fetchMyTrialsDeliverables(),
         ]);
 
         setCurrentConversation(conversation);
@@ -156,13 +176,13 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
         setLoadingAgent(false);
       }
     })();
-  }, [deliverableId]);
+  }, [deliverableIdNum, sectionIdNum, trialIdNum, moduleIdNum]);
 
   const fetchAgentResearchResult = async (conversationId: number) => {
     try {
       return await getResearchAgentResults({
-        section_id: sectionId,
-        deliverable_id: deliverableId,
+        section_id: sectionIdNum,
+        deliverable_id: deliverableIdNum,
         conversation_id: conversationId,
       });
     } catch (error: any) {
@@ -204,8 +224,8 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
         await filterKnowledgeBase({
           page: kbItemsPagination.page - 1,
           limit: kbItemsPagination.pageSize,
-          deliverable_id: deliverableId,
-          trial_id: trialId,
+          deliverable_id: deliverableIdNum,
+          trial_id: trialIdNum,
           ...payload,
         });
 
@@ -222,7 +242,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
   const fetchMyTrialsDetail = async () => {
     try {
       const responseData = await myTrialsDetail({
-        trial_id: trialId,
+        trial_id: trialIdNum,
       });
       setTrialDetails(responseData);
     } catch (err: any) {
@@ -282,8 +302,8 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
     setSaving(true);
     try {
       const conversation = await startNewChat({
-        deliverable_id: deliverableId,
-        section_id: sectionId,
+        deliverable_id: deliverableIdNum,
+        section_id: sectionIdNum,
         force_new: true,
         message_limit: 50,
       });
@@ -312,7 +332,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
     if (currentConversation?.conversation_id === item.conversation_id) return;
 
     setLoadingAgent(true);
-    getProtocolConverstion(deliverableId, item.conversation_id)
+    getProtocolConverstion(deliverableIdNum, item.conversation_id)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
@@ -328,10 +348,10 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
     try {
       await addResearchAgentoToKB({
         result_ids: agentResultIds,
-        trial_id: Number(trialId),
-        module_id: Number(moduleId),
-        deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-        section_id: sectionId ? Number(sectionId) : undefined,
+        trial_id: trialIdNum,
+        module_id: moduleIdNum,
+        deliverable_id: deliverableIdNum,
+        section_id: sectionIdNum,
       });
 
       fetchKnowledgeBaseDashboard(false);
@@ -343,11 +363,11 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
   const handleDeleteKnowledgBase = async (knowledgeBaseId: number) => {
     try {
       await deleteKnowledgeBase({
-        trial_id: Number(trialId),
+        trial_id: trialIdNum,
         kb_id: knowledgeBaseId,
-        module_id: moduleId ? Number(moduleId) : undefined,
-        deliverable_id: deliverableId ? Number(deliverableId) : undefined,
-        section_id: sectionId ? Number(sectionId) : undefined,
+        module_id: moduleIdNum,
+        deliverable_id: deliverableIdNum,
+        section_id: sectionIdNum,
       });
       setKnowledgeBaseItems((prev) =>
         prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId),
@@ -366,13 +386,15 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
     { title: "KScribe", to: "/kscribe" },
     {
       title:
-        trialDetails?.trial_id ||
         trialDetails?.trial_display_id ||
-        trialId + " (Deliverables)",
+        String(trialId),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Sections",
+      title:
+        currentDeliverable?.deliverable_name ||
+        currentDeliverable?.name ||
+        "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     {
@@ -394,8 +416,8 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = ({
 
         <div className="space-y-6 mt-4">
           <ResearchAgent
-            deliverableId={deliverableId}
-            sectionId={sectionId}
+            deliverableId={deliverableIdNum}
+            sectionId={sectionIdNum}
             conversations={history}
             setConversations={setHistory}
             currentConversation={currentConversation as any}

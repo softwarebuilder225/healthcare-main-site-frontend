@@ -1,30 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { FlaskConical, Megaphone } from "lucide-react";
+import { PenLine } from "lucide-react";
 
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card } from "@/components/ui/Card";
-import CreatePostModal, { PostDisplayType } from "./CreatePostModal";
-import Button from "@/components/ui/Button";
+import CreatePostModal from "./CreatePostModal";
+import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
+import { listPostTemplates } from "@/app/api/social/templates";
+import { getIcon } from "@/utils/icon-map";
+import type { PostTemplate } from "@/types/post-template";
 
 interface CreatePostBoxProps {
   onPostCreated?: () => void;
 }
 
-const POST_TYPE_ACTIONS: {
-  type: PostDisplayType;
-  label: string;
-  Icon: React.ComponentType<{ className?: string }>;
-  iconClass: string;
-}[] = [
-  { type: "trial_announcement", label: "Trial Announcement", Icon: FlaskConical, iconClass: "text-blue-500" },
-  { type: "kitsa_announcement", label: "KITSA Announcement",  Icon: Megaphone,    iconClass: "text-orange-500" },
-];
-
 const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
-  const [activeOrganization, setActiveOrganization] = useState(() => {
+  const [activeOrganization] = useState(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem("active-org");
       return stored ? JSON.parse(stored) : null;
@@ -33,7 +26,12 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
   });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalPostType, setModalPostType] = useState<PostDisplayType>("general");
+  const [modalTemplateSlug, setModalTemplateSlug] = useState<string | null>(null);
+  const [templates, setTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
+
+  useEffect(() => {
+    listPostTemplates().then(setTemplates);
+  }, []);
 
   const initials = activeOrganization?.name
     ? activeOrganization.name
@@ -44,8 +42,8 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
         .slice(0, 2)
     : "JD";
 
-  const handleOpenModal = (type: PostDisplayType = "general") => {
-    setModalPostType(type);
+  const handleOpenModal = (slug: string | null = null) => {
+    setModalTemplateSlug(slug);
     setIsModalOpen(true);
   };
 
@@ -82,7 +80,7 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
           </div>
 
           <button
-            onClick={() => handleOpenModal("general")}
+            onClick={() => handleOpenModal(null)}
             className="flex-1 text-left px-4 py-2.5 rounded-full border border-gray-300 text-gray-500 text-sm font-medium hover:bg-gray-100 hover:border-gray-400 transition-colors"
           >
             Start a post
@@ -92,28 +90,31 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
         {/* Divider */}
         <div className="border-t border-gray-100 mt-3 mb-1" />
 
-        {/* Post type action row — LinkedIn style */}
+        {/* Post type action row — dynamically built from templates */}
         <div className="flex items-center justify-around pt-1">
-          {POST_TYPE_ACTIONS.map(({ type, label, Icon, iconClass }) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => handleOpenModal(type)}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors group"
-            >
-              <Icon className={`w-5 h-5 flex-shrink-0 ${iconClass}`} />
-              <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-800 hidden sm:block">
-                {label}
-              </span>
-            </button>
-          ))}
+          {templates.map((tmpl) => {
+            const Icon = getIcon(tmpl.icon) ?? PenLine;
+            return (
+              <button
+                key={tmpl.slug}
+                type="button"
+                onClick={() => handleOpenModal(tmpl.slug)}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors group"
+              >
+                <Icon className="w-5 h-5 flex-shrink-0 text-blue-500" />
+                <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-800 hidden sm:block">
+                  {tmpl.name}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </Card>
 
       <CreatePostModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        postType={modalPostType}
+        initialTemplateSlug={modalTemplateSlug}
         onPostCreated={handlePostCreated}
       />
     </>
@@ -121,4 +122,3 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
 };
 
 export default CreatePostBox;
-

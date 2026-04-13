@@ -3,7 +3,7 @@ import apiClient, { createClient } from "@/app/api/client";
 import { AxiosError } from "axios";
 import { handleApiResponse, handleApiError } from "@/app/api/util";
 
-// Post type and visibility enums (must match backend PostType enum values)
+// Post type — includes known backend enum values plus arbitrary template slugs
 export type PostType =
   | "general"
   | "update"
@@ -19,7 +19,8 @@ export type PostType =
   | "event"
   | "kitsa_announcement"
   | "job_posting"
-  | "other";
+  | "other"
+  | (string & {}); // allow template slugs (e.g. "site_profile", "research_paper")
 
 export type VisibilityType = "public" | "network" | "organization" | "private";
 
@@ -33,26 +34,7 @@ const CreatePostSchema = Yup.object().shape({
     .min(1, "content must be at least 1 character")
     .max(10000, "content must not exceed 10000 characters"),
   post_type: Yup.string()
-    .oneOf(
-      [
-        "general",
-        "update",
-        "achievement",
-        "question",
-        "poll",
-        "repost",
-        "trial_announcement",
-        "trial_update",
-        "advertisement",
-        "highlight",
-        "publication",
-        "event",
-        "kitsa_announcement",
-        "job_posting",
-        "other",
-      ],
-      "Invalid post_type"
-    )
+    .min(1, "post_type cannot be empty")
     .optional(),
   visibility: Yup.string()
     .oneOf(

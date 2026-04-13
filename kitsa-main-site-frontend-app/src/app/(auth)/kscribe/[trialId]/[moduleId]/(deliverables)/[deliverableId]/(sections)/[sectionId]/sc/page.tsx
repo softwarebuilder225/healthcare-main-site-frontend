@@ -21,6 +21,7 @@ import {
   deleteSectionContext,
 } from "@/app/api/my-trials/apb";
 import { myTrialsDetail } from "@/app/api/my-protocols";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 import type { MyTrial } from "@/types/my-trials";
 
 interface SectionContextRow {
@@ -46,6 +47,7 @@ export default function SectionContextPage() {
   const [contexts, setContexts] = useState<SectionContextRow[]>([]);
   const [serverRows, setServerRows] = useState<SectionContextRow[]>([]);
   const [trialDetail, setTrialDetail] = useState<MyTrial | null>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [sectionTitle, setSectionTitle] = useState<string>("");
 
   const loadContexts = useCallback(async () => {
@@ -55,10 +57,10 @@ export default function SectionContextPage() {
       setSectionTitle(data?.section_name || "");
       const list: SectionContextRow[] = Array.isArray(data?.context)
         ? data.context.map((c: any) => ({
-            id: c.id,
-            info_type: c.info_type || "",
-            info_content: c.info_content || "",
-          }))
+          id: c.id,
+          info_type: c.info_type || "",
+          info_content: c.info_content || "",
+        }))
         : [];
       const initial =
         list.length > 0
@@ -86,18 +88,29 @@ export default function SectionContextPage() {
   }, [loadContexts]);
 
   useEffect(() => {
-    const fetchTrialDetail = async () => {
+    const fetchTrialAndDeliverable = async () => {
       try {
-        const responseData = await myTrialsDetail({
-          trial_id: trialId,
-        });
+        const [responseData, deliverablesResp] = await Promise.all([
+          myTrialsDetail({
+            trial_id: numericTrialId,
+          }),
+          getKScribeDeliverables({
+            trial_id: numericTrialId,
+            module_id: numericModuleId,
+          }),
+        ]);
         setTrialDetail(responseData);
+        const deliverable =
+          deliverablesResp?.deliverables.find(
+            (d: any) => d.id === numericDeliverableId
+          ) || null;
+        setCurrentDeliverable(deliverable);
       } catch (err: any) {
         console.error(err?.message || "Failed to fetch trial detail");
       }
     };
-    void fetchTrialDetail();
-  }, [trialId]);
+    void fetchTrialAndDeliverable();
+  }, [numericTrialId, numericModuleId, numericDeliverableId]);
 
   const handleBack = () => {
     router.back();
@@ -191,13 +204,12 @@ export default function SectionContextPage() {
     { title: "KScribe", to: "/kscribe" },
     {
       title:
-        trialDetail?.trial_id ||
         trialDetail?.trial_display_id ||
-        String(trialId) + " (Deliverables)",
+        String(trialId),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: "Section",
+      title: currentDeliverable?.deliverable_name || currentDeliverable?.name || "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
     { title: "Section context" },

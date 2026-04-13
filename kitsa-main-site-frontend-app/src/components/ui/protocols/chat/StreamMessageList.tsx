@@ -4,6 +4,8 @@ import StreamAgentBubble from "@/components/ui/protocols/chat/StreamAgentBubble"
 import StreamUserBubble from "@/components/ui/protocols/chat/StreamUserBubble";
 import StreamGenerationCard from "@/components/ui/protocols/chat/StreamGenerationCard";
 import { StreamProcessingIndicator } from "@/components/ui/protocols/chat/StreamProcessingIndicator";
+import StreamThinkingItem from "@/components/ui/protocols/chat/StreamThinkingItem";
+import { StreamToolCallPill } from "@/components/ui/protocols/chat/StreamToolCallPill";
 
 interface Props {
   items: StreamItem[];
@@ -82,70 +84,105 @@ export function StreamMessageList({
     // scrolls rather than expanding the flex item beyond the container height.
     <div ref={scrollRef} className={`min-h-0 ${className}`}>
       <div className="flex flex-col px-4 py-4 min-h-full">
-      {!hasContent && (
-        <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            className="text-gray-300 mb-3"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-            <line x1="9" y1="9" x2="9.01" y2="9" />
-            <line x1="15" y1="9" x2="15.01" y2="9" />
-          </svg>
-          <p className="text-sm text-gray-500 mb-1">No messages yet</p>
-          <p className="text-xs text-gray-400">Ask anything about the protocol</p>
-        </div>
-      )}
-      {items.map((item) => {
-        switch (item.kind) {
-          case "user":
-            return (
-              <StreamUserBubble
-                key={item.message.id}
-                message={item.message}
-                user={user}
-              />
-            );
+        {!hasContent && (
+          <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              className="text-gray-300 mb-3"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+              <line x1="9" y1="9" x2="9.01" y2="9" />
+              <line x1="15" y1="9" x2="15.01" y2="9" />
+            </svg>
+            <p className="text-sm text-gray-500 mb-1">No messages yet</p>
+            <p className="text-xs text-gray-400">Ask anything about the protocol</p>
+          </div>
+        )}
+        {items.map((item, idx) => {
+          const isAgentSide = (kind: string) =>
+            ["thinking", "tool_result", "agent", "processing", "generation"].includes(kind);
+          const isFirstOfAgentTurn =
+            isAgentSide(item.kind) && (idx === 0 || !isAgentSide(items[idx - 1].kind));
 
-          case "agent":
-            return (
-              <StreamAgentBubble
-                key={item.message.id}
-                message={item.message}
-                onFollowUpClick={onFollowUpClick}
-              />
-            );
+          const agentLogo = isFirstOfAgentTurn ? (
+            <div className="flex items-center gap-2 mt-3 mb-1">
+              <div className="w-6 h-6 rounded overflow-hidden flex-shrink-0">
+                <img src="/images/Logo/logo-small.png" alt="Agent" className="w-full h-full object-cover" />
+              </div>
+              <span className="text-xs font-semibold text-black">KScribe</span>
+            </div>
+          ) : null;
 
-          case "processing":
-            return (
-              <StreamProcessingIndicator
-                key="processing"
-                thinkingText={item.thinkingText}
-                toolCalls={item.toolCalls}
-              />
-            );
+          switch (item.kind) {
+            case "user":
+              return (
+                <StreamUserBubble
+                  key={item.message.id}
+                  message={item.message}
+                  user={user}
+                />
+              );
 
-          case "generation":
-            return (
-              <StreamGenerationCard
-                key="generation"
-                state={generationState}
-                onDownload={onGenerationDownload}
-                onRetry={onGenerationRetry}
-              />
-            );
+            case "thinking":
+              return (
+                <React.Fragment key={item.id}>
+                  {agentLogo}
+                  <StreamThinkingItem
+                    id={item.id}
+                    content={item.content}
+                    isStreaming={item.isStreaming}
+                  />
+                </React.Fragment>
+              );
 
-          default:
-            return null;
-        }
-      })}
-      <div ref={bottomRef} />
+            case "tool_result":
+              return (
+                <React.Fragment key={item.toolCall.id}>
+                  {agentLogo}
+                  <StreamToolCallPill toolCall={item.toolCall} />
+                </React.Fragment>
+              );
+
+            case "agent":
+              return (
+                <React.Fragment key={item.message.id}>
+                  {agentLogo}
+                  <StreamAgentBubble
+                    message={item.message}
+                    onFollowUpClick={onFollowUpClick}
+                  />
+                </React.Fragment>
+              );
+
+            case "processing":
+              return (
+                <React.Fragment key="processing">
+                  {agentLogo}
+                  <StreamProcessingIndicator />
+                </React.Fragment>
+              );
+
+            case "generation":
+              return (
+                <StreamGenerationCard
+                  key="generation"
+                  state={generationState}
+                  onDownload={onGenerationDownload}
+                  onRetry={onGenerationRetry}
+                />
+              );
+
+            default:
+              return null;
+          }
+        })}
+        <div ref={bottomRef} />
       </div>
     </div>
   );

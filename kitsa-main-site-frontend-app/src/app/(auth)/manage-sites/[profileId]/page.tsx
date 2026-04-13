@@ -140,6 +140,7 @@ export default function SiteManagePage() {
   const [updatingTrialStatus, setUpdatingTrialStatus] = useState<string | null>(
     null
   );
+  const [togglingVisibilityNctId, setTogglingVisibilityNctId] = useState<string | null>(null);
 
   // Private contacts (team members) state
   const [privateContacts, setPrivateContacts] = useState<PrivateContact[]>([]);
@@ -401,16 +402,18 @@ export default function SiteManagePage() {
     const newVisibility = !trial.is_visible;
 
     try {
+      setTogglingVisibilityNctId(trial.nct_id);
       // Use addSiteTrial for upsert - it will update existing trial
       const response = await addSiteTrial({
         profile_id: String(profileId),
         nct_id: trial.nct_id,
         is_visible: newVisibility,
         // Preserve existing recruitment_status if it exists (not null/undefined)
+        // Convert display label to enum value before sending to the backend
         recruitment_status:
           trial.recruitment_status &&
             typeof trial.recruitment_status === "string"
-            ? trial.recruitment_status
+            ? convertStatusToEnum(trial.recruitment_status)
             : undefined,
       });
 
@@ -438,6 +441,8 @@ export default function SiteManagePage() {
       showErrorToast(
         error?.message || "Failed to update trial visibility. Please try again."
       );
+    } finally {
+      setTogglingVisibilityNctId(null);
     }
   };
 
@@ -1614,6 +1619,7 @@ export default function SiteManagePage() {
           onToggleVisibility={handleToggleTrialVisibility}
           onUpdateRecruitmentStatus={handleUpdateTrialRecruitmentStatus}
           updatingTrialStatus={updatingTrialStatus}
+          togglingVisibilityNctId={togglingVisibilityNctId}
         />
       )}
 

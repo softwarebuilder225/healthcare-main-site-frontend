@@ -5,28 +5,25 @@ interface Props {
   onClick?: (q: string) => void;
 }
 
-/**
- * Follow-up question suggestion chips — matches MessageItem styling.
- */
+function FollowUpQuestion({ text, onClick }: { text: string; onClick?: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="text-left text-[13px] text-indigo-500 leading-snug px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition-all duration-150 w-full active:scale-[0.98] shadow-sm"
+    >
+      <span className="line-clamp-2">{text}</span>
+    </button>
+  );
+}
+
 export function StreamFollowUpChips({ questions, onClick }: Props) {
   if (questions.length === 0) return null;
 
   return (
-    <div className="mt-4">
-      <div className="text-xs font-medium text-gray-700 mb-1">Follow-up questions</div>
-      <div className="flex flex-wrap gap-2">
-        {questions.map((q, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => onClick?.(q)}
-            className="text-xs text-start px-2 py-1 rounded border border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors"
-            title={q}
-          >
-            {q}
-          </button>
-        ))}
-      </div>
+    <div className="mt-4 flex flex-col gap-2">
+      {questions.map((q, idx) => (
+        <FollowUpQuestion key={idx} text={q} onClick={() => onClick?.(q)} />
+      ))}
     </div>
   );
 }

@@ -5,9 +5,6 @@ import {
   Image as ImageIcon,
   Video,
   FileText,
-  PenLine,
-  FlaskConical,
-  Megaphone,
   Pencil,
   X,
   Plus,
@@ -19,19 +16,23 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import { createPost, MediaItem, PostType } from "@/app/api/social/posts/write";
+import { createPost, MediaItem } from "@/app/api/social/posts/write";
 import { renderAsync } from "docx-preview";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/contexts/AuthContext";
-import TrialAnnouncementForm, {
-  type TrialAnnouncementData,
-  DEFAULT_TRIAL_DATA,
-} from "./TrialAnnouncementForm";
-import KitsaAnnouncementForm, {
-  type KitsaAnnouncementData,
-  DEFAULT_KITSA_DATA,
-} from "./KitsaAnnouncementForm";
+
+import DynamicPostForm from "./template-engine/DynamicPostForm";
+import TemplateTypeSelector from "./template-engine/TemplateTypeSelector";
+import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
+import { listPostTemplates } from "@/app/api/social/templates";
+import type {
+  PostTemplate,
+  PostBlockValue,
+  StructuredPostV2,
+  DataBoxValue,
+} from "@/types/post-template";
+import { initBlockValues } from "@/types/post-template";
 
 // ── Inline document preview helpers ─────────────────────────────────────────
 const DocxPreview = ({ file }: { file: File }) => {
@@ -60,32 +61,17 @@ const PdfPreview = ({ file }: { file: File }) => {
   return <iframe src={url} className="w-full h-full border-0" title={file.name} />;
 };
 
-/**
- * Thumbnail tile for a media file — handles image, video, PDF, and document
- * types with distinct visual treatments. Defined outside the modal component
- * so React never unmounts/remounts it on re-renders.
- */
 const MediaThumbnail = ({ file, preview }: { file: File; preview: string }) => {
   if (!file) return null;
 
-  // ── Image ────────────────────────────────────────────────────────────────
   if (file.type.startsWith("image/") && preview) {
-    return (
-      <img src={preview} alt="" className="w-full h-full object-cover" />
-    );
+    return <img src={preview} alt="" className="w-full h-full object-cover" />;
   }
 
-  // ── Video — show first frame + play overlay ───────────────────────────────
   if (file.type.startsWith("video/") && preview) {
     return (
       <div className="relative w-full h-full bg-black">
-        <video
-          src={preview}
-          className="w-full h-full object-contain"
-          muted
-          playsInline
-          preload="metadata"
-        />
+        <video src={preview} className="w-full h-full object-contain" muted playsInline preload="metadata" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-8 h-8 rounded-full bg-black/55 flex items-center justify-center">
             <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white ml-0.5" aria-hidden>
@@ -97,7 +83,6 @@ const MediaThumbnail = ({ file, preview }: { file: File; preview: string }) => {
     );
   }
 
-  // ── Document / PDF ────────────────────────────────────────────────────────
   const ext = (file.name.split(".").pop() ?? "file").toUpperCase();
   const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   const isWord =
@@ -122,73 +107,53 @@ const MediaThumbnail = ({ file, preview }: { file: File; preview: string }) => {
   );
 };
 
-export type PostDisplayType =
-  | "general"
-  | "trial_announcement"
-  | "kitsa_announcement"
-  | "repost";
+// ── Exported types (kept for backward compat with imports elsewhere) ─────────
 
-export const POST_TYPE_OPTIONS: {
-  type: PostDisplayType;
-  label: string;
-  Icon: React.ComponentType<{ className?: string }>;
-  activeClass: string;
-  inactiveClass: string;
-}[] = [
-    {
-      type: "general",
-      label: "General Post",
-      Icon: PenLine,
-      activeClass: "bg-gray-700 text-white border-gray-700",
-      inactiveClass:
-        "bg-white text-gray-600 border-gray-300 hover:border-gray-500 hover:text-gray-700",
-    },
-    {
-      type: "trial_announcement",
-      label: "Trial Announcement",
-      Icon: FlaskConical,
-      activeClass: "bg-blue-600 text-white border-blue-600",
-      inactiveClass:
-        "bg-white text-gray-600 border-gray-300 hover:border-blue-400 hover:text-blue-600",
-    },
-    {
-      type: "kitsa_announcement",
-      label: "KITSA Announcement",
-      Icon: Megaphone,
-      activeClass: "bg-orange-500 text-white border-orange-500",
-      inactiveClass:
-        "bg-white text-gray-600 border-gray-300 hover:border-orange-400 hover:text-orange-600",
-    },
-  ];
+export type PostDisplayType = string;
+
+// ── Component ────────────────────────────────────────────────────────────────
 
 interface CreatePostModalProps {
   isOpen: boolean;
   onClose: () => void;
-  postType?: PostDisplayType;
+  initialTemplateSlug?: string | null;
   onPostCreated?: () => void;
 }
 
 const CreatePostModal = ({
   isOpen,
   onClose,
-  postType = "general",
+  initialTemplateSlug = null,
   onPostCreated,
 }: CreatePostModalProps) => {
   const { user } = useAuth();
+
+  // Template state — fetch from API with fallback to system templates
+  const [templates, setTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(initialTemplateSlug);
+
+  useEffect(() => {
+    listPostTemplates().then(setTemplates);
+  }, []);
+  const selectedTemplate = selectedSlug
+    ? templates.find((t) => t.slug === selectedSlug) ?? null
+    : null;
+
+  // General post content (used when no template selected)
   const [content, setContent] = useState("");
+
+  // Template-based block values
+  const [blockValues, setBlockValues] = useState<Record<string, PostBlockValue>>(() =>
+    selectedTemplate ? initBlockValues(selectedTemplate) : {}
+  );
+
+  // Media state
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [mediaPreviews, setMediaPreviews] = useState<string[]>([]);
   const [mediaAltTexts, setMediaAltTexts] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [currentPostType, setCurrentPostType] = useState<PostDisplayType>(
-    postType || "general"
-  );
-  const [trialData, setTrialData] =
-    useState<TrialAnnouncementData>(DEFAULT_TRIAL_DATA);
-  const [kitsaData, setKitsaData] =
-    useState<KitsaAnnouncementData>(DEFAULT_KITSA_DATA);
 
-  // ── Media editor step state ────────────────────────────────────────────────
+  // Media editor step state
   const [step, setStep] = useState<"compose" | "media">("compose");
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [stagedPreviews, setStagedPreviews] = useState<string[]>([]);
@@ -198,49 +163,24 @@ const CreatePostModal = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // True when the user has typed or added media — used to gate the discard prompt
-  const hasChanges = (): boolean => {
-    if (currentPostType === "general") {
-      return getPlainText(content).trim().length > 0 || mediaFiles.length > 0;
-    }
-    if (currentPostType === "trial_announcement") {
-      return (
-        !!trialData.title?.trim() ||
-        getPlainText(trialData.description || "").trim().length > 0
-      );
-    }
-    if (currentPostType === "kitsa_announcement") {
-      return (
-        !!kitsaData.title?.trim() ||
-        getPlainText(kitsaData.description || "").trim().length > 0
-      );
-    }
-    return false;
-  };
-
   useEffect(() => {
-    setCurrentPostType(postType || "general");
-  }, [postType]);
+    setSelectedSlug(initialTemplateSlug ?? null);
+    const tmpl = initialTemplateSlug
+      ? templates.find((t) => t.slug === initialTemplateSlug) ?? null
+      : null;
+    if (tmpl) {
+      setBlockValues(initBlockValues(tmpl));
+    } else {
+      setBlockValues({});
+    }
+  }, [initialTemplateSlug]);
 
-  // Helper function to extract plain text from HTML
   const getPlainText = (html: string): string => {
     const tempDiv = document.createElement("div");
     tempDiv.innerHTML = html;
     return tempDiv.textContent || tempDiv.innerText || "";
   };
 
-  // Determine post type based on selection
-  const getPostType = (): PostType => {
-    const map: Record<PostDisplayType, PostType> = {
-      general: "general",
-      trial_announcement: "trial_announcement",
-      kitsa_announcement: "kitsa_announcement",
-      repost: "repost",
-    };
-    return map[currentPostType] || "general";
-  };
-
-  // Determine media type from file
   const getMediaType = (file: File): "image" | "video" | "pdf" | "document" => {
     if (file.type.startsWith("image/")) return "image";
     if (file.type.startsWith("video/")) return "video";
@@ -248,7 +188,73 @@ const CreatePostModal = ({
     return "document";
   };
 
-  // ── Open media editor (loads committed media into staged) ─────────────────
+  const isGeneral = selectedSlug === null;
+
+  // Check if template form has required fields filled
+  const hasRequiredFieldsFilled = (): boolean => {
+    if (!selectedTemplate) return false;
+    for (const block of selectedTemplate.blocks) {
+      if (!block.required) continue;
+      const val = blockValues[block.id];
+      if (!val) return false;
+      const raw = val.value;
+      if (raw === null || raw === undefined) return false;
+      if (typeof raw === "string" && !getPlainText(raw).trim()) return false;
+      if (Array.isArray(raw) && raw.length === 0) return false;
+      // Object-typed blocks: stat_grid/metric_row (Record<string, string>)
+      if (typeof raw === "object" && !Array.isArray(raw) && raw !== null) {
+        if (block.type === "stat_grid" || block.type === "metric_row") {
+          const hasAnyValue = Object.values(raw as Record<string, string>).some((v) => v?.trim());
+          if (!hasAnyValue) return false;
+        }
+        if (block.type === "author_line") {
+          if (!(raw as any).authors?.trim()) return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  const hasChanges = (): boolean => {
+    if (isGeneral) {
+      return getPlainText(content).trim().length > 0 || mediaFiles.length > 0;
+    }
+    // Check if any block has non-empty value
+    return Object.values(blockValues).some((bv) => {
+      const raw = bv?.value;
+      if (typeof raw === "string") return getPlainText(raw).trim().length > 0;
+      if (Array.isArray(raw)) return raw.length > 0;
+      if (raw && typeof raw === "object") return Object.keys(raw).some((k) => (raw as any)[k]);
+      return false;
+    });
+  };
+
+  const [pendingSwitch, setPendingSwitch] = useState<{
+    slug: string | null;
+    template: PostTemplate | null;
+  } | null>(null);
+
+  const handleTemplateSelect = (slug: string | null, template: PostTemplate | null) => {
+    if (slug === selectedSlug) return;
+    if (hasChanges()) {
+      setPendingSwitch({ slug, template });
+    } else {
+      applyTemplateSwitch(slug, template);
+    }
+  };
+
+  const applyTemplateSwitch = (slug: string | null, template: PostTemplate | null) => {
+    setSelectedSlug(slug);
+    setContent("");
+    setBlockValues(template ? initBlockValues(template) : {});
+    setMediaFiles([]);
+    setMediaPreviews([]);
+    setMediaAltTexts([]);
+    setPendingSwitch(null);
+  };
+
+  // ── Media editor helpers (unchanged from original) ─────────────────────────
+
   const openMediaStep = () => {
     setStagedFiles([...mediaFiles]);
     setStagedPreviews([...mediaPreviews]);
@@ -257,16 +263,13 @@ const CreatePostModal = ({
     setStep("media");
   };
 
-  // ── Media editor: Back — discard staged, return to compose ────────────────
   const handleMediaBack = () => {
     setStagedFiles([]);
     setStagedPreviews([]);
     setStagedAltTexts([]);
     setStep("compose");
-    // Note: committed mediaFiles are untouched — no discard needed here
   };
 
-  // ── Media editor: Next — commit staged, return to compose ─────────────────
   const handleMediaNext = () => {
     setMediaFiles([...stagedFiles]);
     setMediaPreviews([...stagedPreviews]);
@@ -277,7 +280,6 @@ const CreatePostModal = ({
     setStep("compose");
   };
 
-  // ── Media editor: add files to staged ─────────────────────────────────────
   const handleStagedFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
@@ -307,7 +309,6 @@ const CreatePostModal = ({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  // ── Media editor: remove a staged item ────────────────────────────────────
   const removeStagedMedia = (index: number) => {
     setStagedFiles((prev) => prev.filter((_, i) => i !== index));
     setStagedPreviews((prev) => prev.filter((_, i) => i !== index));
@@ -317,7 +318,6 @@ const CreatePostModal = ({
     );
   };
 
-  // ── Media editor: duplicate a staged item ─────────────────────────────────
   const duplicateStagedMedia = (index: number) => {
     setStagedFiles((prev) => {
       const next = [...prev];
@@ -337,25 +337,70 @@ const CreatePostModal = ({
     setSelectedMediaIndex(index + 1);
   };
 
-  // ── Committed media: clear all from compose grid ──────────────────────────
   const clearAllMedia = () => {
     setMediaFiles([]);
     setMediaPreviews([]);
     setMediaAltTexts([]);
   };
 
-  const handleSubmit = async () => {
-    const isStructured =
-      currentPostType === "trial_announcement" ||
-      currentPostType === "kitsa_announcement";
+  // ── Build plaintext fallback from block values ─────────────────────────────
+  const buildFallbackContent = (): string => {
+    if (!selectedTemplate) return "";
+    const parts: string[] = [];
+    for (const block of [...selectedTemplate.blocks].sort((a, b) => a.order - b.order)) {
+      const bv = blockValues[block.id];
+      if (!bv) continue;
+      const raw = bv.value;
+      if (typeof raw === "string" && raw.trim()) {
+        if (block.type === "heading") {
+          parts.push(`<p><strong>${raw.trim()}</strong></p>`);
+        } else if (block.type === "rich_text") {
+          if (getPlainText(raw).trim()) parts.push(raw);
+        } else if (block.type === "labeled_text") {
+          const label = (block.config as any).fieldLabel ?? block.label;
+          parts.push(`<p>${label}: ${raw.trim()}</p>`);
+        } else {
+          parts.push(`<p>${raw.trim()}</p>`);
+        }
+      } else if (Array.isArray(raw) && raw.length > 0) {
+        // tag_chips, chip_group
+        if (typeof raw[0] === "string") {
+          parts.push(`<p>${(raw as string[]).join(", ")}</p>`);
+        }
+        // data_boxes
+        if (typeof raw[0] === "object" && "name" in raw[0]) {
+          for (const box of raw as DataBoxValue[]) {
+            const fields = box.fields
+              .filter((f) => f.key || f.value)
+              .map((f) => `${f.key}: ${f.value}`)
+              .join(", ");
+            if (box.name || fields) parts.push(`<p>${box.name}${fields ? ` — ${fields}` : ""}</p>`);
+          }
+        }
+      } else if (raw && typeof raw === "object" && !Array.isArray(raw) && raw !== null) {
+        // stat_grid, metric_row (Record<string, string>), cta_button, author_line
+        if (block.type === "stat_grid" || block.type === "metric_row") {
+          const entries = Object.entries(raw as Record<string, string>).filter(([, v]) => v);
+          if (entries.length > 0) {
+            parts.push(`<p>${entries.map(([, v]) => v).join(" | ")}</p>`);
+          }
+        } else if (block.type === "author_line") {
+          const al = raw as { authors: string; date?: string };
+          if (al.authors) parts.push(`<p>${al.authors}${al.date ? ` — ${al.date}` : ""}</p>`);
+        } else if (block.type === "cta_button") {
+          const cta = raw as { label?: string; url?: string };
+          if (cta.label) parts.push(`<p>${cta.label}</p>`);
+        }
+      }
+    }
+    // Ensure at least some content so the API doesn't reject it
+    return parts.length > 0 ? parts.join("") : "<p>&#8203;</p>";
+  };
 
-    if (isStructured) {
-      const d =
-        currentPostType === "trial_announcement" ? trialData : kitsaData;
-      if (!d.title?.trim() || !getPlainText(d.description || "").trim()) {
-        showErrorToast(
-          "Please fill in the required fields (title and description)"
-        );
+  const handleSubmit = async () => {
+    if (!isGeneral && selectedTemplate) {
+      if (!hasRequiredFieldsFilled()) {
+        showErrorToast("Please fill in all required fields");
         return;
       }
     } else {
@@ -376,59 +421,34 @@ const CreatePostModal = ({
         media_order: index,
       }));
 
-      const structuredData =
-        currentPostType === "trial_announcement" ? trialData : kitsaData;
+      let postContent: string;
+      let postMetadata: StructuredPostV2 | undefined;
 
-      const postContent = isStructured
-        ? currentPostType === "trial_announcement"
-          ? [
-            trialData.title?.trim()
-              ? `<p><strong>${trialData.title.trim()}</strong></p>`
-              : null,
-            trialData.indication?.trim()
-              ? `<p>Indication: ${trialData.indication.trim()}</p>`
-              : null,
-            getPlainText(trialData.description || "").trim()
-              ? trialData.description
-              : null,
-          ]
-            .filter(Boolean)
-            .join("")
-          : [
-            kitsaData.title?.trim()
-              ? `<p><strong>${kitsaData.title.trim()}</strong></p>`
-              : null,
-            kitsaData.subtitle?.trim()
-              ? `<p>${kitsaData.subtitle.trim()}</p>`
-              : null,
-            getPlainText(kitsaData.description || "").trim()
-              ? kitsaData.description
-              : null,
-          ]
-            .filter(Boolean)
-            .join("")
-        : content;
-
-      const postMetadata = isStructured
-        ? {
+      if (!isGeneral && selectedTemplate) {
+        postContent = buildFallbackContent();
+        postMetadata = {
           __kitsa_structured__: true,
-          type: currentPostType,
-          data: structuredData,
-        }
-        : undefined;
+          version: 2,
+          template_slug: selectedTemplate.slug,
+          template_snapshot: selectedTemplate,
+          block_values: blockValues,
+        };
+      } else {
+        postContent = content;
+        postMetadata = undefined;
+      }
 
       await createPost({
         content: postContent,
-        post_type: getPostType(),
+        post_type: selectedTemplate?.slug ?? "general",
         visibility: "public",
         media: media.length > 0 ? media : undefined,
-        post_metadata: postMetadata,
+        post_metadata: postMetadata as any,
       });
 
       // Reset form
       setContent("");
-      setTrialData(DEFAULT_TRIAL_DATA);
-      setKitsaData(DEFAULT_KITSA_DATA);
+      setBlockValues(selectedTemplate ? initBlockValues(selectedTemplate) : {});
       setMediaFiles([]);
       setMediaPreviews([]);
       setMediaAltTexts([]);
@@ -445,8 +465,7 @@ const CreatePostModal = ({
 
   const resetAndClose = () => {
     setContent("");
-    setTrialData(DEFAULT_TRIAL_DATA);
-    setKitsaData(DEFAULT_KITSA_DATA);
+    setBlockValues(selectedTemplate ? initBlockValues(selectedTemplate) : {});
     setMediaFiles([]);
     setMediaPreviews([]);
     setMediaAltTexts([]);
@@ -454,14 +473,13 @@ const CreatePostModal = ({
     setStagedPreviews([]);
     setStagedAltTexts([]);
     setStep("compose");
-    setCurrentPostType(postType || "general");
+    setSelectedSlug(initialTemplateSlug ?? null);
     setShowDiscardModal(false);
     onClose();
   };
 
   const handleClose = () => {
     if (isSubmitting) return;
-    // If on the media step, just go back — no discard needed for staged-only files
     if (step === "media") {
       handleMediaBack();
       return;
@@ -473,9 +491,13 @@ const CreatePostModal = ({
     }
   };
 
-  // ── The hidden file input is shared by both steps ─────────────────────────
-  // step="compose" → triggers open of media editor step
-  // step="media"   → adds directly to staged
+  const isSubmitDisabled = (): boolean => {
+    if (isSubmitting) return true;
+    if (isGeneral) {
+      return !getPlainText(content).trim() && mediaFiles.length === 0;
+    }
+    return !hasRequiredFieldsFilled();
+  };
 
   return (
     <>
@@ -503,7 +525,7 @@ const CreatePostModal = ({
           <div className="flex items-center justify-between">
             {/* Left: Photo / Video / Document icons */}
             <div className="flex items-center gap-1">
-              {currentPostType === "general" && (
+              {isGeneral && (
                 <>
                   <button
                     type="button"
@@ -555,16 +577,7 @@ const CreatePostModal = ({
                 size="default"
                 className="!rounded-full px-6"
                 onClick={handleSubmit}
-                disabled={
-                  isSubmitting ||
-                  (currentPostType === "general"
-                    ? !getPlainText(content).trim() && mediaFiles.length === 0
-                    : currentPostType === "trial_announcement"
-                      ? !trialData.title?.trim() ||
-                      !getPlainText(trialData.description || "").trim()
-                      : !kitsaData.title?.trim() ||
-                      !getPlainText(kitsaData.description || "").trim())
-                }
+                disabled={isSubmitDisabled()}
                 endIcon={
                   isSubmitting ? <Spin size="small" color="white" /> : undefined
                 }
@@ -574,43 +587,17 @@ const CreatePostModal = ({
         }
       >
         <div className="space-y-4 p-4">
-          {/* Post Type Selector */}
-          <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-              Post type
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {POST_TYPE_OPTIONS.map((opt) => {
-                const active = currentPostType === opt.type;
-                return (
-                  <button
-                    key={opt.type}
-                    type="button"
-                    onClick={() => {
-                      if (opt.type === currentPostType) return;
-                      setCurrentPostType(opt.type);
-                      setContent("");
-                      setTrialData(DEFAULT_TRIAL_DATA);
-                      setKitsaData(DEFAULT_KITSA_DATA);
-                      setMediaFiles([]);
-                      setMediaPreviews([]);
-                      setMediaAltTexts([]);
-                    }}
-                    disabled={isSubmitting}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border-2 transition-all disabled:opacity-50 ${active ? opt.activeClass : opt.inactiveClass
-                      }`}
-                  >
-                    <opt.Icon className="w-4 h-4 flex-shrink-0" />
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {/* Post Type Selector — dynamic from templates */}
+          <TemplateTypeSelector
+            templates={templates}
+            selectedSlug={selectedSlug}
+            onSelect={handleTemplateSelect}
+            disabled={isSubmitting}
+          />
 
           {/* Form body */}
           <div className="px-1 max-h-[45vh] overflow-y-auto">
-            {currentPostType === "general" && (
+            {isGeneral && (
               <RichTextEditor
                 value={content}
                 onChange={(html) => setContent(html)}
@@ -620,17 +607,11 @@ const CreatePostModal = ({
                 disabled={isSubmitting}
               />
             )}
-            {currentPostType === "trial_announcement" && (
-              <TrialAnnouncementForm
-                value={trialData}
-                onChange={setTrialData}
-                disabled={isSubmitting}
-              />
-            )}
-            {currentPostType === "kitsa_announcement" && (
-              <KitsaAnnouncementForm
-                value={kitsaData}
-                onChange={setKitsaData}
+            {selectedTemplate && (
+              <DynamicPostForm
+                template={selectedTemplate}
+                values={blockValues}
+                onChange={setBlockValues}
                 disabled={isSubmitting}
               />
             )}
@@ -639,7 +620,6 @@ const CreatePostModal = ({
           {/* Committed media grid — shown below content */}
           {mediaFiles.length > 0 && (
             <div className="relative">
-              {/* Edit / Remove buttons */}
               <div className="absolute top-1 right-1 z-10 flex items-center gap-1">
                 <button
                   type="button"
@@ -659,7 +639,6 @@ const CreatePostModal = ({
                 </button>
               </div>
 
-              {/* Thumbnail strip */}
               <div className="flex flex-wrap gap-2">
                 {mediaPreviews.map((preview, i) => (
                   <div
@@ -667,7 +646,6 @@ const CreatePostModal = ({
                     className="relative w-20 h-20 rounded-lg border border-gray-200 overflow-hidden flex-shrink-0"
                   >
                     <MediaThumbnail file={mediaFiles[i]!} preview={preview} />
-                    {/* +N overlay on the last visible tile when there are more */}
                     {i === 3 && mediaFiles.length > 4 && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
                         <span className="text-white text-sm font-bold">+{mediaFiles.length - 4}</span>
@@ -715,10 +693,8 @@ const CreatePostModal = ({
           {/* ── Left: preview area ── */}
           <div className="flex-1 bg-[#f3f2ee] flex flex-col items-center justify-center overflow-hidden relative">
             {stagedFiles.length === 0 ? (
-              /* Empty state */
               <div className="flex flex-col items-center gap-4 p-8 text-center">
                 <div className="w-32 h-32 opacity-80">
-                  {/* Simple illustration */}
                   <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="15" y="30" width="70" height="55" rx="4" fill="#c8e6c9" />
                     <rect x="25" y="20" width="70" height="55" rx="4" fill="#a5d6a7" />
@@ -743,7 +719,6 @@ const CreatePostModal = ({
                 </button>
               </div>
             ) : (
-              /* File preview */
               (() => {
                 const file = stagedFiles[selectedMediaIndex];
                 const preview = stagedPreviews[selectedMediaIndex];
@@ -751,12 +726,7 @@ const CreatePostModal = ({
                 if (file?.type.startsWith("video/") && preview) {
                   return (
                     <div className="w-full h-full flex items-center justify-center p-4">
-                      <video
-                        key={selectedMediaIndex}
-                        src={preview}
-                        controls
-                        className="max-w-full max-h-full rounded-lg shadow-md"
-                      />
+                      <video key={selectedMediaIndex} src={preview} controls className="max-w-full max-h-full rounded-lg shadow-md" />
                     </div>
                   );
                 }
@@ -764,12 +734,7 @@ const CreatePostModal = ({
                 if (file?.type.startsWith("image/") && preview) {
                   return (
                     <div className="w-full h-full flex items-center justify-center p-4">
-                      <img
-                        key={selectedMediaIndex}
-                        src={preview}
-                        alt=""
-                        className="max-w-full max-h-full object-contain rounded-lg shadow-md"
-                      />
+                      <img key={selectedMediaIndex} src={preview} alt="" className="max-w-full max-h-full object-contain rounded-lg shadow-md" />
                     </div>
                   );
                 }
@@ -790,32 +755,28 @@ const CreatePostModal = ({
                 );
               })()
             )}
-
-
           </div>
 
           {/* ── Right: thumbnail strip + controls ── */}
           {stagedFiles.length > 0 && (
             <div className="w-48 flex-shrink-0 border-l border-gray-200 bg-white flex flex-col">
-              {/* Counter */}
               <div className="px-3 pt-3 pb-2 text-xs text-gray-500 font-medium">
                 {selectedMediaIndex + 1} of {stagedFiles.length}
               </div>
 
-              {/* Thumbnails */}
               <div className="flex-1 overflow-y-auto px-3 space-y-2">
                 {stagedPreviews.map((preview, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setSelectedMediaIndex(i)}
-                    className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${i === selectedMediaIndex
-                      ? "border-green-600"
-                      : "border-transparent hover:border-gray-300"
-                      }`}
+                    className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${
+                      i === selectedMediaIndex
+                        ? "border-green-600"
+                        : "border-transparent hover:border-gray-300"
+                    }`}
                   >
                     <MediaThumbnail file={stagedFiles[i]} preview={preview} />
-                    {/* File index label */}
                     <span className="absolute bottom-1 left-1 text-[10px] text-white bg-black/50 rounded px-1 leading-tight">
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -823,7 +784,6 @@ const CreatePostModal = ({
                 ))}
               </div>
 
-              {/* Strip controls */}
               <div className="px-3 py-3 border-t border-gray-100 flex items-center justify-between">
                 <button
                   type="button"
@@ -856,6 +816,7 @@ const CreatePostModal = ({
           )}
         </div>
       </Modal>
+
       {/* ── Discard confirmation ── */}
       <ConfirmModal
         isOpen={showDiscardModal}
@@ -865,6 +826,19 @@ const CreatePostModal = ({
         description="Are you sure you want to discard this post? Your changes will be lost."
         confirmText="Discard"
         cancelText="Keep editing"
+      />
+
+      {/* ── Template switch confirmation ── */}
+      <ConfirmModal
+        isOpen={!!pendingSwitch}
+        onClose={() => setPendingSwitch(null)}
+        onConfirm={() => {
+          if (pendingSwitch) applyTemplateSwitch(pendingSwitch.slug, pendingSwitch.template);
+        }}
+        title="Switch post type?"
+        description="Switching will discard your current content. Continue?"
+        confirmText="Switch"
+        cancelText="Cancel"
       />
     </>
   );

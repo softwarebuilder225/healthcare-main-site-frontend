@@ -11,21 +11,174 @@ import {
   Copy,
   Trash2,
 } from "lucide-react";
+import { renderAsync } from "docx-preview";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import RichTextEditor from "@/components/ui/RichTextEditor";
-import { editPost, MediaItem, PostType } from "@/app/api/social/posts/write";
+import { editPost, MediaItem } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import TrialAnnouncementForm, {
-  type TrialAnnouncementData,
-  DEFAULT_TRIAL_DATA,
-} from "./TrialAnnouncementForm";
-import KitsaAnnouncementForm, {
-  type KitsaAnnouncementData,
-  DEFAULT_KITSA_DATA,
-} from "./KitsaAnnouncementForm";
-import { type PostDisplayType } from "./CreatePostModal";
+import DynamicPostForm from "./template-engine/DynamicPostForm";
+import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
+import type {
+  PostTemplate,
+  PostBlockValue,
+  StructuredPostV2,
+} from "@/types/post-template";
+import { initBlockValues } from "@/types/post-template";
+
+// ── Inline document preview helpers ─────────────────────────────────────────
+const DocxPreview = ({ file }: { file: File }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.innerHTML = "";
+    renderAsync(file, ref.current, undefined, {
+      className: "docx",
+      inWrapper: true,
+      useBase64URL: true,
+      ignoreWidth: true,
+    }).catch((e) => console.error("[EditPostModal] docx-preview:", e));
+  }, [file]);
+  return <div ref={ref} className="w-full h-full overflow-auto bg-white" />;
+};
+
+const PdfPreview = ({ file }: { file: File }) => {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  if (!url) return null;
+  return <iframe src={`${url}#toolbar=0`} className="w-full h-full border-0" title={file.name} />;
+};
+
+const UrlPdfPreview = ({ url }: { url: string }) => {
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  useEffect(() => {
+    // CloudFront authenticated URLs must be fetched via the document proxy so
+    // the server-side auth cookies are forwarded. A bare iframe src against a
+    // CloudFront URL fails because the browser has no access to the auth token.
+    const needsProxy = url.includes("cloudfront.net");
+    const fetchUrl = needsProxy
+      ? `/api/proxy/document-proxy?url=${encodeURIComponent(url)}`
+      : url;
+    let objectUrl: string | null = null;
+    fetch(fetchUrl, { credentials: "include" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Document proxy returned ${res.status}`);
+        return res.blob();
+      })
+      .then((blob) => {
+        objectUrl = URL.createObjectURL(blob);
+        setBlobUrl(objectUrl);
+      })
+      .catch((e) => console.error("[EditPostModal] url-pdf-preview:", e));
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [url]);
+  if (!blobUrl) return null;
+  return <iframe src={`${blobUrl}#toolbar=0`} className="w-full h-full border-0" title="document" />;
+};
+
+const UrlDocxPreview = ({ url }: { url: string }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.innerHTML = "";
+    setError(false);
+    fetch(url)
+      .then((res) => res.blob())
+      .then((blob) =>
+        renderAsync(blob, ref.current!, undefined, {
+          className: "docx",
+          inWrapper: true,
+          useBase64URL: true,
+          ignoreWidth: true,
+        })
+      )
+      .catch((e) => {
+        console.error("[EditPostModal] url-docx-preview:", e);
+        setError(true);
+      });
+  }, [url]);
+  if (error) return (
+    <div className="flex flex-col items-center gap-3 text-gray-500">
+      <FileText className="w-16 h-16 text-gray-300" />
+      <span className="text-sm font-medium">DOCX</span>
+      <span className="text-xs text-gray-400">(Preview not available for this file type)</span>
+    </div>
+  );
+  return <div ref={ref} className="w-full h-full overflow-auto bg-white" />;
+};
+
+// ── Thumbnail tile for the right-hand strip ─────────────────────────────────
+const StagedThumbnail = ({ item }: { item: StagedItem }) => {
+  if (item.kind === "existing") {
+    const { media_type, media_url } = item.media;
+    if (media_type === "image") {
+      return <img src={media_url} alt="" className="w-full h-full object-cover" />;
+    }
+    if (media_type === "video") {
+      return (
+        <div className="relative w-full h-full bg-black">
+          <video src={media_url} className="w-full h-full object-contain" muted playsInline preload="metadata" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-black/55 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white ml-0.5" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    const isPdf = media_type === "pdf";
+    const bg = isPdf ? "bg-red-500" : "bg-blue-600";
+    const ext = media_type.toUpperCase();
+    return (
+      <div className={`w-full h-full ${bg} flex flex-col items-center justify-center gap-1.5 p-2`}>
+        <FileText className="w-7 h-7 text-white/90 flex-shrink-0" />
+        <span className="text-[10px] font-bold tracking-widest text-white bg-white/20 px-1.5 py-0.5 rounded">{ext}</span>
+      </div>
+    );
+  }
+
+  // kind === "new"
+  const { file, preview } = item;
+  if (file.type.startsWith("image/") && preview) {
+    return <img src={preview} alt="" className="w-full h-full object-cover" />;
+  }
+  if (file.type.startsWith("video/") && preview) {
+    return (
+      <div className="relative w-full h-full bg-black">
+        <video src={preview} className="w-full h-full object-contain" muted playsInline preload="metadata" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-black/55 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white ml-0.5" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const ext = (file.name.split(".").pop() ?? "file").toUpperCase();
+  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  const isWord =
+    file.name.toLowerCase().endsWith(".docx") ||
+    file.name.toLowerCase().endsWith(".doc") ||
+    file.type.includes("wordprocessingml") ||
+    file.type.includes("msword");
+  const bg = isPdf ? "bg-red-500" : isWord ? "bg-blue-600" : "bg-slate-500";
+  const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+  return (
+    <div className={`w-full h-full ${bg} flex flex-col items-center justify-center gap-1.5 p-2`}>
+      <FileText className="w-7 h-7 text-white/90 flex-shrink-0" />
+      <span className="text-[10px] font-bold tracking-widest text-white bg-white/20 px-1.5 py-0.5 rounded">{ext}</span>
+      <span className="text-[9px] text-white/75 text-center leading-tight line-clamp-2 w-full">{nameWithoutExt}</span>
+    </div>
+  );
+};
 
 interface ExistingMedia {
   media_id: number;
@@ -47,7 +200,6 @@ interface EditPostModalProps {
   onClose: () => void;
   postUqId: string;
   initialContent: string;
-  initialPostType?: PostDisplayType;
   initialPostMetadata?: any;
   initialMedia?: ExistingMedia[];
   onPostUpdated?: (updated?: { content: string; post_metadata?: Record<string, any> }) => void;
@@ -58,13 +210,10 @@ const EditPostModal = ({
   onClose,
   postUqId,
   initialContent,
-  initialPostType = "general",
   initialPostMetadata,
   initialMedia = [],
   onPostUpdated,
 }: EditPostModalProps) => {
-  // Convert plain-text (\n\n separated) content to proper HTML paragraphs for Tiptap.
-  // Posts created before Tiptap was introduced may be stored as plain text.
   const normalizeToHtml = (raw: string): string => {
     if (!raw) return "";
     const hasBlockTags = /<(p|div|br|h[1-6]|ul|ol|li|blockquote)\b/i.test(raw);
@@ -77,30 +226,29 @@ const EditPostModal = ({
       .join("");
   };
 
-  const [content, setContent] = useState(() => normalizeToHtml(initialContent));
-  const [currentPostType, setCurrentPostType] =
-    useState<PostDisplayType>(initialPostType);
+  // Resolve template from metadata
+  const templates = SYSTEM_TEMPLATES;
+  const resolveTemplate = (): PostTemplate | null => {
+    if (initialPostMetadata?.version === 2 && initialPostMetadata.template_snapshot) {
+      return initialPostMetadata.template_snapshot as PostTemplate;
+    }
+    return null;
+  };
 
-  const [trialData, setTrialData] = useState<TrialAnnouncementData>(() => {
-    if (
-      initialPostMetadata?.__kitsa_structured__ &&
-      initialPostMetadata.type === "trial_announcement"
-    ) {
-      const data = initialPostMetadata.data as TrialAnnouncementData;
-      return { ...DEFAULT_TRIAL_DATA, ...data, description: normalizeToHtml(data.description || "") };
+  const resolveBlockValues = (tmpl: PostTemplate | null): Record<string, PostBlockValue> => {
+    if (initialPostMetadata?.version === 2 && initialPostMetadata.block_values) {
+      return initialPostMetadata.block_values;
     }
-    return DEFAULT_TRIAL_DATA;
-  });
-  const [kitsaData, setKitsaData] = useState<KitsaAnnouncementData>(() => {
-    if (
-      initialPostMetadata?.__kitsa_structured__ &&
-      initialPostMetadata.type === "kitsa_announcement"
-    ) {
-      const data = initialPostMetadata.data as KitsaAnnouncementData;
-      return { ...DEFAULT_KITSA_DATA, ...data, description: normalizeToHtml(data.description || "") };
-    }
-    return DEFAULT_KITSA_DATA;
-  });
+    return tmpl ? initBlockValues(tmpl) : {};
+  };
+
+  const [template] = useState<PostTemplate | null>(resolveTemplate);
+  const isGeneral = template === null;
+
+  const [content, setContent] = useState(() => normalizeToHtml(initialContent));
+  const [blockValues, setBlockValues] = useState<Record<string, PostBlockValue>>(() =>
+    resolveBlockValues(template)
+  );
 
   const [newMediaFiles, setNewMediaFiles] = useState<File[]>([]);
   const [newMediaPreviews, setNewMediaPreviews] = useState<string[]>([]);
@@ -129,7 +277,6 @@ const EditPostModal = ({
 
     // Reset all state from current props when modal opens
     setContent(normalizeToHtml(initialContent));
-    setCurrentPostType(initialPostType);
     setExistingMedia(initialMedia);
     setRemovedMediaIds([]);
     setNewMediaFiles([]);
@@ -138,24 +285,8 @@ const EditPostModal = ({
     setStagedItems([]);
     setSelectedMediaIndex(0);
 
-    if (
-      initialPostMetadata?.__kitsa_structured__ &&
-      initialPostMetadata.type === "trial_announcement"
-    ) {
-      const data = initialPostMetadata.data as TrialAnnouncementData;
-      setTrialData({ ...DEFAULT_TRIAL_DATA, ...data, description: normalizeToHtml(data.description || "") });
-      setKitsaData(DEFAULT_KITSA_DATA);
-    } else if (
-      initialPostMetadata?.__kitsa_structured__ &&
-      initialPostMetadata.type === "kitsa_announcement"
-    ) {
-      const data = initialPostMetadata.data as KitsaAnnouncementData;
-      setKitsaData({ ...DEFAULT_KITSA_DATA, ...data, description: normalizeToHtml(data.description || "") });
-      setTrialData(DEFAULT_TRIAL_DATA);
-    } else {
-      setTrialData(DEFAULT_TRIAL_DATA);
-      setKitsaData(DEFAULT_KITSA_DATA);
-    }
+    const tmpl = resolveTemplate();
+    setBlockValues(resolveBlockValues(tmpl));
     // Intentionally omitting prop dependencies — we only want to run on open transition,
     // not every time parent re-renders with new array/object references.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -167,14 +298,8 @@ const EditPostModal = ({
     return tempDiv.textContent || tempDiv.innerText || "";
   };
 
-  const getPostType = (): PostType => {
-    const map: Record<PostDisplayType, PostType> = {
-      general: "general",
-      trial_announcement: "trial_announcement",
-      kitsa_announcement: "kitsa_announcement",
-      repost: "repost",
-    };
-    return map[currentPostType] || "general";
+  const getPostType = (): string => {
+    return template?.slug ?? "general";
   };
 
   const getMediaType = (file: File): "image" | "video" | "pdf" | "document" => {
@@ -285,18 +410,40 @@ const EditPostModal = ({
     setNewMediaPreviews([]);
   };
 
-  const handleSubmit = async () => {
-    const isStructured =
-      currentPostType === "trial_announcement" ||
-      currentPostType === "kitsa_announcement";
+  // Build plaintext fallback from block values
+  const buildFallbackContent = (): string => {
+    if (!template) return "";
+    const parts: string[] = [];
+    for (const block of [...template.blocks].sort((a, b) => a.order - b.order)) {
+      const bv = blockValues[block.id];
+      if (!bv) continue;
+      const raw = bv.value;
+      if (typeof raw === "string" && raw.trim()) {
+        if (block.type === "heading") parts.push(`<p><strong>${raw.trim()}</strong></p>`);
+        else if (block.type === "rich_text" && getPlainText(raw).trim()) parts.push(raw);
+        else parts.push(`<p>${raw.trim()}</p>`);
+      }
+    }
+    return parts.join("");
+  };
 
-    if (isStructured) {
-      const d =
-        currentPostType === "trial_announcement" ? trialData : kitsaData;
-      if (!d.title?.trim() || !getPlainText(d.description || "").trim()) {
-        showErrorToast(
-          "Please fill in the required fields (title and description)"
-        );
+  const hasRequiredFieldsFilled = (): boolean => {
+    if (!template) return false;
+    for (const block of template.blocks) {
+      if (!block.required) continue;
+      const val = blockValues[block.id];
+      if (!val) return false;
+      const raw = val.value;
+      if (typeof raw === "string" && !getPlainText(raw).trim()) return false;
+      if (Array.isArray(raw) && raw.length === 0) return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async () => {
+    if (!isGeneral && template) {
+      if (!hasRequiredFieldsFilled()) {
+        showErrorToast("Please fill in all required fields");
         return;
       }
     } else {
@@ -321,59 +468,22 @@ const EditPostModal = ({
         media_order: existingMedia.length + index,
       }));
 
-      // Snapshot the current structured data at submit time
-      const currentStructuredData =
-        currentPostType === "trial_announcement"
-          ? { ...trialData }
-          : { ...kitsaData };
+      let postContent: string;
+      let postMetadata: StructuredPostV2 | undefined;
 
-      const postContent = isStructured
-        ? currentPostType === "trial_announcement"
-          ? [
-              currentStructuredData.title?.trim()
-                ? `<p><strong>${(
-                    currentStructuredData as TrialAnnouncementData
-                  ).title!.trim()}</strong></p>`
-                : null,
-              (
-                currentStructuredData as TrialAnnouncementData
-              ).indication?.trim()
-                ? `<p>Indication: ${(
-                    currentStructuredData as TrialAnnouncementData
-                  ).indication!.trim()}</p>`
-                : null,
-              getPlainText(currentStructuredData.description || "").trim()
-                ? currentStructuredData.description
-                : null,
-            ]
-              .filter(Boolean)
-              .join("")
-          : [
-              currentStructuredData.title?.trim()
-                ? `<p><strong>${currentStructuredData.title!.trim()}</strong></p>`
-                : null,
-              (currentStructuredData as KitsaAnnouncementData).subtitle?.trim()
-                ? `<p>${(
-                    currentStructuredData as KitsaAnnouncementData
-                  ).subtitle!.trim()}</p>`
-                : null,
-              getPlainText(currentStructuredData.description || "").trim()
-                ? currentStructuredData.description
-                : null,
-            ]
-              .filter(Boolean)
-              .join("")
-        : content;
-
-      const postMetadata = isStructured
-        ? {
-            __kitsa_structured__: true as const,
-            type: currentPostType as
-              | "trial_announcement"
-              | "kitsa_announcement",
-            data: currentStructuredData,
-          }
-        : undefined;
+      if (!isGeneral && template) {
+        postContent = buildFallbackContent();
+        postMetadata = {
+          __kitsa_structured__: true,
+          version: 2,
+          template_slug: template.slug,
+          template_snapshot: template,
+          block_values: blockValues,
+        };
+      } else {
+        postContent = content;
+        postMetadata = undefined;
+      }
 
       await editPost({
         post_uq_id: postUqId,
@@ -382,12 +492,12 @@ const EditPostModal = ({
         add_media: newMedia.length > 0 ? newMedia : undefined,
         delete_media_ids:
           removedMediaIds.length > 0 ? removedMediaIds : undefined,
-        ...(postMetadata !== undefined && { post_metadata: postMetadata }),
+        ...(postMetadata !== undefined && { post_metadata: postMetadata as any }),
       });
 
       showSuccessToast("Post updated successfully!");
       onClose();
-      if (onPostUpdated) onPostUpdated({ content: postContent, post_metadata: postMetadata });
+      if (onPostUpdated) onPostUpdated({ content: postContent, post_metadata: postMetadata as any });
     } catch (err: any) {
       showErrorToast(err.message || "Failed to update post");
     } finally {
@@ -406,17 +516,14 @@ const EditPostModal = ({
 
   const isSubmitDisabled = () => {
     if (isSubmitting) return true;
-    if (currentPostType === "general") {
+    if (isGeneral) {
       return (
         !getPlainText(content).trim() &&
         existingMedia.length === 0 &&
         newMediaFiles.length === 0
       );
     }
-    if (currentPostType === "trial_announcement") {
-      return !trialData.title?.trim() || !getPlainText(trialData.description || "").trim();
-    }
-    return !kitsaData.title?.trim() || !getPlainText(kitsaData.description || "").trim();
+    return !hasRequiredFieldsFilled();
   };
 
   return (
@@ -444,7 +551,7 @@ const EditPostModal = ({
         footer={
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1">
-              {currentPostType === "general" && (
+              {isGeneral && (
                 <>
                   <button
                     type="button"
@@ -506,7 +613,7 @@ const EditPostModal = ({
         <div className="space-y-4 p-2">
           {/* Form Body — editor scrolls internally, modal itself stays still */}
           <div className="px-1 max-h-[45vh] overflow-y-auto">
-            {currentPostType === "general" && (
+            {isGeneral && (
               <RichTextEditor
                 value={content}
                 onChange={(html) => setContent(html)}
@@ -516,17 +623,11 @@ const EditPostModal = ({
                 disabled={isSubmitting}
               />
             )}
-            {currentPostType === "trial_announcement" && (
-              <TrialAnnouncementForm
-                value={trialData}
-                onChange={setTrialData}
-                disabled={isSubmitting}
-              />
-            )}
-            {currentPostType === "kitsa_announcement" && (
-              <KitsaAnnouncementForm
-                value={kitsaData}
-                onChange={setKitsaData}
+            {template && (
+              <DynamicPostForm
+                template={template}
+                values={blockValues}
+                onChange={setBlockValues}
                 disabled={isSubmitting}
               />
             )}
@@ -677,27 +778,41 @@ const EditPostModal = ({
                 {(() => {
                   const item = stagedItems[selectedMediaIndex];
                   if (!item) return null;
-                  const preview = item.kind === "existing" ? item.media.media_url : item.preview;
-                  const isVideo = item.kind === "existing"
-                    ? item.media.media_type === "video"
-                    : item.file.type.startsWith("video/");
-                  const isDoc = item.kind === "existing"
-                    ? item.media.media_type !== "image" && item.media.media_type !== "video"
-                    : !item.file.type.startsWith("image/") && !item.file.type.startsWith("video/");
-                  const name = item.kind === "existing"
-                    ? item.media.media_type.toUpperCase()
-                    : item.file.name;
-                  if (preview && !isDoc) {
-                    return isVideo ? (
-                      <video key={selectedMediaIndex} src={preview} controls className="max-w-full max-h-full rounded-lg shadow-md" />
-                    ) : (
-                      <img key={selectedMediaIndex} src={preview} alt="" className="max-w-full max-h-full object-contain rounded-lg shadow-md" />
-                    );
+
+                  if (item.kind === "existing") {
+                    const { media_type, media_url, alt_text } = item.media;
+                    if (media_type === "video") {
+                      return <video key={selectedMediaIndex} src={media_url} controls className="max-w-full max-h-full rounded-lg shadow-md" />;
+                    }
+                    if (media_type === "image") {
+                      return <img key={selectedMediaIndex} src={media_url} alt={alt_text || ""} className="max-w-full max-h-full object-contain rounded-lg shadow-md" />;
+                    }
+                    if (media_type === "pdf") {
+                      // PDFs can be rendered inline in an iframe
+                      return <UrlPdfPreview key={selectedMediaIndex} url={media_url} />;
+                    }
+                    // document (docx, etc.) — fetch the remote file and render via docx-preview
+                    return <UrlDocxPreview key={selectedMediaIndex} url={media_url} />;
                   }
+
+                  // kind === "new"
+                  const { file, preview } = item;
+                  if (file.type.startsWith("video/") && preview) {
+                    return <video key={selectedMediaIndex} src={preview} controls className="max-w-full max-h-full rounded-lg shadow-md" />;
+                  }
+                  if (file.type.startsWith("image/") && preview) {
+                    return <img key={selectedMediaIndex} src={preview} alt="" className="max-w-full max-h-full object-contain rounded-lg shadow-md" />;
+                  }
+                  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+                  const isDocx =
+                    file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+                    file.name.toLowerCase().endsWith(".docx");
+                  if (isPdf) return <PdfPreview key={selectedMediaIndex} file={file} />;
+                  if (isDocx) return <DocxPreview key={selectedMediaIndex} file={file} />;
                   return (
                     <div className="flex flex-col items-center gap-3 text-gray-500">
                       <FileText className="w-16 h-16 text-gray-300" />
-                      <span className="text-sm font-medium">{name}</span>
+                      <span className="text-sm font-medium">{file.name}</span>
                     </div>
                   );
                 })()}
@@ -716,25 +831,17 @@ const EditPostModal = ({
               {/* Thumbnails */}
               <div className="flex-1 overflow-y-auto px-3 space-y-2">
                 {stagedItems.map((item, i) => {
-                  const preview = item.kind === "existing" ? item.media.media_url : item.preview;
                   return (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setSelectedMediaIndex(i)}
-                      className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${
-                        i === selectedMediaIndex
+                      className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${i === selectedMediaIndex
                           ? "border-green-600"
                           : "border-transparent hover:border-gray-300"
-                      }`}
+                        }`}
                     >
-                      {preview ? (
-                        <img src={preview} alt="" className="w-full h-full object-contain" />
-                      ) : (
-                        <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                          <FileText className="w-5 h-5 text-gray-400" />
-                        </div>
-                      )}
+                      <StagedThumbnail item={item} />
                       {/* Badge: "saved" for existing, nothing extra for new */}
                       {item.kind === "existing" && (
                         <span className="absolute top-1 right-1 text-[9px] text-white bg-green-600/80 rounded px-1 leading-tight">saved</span>

@@ -1164,6 +1164,50 @@ export const deleteDataHubItem = async (id: number) => {
   })?.data; // { id }
 };
 
+const embedDataHubItemsSchema = Yup.object().shape({
+  data_hub_ids: Yup.array().of(Yup.number().required()).min(1).required(),
+  trial_id: Yup.number().required(),
+  module_id: Yup.number().optional(),
+  deliverable_id: Yup.number().optional(),
+  section_id: Yup.number().optional(),
+});
+
+// Queue Data Hub items for content extraction and embedding (returns 202 immediately)
+export const embedDataHubItems = async (params: {
+  data_hub_ids: number[];
+  trial_id: number;
+  module_id?: number;
+  deliverable_id?: number;
+  section_id?: number;
+}): Promise<{ status: string; message: string; data_hub_ids: number[] }> => {
+  await embedDataHubItemsSchema.validate(params);
+
+  const { data_hub_ids, trial_id, module_id, deliverable_id, section_id } =
+    params;
+
+  // FastAPI expects repeated query params for List[int]: data_hub_ids=1&data_hub_ids=2
+  const searchParams = new URLSearchParams();
+  data_hub_ids.forEach((id) => searchParams.append("data_hub_ids", String(id)));
+  searchParams.append("trial_id", String(trial_id));
+  if (module_id !== undefined)
+    searchParams.append("module_id", String(module_id));
+  if (deliverable_id !== undefined)
+    searchParams.append("deliverable_id", String(deliverable_id));
+  if (section_id !== undefined)
+    searchParams.append("section_id", String(section_id));
+
+  const response = await apbApiClient.post(
+    `/my-trials/data_hub/embed?${searchParams.toString()}`,
+    null,
+  );
+
+  return handleApiResponse(response, {
+    checkHttpStatus: 200,
+    errorStatus: "error",
+    defaultErrorMessage: "Failed to queue data hub items for embedding",
+  });
+};
+
 const kscribeKnowledgeBaseListSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   module_id: Yup.number().optional(),

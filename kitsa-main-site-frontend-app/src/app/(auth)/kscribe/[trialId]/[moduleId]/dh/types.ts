@@ -18,7 +18,7 @@ export type HubRow = {
   file_name?: string;
   s3_url?: string;
   file_size_bytes?: number;
-  in_kb?: boolean;
+  is_searchable?: boolean;
   associatedDeliverables?: Array<{
     id: number;
     name: string;
@@ -30,7 +30,7 @@ export type HubRow = {
 /** Convert a raw API item into a `HubRow`. */
 export const toHubRow = (
   item: any,
-  deliverableOptions: DeliverableOption[]
+  deliverableOptions: DeliverableOption[],
 ): HubRow => {
   const pick = (id: number) => {
     const opt = deliverableOptions.find((o) => o.id === id);
@@ -51,11 +51,11 @@ export const toHubRow = (
     file_name: item.file_name || undefined,
     s3_url: item.s3_url || undefined,
     file_size_bytes: item.file_size_bytes ?? undefined,
-    in_kb: item.in_kb ?? false,
+    is_searchable: item.is_searchable ?? false,
     associatedDeliverables: Array.isArray(item.associated_deliverables)
       ? (item.associated_deliverables
-        .map((dId: number) => pick(Number(dId)))
-        .filter(Boolean) as any[])
+          .map((dId: number) => pick(Number(dId)))
+          .filter(Boolean) as any[])
       : [],
   };
 };

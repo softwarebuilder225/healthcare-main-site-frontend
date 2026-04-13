@@ -1,5 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -56,6 +57,7 @@ import {
 } from "@/app/api/my-protocols/comments";
 import { getCustomerOrgUsers } from "@/app/api/organization";
 import { listDataHubItems, getKnowledgeBaseList } from "@/app/api/my-trials/apb";
+import { getKScribeDeliverables } from "@/app/api/kscribe";
 
 import type { ResourceItem } from "@/types/chat-resources";
 import {
@@ -83,22 +85,14 @@ const KB_SOURCE_TYPE_LABELS: Record<string, string> = {
   data_hub: "Data Hub",
 };
 
-export default function ResearchWorkflowPage({
-  params,
-}: {
-  params: {
-    trialId: string;
-    moduleId: string;
-    deliverableId: string;
-    sectionId: string;
-  };
-}) {
+export default function ResearchWorkflowPage() {
   const { isAuthenticated, user, logout } = useAuth();
 
-  const trialId = parseInt(params.trialId);
-  const moduleId = parseInt(params.moduleId);
-  const deliverableId = parseInt(params.deliverableId);
-  const sectionId = parseInt(params.sectionId);
+  const routeParams = useParams();
+  const trialId = parseInt(routeParams.trialId as string, 10);
+  const moduleId = parseInt(routeParams.moduleId as string, 10);
+  const deliverableId = parseInt(routeParams.deliverableId as string, 10);
+  const sectionId = parseInt(routeParams.sectionId as string, 10);
 
   // Replace the single loading flag with staged loading flags
   const [coreLoading, setCoreLoading] = useState(true);
@@ -176,6 +170,7 @@ export default function ResearchWorkflowPage({
     useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [trialDetails, setTrialDetails] = useState<MyTrial | null>(null);
+  const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   const [section, setSection] = useState<ProtocolSection | null>(null);
   const [sectionContent, setSectionContent] =
     useState<ProtocolSectionContent | null>(null);
@@ -563,6 +558,10 @@ export default function ResearchWorkflowPage({
             deliverableId,
             sectionId
           ),
+          getKScribeDeliverables({
+            trial_id: trialId,
+            module_id: moduleId,
+          }),
         ]);
 
         const trialResult = results[0];
@@ -584,6 +583,18 @@ export default function ResearchWorkflowPage({
               ? trialResult.reason.message
               : String(trialResult.reason ?? "Failed to load trial details");
           showErrorToast(msg);
+        }
+
+        const deliverablesResult = results[3];
+        if (deliverablesResult.status === "fulfilled") {
+          const responseData = deliverablesResult.value as {
+            deliverables?: any[];
+          };
+          const deliverable =
+            responseData?.deliverables?.find(
+              (d: any) => d.id === deliverableId
+            ) || null;
+          setCurrentDeliverable(deliverable);
         }
 
         if (sectionResult.status === "fulfilled") {
@@ -616,7 +627,7 @@ export default function ResearchWorkflowPage({
       }
     }
     fetchCoreData();
-  }, [trialId, deliverableId, sectionId]);
+  }, [trialId, moduleId, deliverableId, sectionId]);
 
   // Set current workflow stage and load content/feedbacks that depend on it
   useEffect(() => {
@@ -1116,14 +1127,14 @@ export default function ResearchWorkflowPage({
   const breadcrumbLinks = [
     { title: "KScribe", to: "/kscribe" },
     {
-      title: (trialDetails?.trial_id || trialDetails?.trial_display_id || String(trialId)) + " (Deliverables)",
+      title: (trialDetails?.trial_display_id || String(trialId)),
       to: `/kscribe/${trialId}/${moduleId}`,
     },
     {
-      title: `Section`,
+      title: currentDeliverable?.deliverable_name || currentDeliverable?.name || "",
       to: `/kscribe/${trialId}/${moduleId}/${deliverableId}`,
     },
-    { title: "Workspace" },
+    { title: section?.section_name ?? "" },
   ];
 
   const hasWorkflowStages = workflowStages && workflowStages.length > 0;
