@@ -22,7 +22,7 @@ const UpdateUserDataSchema = Yup.object().shape({
 
 export const getMyProfile = async () => {
   try {
-    const response = await apiClient.get("/profile/user/profile");
+    const response = await apiClient.get("/profile/user/info");
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {
@@ -40,7 +40,9 @@ export const getMyProfile = async () => {
 
 export const getUserProfile = async (profileId: string) => {
   try {
-    const response = await apiClient.get(`/profile/user/${profileId}`);
+    const response = await apiClient.get(
+      `/profile/user/${profileId}/detail/info`
+    );
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {
@@ -73,7 +75,7 @@ export const updateMyProfile = async (data: UpdateUserData) => {
       country: data.country || null,
     };
 
-    const response = await apiClient.put("/profile/user/profile", payload);
+    const response = await apiClient.put("/profile/user/info", payload);
     const responseData = handleApiResponse<{ status: string; data: any }>(
       response,
       {
@@ -89,12 +91,40 @@ export const updateMyProfile = async (data: UpdateUserData) => {
   }
 };
 
+export const updateMyProfileID = async (
+  currentTProfileID: string,
+  newProfileID: string
+) => {
+  try {
+    const payload = {
+      profile_id: newProfileID,
+    };
+
+    const response = await apiClient.put(
+      `/profile/user/${currentTProfileID}/profile-id`,
+      payload
+    );
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to update profile ID",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating profile ID"
+    );
+  }
+};
+
 export const updateMyProfileVisibility = async (
   userId: string,
   visible: boolean
 ) => {
   try {
-    const response = await apiClient.put("/profile/user/profile", {
+    const response = await apiClient.put("/profile/user/info", {
       user_id: userId,
       is_profile_visible: visible,
     });

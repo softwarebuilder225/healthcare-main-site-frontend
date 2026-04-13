@@ -150,7 +150,9 @@ async function proxyRequest(
 
     // For QR redirect endpoints, don't follow redirects so we can extract the Location header
     const isQRRedirectEndpoint =
-      backendPath.includes("/qrs/") || backendPath.includes("/qro/");
+      backendPath.includes("/qrs/") ||
+      backendPath.includes("/qro/") ||
+      backendPath.includes("/qru/");
     if (isQRRedirectEndpoint) {
       fetchOptions.redirect = "manual";
     }
@@ -180,6 +182,9 @@ async function proxyRequest(
               : undefined,
             org_uq_id: backendPath.includes("/qro/")
               ? backendPath.split("/qro/")[1]
+              : undefined,
+            user_uq_id: backendPath.includes("/qru/")
+              ? backendPath.split("/qru/")[1]
               : undefined,
           },
           { status: 200 }

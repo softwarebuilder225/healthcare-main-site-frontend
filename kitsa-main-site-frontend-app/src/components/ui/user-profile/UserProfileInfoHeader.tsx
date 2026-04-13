@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   EditOutlined,
   CameraOutlined,
@@ -13,6 +14,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ContactInfo from "@/components/ui/ContactInfo";
 import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
+import QRCodeModal from "@/components/ui/manage/common/QRCodeModal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import Spin from "@/components/ui/Spin";
 import { updateUserPhoto } from "@/app/api/user/profile";
@@ -25,11 +27,13 @@ type UserProfileInfoHeaderProps = {
   answers: UserAnswer;
   getCountryNameFromCode: (code: string | null | undefined) => string;
   onEdit?: () => void;
+  onEditProfileId?: () => void;
   onProfilePhotoUpdate?: (url: string) => void;
   isProfilePublic?: boolean;
   isProfilePublicToggling?: boolean;
   onToggleProfilePublic?: (newVal: boolean) => void;
   viewProfileHref?: string;
+  qrCodeUrl?: string;
 };
 
 export default function UserProfileInfoHeader({
@@ -38,11 +42,13 @@ export default function UserProfileInfoHeader({
   answers,
   getCountryNameFromCode,
   onEdit = () => {},
+  onEditProfileId,
   onProfilePhotoUpdate = (url: string) => {},
   isProfilePublic = false,
   isProfilePublicToggling = false,
   onToggleProfilePublic = (newVal) => {},
   viewProfileHref,
+  qrCodeUrl,
 }: UserProfileInfoHeaderProps) {
   const router = useRouter();
 
@@ -51,6 +57,7 @@ export default function UserProfileInfoHeader({
   const [showCropModal, setShowCropModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
 
   const handlePhotoClick = () => {
     fileInputRef.current?.click();
@@ -163,6 +170,21 @@ export default function UserProfileInfoHeader({
                 {/* Public / Private toggle + loading + View Public Profile */}
                 {editable && (
                   <div className="flex items-center gap-1.5">
+                    {/* View Public Profile button — only when public and not toggling */}
+                    {viewProfileHref && (
+                      <a
+                        href={viewProfileHref}
+                        rel="noopener noreferrer"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          router.push(viewProfileHref);
+                        }}
+                        className="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-all duration-500 ease-in-out"
+                      >
+                        View Public Profile
+                      </a>
+                    )}
+
                     <ToggleSwitch
                       checked={isProfilePublic}
                       onChange={onToggleProfilePublic}
@@ -176,23 +198,6 @@ export default function UserProfileInfoHeader({
                         {isProfilePublic ? "Public" : "Private"}
                       </span>
                     )}
-
-                    {/* View Public Profile button — only when public and not toggling */}
-                    {isProfilePublic &&
-                      viewProfileHref &&
-                      !isProfilePublicToggling && (
-                        <a
-                          href={viewProfileHref}
-                          rel="noopener noreferrer"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            router.push(viewProfileHref);
-                          }}
-                          className="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-all duration-500 ease-in-out"
-                        >
-                          View Public Profile
-                        </a>
-                      )}
                   </div>
                 )}
               </div>
@@ -218,6 +223,29 @@ export default function UserProfileInfoHeader({
               </p>
             )}
 
+            {/* Profile ID */}
+            {editable && profile.profile_id && (
+              <div className="flex items-center gap-2 mb-2">
+                <p className="text-[#3E3E3E] text-sm">
+                  Profile ID: {String(profile.profile_id)}
+                </p>
+                {onEditProfileId && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEditProfileId();
+                    }}
+                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+                    title="Edit profile ID"
+                  >
+                    <EditOutlined
+                      style={{ fontSize: "14px", color: "#4A5565" }}
+                    />
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Address */}
             {fullAddress && (
               <div className="text-[#3E3E3E] text-sm mb-2 flex items-start gap-2">
@@ -228,49 +256,84 @@ export default function UserProfileInfoHeader({
               </div>
             )}
 
-            {/* Contact */}
-            <div className="mb-2">
-              <div className="flex gap-3 flex-wrap">
-                {profile.phone_primary && (
-                  <ContactInfo
-                    icon={<PhoneOutlined className="text-sm text-[#4A5565]" />}
-                    title="Phone"
-                    value={profile.phone_primary}
-                    linkType="tel"
-                    showTitle={false}
-                  />
-                )}
-                {profile.email && (
-                  <ContactInfo
-                    icon={<MailOutlined className="text-sm text-[#4A5565]" />}
-                    title="Email"
-                    value={profile.email}
-                    linkType="mailto"
-                    showTitle={false}
-                  />
-                )}
-                {answers?.social_profiles?.website_url && (
-                  <ContactInfo
-                    icon={<GlobalOutlined className="text-sm text-[#4A5565]" />}
-                    title="Website"
-                    value={answers.social_profiles.website_url}
-                    linkType="url"
-                    showTitle={false}
-                  />
-                )}
-              </div>
-            </div>
+            {/* Contact + QR Code row */}
+            <div className="flex items-start gap-4 pr-8">
+              {/* Left: Contact & Social */}
+              <div className="flex-1">
+                {/* Contact */}
+                <div className="mb-2">
+                  <div className="flex gap-3 flex-wrap">
+                    {profile.phone_primary && (
+                      <ContactInfo
+                        icon={
+                          <PhoneOutlined className="text-sm text-[#4A5565]" />
+                        }
+                        title="Phone"
+                        value={profile.phone_primary}
+                        linkType="tel"
+                        showTitle={false}
+                      />
+                    )}
+                    {profile.email && (
+                      <ContactInfo
+                        icon={
+                          <MailOutlined className="text-sm text-[#4A5565]" />
+                        }
+                        title="Email"
+                        value={profile.email}
+                        linkType="mailto"
+                        showTitle={false}
+                      />
+                    )}
+                    {answers?.social_profiles?.website_url && (
+                      <ContactInfo
+                        icon={
+                          <GlobalOutlined className="text-sm text-[#4A5565]" />
+                        }
+                        title="Website"
+                        value={answers.social_profiles.website_url}
+                        linkType="url"
+                        showTitle={false}
+                      />
+                    )}
+                  </div>
+                </div>
 
-            {/* Social profiles */}
-            {Object.keys(socialProfiles).length > 0 && (
-              <div className="flex gap-3 items-center mb-2">
-                <SocialProfiles
-                  socialProfiles={socialProfiles}
-                  iconOnly={true}
-                  className=""
-                />
+                {/* Social profiles */}
+                {Object.keys(socialProfiles).length > 0 && (
+                  <div className="flex gap-3 items-center mb-2">
+                    <SocialProfiles
+                      socialProfiles={socialProfiles}
+                      iconOnly={true}
+                      className=""
+                    />
+                  </div>
+                )}
               </div>
-            )}
+
+              {/* Right: QR Code */}
+              {qrCodeUrl && (
+                <div className="flex-shrink-0">
+                  <div
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsQRCodeModalOpen(true);
+                    }}
+                    className="cursor-pointer hover:opacity-80 transition-opacity"
+                    title="Click to view enlarged QR code"
+                  >
+                    <Image
+                      src={qrCodeUrl}
+                      alt="QR Code"
+                      width={73}
+                      height={73}
+                      className="rounded"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -282,6 +345,16 @@ export default function UserProfileInfoHeader({
           onCropComplete={handleCropComplete}
           onCancel={handleCropCancel}
           isUploading={isUploading}
+        />
+      )}
+
+      {/* QR Code Modal */}
+      {qrCodeUrl && (
+        <QRCodeModal
+          isOpen={isQRCodeModalOpen}
+          onClose={() => setIsQRCodeModalOpen(false)}
+          qrCodeUrl={qrCodeUrl}
+          alt="Profile QR Code"
         />
       )}
     </>

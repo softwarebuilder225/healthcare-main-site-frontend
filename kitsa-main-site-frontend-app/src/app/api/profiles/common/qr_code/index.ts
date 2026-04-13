@@ -70,3 +70,34 @@ export const getOrgQRRedirect = async (data: { org_uq_id: string }) => {
     }
   }
 };
+
+export const getUserQRRedirect = async (data: { user_uq_id: string }) => {
+  try {
+    const response = await apiClient.get(
+      `/profile/user/qru/${data.user_uq_id}`
+    );
+
+    // The proxy now handles redirects and returns JSON with redirect_url
+    if (response.data?.redirect_url) {
+      return {
+        status: "success",
+        redirect_url: response.data.redirect_url,
+        user_uq_id: data.user_uq_id,
+      };
+    }
+
+    if (response.data?.status === "success" && response.data?.redirect_url) {
+      return response.data;
+    }
+
+    throw new Error("No redirect URL found in response");
+  } catch (error: any) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while getting user QR redirect"
+      );
+    }
+  }
+};
