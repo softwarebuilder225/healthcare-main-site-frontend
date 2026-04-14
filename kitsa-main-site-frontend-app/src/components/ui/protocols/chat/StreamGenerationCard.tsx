@@ -131,8 +131,48 @@ interface Props {
   onAnswerSubmit?: (answers: Record<string, string>, mode: "free_text" | "confirm_reject") => void;
 }
 
-function StreamGenerationCard({ state, onDownload, onRetry }: Props) {
-  const { status, stages, progressPct, progressLabel, error, documentUrl, s3Key } = state;
+function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Props) {
+  const {
+    status,
+    stages,
+    progressPct,
+    progressLabel,
+    error,
+    documentUrl,
+    s3Key,
+    awaitingQuestions,
+    questionMode,
+  } = state;
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [isSubmittingAnswers, setIsSubmittingAnswers] = useState(false);
+
+  useEffect(() => {
+    if (status !== "awaiting_user") return;
+    setAnswers(
+      Object.fromEntries(
+        awaitingQuestions.map((q) => [
+          q,
+          questionMode === "confirm_reject" ? "confirm" : "",
+        ]),
+      ),
+    );
+    setIsSubmittingAnswers(false);
+  }, [status, awaitingQuestions, questionMode]);
+
+  const allAnswered =
+    awaitingQuestions.length > 0 &&
+    awaitingQuestions.every((q) => (answers[q] ?? "").trim() !== "");
+
+  const handleAnswerSubmit = async () => {
+    if (!onAnswerSubmit || !allAnswered || isSubmittingAnswers) return;
+    try {
+      setIsSubmittingAnswers(true);
+      await Promise.resolve(onAnswerSubmit(answers, questionMode));
+    } finally {
+      // Keep disabled only until generation status updates on the next WS event.
+      setIsSubmittingAnswers(false);
+    }
+  };
 
   // ── Derived header styles ─────────────────────────────────────────────────
   const headerColor =
@@ -194,6 +234,99 @@ function StreamGenerationCard({ state, onDownload, onRetry }: Props) {
           {stages.map((stage) => (
             <StageRow key={stage.key} stage={stage} />
           ))}
+        </div>
+      )}
+
+      {/* Awaiting user input (inline in message list, no modal) */}
+      {status === "awaiting_user" && awaitingQuestions.length > 0 && (
+        <div className="px-4 pb-4 pt-1">
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                className="text-amber-600"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+              <p className="text-xs font-semibold text-amber-800">
+                AI needs your input to continue
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {awaitingQuestions.map((question, idx) => (
+                <div key={`${question}-${idx}`}>
+                  <p className="text-xs text-amber-900 mb-1.5">
+                    <span className="font-medium mr-1">{idx + 1}.</span>
+                    {question}
+                  </p>
+                  {questionMode === "free_text" ? (
+                    <textarea
+                      value={answers[question] ?? ""}
+                      onChange={(e) =>
+                        setAnswers((prev) => ({
+                          ...prev,
+                          [question]: e.target.value,
+                        }))
+                      }
+                      rows={2}
+                      placeholder="Type your answer..."
+                      className="w-full rounded-md border border-amber-200 bg-white px-2.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 resize-none"
+                    />
+                  ) : (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAnswers((prev) => ({ ...prev, [question]: "confirm" }))
+                        }
+                        className={`px-3 py-1 rounded-md text-xs font-medium border transition-colors ${
+                          answers[question] === "confirm"
+                            ? "bg-green-600 text-white border-green-600"
+                            : "bg-white text-green-700 border-green-300 hover:bg-green-50"
+                        }`}
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAnswers((prev) => ({ ...prev, [question]: "reject" }))
+                        }
+                        className={`px-3 py-1 rounded-md text-xs font-medium border transition-colors ${
+                          answers[question] === "reject"
+                            ? "bg-red-600 text-white border-red-600"
+                            : "bg-white text-red-700 border-red-300 hover:bg-red-50"
+                        }`}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex justify-end">
+              <button
+                type="button"
+                onClick={handleAnswerSubmit}
+                disabled={!allAnswered || !onAnswerSubmit || isSubmittingAnswers}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-md text-xs font-medium transition-colors"
+              >
+                {isSubmittingAnswers ? (
+                  <span className="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : null}
+                Continue generation
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

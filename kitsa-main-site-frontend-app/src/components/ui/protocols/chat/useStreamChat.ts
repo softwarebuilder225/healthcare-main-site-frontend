@@ -150,7 +150,7 @@ export function useStreamChat({
   );
 
   // ── Stream buffering refs ────────────────────────────────────────────────────
-  // Accumulates THINKING_TEXT_MESSAGE_CONTENT deltas for the live thinking item
+  // Accumulates REASONING_TEXT_MESSAGE_CONTENT deltas for the live thinking item
   const thinkingBufferRef = useRef("");
   // Accumulates TOOL_CALL_ARGS deltas per tool-call id
   const toolQueryBufRef = useRef(new Map<string, string>());
@@ -266,9 +266,28 @@ export function useStreamChat({
       setItems((prev) => prev.filter((i) => i.kind !== "processing"));
     });
 
-    // ── Thinking — each THINKING block becomes its own sequential StreamItem ──
+    // ── Reasoning/Thinking — each block becomes a sequential StreamItem ─────────
+    const ensureStreamingThinkingItem = () => {
+      setItems((prev) => {
+        const base = prev.filter((i) => i.kind !== "processing");
+        const existingIdx = findLastIndex(
+          base,
+          (i) => i.kind === "thinking" && (i as any).isStreaming,
+        );
+        if (existingIdx >= 0) return base;
+        return [
+          ...base,
+          {
+            kind: "thinking" as const,
+            id: `think-live-${Date.now()}`,
+            content: "",
+            isStreaming: true,
+          },
+        ];
+      });
+    };
 
-    chatSub("THINKING_TEXT_MESSAGE_CONTENT", (data) => {
+    const handleReasoningContent = (data: any) => {
       setIsProcessing(true);
       thinkingBufferRef.current += data.delta || "";
       const currentText = thinkingBufferRef.current;
@@ -288,9 +307,9 @@ export function useStreamChat({
           { kind: "thinking" as const, id: `think-live-${Date.now()}`, content: currentText, isStreaming: true },
         ];
       });
-    });
+    };
 
-    chatSub("THINKING_END", () => {
+    const handleReasoningEnd = () => {
       thinkingBufferRef.current = "";
       // Finalize the current streaming thinking item
       setItems((prev) => {
@@ -300,7 +319,24 @@ export function useStreamChat({
         next[idx] = { ...(next[idx] as any), isStreaming: false };
         return next;
       });
-    });
+    };
+
+    const handleReasoningStart = () => {
+      setIsProcessing(true);
+      ensureStreamingThinkingItem();
+    };
+
+    // New backend event names (current)
+    chatSub("REASONING_START", handleReasoningStart);
+    chatSub("REASONING_MESSAGE_START", handleReasoningStart);
+    chatSub("REASONING_MESSAGE_CONTENT", handleReasoningContent);
+    chatSub("REASONING_MESSAGE_END", handleReasoningEnd);
+    chatSub("REASONING_END", handleReasoningEnd);
+    // Alternate backend naming seen in some environments
+    chatSub("REASONING_TEXT_MESSAGE_CONTENT", handleReasoningContent);
+    // Backward compatibility
+    chatSub("THINKING_TEXT_MESSAGE_CONTENT", handleReasoningContent);
+    chatSub("THINKING_END", handleReasoningEnd);
 
     // ── Tool calls — each TOOL_CALL becomes its own sequential StreamItem ──────
 

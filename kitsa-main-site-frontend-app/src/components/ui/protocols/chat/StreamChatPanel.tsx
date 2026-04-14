@@ -9,7 +9,6 @@ import {
 import { useStreamChat } from "@/components/ui/protocols/chat/useStreamChat";
 import { StreamMessageList } from "@/components/ui/protocols/chat/StreamMessageList";
 import StreamChatInput from "@/components/ui/protocols/chat/StreamChatInput";
-import StreamQuestionsModal from "@/components/ui/protocols/chat/StreamQuestionsModal";
 
 export interface StreamChatPanelProps {
   // ── WebSocket subscriptions ─────────────────────────────────────────────────
@@ -85,7 +84,7 @@ export interface StreamChatPanelProps {
  *
  * Handles two independent WS event streams via a single hook:
  *
- * 1. **Chat stream** — AG-UI protocol events (THINKING_*, TEXT_MESSAGE_*,
+ * 1. **Chat stream** — AG-UI protocol events (REASONING_* / THINKING_*,
  *    TOOL_CALL_*, done, status) rendered as collapsible thinking blocks,
  *    tool call pills, and markdown message bubbles.
  *
@@ -157,14 +156,6 @@ function StreamChatPanel({
     }
   };
 
-  const handleQuestionSubmit = (answers: Record<string, string>) => {
-    onGenerationAnswerSubmit?.(answers, generationState.questionMode);
-  };
-
-  const showQuestionsModal =
-    generationState.status === "awaiting_user" &&
-    generationState.awaitingQuestions.length > 0;
-
   return (
     <div className={`relative flex-1 flex flex-col h-full overflow-hidden bg-white ${className}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif' }}>
       {/* Mobile header bar — mirrors original ChatBox lg:hidden row */}
@@ -208,6 +199,7 @@ function StreamChatPanel({
         onFollowUpClick={handleFollowUp}
         onGenerationDownload={onGenerationDownload}
         onGenerationRetry={onGenerationRetry}
+        onGenerationAnswerSubmit={onGenerationAnswerSubmit}
         className={`flex-1 overflow-y-auto ${listClassName}`}
       />
 
@@ -223,15 +215,6 @@ function StreamChatPanel({
         prefillValue={inputPrefill}
       />
 
-      {/* Generation questions modal */}
-      {showQuestionsModal && (
-        <StreamQuestionsModal
-          questions={generationState.awaitingQuestions}
-          mode={generationState.questionMode}
-          onSubmit={handleQuestionSubmit}
-          onDismiss={() => onGenerationAnswerSubmit?.({}, generationState.questionMode)}
-        />
-      )}
     </div>
   );
 }

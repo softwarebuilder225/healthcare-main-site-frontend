@@ -35,6 +35,7 @@ export function StreamMessageList({
   onFollowUpClick,
   onGenerationDownload,
   onGenerationRetry,
+  onGenerationAnswerSubmit,
   className = "",
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -175,6 +176,7 @@ export function StreamMessageList({
                   state={generationState}
                   onDownload={onGenerationDownload}
                   onRetry={onGenerationRetry}
+                  onAnswerSubmit={onGenerationAnswerSubmit}
                 />
               );
 
