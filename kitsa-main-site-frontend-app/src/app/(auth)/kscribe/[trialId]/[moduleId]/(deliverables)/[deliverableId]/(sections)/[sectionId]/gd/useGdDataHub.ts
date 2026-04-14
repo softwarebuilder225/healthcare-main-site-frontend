@@ -3,23 +3,34 @@
 import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
-import { listDataHubItems, patchDataHubItem, addDataHubItem } from "@/app/api/my-trials/apb";
+import {
+  listDataHubItems,
+  patchDataHubItem,
+  addDataHubItem,
+} from "@/app/api/my-trials/apb";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
 import { showErrorToast } from "@/components/ui/Toast";
 
 import type { AutocompleteOption } from "@/types/pipelines";
-import { type HubRow, toHubRow } from "../../../dh/types";
+import { type HubRow, toHubRow } from "../../../../../dh/types";
 import type { AddTemplateEntry } from "./AddTemplateModal";
 
 /** Minimal shape for Data Hub list rows when merging (API items are untyped in ListDataHubItemsResult). */
 type DataHubListItem = { id: number } & Record<string, unknown>;
 
-export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deliverableId: number }) {
+export function useGdDataHub({
+  trialId,
+  deliverableId,
+}: {
+  trialId: number;
+  deliverableId: number;
+}) {
   const [docsRows, setDocsRows] = useState<HubRow[]>([]);
   const [templatesRows, setTemplatesRows] = useState<HubRow[]>([]);
   const [deliverableRows, setDeliverableRows] = useState<HubRow[]>([]);
-  const [tableLoading, setTableLoading] = useState(false);  const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
+  const [tableLoading, setTableLoading] = useState(false);
+  const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [showDocumentViewer, setShowDocumentViewer] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<{
     src: string;
@@ -31,8 +42,7 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
     page: 1,
     pageSize: 10,
     total: 0,
-    onPageChange: (page: number) =>
-      setDocsPagination((p) => ({ ...p, page })),
+    onPageChange: (page: number) => setDocsPagination((p) => ({ ...p, page })),
     onPageSizeChange: (pageSize: number) =>
       setDocsPagination((p) => ({ ...p, pageSize })),
   });
@@ -156,7 +166,10 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
         systemResp?.total_items ?? systemResp?.total ?? systemItems.length;
 
       setTemplatesRows(merged.map((it) => toHubRow(it, [])));
-      setTemplatesPagination((p) => ({ ...p, total: kitsaTotal + systemTotal }));
+      setTemplatesPagination((p) => ({
+        ...p,
+        total: kitsaTotal + systemTotal,
+      }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch templates");
       setTemplatesRows([]);
@@ -193,7 +206,9 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
 
   // ── Add template save ──
   const handleAddTemplateSave = async (entries: AddTemplateEntry[]) => {
-    const valid = entries.filter((e) => e.file && e.title.trim() && e.category && e.source);
+    const valid = entries.filter(
+      (e) => e.file && e.title.trim() && e.category && e.source,
+    );
     if (!valid.length) return;
 
     await Promise.allSettled(
@@ -212,8 +227,8 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
             ? entry.file!.type.split("/").pop()
             : undefined,
           mime_type: entry.file!.type || undefined,
-        })
-      )
+        }),
+      ),
     );
 
     // Refresh templates table after upload
@@ -224,12 +239,12 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
   const handleTagsSave = async (
     row: HubRow,
     tags: string[],
-    setRows: Dispatch<SetStateAction<HubRow[]>>
+    setRows: Dispatch<SetStateAction<HubRow[]>>,
   ) => {
     try {
       await patchDataHubItem(row.id, { tags });
       setRows((prev) =>
-        prev.map((r) => (r.id === row.id ? { ...r, tags } : r))
+        prev.map((r) => (r.id === row.id ? { ...r, tags } : r)),
       );
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save tags");
@@ -240,12 +255,12 @@ export function useGdDataHub({ trialId, deliverableId }: { trialId: number; deli
   const handleNotesSave = async (
     row: HubRow,
     notes: string,
-    setRows: Dispatch<SetStateAction<HubRow[]>>
+    setRows: Dispatch<SetStateAction<HubRow[]>>,
   ) => {
     try {
       await patchDataHubItem(row.id, { notes });
       setRows((prev) =>
-        prev.map((r) => (r.id === row.id ? { ...r, notes } : r))
+        prev.map((r) => (r.id === row.id ? { ...r, notes } : r)),
       );
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save notes");
