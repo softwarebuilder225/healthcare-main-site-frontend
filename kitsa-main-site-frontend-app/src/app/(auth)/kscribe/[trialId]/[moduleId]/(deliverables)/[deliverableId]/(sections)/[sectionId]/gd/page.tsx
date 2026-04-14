@@ -5,19 +5,28 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import DocumentViewer from "@/components/ui/DocumentViewer";
+import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import StreamChatPanel from "@/components/ui/protocols/chat/StreamChatPanel";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { MenuOutlined } from "@ant-design/icons";
 
-import { enterProtocolSectionChat, myTrialsDetail } from "@/app/api/my-protocols";
+import {
+  enterProtocolSectionChat,
+  filterProtocolSectionChatHistory,
+  getProtocolConverstion,
+  myTrialsDetail,
+  startNewChat,
+  deleteConversation,
+} from "@/app/api/my-protocols";
 import { listDataHubItems, getKnowledgeBaseList } from "@/app/api/my-trials/apb";
 import { getKScribeDeliverables } from "@/app/api/kscribe";
 
 import type { ResourceItem } from "@/types/chat-resources";
 import type { MyTrial } from "@/types/my-trials";
-import type { Conversation } from "@/types/protocol-agent";
+import type { Conversation, ConversationHistoryItem } from "@/types/protocol-agent";
 import type { InitialMessage } from "@/components/ui/protocols/chat/StreamTypes";
 
 const KB_SOURCE_TYPE_LABELS: Record<string, string> = {
@@ -77,6 +86,11 @@ export default function KScribeGenerateDocumentPage({
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSidebarTarget, setMobileSidebarTarget] = useState<"left" | "right" | null>(null);
+  const [showStartModal, setShowStartModal] = useState(false);
+  const [newChatCreating, setNewChatCreating] = useState(false);
+  const [showDeleteConversationModal, setShowDeleteConversationModal] = useState(false);
+  const [conversationToDelete, setConversationToDelete] = useState<ConversationHistoryItem | null>(null);
+  const [deleteConversationLoading, setDeleteConversationLoading] = useState(false);
 
   // Modal states
   const [showDocViewerModal, setShowDocViewerModal] = useState(false);
@@ -89,6 +103,8 @@ export default function KScribeGenerateDocumentPage({
   // Generation orchestrator chat
   const [chatEnterLoading, setChatEnterLoading] = useState(true);
   const [chatEnterError, setChatEnterError] = useState<string | null>(null);
+  const [conversationsLoading, setConversationsLoading] = useState(true);
+  const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
   const [currentConversation, setCurrentConversation] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
 
@@ -241,20 +257,53 @@ export default function KScribeGenerateDocumentPage({
     };
   }, [trialId, moduleId, deliverableId]);
 
-  const fetchGenerationConversation = useCallback(async () => {
+  const fetchConversation = useCallback(async (conversationId: number) => {
     setChatEnterLoading(true);
     setChatEnterError(null);
     try {
-      const conversationResponse = await enterProtocolSectionChat({
-        deliverable_id: deliverableId,
-        section_id: sectionId,
-      });
+      const conversation = await getProtocolConverstion(deliverableId, conversationId);
+      setCurrentConversation(conversation ?? null);
+      setMessages(Array.isArray(conversation?.messages) ? conversation.messages : []);
+    } catch (err: any) {
+      setChatEnterError(err?.message || "Failed to load conversation.");
+    } finally {
+      setChatEnterLoading(false);
+    }
+  }, [deliverableId]);
+
+  const fetchGenerationConversation = useCallback(async () => {
+    setChatEnterLoading(true);
+    setConversationsLoading(true);
+    setChatEnterError(null);
+    try {
+      const [conversationResponse, historyData] = await Promise.all([
+        enterProtocolSectionChat({
+          deliverable_id: deliverableId,
+          section_id: sectionId,
+        }),
+        filterProtocolSectionChatHistory({
+          deliverable_id: deliverableId,
+          section_id: sectionId,
+        }),
+      ]);
       const normalized = normalizeConversationResponse(conversationResponse);
       if (!normalized?.conversation_id) {
         setChatEnterError("Invalid conversation response from server.");
         setCurrentConversation(null);
         setMessages([]);
         return;
+      }
+      if (Array.isArray(historyData) && historyData.length > 0) {
+        setHistory(historyData);
+      } else {
+        setHistory([
+          {
+            conversation_id: normalized.conversation_id,
+            title: normalized.title || "New Chat",
+            last_updated: new Date().toISOString(),
+            message_count: normalized.message_count ?? 0,
+          },
+        ]);
       }
       setCurrentConversation(normalized);
       setMessages(Array.isArray(normalized.messages) ? normalized.messages : []);
@@ -263,6 +312,7 @@ export default function KScribeGenerateDocumentPage({
       setCurrentConversation(null);
       setMessages([]);
     } finally {
+      setConversationsLoading(false);
       setChatEnterLoading(false);
     }
   }, [deliverableId, sectionId, normalizeConversationResponse]);
@@ -270,6 +320,67 @@ export default function KScribeGenerateDocumentPage({
   useEffect(() => {
     void fetchGenerationConversation();
   }, [fetchGenerationConversation]);
+
+  const handleHistoryClick = useCallback((conversation: ConversationHistoryItem) => {
+    if (!currentConversation || currentConversation.conversation_id !== conversation.conversation_id) {
+      void fetchConversation(conversation.conversation_id);
+    }
+  }, [currentConversation, fetchConversation]);
+
+  const handleNewChat = useCallback(async () => {
+    setNewChatCreating(true);
+    try {
+      const conversation = await startNewChat({
+        deliverable_id: deliverableId,
+        section_id: sectionId,
+        force_new: true,
+        message_limit: 50,
+      });
+      if (!conversation?.conversation_id) return;
+
+      const newHistoryItem: ConversationHistoryItem = {
+        conversation_id: conversation.conversation_id,
+        title: conversation.title || "New Chat",
+        message_count: conversation.message_count ?? 0,
+        last_updated: new Date().toISOString(),
+      };
+      setHistory((prev) => [newHistoryItem, ...prev.filter((h) => h.conversation_id !== newHistoryItem.conversation_id)]);
+      setCurrentConversation(conversation);
+      setMessages(Array.isArray(conversation.messages) ? conversation.messages : []);
+      setShowStartModal(false);
+      setChatEnterError(null);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to start new conversation.");
+    } finally {
+      setNewChatCreating(false);
+    }
+  }, [deliverableId, sectionId]);
+
+  const handleDeleteConversationClick = useCallback((conversation: ConversationHistoryItem) => {
+    setConversationToDelete(conversation);
+    setShowDeleteConversationModal(true);
+  }, []);
+
+  const handleDeleteConversation = useCallback(async () => {
+    if (!conversationToDelete) return;
+    setDeleteConversationLoading(true);
+    try {
+      await deleteConversation(deliverableId, conversationToDelete.conversation_id);
+      setHistory((prev) =>
+        prev.filter((conv) => conv.conversation_id !== conversationToDelete.conversation_id),
+      );
+      if (currentConversation?.conversation_id === conversationToDelete.conversation_id) {
+        setCurrentConversation(null);
+        setMessages([]);
+      }
+      setShowDeleteConversationModal(false);
+      setConversationToDelete(null);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to delete conversation.");
+    } finally {
+      setDeleteConversationLoading(false);
+    }
+  }, [conversationToDelete, currentConversation?.conversation_id, deliverableId]);
 
   const initialMessagesForPanel = useMemo((): InitialMessage[] => {
     const mapped = (messages as any[]).map(
@@ -337,18 +448,21 @@ export default function KScribeGenerateDocumentPage({
             />
           )}
 
-          {/* Left Sidebar — resources only, no conversations */}
+          {/* Left Sidebar — resources + conversations */}
           <ChatLeftSideBar
             leftSidebarCollapsed={leftSidebarCollapsed}
             mobileMenuOpen={mobileMenuOpen}
             mobileSidebarTarget={mobileSidebarTarget}
             setLeftSidebarCollapsed={setLeftSidebarCollapsed}
             setMobileMenuOpen={handleCloseMobileMenu}
-            conversations={[]}
-            onSelectConversation={() => { }}
-            onDeleteConversation={() => { }}
+            setShowStartModal={setShowStartModal}
+            conversations={history}
+            onSelectConversation={handleHistoryClick}
+            onDeleteConversation={handleDeleteConversationClick}
+            currentConversationId={currentConversation?.conversation_id}
             showApprovalContent={() => { }}
             layoutMode="chatOnly"
+            loading={conversationsLoading}
             datahubItems={datahubResources}
             kbItems={kbResources}
             resourcesLoading={resourcesLoading}
@@ -441,6 +555,33 @@ export default function KScribeGenerateDocumentPage({
           )}
         </div>
       </Modal>
+
+      <NewChatModal
+        isOpen={showStartModal}
+        loading={newChatCreating}
+        onClose={() => setShowStartModal(false)}
+        onCreate={handleNewChat}
+      />
+
+      <ConfirmModal
+        isOpen={showDeleteConversationModal}
+        onClose={() => {
+          setShowDeleteConversationModal(false);
+          setConversationToDelete(null);
+        }}
+        loading={deleteConversationLoading}
+        title="Delete Conversation"
+        description={
+          <>
+            Are you sure you want to delete{" "}
+            <span className="font-bold">
+              {conversationToDelete?.title || "this conversation"}
+            </span>
+            ? This action cannot be undone.
+          </>
+        }
+        onConfirm={handleDeleteConversation}
+      />
     </div>
   );
 }
