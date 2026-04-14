@@ -40,10 +40,9 @@ export default function MyTrialDeliverableSectionsPage() {
   const [currentDeliverable, setCurrentDeliverable] = useState<any>(null);
   /** Virtual section_uq_id flags that gate Generate / Validate actions for this deliverable. */
   const [genSections, setGenSections] = useState<{
-    new: boolean;
-    existing: boolean;
+    generateDocument: boolean;
     validator: boolean;
-  }>({ new: false, existing: false, validator: false });
+  }>({ generateDocument: false, validator: false });
   const [validatorSectionId, setValidatorSectionId] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
@@ -272,16 +271,13 @@ export default function MyTrialDeliverableSectionsPage() {
 
       setSections(mappedSections);
 
-      const hasNew = responseData?.virtual?.some(
-        (s: any) => s.section_uq_id === "kscribe_generate_new_documents"
-      ) ?? false;
-      const hasExisting = responseData?.virtual?.some(
-        (s: any) => s.section_uq_id === "kscribe_generate_existing_documents"
+      const hasGenerateDocument = responseData?.virtual?.some(
+        (s: any) => s.section_uq_id === "kscribe_generate_document_orchestrator"
       ) ?? false;
       const hasValidator = responseData?.virtual?.some(
         (s: any) => s.section_uq_id === "kscribe_validator_orchestrator"
       ) ?? false;
-      setGenSections({ new: hasNew, existing: hasExisting, validator: hasValidator });
+      setGenSections({ generateDocument: hasGenerateDocument, validator: hasValidator });
       const validatorSection = responseData?.virtual?.find(
         (s: any) => s.section_uq_id === "kscribe_validator_orchestrator"
       );
@@ -387,7 +383,7 @@ export default function MyTrialDeliverableSectionsPage() {
                 }}
               />
             )}
-            {(genSections.new || genSections.existing) && (
+            {genSections.generateDocument && (
               <Button
                 variant="primary"
                 title="Generate Document"
