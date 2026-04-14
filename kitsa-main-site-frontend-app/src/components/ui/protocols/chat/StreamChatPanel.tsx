@@ -85,7 +85,7 @@ export interface StreamChatPanelProps {
  *
  * Handles two independent WS event streams via a single hook:
  *
- * 1. **Chat stream** — AG-UI protocol events (THINKING_*, TEXT_MESSAGE_*,
+ * 1. **Chat stream** — AG-UI protocol events (REASONING_* / THINKING_*,
  *    TOOL_CALL_*, done, status) rendered as collapsible thinking blocks,
  *    tool call pills, and markdown message bubbles.
  *
