@@ -267,6 +267,26 @@ export function useStreamChat({
     });
 
     // ── Reasoning/Thinking — each block becomes a sequential StreamItem ─────────
+    const ensureStreamingThinkingItem = () => {
+      setItems((prev) => {
+        const base = prev.filter((i) => i.kind !== "processing");
+        const existingIdx = findLastIndex(
+          base,
+          (i) => i.kind === "thinking" && (i as any).isStreaming,
+        );
+        if (existingIdx >= 0) return base;
+        return [
+          ...base,
+          {
+            kind: "thinking" as const,
+            id: `think-live-${Date.now()}`,
+            content: "",
+            isStreaming: true,
+          },
+        ];
+      });
+    };
+
     const handleReasoningContent = (data: any) => {
       setIsProcessing(true);
       thinkingBufferRef.current += data.delta || "";
@@ -301,9 +321,19 @@ export function useStreamChat({
       });
     };
 
-    // New backend event names
-    chatSub("REASONING_TEXT_MESSAGE_CONTENT", handleReasoningContent);
+    const handleReasoningStart = () => {
+      setIsProcessing(true);
+      ensureStreamingThinkingItem();
+    };
+
+    // New backend event names (current)
+    chatSub("REASONING_START", handleReasoningStart);
+    chatSub("REASONING_MESSAGE_START", handleReasoningStart);
+    chatSub("REASONING_MESSAGE_CONTENT", handleReasoningContent);
+    chatSub("REASONING_MESSAGE_END", handleReasoningEnd);
     chatSub("REASONING_END", handleReasoningEnd);
+    // Alternate backend naming seen in some environments
+    chatSub("REASONING_TEXT_MESSAGE_CONTENT", handleReasoningContent);
     // Backward compatibility
     chatSub("THINKING_TEXT_MESSAGE_CONTENT", handleReasoningContent);
     chatSub("THINKING_END", handleReasoningEnd);
