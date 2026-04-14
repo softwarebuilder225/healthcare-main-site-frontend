@@ -21,7 +21,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/Card";
-import MoreButton from "./MoreButton";
+import MoreButton from "../shared/MoreButton";
 
 interface RegionData {
   region: string;
@@ -130,11 +130,10 @@ const InsightsPost = ({
           {insight.regions.map((region, index) => (
             <div
               key={region.region}
-              className={`p-3 rounded-lg border ${
-                index === 0
+              className={`p-3 rounded-lg border ${index === 0
                   ? "bg-blue-50 border-blue-200"
                   : "bg-gray-50 border-gray-200"
-              }`}
+                }`}
             >
               <div className="flex items-center gap-1.5 mb-2">
                 <MapPin className="w-3.5 h-3.5 text-blue-600" />
@@ -244,3 +243,50 @@ const InsightsPost = ({
 };
 
 export default InsightsPost;
+
+// ── Sample data for component previews ───────────────────────────────────────
+export const sampleInsightsPost = {
+  source: {
+    name: "Kitsa Insights",
+    logo: undefined,
+    verified: true,
+    color: "#EFF6FF",
+  },
+  insight: {
+    title: "Global Site Availability Q1 2026",
+    subtitle: "Oncology trials face site shortage in APAC region",
+    description:
+      "Our latest analysis of 2,400 active clinical trial sites reveals significant regional disparities in site availability for oncology studies. North America maintains strong capacity while Asia-Pacific shows a 23% deficit.",
+    category: "Site Intelligence",
+    regions: [
+      {
+        region: "North America",
+        population: "340M",
+        growthRate: "+4.2%",
+        sitesAvailable: 847,
+      },
+      {
+        region: "Europe",
+        population: "450M",
+        growthRate: "+1.8%",
+        sitesAvailable: 612,
+      },
+      {
+        region: "Asia Pacific",
+        population: "2.1B",
+        growthRate: "-2.3%",
+        sitesAvailable: 389,
+      },
+      {
+        region: "Latin America",
+        population: "650M",
+        growthRate: "+6.1%",
+        sitesAvailable: 201,
+      },
+    ],
+    keyTakeaway:
+      "Sponsors targeting APAC enrollment should plan for 30–45% longer startup timelines and consider site feasibility assessments 6+ months ahead of activation.",
+  },
+  engagement: { likes: 94, comments: 18, reposts: 41, saves: 55 },
+  postedAt: "1d ago",
+};

@@ -1,6 +1,6 @@
 "use client";
 
-import DynamicPostCard from "./template-engine/DynamicPostCard";
+import DynamicPostCard from "../template-engine/DynamicPostCard";
 import type { StructuredPostV2 } from "@/types/post-template";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

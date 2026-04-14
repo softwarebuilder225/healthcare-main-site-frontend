@@ -1,12 +1,16 @@
 "use client";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 
-import CreatePostBox from "@/components/ui/trial-watch/CreatePost";
-import TrialPost from "@/components/ui/trial-watch/TrialPost";
-import SitePost from "@/components/ui/trial-watch/SitePost";
-import ResearchPost from "@/components/ui/trial-watch/ResearchPost";
-import InsightsPost from "@/components/ui/trial-watch/InsightsPost";
-import GeneralPost from "@/components/ui/trial-watch/GeneralPost";
+import CreatePostBox from "@/components/ui/trial-watch/compose/CreatePost";
+// import TrialPost from "@/components/ui/trial-watch/feed/TrialPost";
+// import SitePost from "@/components/ui/trial-watch/feed/SitePost";
+// import ResearchPost from "@/components/ui/trial-watch/feed/ResearchPost";
+// import InsightsPost from "@/components/ui/trial-watch/feed/InsightsPost";
+// import { sampleTrialPost } from "@/components/ui/trial-watch/feed/TrialPost";
+// import { sampleSitePost } from "@/components/ui/trial-watch/feed/SitePost";
+// import { sampleResearchPost } from "@/components/ui/trial-watch/feed/ResearchPost";
+// import { sampleInsightsPost } from "@/components/ui/trial-watch/feed/InsightsPost";
+import GeneralPost from "@/components/ui/trial-watch/feed/GeneralPost";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { getFeed } from "@/app/api/social/posts/feed";
 import { getEngagementStatus } from "@/app/api/social/posts/engagement";
@@ -17,125 +21,6 @@ import {
 import { useSocialFeed } from "@/hooks/socialSocketProvider";
 import Button from "@/components/ui/Button";
 import { SocialPost } from "@/types/social";
-
-// ── Sample data for component previews ───────────────────────────────────────
-const sampleTrialPost = {
-  author: {
-    entity_type: "ORG",
-    entity_id: 1,
-    name: "Roche",
-    username_or_slug: "roche",
-    profile_photo_url: null,
-    verified: true,
-  },
-  post_id: 1,
-  post_uq_id: "preview-trial-1",
-  post_type: "TRIAL",
-  created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-  title: "Phase III Study of Novel JAK Inhibitor in Rheumatoid Arthritis",
-  indication: "Rheumatoid Arthritis",
-  content:
-    "<p>Seeking qualified clinical research sites for a pivotal Phase III randomized, double-blind, placebo-controlled study evaluating the efficacy and safety of RO-7382 in patients with moderate-to-severe active rheumatoid arthritis who have had an inadequate response to methotrexate.</p>",
-  tags: ["Phase III", "Oncology", "Randomized"],
-  visibility: "PUBLIC",
-  regions: ["North America", "Europe", "Asia Pacific"],
-  statistics: {
-    targetEnrollment: 1200,
-    startDate: "Q3 2026",
-    studyDuration: "24 months",
-    siteCompensation: "$3,500 / patient",
-  },
-  engagement: { likes: 47, comments: 12, reposts: 8, saves: 23 },
-};
-
-const sampleSitePost = {
-  organization: {
-    name: "Meridian Clinical Research",
-    logo: undefined,
-    verified: true,
-    color: "#EFF6FF",
-    location: "Omaha, NE · 12 locations",
-  },
-  site: {
-    headline: "Expanding Phase I–IV Capacity Across the Midwest",
-    description:
-      "Meridian Clinical Research is a multi-site CRO with over 20 years of experience conducting Phase I–IV trials. We specialize in rapid patient recruitment, with a database of 85,000+ pre-screened volunteers.",
-    capabilities: ["Phase I–IV", "Biologics", "Rare Disease", "Pediatric"],
-    therapeuticAreas: ["Oncology", "Immunology", "CNS", "Cardiovascular"],
-    metrics: [
-      { label: "Active Studies", value: "42" },
-      { label: "Enrolled Patients", value: "8.4K" },
-      { label: "Avg Screen Fail", value: "18%" },
-    ],
-    callToAction: "Looking to partner on upcoming trials in your portfolio?",
-  },
-  engagement: { likes: 31, comments: 7, reposts: 5, saves: 14 },
-  postedAt: "3h ago",
-};
-
-const sampleResearchPost = {
-  source: { name: "NEJM", type: "Journal", color: "#FEF3C7" },
-  article: {
-    title:
-      "Efficacy of CAR-T Cell Therapy in Relapsed/Refractory B-Cell Lymphoma: 3-Year Follow-Up",
-    authors: ["Smith J.", "Patel R.", "Chen W.", "Kumar A."],
-    journal: "New England Journal of Medicine",
-    publishedDate: "March 28, 2026",
-    abstract:
-      "In this 3-year follow-up of a multicenter Phase II trial, CD19-directed CAR-T cell therapy demonstrated durable responses in patients with relapsed or refractory large B-cell lymphoma. Overall survival at 36 months was 52.3%, with complete response maintained in 40% of patients.",
-    doi: "10.1056/NEJMoa2026001",
-    tags: ["CAR-T", "Lymphoma", "Immunotherapy", "Phase II"],
-    imageUrl: undefined,
-  },
-  engagement: { likes: 128, comments: 34, reposts: 67, saves: 89 },
-  postedAt: "5h ago",
-};
-
-const sampleInsightsPost = {
-  source: {
-    name: "Kitsa Insights",
-    logo: undefined,
-    verified: true,
-    color: "#EFF6FF",
-  },
-  insight: {
-    title: "Global Site Availability Q1 2026",
-    subtitle: "Oncology trials face site shortage in APAC region",
-    description:
-      "Our latest analysis of 2,400 active clinical trial sites reveals significant regional disparities in site availability for oncology studies. North America maintains strong capacity while Asia-Pacific shows a 23% deficit.",
-    category: "Site Intelligence",
-    regions: [
-      {
-        region: "North America",
-        population: "340M",
-        growthRate: "+4.2%",
-        sitesAvailable: 847,
-      },
-      {
-        region: "Europe",
-        population: "450M",
-        growthRate: "+1.8%",
-        sitesAvailable: 612,
-      },
-      {
-        region: "Asia Pacific",
-        population: "2.1B",
-        growthRate: "-2.3%",
-        sitesAvailable: 389,
-      },
-      {
-        region: "Latin America",
-        population: "650M",
-        growthRate: "+6.1%",
-        sitesAvailable: 201,
-      },
-    ],
-    keyTakeaway:
-      "Sponsors targeting APAC enrollment should plan for 30–45% longer startup timelines and consider site feasibility assessments 6+ months ahead of activation.",
-  },
-  engagement: { likes: 94, comments: 18, reposts: 41, saves: 55 },
-  postedAt: "1d ago",
-};
 
 const PREVIEW_TABS = [
   { key: "trial", label: "Trial Announcement" },
@@ -157,8 +42,8 @@ export default function TrialWatchPage() {
   const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(
     null
   );
-  const [showPreview, setShowPreview] = useState(false);
-  const [activePreviewTab, setActivePreviewTab] = useState<PreviewTab>("trial");
+  // const [showPreview, setShowPreview] = useState(false);
+  // const [activePreviewTab, setActivePreviewTab] = useState<PreviewTab>("trial");
   const latestPostTimestampRef = useRef<string | null>(null); // Ref to avoid stale closure
   const observerTarget = useRef<HTMLDivElement>(null);
   const feedContainerRef = useRef<HTMLDivElement>(null);

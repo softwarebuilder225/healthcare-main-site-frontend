@@ -9,7 +9,7 @@ export const TRIAL_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
   description: "Announce a clinical trial with key study details",
   icon: "FlaskConical",
   is_system: true,
-  is_active: true,
+  is_public: true,
   blocks: [
     {
       id: "ta_tags",
@@ -113,11 +113,11 @@ export const TRIAL_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
         groupLabel: "Target Regions",
         icon: "MapPin",
         presetOptions: [
-          "North America",
-          "Western Europe",
-          "Asia Pacific",
-          "Latin America",
-          "Middle East & Africa",
+          { label: "North America" },
+          { label: "Western Europe" },
+          { label: "Asia Pacific" },
+          { label: "Latin America" },
+          { label: "Middle East & Africa" },
         ],
         allowCreate: true,
       },
@@ -132,7 +132,7 @@ export const KITSA_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
   description: "Share market intelligence and data-driven insights",
   icon: "Megaphone",
   is_system: true,
-  is_active: true,
+  is_public: true,
   blocks: [
     {
       id: "ka_category",
@@ -222,7 +222,7 @@ export const SITE_PROFILE_TEMPLATE: PostTemplate = {
   description: "Showcase a research site's capabilities and track record",
   icon: "Building2",
   is_system: true,
-  is_active: true,
+  is_public: true,
   blocks: [
     {
       id: "sp_title",
@@ -289,12 +289,12 @@ export const SITE_PROFILE_TEMPLATE: PostTemplate = {
         groupLabel: "Key Capabilities",
         icon: "Award",
         presetOptions: [
-          "24/7 Patient Monitoring",
-          "On-site Infusion Center",
-          "Central Lab Integration",
-          "EDC Experienced",
-          "Diverse Patient Population",
-          "Rapid IRB Approval",
+          { label: "24/7 Patient Monitoring" },
+          { label: "On-site Infusion Center" },
+          { label: "Central Lab Integration" },
+          { label: "EDC Experienced" },
+          { label: "Diverse Patient Population" },
+          { label: "Rapid IRB Approval" },
         ],
         allowCreate: true,
       },
@@ -310,12 +310,12 @@ export const SITE_PROFILE_TEMPLATE: PostTemplate = {
         groupLabel: "Therapeutic Focus",
         icon: "Target",
         presetOptions: [
-          "Oncology",
-          "Immunology",
-          "Hematology",
-          "Rare Diseases",
-          "Neurology",
-          "Cardiology",
+          { label: "Oncology" },
+          { label: "Immunology" },
+          { label: "Hematology" },
+          { label: "Rare Diseases" },
+          { label: "Neurology" },
+          { label: "Cardiology" },
         ],
         allowCreate: true,
       },
@@ -344,7 +344,7 @@ export const RESEARCH_PAPER_TEMPLATE: PostTemplate = {
   description: "Share a peer-reviewed publication or journal article",
   icon: "BookOpen",
   is_system: true,
-  is_active: true,
+  is_public: true,
   blocks: [
     {
       id: "rp_title",

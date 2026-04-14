@@ -10,6 +10,8 @@ import {
   Plus,
   Copy,
   Trash2,
+  Eye,
+  Edit2,
 } from "lucide-react";
 import { renderAsync } from "docx-preview";
 import Modal from "@/components/ui/Modal";
@@ -18,7 +20,9 @@ import RichTextEditor from "@/components/ui/RichTextEditor";
 import { editPost, MediaItem } from "@/app/api/social/posts/write";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import DynamicPostForm from "./template-engine/DynamicPostForm";
+import { useAuth } from "@/components/contexts/AuthContext";
+import DynamicPostForm from "../template-engine/DynamicPostForm";
+import DynamicPostCard from "../template-engine/DynamicPostCard";
 import type {
   PostTemplate,
   PostBlockValue,
@@ -247,6 +251,8 @@ const EditPostModal = ({
   const [template] = useState<PostTemplate | null>(resolveTemplate);
   const isGeneral = template === null;
 
+  const { user } = useAuth();
+
   const [content, setContent] = useState(() => normalizeToHtml(initialContent));
   const [blockValues, setBlockValues] = useState<Record<string, PostBlockValue>>(() =>
     resolveBlockValues(template)
@@ -263,6 +269,7 @@ const EditPostModal = ({
   const [step, setStep] = useState<"compose" | "media">("compose");
   const [stagedItems, setStagedItems] = useState<StagedItem[]>([]);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
+  const [showPreview, setShowPreview] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -286,6 +293,7 @@ const EditPostModal = ({
     setStep("compose");
     setStagedItems([]);
     setSelectedMediaIndex(0);
+    setShowPreview(false);
 
     const tmpl = resolveTemplate();
     setBlockValues(resolveBlockValues(tmpl));
@@ -478,7 +486,7 @@ const EditPostModal = ({
         postMetadata = {
           __kitsa_structured__: true,
           version: 2,
-          template_slug: template.slug,
+          template_slug: template.slug ?? "",
           template_snapshot: template,
           block_values: blockValues,
         };
@@ -612,102 +620,176 @@ const EditPostModal = ({
           </div>
         }
       >
-        <div className="space-y-4 p-2">
-          {/* Form Body — editor scrolls internally, modal itself stays still */}
-          <div className="px-1 pb-4 max-h-[45vh] overflow-y-auto">
-            {isGeneral && (
-              <RichTextEditor
-                value={content}
-                onChange={(html) => setContent(html)}
-                placeholder="What's on your mind?"
-                maxLength={10000}
-                showCounter
-                disabled={isSubmitting}
-              />
-            )}
-            {template && (
-              <DynamicPostForm
-                template={template}
-                values={blockValues}
-                onChange={setBlockValues}
-                disabled={isSubmitting}
-              />
-            )}
+        <div className="p-2">
+          {/* ── Edit / Preview tabs ── */}
+          <div className="flex rounded-lg border border-gray-200 overflow-hidden text-sm mb-4">
+            <button
+              type="button"
+              onClick={() => setShowPreview(false)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium transition-colors ${!showPreview ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:bg-gray-50"
+                }`}
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPreview(true)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium border-l border-gray-200 transition-colors ${showPreview ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:bg-gray-50"
+                }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              Preview
+            </button>
           </div>
 
-          {/* Combined media grid — shows existing + new, opens Editor to manage */}
-          {(existingMedia.length > 0 || newMediaFiles.length > 0) && (
-            <div className="relative px-1">
-              {/* Edit overlay button */}
-              <div className="absolute top-0 right-1 z-10 flex items-center gap-1">
-                <button
-                  type="button"
-                  title="Edit media"
-                  onClick={openMediaStep}
-                  disabled={isSubmitting}
-                  className="h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 disabled:opacity-40 transition-colors"
-                >
-                  <Pencil className="w-3 h-3" />
-                </button>
+          {/* ── Edit mode ── */}
+          {!showPreview && (
+            <div>
+              {/* Form Body — editor scrolls internally, modal itself stays still */}
+              <div className="px-1 pb-4 max-h-[45vh] overflow-y-auto">
+                {isGeneral && (
+                  <RichTextEditor
+                    value={content}
+                    onChange={(html) => setContent(html)}
+                    placeholder="What's on your mind?"
+                    maxLength={10000}
+                    showCounter
+                    disabled={isSubmitting}
+                  />
+                )}
+                {template && (
+                  <DynamicPostForm
+                    template={template}
+                    values={blockValues}
+                    onChange={setBlockValues}
+                    disabled={isSubmitting}
+                  />
+                )}
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-1">
-                {/* Existing media thumbnails */}
-                {existingMedia.map((m, i) => {
-                  const total = existingMedia.length + newMediaFiles.length;
-                  return (
-                    <div
-                      key={`ex-${m.media_id}`}
-                      className="relative w-20 h-20 rounded-lg border border-gray-200 bg-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"
+              {/* Combined media grid — shows existing + new, opens Editor to manage */}
+              {(existingMedia.length > 0 || newMediaFiles.length > 0) && (
+                <div className="relative px-1">
+                  {/* Edit overlay button */}
+                  <div className="absolute top-0 right-1 z-10 flex items-center gap-1">
+                    <button
+                      type="button"
+                      title="Edit media"
+                      onClick={openMediaStep}
+                      disabled={isSubmitting}
+                      className="h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 disabled:opacity-40 transition-colors"
                     >
-                      {m.media_type === "video" ? (
-                        <video src={m.media_url} className="w-full h-full object-contain" />
-                      ) : m.media_type === "image" ? (
-                        <img src={m.media_url} alt={m.alt_text || ""} className="w-full h-full object-contain" />
-                      ) : (
-                        <div className="flex flex-col items-center gap-1 p-1">
-                          <FileText className="w-5 h-5 text-gray-400" />
-                          <span className="text-[10px] text-gray-500 text-center leading-tight line-clamp-2">{m.media_type.toUpperCase()}</span>
-                        </div>
-                      )}
-                      {i === 3 && total > 4 && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                          <span className="text-white text-sm font-bold">+{total - 4}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                  </div>
 
-                {/* New media thumbnails (only shown if not already hidden by +N) */}
-                {existingMedia.length < 4 && newMediaPreviews.map((preview, i) => {
-                  const total = existingMedia.length + newMediaFiles.length;
-                  const globalIdx = existingMedia.length + i;
-                  return (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {/* Existing media thumbnails */}
+                    {existingMedia.map((m, i) => {
+                      const total = existingMedia.length + newMediaFiles.length;
+                      return (
+                        <div
+                          key={`ex-${m.media_id}`}
+                          className="relative w-20 h-20 rounded-lg border border-gray-200 bg-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"
+                        >
+                          {m.media_type === "video" ? (
+                            <video src={m.media_url} className="w-full h-full object-contain" />
+                          ) : m.media_type === "image" ? (
+                            <img src={m.media_url} alt={m.alt_text || ""} className="w-full h-full object-contain" />
+                          ) : (
+                            <div className="flex flex-col items-center gap-1 p-1">
+                              <FileText className="w-5 h-5 text-gray-400" />
+                              <span className="text-[10px] text-gray-500 text-center leading-tight line-clamp-2">{m.media_type.toUpperCase()}</span>
+                            </div>
+                          )}
+                          {i === 3 && total > 4 && (
+                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                              <span className="text-white text-sm font-bold">+{total - 4}</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {/* New media thumbnails (only shown if not already hidden by +N) */}
+                    {existingMedia.length < 4 && newMediaPreviews.map((preview, i) => {
+                      const total = existingMedia.length + newMediaFiles.length;
+                      const globalIdx = existingMedia.length + i;
+                      return (
+                        <div
+                          key={`new-${i}`}
+                          className="relative w-20 h-20 rounded-lg border border-gray-200 bg-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"
+                        >
+                          {preview ? (
+                            newMediaFiles[i]?.type.startsWith("video/") ? (
+                              <video src={preview} className="w-full h-full object-contain" />
+                            ) : (
+                              <img src={preview} alt="" className="w-full h-full object-contain" />
+                            )
+                          ) : (
+                            <div className="flex flex-col items-center gap-1 p-1">
+                              <FileText className="w-5 h-5 text-gray-400" />
+                              <span className="text-[10px] text-gray-500 text-center leading-tight line-clamp-2">{newMediaFiles[i]?.name}</span>
+                            </div>
+                          )}
+                          {globalIdx === 3 && total > 4 && (
+                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                              <span className="text-white text-sm font-bold">+{total - 4}</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── Preview mode ── */}
+          {showPreview && (
+            <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+              {/* Author row */}
+              <div className="flex items-center gap-2.5 px-4 pt-4 pb-2">
+                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-700 flex-shrink-0 overflow-hidden">
+                  {user?.image ? (
+                    <img src={user.image} alt={user.name ?? ""} className="w-full h-full object-cover" />
+                  ) : (
+                    <span>
+                      {user?.name
+                        ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
+                        : "?"}
+                    </span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm text-gray-900 truncate">{user?.name ?? "You"}</p>
+                  <p className="text-xs text-gray-400">Just now</p>
+                </div>
+                <span className="flex-shrink-0 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">
+                  Preview
+                </span>
+              </div>
+              {/* Post content */}
+              <div className="px-4 pb-4">
+                {isGeneral ? (
+                  getPlainText(content).trim() ? (
                     <div
-                      key={`new-${i}`}
-                      className="relative w-20 h-20 rounded-lg border border-gray-200 bg-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"
-                    >
-                      {preview ? (
-                        newMediaFiles[i]?.type.startsWith("video/") ? (
-                          <video src={preview} className="w-full h-full object-contain" />
-                        ) : (
-                          <img src={preview} alt="" className="w-full h-full object-contain" />
-                        )
-                      ) : (
-                        <div className="flex flex-col items-center gap-1 p-1">
-                          <FileText className="w-5 h-5 text-gray-400" />
-                          <span className="text-[10px] text-gray-500 text-center leading-tight line-clamp-2">{newMediaFiles[i]?.name}</span>
-                        </div>
-                      )}
-                      {globalIdx === 3 && total > 4 && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                          <span className="text-white text-sm font-bold">+{total - 4}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                      className="post-content text-sm text-gray-900 leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: content }}
+                    />
+                  ) : (
+                    <p className="text-sm text-gray-400 italic text-center py-6">Start writing to see a preview…</p>
+                  )
+                ) : template ? (
+                  <DynamicPostCard
+                    templateSnapshot={template}
+                    blockValues={blockValues}
+                  />
+                ) : (
+                  <p className="text-sm text-gray-400 italic text-center py-6">No content to preview.</p>
+                )}
               </div>
             </div>
           )}
@@ -839,8 +921,8 @@ const EditPostModal = ({
                       type="button"
                       onClick={() => setSelectedMediaIndex(i)}
                       className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${i === selectedMediaIndex
-                          ? "border-green-600"
-                          : "border-transparent hover:border-gray-300"
+                        ? "border-green-600"
+                        : "border-transparent hover:border-gray-300"
                         }`}
                     >
                       <StagedThumbnail item={item} />

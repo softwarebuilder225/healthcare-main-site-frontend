@@ -20,7 +20,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/Card";
-import MoreButton from "./MoreButton";
+import MoreButton from "../shared/MoreButton";
 
 interface ResearchPostProps {
   source: {
@@ -215,3 +215,22 @@ const ResearchPost = ({
 };
 
 export default ResearchPost;
+
+// ── Sample data for component previews ───────────────────────────────────────
+export const sampleResearchPost = {
+  source: { name: "NEJM", type: "Journal", color: "#FEF3C7" },
+  article: {
+    title:
+      "Efficacy of CAR-T Cell Therapy in Relapsed/Refractory B-Cell Lymphoma: 3-Year Follow-Up",
+    authors: ["Smith J.", "Patel R.", "Chen W.", "Kumar A."],
+    journal: "New England Journal of Medicine",
+    publishedDate: "March 28, 2026",
+    abstract:
+      "In this 3-year follow-up of a multicenter Phase II trial, CD19-directed CAR-T cell therapy demonstrated durable responses in patients with relapsed or refractory large B-cell lymphoma. Overall survival at 36 months was 52.3%, with complete response maintained in 40% of patients.",
+    doi: "10.1056/NEJMoa2026001",
+    tags: ["CAR-T", "Lymphoma", "Immunotherapy", "Phase II"],
+    imageUrl: undefined,
+  },
+  engagement: { likes: 128, comments: 34, reposts: 67, saves: 89 },
+  postedAt: "5h ago",
+};

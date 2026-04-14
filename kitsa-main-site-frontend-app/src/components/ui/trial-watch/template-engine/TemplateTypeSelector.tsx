@@ -7,24 +7,26 @@ import type { PostTemplate } from "@/types/post-template";
 
 interface TemplateTypeSelectorProps {
   templates: PostTemplate[];
-  selectedSlug: string | null; // null = "general"
-  onSelect: (slug: string | null, template: PostTemplate | null) => void;
+  selectedId: string | null; // null = "general"; value = template_uq_id
+  onSelect: (id: string | null, template: PostTemplate | null) => void;
   disabled?: boolean;
+  isLoading?: boolean;
 }
 
 type TemplateOption = {
-  value: string; // "" = general
+  value: string; // "" = general, else template_uq_id
   label: string;
   template: PostTemplate | null;
 };
 
 export default function TemplateTypeSelector({
   templates,
-  selectedSlug,
+  selectedId,
   onSelect,
   disabled,
+  isLoading,
 }: TemplateTypeSelectorProps) {
-  const activeTemplates = templates.filter((t) => t.is_active);
+  const visibleTemplates = templates.filter((t) => t.is_public ?? t.is_active);
 
   const generalOption: TemplateOption = {
     value: "",
@@ -34,21 +36,21 @@ export default function TemplateTypeSelector({
 
   const options: TemplateOption[] = [
     generalOption,
-    ...activeTemplates.map((tmpl) => ({
-      value: tmpl.slug,
+    ...visibleTemplates.map((tmpl) => ({
+      value: tmpl.template_uq_id,
       label: tmpl.name,
       template: tmpl,
     })),
   ];
 
   const selectedOption =
-    options.find((o) => o.value === (selectedSlug ?? "")) ?? generalOption;
+    options.find((o) => o.value === (selectedId ?? "")) ?? generalOption;
 
   const handleChange = (selected: any) => {
     if (!selected || selected.value === "") {
       onSelect(null, null);
     } else {
-      const tmpl = activeTemplates.find((t) => t.slug === selected.value) ?? null;
+      const tmpl = visibleTemplates.find((t) => t.template_uq_id === selected.value) ?? null;
       onSelect(selected.value, tmpl);
     }
   };
@@ -79,6 +81,7 @@ export default function TemplateTypeSelector({
         value={selectedOption}
         onChange={handleChange}
         isDisabled={disabled}
+        isLoading={isLoading}
         isSearchable={false}
         formatOptionLabel={formatOptionLabel}
       />

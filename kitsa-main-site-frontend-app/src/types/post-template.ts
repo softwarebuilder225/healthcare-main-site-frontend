@@ -26,11 +26,17 @@ export type PostBlockType =
 
 // ── Per-block Configs ────────────────────────────────────────────────────────
 
+export interface PresetOption {
+  label: string;
+  icon?: string;   // lucide icon name
+  color?: string;  // "gray" | "blue" | "green" | "orange" | "red" | "purple" | "teal" | "pink"
+}
+
 export interface TagChipsConfig {
   type: "tag_chips";
   placeholder?: string;
   allowCreate?: boolean;
-  presetOptions?: string[];
+  presetOptions?: PresetOption[];
   maxTags?: number;
   colorScheme?: "gray" | "blue" | "green" | "orange";
 }
@@ -79,7 +85,8 @@ export interface ChipGroupConfig {
   type: "chip_group";
   groupLabel: string;
   icon?: string;
-  presetOptions?: string[];
+  bgColor?: string;
+  presetOptions?: PresetOption[];
   allowCreate?: boolean;
   maxItems?: number;
 }
@@ -89,6 +96,7 @@ export interface MetricDefinition {
   label: string;
   placeholder?: string;
   valueColor?: string;
+  bgColor?: string;
 }
 
 export interface MetricRowConfig {
@@ -101,7 +109,10 @@ export interface DataBoxesConfig {
   columns: 2 | 3 | 4;
   maxBoxes?: number;
   defaultFieldCount?: number;
-  defaultFieldLabels?: string[];
+  defaultFieldLabels?: PresetOption[];
+  boxIcon?: string;
+  boxIconColor?: string;
+  bgColor?: string;
 }
 
 export interface CalloutConfig {
@@ -163,12 +174,13 @@ export interface PostBlockDefinition {
 export interface PostTemplate {
   template_uq_id: string;
   name: string;
-  slug: string;
+  slug?: string;           // optional — not returned by the public API
   description?: string;
   icon?: string;
   blocks: PostBlockDefinition[];
-  is_system?: boolean;
-  is_active: boolean;
+  is_system?: boolean;     // frontend/admin only
+  is_public?: boolean;     // backend canonical visibility flag
+  is_active?: boolean;     // alias kept for system-template fallbacks
   created_at?: string;
   updated_at?: string;
 }

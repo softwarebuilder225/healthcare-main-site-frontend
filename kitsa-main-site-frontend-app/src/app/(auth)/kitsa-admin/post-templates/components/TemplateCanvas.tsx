@@ -67,11 +67,10 @@ function SortableBlock({
         transition,
         opacity: isDragging ? 0.5 : 1,
       }}
-      className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${
-        isSelected
+      className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${isSelected
           ? "border-blue-400 bg-blue-50"
           : "border-gray-200 bg-white hover:border-gray-300"
-      }`}
+        }`}
       onClick={onSelect}
       {...attributes}
     >

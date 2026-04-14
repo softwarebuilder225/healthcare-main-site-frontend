@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Save, Eye, EyeOff } from "lucide-react";
 
@@ -10,7 +10,7 @@ import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 import {
-  getPostTemplate,
+  getPostTemplate as adminGetPostTemplate,
   createPostTemplate,
   updatePostTemplate,
 } from "@/app/api/social/templates";
@@ -106,47 +106,27 @@ export default function TemplateBuilderPage() {
 
   // Template state
   const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [icon, setIcon] = useState("");
-  const [isActive, setIsActive] = useState(true);
-  const [isSystem, setIsSystem] = useState(false);
+  const [isPublic, setIsPublic] = useState(true);
   const [blocks, setBlocks] = useState<PostBlockDefinition[]>([]);
-
-  // Auto-generate slug from name (only for new templates)
-  const slugManuallyEdited = useRef(false);
-
-  useEffect(() => {
-    if (isNew && !slugManuallyEdited.current) {
-      setSlug(
-        name
-          .toLowerCase()
-          .replace(/[^a-z0-9\s]/g, "")
-          .replace(/\s+/g, "_")
-          .slice(0, 50)
-      );
-    }
-  }, [name, isNew]);
 
   // Load existing template
   useEffect(() => {
     if (isNew) return;
     (async () => {
       try {
-        const tmpl = await getPostTemplate(templateId);
+        const tmpl = await adminGetPostTemplate(templateId);
         if (!tmpl) {
           showErrorToast("Template not found");
           router.push("/kitsa-admin/post-templates");
           return;
         }
         setName(tmpl.name);
-        setSlug(tmpl.slug);
         setDescription(tmpl.description ?? "");
         setIcon(tmpl.icon ?? "");
-        setIsActive(tmpl.is_active);
-        setIsSystem(tmpl.is_system ?? false);
+        setIsPublic(tmpl.is_public ?? tmpl.is_active ?? true);
         setBlocks(tmpl.blocks);
-        slugManuallyEdited.current = true;
       } catch {
         showErrorToast("Failed to load template");
       } finally {
@@ -159,12 +139,10 @@ export default function TemplateBuilderPage() {
   const currentTemplate: PostTemplate = {
     template_uq_id: isNew ? "preview" : templateId,
     name: name || "Untitled Template",
-    slug: slug || "untitled",
     description: description || undefined,
     icon,
     blocks,
-    is_active: isActive,
-    is_system: isSystem,
+    is_public: isPublic,
   };
 
   // Selected block
@@ -212,33 +190,25 @@ export default function TemplateBuilderPage() {
       showErrorToast("Template name is required");
       return;
     }
-    if (!slug.trim()) {
-      showErrorToast("Template slug is required");
-      return;
-    }
 
     setSaving(true);
     try {
       if (isNew) {
         await createPostTemplate({
           name,
-          slug,
           description: description || undefined,
           icon,
           blocks,
-          is_active: isActive,
-          is_system: isSystem,
+          is_public: isPublic,
         });
         showSuccessToast("Template created");
       } else {
         await updatePostTemplate(templateId, {
           name,
-          slug,
           description: description || undefined,
           icon,
           blocks,
-          is_active: isActive,
-          is_system: isSystem,
+          is_public: isPublic,
         });
         showSuccessToast("Template updated");
       }
@@ -313,7 +283,7 @@ export default function TemplateBuilderPage() {
       </div>
 
       {/* Template metadata */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 p-4 bg-gray-50 rounded-xl">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 bg-gray-50 rounded-xl">
         <TextField
           label="Name"
           required
@@ -321,17 +291,6 @@ export default function TemplateBuilderPage() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Trial Announcement"
-        />
-        <TextField
-          label="Slug"
-          required
-          fullWidth
-          value={slug}
-          onChange={(e) => {
-            slugManuallyEdited.current = true;
-            setSlug(e.target.value);
-          }}
-          placeholder="e.g. trial_announcement"
         />
         <div>
           <label className="block text-sm text-link-100 mb-1 h-6">Icon</label>
@@ -365,22 +324,12 @@ export default function TemplateBuilderPage() {
         <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
           <input
             type="checkbox"
-            checked={isActive}
-            onChange={(e) => setIsActive(e.target.checked)}
+            checked={isPublic}
+            onChange={(e) => setIsPublic(e.target.checked)}
             className="accent-blue-500"
           />
-          Active
+          Public
           <span className="text-gray-400">(visible in post creation)</span>
-        </label>
-        <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={isSystem}
-            onChange={(e) => setIsSystem(e.target.checked)}
-            className="accent-amber-500"
-          />
-          System template
-          <span className="text-gray-400">(pinned shortcut in feed)</span>
         </label>
       </div>
 

@@ -22,7 +22,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/Card";
-import MoreButton from "./MoreButton";
+import MoreButton from "../shared/MoreButton";
 
 interface SitePostProps {
   organization: {
@@ -176,7 +176,7 @@ const SitePost = ({
               <Chip
                 key={index}
                 label={area}
-                className="border border-gray-300 border-0 !mr-0 rounded-md text-xs"
+                className="border-0 !mr-0 rounded-md text-xs"
               />
             ))}
           </div>
@@ -260,3 +260,29 @@ const SitePost = ({
 };
 
 export default SitePost;
+
+// ── Sample data for component previews ───────────────────────────────────────
+export const sampleSitePost = {
+  organization: {
+    name: "Meridian Clinical Research",
+    logo: undefined,
+    verified: true,
+    color: "#EFF6FF",
+    location: "Omaha, NE · 12 locations",
+  },
+  site: {
+    headline: "Expanding Phase I–IV Capacity Across the Midwest",
+    description:
+      "Meridian Clinical Research is a multi-site CRO with over 20 years of experience conducting Phase I–IV trials. We specialize in rapid patient recruitment, with a database of 85,000+ pre-screened volunteers.",
+    capabilities: ["Phase I–IV", "Biologics", "Rare Disease", "Pediatric"],
+    therapeuticAreas: ["Oncology", "Immunology", "CNS", "Cardiovascular"],
+    metrics: [
+      { label: "Active Studies", value: "42" },
+      { label: "Enrolled Patients", value: "8.4K" },
+      { label: "Avg Screen Fail", value: "18%" },
+    ],
+    callToAction: "Looking to partner on upcoming trials in your portfolio?",
+  },
+  engagement: { likes: 31, comments: 7, reposts: 5, saves: 14 },
+  postedAt: "3h ago",
+};

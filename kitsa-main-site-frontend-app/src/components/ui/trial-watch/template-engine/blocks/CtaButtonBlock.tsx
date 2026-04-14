@@ -76,13 +76,13 @@ export function CtaButtonDisplay({
 
   const widthCls =
     cfg.width === "half" ? "w-1/2" :
-    cfg.width === "auto" ? "w-auto px-8" :
-    "w-full";
+      cfg.width === "auto" ? "w-auto px-8" :
+        "w-full";
 
   const alignCls =
     cfg.align === "left" ? "justify-start" :
-    cfg.align === "right" ? "justify-end" :
-    "justify-center";
+      cfg.align === "right" ? "justify-end" :
+        "justify-center";
 
   const inner = (
     <span className="flex items-center justify-center gap-2">
