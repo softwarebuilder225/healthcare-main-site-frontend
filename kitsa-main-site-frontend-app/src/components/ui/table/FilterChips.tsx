@@ -24,6 +24,7 @@ type FilterChipsProps = {
   onApply: () => void;
   onReset: () => void;
   onRemoveFilter: (key: string) => void;
+  staticChips?: string[];
   clearAdvancedFilterQuery?: () => void;
   advancedFilterQuery?: string;
   // When true, always show the label and action buttons
@@ -36,6 +37,7 @@ export default function FilterChips({
   onApply,
   onReset,
   onRemoveFilter,
+  staticChips = [],
   clearAdvancedFilterQuery,
   advancedFilterQuery,
   sticky = false,
@@ -219,6 +221,14 @@ export default function FilterChips({
               >
                 <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
               </button>
+            </span>
+          ))}
+          {staticChips.map((chip) => (
+            <span
+              key={chip}
+              className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center"
+            >
+              {chip}
             </span>
           ))}
 

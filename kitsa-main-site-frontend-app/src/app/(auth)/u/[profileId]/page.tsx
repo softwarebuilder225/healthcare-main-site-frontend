@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@iconify/react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import Spin from "@/components/ui/Spin";
@@ -22,6 +23,8 @@ import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileEx
 
 const initialProfile: PersonalInfoFormData = {
   name: "",
+  user_uq_id: "",
+  profile_id: "",
   profile_photo_medium_url: "",
   email: "",
   company_name: "",
@@ -32,6 +35,7 @@ const initialProfile: PersonalInfoFormData = {
   city: "",
   state: "",
   postal_code: "",
+  qr_code_url: "",
   country: "",
 };
 
@@ -45,19 +49,18 @@ const cardBase =
 export default function UserProfilePage({
   params,
 }: {
-  params: { userId: string };
+  params: { profileId: string };
 }) {
-  const { userId } = params;
+  const { profileId } = params;
   const router = useRouter();
   const { user } = useAuth();
 
   const [loading, setLoading] = useState(true);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [profile, setProfile] = useState(initialProfile);
   const [qaAnswers, setQAAnswers] = useState<UserAnswer>({});
 
   const hasFetched = useRef(false);
-
-  const isOwnProfile = user?.id === userId;
 
   const countryOptions = useMemo(() => getCountryOptions(), []);
 
@@ -67,7 +70,7 @@ export default function UserProfilePage({
   // ── Effects ────────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (!userId || hasFetched.current) return;
+    if (hasFetched.current) return;
 
     const fetchData = async () => {
       hasFetched.current = true;
@@ -83,12 +86,19 @@ export default function UserProfilePage({
     };
 
     fetchData();
-  }, [userId]);
+  }, [profileId]);
 
   const fetchUserProfile = async () => {
     try {
-      const responseData = await getUserProfile(Number(userId));
+      const responseData = await getUserProfile(profileId);
       setProfile(responseData);
+
+      // Check if profile is private and viewer is not the owner
+      const isOwner = user?.id === String(responseData.user_id);
+
+      if (responseData?.is_profile_visible === false && !isOwner) {
+        setIsPrivate(true);
+      }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch user profile.");
       throw err;
@@ -97,7 +107,7 @@ export default function UserProfilePage({
 
   const fetchUserQAData = async () => {
     try {
-      const { groups = {} } = await getUserQA(Number(userId));
+      const { groups = {} } = await getUserQA(profileId);
       setQAAnswers(groups);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to fetch user Q&A data.");
@@ -114,6 +124,27 @@ export default function UserProfilePage({
     );
   }
 
+  if (isPrivate) {
+    return (
+      <div className="w-full flex flex-col items-center justify-center py-24 gap-4">
+        <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+          <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+        </div>
+        <h2 className="text-xl font-semibold text-gray-700">Private Profile</h2>
+        <p className="text-sm text-gray-500">
+          This user&apos;s profile is not publicly visible.
+        </p>
+        <button
+          onClick={() => router.back()}
+          className="mt-2 inline-flex items-center gap-2 text-sm text-blue-600 hover:underline"
+        >
+          <Icon icon="tabler:arrow-left" className="w-4 h-4" />
+          Go back
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-3xl mx-auto pt-6 mb-10">
       {/* ── Top Profile Card ──────────────────────────────────────────────── */}
@@ -125,20 +156,8 @@ export default function UserProfilePage({
           // No edit actions for public view
           onEdit={undefined}
           onProfilePhotoUpdate={undefined}
+          qrCodeUrl={profile.qr_code_url}
         />
-
-        {/* Edit profile button — only visible to the profile owner */}
-        {isOwnProfile && (
-          <div className="px-4">
-            <Button
-              variant="quaternary"
-              size="small"
-              title="Edit Profile"
-              onClick={() => router.push("/settings/user-profile")}
-              className="whitespace-nowrap shadow-md"
-            />
-          </div>
-        )}
       </div>
 
       {/* ── Profile Sections ──────────────────────────────────────────────── */}

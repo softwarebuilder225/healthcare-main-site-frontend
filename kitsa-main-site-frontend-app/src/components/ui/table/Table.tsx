@@ -81,6 +81,7 @@ type TableProps<T> = {
   onApplyFilters: () => void;
   onResetFilters: () => void;
   onRemoveFilter: (key: string) => void;
+  staticFilterChips?: string[];
   onEditCell?: (row: T, column: Column<T>, value: any, idx: number) => void;
   expandableRows?: boolean;
   renderExpandedRow?: (row: T) => React.ReactNode;
@@ -634,6 +635,7 @@ export default function Table<T extends object>({
   onApplyFilters,
   onResetFilters,
   onRemoveFilter,
+  staticFilterChips = [],
   onEditCell,
   expandableRows,
   renderExpandedRow,
@@ -1139,6 +1141,7 @@ export default function Table<T extends object>({
               {filters.length > 0 && (
                 <FilterChips
                   filters={filters}
+                  staticChips={staticFilterChips}
                   advancedFilterQuery={advancedFilterQuery}
                   clearAdvancedFilterQuery={clearAdvancedFilterQuery}
                   onApply={onApplyFilters}
