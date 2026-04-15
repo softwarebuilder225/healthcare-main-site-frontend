@@ -73,7 +73,8 @@ export interface StreamChatPanelProps {
   /** Called when the user submits answers for generation planning questions. */
   onGenerationAnswerSubmit?: (
     answers: Record<string, string>,
-    mode: "free_text" | "confirm_reject"
+    mode: "free_text" | "confirm_reject",
+    jobId?: number | null
   ) => void;
   /** Called when the user retries a failed generation. */
   onGenerationRetry?: () => void;
@@ -156,6 +157,13 @@ function StreamChatPanel({
     }
   };
 
+  const handleGenerationAnswerSubmit = (
+    answers: Record<string, string>,
+    mode: "free_text" | "confirm_reject",
+  ) => {
+    onGenerationAnswerSubmit?.(answers, mode, generationState.jobId);
+  };
+
   return (
     <div className={`relative flex-1 flex flex-col h-full overflow-hidden bg-white ${className}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif' }}>
       {/* Mobile header bar — mirrors original ChatBox lg:hidden row */}
@@ -199,7 +207,7 @@ function StreamChatPanel({
         onFollowUpClick={handleFollowUp}
         onGenerationDownload={onGenerationDownload}
         onGenerationRetry={onGenerationRetry}
-        onGenerationAnswerSubmit={onGenerationAnswerSubmit}
+        onGenerationAnswerSubmit={handleGenerationAnswerSubmit}
         className={`flex-1 overflow-y-auto ${listClassName}`}
       />
 

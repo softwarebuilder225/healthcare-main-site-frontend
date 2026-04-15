@@ -59,14 +59,24 @@ function normalizeInitialMessages(raw: InitialMessage[] = []): StreamItem[] {
     if (m.role === "user" || m.message_type === "user_input") {
       result.push({
         kind: "user",
-        message: { id: uid, role: "user", content: m.content, createdAt: m.created_at },
+        message: {
+          id: uid,
+          role: "user",
+          content: m.content,
+          createdAt: m.created_at,
+        },
       });
       continue;
     }
 
     // ── Agent thinking ────────────────────────────────────────────────────────
     if (m.message_type === "agent_thinking") {
-      result.push({ kind: "thinking", id: `think-${uid}`, content: m.content, isStreaming: false });
+      result.push({
+        kind: "thinking",
+        id: `think-${uid}`,
+        content: m.content,
+        isStreaming: false,
+      });
       continue;
     }
 
@@ -142,7 +152,9 @@ export function useStreamChat({
     const base = normalizeInitialMessages(initialMessages);
     // When the conversation is already in-progress (second-tab scenario), append
     // a processing indicator so the input is locked immediately on mount.
-    return initialIsProcessing ? [...base, { kind: "processing" as const }] : base;
+    return initialIsProcessing
+      ? [...base, { kind: "processing" as const }]
+      : base;
   });
   const [isProcessing, setIsProcessing] = useState(initialIsProcessing);
   const [generationState, setGenerationState] = useState<GenerationState>(
@@ -195,6 +207,20 @@ export function useStreamChat({
     },
     [],
   );
+
+  /**
+   * Insert generation progress card at the current stream position if missing.
+   * We intentionally do NOT reorder existing content, so if generation starts
+   * after a tool result, the card appears after that tool result.
+   */
+  const ensureGenerationCard = useCallback(() => {
+    setItems((prev) => {
+      if (prev.some((i) => i.kind === "generation")) return prev;
+      const next: StreamItem[] = prev.filter((i) => i.kind !== "processing");
+      next.push({ kind: "generation" });
+      return next;
+    });
+  }, []);
 
   // ── WebSocket subscriptions ────────────────────────────────────────────────
 
@@ -295,7 +321,10 @@ export function useStreamChat({
         // Remove the processing indicator the first time real content arrives
         const base = prev.filter((i) => i.kind !== "processing");
         // Update the last streaming thinking item if one exists
-        const idx = findLastIndex(base, (i) => i.kind === "thinking" && (i as any).isStreaming);
+        const idx = findLastIndex(
+          base,
+          (i) => i.kind === "thinking" && (i as any).isStreaming,
+        );
         if (idx >= 0) {
           const next = [...base];
           next[idx] = { ...(next[idx] as any), content: currentText };
@@ -304,7 +333,12 @@ export function useStreamChat({
         // Otherwise create a new streaming thinking item
         return [
           ...base,
-          { kind: "thinking" as const, id: `think-live-${Date.now()}`, content: currentText, isStreaming: true },
+          {
+            kind: "thinking" as const,
+            id: `think-live-${Date.now()}`,
+            content: currentText,
+            isStreaming: true,
+          },
         ];
       });
     };
@@ -313,7 +347,10 @@ export function useStreamChat({
       thinkingBufferRef.current = "";
       // Finalize the current streaming thinking item
       setItems((prev) => {
-        const idx = findLastIndex(prev, (i) => i.kind === "thinking" && (i as any).isStreaming);
+        const idx = findLastIndex(
+          prev,
+          (i) => i.kind === "thinking" && (i as any).isStreaming,
+        );
         if (idx < 0) return prev;
         const next = [...prev];
         next[idx] = { ...(next[idx] as any), isStreaming: false };
@@ -366,7 +403,9 @@ export function useStreamChat({
       setItems((prev) => {
         const idx = findLastIndex(
           prev,
-          (i) => i.kind === "tool_result" && (i as any).toolCall.id === data.toolCallId,
+          (i) =>
+            i.kind === "tool_result" &&
+            (i as any).toolCall.id === data.toolCallId,
         );
         if (idx < 0) return prev;
         const next = [...prev];
@@ -383,14 +422,21 @@ export function useStreamChat({
       setItems((prev) => {
         const idx = findLastIndex(
           prev,
-          (i) => i.kind === "tool_result" && (i as any).toolCall.id === data.toolCallId,
+          (i) =>
+            i.kind === "tool_result" &&
+            (i as any).toolCall.id === data.toolCallId,
         );
         if (idx < 0) return prev;
         const next = [...prev];
         const item = next[idx] as { kind: "tool_result"; toolCall: ToolCall };
         next[idx] = {
           ...item,
-          toolCall: { ...item.toolCall, query, result: data.content, isComplete: true },
+          toolCall: {
+            ...item.toolCall,
+            query,
+            result: data.content,
+            isComplete: true,
+          },
         };
         return next;
       });
@@ -418,7 +464,10 @@ export function useStreamChat({
       const delta = data.delta || "";
       if (!delta) return;
       setIsProcessing(true);
-      updateLastAgentMessage((msg) => ({ ...msg, content: msg.content + delta }));
+      updateLastAgentMessage((msg) => ({
+        ...msg,
+        content: msg.content + delta,
+      }));
     });
 
     chatSub("TEXT_MESSAGE_END", () => {
@@ -436,7 +485,11 @@ export function useStreamChat({
         const item = filtered[idx] as { kind: "agent"; message: AgentMessage };
         next[idx] = {
           ...item,
-          message: { ...item.message, isStreaming: false, metadata: data.metadata },
+          message: {
+            ...item.message,
+            isStreaming: false,
+            metadata: data.metadata,
+          },
         };
         return next;
       });
@@ -468,19 +521,19 @@ export function useStreamChat({
         setGenerationState((prev) => ({
           ...IDLE_GENERATION_STATE,
           status: "running",
-          jobId: prev.jobId,
+          jobId:
+            typeof data.job_id === "number" ? data.job_id : prev.jobId,
           stages: isExisting ? EXISTING_DOC_GEN_STAGES : INITIAL_GEN_STAGES,
         }));
-        setItems((prev) =>
-          prev.some((i) => i.kind === "generation")
-            ? prev
-            : [...prev, { kind: "generation" }],
-        );
+        ensureGenerationCard();
       });
 
       genSub("generation_job_status", (data) => {
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
+          jobId:
+            typeof data.job_id === "number" ? data.job_id : prev.jobId,
           progressPct:
             typeof data.progress_pct === "number"
               ? data.progress_pct
@@ -495,6 +548,7 @@ export function useStreamChat({
       genSub("generation_stage_start", (data) => {
         // Guard: re-locks input if browser was refreshed mid-generation
         setIsProcessing(true);
+        ensureGenerationCard();
         if (data.stage === "section_generation" && data.section_name) {
           // Update / add section inside "building" stage
           updateGenStage("building", (s) => {
@@ -525,6 +579,7 @@ export function useStreamChat({
       });
 
       genSub("generation_stage_complete", (data) => {
+        ensureGenerationCard();
         if (data.stage === "section_generation" && data.section_name) {
           updateGenStage("building", (s) => {
             const sections = s.sections.map((sec) => {
@@ -575,6 +630,7 @@ export function useStreamChat({
 
       genSub("awaiting_user", (data) => {
         setIsProcessing(true);
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "awaiting_user",
@@ -585,6 +641,7 @@ export function useStreamChat({
 
       genSub("generation_question", (data) => {
         setIsProcessing(true);
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "awaiting_user",
@@ -595,6 +652,7 @@ export function useStreamChat({
 
       genSub("generation_complete", (data) => {
         setIsProcessing(false);
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "complete",
@@ -613,6 +671,7 @@ export function useStreamChat({
 
       genSub("generation_error", (data) => {
         setIsProcessing(false);
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "error",
@@ -631,6 +690,7 @@ export function useStreamChat({
     updateLastAgentMessage,
     updateGenStage,
     finalizeAllToolCalls,
+    ensureGenerationCard,
   ]);
 
   // ── Send chat message ───────────────────────────────────────────────────────
