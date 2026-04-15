@@ -193,7 +193,7 @@ export const KITSA_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
         columns: 2,
         maxBoxes: 8,
         defaultFieldCount: 3,
-        defaultFieldLabels: ["Population", "Growth", "Sites"],
+        defaultFieldLabels: [{ label: "Population" }, { label: "Growth" }, { label: "Sites" }],
       },
     },
     {
