@@ -21,6 +21,7 @@ import type {
   DataBoxesConfig,
   CalloutConfig,
   CtaButtonConfig,
+  CtaSectionConfig,
   AuthorLineConfig,
   PresetOption,
 } from "@/types/post-template";
@@ -865,14 +866,12 @@ const ChipGroupEditor = ({
         />
       </Field>
       <Field label="Icon">
-        <TextInput
-          value={config.icon ?? ""}
+        <IconPickerButton
+          showLabel
+          value={config.icon}
           onChange={(v) =>
-            updateConfig<ChipGroupConfig>(block, onChange, {
-              icon: v || undefined,
-            })
+            updateConfig<ChipGroupConfig>(block, onChange, { icon: v })
           }
-          placeholder="Lucide icon name"
         />
       </Field>
       <Field label="Background Color">
@@ -1274,6 +1273,98 @@ const AuthorLineEditor = ({
   );
 };
 
+const CtaSectionEditor = ({
+  block,
+  onChange,
+}: {
+  block: PostBlockDefinition;
+  onChange: (b: PostBlockDefinition) => void;
+}) => {
+  const config = block.config as CtaSectionConfig;
+  return (
+    <>
+      <Field label="Message Placeholder">
+        <TextInput
+          value={config.textPlaceholder ?? ""}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { textPlaceholder: v })
+          }
+          placeholder="e.g. Ready to connect? Let's talk."
+        />
+      </Field>
+      <Field label="Default Button Label">
+        <TextInput
+          value={config.buttonLabel ?? ""}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { buttonLabel: v })
+          }
+          placeholder="e.g. Connect with Us"
+        />
+      </Field>
+      <Field label="Button Icon">
+        <IconPickerButton
+          showLabel
+          value={config.buttonIcon}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { buttonIcon: v })
+          }
+        />
+      </Field>
+      <Field label="Button Variant">
+        <SelectInput
+          value={config.variant ?? "primary"}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, {
+              variant: v as "primary" | "secondary",
+            })
+          }
+          options={[
+            { label: "Primary (filled)", value: "primary" },
+            { label: "Secondary (outline)", value: "secondary" },
+          ]}
+        />
+      </Field>
+      <Field label="Action Type">
+        <SelectInput
+          value={config.actionType ?? "callback"}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, {
+              actionType: v as "link" | "callback",
+            })
+          }
+          options={[
+            { label: "Callback", value: "callback" },
+            { label: "Link", value: "link" },
+          ]}
+        />
+      </Field>
+      <Field label="Background Color">
+        <BgColorPickerButton
+          value={config.bgColor}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { bgColor: v || undefined })
+          }
+        />
+      </Field>
+      <Field label="Text Alignment">
+        <SelectInput
+          value={config.textAlign ?? "center"}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, {
+              textAlign: v as "left" | "center" | "right",
+            })
+          }
+          options={[
+            { label: "Left", value: "left" },
+            { label: "Center", value: "center" },
+            { label: "Right", value: "right" },
+          ]}
+        />
+      </Field>
+    </>
+  );
+};
+
 // ── Config editor registry ──────────────────────────────────────────────────
 
 const CONFIG_EDITORS: Record<
@@ -1291,6 +1382,7 @@ const CONFIG_EDITORS: Record<
   data_boxes: DataBoxesEditor,
   callout: CalloutEditor,
   cta_button: CtaButtonEditor,
+  cta_section: CtaSectionEditor,
   divider: () => (
     <p className="text-xs text-gray-400 italic">
       No configuration needed for dividers.
@@ -1319,11 +1411,13 @@ const BlockPropertyEditor = ({ block, onChange }: BlockPropertyEditorProps) => {
         />
       </Field>
 
-      <Toggle
-        checked={block.required}
-        onChange={(v) => onChange({ ...block, required: v })}
-        label="Required"
-      />
+      {block.type !== "divider" && (
+        <Toggle
+          checked={block.required}
+          onChange={(v) => onChange({ ...block, required: v })}
+          label="Required"
+        />
+      )}
 
       {/* Divider */}
       <hr className="border-gray-100" />

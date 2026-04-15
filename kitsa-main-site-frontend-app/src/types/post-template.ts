@@ -21,6 +21,7 @@ export type PostBlockType =
   | "data_boxes"
   | "callout"
   | "cta_button"
+  | "cta_section"
   | "divider"
   | "author_line";
 
@@ -134,6 +135,17 @@ export interface CtaButtonConfig {
   align?: "left" | "center" | "right";
 }
 
+export interface CtaSectionConfig {
+  type: "cta_section";
+  textPlaceholder?: string;
+  buttonLabel: string;
+  buttonIcon?: string;
+  variant?: "primary" | "secondary";
+  actionType?: "link" | "callback";
+  bgColor?: string;   // "blue" | "teal" | "green" | "purple" | "amber" | "gray"
+  textAlign?: "left" | "center" | "right";
+}
+
 export interface DividerConfig {
   type: "divider";
 }
@@ -155,6 +167,7 @@ export type PostBlockConfig =
   | DataBoxesConfig
   | CalloutConfig
   | CtaButtonConfig
+  | CtaSectionConfig
   | DividerConfig
   | AuthorLineConfig;
 
@@ -209,6 +222,7 @@ export type PostBlockValue =
   | { type: "data_boxes"; value: DataBoxValue[] }
   | { type: "callout"; value: string }
   | { type: "cta_button"; value: { label?: string; url?: string } }
+  | { type: "cta_section"; value: { text?: string; buttonLabel?: string; url?: string } }
   | { type: "divider"; value: null }
   | { type: "author_line"; value: { authors: string; date?: string } };
 
@@ -256,6 +270,8 @@ export function emptyBlockValue(type: PostBlockType): PostBlockValue {
       return { type: "callout", value: "" };
     case "cta_button":
       return { type: "cta_button", value: {} };
+    case "cta_section":
+      return { type: "cta_section", value: {} };
     case "divider":
       return { type: "divider", value: null };
     case "author_line":

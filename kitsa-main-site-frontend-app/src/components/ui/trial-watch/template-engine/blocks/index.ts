@@ -9,5 +9,6 @@ export { MetricRowForm, MetricRowDisplay } from "./MetricRowBlock";
 export { DataBoxesForm, DataBoxesDisplay } from "./DataBoxesBlock";
 export { CalloutForm, CalloutDisplay } from "./CalloutBlock";
 export { CtaButtonForm, CtaButtonDisplay } from "./CtaButtonBlock";
+export { CtaSectionForm, CtaSectionDisplay } from "./CtaSectionBlock";
 export { DividerForm, DividerDisplay } from "./DividerBlock";
 export { AuthorLineForm, AuthorLineDisplay } from "./AuthorLineBlock";

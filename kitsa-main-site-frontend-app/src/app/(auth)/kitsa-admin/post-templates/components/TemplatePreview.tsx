@@ -117,6 +117,17 @@ function generateMockValues(
           },
         };
         break;
+      case "cta_section":
+        values[block.id] = {
+          type: "cta_section",
+          value: {
+            text:
+              (block.config as any).textPlaceholder ||
+              "Ready to discuss your upcoming trials? Let's connect!",
+            buttonLabel: (block.config as any).buttonLabel || "Connect with Us",
+          },
+        };
+        break;
       case "divider":
         values[block.id] = { type: "divider", value: null };
         break;

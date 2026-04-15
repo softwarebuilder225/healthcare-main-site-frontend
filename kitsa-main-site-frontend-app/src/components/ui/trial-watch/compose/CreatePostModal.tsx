@@ -27,6 +27,8 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import DynamicPostForm from "../template-engine/DynamicPostForm";
 import DynamicPostCard from "../template-engine/DynamicPostCard";
 import TemplateTypeSelector from "../template-engine/TemplateTypeSelector";
+import PreviewMediaGrid from "./PreviewMediaGrid";
+import type { PreviewMediaItem } from "./PreviewMediaGrid";
 import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
 import { listPostTemplates } from "@/app/api/social/templates";
 import type {
@@ -714,7 +716,7 @@ const CreatePostModal = ({
                 </span>
               </div>
               {/* Post content */}
-              <div className="px-4 pb-4">
+              <div className="px-4 pb-0">
                 {isGeneral ? (
                   getPlainText(content).trim() ? (
                     <div
@@ -733,6 +735,21 @@ const CreatePostModal = ({
                   <p className="text-sm text-gray-400 italic text-center py-6">Select a post type to see a preview…</p>
                 )}
               </div>
+              {/* Attached media */}
+              {mediaFiles.length > 0 && (
+                <PreviewMediaGrid
+                  items={mediaFiles.map((file, i): PreviewMediaItem => {
+                    const isImage = file.type.startsWith("image/");
+                    const isVideo = file.type.startsWith("video/");
+                    return {
+                      type: isImage ? "image" : isVideo ? "video" : "document",
+                      src: mediaPreviews[i] ?? "",
+                      name: file.name,
+                    };
+                  })}
+                />
+              )}
+              <div className="pb-4" />
             </div>
           )}
         </div>

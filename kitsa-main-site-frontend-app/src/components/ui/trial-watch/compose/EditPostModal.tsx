@@ -23,6 +23,8 @@ import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/contexts/AuthContext";
 import DynamicPostForm from "../template-engine/DynamicPostForm";
 import DynamicPostCard from "../template-engine/DynamicPostCard";
+import PreviewMediaGrid from "./PreviewMediaGrid";
+import type { PreviewMediaItem } from "./PreviewMediaGrid";
 import type {
   PostTemplate,
   PostBlockValue,
@@ -772,7 +774,7 @@ const EditPostModal = ({
                 </span>
               </div>
               {/* Post content */}
-              <div className="px-4 pb-4">
+              <div className="px-4 pb-0">
                 {isGeneral ? (
                   getPlainText(content).trim() ? (
                     <div
@@ -791,6 +793,30 @@ const EditPostModal = ({
                   <p className="text-sm text-gray-400 italic text-center py-6">No content to preview.</p>
                 )}
               </div>
+              {/* Attached media — existing + newly added */}
+              {(existingMedia.length > 0 || newMediaFiles.length > 0) && (
+                <PreviewMediaGrid
+                  items={[
+                    ...existingMedia.map((m): PreviewMediaItem => ({
+                      type: m.media_type === "image" || m.media_type === "video"
+                        ? m.media_type
+                        : "document",
+                      src: m.media_url,
+                      name: m.alt_text ?? undefined,
+                    })),
+                    ...newMediaFiles.map((file, i): PreviewMediaItem => {
+                      const isImage = file.type.startsWith("image/");
+                      const isVideo = file.type.startsWith("video/");
+                      return {
+                        type: isImage ? "image" : isVideo ? "video" : "document",
+                        src: newMediaPreviews[i] ?? "",
+                        name: file.name,
+                      };
+                    }),
+                  ]}
+                />
+              )}
+              <div className="pb-4" />
             </div>
           )}
         </div>
