@@ -21,13 +21,18 @@ import {
   startNewChat,
   deleteConversation,
 } from "@/app/api/my-protocols";
-import { listDataHubItems, getKnowledgeBaseList } from "@/app/api/my-trials/apb";
+import {
+  listDataHubItems,
+  getKnowledgeBaseList,
+} from "@/app/api/my-trials/apb";
 import { getKScribeDeliverables } from "@/app/api/kscribe";
+import { websocketService } from "@/services/websocket";
 
 import type { ResourceItem } from "@/types/chat-resources";
 import type { MyTrial } from "@/types/my-trials";
 import type { Conversation, ConversationHistoryItem } from "@/types/protocol-agent";
 import {
+  CHAT_ACTION,
   GENERATE_DOC_ACTION,
   type InitialMessage,
 } from "@/components/ui/protocols/chat/StreamTypes";
@@ -385,6 +390,53 @@ export default function KScribeGenerateDocumentPage({
     }
   }, [conversationToDelete, currentConversation?.conversation_id, deliverableId]);
 
+  const onGenerationAnswerSubmit = useCallback(
+    async (
+      answers: Record<string, string>,
+      mode: "free_text" | "confirm_reject",
+      jobId?: number | null,
+    ) => {
+      if (!currentConversation?.conversation_id) {
+        console.error("Missing conversation ID for answer submission.");
+        return;
+      }
+      const lines = Object.entries(answers).map(([question, answer], idx) => {
+        const normalized =
+          mode === "confirm_reject"
+            ? answer === "reject"
+              ? "reject"
+              : "confirm"
+            : answer;
+        return `${idx + 1}. ${question}\nAnswer: ${normalized}`;
+      });
+
+      const jobTag = jobId ? `\nJob ID: ${jobId}` : "";
+      const answerMessage = [
+        mode === "confirm_reject"
+          ? "Submitting replacement decisions:"
+          : "Submitting answers to continue generation:",
+        ...lines,
+        jobTag,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
+      websocketService.send({
+        action: CHAT_ACTION,
+        conversation_id: currentConversation.conversation_id,
+        message: answerMessage,
+        deliverable_id: deliverableId,
+        section_id: sectionId,
+        metadata: {
+          generation_answers: answers,
+          generation_mode: mode,
+          generation_job_id: jobId ?? undefined,
+        },
+      });
+    },
+    [currentConversation?.conversation_id, deliverableId, sectionId],
+  );
+
   const initialMessagesForPanel = useMemo((): InitialMessage[] => {
     const mapped = (messages as any[]).map(
       (m): InitialMessage => ({
@@ -514,6 +566,7 @@ export default function KScribeGenerateDocumentPage({
                 onDropResource={handleDropResource}
                 onRemoveResource={handleRemoveResource}
                 onClearAttachments={() => setAttachedResources([])}
+                onGenerationAnswerSubmit={onGenerationAnswerSubmit}
                 mobileMenuButton={
                   <button
                     type="button"
