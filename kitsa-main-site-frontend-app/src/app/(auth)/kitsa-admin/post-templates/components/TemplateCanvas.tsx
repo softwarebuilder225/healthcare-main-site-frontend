@@ -33,6 +33,7 @@ const BLOCK_TYPE_LABELS: Record<PostBlockType, string> = {
   data_boxes: "Data Boxes",
   callout: "Callout",
   cta_button: "CTA Button",
+  cta_section: "CTA Section",
   divider: "Divider",
   author_line: "Author Line",
 };
