@@ -64,6 +64,7 @@ function getDefaultValue(type: string): any {
     case "data_boxes":
       return [];
     case "cta_button":
+    case "cta_section":
       return {};
     case "divider":
       return null;

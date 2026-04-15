@@ -10,7 +10,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import Spin from "@/components/ui/Spin";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 import {
-  listPostTemplates,
+  adminListPostTemplates,
   deletePostTemplate,
 } from "@/app/api/social/templates";
 import { getIcon } from "@/utils/icon-map";
@@ -26,7 +26,7 @@ export default function PostTemplatesPage() {
   const fetchTemplates = async () => {
     setLoading(true);
     try {
-      const data = await listPostTemplates();
+      const data = await adminListPostTemplates();
       setTemplates(data);
     } catch {
       showErrorToast("Failed to load templates");
@@ -96,23 +96,17 @@ export default function PostTemplatesPage() {
                   <p className="text-sm font-semibold text-gray-900 truncate">
                     {tmpl.name}
                   </p>
-                  {tmpl.is_system && (
-                    <span className="text-[10px] font-medium text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
-                      SYSTEM
-                    </span>
-                  )}
                   <span
-                    className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
-                      tmpl.is_active
-                        ? "text-green-600 bg-green-50"
-                        : "text-gray-400 bg-gray-100"
-                    }`}
+                    className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${(tmpl.is_public ?? tmpl.is_active)
+                      ? "text-green-600 bg-green-50"
+                      : "text-gray-400 bg-gray-100"
+                      }`}
                   >
-                    {tmpl.is_active ? "Active" : "Inactive"}
+                    {(tmpl.is_public ?? tmpl.is_active) ? "Public" : "Private"}
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 truncate">
-                  {tmpl.slug} &middot; {tmpl.blocks.length} block
+                  {tmpl.template_uq_id} &middot; {tmpl.blocks.length} block
                   {tmpl.blocks.length !== 1 ? "s" : ""}
                   {tmpl.description ? ` — ${tmpl.description}` : ""}
                 </p>
@@ -120,30 +114,27 @@ export default function PostTemplatesPage() {
 
               {/* Actions */}
               <div className="flex items-center gap-1">
-                {!tmpl.is_system && (
-                  <button
-                    type="button"
-                    className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
-                    onClick={() =>
-                      router.push(
-                        `/kitsa-admin/post-templates/${tmpl.template_uq_id}`
-                      )
-                    }
-                    title="Edit template"
-                  >
-                    <EditOutlined />
-                  </button>
-                )}
-                {!tmpl.is_system && (
-                  <button
-                    type="button"
-                    className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                    onClick={() => setDeleteTarget(tmpl)}
-                    title="Delete template"
-                  >
-                    <DeleteOutlined />
-                  </button>
-                )}
+                {/* Edit — always available */}
+                <button
+                  type="button"
+                  className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
+                  onClick={() =>
+                    router.push(
+                      `/kitsa-admin/post-templates/${tmpl.template_uq_id}`
+                    )
+                  }
+                  title="Edit template"
+                >
+                  <EditOutlined />
+                </button>
+                <button
+                  type="button"
+                  className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  onClick={() => setDeleteTarget(tmpl)}
+                  title="Delete template"
+                >
+                  <DeleteOutlined />
+                </button>
               </div>
             </div>
           );

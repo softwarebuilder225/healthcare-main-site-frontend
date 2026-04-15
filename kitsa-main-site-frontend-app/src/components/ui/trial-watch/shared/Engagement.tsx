@@ -51,9 +51,8 @@ const Engagement = ({
       <button
         onClick={onLike}
         title={isLiked ? "Unlike" : "Like"}
-        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${
-          isLiked ? "text-blue-600" : "text-gray-500"
-        }`}
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${isLiked ? "text-blue-600" : "text-gray-500"
+          }`}
       >
         <ThumbsUp
           className={`h-5 w-5 ${isLiked ? "fill-blue-600 stroke-blue-600" : ""}`}
@@ -76,11 +75,10 @@ const Engagement = ({
         onClick={onRepost}
         title={isReposted ? "Already reposted" : "Repost"}
         disabled={isReposted}
-        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors ${
-          isReposted
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors ${isReposted
             ? "text-green-500 cursor-not-allowed"
             : "text-gray-500 hover:bg-gray-100 cursor-pointer"
-        }`}
+          }`}
       >
         <Repeat2
           className={`h-5 w-5 ${isReposted ? "fill-green-500 stroke-green-500" : ""}`}
@@ -92,9 +90,8 @@ const Engagement = ({
       <button
         onClick={onSave}
         title={bookmarked ? "Unsave" : "Save"}
-        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${
-          bookmarked ? "text-blue-600" : "text-gray-500"
-        }`}
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${bookmarked ? "text-blue-600" : "text-gray-500"
+          }`}
       >
         {isBookmarking ? (
           <LoadingOutlined className="h-5 w-5" />

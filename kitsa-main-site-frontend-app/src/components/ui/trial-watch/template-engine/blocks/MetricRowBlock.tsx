@@ -5,6 +5,31 @@ import type {
   MetricRowConfig,
 } from "@/types/post-template";
 
+const BG_COLOR_MAP: Record<string, { bg: string; border: string; label: string }> = {
+  gray: { bg: "bg-gray-50", border: "border-gray-200", label: "text-gray-800" },
+  blue: { bg: "bg-blue-50", border: "border-blue-100", label: "text-blue-900" },
+  green: { bg: "bg-green-50", border: "border-green-100", label: "text-green-900" },
+  orange: { bg: "bg-orange-50", border: "border-orange-100", label: "text-orange-900" },
+  red: { bg: "bg-red-50", border: "border-red-100", label: "text-red-900" },
+  purple: { bg: "bg-purple-50", border: "border-purple-100", label: "text-purple-900" },
+  teal: { bg: "bg-teal-50", border: "border-teal-100", label: "text-teal-900" },
+  pink: { bg: "bg-pink-50", border: "border-pink-100", label: "text-pink-900" },
+  amber: { bg: "bg-amber-50", border: "border-amber-100", label: "text-amber-900" },
+};
+const DEFAULT_BG = { bg: "bg-white", border: "border-transparent", label: "text-gray-800" };
+
+const VALUE_COLOR_MAP: Record<string, string> = {
+  gray: "text-gray-600",
+  blue: "text-blue-600",
+  green: "text-green-600",
+  orange: "text-orange-500",
+  red: "text-red-500",
+  purple: "text-purple-600",
+  teal: "text-teal-600",
+  pink: "text-pink-500",
+  amber: "text-amber-500",
+};
+
 const inputCls =
   "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50";
 
@@ -71,22 +96,21 @@ export function MetricRowDisplay({
   if (!filled.length) return null;
 
   return (
-    <div className="flex items-center justify-around py-3">
-      {filled.map((m, i) => (
-        <div key={m.key} className="text-center">
-          <p
-            className={`text-2xl font-bold ${m.valueColor ?? "text-blue-600"}`}
+    <div className="flex items-center gap-3 p-3 rounded-lg">
+      {filled.map((m) => {
+        const cardStyle = m.bgColor ? BG_COLOR_MAP[m.bgColor] ?? DEFAULT_BG : DEFAULT_BG;
+        return (
+          <div
+            key={m.key}
+            className={`flex-1 text-center rounded-lg py-3 px-2 border shadow-sm ${cardStyle.bg} ${cardStyle.border}`}
           >
-            {value[m.key]}
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5">{m.label}</p>
-          {i < filled.length - 1 && (
-            <span className="sr-only" aria-hidden="true">
-              |
-            </span>
-          )}
-        </div>
-      ))}
+            <p className={`text-2xl font-bold ${m.valueColor ? (VALUE_COLOR_MAP[m.valueColor] ?? m.valueColor) : "text-blue-600"}`}>
+              {value[m.key]}
+            </p>
+            <p className={`text-xs mt-0.5 ${cardStyle.label} opacity-70`}>{m.label}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

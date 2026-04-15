@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { Plus, X, ChevronDown } from "lucide-react";
+import ICON_MAP from "@/utils/icon-map";
 import type {
   PostBlockDefinition,
   PostBlockConfig,
@@ -19,7 +21,9 @@ import type {
   DataBoxesConfig,
   CalloutConfig,
   CtaButtonConfig,
+  CtaSectionConfig,
   AuthorLineConfig,
+  PresetOption,
 } from "@/types/post-template";
 
 interface BlockPropertyEditorProps {
@@ -33,7 +37,7 @@ const Field = ({
   label,
   children,
 }: {
-  label: string;
+  label: React.ReactNode;
   children: React.ReactNode;
 }) => (
   <label className="block text-xs text-gray-600 mb-2">
@@ -188,6 +192,350 @@ const TagListEditor = ({
   );
 };
 
+// ── Preset option helpers ────────────────────────────────────────────────────
+
+const ICON_NAMES = Object.keys(ICON_MAP);
+
+const IconPickerButton = ({
+  value,
+  onChange,
+  showLabel = false,
+}: {
+  value: string | undefined;
+  onChange: (v: string | undefined) => void;
+  showLabel?: boolean;
+}) => {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const dropRef = useRef<HTMLDivElement>(null);
+  const SelectedIcon = value ? ICON_MAP[value] : null;
+
+  const openDropdown = () => {
+    if (btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      setPos({ top: r.top + window.scrollY, left: r.left + window.scrollX });
+    }
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (
+        btnRef.current && !btnRef.current.contains(e.target as Node) &&
+        dropRef.current && !dropRef.current.contains(e.target as Node)
+      ) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  return (
+    <div className={showLabel ? "relative w-full" : "relative"}>
+      <button
+        ref={btnRef}
+        type="button"
+        onClick={() => open ? setOpen(false) : openDropdown()}
+        className={`flex items-center gap-1.5 px-2 py-0.5 border border-gray-200 rounded text-xs bg-white text-gray-600 hover:border-blue-400 focus:outline-none focus:border-blue-400 ${showLabel ? "w-full justify-between" : "w-[52px] justify-center"
+          }`}
+      >
+        <span className="flex items-center gap-1.5">
+          {SelectedIcon ? (
+            <SelectedIcon className="w-3.5 h-3.5 shrink-0" />
+          ) : (
+            <span className="text-gray-400 text-[10px]">—</span>
+          )}
+          {showLabel && (
+            <span className="capitalize">{value ?? "No icon"}</span>
+          )}
+        </span>
+        <ChevronDown className="w-3 h-3 shrink-0 text-gray-400" />
+      </button>
+
+      {open && typeof window !== "undefined" && createPortal(
+        <div
+          ref={dropRef}
+          style={{
+            position: "absolute",
+            top: pos.top - 8,
+            left: pos.left,
+            transform: "translateY(-100%)",
+            zIndex: 9999,
+          }}
+          className="w-[220px] bg-white border border-gray-200 rounded-lg shadow-xl p-2"
+        >
+          <button
+            type="button"
+            onClick={() => { onChange(undefined); setOpen(false); }}
+            className="w-full text-left px-2 py-1 text-[10px] text-gray-400 hover:bg-gray-50 rounded mb-1"
+          >
+            — No icon —
+          </button>
+          <div className="grid grid-cols-5 gap-1">
+            {ICON_NAMES.map((name) => {
+              const Icon = ICON_MAP[name];
+              const isSelected = value === name;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  title={name}
+                  onClick={() => { onChange(name); setOpen(false); }}
+                  className={`flex flex-col items-center gap-0.5 p-1.5 rounded hover:bg-blue-50 ${isSelected ? "bg-blue-100 text-blue-600" : "text-gray-600"
+                    }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="text-[8px] leading-none truncate w-full text-center">{name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+};
+
+const PRESET_COLORS = [
+  { name: "gray", dot: "bg-gray-400" },
+  { name: "blue", dot: "bg-blue-500" },
+  { name: "green", dot: "bg-green-500" },
+  { name: "orange", dot: "bg-orange-400" },
+  { name: "red", dot: "bg-red-400" },
+  { name: "purple", dot: "bg-purple-500" },
+  { name: "teal", dot: "bg-teal-500" },
+  { name: "pink", dot: "bg-pink-400" },
+  { name: "amber", dot: "bg-amber-400" },
+] as const;
+
+const ColorPickerButton = ({
+  value,
+  onChange,
+  showLabel = false,
+}: {
+  value: string | undefined;
+  onChange: (v: string | undefined) => void;
+  showLabel?: boolean;
+}) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const selected = PRESET_COLORS.find((c) => c.name === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={`flex items-center gap-1.5 px-2 py-0.5 border border-gray-200 rounded text-xs bg-white text-gray-600 hover:border-blue-400 focus:outline-none focus:border-blue-400 ${showLabel ? "w-full justify-between" : "w-[44px] justify-center"
+          }`}
+      >
+        <span className="flex items-center gap-1.5">
+          {selected ? (
+            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${selected.dot}`} />
+          ) : (
+            <span className="w-2.5 h-2.5 rounded-full border border-gray-300 bg-white shrink-0" />
+          )}
+          {showLabel && (
+            <span className="capitalize">{selected ? selected.name : "Default"}</span>
+          )}
+        </span>
+        <ChevronDown className="w-3 h-3 shrink-0 text-gray-400" />
+      </button>
+
+      {open && (
+        <div className="absolute z-50 bottom-full mb-0.5 right-0 w-[130px] bg-white border border-gray-200 rounded-lg shadow-lg py-1">
+          <button
+            type="button"
+            onClick={() => { onChange(undefined); setOpen(false); }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-50"
+          >
+            <span className="w-2.5 h-2.5 rounded-full border border-gray-300 bg-white shrink-0" />
+            None
+          </button>
+          {PRESET_COLORS.map((c) => (
+            <button
+              key={c.name}
+              type="button"
+              onClick={() => { onChange(c.name); setOpen(false); }}
+              className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-gray-50 ${value === c.name ? "font-semibold text-gray-800" : "text-gray-600"
+                }`}
+            >
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${c.dot}`} />
+              <span className="capitalize">{c.name}</span>
+              {value === c.name && <span className="ml-auto text-blue-500">✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const BG_PRESET_COLORS = [
+  { name: "gray", bg: "bg-gray-50", border: "border-gray-200", label: "text-gray-700" },
+  { name: "blue", bg: "bg-blue-50", border: "border-blue-100", label: "text-blue-900" },
+  { name: "green", bg: "bg-green-50", border: "border-green-100", label: "text-green-900" },
+  { name: "orange", bg: "bg-orange-50", border: "border-orange-100", label: "text-orange-900" },
+  { name: "red", bg: "bg-red-50", border: "border-red-100", label: "text-red-900" },
+  { name: "purple", bg: "bg-purple-50", border: "border-purple-100", label: "text-purple-900" },
+  { name: "teal", bg: "bg-teal-50", border: "border-teal-100", label: "text-teal-900" },
+  { name: "pink", bg: "bg-pink-50", border: "border-pink-100", label: "text-pink-900" },
+  { name: "amber", bg: "bg-amber-50", border: "border-amber-100", label: "text-amber-900" },
+] as const;
+
+const BgColorPickerButton = ({
+  value,
+  onChange,
+}: {
+  value: string | undefined;
+  onChange: (v: string | undefined) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const selected = BG_PRESET_COLORS.find((c) => c.name === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  return (
+    <div className="relative w-full" ref={ref}>
+      {/* Trigger */}
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 border rounded text-xs focus:outline-none ${selected
+            ? `${selected.bg} ${selected.border} ${selected.label}`
+            : "bg-white border-gray-200 text-gray-600"
+          } hover:brightness-95`}
+      >
+        <span className="capitalize font-medium">{selected ? selected.name : "Default (white)"}</span>
+        <ChevronDown className="w-3 h-3 shrink-0 opacity-60" />
+      </button>
+
+      {/* Dropdown */}
+      {open && (
+        <div className="absolute z-50 bottom-full mb-0.5 left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg py-1 overflow-hidden">
+          {/* Default option */}
+          <button
+            type="button"
+            onClick={() => { onChange(undefined); setOpen(false); }}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs bg-white text-gray-500 hover:bg-gray-50 ${!value ? "font-semibold" : ""
+              }`}
+          >
+            <span>Default (white)</span>
+            {!value && <span className="text-blue-500">✓</span>}
+          </button>
+          {BG_PRESET_COLORS.map((c) => (
+            <button
+              key={c.name}
+              type="button"
+              onClick={() => { onChange(c.name); setOpen(false); }}
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs ${c.bg} ${c.label} hover:brightness-95 ${value === c.name ? "font-semibold" : ""
+                }`}
+            >
+              <span className="capitalize">{c.name}</span>
+              {value === c.name && <span className="text-blue-500">✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const PresetOptionListEditor = ({
+  options,
+  onChange,
+  placeholder,
+}: {
+  options: PresetOption[];
+  onChange: (options: PresetOption[]) => void;
+  placeholder?: string;
+}) => {
+  const [input, setInput] = useState("");
+
+  const add = () => {
+    const trimmed = input.trim();
+    if (trimmed && !options.some((o) => o.label === trimmed)) {
+      onChange([...options, { label: trimmed }]);
+      setInput("");
+    }
+  };
+
+  const update = (i: number, patch: Partial<PresetOption>) =>
+    onChange(options.map((o, idx) => (idx === i ? { ...o, ...patch } : o)));
+
+  const remove = (i: number) => onChange(options.filter((_, idx) => idx !== i));
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex gap-1">
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
+          placeholder={placeholder ?? "Add and press Enter"}
+          className="flex-1 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-400"
+        />
+        <button
+          type="button"
+          onClick={add}
+          className="px-2 py-1.5 text-xs bg-blue-50 text-blue-500 rounded-lg hover:bg-blue-100"
+        >
+          <Plus className="w-3 h-3" />
+        </button>
+      </div>
+      {options.length > 0 && (
+        <div className="space-y-1">
+          {options.map((opt, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-1.5 px-2 py-1.5 bg-gray-50 rounded-lg border border-gray-200"
+            >
+              <span className="flex-1 min-w-0 px-2 py-0.5 text-xs text-gray-700 truncate">
+                {opt.label}
+              </span>
+              <IconPickerButton
+                value={opt.icon}
+                onChange={(v) => update(i, { icon: v })}
+              />
+              <ColorPickerButton
+                value={opt.color}
+                onChange={(v) => update(i, { color: v })}
+              />
+              <button
+                type="button"
+                onClick={() => remove(i)}
+                className="text-gray-400 hover:text-red-400 shrink-0"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ── Config editors per block type ───────────────────────────────────────────
 
 function updateConfig<T extends PostBlockConfig>(
@@ -249,12 +597,15 @@ const TagChipsEditor = ({
         }
         label="Allow user to create new tags"
       />
-      <Field label="Preset Options">
-        <TagListEditor
-          tags={config.presetOptions ?? []}
-          onChange={(tags) =>
+      <Field label={!(config.allowCreate ?? true) ? <>Preset Options <span className="text-red-500">*</span></> : "Preset Options"}>
+        {!(config.allowCreate ?? true) && (
+          <p className="text-xs text-amber-600 mb-1">Required — users can only pick from these options.</p>
+        )}
+        <PresetOptionListEditor
+          options={config.presetOptions ?? []}
+          onChange={(opts) =>
             updateConfig<TagChipsConfig>(block, onChange, {
-              presetOptions: tags,
+              presetOptions: opts,
             })
           }
           placeholder="Add preset tag"
@@ -515,14 +866,20 @@ const ChipGroupEditor = ({
         />
       </Field>
       <Field label="Icon">
-        <TextInput
-          value={config.icon ?? ""}
+        <IconPickerButton
+          showLabel
+          value={config.icon}
           onChange={(v) =>
-            updateConfig<ChipGroupConfig>(block, onChange, {
-              icon: v || undefined,
-            })
+            updateConfig<ChipGroupConfig>(block, onChange, { icon: v })
           }
-          placeholder="Lucide icon name"
+        />
+      </Field>
+      <Field label="Background Color">
+        <BgColorPickerButton
+          value={config.bgColor}
+          onChange={(v) =>
+            updateConfig<ChipGroupConfig>(block, onChange, { bgColor: v || undefined })
+          }
         />
       </Field>
       <Field label="Max Items">
@@ -541,12 +898,15 @@ const ChipGroupEditor = ({
         }
         label="Allow user to create new options"
       />
-      <Field label="Preset Options">
-        <TagListEditor
-          tags={config.presetOptions ?? []}
-          onChange={(tags) =>
+      <Field label={!(config.allowCreate ?? false) ? <>Preset Options <span className="text-red-500">*</span></> : "Preset Options"}>
+        {!(config.allowCreate ?? false) && (
+          <p className="text-xs text-amber-600 mb-1">Required — users can only pick from these options.</p>
+        )}
+        <PresetOptionListEditor
+          options={config.presetOptions ?? []}
+          onChange={(opts) =>
             updateConfig<ChipGroupConfig>(block, onChange, {
-              presetOptions: tags,
+              presetOptions: opts,
             })
           }
         />
@@ -612,11 +972,21 @@ const MetricRowEditor = ({
             onChange={(v) => updateMetric(i, { label: v })}
             placeholder="Label"
           />
-          <TextInput
-            value={m.valueColor ?? ""}
-            onChange={(v) => updateMetric(i, { valueColor: v || undefined })}
-            placeholder="Value color (e.g. text-green-600)"
-          />
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] text-gray-400 shrink-0">Value color</span>
+            <ColorPickerButton
+              showLabel
+              value={m.valueColor}
+              onChange={(v) => updateMetric(i, { valueColor: v || undefined })}
+            />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] text-gray-400 shrink-0">Background</span>
+            <BgColorPickerButton
+              value={m.bgColor}
+              onChange={(v) => updateMetric(i, { bgColor: v || undefined })}
+            />
+          </div>
         </div>
       ))}
       <button
@@ -678,14 +1048,43 @@ const DataBoxesEditor = ({
         />
       </Field>
       <Field label="Default Field Labels">
-        <TagListEditor
-          tags={config.defaultFieldLabels ?? []}
-          onChange={(tags) =>
+        <PresetOptionListEditor
+          options={config.defaultFieldLabels ?? []}
+          onChange={(opts) =>
             updateConfig<DataBoxesConfig>(block, onChange, {
-              defaultFieldLabels: tags,
+              defaultFieldLabels: opts,
             })
           }
           placeholder="Add field label"
+        />
+      </Field>
+
+      <Field label="Box Header Icon">
+        <div className="flex items-center gap-1.5">
+          <div className="flex-1 min-w-0">
+            <IconPickerButton
+              showLabel
+              value={config.boxIcon}
+              onChange={(v) =>
+                updateConfig<DataBoxesConfig>(block, onChange, { boxIcon: v })
+              }
+            />
+          </div>
+          <ColorPickerButton
+            showLabel
+            value={config.boxIconColor}
+            onChange={(v) =>
+              updateConfig<DataBoxesConfig>(block, onChange, { boxIconColor: v || undefined })
+            }
+          />
+        </div>
+      </Field>
+      <Field label="Background">
+        <BgColorPickerButton
+          value={config.bgColor}
+          onChange={(v) =>
+            updateConfig<DataBoxesConfig>(block, onChange, { bgColor: v || undefined })
+          }
         />
       </Field>
     </>
@@ -804,16 +1203,51 @@ const CtaButtonEditor = ({
         />
       </Field>
       <Field label="Icon">
-        <TextInput
+        <SelectInput
           value={config.icon ?? ""}
           onChange={(v) =>
             updateConfig<CtaButtonConfig>(block, onChange, {
               icon: v || undefined,
             })
           }
-          placeholder="Lucide icon name"
+          options={[
+            { label: "— None —", value: "" },
+            ...Object.keys(ICON_MAP).map((ic) => ({ label: ic, value: ic })),
+          ]}
         />
       </Field>
+      <Field label="Width">
+        <SelectInput
+          value={config.width ?? "full"}
+          onChange={(v) =>
+            updateConfig<CtaButtonConfig>(block, onChange, {
+              width: v as CtaButtonConfig["width"],
+            })
+          }
+          options={[
+            { label: "Full width", value: "full" },
+            { label: "Half width", value: "half" },
+            { label: "Auto (fit content)", value: "auto" },
+          ]}
+        />
+      </Field>
+      {(config.width === "half" || config.width === "auto") && (
+        <Field label="Alignment">
+          <SelectInput
+            value={config.align ?? "center"}
+            onChange={(v) =>
+              updateConfig<CtaButtonConfig>(block, onChange, {
+                align: v as CtaButtonConfig["align"],
+              })
+            }
+            options={[
+              { label: "Left", value: "left" },
+              { label: "Center", value: "center" },
+              { label: "Right", value: "right" },
+            ]}
+          />
+        </Field>
+      )}
     </>
   );
 };
@@ -839,6 +1273,98 @@ const AuthorLineEditor = ({
   );
 };
 
+const CtaSectionEditor = ({
+  block,
+  onChange,
+}: {
+  block: PostBlockDefinition;
+  onChange: (b: PostBlockDefinition) => void;
+}) => {
+  const config = block.config as CtaSectionConfig;
+  return (
+    <>
+      <Field label="Message Placeholder">
+        <TextInput
+          value={config.textPlaceholder ?? ""}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { textPlaceholder: v })
+          }
+          placeholder="e.g. Ready to connect? Let's talk."
+        />
+      </Field>
+      <Field label="Default Button Label">
+        <TextInput
+          value={config.buttonLabel ?? ""}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { buttonLabel: v })
+          }
+          placeholder="e.g. Connect with Us"
+        />
+      </Field>
+      <Field label="Button Icon">
+        <IconPickerButton
+          showLabel
+          value={config.buttonIcon}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { buttonIcon: v })
+          }
+        />
+      </Field>
+      <Field label="Button Variant">
+        <SelectInput
+          value={config.variant ?? "primary"}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, {
+              variant: v as "primary" | "secondary",
+            })
+          }
+          options={[
+            { label: "Primary (filled)", value: "primary" },
+            { label: "Secondary (outline)", value: "secondary" },
+          ]}
+        />
+      </Field>
+      <Field label="Action Type">
+        <SelectInput
+          value={config.actionType ?? "callback"}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, {
+              actionType: v as "link" | "callback",
+            })
+          }
+          options={[
+            { label: "Callback", value: "callback" },
+            { label: "Link", value: "link" },
+          ]}
+        />
+      </Field>
+      <Field label="Background Color">
+        <BgColorPickerButton
+          value={config.bgColor}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, { bgColor: v || undefined })
+          }
+        />
+      </Field>
+      <Field label="Text Alignment">
+        <SelectInput
+          value={config.textAlign ?? "center"}
+          onChange={(v) =>
+            updateConfig<CtaSectionConfig>(block, onChange, {
+              textAlign: v as "left" | "center" | "right",
+            })
+          }
+          options={[
+            { label: "Left", value: "left" },
+            { label: "Center", value: "center" },
+            { label: "Right", value: "right" },
+          ]}
+        />
+      </Field>
+    </>
+  );
+};
+
 // ── Config editor registry ──────────────────────────────────────────────────
 
 const CONFIG_EDITORS: Record<
@@ -856,6 +1382,7 @@ const CONFIG_EDITORS: Record<
   data_boxes: DataBoxesEditor,
   callout: CalloutEditor,
   cta_button: CtaButtonEditor,
+  cta_section: CtaSectionEditor,
   divider: () => (
     <p className="text-xs text-gray-400 italic">
       No configuration needed for dividers.
@@ -884,11 +1411,13 @@ const BlockPropertyEditor = ({ block, onChange }: BlockPropertyEditorProps) => {
         />
       </Field>
 
-      <Toggle
-        checked={block.required}
-        onChange={(v) => onChange({ ...block, required: v })}
-        label="Required"
-      />
+      {block.type !== "divider" && (
+        <Toggle
+          checked={block.required}
+          onChange={(v) => onChange({ ...block, required: v })}
+          label="Required"
+        />
+      )}
 
       {/* Divider */}
       <hr className="border-gray-100" />

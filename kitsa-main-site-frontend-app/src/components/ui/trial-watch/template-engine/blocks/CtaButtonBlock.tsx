@@ -69,10 +69,20 @@ export function CtaButtonDisplay({
   const label = value.label || cfg.buttonLabel;
   const Icon = getIcon(cfg.icon);
 
-  const cls =
+  const variantCls =
     cfg.variant === "secondary"
       ? "border-2 border-blue-600 text-blue-600 hover:bg-blue-50"
       : "bg-blue-600 text-white hover:bg-blue-700";
+
+  const widthCls =
+    cfg.width === "half" ? "w-1/2" :
+      cfg.width === "auto" ? "w-auto px-8" :
+        "w-full";
+
+  const alignCls =
+    cfg.align === "left" ? "justify-start" :
+      cfg.align === "right" ? "justify-end" :
+        "justify-center";
 
   const inner = (
     <span className="flex items-center justify-center gap-2">
@@ -81,25 +91,23 @@ export function CtaButtonDisplay({
     </span>
   );
 
-  if (cfg.actionType === "link" && value.url) {
-    return (
-      <a
-        href={value.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`block w-full py-3 rounded-full text-sm font-semibold text-center transition-colors ${cls}`}
-      >
-        {inner}
-      </a>
-    );
-  }
-
-  return (
+  const buttonEl = cfg.actionType === "link" && value.url ? (
+    <a
+      href={value.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${widthCls} py-3 rounded-full text-sm font-semibold text-center transition-colors block ${variantCls}`}
+    >
+      {inner}
+    </a>
+  ) : (
     <button
       type="button"
-      className={`w-full py-3 rounded-full text-sm font-semibold transition-colors ${cls}`}
+      className={`${widthCls} py-3 rounded-full text-sm font-semibold transition-colors ${variantCls}`}
     >
       {inner}
     </button>
   );
+
+  return <div className={`flex ${alignCls}`}>{buttonEl}</div>;
 }

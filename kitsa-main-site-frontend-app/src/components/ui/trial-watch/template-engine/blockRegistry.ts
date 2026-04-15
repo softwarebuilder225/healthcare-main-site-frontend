@@ -11,6 +11,7 @@ import { MetricRowForm, MetricRowDisplay } from "./blocks/MetricRowBlock";
 import { DataBoxesForm, DataBoxesDisplay } from "./blocks/DataBoxesBlock";
 import { CalloutForm, CalloutDisplay } from "./blocks/CalloutBlock";
 import { CtaButtonForm, CtaButtonDisplay } from "./blocks/CtaButtonBlock";
+import { CtaSectionForm, CtaSectionDisplay } from "./blocks/CtaSectionBlock";
 import { DividerForm, DividerDisplay } from "./blocks/DividerBlock";
 import { AuthorLineForm, AuthorLineDisplay } from "./blocks/AuthorLineBlock";
 
@@ -31,6 +32,7 @@ export const blockRegistry: Record<PostBlockType, BlockEntry> = {
   data_boxes: { FormComponent: DataBoxesForm, DisplayComponent: DataBoxesDisplay },
   callout: { FormComponent: CalloutForm, DisplayComponent: CalloutDisplay },
   cta_button: { FormComponent: CtaButtonForm, DisplayComponent: CtaButtonDisplay },
+  cta_section: { FormComponent: CtaSectionForm, DisplayComponent: CtaSectionDisplay },
   divider: { FormComponent: DividerForm, DisplayComponent: DividerDisplay },
   author_line: { FormComponent: AuthorLineForm, DisplayComponent: AuthorLineDisplay },
 };

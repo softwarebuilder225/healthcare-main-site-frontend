@@ -62,7 +62,7 @@ const RichTextEditor = ({
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm max-w-none focus:outline-none min-h-[120px] p-4 ${className}`,
+        class: `prose prose-sm max-w-none focus:outline-none min-h-[80px] p-2 [&_p]:my-0 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 ${className}`,
       },
     },
   });
@@ -84,12 +84,12 @@ const RichTextEditor = ({
   }
 
   return (
-    <div className="tiptap-editor border border-gray-200 rounded-2xl bg-gray-50 overflow-hidden">
+    <div className="tiptap-editor border border-gray-200 rounded-lg overflow-hidden">
       {/* Editor Content */}
       <div className="relative">
         <EditorContent editor={editor} />
         {!value && (
-          <div className="absolute top-4 left-4 text-gray-400 pointer-events-none">
+          <div className="absolute top-2 left-2 text-gray-400 pointer-events-none">
             {placeholder}
           </div>
         )}

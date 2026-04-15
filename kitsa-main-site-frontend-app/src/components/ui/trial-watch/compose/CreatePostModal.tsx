@@ -10,6 +10,8 @@ import {
   Plus,
   Copy,
   Trash2,
+  Eye,
+  Edit2,
 } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
@@ -22,8 +24,11 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/contexts/AuthContext";
 
-import DynamicPostForm from "./template-engine/DynamicPostForm";
-import TemplateTypeSelector from "./template-engine/TemplateTypeSelector";
+import DynamicPostForm from "../template-engine/DynamicPostForm";
+import DynamicPostCard from "../template-engine/DynamicPostCard";
+import TemplateTypeSelector from "../template-engine/TemplateTypeSelector";
+import PreviewMediaGrid from "./PreviewMediaGrid";
+import type { PreviewMediaItem } from "./PreviewMediaGrid";
 import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
 import { listPostTemplates } from "@/app/api/social/templates";
 import type {
@@ -116,27 +121,35 @@ export type PostDisplayType = string;
 interface CreatePostModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialTemplateSlug?: string | null;
+  initialTemplateId?: string | null;
   onPostCreated?: () => void;
 }
 
 const CreatePostModal = ({
   isOpen,
   onClose,
-  initialTemplateSlug = null,
+  initialTemplateId = null,
   onPostCreated,
 }: CreatePostModalProps) => {
   const { user } = useAuth();
 
-  // Template state — fetch from API with fallback to system templates
+  // Template state — fetch on mount so the full list is ready when the modal first opens
   const [templates, setTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(initialTemplateSlug);
+  const [loadingTemplates, setLoadingTemplates] = useState(true);
+  const [selectedId, setSelectedId] = useState<string | null>(initialTemplateId);
 
   useEffect(() => {
-    listPostTemplates().then(setTemplates);
+    listPostTemplates()
+      .then(setTemplates)
+      .finally(() => setLoadingTemplates(false));
   }, []);
-  const selectedTemplate = selectedSlug
-    ? templates.find((t) => t.slug === selectedSlug) ?? null
+
+  // Re-sync selectedId when the modal opens with a specific initialTemplateId
+  useEffect(() => {
+    if (isOpen) setSelectedId(initialTemplateId ?? null);
+  }, [isOpen, initialTemplateId]);
+  const selectedTemplate = selectedId
+    ? templates.find((t) => t.template_uq_id === selectedId) ?? null
     : null;
 
   // General post content (used when no template selected)
@@ -160,20 +173,9 @@ const CreatePostModal = ({
   const [stagedAltTexts, setStagedAltTexts] = useState<string[]>([]);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
   const [showDiscardModal, setShowDiscardModal] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setSelectedSlug(initialTemplateSlug ?? null);
-    const tmpl = initialTemplateSlug
-      ? templates.find((t) => t.slug === initialTemplateSlug) ?? null
-      : null;
-    if (tmpl) {
-      setBlockValues(initBlockValues(tmpl));
-    } else {
-      setBlockValues({});
-    }
-  }, [initialTemplateSlug]);
 
   const getPlainText = (html: string): string => {
     const tempDiv = document.createElement("div");
@@ -188,7 +190,7 @@ const CreatePostModal = ({
     return "document";
   };
 
-  const isGeneral = selectedSlug === null;
+  const isGeneral = selectedId === null;
 
   // Check if template form has required fields filled
   const hasRequiredFieldsFilled = (): boolean => {
@@ -230,27 +232,28 @@ const CreatePostModal = ({
   };
 
   const [pendingSwitch, setPendingSwitch] = useState<{
-    slug: string | null;
+    id: string | null;
     template: PostTemplate | null;
   } | null>(null);
 
-  const handleTemplateSelect = (slug: string | null, template: PostTemplate | null) => {
-    if (slug === selectedSlug) return;
+  const handleTemplateSelect = (id: string | null, template: PostTemplate | null) => {
+    if (id === selectedId) return;
     if (hasChanges()) {
-      setPendingSwitch({ slug, template });
+      setPendingSwitch({ id, template });
     } else {
-      applyTemplateSwitch(slug, template);
+      applyTemplateSwitch(id, template);
     }
   };
 
-  const applyTemplateSwitch = (slug: string | null, template: PostTemplate | null) => {
-    setSelectedSlug(slug);
+  const applyTemplateSwitch = (id: string | null, template: PostTemplate | null) => {
+    setSelectedId(id);
     setContent("");
     setBlockValues(template ? initBlockValues(template) : {});
     setMediaFiles([]);
     setMediaPreviews([]);
     setMediaAltTexts([]);
     setPendingSwitch(null);
+    setShowPreview(false);
   };
 
   // ── Media editor helpers (unchanged from original) ─────────────────────────
@@ -429,7 +432,7 @@ const CreatePostModal = ({
         postMetadata = {
           __kitsa_structured__: true,
           version: 2,
-          template_slug: selectedTemplate.slug,
+          template_slug: selectedTemplate.template_uq_id,
           template_snapshot: selectedTemplate,
           block_values: blockValues,
         };
@@ -440,7 +443,11 @@ const CreatePostModal = ({
 
       await createPost({
         content: postContent,
-        post_type: selectedTemplate?.slug ?? "general",
+        post_type: selectedTemplate
+          ? selectedTemplate.is_system
+            ? selectedTemplate.template_uq_id
+            : "other"
+          : "general",
         visibility: "public",
         media: media.length > 0 ? media : undefined,
         post_metadata: postMetadata as any,
@@ -473,8 +480,9 @@ const CreatePostModal = ({
     setStagedPreviews([]);
     setStagedAltTexts([]);
     setStep("compose");
-    setSelectedSlug(initialTemplateSlug ?? null);
+    setSelectedId(initialTemplateId ?? null);
     setShowDiscardModal(false);
+    setShowPreview(false);
     onClose();
   };
 
@@ -586,74 +594,162 @@ const CreatePostModal = ({
           </div>
         }
       >
-        <div className="space-y-4 p-4">
-          {/* Post Type Selector — dynamic from templates */}
-          <TemplateTypeSelector
-            templates={templates}
-            selectedSlug={selectedSlug}
-            onSelect={handleTemplateSelect}
-            disabled={isSubmitting}
-          />
-
-          {/* Form body */}
-          <div className="px-1 max-h-[45vh] overflow-y-auto">
-            {isGeneral && (
-              <RichTextEditor
-                value={content}
-                onChange={(html) => setContent(html)}
-                placeholder="What's on your mind?"
-                maxLength={10000}
-                showCounter
-                disabled={isSubmitting}
-              />
-            )}
-            {selectedTemplate && (
-              <DynamicPostForm
-                template={selectedTemplate}
-                values={blockValues}
-                onChange={setBlockValues}
-                disabled={isSubmitting}
-              />
-            )}
+        <div className="p-4">
+          {/* ── Edit / Preview tabs ── */}
+          <div className="flex rounded-lg border border-gray-200 overflow-hidden text-sm mb-4">
+            <button
+              type="button"
+              onClick={() => setShowPreview(false)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium transition-colors ${!showPreview ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:bg-gray-50"
+                }`}
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPreview(true)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium border-l border-gray-200 transition-colors ${showPreview ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:bg-gray-50"
+                }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              Preview
+            </button>
           </div>
 
-          {/* Committed media grid — shown below content */}
-          {mediaFiles.length > 0 && (
-            <div className="relative">
-              <div className="absolute top-1 right-1 z-10 flex items-center gap-1">
-                <button
-                  type="button"
-                  title="Edit media"
-                  onClick={openMediaStep}
-                  className="h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors"
-                >
-                  <Pencil className="w-3 h-3" />
-                </button>
-                <button
-                  type="button"
-                  title="Remove all media"
-                  onClick={clearAllMedia}
-                  className="h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors"
-                >
-                  <X className="w-3 h-3" />
-                </button>
+          {/* ── Edit mode ── */}
+          {!showPreview && (
+            <div className="space-y-4">
+              {/* Post Type Selector — dynamic from templates */}
+              <TemplateTypeSelector
+                templates={templates}
+                selectedId={selectedId}
+                onSelect={handleTemplateSelect}
+                disabled={isSubmitting}
+                isLoading={loadingTemplates}
+              />
+              <div>
+                {isGeneral && (
+                  <RichTextEditor
+                    value={content}
+                    onChange={(html) => setContent(html)}
+                    placeholder="What's on your mind?"
+                    maxLength={10000}
+                    showCounter
+                    disabled={isSubmitting}
+                  />
+                )}
+                {selectedTemplate && (
+                  <DynamicPostForm
+                    template={selectedTemplate}
+                    values={blockValues}
+                    onChange={setBlockValues}
+                    disabled={isSubmitting}
+                  />
+                )}
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {mediaPreviews.map((preview, i) => (
-                  <div
-                    key={i}
-                    className="relative w-20 h-20 rounded-lg border border-gray-200 overflow-hidden flex-shrink-0"
-                  >
-                    <MediaThumbnail file={mediaFiles[i]!} preview={preview} />
-                    {i === 3 && mediaFiles.length > 4 && (
-                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                        <span className="text-white text-sm font-bold">+{mediaFiles.length - 4}</span>
-                      </div>
-                    )}
+              {/* Committed media grid — shown below content */}
+              {mediaFiles.length > 0 && (
+                <div className="relative">
+                  <div className="absolute top-1 right-1 z-10 flex items-center gap-1">
+                    <button
+                      type="button"
+                      title="Edit media"
+                      onClick={openMediaStep}
+                      className="h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors"
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Remove all media"
+                      onClick={clearAllMedia}
+                      className="h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
                   </div>
-                ))}
+
+                  <div className="flex flex-wrap gap-2">
+                    {mediaPreviews.map((preview, i) => (
+                      <div
+                        key={i}
+                        className="relative w-20 h-20 rounded-lg border border-gray-200 overflow-hidden flex-shrink-0"
+                      >
+                        <MediaThumbnail file={mediaFiles[i]!} preview={preview} />
+                        {i === 3 && mediaFiles.length > 4 && (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                            <span className="text-white text-sm font-bold">+{mediaFiles.length - 4}</span>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── Preview mode ── */}
+          {showPreview && (
+            <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+              {/* Author row */}
+              <div className="flex items-center gap-2.5 px-4 pt-4 pb-2">
+                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-700 flex-shrink-0 overflow-hidden">
+                  {user?.image ? (
+                    <img src={user.image} alt={user.name ?? ""} className="w-full h-full object-cover" />
+                  ) : (
+                    <span>
+                      {user?.name
+                        ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
+                        : "?"}
+                    </span>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm text-gray-900 truncate">{user?.name ?? "You"}</p>
+                  <p className="text-xs text-gray-400">Just now</p>
+                </div>
+                <span className="flex-shrink-0 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">
+                  Preview
+                </span>
               </div>
+              {/* Post content */}
+              <div className="px-4 pb-0">
+                {isGeneral ? (
+                  getPlainText(content).trim() ? (
+                    <div
+                      className="post-content text-sm text-gray-900 leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: content }}
+                    />
+                  ) : (
+                    <p className="text-sm text-gray-400 italic text-center py-6">Start writing to see a preview…</p>
+                  )
+                ) : selectedTemplate ? (
+                  <DynamicPostCard
+                    templateSnapshot={selectedTemplate}
+                    blockValues={blockValues}
+                  />
+                ) : (
+                  <p className="text-sm text-gray-400 italic text-center py-6">Select a post type to see a preview…</p>
+                )}
+              </div>
+              {/* Attached media */}
+              {mediaFiles.length > 0 && (
+                <PreviewMediaGrid
+                  items={mediaFiles.map((file, i): PreviewMediaItem => {
+                    const isImage = file.type.startsWith("image/");
+                    const isVideo = file.type.startsWith("video/");
+                    return {
+                      type: isImage ? "image" : isVideo ? "video" : "document",
+                      src: mediaPreviews[i] ?? "",
+                      name: file.name,
+                    };
+                  })}
+                />
+              )}
+              <div className="pb-4" />
             </div>
           )}
         </div>
@@ -770,11 +866,10 @@ const CreatePostModal = ({
                     key={i}
                     type="button"
                     onClick={() => setSelectedMediaIndex(i)}
-                    className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${
-                      i === selectedMediaIndex
-                        ? "border-green-600"
-                        : "border-transparent hover:border-gray-300"
-                    }`}
+                    className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${i === selectedMediaIndex
+                      ? "border-green-600"
+                      : "border-transparent hover:border-gray-300"
+                      }`}
                   >
                     <MediaThumbnail file={stagedFiles[i]} preview={preview} />
                     <span className="absolute bottom-1 left-1 text-[10px] text-white bg-black/50 rounded px-1 leading-tight">
@@ -833,7 +928,7 @@ const CreatePostModal = ({
         isOpen={!!pendingSwitch}
         onClose={() => setPendingSwitch(null)}
         onConfirm={() => {
-          if (pendingSwitch) applyTemplateSwitch(pendingSwitch.slug, pendingSwitch.template);
+          if (pendingSwitch) applyTemplateSwitch(pendingSwitch.id, pendingSwitch.template);
         }}
         title="Switch post type?"
         description="Switching will discard your current content. Continue?"

@@ -21,16 +21,23 @@ export type PostBlockType =
   | "data_boxes"
   | "callout"
   | "cta_button"
+  | "cta_section"
   | "divider"
   | "author_line";
 
 // ── Per-block Configs ────────────────────────────────────────────────────────
 
+export interface PresetOption {
+  label: string;
+  icon?: string;   // lucide icon name
+  color?: string;  // "gray" | "blue" | "green" | "orange" | "red" | "purple" | "teal" | "pink"
+}
+
 export interface TagChipsConfig {
   type: "tag_chips";
   placeholder?: string;
   allowCreate?: boolean;
-  presetOptions?: string[];
+  presetOptions?: PresetOption[];
   maxTags?: number;
   colorScheme?: "gray" | "blue" | "green" | "orange";
 }
@@ -79,7 +86,8 @@ export interface ChipGroupConfig {
   type: "chip_group";
   groupLabel: string;
   icon?: string;
-  presetOptions?: string[];
+  bgColor?: string;
+  presetOptions?: PresetOption[];
   allowCreate?: boolean;
   maxItems?: number;
 }
@@ -89,6 +97,7 @@ export interface MetricDefinition {
   label: string;
   placeholder?: string;
   valueColor?: string;
+  bgColor?: string;
 }
 
 export interface MetricRowConfig {
@@ -101,7 +110,10 @@ export interface DataBoxesConfig {
   columns: 2 | 3 | 4;
   maxBoxes?: number;
   defaultFieldCount?: number;
-  defaultFieldLabels?: string[];
+  defaultFieldLabels?: PresetOption[];
+  boxIcon?: string;
+  boxIconColor?: string;
+  bgColor?: string;
 }
 
 export interface CalloutConfig {
@@ -119,6 +131,19 @@ export interface CtaButtonConfig {
   variant?: "primary" | "secondary";
   icon?: string;
   actionType?: "link" | "callback";
+  width?: "full" | "half" | "auto";
+  align?: "left" | "center" | "right";
+}
+
+export interface CtaSectionConfig {
+  type: "cta_section";
+  textPlaceholder?: string;
+  buttonLabel: string;
+  buttonIcon?: string;
+  variant?: "primary" | "secondary";
+  actionType?: "link" | "callback";
+  bgColor?: string;   // "blue" | "teal" | "green" | "purple" | "amber" | "gray"
+  textAlign?: "left" | "center" | "right";
 }
 
 export interface DividerConfig {
@@ -142,6 +167,7 @@ export type PostBlockConfig =
   | DataBoxesConfig
   | CalloutConfig
   | CtaButtonConfig
+  | CtaSectionConfig
   | DividerConfig
   | AuthorLineConfig;
 
@@ -161,14 +187,13 @@ export interface PostBlockDefinition {
 export interface PostTemplate {
   template_uq_id: string;
   name: string;
-  slug: string;
+  slug?: string;           // optional — not returned by the public API
   description?: string;
   icon?: string;
-  activeClass?: string;
-  inactiveClass?: string;
   blocks: PostBlockDefinition[];
-  is_system?: boolean;
-  is_active: boolean;
+  is_system?: boolean;     // frontend/admin only
+  is_public?: boolean;     // backend canonical visibility flag
+  is_active?: boolean;     // alias kept for system-template fallbacks
   created_at?: string;
   updated_at?: string;
 }
@@ -197,6 +222,7 @@ export type PostBlockValue =
   | { type: "data_boxes"; value: DataBoxValue[] }
   | { type: "callout"; value: string }
   | { type: "cta_button"; value: { label?: string; url?: string } }
+  | { type: "cta_section"; value: { text?: string; buttonLabel?: string; url?: string } }
   | { type: "divider"; value: null }
   | { type: "author_line"; value: { authors: string; date?: string } };
 
@@ -244,6 +270,8 @@ export function emptyBlockValue(type: PostBlockType): PostBlockValue {
       return { type: "callout", value: "" };
     case "cta_button":
       return { type: "cta_button", value: {} };
+    case "cta_section":
+      return { type: "cta_section", value: {} };
     case "divider":
       return { type: "divider", value: null };
     case "author_line":

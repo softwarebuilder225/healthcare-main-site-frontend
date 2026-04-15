@@ -7,11 +7,11 @@ import Link from "next/link";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-import EditPostModal from "./EditPostModal";
+import EditPostModal from "../compose/EditPostModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import RepostModal from "./RepostModal";
-import MoreButton from "./MoreButton";
-import Engagement from "./Engagement";
+import RepostModal from "../compose/RepostModal";
+import MoreButton from "../shared/MoreButton";
+import Engagement from "../shared/Engagement";
 import DocumentViewer from "@/components/ui/DocumentViewer";
 import { deletePost, editPost } from "@/app/api/social/posts/write";
 import {

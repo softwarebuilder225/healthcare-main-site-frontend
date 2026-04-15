@@ -26,15 +26,20 @@ export default function DynamicPostCard({
         const blockValue = blockValues[block.id];
         const rawValue = blockValue?.value;
 
-        // Skip empty values
-        if (rawValue === undefined || rawValue === null || rawValue === "") return null;
-        if (Array.isArray(rawValue) && rawValue.length === 0) return null;
-        if (
-          typeof rawValue === "object" &&
-          !Array.isArray(rawValue) &&
-          Object.keys(rawValue).length === 0
-        )
-          return null;
+        // Some block types are always rendered regardless of their value
+        const alwaysRender = block.type === "divider";
+
+        // Skip empty values (but not for blocks that always render)
+        if (!alwaysRender) {
+          if (rawValue === undefined || rawValue === null || rawValue === "") return null;
+          if (Array.isArray(rawValue) && rawValue.length === 0) return null;
+          if (
+            typeof rawValue === "object" &&
+            !Array.isArray(rawValue) &&
+            Object.keys(rawValue).length === 0
+          )
+            return null;
+        }
 
         return (
           <DisplayComponent

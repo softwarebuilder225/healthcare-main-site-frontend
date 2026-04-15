@@ -13,8 +13,8 @@ import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-import MoreButton from "@/components/ui/trial-watch/MoreButton";
-import Engagement from "@/components/ui/trial-watch/Engagement";
+import MoreButton from "../shared/MoreButton";
+import Engagement from "../shared/Engagement";
 import { formatRelativeTime } from "@/utils";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 
@@ -207,9 +207,8 @@ const TrialPost = ({
         {/* Description */}
         <div
           ref={contentRef}
-          className={`text-gray-900 leading-relaxed ${
-            !expanded && needsTruncation ? "line-clamp-3" : ""
-          }`}
+          className={`text-gray-900 leading-relaxed ${!expanded && needsTruncation ? "line-clamp-3" : ""
+            }`}
           dangerouslySetInnerHTML={{ __html: content }}
         />
 
@@ -335,3 +334,33 @@ const TrialPost = ({
 };
 
 export default TrialPost;
+
+// ── Sample data for component previews ───────────────────────────────────────
+export const sampleTrialPost = {
+  author: {
+    entity_type: "ORG",
+    entity_id: 1,
+    name: "Roche",
+    username_or_slug: "roche",
+    profile_photo_url: null,
+    verified: true,
+  },
+  post_id: 1,
+  post_uq_id: "preview-trial-1",
+  post_type: "TRIAL",
+  created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  title: "Phase III Study of Novel JAK Inhibitor in Rheumatoid Arthritis",
+  indication: "Rheumatoid Arthritis",
+  content:
+    "<p>Seeking qualified clinical research sites for a pivotal Phase III randomized, double-blind, placebo-controlled study evaluating the efficacy and safety of RO-7382 in patients with moderate-to-severe active rheumatoid arthritis who have had an inadequate response to methotrexate.</p>",
+  tags: ["Phase III", "Oncology", "Randomized"],
+  visibility: "PUBLIC",
+  regions: ["North America", "Europe", "Asia Pacific"],
+  statistics: {
+    targetEnrollment: 1200,
+    startDate: "Q3 2026",
+    studyDuration: "24 months",
+    siteCompensation: "$3,500 / patient",
+  },
+  engagement: { likes: 47, comments: 12, reposts: 8, saves: 23 },
+};

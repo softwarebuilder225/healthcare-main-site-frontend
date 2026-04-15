@@ -15,7 +15,7 @@ export default function PostTemplatesLayout({
       >
         <div className="mb-2 md:mb-4">
           <h1 className="text-xl font-medium text-[#262626]">
-            Post Templates
+            Manage Post Templates
           </h1>
           <p className="text-sm text-gray-500">
             Create and manage post type templates for the social feed

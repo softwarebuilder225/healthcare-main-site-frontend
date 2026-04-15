@@ -12,7 +12,7 @@ import { useAuth } from "@/components/contexts/AuthContext";
 import StructuredPostCard, {
   parseStructuredContent,
   type StructuredPost,
-} from "./StructuredPostCard";
+} from "../feed/StructuredPostCard";
 import { SocialPost } from "@/types/social";
 
 interface RepostModalProps {

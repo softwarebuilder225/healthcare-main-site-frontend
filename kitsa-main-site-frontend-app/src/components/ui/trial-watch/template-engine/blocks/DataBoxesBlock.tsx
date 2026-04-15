@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Trash2, MapPin } from "lucide-react";
+import { getIcon } from "@/utils/icon-map";
 import type {
   PostBlockDefinition,
   DataBoxesConfig,
@@ -13,6 +14,31 @@ const GRID_COLS: Record<number, string> = {
   3: "grid-cols-3",
   4: "grid-cols-4",
 };
+
+const TEXT_COLOR_MAP: Record<string, string> = {
+  gray: "text-gray-500",
+  blue: "text-blue-500",
+  green: "text-green-500",
+  orange: "text-orange-500",
+  red: "text-red-500",
+  purple: "text-purple-500",
+  teal: "text-teal-500",
+  pink: "text-pink-500",
+  amber: "text-amber-500",
+};
+
+const BG_COLOR_MAP: Record<string, { bg: string; border: string }> = {
+  gray: { bg: "bg-gray-50", border: "border-gray-200" },
+  blue: { bg: "bg-blue-50", border: "border-blue-100" },
+  green: { bg: "bg-green-50", border: "border-green-100" },
+  orange: { bg: "bg-orange-50", border: "border-orange-100" },
+  red: { bg: "bg-red-50", border: "border-red-100" },
+  purple: { bg: "bg-purple-50", border: "border-purple-100" },
+  teal: { bg: "bg-teal-50", border: "border-teal-100" },
+  pink: { bg: "bg-pink-50", border: "border-pink-100" },
+  amber: { bg: "bg-amber-50", border: "border-amber-100" },
+};
+const DEFAULT_CARD = { bg: "bg-blue-50/30", border: "border-gray-200" };
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -33,8 +59,8 @@ export function DataBoxesForm({
   const maxBoxes = cfg.maxBoxes ?? 8;
 
   const makeDefaultFields = (): DataBoxFieldValue[] =>
-    (cfg.defaultFieldLabels ?? ["Label"]).map((label) => ({
-      key: label,
+    (cfg.defaultFieldLabels ?? [{ label: "Label" }]).map((opt) => ({
+      key: opt.label,
       value: "",
     }));
 
@@ -216,17 +242,26 @@ export function DataBoxesDisplay({
   );
   if (!validBoxes.length) return null;
 
+  const BoxIcon = cfg.boxIcon ? (getIcon(cfg.boxIcon) ?? MapPin) : MapPin;
+  const boxIconCls = cfg.boxIconColor ? (TEXT_COLOR_MAP[cfg.boxIconColor] ?? "text-blue-500") : "text-blue-500";
+  const cardStyle = cfg.bgColor ? BG_COLOR_MAP[cfg.bgColor] ?? DEFAULT_CARD : DEFAULT_CARD;
+
+  // Build a lookup from field key → PresetOption for icon/color
+  const fieldDefMap = Object.fromEntries(
+    (cfg.defaultFieldLabels ?? []).map((opt) => [opt.label, opt])
+  );
+
   return (
     <div className={`grid ${GRID_COLS[cfg.columns] ?? "grid-cols-2"} gap-2`}>
       {validBoxes.map((box, i) => (
         <div
           key={i}
-          className="border border-gray-200 rounded-xl p-3 bg-blue-50/30"
+          className={`border rounded-xl p-3 ${cardStyle.bg} ${cardStyle.border}`}
         >
           {box.name && (
             <div className="flex items-center gap-1.5 mb-2">
-              <MapPin className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
-              <span className="text-xs font-semibold text-gray-800">
+              <BoxIcon className={`w-3.5 h-3.5 flex-shrink-0 ${boxIconCls}`} />
+              <span className={`text-xs font-semibold ${boxIconCls}`}>
                 {box.name}
               </span>
             </div>
@@ -234,19 +269,25 @@ export function DataBoxesDisplay({
           <div className="space-y-1">
             {(box.fields ?? [])
               .filter((f) => f.key || f.value)
-              .map((field, fi) => (
-                <div
-                  key={fi}
-                  className="flex items-center justify-between text-xs gap-2"
-                >
-                  <span className="text-gray-500 truncate">{field.key}</span>
-                  <span
-                    className={`font-medium flex-shrink-0 ${valueColor(field.value)}`}
+              .map((field, fi) => {
+                const def = fieldDefMap[field.key];
+                const FieldIcon = def?.icon ? getIcon(def.icon) : null;
+                const fieldIconCls = def?.color ? (TEXT_COLOR_MAP[def.color] ?? "text-gray-400") : "text-gray-400";
+                return (
+                  <div
+                    key={fi}
+                    className="flex items-center justify-between text-xs gap-2"
                   >
-                    {field.value}
-                  </span>
-                </div>
-              ))}
+                    <span className={`flex items-center gap-1 truncate ${fieldIconCls}`}>
+                      {FieldIcon && <FieldIcon className="w-3 h-3 flex-shrink-0" />}
+                      <span className="text-gray-500 truncate">{field.key}</span>
+                    </span>
+                    <span className={`font-medium flex-shrink-0 ${valueColor(field.value)}`}>
+                      {field.value}
+                    </span>
+                  </div>
+                );
+              })}
           </div>
         </div>
       ))}

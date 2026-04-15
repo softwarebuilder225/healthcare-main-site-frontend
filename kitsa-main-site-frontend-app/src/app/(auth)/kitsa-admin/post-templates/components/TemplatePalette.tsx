@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   MessageSquare,
   MousePointerClick,
+  Layers,
   Minus,
   User,
   CaseSensitive,
@@ -90,6 +91,12 @@ const PALETTE_ITEMS: PaletteItem[] = [
     label: "CTA Button",
     icon: <MousePointerClick className="w-4 h-4" />,
     description: "Action or link button",
+  },
+  {
+    type: "cta_section",
+    label: "CTA Section",
+    icon: <Layers className="w-4 h-4" />,
+    description: "Styled box with message + button",
   },
   {
     type: "divider",

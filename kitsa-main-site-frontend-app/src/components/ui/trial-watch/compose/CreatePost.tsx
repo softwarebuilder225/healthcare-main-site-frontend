@@ -26,7 +26,7 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
   });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalTemplateSlug, setModalTemplateSlug] = useState<string | null>(null);
+  const [modalTemplateId, setModalTemplateId] = useState<string | null>(null);
   const [templates, setTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
 
   useEffect(() => {
@@ -35,15 +35,15 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
 
   const initials = activeOrganization?.name
     ? activeOrganization.name
-        .split(" ")
-        .map((n: any) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
+      .split(" ")
+      .map((n: any) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2)
     : "JD";
 
-  const handleOpenModal = (slug: string | null = null) => {
-    setModalTemplateSlug(slug);
+  const handleOpenModal = (id: string | null = null) => {
+    setModalTemplateId(id);
     setIsModalOpen(true);
   };
 
@@ -81,7 +81,7 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
 
           <button
             onClick={() => handleOpenModal(null)}
-            className="flex-1 text-left px-4 py-2.5 rounded-full border border-gray-300 text-gray-500 text-sm font-medium hover:bg-gray-100 hover:border-gray-400 transition-colors"
+            className="flex-1 text-left px-4 py-2.5 rounded-full border border-gray-300 text-gray-500 text-sm font-semibold hover:bg-gray-100 hover:border-gray-400 transition-colors"
           >
             Start a post
           </button>
@@ -92,29 +92,44 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
 
         {/* Post type action row — dynamically built from templates */}
         <div className="flex items-center justify-around pt-1">
-          {templates.map((tmpl) => {
-            const Icon = getIcon(tmpl.icon) ?? PenLine;
-            return (
-              <button
-                key={tmpl.slug}
-                type="button"
-                onClick={() => handleOpenModal(tmpl.slug)}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors group"
-              >
-                <Icon className="w-5 h-5 flex-shrink-0 text-blue-500" />
-                <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-800 hidden sm:block">
-                  {tmpl.name}
-                </span>
-              </button>
-            );
-          })}
+          {/* General Post — always shown first */}
+          <button
+            type="button"
+            onClick={() => handleOpenModal(null)}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors group"
+          >
+            <PenLine className="w-5 h-5 flex-shrink-0 text-blue-500" />
+            <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-800 hidden sm:block">
+              General Post
+            </span>
+          </button>
+
+          {templates
+            .filter((tmpl) => tmpl.is_public === true)
+            .slice(0, 4)
+            .map((tmpl) => {
+              const Icon = getIcon(tmpl.icon) ?? PenLine;
+              return (
+                <button
+                  key={tmpl.template_uq_id}
+                  type="button"
+                  onClick={() => handleOpenModal(tmpl.template_uq_id)}
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors group"
+                >
+                  <Icon className="w-5 h-5 flex-shrink-0 text-blue-500" />
+                  <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-800 hidden sm:block">
+                    {tmpl.name}
+                  </span>
+                </button>
+              );
+            })}
         </div>
       </Card>
 
       <CreatePostModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        initialTemplateSlug={modalTemplateSlug}
+        initialTemplateId={modalTemplateId}
         onPostCreated={handlePostCreated}
       />
     </>
