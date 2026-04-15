@@ -197,19 +197,15 @@ export function useStreamChat({
   );
 
   /**
-   * Keep the generation progress card anchored immediately after the latest user
-   * bubble in the current stream. This guarantees that generation UI appears
-   * first, and any subsequent assistant/tool streaming content renders below it.
+   * Insert generation progress card at the current stream position if missing.
+   * We intentionally do NOT reorder existing content, so if generation starts
+   * after a tool result, the card appears after that tool result.
    */
-  const pinGenerationCard = useCallback(() => {
+  const ensureGenerationCard = useCallback(() => {
     setItems((prev) => {
-      const base = prev.filter(
-        (i) => i.kind !== "processing" && i.kind !== "generation",
-      );
-      const lastUserIdx = findLastIndex(base, (i) => i.kind === "user");
-      const insertAt = lastUserIdx >= 0 ? lastUserIdx + 1 : base.length;
-      const next: StreamItem[] = [...base];
-      next.splice(insertAt, 0, { kind: "generation" });
+      if (prev.some((i) => i.kind === "generation")) return prev;
+      const next: StreamItem[] = prev.filter((i) => i.kind !== "processing");
+      next.push({ kind: "generation" });
       return next;
     });
   }, []);
@@ -489,11 +485,11 @@ export function useStreamChat({
           jobId: prev.jobId,
           stages: isExisting ? EXISTING_DOC_GEN_STAGES : INITIAL_GEN_STAGES,
         }));
-        pinGenerationCard();
+        ensureGenerationCard();
       });
 
       genSub("generation_job_status", (data) => {
-        pinGenerationCard();
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           progressPct:
@@ -510,7 +506,7 @@ export function useStreamChat({
       genSub("generation_stage_start", (data) => {
         // Guard: re-locks input if browser was refreshed mid-generation
         setIsProcessing(true);
-        pinGenerationCard();
+        ensureGenerationCard();
         if (data.stage === "section_generation" && data.section_name) {
           // Update / add section inside "building" stage
           updateGenStage("building", (s) => {
@@ -541,7 +537,7 @@ export function useStreamChat({
       });
 
       genSub("generation_stage_complete", (data) => {
-        pinGenerationCard();
+        ensureGenerationCard();
         if (data.stage === "section_generation" && data.section_name) {
           updateGenStage("building", (s) => {
             const sections = s.sections.map((sec) => {
@@ -592,7 +588,7 @@ export function useStreamChat({
 
       genSub("awaiting_user", (data) => {
         setIsProcessing(true);
-        pinGenerationCard();
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "awaiting_user",
@@ -603,7 +599,7 @@ export function useStreamChat({
 
       genSub("generation_question", (data) => {
         setIsProcessing(true);
-        pinGenerationCard();
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "awaiting_user",
@@ -614,7 +610,7 @@ export function useStreamChat({
 
       genSub("generation_complete", (data) => {
         setIsProcessing(false);
-        pinGenerationCard();
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "complete",
@@ -633,7 +629,7 @@ export function useStreamChat({
 
       genSub("generation_error", (data) => {
         setIsProcessing(false);
-        pinGenerationCard();
+        ensureGenerationCard();
         setGenerationState((prev) => ({
           ...prev,
           status: "error",
@@ -652,7 +648,7 @@ export function useStreamChat({
     updateLastAgentMessage,
     updateGenStage,
     finalizeAllToolCalls,
-    pinGenerationCard,
+    ensureGenerationCard,
   ]);
 
   // ── Send chat message ───────────────────────────────────────────────────────
