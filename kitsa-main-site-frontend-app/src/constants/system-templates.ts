@@ -193,7 +193,14 @@ export const KITSA_ANNOUNCEMENT_TEMPLATE: PostTemplate = {
         columns: 2,
         maxBoxes: 8,
         defaultFieldCount: 3,
-        defaultFieldLabels: [{ label: "Population" }, { label: "Growth" }, { label: "Sites" }],
+        defaultFieldLabels: [
+          { label: "Population", icon: "Users", color: "blue" },
+          { label: "Growth", icon: "TrendingUp", color: "green" },
+          { label: "Sites", icon: "Building2", color: "orange" },
+        ],
+        boxIcon: "BarChart2",
+        boxIconColor: "blue",
+        bgColor: "blue",
       },
     },
     {
@@ -428,3 +435,27 @@ export const SYSTEM_TEMPLATES: PostTemplate[] = [
   SITE_PROFILE_TEMPLATE,
   RESEARCH_PAPER_TEMPLATE,
 ];
+
+/**
+ * For system templates, merge live frontend block configs over the given
+ * template (which may come from the DB / a frozen snapshot). This ensures
+ * that updates to block configs (e.g. defaultFieldLabels icons/colors) are
+ * always reflected without requiring a backend re-seed or post re-creation.
+ */
+export function mergeSystemTemplateConfigs(template: PostTemplate): PostTemplate {
+  if (!template?.template_uq_id) return template;
+  const live = SYSTEM_TEMPLATES.find(
+    (t) => t.template_uq_id === template.template_uq_id
+  );
+  if (!live) return template;
+
+  const liveBlockMap = Object.fromEntries(live.blocks.map((b) => [b.id, b]));
+  return {
+    ...template,
+    blocks: template.blocks.map((block) => {
+      const liveBlock = liveBlockMap[block.id];
+      if (!liveBlock) return block;
+      return { ...block, config: { ...block.config, ...liveBlock.config } };
+    }),
+  };
+}
