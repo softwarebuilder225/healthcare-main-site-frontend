@@ -125,13 +125,14 @@ function ProgressBar({ pct }: { pct: number }) {
 // ─── Main card ─────────────────────────────────────────────────────────────────
 
 interface Props {
-  state: GenerationState;
+  state?: GenerationState;
   onDownload?: (s3Key: string, url: string) => void;
   onRetry?: () => void;
   onAnswerSubmit?: (answers: Record<string, string>, mode: "free_text" | "confirm_reject") => void;
 }
 
 function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Props) {
+  if (!state) return null;
   const {
     status,
     stages,
@@ -349,10 +350,8 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
       {/* Success state */}
       {status === "complete" && documentUrl && (
         <div className="px-4 pb-4 pt-1 space-y-2">
-          <a
-            href={documentUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
             onClick={() => s3Key && onDownload?.(s3Key, documentUrl)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-colors"
           >
@@ -362,7 +361,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
             Download Document
-          </a>
+          </button>
         </div>
       )}
     </div>

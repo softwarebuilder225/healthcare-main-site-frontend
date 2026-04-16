@@ -22,6 +22,7 @@ export interface MessageMetadata {
   follow_up_questions?: string[];
   references_list?: string[];
   progress_updates?: string[];
+  [key: string]: unknown;
 }
 
 // ─── Chat message variants ────────────────────────────────────────────────────
@@ -82,6 +83,8 @@ export interface GenerationState {
   questionMode: "free_text" | "confirm_reject";
 }
 
+export type GenerationStateMap = Record<number, GenerationState>;
+
 // ─── Unified stream items (what StreamMessageList renders) ────────────────────
 
 export type StreamItem =
@@ -90,7 +93,7 @@ export type StreamItem =
   | { kind: "tool_result"; toolCall: ToolCall }
   | { kind: "agent"; message: AgentMessage }
   | { kind: "processing" }
-  | { kind: "generation" };
+  | { kind: "generation"; jobId: number };
 
 // ─── Action constants ─────────────────────────────────────────────────────────
 
@@ -156,7 +159,13 @@ export interface InitialMessage {
   content: string;
   created_at: string;
   metadata?: MessageMetadata;
-  message_type?: "user_input" | "agent_thinking" | "tool_call" | "tool_result" | "agent_final";
+  message_type?:
+    | "user_input"
+    | "agent_thinking"
+    | "tool_call"
+    | "tool_result"
+    | "agent_final"
+    | "pipeline_event";
   turn_group_id?: string | null;
   tool_name?: string | null;
 }

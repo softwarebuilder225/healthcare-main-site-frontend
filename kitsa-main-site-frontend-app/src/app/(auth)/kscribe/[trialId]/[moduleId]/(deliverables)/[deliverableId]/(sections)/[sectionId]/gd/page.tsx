@@ -229,6 +229,36 @@ export default function KScribeGenerateDocumentPage({
     setAttachedResources((prev) => prev.filter((r) => !(r.id === id && r.resourceType === resourceType)));
   }, []);
 
+  const handleGenerationDownload = useCallback(
+    async (s3Key: string, url: string) => {
+      try {
+        const fetchUrl = `/api/proxy/document-proxy?url=${encodeURIComponent(url)}`;
+        const response = await fetch(fetchUrl, { credentials: "include" });
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch document: ${response.status} ${response.statusText}`,
+          );
+        }
+
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const fileName =
+          (s3Key || url || "document.docx").split("/").pop() || "document.docx";
+
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+      } catch (err: any) {
+        console.error("[GD] Download failed:", err);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     setResourcesLoading(true);
     Promise.all([
@@ -566,6 +596,7 @@ export default function KScribeGenerateDocumentPage({
                 onDropResource={handleDropResource}
                 onRemoveResource={handleRemoveResource}
                 onClearAttachments={() => setAttachedResources([])}
+                onGenerationDownload={handleGenerationDownload}
                 onGenerationAnswerSubmit={onGenerationAnswerSubmit}
                 mobileMenuButton={
                   <button

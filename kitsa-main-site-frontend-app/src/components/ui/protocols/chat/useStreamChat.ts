@@ -11,6 +11,7 @@ import {
   type GenerationSection,
   type GenerationStage,
   type GenerationState,
+  type GenerationStateMap,
   type InitialMessage,
   type StageStatus,
   type StreamItem,
@@ -27,19 +28,227 @@ function findLastIndex<T>(arr: T[], pred: (item: T) => boolean): number {
   return -1;
 }
 
+type NormalizedInitialState = {
+  items: StreamItem[];
+  generationStates: GenerationStateMap;
+  isProcessing: boolean;
+};
+
 /**
- * Converts raw REST API messages into `StreamItem[]` for rendering.
+ * Converts REST history rows into initial chat + generation state.
  *
- * Items are emitted in the **exact order** the API returns them — matching how
- * live WS events arrive — so the history renders identically to a live stream.
- *
- * Rules:
- *  - `tool_call` rows are skipped (no renderable content; info is on tool_result)
- *  - "Follow-up Questions" tool_result rows are skipped (carried in agent_final metadata)
- *  - Every other row becomes its own sequential StreamItem
+ * `pipeline_event` messages are treated as generation timeline updates and are
+ * folded into generation states keyed by `job_id`.
  */
-function normalizeInitialMessages(raw: InitialMessage[] = []): StreamItem[] {
+function normalizeInitialMessages(
+  raw: InitialMessage[] = [],
+): NormalizedInitialState {
   const result: StreamItem[] = [];
+  let generationStates: GenerationStateMap = {};
+
+  const makeIdleState = (): GenerationState => ({
+    ...IDLE_GENERATION_STATE,
+    stages: IDLE_GENERATION_STATE.stages.map((s) => ({
+      ...s,
+      sections: [...s.sections],
+    })),
+  });
+
+  const ensureGenerationItem = (jobId: number) => {
+    if (result.some((item) => item.kind === "generation" && item.jobId === jobId)) {
+      return;
+    }
+    result.push({ kind: "generation", jobId });
+  };
+
+  const getState = (jobId: number): GenerationState =>
+    generationStates[jobId] ?? makeIdleState();
+
+  const updateState = (
+    jobId: number,
+    updater: (prev: GenerationState) => GenerationState,
+  ) => {
+    generationStates = {
+      ...generationStates,
+      [jobId]: updater(getState(jobId)),
+    };
+  };
+
+  const setGenStage = (
+    jobId: number,
+    key: string,
+    updater: (s: GenerationStage) => GenerationStage,
+  ) => {
+    updateState(jobId, (prev) => ({
+      ...prev,
+      stages: prev.stages.map((s) => (s.key === key ? updater(s) : s)),
+    }));
+  };
+
+  const applyPipelineEvent = (metadata: Record<string, any>) => {
+    const eventType = metadata?.event_type as string | undefined;
+    if (!eventType) return;
+    const jobId = Number(metadata?.job_id);
+    if (!Number.isFinite(jobId)) return;
+
+    ensureGenerationItem(jobId);
+
+    if (eventType === "generation_started") {
+      const isExisting = metadata?.action === GENERATE_EXISTING_ACTION;
+      updateState(jobId, () => ({
+        ...makeIdleState(),
+        status: "running",
+        jobId,
+        stages: (isExisting
+          ? EXISTING_DOC_GEN_STAGES
+          : INITIAL_GEN_STAGES
+        ).map((s) => ({ ...s, sections: [...s.sections] })),
+      }));
+      return;
+    }
+
+    if (eventType === "generation_job_status") {
+      updateState(jobId, (prev) => ({
+        ...prev,
+        jobId,
+        progressPct:
+          typeof metadata?.progress_pct === "number"
+            ? metadata.progress_pct
+            : prev.progressPct,
+        progressLabel:
+          PROGRESS_LABEL_MAP[metadata?.status] ||
+          metadata?.status ||
+          prev.progressLabel,
+      }));
+      return;
+    }
+
+    if (eventType === "generation_stage_start") {
+      const stage = metadata?.stage;
+      if (stage === "section_generation" && metadata?.section_name) {
+        setGenStage(jobId, "building", (s) => {
+          const exists = s.sections.some(
+            (sec) => sec.name === metadata.section_name,
+          );
+          const sections: GenerationSection[] = exists
+            ? s.sections.map((sec) =>
+                sec.name === metadata.section_name
+                  ? { ...sec, status: "in_progress" as StageStatus }
+                  : sec,
+              )
+            : [
+                ...s.sections,
+                {
+                  name: metadata.section_name,
+                  status: "in_progress" as StageStatus,
+                },
+              ];
+          return { ...s, status: "in_progress" as StageStatus, sections };
+        });
+      } else {
+        setGenStage(jobId, stage, (s) => ({
+          ...s,
+          status: "in_progress" as StageStatus,
+        }));
+      }
+      return;
+    }
+
+    if (eventType === "generation_stage_complete") {
+      const stage = metadata?.stage;
+      if (stage === "section_generation" && metadata?.section_name) {
+        setGenStage(jobId, "building", (s) => {
+          const sections = s.sections.map((sec) => {
+            if (sec.name !== metadata.section_name) return sec;
+            const hasError = !!metadata.error;
+            const hasUncertain = (metadata.uncertain_fields?.length ?? 0) > 0;
+            return {
+              ...sec,
+              status: (hasError
+                ? "failed"
+                : hasUncertain
+                  ? "warning"
+                  : "completed") as StageStatus,
+              confidence: metadata.confidence,
+              uncertainFields: metadata.uncertain_fields,
+              error: metadata.error,
+            };
+          });
+          const allDone = sections.every(
+            (sec) => sec.status !== "in_progress",
+          );
+          return {
+            ...s,
+            sections,
+            status: allDone ? ("completed" as StageStatus) : s.status,
+          };
+        });
+      } else if (stage === "planning") {
+        const paused = (metadata.questions_count ?? 0) > 0;
+        setGenStage(jobId, "planning", (s) => ({
+          ...s,
+          status: (paused ? "warning" : "completed") as StageStatus,
+          confidence: metadata.overall_confidence,
+        }));
+      } else {
+        setGenStage(jobId, stage, (s) => ({
+          ...s,
+          status: (metadata.has_errors ? "warning" : "completed") as StageStatus,
+          issuesCount: metadata.issues_count,
+        }));
+      }
+      return;
+    }
+
+    if (eventType === "awaiting_user") {
+      updateState(jobId, (prev) => ({
+        ...prev,
+        status: "awaiting_user",
+        jobId,
+        awaitingQuestions: metadata?.questions || [],
+        questionMode: "free_text",
+      }));
+      return;
+    }
+
+    if (eventType === "generation_question") {
+      updateState(jobId, (prev) => ({
+        ...prev,
+        status: "awaiting_user",
+        jobId,
+        awaitingQuestions: metadata?.questions || [],
+        questionMode: "confirm_reject",
+      }));
+      return;
+    }
+
+    if (eventType === "generation_complete") {
+      updateState(jobId, (prev) => ({
+        ...prev,
+        status: "complete",
+        progressPct: 100,
+        progressLabel: "Document ready",
+        jobId,
+        s3Key: metadata?.s3_key || null,
+        documentUrl: metadata?.file_path || null,
+        stages: prev.stages.map((s) =>
+          s.status === "pending" || s.status === "in_progress"
+            ? { ...s, status: "completed" as StageStatus }
+            : s,
+        ),
+      }));
+      return;
+    }
+
+    if (eventType === "generation_error") {
+      updateState(jobId, (prev) => ({
+        ...prev,
+        status: "error",
+        jobId,
+        error: metadata?.error || "An unknown error occurred",
+      }));
+    }
+  };
 
   for (let i = 0; i < raw.length; i++) {
     const m = raw[i];
@@ -54,6 +263,12 @@ function normalizeInitialMessages(raw: InitialMessage[] = []): StreamItem[] {
       m.id != null
         ? String(m.id)
         : `${m.turn_group_id ?? "ng"}-${m.message_type ?? "msg"}-${i}`;
+
+    // ── Pipeline generation events ───────────────────────────────────────────
+    if (m.message_type === "pipeline_event") {
+      applyPipelineEvent((m.metadata ?? {}) as Record<string, any>);
+      continue;
+    }
 
     // ── User message ─────────────────────────────────────────────────────────
     if (m.role === "user" || m.message_type === "user_input") {
@@ -113,7 +328,18 @@ function normalizeInitialMessages(raw: InitialMessage[] = []): StreamItem[] {
     }
   }
 
-  return result;
+  const generationBusy = Object.values(generationStates).some(
+    (state) =>
+      state.status === "starting" ||
+      state.status === "running" ||
+      state.status === "awaiting_user",
+  );
+
+  return {
+    items: result,
+    generationStates,
+    isProcessing: generationBusy,
+  };
 }
 
 // ─── Hook options ─────────────────────────────────────────────────────────────
@@ -148,17 +374,21 @@ export function useStreamChat({
   initialMessages = [],
   initialIsProcessing = false,
 }: UseStreamChatOptions) {
+  const initialNormalized = normalizeInitialMessages(initialMessages);
+
   const [items, setItems] = useState<StreamItem[]>(() => {
-    const base = normalizeInitialMessages(initialMessages);
+    const base = initialNormalized.items;
     // When the conversation is already in-progress (second-tab scenario), append
     // a processing indicator so the input is locked immediately on mount.
     return initialIsProcessing
       ? [...base, { kind: "processing" as const }]
       : base;
   });
-  const [isProcessing, setIsProcessing] = useState(initialIsProcessing);
-  const [generationState, setGenerationState] = useState<GenerationState>(
-    IDLE_GENERATION_STATE,
+  const [isProcessing, setIsProcessing] = useState(
+    initialIsProcessing || initialNormalized.isProcessing,
+  );
+  const [generationStates, setGenerationStates] = useState<GenerationStateMap>(
+    initialNormalized.generationStates,
   );
 
   // ── Stream buffering refs ────────────────────────────────────────────────────
@@ -199,11 +429,28 @@ export function useStreamChat({
   // ── Generation stage updater ────────────────────────────────────────────────
 
   const updateGenStage = useCallback(
-    (key: string, updater: (s: GenerationStage) => GenerationStage) => {
-      setGenerationState((prev) => ({
-        ...prev,
-        stages: prev.stages.map((s) => (s.key === key ? updater(s) : s)),
-      }));
+    (
+      jobId: number,
+      key: string,
+      updater: (s: GenerationStage) => GenerationStage,
+    ) => {
+      setGenerationStates((prev) => {
+        const current = prev[jobId] ?? {
+          ...IDLE_GENERATION_STATE,
+          jobId,
+          stages: IDLE_GENERATION_STATE.stages.map((s) => ({
+            ...s,
+            sections: [...s.sections],
+          })),
+        };
+        return {
+          ...prev,
+          [jobId]: {
+            ...current,
+            stages: current.stages.map((s) => (s.key === key ? updater(s) : s)),
+          },
+        };
+      });
     },
     [],
   );
@@ -213,11 +460,13 @@ export function useStreamChat({
    * We intentionally do NOT reorder existing content, so if generation starts
    * after a tool result, the card appears after that tool result.
    */
-  const ensureGenerationCard = useCallback(() => {
+  const ensureGenerationCard = useCallback((jobId: number) => {
     setItems((prev) => {
-      if (prev.some((i) => i.kind === "generation")) return prev;
+      if (prev.some((i) => i.kind === "generation" && i.jobId === jobId)) {
+        return prev;
+      }
       const next: StreamItem[] = prev.filter((i) => i.kind !== "processing");
-      next.push({ kind: "generation" });
+      next.push({ kind: "generation", jobId });
       return next;
     });
   }, []);
@@ -513,45 +762,62 @@ export function useStreamChat({
 
       genSub("generation_started", (data) => {
         setIsProcessing(true);
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
         // Check the event's own `action` field first (most reliable).
         // Fall back to comparing `ga` in case the backend omits `action`.
         const isExisting =
           data.action === GENERATE_EXISTING_ACTION ||
           ga === GENERATE_EXISTING_ACTION;
-        setGenerationState((prev) => ({
-          ...IDLE_GENERATION_STATE,
-          status: "running",
-          jobId:
-            typeof data.job_id === "number" ? data.job_id : prev.jobId,
-          stages: isExisting ? EXISTING_DOC_GEN_STAGES : INITIAL_GEN_STAGES,
+        setGenerationStates((prev) => ({
+          ...prev,
+          [jobId]: {
+            ...IDLE_GENERATION_STATE,
+            status: "running",
+            jobId,
+            stages: (isExisting
+              ? EXISTING_DOC_GEN_STAGES
+              : INITIAL_GEN_STAGES
+            ).map((s) => ({ ...s, sections: [...s.sections] })),
+          },
         }));
-        ensureGenerationCard();
+        ensureGenerationCard(jobId);
       });
 
       genSub("generation_job_status", (data) => {
-        ensureGenerationCard();
-        setGenerationState((prev) => ({
-          ...prev,
-          jobId:
-            typeof data.job_id === "number" ? data.job_id : prev.jobId,
-          progressPct:
-            typeof data.progress_pct === "number"
-              ? data.progress_pct
-              : prev.progressPct,
-          progressLabel:
-            PROGRESS_LABEL_MAP[data.status] ||
-            data.status ||
-            prev.progressLabel,
-        }));
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              jobId,
+              progressPct:
+                typeof data.progress_pct === "number"
+                  ? data.progress_pct
+                  : current.progressPct,
+              progressLabel:
+                PROGRESS_LABEL_MAP[data.status] ||
+                data.status ||
+                current.progressLabel,
+            },
+          };
+        });
       });
 
       genSub("generation_stage_start", (data) => {
         // Guard: re-locks input if browser was refreshed mid-generation
         setIsProcessing(true);
-        ensureGenerationCard();
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
         if (data.stage === "section_generation" && data.section_name) {
           // Update / add section inside "building" stage
-          updateGenStage("building", (s) => {
+          updateGenStage(jobId, "building", (s) => {
             const exists = s.sections.some(
               (sec) => sec.name === data.section_name,
             );
@@ -571,7 +837,7 @@ export function useStreamChat({
             return { ...s, status: "in_progress" as StageStatus, sections };
           });
         } else {
-          updateGenStage(data.stage, (s) => ({
+          updateGenStage(jobId, data.stage, (s) => ({
             ...s,
             status: "in_progress" as StageStatus,
           }));
@@ -579,9 +845,11 @@ export function useStreamChat({
       });
 
       genSub("generation_stage_complete", (data) => {
-        ensureGenerationCard();
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
         if (data.stage === "section_generation" && data.section_name) {
-          updateGenStage("building", (s) => {
+          updateGenStage(jobId, "building", (s) => {
             const sections = s.sections.map((sec) => {
               if (sec.name !== data.section_name) return sec;
               const hasError = !!data.error;
@@ -609,13 +877,13 @@ export function useStreamChat({
           });
         } else if (data.stage === "planning") {
           const paused = (data.questions_count ?? 0) > 0;
-          updateGenStage("planning", (s) => ({
+          updateGenStage(jobId, "planning", (s) => ({
             ...s,
             status: (paused ? "warning" : "completed") as StageStatus,
             confidence: data.overall_confidence,
           }));
         } else {
-          updateGenStage(data.stage, (s) => ({
+          updateGenStage(jobId, data.stage, (s) => ({
             ...s,
             status: (data.has_errors ? "warning" : "completed") as StageStatus,
             issuesCount: data.issues_count,
@@ -624,59 +892,94 @@ export function useStreamChat({
       });
 
       genSub("generation_tool_call", () => {
-        // tool calls for generation are tracked in generationState via stage events;
+        // tool calls for generation are tracked in generation states via stage events;
         // no separate item needed here — the GenerationCard shows stage progress
       });
 
       genSub("awaiting_user", (data) => {
         setIsProcessing(true);
-        ensureGenerationCard();
-        setGenerationState((prev) => ({
-          ...prev,
-          status: "awaiting_user",
-          awaitingQuestions: data.questions || [],
-          questionMode: "free_text",
-        }));
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              status: "awaiting_user",
+              awaitingQuestions: data.questions || [],
+              questionMode: "free_text",
+            },
+          };
+        });
       });
 
       genSub("generation_question", (data) => {
         setIsProcessing(true);
-        ensureGenerationCard();
-        setGenerationState((prev) => ({
-          ...prev,
-          status: "awaiting_user",
-          awaitingQuestions: data.questions || [],
-          questionMode: "confirm_reject",
-        }));
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              status: "awaiting_user",
+              awaitingQuestions: data.questions || [],
+              questionMode: "confirm_reject",
+            },
+          };
+        });
       });
 
       genSub("generation_complete", (data) => {
         setIsProcessing(false);
-        ensureGenerationCard();
-        setGenerationState((prev) => ({
-          ...prev,
-          status: "complete",
-          progressPct: 100,
-          progressLabel: "Document ready",
-          s3Key: data.s3_key || null,
-          documentUrl: data.file_path || null,
-          // Close any still-open stages
-          stages: prev.stages.map((s) =>
-            s.status === "pending" || s.status === "in_progress"
-              ? { ...s, status: "completed" as StageStatus }
-              : s,
-          ),
-        }));
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              status: "complete",
+              progressPct: 100,
+              progressLabel: "Document ready",
+              s3Key: data.s3_key || null,
+              documentUrl: data.file_path || null,
+              stages: current.stages.map((s) =>
+                s.status === "pending" || s.status === "in_progress"
+                  ? { ...s, status: "completed" as StageStatus }
+                  : s,
+              ),
+            },
+          };
+        });
       });
 
       genSub("generation_error", (data) => {
         setIsProcessing(false);
-        ensureGenerationCard();
-        setGenerationState((prev) => ({
-          ...prev,
-          status: "error",
-          error: data.error || "An unknown error occurred",
-        }));
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              status: "error",
+              error: data.error || "An unknown error occurred",
+            },
+          };
+        });
       });
     }
 
@@ -741,14 +1044,16 @@ export function useStreamChat({
   // ── Reset (e.g. when conversation changes) ──────────────────────────────────
 
   const resetMessages = useCallback((newMessages: InitialMessage[] = []) => {
-    setItems(normalizeInitialMessages(newMessages));
-    setIsProcessing(false);
+    const normalized = normalizeInitialMessages(newMessages);
+    setItems(normalized.items);
+    setGenerationStates(normalized.generationStates);
+    setIsProcessing(normalized.isProcessing);
   }, []);
 
   return {
     items,
     isProcessing,
-    generationState,
+    generationStates,
     sendMessage,
     resetMessages,
   };
