@@ -83,6 +83,8 @@ export interface GenerationState {
   questionMode: "free_text" | "confirm_reject";
 }
 
+export type GenerationStateMap = Record<number, GenerationState>;
+
 // ─── Unified stream items (what StreamMessageList renders) ────────────────────
 
 export type StreamItem =
@@ -91,7 +93,7 @@ export type StreamItem =
   | { kind: "tool_result"; toolCall: ToolCall }
   | { kind: "agent"; message: AgentMessage }
   | { kind: "processing" }
-  | { kind: "generation" };
+  | { kind: "generation"; jobId: number };
 
 // ─── Action constants ─────────────────────────────────────────────────────────
 

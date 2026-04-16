@@ -125,13 +125,14 @@ function ProgressBar({ pct }: { pct: number }) {
 // ─── Main card ─────────────────────────────────────────────────────────────────
 
 interface Props {
-  state: GenerationState;
+  state?: GenerationState;
   onDownload?: (s3Key: string, url: string) => void;
   onRetry?: () => void;
   onAnswerSubmit?: (answers: Record<string, string>, mode: "free_text" | "confirm_reject") => void;
 }
 
 function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Props) {
+  if (!state) return null;
   const {
     status,
     stages,

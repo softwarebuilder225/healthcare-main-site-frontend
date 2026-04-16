@@ -133,7 +133,7 @@ function StreamChatPanel({
   onGenerationAnswerSubmit,
   onGenerationRetry,
 }: StreamChatPanelProps) {
-  const { items, isProcessing, generationState, sendMessage } = useStreamChat({
+  const { items, isProcessing, generationStates, sendMessage } = useStreamChat({
     chatAction,
     generateAction,
     conversationId,
@@ -161,7 +161,11 @@ function StreamChatPanel({
     answers: Record<string, string>,
     mode: "free_text" | "confirm_reject",
   ) => {
-    onGenerationAnswerSubmit?.(answers, mode, generationState.jobId);
+    const activeStates = Object.values(generationStates);
+    const targetState =
+      activeStates.find((state) => state.status === "awaiting_user") ||
+      activeStates[activeStates.length - 1];
+    onGenerationAnswerSubmit?.(answers, mode, targetState?.jobId);
   };
 
   return (
@@ -202,7 +206,7 @@ function StreamChatPanel({
       {/* Message list */}
       <StreamMessageList
         items={items}
-        generationState={generationState}
+        generationStates={generationStates}
         user={user}
         onFollowUpClick={handleFollowUp}
         onGenerationDownload={onGenerationDownload}

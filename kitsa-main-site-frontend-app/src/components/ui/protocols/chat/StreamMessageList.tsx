@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useCallback } from "react";
-import type { GenerationState, StreamItem } from "./StreamTypes";
+import type { GenerationStateMap, StreamItem } from "./StreamTypes";
 import StreamAgentBubble from "@/components/ui/protocols/chat/StreamAgentBubble";
 import StreamUserBubble from "@/components/ui/protocols/chat/StreamUserBubble";
 import StreamGenerationCard from "@/components/ui/protocols/chat/StreamGenerationCard";
@@ -9,7 +9,7 @@ import { StreamToolCallPill } from "@/components/ui/protocols/chat/StreamToolCal
 
 interface Props {
   items: StreamItem[];
-  generationState: GenerationState;
+  generationStates: GenerationStateMap;
   user?: { name?: string; image?: string | null } | null;
   onFollowUpClick?: (q: string) => void;
   onGenerationDownload?: (s3Key: string, url: string) => void;
@@ -30,7 +30,7 @@ const SCROLL_THRESHOLD = 80;
 
 export function StreamMessageList({
   items,
-  generationState,
+  generationStates,
   user,
   onFollowUpClick,
   onGenerationDownload,
@@ -172,8 +172,8 @@ export function StreamMessageList({
             case "generation":
               return (
                 <StreamGenerationCard
-                  key="generation"
-                  state={generationState}
+                  key={`generation-${item.jobId}`}
+                  state={generationStates[item.jobId]}
                   onDownload={onGenerationDownload}
                   onRetry={onGenerationRetry}
                   onAnswerSubmit={onGenerationAnswerSubmit}
