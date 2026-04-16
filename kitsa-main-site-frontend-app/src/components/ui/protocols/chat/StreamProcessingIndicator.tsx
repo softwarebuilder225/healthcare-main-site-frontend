@@ -1,4 +1,5 @@
-import React from "react";
+import React, { memo } from "react";
+import { Lightbulb } from "lucide-react";
 import { DotEllipsis } from "@/components/ui/protocols/chat/DotEllipsis";
 
 /**
@@ -8,15 +9,12 @@ import { DotEllipsis } from "@/components/ui/protocols/chat/DotEllipsis";
  */
 export function StreamProcessingIndicator() {
   return (
-    <div className="flex items-start gap-2 mb-3 justify-start">
-      {/* Avatar */}
-      <div className="w-6 h-6 mt-1 rounded flex-shrink-0 overflow-hidden">
-        <img src="/images/Logo/logo-small.png" alt="Agent" className="w-full h-full object-cover" />
-      </div>
-
+    <div className="flex items-start gap-2 justify-start">
       <div className="flex-1 min-w-0 max-w-[85%]">
-        <div className="px-3 py-2 rounded-lg rounded-bl-sm bg-gray-100 text-sm text-gray-800 inline-block">
-          <span className="italic text-gray-500 inline-flex items-center gap-1">
+        <div className="flex items-center gap-2 py-1 text-xs text-gray-500">
+          <span className="inline-block w-3.5 h-3.5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+          <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+          <span className="font-medium inline-flex items-center gap-1">
             <span>Thinking</span>
             <DotEllipsis />
           </span>
@@ -25,3 +23,5 @@ export function StreamProcessingIndicator() {
     </div>
   );
 }
+
+export default memo(StreamProcessingIndicator);
