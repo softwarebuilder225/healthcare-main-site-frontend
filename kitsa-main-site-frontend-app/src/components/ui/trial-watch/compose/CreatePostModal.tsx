@@ -29,7 +29,7 @@ import DynamicPostCard from "../template-engine/DynamicPostCard";
 import TemplateTypeSelector from "../template-engine/TemplateTypeSelector";
 import PreviewMediaGrid from "./PreviewMediaGrid";
 import type { PreviewMediaItem } from "./PreviewMediaGrid";
-import { SYSTEM_TEMPLATES } from "@/constants/system-templates";
+import { SYSTEM_TEMPLATES, mergeSystemTemplateConfigs } from "@/constants/system-templates";
 import { listPostTemplates } from "@/app/api/social/templates";
 import type {
   PostTemplate,
@@ -149,7 +149,10 @@ const CreatePostModal = ({
     if (isOpen) setSelectedId(initialTemplateId ?? null);
   }, [isOpen, initialTemplateId]);
   const selectedTemplate = selectedId
-    ? templates.find((t) => t.template_uq_id === selectedId) ?? null
+    ? (() => {
+        const t = templates.find((t) => t.template_uq_id === selectedId);
+        return t ? mergeSystemTemplateConfigs(t) : null;
+      })()
     : null;
 
   // General post content (used when no template selected)

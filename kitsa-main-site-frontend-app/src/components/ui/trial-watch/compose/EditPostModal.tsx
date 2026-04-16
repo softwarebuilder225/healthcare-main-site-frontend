@@ -31,6 +31,7 @@ import type {
   StructuredPostV2,
 } from "@/types/post-template";
 import { initBlockValues } from "@/types/post-template";
+import { mergeSystemTemplateConfigs } from "@/constants/system-templates";
 
 // ── Inline document preview helpers ─────────────────────────────────────────
 const DocxPreview = ({ file }: { file: File }) => {
@@ -238,7 +239,7 @@ const EditPostModal = ({
 
   const resolveTemplate = (): PostTemplate | null => {
     if (initialPostMetadata?.version === 2 && initialPostMetadata.template_snapshot) {
-      return initialPostMetadata.template_snapshot as PostTemplate;
+      return mergeSystemTemplateConfigs(initialPostMetadata.template_snapshot as PostTemplate);
     }
     return null;
   };

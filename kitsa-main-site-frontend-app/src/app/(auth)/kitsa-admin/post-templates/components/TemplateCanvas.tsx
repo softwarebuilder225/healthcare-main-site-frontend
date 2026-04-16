@@ -17,26 +17,8 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { MenuOutlined, DeleteOutlined } from "@ant-design/icons";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import type { PostBlockDefinition, PostBlockType } from "@/types/post-template";
-
-// ── Human-readable block type labels ────────────────────────────────────────
-
-const BLOCK_TYPE_LABELS: Record<PostBlockType, string> = {
-  tag_chips: "Tag Chips",
-  heading: "Heading",
-  subheading: "Subheading",
-  labeled_text: "Labeled Text",
-  rich_text: "Rich Text",
-  stat_grid: "Stat Grid",
-  chip_group: "Chip Group",
-  metric_row: "Metric Row",
-  data_boxes: "Data Boxes",
-  callout: "Callout",
-  cta_button: "CTA Button",
-  cta_section: "CTA Section",
-  divider: "Divider",
-  author_line: "Author Line",
-};
+import type { PostBlockDefinition } from "@/types/post-template";
+import { BLOCK_TYPE_LABELS } from "../constants";
 
 // ── Sortable block row ──────────────────────────────────────────────────────
 
