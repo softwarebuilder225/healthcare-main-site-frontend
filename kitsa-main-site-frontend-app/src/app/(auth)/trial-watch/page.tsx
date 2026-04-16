@@ -14,6 +14,7 @@ export default function TrialWatchPage() {
     isRefreshing,
     loadingMore,
     newPostsCount,
+    highlightPostId,
     observerTarget,
     feedContainerRef,
     fetchFeed,
@@ -53,32 +54,41 @@ export default function TrialWatchPage() {
           )}
           {!loading &&
             feedPosts.map((post) => (
-              <GeneralPost
+              <div
                 key={post.post_uq_id}
-                post={post}
-                onBookmark={handleBookmark}
-                onPostUpdated={(updated) => {
-                  if (updated) {
+                id={`post-${post.post_uq_id}`}
+                className={`rounded-xl transition-shadow duration-700 ${
+                  highlightPostId === post.post_uq_id
+                    ? "ring-2 ring-blue-400 shadow-lg shadow-blue-100"
+                    : ""
+                }`}
+              >
+                <GeneralPost
+                  post={post}
+                  onBookmark={handleBookmark}
+                  onPostUpdated={(updated) => {
+                    if (updated) {
+                      setFeedPosts((prev) =>
+                        prev.map((p) =>
+                          p.post_uq_id === post.post_uq_id
+                            ? {
+                                ...p,
+                                content: updated.content,
+                                post_metadata: updated.post_metadata,
+                              }
+                            : p
+                        )
+                      );
+                    }
+                    fetchFeed(0, false, true);
+                  }}
+                  onPostDeleted={(id) =>
                     setFeedPosts((prev) =>
-                      prev.map((p) =>
-                        p.post_uq_id === post.post_uq_id
-                          ? {
-                              ...p,
-                              content: updated.content,
-                              post_metadata: updated.post_metadata,
-                            }
-                          : p
-                      )
-                    );
+                      prev.filter((p) => p.post_uq_id !== id)
+                    )
                   }
-                  fetchFeed(0, false, true);
-                }}
-                onPostDeleted={(id) =>
-                  setFeedPosts((prev) =>
-                    prev.filter((p) => p.post_uq_id !== id)
-                  )
-                }
-              />
+                />
+              </div>
             ))}
 
           {/* Infinite Scroll Loader */}

@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { Dispatch, SetStateAction, RefObject } from "react";
+import { useSearchParams } from "next/navigation";
 import { getFeed } from "@/app/api/social/posts/feed";
+import { getPost } from "@/app/api/social/posts/feed";
 import { getEngagementStatus } from "@/app/api/social/posts/engagement";
 import { createBookmark, deleteBookmark } from "@/app/api/social/posts/bookmarks";
 import { useSocialFeed } from "./socialSocketProvider";
@@ -14,6 +16,7 @@ interface UseFeedPostsReturn {
   isRefreshing: boolean;
   loadingMore: boolean;
   newPostsCount: number;
+  highlightPostId: string | null;
   observerTarget: RefObject<HTMLDivElement>;
   feedContainerRef: RefObject<HTMLDivElement>;
   fetchFeed: (page?: number, append?: boolean, silent?: boolean) => Promise<void>;
@@ -22,6 +25,9 @@ interface UseFeedPostsReturn {
 }
 
 export function useFeedPosts(): UseFeedPostsReturn {
+  const searchParams = useSearchParams();
+  const targetPostId = searchParams.get("post");
+
   const [feedPosts, setFeedPosts] = useState<SocialPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -31,6 +37,7 @@ export function useFeedPosts(): UseFeedPostsReturn {
   const [newPostsCount, setNewPostsCount] = useState(0);
   const [newPosts, setNewPosts] = useState<SocialPost[]>([]);
   const [latestPostTimestamp, setLatestPostTimestamp] = useState<string | null>(null);
+  const [highlightPostId, setHighlightPostId] = useState<string | null>(null);
 
   const latestPostTimestampRef = useRef<string | null>(null);
   const observerTarget = useRef<HTMLDivElement>(null);
@@ -234,6 +241,40 @@ export function useFeedPosts(): UseFeedPostsReturn {
     fetchFeed(0, false);
   }, []);
 
+  // After initial load: if ?post= param given, ensure it's in the feed then scroll to it
+  useEffect(() => {
+    if (loading || !targetPostId) return;
+
+    const scrollToPost = (id: string) => {
+      // Give the DOM a tick to render the new element before scrolling
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`post-${id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setHighlightPostId(id);
+          // Clear the highlight after the animation finishes
+          setTimeout(() => setHighlightPostId(null), 2500);
+        }
+      });
+    };
+
+    const alreadyInFeed = feedPosts.some((p) => p.post_uq_id === targetPostId);
+    if (alreadyInFeed) {
+      scrollToPost(targetPostId);
+      return;
+    }
+
+    // Post not in first page — fetch it directly and prepend
+    getPost(targetPostId).then((post) => {
+      if (!post) return;
+      setFeedPosts((prev) => {
+        if (prev.some((p) => p.post_uq_id === post.post_uq_id)) return prev;
+        return [post, ...prev];
+      });
+      scrollToPost(targetPostId);
+    });
+  }, [loading, targetPostId]);
+
   // Keep ref in sync with state (avoids stale closure in WebSocket callback)
   useEffect(() => {
     latestPostTimestampRef.current = latestPostTimestamp;
@@ -275,6 +316,7 @@ export function useFeedPosts(): UseFeedPostsReturn {
     isRefreshing,
     loadingMore,
     newPostsCount,
+    highlightPostId,
     observerTarget,
     feedContainerRef,
     fetchFeed,

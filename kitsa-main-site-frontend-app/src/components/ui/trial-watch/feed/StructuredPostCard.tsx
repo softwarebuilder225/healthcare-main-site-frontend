@@ -2,6 +2,7 @@
 
 import DynamicPostCard from "../template-engine/DynamicPostCard";
 import type { StructuredPostV2 } from "@/types/post-template";
+import { mergeSystemTemplateConfigs } from "@/constants/system-templates";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -39,9 +40,10 @@ export default function StructuredPostCard({
   // V2 template-based post
   if (postMetadata.version === 2 && postMetadata.template_snapshot) {
     const v2 = postMetadata as StructuredPostV2;
+    const snapshot = mergeSystemTemplateConfigs(v2.template_snapshot);
     return (
       <DynamicPostCard
-        templateSnapshot={v2.template_snapshot}
+        templateSnapshot={snapshot}
         blockValues={v2.block_values}
       />
     );
