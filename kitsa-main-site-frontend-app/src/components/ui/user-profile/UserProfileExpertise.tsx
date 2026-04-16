@@ -91,7 +91,7 @@ export default function UserProfileExpertiseCard({
             )}
             {!!certifications?.length && (
               <SectionBlock title="Certifications &amp; Licenses">
-                <ChipItems items={certifications} size="medium" />
+                <ChipItems items={certifications.map((c) => (typeof c === "string" ? c : c.name ?? String(c)))} size="medium" />
               </SectionBlock>
             )}
           </>
