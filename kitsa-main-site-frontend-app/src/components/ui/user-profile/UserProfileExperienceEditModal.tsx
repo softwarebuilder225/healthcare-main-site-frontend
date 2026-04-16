@@ -463,7 +463,7 @@ export default function UserProfileExperienceEditModal({
                   {!item.is_current && (
                     <MonthYearPicker
                       label="End Date"
-                      value={item.end_year}
+                      value={item.end_year ?? ""}
                       onChange={(val) => handleChange(item.id, "end_year", val)}
                       error={itemTouched.end_year && !!itemErrors.end_year}
                       helperText={itemTouched.end_year ? itemErrors.end_year : ""}
