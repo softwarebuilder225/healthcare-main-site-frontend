@@ -190,13 +190,18 @@ export default function UserProfileAboutEditModal({
     onClose();
   };
 
+  const hasExisting =
+    !!(answers?.basic_information?.personal_bio?.trim() ||
+      answers?.basic_information?.personal_job_title?.trim());
+  const modalTitle = hasExisting ? "Edit About" : "Add About";
+
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Edit About"
+      title={modalTitle}
       size="xl"
       disableBackdropClose={loading}
       disableEscapeClose={loading}

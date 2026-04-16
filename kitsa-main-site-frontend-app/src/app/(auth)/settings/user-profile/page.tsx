@@ -322,7 +322,7 @@ export default function UserSettingsPage() {
     specializations: { label: string; value: string }[];
     languages: { label: string; value: string }[];
     skills: { label: string; value: string }[];
-    certifications: { label: string; value: string }[];
+    certifications: import("@/types/user-profile").CertificationEntry[];
   }) => {
     try {
       setIsProfileUpdating(true);
@@ -330,7 +330,7 @@ export default function UserSettingsPage() {
         personal_specializations: data.specializations.map((s) => s.value),
         personal_languages: data.languages.map((l) => l.value),
         personal_skills: data.skills.map((s) => s.value),
-        personal_certifications: data.certifications.map((c) => c.value),
+        personal_certifications: data.certifications,
       });
 
       setEditSpecializationsOpen(false);
@@ -469,18 +469,18 @@ export default function UserSettingsPage() {
   const passwordsMatch = newPassword === confirmPassword && newPassword !== "";
   const allRequirementsMet = shouldShowSetPassword
     ? passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch
     : passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch &&
-      currentPassword !== "";
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch &&
+    currentPassword !== "";
 
   // ─────────────────────────────────────────────────────────────────────────
   // Render
@@ -523,9 +523,8 @@ export default function UserSettingsPage() {
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-              activeTab === tab ? "text-gray-900 bg-gray-100" : "text-gray-500"
-            }`}
+            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === tab ? "text-gray-900 bg-gray-100" : "text-gray-500"
+              }`}
           >
             {tab === "user_info" ? "User Info" : "Security"}
           </button>

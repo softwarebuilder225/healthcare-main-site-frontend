@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient, { createClient } from "../../client";
+import apiClient, { createClient, publicApiClient } from "../../client";
 import { GetUserData, UpdateUserData } from "@/types/user";
 import { handleApiResponse, handleApiError } from "@/app/api/util";
 
@@ -199,6 +199,34 @@ export const getUserQA = async (profileId: string) => {
       "An unexpected error occurred while fetching user Q&A data"
     );
   }
+};
+
+/**
+ * Fetch a public user profile without requiring authentication.
+ * Throws on error — callers should handle silently for unauthenticated pages.
+ */
+export const getPublicUserProfile = async (profileId: string) => {
+  const response = await publicApiClient.get(
+    `/profile/user/${profileId}/detail/info`
+  );
+  const responseData = handleApiResponse<{ status: string; data: any }>(
+    response,
+    { defaultErrorMessage: "Failed to fetch user profile" }
+  );
+  return responseData.data;
+};
+
+/**
+ * Fetch public user Q&A without requiring authentication.
+ * Throws on error — callers should handle silently for unauthenticated pages.
+ */
+export const getPublicUserQA = async (profileId: string) => {
+  const response = await publicApiClient.get(`/profile/user/qa/${profileId}`);
+  const responseData = handleApiResponse<{ status: string; data: any }>(
+    response,
+    { defaultErrorMessage: "Failed to fetch user Q&A data" }
+  );
+  return responseData.data;
 };
 
 export const getMyQA = async () => {
