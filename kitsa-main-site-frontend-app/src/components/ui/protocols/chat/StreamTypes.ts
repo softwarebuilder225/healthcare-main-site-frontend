@@ -22,6 +22,7 @@ export interface MessageMetadata {
   follow_up_questions?: string[];
   references_list?: string[];
   progress_updates?: string[];
+  [key: string]: unknown;
 }
 
 // ─── Chat message variants ────────────────────────────────────────────────────
@@ -156,7 +157,13 @@ export interface InitialMessage {
   content: string;
   created_at: string;
   metadata?: MessageMetadata;
-  message_type?: "user_input" | "agent_thinking" | "tool_call" | "tool_result" | "agent_final";
+  message_type?:
+    | "user_input"
+    | "agent_thinking"
+    | "tool_call"
+    | "tool_result"
+    | "agent_final"
+    | "pipeline_event";
   turn_group_id?: string | null;
   tool_name?: string | null;
 }
