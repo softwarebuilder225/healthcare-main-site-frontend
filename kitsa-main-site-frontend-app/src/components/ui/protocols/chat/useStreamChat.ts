@@ -754,10 +754,34 @@ export function useStreamChat({
 
     if (generateAction) {
       const ga = generateAction;
+
+      /**
+       * Generation events are conversation-scoped.
+       * Backend now includes `conversation_id` on every generation_* payload.
+       * We enforce strict matching so separate tabs (different conversations)
+       * never leak generation updates into each other.
+       */
       const genSub = (type: string, handler: (d: any) => void) => {
-        sub(ga, type, handler);
+        const wrapped = (data: any) => {
+          if (conversationId !== undefined) {
+            if (data?.conversation_id !== conversationId) return;
+          } else {
+            if (
+              data?.deliverable_id !== undefined &&
+              data.deliverable_id !== deliverableId
+            ) {
+              return;
+            }
+            if (data?.section_id !== undefined && data.section_id !== sectionId) {
+              return;
+            }
+          }
+          handler(data);
+        };
+
+        sub(ga, type, wrapped);
         if (ga !== GENERATE_EXISTING_ACTION)
-          sub(GENERATE_EXISTING_ACTION, type, handler);
+          sub(GENERATE_EXISTING_ACTION, type, wrapped);
       };
 
       genSub("generation_started", (data) => {
