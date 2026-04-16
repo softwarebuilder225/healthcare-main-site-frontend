@@ -254,7 +254,6 @@ export default function KScribeGenerateDocumentPage({
         URL.revokeObjectURL(blobUrl);
       } catch (err: any) {
         console.error("[GD] Download failed:", err);
-        window.open(url, "_blank", "noopener,noreferrer");
       }
     },
     [],
