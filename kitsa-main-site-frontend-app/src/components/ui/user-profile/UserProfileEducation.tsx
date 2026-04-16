@@ -8,6 +8,22 @@ interface UserProfileEducationProps {
   editable?: boolean;
   setEditEducationOpen?: (check: boolean) => void;
 }
+
+const MONTH_NAMES = [
+  "", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+function formatDate(val?: string): string {
+  if (!val) return "";
+  const [year, month] = val.split("-");
+  if (month) {
+    const m = parseInt(month, 10);
+    return `${MONTH_NAMES[m] ?? ""} ${year}`.trim();
+  }
+  return year;
+}
+
 export default function UserProfileEducation({
   answers,
   editable = false,
@@ -33,16 +49,33 @@ export default function UserProfileEducation({
         Education
       </h3>
       <div className="flex flex-col gap-0 px-4 sm:px-8">
-        {answers?.team_expertise?.personal_education ? (
+        {answers?.team_expertise?.personal_education?.length ? (
           answers.team_expertise.personal_education.map((edu, i) => (
             <div key={edu.id ?? i}>
               {i > 0 && <Divider />}
-              <p className="text-sm font-semibold text-[#101828]">
-                {edu.degree}
-              </p>
-              <p className="text-sm text-[#3B82F6]">{edu.institution}</p>
-              {edu.start_year && (
-                <p className="text-xs text-gray-400 mt-0.5">{edu.start_year}</p>
+              <p className="text-sm font-semibold text-[#101828]">{edu.institution}</p>
+              {edu.degree && (
+                <p className="text-sm text-gray-700">
+                  {edu.degree}
+                  {edu.field_of_study ? `, ${edu.field_of_study}` : ""}
+                </p>
+              )}
+              {(edu.start_year || edu.end_year) && (
+                <p className="text-xs text-gray-400 mt-0.5">
+                  {formatDate(edu.start_year)}
+                  {edu.end_year ? ` – ${formatDate(edu.end_year)}` : ""}
+                </p>
+              )}
+              {edu.grade && (
+                <p className="text-xs text-gray-500 mt-0.5">Grade: {edu.grade}</p>
+              )}
+              {edu.activities && (
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Activities: {edu.activities}
+                </p>
+              )}
+              {edu.description && (
+                <p className="text-xs text-gray-600 mt-1 leading-relaxed">{edu.description}</p>
               )}
             </div>
           ))

@@ -170,19 +170,28 @@ export default function UserProfileInfoHeader({
                 {/* Public / Private toggle + loading + View Public Profile */}
                 {editable && (
                   <div className="flex items-center gap-1.5">
-                    {/* View Public Profile button — only when public and not toggling */}
+                    {/* View Public Profile / Profile is Private button */}
                     {viewProfileHref && (
-                      <a
-                        href={viewProfileHref}
-                        rel="noopener noreferrer"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          router.push(viewProfileHref);
-                        }}
-                        className="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-all duration-500 ease-in-out"
-                      >
-                        View Public Profile
-                      </a>
+                      isProfilePublic ? (
+                        <a
+                          href={viewProfileHref}
+                          rel="noopener noreferrer"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            router.push(viewProfileHref);
+                          }}
+                          className="inline-flex items-center gap-1 justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-all duration-500 ease-in-out"
+                        >
+                          View Public Profile
+                        </a>
+                      ) : (
+                        <span
+                          title="Toggle the switch to make your profile public and visible to others."
+                          className="inline-flex items-center gap-1 justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed select-none"
+                        >
+                          Profile is Private
+                        </span>
+                      )
                     )}
 
                     <ToggleSwitch

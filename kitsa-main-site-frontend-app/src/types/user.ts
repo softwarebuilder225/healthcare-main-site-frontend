@@ -213,22 +213,24 @@ export interface PersonalExperience {
 export interface PersonalEducation {
   id: string;
   institution: string;
-  degree: string;
-  field_of_study: string;
-  start_year: string;
+  degree?: string;
+  field_of_study?: string;
+  start_year?: string;
   end_year?: string;
+  grade?: string;
+  activities?: string;
+  description?: string;
+  skills?: string[];
+  media?: string[];
 }
 
 export interface ResearchAndPublication {
-  trials_led?: number;
-  patients_enrolled?: number;
-  citations?: number;
-  doi?: string;
-  journal?: string;
   title: string;
-  year: string;
-  authors?: string;
+  publisher?: string;
+  year?: string;
+  authors?: string[];
   url?: string;
+  description?: string;
 }
 
 export interface UserAnswer {
@@ -250,7 +252,7 @@ export interface UserAnswer {
 
   team_expertise?: {
     personal_research_publications?: ResearchAndPublication[];
-    personal_certifications?: string[];
+    personal_certifications?: import('@/types/user-profile').CertificationEntry[];
     personal_experience?: PersonalExperience[];
     personal_education?: PersonalEducation[];
     personal_languages?: string[];

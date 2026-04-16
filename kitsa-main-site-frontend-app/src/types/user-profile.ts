@@ -17,25 +17,38 @@ export type ExperienceEntry = {
 
 export type EducationEntry = {
   id: string;
-  degree: string;
   institution: string;
+  degree?: string;
+  field_of_study?: string;
   start_year?: string;
   end_year?: string;
-  is_current?: boolean;
+  grade?: string;
+  activities?: string;
   description?: string;
+  skills?: string[];
+  media?: string[];
 };
 
 export type PublicationEntry = {
   id: string;
   title: string;
-  journal: string;
-  year: string;
-  authors?: string;
-  doi?: string;
+  publisher?: string;
+  year?: string;
+  authors?: string[];
   url?: string;
-  citations?: number;
-  trials_led?: number;
-  patients_enrolled?: number;
+  description?: string;
+};
+
+export type CertificationEntry = {
+  id: string;
+  name: string;
+  issuer?: string;
+  issue_date?: string;
+  expiry_date?: string;
+  credential_id?: string;
+  credential_url?: string;
+  skills?: string[];
+  media?: string[];
 };
 
 export type AssociatedOrg = {

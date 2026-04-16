@@ -6,12 +6,10 @@ import { Icon } from "@iconify/react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import Spin from "@/components/ui/Spin";
-import { showErrorToast } from "@/components/ui/Toast";
-import { getUserProfile, getUserQA } from "@/app/api/user/profile";
+import { getPublicUserProfile, getPublicUserQA } from "@/app/api/user/profile";
 import { UserAnswer } from "@/types/user";
 import { PersonalInfoFormData } from "@/types/user";
 import { getCountryOptions, getCountryName } from "@/utils";
-import Button from "@/components/ui/Button";
 import UserProfileInfoHeader from "@/components/ui/user-profile/UserProfileInfoHeader";
 import UserProfileAbout from "@/components/ui/user-profile/UserProfileAbout";
 import UserProfileExperience from "@/components/ui/user-profile/UserProfileExperience";
@@ -71,15 +69,33 @@ export default function UserProfilePage({
 
   useEffect(() => {
     if (hasFetched.current) return;
+    hasFetched.current = true;
 
     const fetchData = async () => {
-      hasFetched.current = true;
       setLoading(true);
       try {
-        await Promise.all([fetchUserProfile(), fetchUserQAData()]);
-      } catch (error) {
-        console.error("Error loading user profile:", error);
-        hasFetched.current = false;
+        // Fetch profile first — bail early if private or not found
+        const responseData = await getPublicUserProfile(profileId);
+        const isOwner = user?.id === String(responseData.user_id);
+
+        if (!responseData?.is_profile_visible && !isOwner) {
+          // Profile is private — stop here, do not load QA or set profile state
+          setIsPrivate(true);
+          return;
+        }
+
+        setProfile(responseData);
+
+        // Only fetch QA data for visible profiles
+        try {
+          const { groups = {} } = await getPublicUserQA(profileId);
+          setQAAnswers(groups);
+        } catch {
+          // Silently ignore Q&A errors on public pages
+        }
+      } catch {
+        // Any error (auth required, profile private, or truly not found) — show private screen
+        setIsPrivate(true);
       } finally {
         setLoading(false);
       }
@@ -87,32 +103,6 @@ export default function UserProfilePage({
 
     fetchData();
   }, [profileId]);
-
-  const fetchUserProfile = async () => {
-    try {
-      const responseData = await getUserProfile(profileId);
-      setProfile(responseData);
-
-      // Check if profile is private and viewer is not the owner
-      const isOwner = user?.id === String(responseData.user_id);
-
-      if (responseData?.is_profile_visible === false && !isOwner) {
-        setIsPrivate(true);
-      }
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch user profile.");
-      throw err;
-    }
-  };
-
-  const fetchUserQAData = async () => {
-    try {
-      const { groups = {} } = await getUserQA(profileId);
-      setQAAnswers(groups);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch user Q&A data.");
-    }
-  };
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
@@ -126,21 +116,27 @@ export default function UserProfilePage({
 
   if (isPrivate) {
     return (
-      <div className="w-full flex flex-col items-center justify-center py-24 gap-4">
-        <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
-          <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+      <div className="w-full flex items-center justify-center py-20 px-4">
+        <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl shadow-md flex flex-col items-center gap-4 px-8 py-12 text-center">
+          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+            <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-gray-800 mb-1">Private Profile</h2>
+            <p className="text-sm text-gray-500 leading-relaxed">
+              This profile is private or is not publicly accessible.
+            </p>
+          </div>
+          <div className="w-full border-t border-gray-100 pt-4">
+            <button
+              onClick={() => router.back()}
+              className="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+            >
+              <Icon icon="tabler:arrow-left" className="w-4 h-4" />
+              Go back
+            </button>
+          </div>
         </div>
-        <h2 className="text-xl font-semibold text-gray-700">Private Profile</h2>
-        <p className="text-sm text-gray-500">
-          This user&apos;s profile is not publicly visible.
-        </p>
-        <button
-          onClick={() => router.back()}
-          className="mt-2 inline-flex items-center gap-2 text-sm text-blue-600 hover:underline"
-        >
-          <Icon icon="tabler:arrow-left" className="w-4 h-4" />
-          Go back
-        </button>
       </div>
     );
   }
@@ -162,24 +158,37 @@ export default function UserProfilePage({
 
       {/* ── Profile Sections ──────────────────────────────────────────────── */}
       <div className="space-y-6">
-        <UserProfileAbout answers={qaAnswers} setEditAboutOpen={undefined} />
+        {qaAnswers?.basic_information?.personal_bio && (
+          <UserProfileAbout answers={qaAnswers} setEditAboutOpen={undefined} />
+        )}
 
-        <UserProfileExperience
-          answers={qaAnswers}
-          setEditExperienceOpen={undefined}
-        />
+        {!!qaAnswers?.team_expertise?.personal_experience?.length && (
+          <UserProfileExperience
+            answers={qaAnswers}
+            setEditExperienceOpen={undefined}
+          />
+        )}
 
-        <UserProfileEducation
-          answers={qaAnswers}
-          setEditEducationOpen={undefined}
-        />
+        {!!qaAnswers?.team_expertise?.personal_education?.length && (
+          <UserProfileEducation
+            answers={qaAnswers}
+            setEditEducationOpen={undefined}
+          />
+        )}
 
-        <UserProfileExpertiseCard answers={qaAnswers} onEdit={undefined} />
+        {(!!qaAnswers?.team_expertise?.personal_specializations?.length ||
+          !!qaAnswers?.team_expertise?.personal_languages?.length ||
+          !!qaAnswers?.team_expertise?.personal_skills?.length ||
+          !!qaAnswers?.team_expertise?.personal_certifications?.length) && (
+          <UserProfileExpertiseCard answers={qaAnswers} onEdit={undefined} />
+        )}
 
-        <UserProfilePublications
-          answers={qaAnswers}
-          setEditResearchOpen={undefined}
-        />
+        {!!qaAnswers?.team_expertise?.personal_research_publications?.length && (
+          <UserProfilePublications
+            answers={qaAnswers}
+            setEditResearchOpen={undefined}
+          />
+        )}
       </div>
     </div>
   );
