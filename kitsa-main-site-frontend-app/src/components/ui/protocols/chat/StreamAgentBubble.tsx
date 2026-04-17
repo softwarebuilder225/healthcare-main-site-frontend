@@ -1,4 +1,5 @@
 import React, { memo, useState } from "react";
+import { Lightbulb } from "lucide-react";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
@@ -100,8 +101,12 @@ function StreamAgentBubble({ message, onFollowUpClick }: Props) {
 
           {/* Content */}
           {isStreaming && !hasContent ? (
-            <span className="italic text-gray-500 inline-flex items-center gap-1">
-              <span>Thinking</span>
+            <span className="inline-flex items-center gap-2 py-1 text-xs text-gray-500">
+              <span className="inline-block w-3.5 h-3.5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+              <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+              <span className="font-medium inline-flex items-center gap-1">
+                Thinking
+              </span>
               <DotEllipsis />
             </span>
           ) : (
