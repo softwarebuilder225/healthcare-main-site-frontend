@@ -5,6 +5,7 @@ import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
 import { ExperienceEntry } from "@/types/user-profile";
 import { UserAnswer } from '@/types/user';
@@ -61,8 +62,34 @@ function MonthYearPicker({
   minYear?: string;
   required?: boolean;
 }) {
-  const { year, month } = splitDate(value);
+  // Track month and year as independent internal state to prevent
+  // month value from bleeding into the year field when year isn't set yet.
+  const [internalMonth, setInternalMonth] = React.useState(() => splitDate(value).month);
+  const [internalYear, setInternalYear] = React.useState(() => splitDate(value).year);
+
+  // Sync internal state when the prop value changes externally (e.g. modal reset)
+  React.useEffect(() => {
+    const { year: y, month: m } = splitDate(value);
+    setInternalYear(y);
+    setInternalMonth(m);
+  }, [value]);
+
   const filteredYears = minYear ? YEARS.filter((y) => y >= minYear) : YEARS;
+  const yearOptions = filteredYears.map((y) => ({ value: y, label: y }));
+
+  const handleMonthChange = (opt: any) => {
+    const newMonth = opt?.value ?? "";
+    setInternalMonth(newMonth);
+    // Only propagate when year is also set; avoids storing bare month as year
+    if (internalYear) onChange(combineDate(internalYear, newMonth));
+  };
+
+  const handleYearChange = (opt: any) => {
+    const newYear = opt?.value ?? "";
+    setInternalYear(newYear);
+    onChange(combineDate(newYear, internalMonth));
+  };
+
   return (
     <div className="flex flex-col gap-1">
       <p className="text-sm font-medium text-gray-700">
@@ -71,29 +98,23 @@ function MonthYearPicker({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <p className="text-xs text-gray-500 mb-1">Month</p>
-          <select
-            className={`${selectClass}${error ? " border-red-500" : ""}`}
-            value={month}
-            onChange={(e) => onChange(combineDate(year, e.target.value))}
-          >
-            <option value="">Month</option>
-            {MONTHS.map((m) => (
-              <option key={m.value} value={m.value}>{m.label}</option>
-            ))}
-          </select>
+          <Select
+            options={MONTHS}
+            value={MONTHS.find((m) => m.value === internalMonth) ?? null}
+            onChange={handleMonthChange}
+            placeholder="Month"
+            styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
+          />
         </div>
         <div>
           <p className="text-xs text-gray-500 mb-1">Year</p>
-          <select
-            className={`${selectClass}${error ? " border-red-500" : ""}`}
-            value={year}
-            onChange={(e) => onChange(combineDate(e.target.value, month))}
-          >
-            <option value="">Year</option>
-            {filteredYears.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
+          <Select
+            options={yearOptions}
+            value={internalYear ? { value: internalYear, label: internalYear } : null}
+            onChange={handleYearChange}
+            placeholder="Year"
+            styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
+          />
         </div>
       </div>
       {helperText && (

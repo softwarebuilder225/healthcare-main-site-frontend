@@ -50,18 +50,18 @@ export default function UserPasswordUpdateForm({
   const passwordsMatch = newPassword === confirmPassword && newPassword !== "";
   const allRequirementsMet = shouldShowSetPassword
     ? passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch
     : passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch &&
-      currentPassword !== "";
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch &&
+    currentPassword !== "";
 
   const cardBase =
     "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";

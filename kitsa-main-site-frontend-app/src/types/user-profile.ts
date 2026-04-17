@@ -58,6 +58,10 @@ export type AssociatedOrg = {
   department?: string;
   since_year: string;
   is_active: boolean;
+  /** Whether this affiliation is shown on the user's public profile */
+  is_public: boolean;
+  /** URL slug for linking to the org public profile page */
+  profile_id?: string;
 };
 
 export type ResearchImpact = {

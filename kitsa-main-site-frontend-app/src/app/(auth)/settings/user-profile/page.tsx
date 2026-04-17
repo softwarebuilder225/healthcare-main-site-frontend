@@ -14,6 +14,10 @@ import {
   getMyQA,
   updateMyQA,
 } from "@/app/api/user/profile";
+import {
+  getUserOrgs,
+  updateOrgProfileVisibility,
+} from "@/app/api/user/orgs";
 import { changePassword, setPassword } from "@/app/api/user/password";
 import {
   PersonalInfoFormData,
@@ -42,6 +46,7 @@ import UserProfileEducationEditModal from "@/components/ui/user-profile/UserProf
 import UserProfileExpertiseEditModal from "@/components/ui/user-profile/UserProfileExpertiseEditModal";
 import UserProfileResearchEditModal from "@/components/ui/user-profile/UserProfileResearchEditModal";
 import UserProfileOrgsEditModal from "@/components/ui/user-profile/UserProfileOrgsEditModal";
+import UserProfileAssociatedOrganizations from "@/components/ui/user-profile/UserProfileAssociatedOrganizations";
 import ProfileIdModal from "@/components/ui/user-profile/ProfileIdModal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -167,6 +172,7 @@ export default function UserSettingsPage() {
             fetchUserQAData(),
             fetchUser(),
             fetchQADefinitions(),
+            fetchUserOrgs(),
           ]);
         } catch (error) {
           console.error("Error initializing data:", error);
@@ -191,6 +197,32 @@ export default function UserSettingsPage() {
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch user profile.");
         throw err;
+      }
+    }
+  };
+
+  const fetchUserOrgs = async () => {
+    if (user?.id) {
+      try {
+        const data = await getUserOrgs({ user_id: user.id });
+        const orgs = Array.isArray(data) ? data : data?.orgs ?? [];
+        const realOrgs = orgs.filter((org: any) => org.id !== null);
+        setUserInfo((prev) => ({
+          ...prev,
+          associated_orgs: realOrgs.map((org: any) => ({
+            id: String(org.org_id ?? org.id),
+            name: org.org_name ?? org.name ?? "",
+            role: org.role ?? "",
+            department: org.department ?? undefined,
+            since_year: org.since_year ?? org.joined_year ?? "",
+            is_active: org.is_active ?? true,
+            is_public: org.is_public ?? false,
+            profile_id: org.profile_id ?? undefined,
+          })),
+        }));
+      } catch (err: any) {
+        // Non-blocking — silently skip if orgs endpoint fails
+        console.warn("Could not load user organizations:", err?.message);
       }
     }
   };
@@ -334,7 +366,7 @@ export default function UserSettingsPage() {
       });
 
       setEditSpecializationsOpen(false);
-      showSuccessToast("Expertise & skills updated successfully!");
+      showSuccessToast("Expertise & Skills updated successfully!");
     } catch (err: any) {
       showErrorToast(
         err?.message || "Failed to update expertise. Please try again."
@@ -396,15 +428,18 @@ export default function UserSettingsPage() {
 
   const handleToggleOrgVisibility = async (
     orgId: string,
-    isActive: boolean
+    isPublic: boolean
   ) => {
-    // TODO: replace with real API call when endpoint is available
+    await updateOrgProfileVisibility(orgId, isPublic);
+    // Optimistically update local state immediately
     setUserInfo((prev) => ({
       ...prev,
       associated_orgs: (prev.associated_orgs || []).map((org) =>
-        org.id === orgId ? { ...org, is_active: isActive } : org
+        org.id === orgId ? { ...org, is_public: isPublic } : org
       ),
     }));
+    // Re-fetch to ensure chips are fully in sync with server state
+    await fetchUserOrgs();
   };
 
   const handleUpdatePassword = async () => {
@@ -596,10 +631,12 @@ export default function UserSettingsPage() {
           />
 
           {/* Associated Organizations */}
-          {/* <UserProfileAssociatedOrganizations
-            userInfo={userInfo}
-            setEditOrgsOpen={setEditOrgsOpen}
-          /> */}
+          {(userInfo.associated_orgs?.length ?? 0) > 0 && (
+            <UserProfileAssociatedOrganizations
+              userInfo={userInfo}
+              setEditOrgsOpen={setEditOrgsOpen}
+            />
+          )}
         </div>
       )}
 
