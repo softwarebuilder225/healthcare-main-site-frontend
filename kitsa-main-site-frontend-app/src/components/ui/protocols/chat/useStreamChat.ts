@@ -222,6 +222,22 @@ function normalizeInitialMessages(
       return;
     }
 
+    if (eventType === "generation_tool_call") {
+      updateState(jobId, (prev) => ({
+        ...prev,
+        jobId,
+        toolCalls: [
+          ...prev.toolCalls,
+          {
+            toolName: String(metadata?.tool_name ?? ""),
+            inputSummary: String(metadata?.input_summary ?? ""),
+            outputSummary: String(metadata?.output_summary ?? ""),
+          },
+        ],
+      }));
+      return;
+    }
+
     if (eventType === "generation_complete") {
       updateState(jobId, (prev) => ({
         ...prev,
@@ -915,9 +931,28 @@ export function useStreamChat({
         }
       });
 
-      genSub("generation_tool_call", () => {
-        // tool calls for generation are tracked in generation states via stage events;
-        // no separate item needed here — the GenerationCard shows stage progress
+      genSub("generation_tool_call", (data) => {
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              toolCalls: [
+                ...current.toolCalls,
+                {
+                  toolName: String(data.tool_name ?? ""),
+                  inputSummary: String(data.input_summary ?? ""),
+                  outputSummary: String(data.output_summary ?? ""),
+                },
+              ],
+            },
+          };
+        });
       });
 
       genSub("awaiting_user", (data) => {

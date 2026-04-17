@@ -171,6 +171,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
   const {
     status,
     stages,
+    toolCalls,
     progressPct,
     progressLabel,
     error,
@@ -269,6 +270,33 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
         <div className="px-4 py-3 space-y-2">
           {stages.map((stage) => (
             <StageRow key={stage.key} stage={stage} />
+          ))}
+        </div>
+      )}
+
+      {/* Generation tool calls (one row per generation_tool_call event) */}
+      {toolCalls.length > 0 && (
+        <div className="px-4 pb-3 space-y-1.5">
+          <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
+            Tool Calls
+          </p>
+          {toolCalls.map((call, idx) => (
+            <div
+              key={`${state.jobId ?? "job"}-tool-${idx}`}
+              className="rounded-md border border-gray-200 bg-gray-50 p-2"
+            >
+              <p className="text-[11px] font-semibold text-gray-700">
+                {call.toolName || "generation_tool_call"}
+              </p>
+              <p className="text-[11px] text-gray-600 mt-1">
+                <span className="font-medium text-gray-700">Input:</span>{" "}
+                {call.inputSummary || "—"}
+              </p>
+              <p className="text-[11px] text-gray-600 mt-0.5">
+                <span className="font-medium text-gray-700">Output:</span>{" "}
+                {call.outputSummary || "—"}
+              </p>
+            </div>
           ))}
         </div>
       )}

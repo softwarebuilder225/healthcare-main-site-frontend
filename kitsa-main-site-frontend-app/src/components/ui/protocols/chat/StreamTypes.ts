@@ -62,6 +62,12 @@ export interface GenerationStage {
   sections: GenerationSection[];
 }
 
+export interface GenerationToolCall {
+  toolName: string;
+  inputSummary: string;
+  outputSummary: string;
+}
+
 export type GenerationStatus =
   | "idle"
   | "starting"
@@ -81,6 +87,7 @@ export interface GenerationState {
   documentUrl: string | null;
   awaitingQuestions: string[];
   questionMode: "free_text" | "confirm_reject";
+  toolCalls: GenerationToolCall[];
 }
 
 export type GenerationStateMap = Record<number, GenerationState>;
@@ -126,6 +133,7 @@ export const IDLE_GENERATION_STATE: GenerationState = {
   documentUrl: null,
   awaitingQuestions: [],
   questionMode: "free_text",
+  toolCalls: [],
 };
 
 export const PROGRESS_LABEL_MAP: Record<string, string> = {
