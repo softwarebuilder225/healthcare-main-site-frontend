@@ -29,7 +29,10 @@ import { getKScribeDeliverables } from "@/app/api/kscribe";
 import type { ResourceItem } from "@/types/chat-resources";
 import type { MyTrial } from "@/types/my-trials";
 import type { Conversation, ConversationHistoryItem } from "@/types/protocol-agent";
-import type { InitialMessage } from "@/components/ui/protocols/chat/StreamTypes";
+import {
+  VALIDATE_DOC_ACTION,
+  type InitialMessage,
+} from "@/components/ui/protocols/chat/StreamTypes";
 
 const KB_SOURCE_TYPE_LABELS: Record<string, string> = {
   research_agent: "Research",
@@ -526,6 +529,8 @@ export default function KScribeValidatePage() {
             {!conversationsLoading && !chatEnterError && (
               <StreamChatPanel
                 key={currentConversation?.conversation_id ?? "no-conv"}
+                generateAction={VALIDATE_DOC_ACTION}
+                pipelineEventPrefix="validation"
                 conversationId={currentConversation?.conversation_id}
                 sectionId={sectionId}
                 deliverableId={deliverableId}
