@@ -1,5 +1,6 @@
-import React, { memo, useEffect, useState } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 import type { GenerationSection, GenerationStage, GenerationState, StageStatus } from "@/components/ui/protocols/chat/StreamTypes";
+import { StreamToolCallPill } from "@/components/ui/protocols/chat/StreamToolCallPill";
 
 // ─── Stage status helpers ──────────────────────────────────────────────────────
 
@@ -183,6 +184,45 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isSubmittingAnswers, setIsSubmittingAnswers] = useState(false);
 
+  const groupedToolCalls = useMemo(() => {
+    const grouped = new Map<string, { toolName: string; entries: Array<{ inputSummary: string; outputSummary: string }> }>();
+
+    for (const call of toolCalls) {
+      const key = call.toolName || "generation_tool_call";
+      const current = grouped.get(key);
+      if (current) {
+        current.entries.push({
+          inputSummary: call.inputSummary,
+          outputSummary: call.outputSummary,
+        });
+      } else {
+        grouped.set(key, {
+          toolName: key,
+          entries: [
+            {
+              inputSummary: call.inputSummary,
+              outputSummary: call.outputSummary,
+            },
+          ],
+        });
+      }
+    }
+
+    return Array.from(grouped.values()).map((group) => ({
+      id: `${state.jobId ?? "job"}-${group.toolName}`,
+      name: group.toolName,
+      displayName: group.toolName,
+      query: "",
+      isComplete: true,
+      result: group.entries
+        .map(
+          (entry, idx) =>
+            `#${idx + 1}\nInput: ${entry.inputSummary || "—"}\nOutput: ${entry.outputSummary || "—"}`,
+        )
+        .join("\n\n"),
+    }));
+  }, [toolCalls, state.jobId]);
+
   useEffect(() => {
     if (status !== "awaiting_user") return;
     setAnswers(
@@ -274,29 +314,14 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
         </div>
       )}
 
-      {/* Generation tool calls (one row per generation_tool_call event) */}
-      {toolCalls.length > 0 && (
+      {/* Generation tool calls (grouped by tool name) */}
+      {groupedToolCalls.length > 0 && (
         <div className="px-4 pb-3 space-y-1.5">
           <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
             Tool Calls
           </p>
-          {toolCalls.map((call, idx) => (
-            <div
-              key={`${state.jobId ?? "job"}-tool-${idx}`}
-              className="rounded-md border border-gray-200 bg-gray-50 p-2"
-            >
-              <p className="text-[11px] font-semibold text-gray-700">
-                {call.toolName || "generation_tool_call"}
-              </p>
-              <p className="text-[11px] text-gray-600 mt-1">
-                <span className="font-medium text-gray-700">Input:</span>{" "}
-                {call.inputSummary || "—"}
-              </p>
-              <p className="text-[11px] text-gray-600 mt-0.5">
-                <span className="font-medium text-gray-700">Output:</span>{" "}
-                {call.outputSummary || "—"}
-              </p>
-            </div>
+          {groupedToolCalls.map((toolCall) => (
+            <StreamToolCallPill key={toolCall.id} toolCall={toolCall} />
           ))}
         </div>
       )}
