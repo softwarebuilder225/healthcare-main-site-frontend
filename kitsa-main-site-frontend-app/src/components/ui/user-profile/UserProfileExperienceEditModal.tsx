@@ -9,6 +9,102 @@ import Modal from "@/components/ui/Modal";
 import { ExperienceEntry } from "@/types/user-profile";
 import { UserAnswer } from '@/types/user';
 
+// ─── Date helpers ────────────────────────────────────────────────────────────
+
+const MONTHS = [
+  { value: "01", label: "January" },
+  { value: "02", label: "February" },
+  { value: "03", label: "March" },
+  { value: "04", label: "April" },
+  { value: "05", label: "May" },
+  { value: "06", label: "June" },
+  { value: "07", label: "July" },
+  { value: "08", label: "August" },
+  { value: "09", label: "September" },
+  { value: "10", label: "October" },
+  { value: "11", label: "November" },
+  { value: "12", label: "December" },
+];
+
+const currentYear = new Date().getFullYear();
+const YEARS = Array.from({ length: 80 }, (_, i) => String(currentYear + 10 - i));
+
+function splitDate(val?: string): { year: string; month: string } {
+  if (!val) return { year: "", month: "" };
+  const [y, m] = val.split("-");
+  return { year: y ?? "", month: m ?? "" };
+}
+
+function combineDate(year: string, month: string): string {
+  if (!year && !month) return "";
+  if (year && month) return `${year}-${month}`;
+  return year || month;
+}
+
+const selectClass =
+  "w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500";
+
+function MonthYearPicker({
+  label,
+  value,
+  onChange,
+  error,
+  helperText,
+  minYear,
+  required,
+}: {
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+  error?: boolean;
+  helperText?: string;
+  minYear?: string;
+  required?: boolean;
+}) {
+  const { year, month } = splitDate(value);
+  const filteredYears = minYear ? YEARS.filter((y) => y >= minYear) : YEARS;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-sm font-medium text-gray-700">
+        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <p className="text-xs text-gray-500 mb-1">Month</p>
+          <select
+            className={`${selectClass}${error ? " border-red-500" : ""}`}
+            value={month}
+            onChange={(e) => onChange(combineDate(year, e.target.value))}
+          >
+            <option value="">Month</option>
+            {MONTHS.map((m) => (
+              <option key={m.value} value={m.value}>{m.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <p className="text-xs text-gray-500 mb-1">Year</p>
+          <select
+            className={`${selectClass}${error ? " border-red-500" : ""}`}
+            value={year}
+            onChange={(e) => onChange(combineDate(e.target.value, month))}
+          >
+            <option value="">Year</option>
+            {filteredYears.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {helperText && (
+        <p className={`text-xs mt-0.5 ${error ? "text-red-500" : "text-gray-500"}`}>
+          {helperText}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type ItemErrors = {
@@ -244,11 +340,16 @@ export default function UserProfileExperienceEditModal({
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
+  const hasExisting = !!(answers?.team_expertise?.personal_experience?.some(
+    (e: ExperienceEntry) => e.title?.trim()
+  ));
+  const modalTitle = hasExisting ? "Edit Experience" : "Add Experience";
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Edit Experience"
+      title={modalTitle}
       size="xl"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
@@ -351,35 +452,22 @@ export default function UserProfileExperienceEditModal({
 
                 {/* Date range */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <TextField
+                  <MonthYearPicker
                     label="Start Date"
-                    type="month"
-                    fullWidth
                     required
                     value={item.start_year}
-                    onChange={(e) =>
-                      handleChange(item.id, "start_year", e.target.value)
-                    }
-                    onBlur={() => handleBlur(item.id, "start_year")}
+                    onChange={(val) => handleChange(item.id, "start_year", val)}
                     error={itemTouched.start_year && !!itemErrors.start_year}
-                    helperText={
-                      itemTouched.start_year ? itemErrors.start_year : ""
-                    }
+                    helperText={itemTouched.start_year ? itemErrors.start_year : ""}
                   />
                   {!item.is_current && (
-                    <TextField
+                    <MonthYearPicker
                       label="End Date"
-                      type="month"
-                      fullWidth
-                      value={item.end_year}
-                      onChange={(e) =>
-                        handleChange(item.id, "end_year", e.target.value)
-                      }
-                      onBlur={() => handleBlur(item.id, "end_year")}
+                      value={item.end_year ?? ""}
+                      onChange={(val) => handleChange(item.id, "end_year", val)}
                       error={itemTouched.end_year && !!itemErrors.end_year}
-                      helperText={
-                        itemTouched.end_year ? itemErrors.end_year : ""
-                      }
+                      helperText={itemTouched.end_year ? itemErrors.end_year : ""}
+                      minYear={splitDate(item.start_year).year || undefined}
                     />
                   )}
                 </div>

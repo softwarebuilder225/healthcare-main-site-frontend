@@ -254,5 +254,29 @@ export const createClient = (
   return customClient;
 };
 
+/**
+ * Public API client — no auth cookies, no unauthorized event dispatch.
+ * Use this for endpoints that must be accessible by unauthenticated users.
+ */
+const publicApiClient = axios.create({
+  baseURL: getWebsiteUrl(),
+  headers: {
+    "Content-Type": "application/json",
+  },
+  withCredentials: false,
+});
+
+publicApiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.data?.status === "FAILED") {
+      return Promise.reject(
+        new Error(error.response.data.message || "API request failed")
+      );
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default apiClient;
-export { apbApiClient, portalClient };
+export { apbApiClient, portalClient, publicApiClient };

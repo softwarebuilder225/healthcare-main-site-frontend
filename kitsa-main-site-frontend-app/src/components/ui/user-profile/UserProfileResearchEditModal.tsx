@@ -6,14 +6,14 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
-import { PublicationEntry, UserInfoProfile } from "@/types/user-profile";
-import { ResearchAndPublication, UserAnswer } from '@/types/user';
+import Select from "@/components/ui/Select";
+import { PublicationEntry } from "@/types/user-profile";
+import { ResearchAndPublication, UserAnswer } from "@/types/user";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type ItemErrors = {
   title: string;
-  journal: string;
 };
 
 type FormErrors = Record<string, ItemErrors>;
@@ -23,19 +23,15 @@ type FormErrors = Record<string, ItemErrors>;
 const emptyItem = (): PublicationEntry => ({
   id: crypto.randomUUID(),
   title: "",
-  journal: "",
+  publisher: "",
   year: "",
-  authors: "",
-  doi: "",
+  authors: [],
   url: "",
-  citations: undefined,
-  trials_led: undefined,
-  patients_enrolled: undefined,
+  description: "",
 });
 
 const emptyItemErrors = (): ItemErrors => ({
   title: "",
-  journal: "",
 });
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -51,20 +47,87 @@ interface UserProfileResearchEditModalProps {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const toFormItems = (answers: UserAnswer): PublicationEntry[] => {
-  if (!answers?.team_expertise?.personal_research_publications?.length) return [];
-  return answers.team_expertise.personal_research_publications.map((pub: ResearchAndPublication) => ({
+  const pubs = answers?.team_expertise?.personal_research_publications;
+  if (!pubs?.length) return [emptyItem()];
+  return pubs.map((pub: ResearchAndPublication) => ({
     id: crypto.randomUUID(),
     title: pub.title || "",
-    journal: pub.journal || "",
+    publisher: pub.publisher || "",
     year: pub.year || "",
-    authors: pub.authors || "",
-    doi: pub.doi || "",
+    authors: pub.authors || [],
     url: pub.url || "",
-    citations: pub.citations,
-    trials_led: pub.trials_led,
-    patients_enrolled: pub.patients_enrolled,
+    description: pub.description || "",
   }));
 };
+
+// ─── Per-item author section ──────────────────────────────────────────────────
+
+function AuthorSection({
+  itemId,
+  authors,
+  onAuthorsChange,
+}: {
+  itemId: string;
+  authors: string[];
+  onAuthorsChange: (id: string, names: string[]) => void;
+}) {
+  const [showSelect, setShowSelect] = useState(authors.length > 0);
+
+  // Build options from already-selected authors so existing values display
+  const options = authors.map((a) => ({ value: a, label: a }));
+  const value = authors.map((a) => ({ value: a, label: a }));
+
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-sm font-semibold text-gray-800">Author</p>
+      <p className="text-xs text-gray-500">
+        You are an author. Add others that contributed to the publication.
+      </p>
+
+      {showSelect ? (
+        <Select
+          isMulti
+          isSearchable
+          isClearable={false}
+          options={options}
+          value={value}
+          placeholder="Search or type a name..."
+          noOptionsMessage={({ inputValue }) =>
+            inputValue
+              ? `No match for "${inputValue}"`
+              : "Type a name to add an author"
+          }
+          onChange={(selected: any) => {
+            const names = (selected ?? []).map((s: any) => s.value);
+            onAuthorsChange(itemId, names);
+          }}
+          onInputChange={(inputValue: string, { action }: any) => {
+            // Allow creating entries by pressing Enter via inputValue blur trick
+          }}
+          // Allow free-text input as new tags via onKeyDown
+          onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
+            const input = (e.target as HTMLInputElement).value?.trim();
+            if ((e.key === "Enter" || e.key === "Tab") && input) {
+              e.preventDefault();
+              if (!authors.includes(input)) {
+                onAuthorsChange(itemId, [...authors, input]);
+              }
+            }
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowSelect(true)}
+          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-blue-600 border border-blue-500 rounded-full hover:bg-blue-50 transition-colors"
+        >
+          <PlusOutlined style={{ fontSize: "12px" }} />
+          Add author
+        </button>
+      )}
+    </div>
+  );
+}
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -85,7 +148,7 @@ export default function UserProfileResearchEditModal({
 
   const prevIsOpenRef = useRef<boolean>(false);
 
-  // Initialize only when modal transitions from closed → open
+  // Re-initialize when modal opens
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
       setItems(toFormItems(answers));
@@ -139,28 +202,24 @@ export default function UserProfileResearchEditModal({
     field: keyof PublicationEntry,
     value: string
   ) => {
-    const numericFields: (keyof PublicationEntry)[] = [
-      "citations",
-      "trials_led",
-      "patients_enrolled",
-    ];
-
-    const parsedValue = numericFields.includes(field)
-      ? value === ""
-        ? undefined
-        : Number(value)
-      : value;
-
     setItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, [field]: parsedValue } : item
+        item.id === id ? { ...item, [field]: value } : item
       )
     );
     if (touched[id]?.[field as string]) {
       const updatedItem = items.find((i) => i.id === id)!;
-      const merged = { ...updatedItem, [field]: parsedValue };
-      validateSingleField(id, field as keyof ItemErrors, merged);
+      validateSingleField(id, field as keyof ItemErrors, {
+        ...updatedItem,
+        [field]: value,
+      });
     }
+  };
+
+  const handleAuthorsChange = (id: string, names: string[]) => {
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, authors: names } : item))
+    );
   };
 
   const handleBlur = (id: string, field: keyof ItemErrors) => {
@@ -172,12 +231,12 @@ export default function UserProfileResearchEditModal({
     validateSingleField(id, field, item);
   };
 
-  const handleAddItem = () => {
-    setItems((prev) => [...prev, emptyItem()]);
-  };
-
   const handleRemoveItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    setItems((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      // Always keep at least one empty form
+      return next.length > 0 ? next : [emptyItem()];
+    });
     setErrors((prev) => {
       const { [id]: _, ...rest } = prev;
       return rest;
@@ -195,14 +254,11 @@ export default function UserProfileResearchEditModal({
       const orig = original[i];
       return (
         item.title !== orig.title ||
-        item.journal !== orig.journal ||
+        item.publisher !== orig.publisher ||
         item.year !== orig.year ||
-        item.authors !== orig.authors ||
-        item.doi !== orig.doi ||
+        JSON.stringify(item.authors) !== JSON.stringify(orig.authors) ||
         item.url !== orig.url ||
-        item.citations !== orig.citations ||
-        item.trials_led !== orig.trials_led ||
-        item.patients_enrolled !== orig.patients_enrolled
+        item.description !== orig.description
       );
     });
   };
@@ -213,11 +269,13 @@ export default function UserProfileResearchEditModal({
     e.preventDefault();
     const allTouched: Record<string, Record<string, boolean>> = {};
     items.forEach((item) => {
-      allTouched[item.id] = { title: true, journal: true };
+      allTouched[item.id] = { title: true };
     });
     setTouched(allTouched);
     if (!validateAll(items)) return;
-    await onConfirm(items);
+    // Strip placeholder empty item if user never filled it
+    const toSave = items.filter((i) => i.title.trim());
+    await onConfirm(toSave);
   };
 
   // ── Close ───────────────────────────────────────────────────────────────────
@@ -266,12 +324,6 @@ export default function UserProfileResearchEditModal({
     >
       <form id="research-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
-          {items.length === 0 && (
-            <p className="text-sm text-gray-400 italic text-center py-4">
-              No publications yet. Add your first one below.
-            </p>
-          )}
-
           {items.map((item, index) => {
             const itemErrors = errors[item.id] ?? emptyItemErrors();
             const itemTouched = touched[item.id] ?? {};
@@ -304,118 +356,60 @@ export default function UserProfileResearchEditModal({
                   showCounter
                   maxLength={300}
                   value={item.title}
-                  onChange={(e) =>
-                    handleChange(item.id, "title", e.target.value)
-                  }
+                  onChange={(e) => handleChange(item.id, "title", e.target.value)}
                   onBlur={() => handleBlur(item.id, "title")}
                   error={itemTouched.title && !!itemErrors.title}
                   helperText={itemTouched.title ? itemErrors.title : ""}
                 />
 
-                {/* Authors */}
+                {/* Publication / Publisher */}
                 <TextField
-                  label="Authors"
+                  label="Publication / Publisher"
                   fullWidth
                   showCounter
-                  maxLength={500}
-                  placeholder="e.g. Smith J, Doe A, et al."
-                  value={item.authors ?? ""}
-                  onChange={(e) =>
-                    handleChange(item.id, "authors", e.target.value)
-                  }
+                  maxLength={200}
+                  placeholder="e.g. Nature, Journal of Clinical Oncology"
+                  value={item.publisher ?? ""}
+                  onChange={(e) => handleChange(item.id, "publisher", e.target.value)}
                 />
 
-                {/* Journal + Date */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <TextField
-                    label="Journal / Conference"
-                    fullWidth
-                    showCounter
-                    maxLength={200}
-                    value={item.journal}
-                    onChange={(e) =>
-                      handleChange(item.id, "journal", e.target.value)
-                    }
-                    onBlur={() => handleBlur(item.id, "journal")}
-                    error={itemTouched.journal && !!itemErrors.journal}
-                    helperText={itemTouched.journal ? itemErrors.journal : ""}
-                  />
-                  <TextField
-                    label="Publication Date"
-                    type="month"
-                    fullWidth
-                    value={item.year}
-                    onChange={(e) =>
-                      handleChange(item.id, "year", e.target.value)
-                    }
-                  />
-                </div>
+                {/* Publication Date */}
+                <TextField
+                  label="Publication Date"
+                  type="date"
+                  fullWidth
+                  value={item.year ?? ""}
+                  onChange={(e) => handleChange(item.id, "year", e.target.value)}
+                />
 
-                {/* DOI + URL */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <TextField
-                    label="DOI"
-                    fullWidth
-                    placeholder="e.g. 10.1000/xyz123"
-                    value={item.doi ?? ""}
-                    onChange={(e) =>
-                      handleChange(item.id, "doi", e.target.value)
-                    }
-                  />
-                  <TextField
-                    label="URL"
-                    fullWidth
-                    placeholder="https://"
-                    value={item.url ?? ""}
-                    onChange={(e) =>
-                      handleChange(item.id, "url", e.target.value)
-                    }
-                  />
-                </div>
+                {/* Author */}
+                <AuthorSection
+                  itemId={item.id}
+                  authors={item.authors ?? []}
+                  onAuthorsChange={handleAuthorsChange}
+                />
 
-                {/* Citations + Trials Led + Patients Enrolled */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <TextField
-                    label="Citations"
-                    type="number"
-                    fullWidth
-                    placeholder="0"
-                    value={
-                      item.citations !== undefined ? String(item.citations) : ""
-                    }
-                    onChange={(e) =>
-                      handleChange(item.id, "citations", e.target.value)
-                    }
-                  />
-                  <TextField
-                    label="Trials Led"
-                    type="number"
-                    fullWidth
-                    placeholder="0"
-                    value={
-                      item.trials_led !== undefined
-                        ? String(item.trials_led)
-                        : ""
-                    }
-                    onChange={(e) =>
-                      handleChange(item.id, "trials_led", e.target.value)
-                    }
-                  />
-                  <TextField
-                    label="Patients Enrolled"
-                    type="number"
-                    fullWidth
-                    placeholder="0"
-                    value={
-                      item.patients_enrolled !== undefined
-                        ? String(item.patients_enrolled)
-                        : ""
-                    }
-                    onChange={(e) =>
-                      handleChange(item.id, "patients_enrolled", e.target.value)
-                    }
-                  />
-                </div>
+                {/* Publication URL */}
+                <TextField
+                  label="Publication URL"
+                  fullWidth
+                  placeholder="https://"
+                  value={item.url ?? ""}
+                  onChange={(e) => handleChange(item.id, "url", e.target.value)}
+                />
+
+                {/* Description */}
+                <TextField
+                  label="Description"
+                  fullWidth
+                  multiple
+                  rows={3}
+                  showCounter
+                  maxLength={2000}
+                  placeholder="Briefly describe this publication..."
+                  value={item.description ?? ""}
+                  onChange={(e) => handleChange(item.id, "description", e.target.value)}
+                />
               </div>
             );
           })}
@@ -423,7 +417,7 @@ export default function UserProfileResearchEditModal({
 
         <button
           type="button"
-          onClick={handleAddItem}
+          onClick={() => setItems((prev) => [...prev, emptyItem()])}
           className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
@@ -433,3 +427,5 @@ export default function UserProfileResearchEditModal({
     </Modal>
   );
 }
+
+
