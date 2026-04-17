@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { EyeOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import Modal from "@/components/ui/Modal";
-import { AssociatedOrg, UserInfoProfile } from "@/types/user-profile";
+import ToggleSwitch from "@/components/ui/ToggleSwitch";
+import { UserInfoProfile } from "@/types/user-profile";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -39,7 +39,7 @@ export default function UserProfileOrgsEditModal({
     if (isOpen && !prevIsOpenRef.current) {
       const map: Record<string, boolean> = {};
       (userInfo.associated_orgs || []).forEach((org) => {
-        map[org.id] = org.is_active ?? false;
+        map[org.id] = org.is_public ?? false;
       });
       setLocalVisibility(map);
       initialVisibilityRef.current = { ...map };
@@ -110,33 +110,32 @@ export default function UserProfileOrgsEditModal({
                   key={org.id}
                   className="flex items-center justify-between gap-4 border border-gray-200 rounded-lg px-4 py-3"
                 >
-                  <button
-                    type="button"
-                    onClick={() => handleToggle(org.id)}
-                    disabled={isToggling}
-                    title={
-                      isPublic ? "Visible on profile" : "Hidden from profile"
-                    }
-                    className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md border transition-colors flex-shrink-0 ${
-                      isPublic
-                        ? "border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100"
-                        : "border-gray-200 bg-gray-50 text-gray-400 hover:bg-gray-100"
-                    } ${isToggling ? "opacity-50 cursor-not-allowed" : ""}`}
-                  >
+                  {/* Org info */}
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-sm font-medium text-gray-800 truncate">
+                      {org.name}
+                    </span>
+                    <span className="text-xs text-gray-400 truncate">
+                      {org.role}
+                      {org.department ? ` · ${org.department}` : ""}
+                    </span>
+                  </div>
+
+                  {/* Visibility toggle */}
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className={`text-xs font-medium ${isPublic ? "text-green-600" : "text-gray-400"}`}>
+                      {isPublic ? "Public" : "Private"}
+                    </span>
                     {isToggling ? (
                       <Spin size="small" />
-                    ) : isPublic ? (
-                      <>
-                        <EyeOutlined style={{ fontSize: "13px" }} />
-                        Visible
-                      </>
                     ) : (
-                      <>
-                        <EyeInvisibleOutlined style={{ fontSize: "13px" }} />
-                        Hidden
-                      </>
+                      <ToggleSwitch
+                        checked={isPublic}
+                        onChange={() => handleToggle(org.id)}
+                        disabled={isToggling}
+                      />
                     )}
-                  </button>
+                  </div>
                 </div>
               );
             })}

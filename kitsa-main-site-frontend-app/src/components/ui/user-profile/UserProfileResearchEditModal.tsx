@@ -6,7 +6,6 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Modal from "@/components/ui/Modal";
-import Select from "@/components/ui/Select";
 import { PublicationEntry } from "@/types/user-profile";
 import { ResearchAndPublication, UserAnswer } from "@/types/user";
 
@@ -60,22 +59,16 @@ const toFormItems = (answers: UserAnswer): PublicationEntry[] => {
   }));
 };
 
-// ─── Per-item author section ──────────────────────────────────────────────────
+// ─── Author field with toggle ────────────────────────────────────────────────────
 
-function AuthorSection({
-  itemId,
+function AuthorField({
   authors,
-  onAuthorsChange,
+  onChange,
 }: {
-  itemId: string;
   authors: string[];
-  onAuthorsChange: (id: string, names: string[]) => void;
+  onChange: (names: string[]) => void;
 }) {
-  const [showSelect, setShowSelect] = useState(authors.length > 0);
-
-  // Build options from already-selected authors so existing values display
-  const options = authors.map((a) => ({ value: a, label: a }));
-  const value = authors.map((a) => ({ value: a, label: a }));
+  const [show, setShow] = useState(authors.length > 0);
 
   return (
     <div className="flex flex-col gap-1">
@@ -83,42 +76,21 @@ function AuthorSection({
       <p className="text-xs text-gray-500">
         You are an author. Add others that contributed to the publication.
       </p>
-
-      {showSelect ? (
-        <Select
-          isMulti
-          isSearchable
-          isClearable={false}
-          options={options}
-          value={value}
-          placeholder="Search or type a name..."
-          noOptionsMessage={({ inputValue }) =>
-            inputValue
-              ? `No match for "${inputValue}"`
-              : "Type a name to add an author"
+      {show ? (
+        <TextField
+          fullWidth
+          placeholder="e.g. Jane Smith, John Doe"
+          value={authors.join(", ")}
+          onChange={(e) =>
+            onChange(
+              e.target.value.split(",").map((a) => a.trim()).filter(Boolean)
+            )
           }
-          onChange={(selected: any) => {
-            const names = (selected ?? []).map((s: any) => s.value);
-            onAuthorsChange(itemId, names);
-          }}
-          onInputChange={(inputValue: string, { action }: any) => {
-            // Allow creating entries by pressing Enter via inputValue blur trick
-          }}
-          // Allow free-text input as new tags via onKeyDown
-          onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
-            const input = (e.target as HTMLInputElement).value?.trim();
-            if ((e.key === "Enter" || e.key === "Tab") && input) {
-              e.preventDefault();
-              if (!authors.includes(input)) {
-                onAuthorsChange(itemId, [...authors, input]);
-              }
-            }
-          }}
         />
       ) : (
         <button
           type="button"
-          onClick={() => setShowSelect(true)}
+          onClick={() => setShow(true)}
           className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-blue-600 border border-blue-500 rounded-full hover:bg-blue-50 transition-colors"
         >
           <PlusOutlined style={{ fontSize: "12px" }} />
@@ -200,7 +172,7 @@ export default function UserProfileResearchEditModal({
   const handleChange = (
     id: string,
     field: keyof PublicationEntry,
-    value: string
+    value: string | string[]
   ) => {
     setItems((prev) =>
       prev.map((item) =>
@@ -214,12 +186,6 @@ export default function UserProfileResearchEditModal({
         [field]: value,
       });
     }
-  };
-
-  const handleAuthorsChange = (id: string, names: string[]) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, authors: names } : item))
-    );
   };
 
   const handleBlur = (id: string, field: keyof ItemErrors) => {
@@ -287,13 +253,18 @@ export default function UserProfileResearchEditModal({
     onClose();
   };
 
+  const hasExisting = answers?.team_expertise?.personal_research_publications?.some(
+    (p: any) => p.title?.trim()
+  );
+  const modalTitle = hasExisting ? "Edit Research & Publications" : "Add Research & Publications";
+
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Edit Research & Publications"
+      title={modalTitle}
       size="xl"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
@@ -383,10 +354,9 @@ export default function UserProfileResearchEditModal({
                 />
 
                 {/* Author */}
-                <AuthorSection
-                  itemId={item.id}
+                <AuthorField
                   authors={item.authors ?? []}
-                  onAuthorsChange={handleAuthorsChange}
+                  onChange={(names) => handleChange(item.id, "authors", names)}
                 />
 
                 {/* Publication URL */}

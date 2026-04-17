@@ -229,6 +229,20 @@ export const getPublicUserQA = async (profileId: string) => {
   return responseData.data;
 };
 
+/**
+ * Fetch public org affiliations for a user profile without authentication.
+ */
+export const getPublicUserOrgs = async (profileId: string) => {
+  const response = await publicApiClient.get(
+    `/profile/user/${profileId}/orgs`
+  );
+  const responseData = handleApiResponse<{ status: string; data: any }>(
+    response,
+    { defaultErrorMessage: "Failed to fetch public org memberships" }
+  );
+  return responseData.data;
+};
+
 export const getMyQA = async () => {
   try {
     const response = await apiClient.get("/profile/user/qa");

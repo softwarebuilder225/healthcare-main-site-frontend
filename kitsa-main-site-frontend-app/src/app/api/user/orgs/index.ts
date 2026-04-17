@@ -54,6 +54,30 @@ export const getUserActiveOrg = async (data: GetUserData) => {
   }
 };
 
+export const updateOrgProfileVisibility = async (
+  orgId: string,
+  isPublic: boolean
+) => {
+  try {
+    const response = await apiClient.put(
+      `/user/org/${orgId}/profile_visibility`,
+      { is_public: isPublic }
+    );
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      {
+        defaultErrorMessage: "Failed to update organization visibility",
+      }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating organization visibility"
+    );
+  }
+};
+
 export const updateUserActiveOrg = async (data: UpdateUserActiveOrgData) => {
   try {
     await UpdateUserActiveOrgSchema.validate(data);

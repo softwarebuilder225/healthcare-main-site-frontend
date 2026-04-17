@@ -33,7 +33,7 @@ const EmptyHint = ({ text }: { text: string }) => (
 export default function UserProfileExpertiseCard({
   answers,
   editable = false,
-  onEdit = () => {},
+  onEdit = () => { },
 }: UserProfileExpertiseCardProps) {
   const {
     personal_specializations: specializations = [],
@@ -62,16 +62,14 @@ export default function UserProfileExpertiseCard({
             type="button"
             onClick={onEdit}
             className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-            title="Edit expertise & skills"
+            title="Edit Expertise & Skills"
           >
             <EditOutlined style={{ fontSize: "16px" }} />
           </button>
         )}
       </div>
 
-      <div className="border-t border-gray-100 mx-5" />
-
-      <div className="px-5 flex flex-col gap-5 pb-2">
+      <div className="px-4 sm:px-8">
         {hasAny ? (
           <>
             {!!specializations?.length && (

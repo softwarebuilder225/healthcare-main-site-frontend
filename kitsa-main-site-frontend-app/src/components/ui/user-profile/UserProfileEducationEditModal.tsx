@@ -5,6 +5,7 @@ import { DeleteOutlined, PlusOutlined, LinkOutlined, FileOutlined, PictureOutlin
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { EducationEntry } from "@/types/user-profile";
@@ -122,9 +123,32 @@ function MonthYearPicker({
   helperText?: string;
   minYear?: string;
 }) {
-  const { year, month } = splitDate(value);
+  const { year: initYear, month: initMonth } = splitDate(value);
+  const [internalMonth, setInternalMonth] = React.useState(initMonth);
+  const [internalYear, setInternalYear] = React.useState(initYear);
+
+  // Sync internal state when the prop value changes externally (e.g. modal reset)
+  React.useEffect(() => {
+    const { year: y, month: m } = splitDate(value);
+    setInternalYear(y);
+    setInternalMonth(m);
+  }, [value]);
 
   const filteredYears = minYear ? YEARS.filter((y) => y >= minYear) : YEARS;
+  const yearOptions = filteredYears.map((y) => ({ value: y, label: y }));
+
+  const handleMonthChange = (opt: any) => {
+    const newMonth = opt?.value ?? "";
+    setInternalMonth(newMonth);
+    // Only propagate when year is also set; avoids storing bare month as year
+    if (internalYear) onChange(combineDate(internalYear, newMonth));
+  };
+
+  const handleYearChange = (opt: any) => {
+    const newYear = opt?.value ?? "";
+    setInternalYear(newYear);
+    onChange(combineDate(newYear, internalMonth));
+  };
 
   return (
     <div className="flex flex-col gap-1">
@@ -132,33 +156,23 @@ function MonthYearPicker({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <p className="text-xs text-gray-500 mb-1">Month</p>
-          <select
-            className={`${selectClass}${error ? " border-red-500" : ""}`}
-            value={month}
-            onChange={(e) => onChange(combineDate(year, e.target.value))}
-          >
-            <option value="">Month</option>
-            {MONTHS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            options={MONTHS}
+            value={MONTHS.find((m) => m.value === internalMonth) ?? null}
+            onChange={handleMonthChange}
+            placeholder="Month"
+            styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
+          />
         </div>
         <div>
           <p className="text-xs text-gray-500 mb-1">Year</p>
-          <select
-            className={`${selectClass}${error ? " border-red-500" : ""}`}
-            value={year}
-            onChange={(e) => onChange(combineDate(e.target.value, month))}
-          >
-            <option value="">Year</option>
-            {filteredYears.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <Select
+            options={yearOptions}
+            value={internalYear ? { value: internalYear, label: internalYear } : null}
+            onChange={handleYearChange}
+            placeholder="Year"
+            styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
+          />
         </div>
       </div>
       {helperText && (
@@ -191,8 +205,8 @@ function MediaSection({
   const documentInputRef = React.useRef<HTMLInputElement>(null);
 
   const menuItems: { type: MediaType; label: string; icon: React.ReactNode }[] = [
-    { type: "link",     label: "Add a link",     icon: <LinkOutlined /> },
-    { type: "image",    label: "Add an image",   icon: <PictureOutlined /> },
+    { type: "link", label: "Add a link", icon: <LinkOutlined /> },
+    { type: "image", label: "Add an image", icon: <PictureOutlined /> },
     { type: "document", label: "Add a document", icon: <FileOutlined /> },
   ];
 
@@ -305,14 +319,14 @@ function MediaSection({
             {pendingType === "link" && "Paste or type a link to an article, file or video."}
           </p>
           <div className="flex items-center gap-2">
-            <input
+            <TextField
               type="url"
               autoFocus
+              fullWidth
               value={pendingUrl}
               onChange={(e) => setPendingUrl(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }}
               placeholder="https://"
-              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
             <button
               type="button"
@@ -667,14 +681,14 @@ export default function UserProfileEducationEditModal({
                   }
                 />
 
-                {/* Media */}
-                <MediaSection
+                {/* Media — temporarily hidden, component kept for future use */}
+                {/* <MediaSection
                   itemId={item.id}
                   media={item.media ?? []}
                   onMediaChange={(id, media) =>
                     setItems((prev) => prev.map((it) => it.id === id ? { ...it, media } : it))
                   }
-                />
+                /> */}
               </div>
             );
           })}

@@ -6,7 +6,7 @@ import { Icon } from "@iconify/react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import Spin from "@/components/ui/Spin";
-import { getPublicUserProfile, getPublicUserQA } from "@/app/api/user/profile";
+import { getPublicUserProfile, getPublicUserQA, getPublicUserOrgs } from "@/app/api/user/profile";
 import { UserAnswer } from "@/types/user";
 import { PersonalInfoFormData } from "@/types/user";
 import { getCountryOptions, getCountryName } from "@/utils";
@@ -16,6 +16,7 @@ import UserProfileExperience from "@/components/ui/user-profile/UserProfileExper
 import UserProfileEducation from "@/components/ui/user-profile/UserProfileEducation";
 import UserProfilePublications from "@/components/ui/user-profile/UserProfilePublications";
 import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileExpertise";
+import UserProfileAssociatedOrganizations from "@/components/ui/user-profile/UserProfileAssociatedOrganizations";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -57,6 +58,7 @@ export default function UserProfilePage({
   const [isPrivate, setIsPrivate] = useState(false);
   const [profile, setProfile] = useState(initialProfile);
   const [qaAnswers, setQAAnswers] = useState<UserAnswer>({});
+  const [publicOrgs, setPublicOrgs] = useState<import("@/types/user-profile").AssociatedOrg[]>([]);
 
   const hasFetched = useRef(false);
 
@@ -86,13 +88,29 @@ export default function UserProfilePage({
 
         setProfile(responseData);
 
-        // Only fetch QA data for visible profiles
-        try {
-          const { groups = {} } = await getPublicUserQA(profileId);
-          setQAAnswers(groups);
-        } catch {
-          // Silently ignore Q&A errors on public pages
-        }
+        // Fetch QA and public orgs in parallel
+        await Promise.all([
+          getPublicUserQA(profileId)
+            .then(({ groups = {} }) => setQAAnswers(groups))
+            .catch(() => { }),
+          getPublicUserOrgs(profileId)
+            .then((orgsData) => {
+              const orgs = Array.isArray(orgsData) ? orgsData : orgsData?.orgs ?? [];
+              setPublicOrgs(
+                orgs.map((o: any) => ({
+                  id: String(o.id),
+                  name: o.name ?? "",
+                  role: o.role ?? "",
+                  department: o.department ?? undefined,
+                  since_year: o.since_year ?? "",
+                  is_active: o.is_active ?? true,
+                  is_public: true,
+                  profile_id: o.profile_id ?? undefined,
+                }))
+              );
+            })
+            .catch(() => { }),
+        ]);
       } catch {
         // Any error (auth required, profile private, or truly not found) — show private screen
         setIsPrivate(true);
@@ -180,13 +198,19 @@ export default function UserProfilePage({
           !!qaAnswers?.team_expertise?.personal_languages?.length ||
           !!qaAnswers?.team_expertise?.personal_skills?.length ||
           !!qaAnswers?.team_expertise?.personal_certifications?.length) && (
-          <UserProfileExpertiseCard answers={qaAnswers} onEdit={undefined} />
-        )}
+            <UserProfileExpertiseCard answers={qaAnswers} onEdit={undefined} />
+          )}
 
         {!!qaAnswers?.team_expertise?.personal_research_publications?.length && (
           <UserProfilePublications
             answers={qaAnswers}
             setEditResearchOpen={undefined}
+          />
+        )}
+
+        {publicOrgs.length > 0 && (
+          <UserProfileAssociatedOrganizations
+            userInfo={{ associated_orgs: publicOrgs }}
           />
         )}
       </div>
