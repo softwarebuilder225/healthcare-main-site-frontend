@@ -1,6 +1,11 @@
 // ─── Primitive types ──────────────────────────────────────────────────────────
 
-export type StageStatus = "pending" | "in_progress" | "completed" | "warning" | "failed";
+export type StageStatus =
+  | "pending"
+  | "in_progress"
+  | "completed"
+  | "warning"
+  | "failed";
 
 // ─── Chat message building blocks ─────────────────────────────────────────────
 
@@ -62,6 +67,12 @@ export interface GenerationStage {
   sections: GenerationSection[];
 }
 
+export interface GenerationToolCall {
+  toolName: string;
+  inputSummary: string;
+  outputSummary: string;
+}
+
 export type GenerationStatus =
   | "idle"
   | "starting"
@@ -81,6 +92,7 @@ export interface GenerationState {
   documentUrl: string | null;
   awaitingQuestions: string[];
   questionMode: "free_text" | "confirm_reject";
+  toolCalls: GenerationToolCall[];
 }
 
 export type GenerationStateMap = Record<number, GenerationState>;
@@ -98,7 +110,9 @@ export type StreamItem =
 // ─── Action constants ─────────────────────────────────────────────────────────
 
 export const CHAT_ACTION = "my_trials_deliverables_send_chat" as const;
-export const GENERATE_DOC_ACTION = "my_trials_deliverables_generate_doc" as const;
+export const GENERATE_DOC_ACTION =
+  "my_trials_deliverables_generate_doc" as const;
+export const VALIDATE_DOC_ACTION = "my_trials_deliverables_validate" as const;
 export const GENERATE_EXISTING_ACTION =
   "my_trials_deliverables_generate_existing_doc" as const;
 
@@ -106,13 +120,50 @@ export const GENERATE_EXISTING_ACTION =
 
 export const INITIAL_GEN_STAGES: GenerationStage[] = [
   { key: "planning", label: "Planning", status: "pending", sections: [] },
-  { key: "building", label: "Building Document", status: "pending", sections: [] },
-  { key: "consistency_review", label: "Consistency Review", status: "pending", sections: [] },
+  {
+    key: "building",
+    label: "Building Document",
+    status: "pending",
+    sections: [],
+  },
+  {
+    key: "consistency_review",
+    label: "Consistency Review",
+    status: "pending",
+    sections: [],
+  },
+];
+
+/** Stages for protocol validation pipeline (`validation_*` WS + history). */
+export const INITIAL_VALIDATION_STAGES: GenerationStage[] = [
+  {
+    key: "validation_planning",
+    label: "Validation planning",
+    status: "pending",
+    sections: [],
+  },
+  {
+    key: "building",
+    label: "Validation",
+    status: "pending",
+    sections: [],
+  },
+  {
+    key: "consistency_review",
+    label: "Consistency review",
+    status: "pending",
+    sections: [],
+  },
 ];
 
 export const EXISTING_DOC_GEN_STAGES: GenerationStage[] = [
   { key: "planning", label: "Planning", status: "pending", sections: [] },
-  { key: "template_patching", label: "Patching Document", status: "pending", sections: [] },
+  {
+    key: "template_patching",
+    label: "Patching Document",
+    status: "pending",
+    sections: [],
+  },
 ];
 
 export const IDLE_GENERATION_STATE: GenerationState = {
@@ -126,6 +177,7 @@ export const IDLE_GENERATION_STATE: GenerationState = {
   documentUrl: null,
   awaitingQuestions: [],
   questionMode: "free_text",
+  toolCalls: [],
 };
 
 export const PROGRESS_LABEL_MAP: Record<string, string> = {
@@ -138,6 +190,15 @@ export const PROGRESS_LABEL_MAP: Record<string, string> = {
   consistency_review: "Running consistency review…",
   template_patching: "Patching document…",
   template_patch: "Patching document…",
+};
+
+/** Extra labels for `validation_job_status` / stages (merged over PROGRESS_LABEL_MAP when prefix is validation). */
+export const VALIDATION_PROGRESS_LABEL_MAP: Record<string, string> = {
+  planning: "Running validation planning…",
+  planning_complete: "Planning complete",
+  validation_planning: "Running validation planning…",
+  in_progress: "Validation in progress…",
+  complete: "Validation complete",
 };
 
 // ─── Initial message shape (from REST API) ────────────────────────────────────

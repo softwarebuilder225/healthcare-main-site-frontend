@@ -39,10 +39,15 @@ export function StreamMessageList({
   className = "",
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
   // true  → user is near the bottom → auto-scroll is active
   // false → user has scrolled up    → auto-scroll is paused
   const isAtBottomRef = useRef(true);
+
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior });
+  }, []);
 
   const checkIfAtBottom = useCallback(() => {
     const el = scrollRef.current;
@@ -62,9 +67,9 @@ export function StreamMessageList({
   // Scroll to bottom only when already pinned there
   useEffect(() => {
     if (isAtBottomRef.current) {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      scrollToBottom();
     }
-  }, [items]);
+  }, [items, scrollToBottom]);
 
   // Always scroll to bottom when a new user message is added (i.e. just sent)
   const prevItemCountRef = useRef(items.length);
@@ -74,9 +79,9 @@ export function StreamMessageList({
     // A new item was appended and it is a user message → jump to bottom
     if (items.length > prev && items[items.length - 1]?.kind === "user") {
       isAtBottomRef.current = true;
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      scrollToBottom();
     }
-  }, [items]);
+  }, [items, scrollToBottom]);
 
   const hasContent = items.length > 0;
 
@@ -184,7 +189,6 @@ export function StreamMessageList({
               return null;
           }
         })}
-        <div ref={bottomRef} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
-import React, { memo, useEffect, useState } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 import type { GenerationSection, GenerationStage, GenerationState, StageStatus } from "@/components/ui/protocols/chat/StreamTypes";
+import { StreamToolCallPill } from "@/components/ui/protocols/chat/StreamToolCallPill";
 
 // ─── Stage status helpers ──────────────────────────────────────────────────────
 
@@ -41,15 +42,50 @@ function StatusIcon({ status }: { status: StageStatus }) {
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
 function SectionRow({ section }: { section: GenerationSection }) {
+  const [showUncertainDetails, setShowUncertainDetails] = useState(false);
+  const uncertainCount = section.uncertainFields?.length ?? 0;
+  const hasUncertainDetails = uncertainCount > 0;
+
   return (
-    <div className="flex items-center gap-2 py-0.5 pl-5">
-      <StatusIcon status={section.status} />
-      <span className="text-xs text-gray-600 flex-1 truncate">{section.name}</span>
-      {section.confidence !== undefined && section.status === "completed" && (
-        <span className="text-[10px] text-gray-400">{Math.round(section.confidence * 100)}%</span>
-      )}
-      {section.status === "warning" && section.uncertainFields && section.uncertainFields.length > 0 && (
-        <span className="text-[10px] text-amber-600">{section.uncertainFields.length} uncertain</span>
+    <div className="py-0.5 pl-5">
+      <div className="flex items-center gap-2">
+        <StatusIcon status={section.status} />
+        <span className="text-xs text-gray-600 flex-1 truncate">{section.name}</span>
+        {section.confidence !== undefined && section.status === "completed" && (
+          <span className="text-[10px] text-gray-400">{Math.round(section.confidence * 100)}%</span>
+        )}
+        {section.status === "warning" && hasUncertainDetails && (
+          <button
+            type="button"
+            onClick={() => setShowUncertainDetails((v) => !v)}
+            className="inline-flex items-center gap-1 text-[10px] text-amber-600 hover:text-amber-700"
+          >
+            <span>{uncertainCount} uncertain</span>
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              className={`transition-transform ${showUncertainDetails ? "rotate-90" : ""}`}
+            >
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {showUncertainDetails && hasUncertainDetails && (
+        <div className="mt-1 ml-5 pl-3 border-l border-amber-200">
+          <ul className="space-y-1">
+            {section.uncertainFields!.map((field, idx) => (
+              <li key={`${section.name}-uncertain-${idx}`} className="text-[11px] text-amber-700 leading-snug">
+                {field}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
@@ -136,6 +172,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
   const {
     status,
     stages,
+    toolCalls,
     progressPct,
     progressLabel,
     error,
@@ -146,6 +183,45 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
   } = state;
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isSubmittingAnswers, setIsSubmittingAnswers] = useState(false);
+
+  const groupedToolCalls = useMemo(() => {
+    const grouped = new Map<string, { toolName: string; entries: Array<{ inputSummary: string; outputSummary: string }> }>();
+
+    for (const call of toolCalls) {
+      const key = call.toolName || "generation_tool_call";
+      const current = grouped.get(key);
+      if (current) {
+        current.entries.push({
+          inputSummary: call.inputSummary,
+          outputSummary: call.outputSummary,
+        });
+      } else {
+        grouped.set(key, {
+          toolName: key,
+          entries: [
+            {
+              inputSummary: call.inputSummary,
+              outputSummary: call.outputSummary,
+            },
+          ],
+        });
+      }
+    }
+
+    return Array.from(grouped.values()).map((group) => ({
+      id: `${state.jobId ?? "job"}-${group.toolName}`,
+      name: group.toolName,
+      displayName: group.toolName,
+      query: "",
+      isComplete: true,
+      result: group.entries
+        .map(
+          (entry, idx) =>
+            `#${idx + 1}\nInput: ${entry.inputSummary || "—"}\nOutput: ${entry.outputSummary || "—"}`,
+        )
+        .join("\n\n"),
+    }));
+  }, [toolCalls, state.jobId]);
 
   useEffect(() => {
     if (status !== "awaiting_user") return;
@@ -234,6 +310,18 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
         <div className="px-4 py-3 space-y-2">
           {stages.map((stage) => (
             <StageRow key={stage.key} stage={stage} />
+          ))}
+        </div>
+      )}
+
+      {/* Generation tool calls (grouped by tool name) */}
+      {groupedToolCalls.length > 0 && (
+        <div className="px-4 pb-3 space-y-1.5">
+          <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
+            Tool Calls
+          </p>
+          {groupedToolCalls.map((toolCall) => (
+            <StreamToolCallPill key={toolCall.id} toolCall={toolCall} />
           ))}
         </div>
       )}

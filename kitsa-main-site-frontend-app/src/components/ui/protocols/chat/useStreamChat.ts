@@ -5,8 +5,10 @@ import {
   GENERATE_EXISTING_ACTION,
   IDLE_GENERATION_STATE,
   INITIAL_GEN_STAGES,
+  INITIAL_VALIDATION_STAGES,
   EXISTING_DOC_GEN_STAGES,
   PROGRESS_LABEL_MAP,
+  VALIDATION_PROGRESS_LABEL_MAP,
   type AgentMessage,
   type GenerationSection,
   type GenerationStage,
@@ -33,6 +35,63 @@ type NormalizedInitialState = {
   generationStates: GenerationStateMap;
   isProcessing: boolean;
 };
+
+type PipelineEventBaseType =
+  | "started"
+  | "job_status"
+  | "stage_start"
+  | "stage_complete"
+  | "tool_call"
+  | "question"
+  | "complete"
+  | "error"
+  | "awaiting_user";
+
+type ParsedPipelineEvent = {
+  baseType: PipelineEventBaseType;
+  prefix?: string;
+};
+
+const PIPELINE_EVENT_SUFFIXES: Exclude<PipelineEventBaseType, "awaiting_user">[] = [
+  "started",
+  "job_status",
+  "stage_start",
+  "stage_complete",
+  "tool_call",
+  "question",
+  "complete",
+  "error",
+];
+
+function parsePipelineEventType(eventType?: string): ParsedPipelineEvent | null {
+  if (!eventType) return null;
+  if (eventType === "awaiting_user") {
+    return { baseType: "awaiting_user" };
+  }
+  if (eventType.endsWith("_awaiting_user")) {
+    const marker = "_awaiting_user";
+    const prefix = eventType.slice(0, -marker.length);
+    if (!prefix) return null;
+    return { baseType: "awaiting_user", prefix };
+  }
+  for (const suffix of PIPELINE_EVENT_SUFFIXES) {
+    const marker = `_${suffix}`;
+    if (!eventType.endsWith(marker)) continue;
+    const prefix = eventType.slice(0, -marker.length);
+    if (!prefix) return null;
+    return { baseType: suffix, prefix };
+  }
+  return null;
+}
+
+function getPipelinePrefixFromAction(action?: string): string {
+  if (!action) return "generation";
+  return action.toLowerCase().includes("valid") ? "validation" : "generation";
+}
+
+function getPipelineEventName(prefix: string, baseType: PipelineEventBaseType): string {
+  return `${prefix}_${baseType}`;
+}
 
 /**
  * Converts REST history rows into initial chat + generation state.
@@ -87,27 +146,36 @@ function normalizeInitialMessages(
 
   const applyPipelineEvent = (metadata: Record<string, any>) => {
     const eventType = metadata?.event_type as string | undefined;
-    if (!eventType) return;
+    const parsed = parsePipelineEventType(eventType);
+    if (!parsed) return;
     const jobId = Number(metadata?.job_id);
     if (!Number.isFinite(jobId)) return;
 
     ensureGenerationItem(jobId);
 
-    if (eventType === "generation_started") {
-      const isExisting = metadata?.action === GENERATE_EXISTING_ACTION;
+    if (parsed.baseType === "started") {
+      const isValidation = parsed.prefix === "validation";
+      const isExisting =
+        !isValidation && metadata?.action === GENERATE_EXISTING_ACTION;
+      const stagesTemplate = isValidation
+        ? INITIAL_VALIDATION_STAGES
+        : isExisting
+          ? EXISTING_DOC_GEN_STAGES
+          : INITIAL_GEN_STAGES;
       updateState(jobId, () => ({
         ...makeIdleState(),
         status: "running",
         jobId,
-        stages: (isExisting
-          ? EXISTING_DOC_GEN_STAGES
-          : INITIAL_GEN_STAGES
-        ).map((s) => ({ ...s, sections: [...s.sections] })),
+        stages: stagesTemplate.map((s) => ({ ...s, sections: [...s.sections] })),
       }));
       return;
     }
 
-    if (eventType === "generation_job_status") {
+    if (parsed.baseType === "job_status") {
+      const progressLabelMap =
+        parsed.prefix === "validation"
+          ? { ...PROGRESS_LABEL_MAP, ...VALIDATION_PROGRESS_LABEL_MAP }
+          : PROGRESS_LABEL_MAP;
       updateState(jobId, (prev) => ({
         ...prev,
         jobId,
@@ -116,14 +184,15 @@ function normalizeInitialMessages(
             ? metadata.progress_pct
             : prev.progressPct,
         progressLabel:
-          PROGRESS_LABEL_MAP[metadata?.status] ||
+          progressLabelMap[metadata?.status] ||
+          progressLabelMap[metadata?.stage] ||
           metadata?.status ||
           prev.progressLabel,
       }));
       return;
     }
 
-    if (eventType === "generation_stage_start") {
+    if (parsed.baseType === "stage_start") {
       const stage = metadata?.stage;
       if (stage === "section_generation" && metadata?.section_name) {
         setGenStage(jobId, "building", (s) => {
@@ -154,7 +223,7 @@ function normalizeInitialMessages(
       return;
     }
 
-    if (eventType === "generation_stage_complete") {
+    if (parsed.baseType === "stage_complete") {
       const stage = metadata?.stage;
       if (stage === "section_generation" && metadata?.section_name) {
         setGenStage(jobId, "building", (s) => {
@@ -183,9 +252,10 @@ function normalizeInitialMessages(
             status: allDone ? ("completed" as StageStatus) : s.status,
           };
         });
-      } else if (stage === "planning") {
+      } else if (stage === "planning" || stage === "validation_planning") {
         const paused = (metadata.questions_count ?? 0) > 0;
-        setGenStage(jobId, "planning", (s) => ({
+        const stageKey = stage === "validation_planning" ? "validation_planning" : "planning";
+        setGenStage(jobId, stageKey, (s) => ({
           ...s,
           status: (paused ? "warning" : "completed") as StageStatus,
           confidence: metadata.overall_confidence,
@@ -200,7 +270,7 @@ function normalizeInitialMessages(
       return;
     }
 
-    if (eventType === "awaiting_user") {
+    if (parsed.baseType === "awaiting_user") {
       updateState(jobId, (prev) => ({
         ...prev,
         status: "awaiting_user",
@@ -211,7 +281,7 @@ function normalizeInitialMessages(
       return;
     }
 
-    if (eventType === "generation_question") {
+    if (parsed.baseType === "question") {
       updateState(jobId, (prev) => ({
         ...prev,
         status: "awaiting_user",
@@ -222,7 +292,23 @@ function normalizeInitialMessages(
       return;
     }
 
-    if (eventType === "generation_complete") {
+    if (parsed.baseType === "tool_call") {
+      updateState(jobId, (prev) => ({
+        ...prev,
+        jobId,
+        toolCalls: [
+          ...prev.toolCalls,
+          {
+            toolName: String(metadata?.tool_name ?? ""),
+            inputSummary: String(metadata?.input_summary ?? ""),
+            outputSummary: String(metadata?.output_summary ?? ""),
+          },
+        ],
+      }));
+      return;
+    }
+
+    if (parsed.baseType === "complete") {
       updateState(jobId, (prev) => ({
         ...prev,
         status: "complete",
@@ -240,7 +326,7 @@ function normalizeInitialMessages(
       return;
     }
 
-    if (eventType === "generation_error") {
+    if (parsed.baseType === "error") {
       updateState(jobId, (prev) => ({
         ...prev,
         status: "error",
@@ -349,6 +435,8 @@ export interface UseStreamChatOptions {
   chatAction?: string;
   /** WS action for generation doc (optional) */
   generateAction?: string;
+  /** Prefix for pipeline events, e.g. `generation` or `validation`. */
+  pipelineEventPrefix?: string;
   conversationId?: number;
   deliverableId: number;
   sectionId?: number;
@@ -368,6 +456,7 @@ export interface UseStreamChatOptions {
 export function useStreamChat({
   chatAction = CHAT_ACTION,
   generateAction,
+  pipelineEventPrefix,
   conversationId,
   deliverableId,
   sectionId,
@@ -754,6 +843,7 @@ export function useStreamChat({
 
     if (generateAction) {
       const ga = generateAction;
+      const pipelinePrefix = pipelineEventPrefix || getPipelinePrefixFromAction(ga);
 
       /**
        * Generation events are conversation-scoped.
@@ -780,38 +870,46 @@ export function useStreamChat({
         };
 
         sub(ga, type, wrapped);
-        if (ga !== GENERATE_EXISTING_ACTION)
+        if (pipelinePrefix === "generation" && ga !== GENERATE_EXISTING_ACTION)
           sub(GENERATE_EXISTING_ACTION, type, wrapped);
       };
 
-      genSub("generation_started", (data) => {
+      genSub(getPipelineEventName(pipelinePrefix, "started"), (data) => {
         setIsProcessing(true);
         const jobId = Number(data.job_id);
         if (!Number.isFinite(jobId)) return;
+        const isValidation = pipelinePrefix === "validation";
         // Check the event's own `action` field first (most reliable).
         // Fall back to comparing `ga` in case the backend omits `action`.
         const isExisting =
-          data.action === GENERATE_EXISTING_ACTION ||
-          ga === GENERATE_EXISTING_ACTION;
+          !isValidation &&
+          (data.action === GENERATE_EXISTING_ACTION ||
+            ga === GENERATE_EXISTING_ACTION);
+        const stagesTemplate = isValidation
+          ? INITIAL_VALIDATION_STAGES
+          : isExisting
+            ? EXISTING_DOC_GEN_STAGES
+            : INITIAL_GEN_STAGES;
         setGenerationStates((prev) => ({
           ...prev,
           [jobId]: {
             ...IDLE_GENERATION_STATE,
             status: "running",
             jobId,
-            stages: (isExisting
-              ? EXISTING_DOC_GEN_STAGES
-              : INITIAL_GEN_STAGES
-            ).map((s) => ({ ...s, sections: [...s.sections] })),
+            stages: stagesTemplate.map((s) => ({ ...s, sections: [...s.sections] })),
           },
         }));
         ensureGenerationCard(jobId);
       });
 
-      genSub("generation_job_status", (data) => {
+      genSub(getPipelineEventName(pipelinePrefix, "job_status"), (data) => {
         const jobId = Number(data.job_id);
         if (!Number.isFinite(jobId)) return;
         ensureGenerationCard(jobId);
+        const progressLabelMap =
+          pipelinePrefix === "validation"
+            ? { ...PROGRESS_LABEL_MAP, ...VALIDATION_PROGRESS_LABEL_MAP }
+            : PROGRESS_LABEL_MAP;
         setGenerationStates((prev) => {
           const current = prev[jobId];
           if (!current) return prev;
@@ -825,7 +923,8 @@ export function useStreamChat({
                   ? data.progress_pct
                   : current.progressPct,
               progressLabel:
-                PROGRESS_LABEL_MAP[data.status] ||
+                progressLabelMap[data.status] ||
+                progressLabelMap[data.stage] ||
                 data.status ||
                 current.progressLabel,
             },
@@ -833,7 +932,7 @@ export function useStreamChat({
         });
       });
 
-      genSub("generation_stage_start", (data) => {
+      genSub(getPipelineEventName(pipelinePrefix, "stage_start"), (data) => {
         // Guard: re-locks input if browser was refreshed mid-generation
         setIsProcessing(true);
         const jobId = Number(data.job_id);
@@ -868,7 +967,7 @@ export function useStreamChat({
         }
       });
 
-      genSub("generation_stage_complete", (data) => {
+      genSub(getPipelineEventName(pipelinePrefix, "stage_complete"), (data) => {
         const jobId = Number(data.job_id);
         if (!Number.isFinite(jobId)) return;
         ensureGenerationCard(jobId);
@@ -899,9 +998,11 @@ export function useStreamChat({
               status: allDone ? ("completed" as StageStatus) : s.status,
             };
           });
-        } else if (data.stage === "planning") {
+        } else if (data.stage === "planning" || data.stage === "validation_planning") {
           const paused = (data.questions_count ?? 0) > 0;
-          updateGenStage(jobId, "planning", (s) => ({
+          const stageKey =
+            data.stage === "validation_planning" ? "validation_planning" : "planning";
+          updateGenStage(jobId, stageKey, (s) => ({
             ...s,
             status: (paused ? "warning" : "completed") as StageStatus,
             confidence: data.overall_confidence,
@@ -915,9 +1016,28 @@ export function useStreamChat({
         }
       });
 
-      genSub("generation_tool_call", () => {
-        // tool calls for generation are tracked in generation states via stage events;
-        // no separate item needed here — the GenerationCard shows stage progress
+      genSub(getPipelineEventName(pipelinePrefix, "tool_call"), (data) => {
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              toolCalls: [
+                ...current.toolCalls,
+                {
+                  toolName: String(data.tool_name ?? ""),
+                  inputSummary: String(data.input_summary ?? ""),
+                  outputSummary: String(data.output_summary ?? ""),
+                },
+              ],
+            },
+          };
+        });
       });
 
       genSub("awaiting_user", (data) => {
@@ -940,7 +1060,27 @@ export function useStreamChat({
         });
       });
 
-      genSub("generation_question", (data) => {
+      genSub(getPipelineEventName(pipelinePrefix, "awaiting_user"), (data) => {
+        setIsProcessing(true);
+        const jobId = Number(data.job_id);
+        if (!Number.isFinite(jobId)) return;
+        ensureGenerationCard(jobId);
+        setGenerationStates((prev) => {
+          const current = prev[jobId];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [jobId]: {
+              ...current,
+              status: "awaiting_user",
+              awaitingQuestions: data.questions || [],
+              questionMode: "free_text",
+            },
+          };
+        });
+      });
+
+      genSub(getPipelineEventName(pipelinePrefix, "question"), (data) => {
         setIsProcessing(true);
         const jobId = Number(data.job_id);
         if (!Number.isFinite(jobId)) return;
@@ -960,7 +1100,7 @@ export function useStreamChat({
         });
       });
 
-      genSub("generation_complete", (data) => {
+      genSub(getPipelineEventName(pipelinePrefix, "complete"), (data) => {
         setIsProcessing(false);
         const jobId = Number(data.job_id);
         if (!Number.isFinite(jobId)) return;
@@ -987,7 +1127,7 @@ export function useStreamChat({
         });
       });
 
-      genSub("generation_error", (data) => {
+      genSub(getPipelineEventName(pipelinePrefix, "error"), (data) => {
         setIsProcessing(false);
         const jobId = Number(data.job_id);
         if (!Number.isFinite(jobId)) return;
@@ -1011,6 +1151,7 @@ export function useStreamChat({
   }, [
     chatAction,
     generateAction,
+    pipelineEventPrefix,
     conversationId,
     deliverableId,
     sectionId,

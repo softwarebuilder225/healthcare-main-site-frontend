@@ -16,6 +16,8 @@ export interface StreamChatPanelProps {
   chatAction?: string;
   /** Generation WS action. If provided, generation events are handled inline. */
   generateAction?: string;
+  /** Pipeline event prefix, e.g. `generation` or `validation`. */
+  pipelineEventPrefix?: string;
 
   // ── Context for WS messages ─────────────────────────────────────────────────
   conversationId?: number;
@@ -111,6 +113,7 @@ export interface StreamChatPanelProps {
 function StreamChatPanel({
   chatAction = CHAT_ACTION,
   generateAction,
+  pipelineEventPrefix,
   conversationId,
   deliverableId,
   sectionId,
@@ -136,6 +139,7 @@ function StreamChatPanel({
   const { items, isProcessing, generationStates, sendMessage } = useStreamChat({
     chatAction,
     generateAction,
+    pipelineEventPrefix,
     conversationId,
     deliverableId,
     sectionId,
