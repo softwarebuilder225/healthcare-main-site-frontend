@@ -1,14 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import {
-  EditOutlined,
-  CameraOutlined,
-  EnvironmentOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  GlobalOutlined,
-} from "@ant-design/icons";
+import { EditOutlined, CameraOutlined } from "@ant-design/icons";
 
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
@@ -111,79 +104,50 @@ export default function UserProfileInfoHeader({
 
   return (
     <>
-      <div className="flex-1 flex flex-col">
-        {/* Top row: Avatar + all header content side by side */}
-        <div className="flex items-start gap-4 mb-1">
-          {/* Avatar with camera overlay */}
-          <div className="relative flex-shrink-0 group">
-            {profile.profile_photo_medium_url ? (
-              <img
-                src={profile.profile_photo_medium_url}
-                alt={profile.name}
-                className="w-16 h-16 rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-full bg-[#3B82F6] flex items-center justify-center text-white text-xl font-semibold select-none">
-                {initials}
+      <div className="flex items-start gap-[18px]">
+        {/* Avatar — rounded square */}
+        <div className="relative flex-shrink-0 group">
+          {profile.profile_photo_medium_url ? (
+            <img
+              src={profile.profile_photo_medium_url}
+              alt={profile.name}
+              className="w-20 h-20 rounded-xl object-cover"
+            />
+          ) : (
+            <div className="w-20 h-20 rounded-xl bg-[#133882] flex items-center justify-center text-white text-[26px] font-bold select-none">
+              {initials}
+            </div>
+          )}
+          {editable && (
+            <>
+              <div
+                className="absolute inset-0 rounded-xl bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                onClick={handlePhotoClick}
+              >
+                <CameraOutlined style={{ fontSize: "18px", color: "white" }} />
               </div>
-            )}
-            {editable && (
-              <>
-                <div
-                  className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                  onClick={handlePhotoClick}
-                >
-                  <CameraOutlined
-                    style={{ fontSize: "18px", color: "white" }}
-                  />
-                </div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleFileSelect}
-                />
-              </>
-            )}
-          </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+            </>
+          )}
+        </div>
 
-          {/* Right of avatar: name row + job title */}
-          <div className="flex-1">
-            {/* Name + toggle + View Public Profile + edit button — all in one line */}
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-3">
-                <h1 className="text-xl font-semibold text-gray-800">
+        {/* Name + title + location */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              {/* Name + toggle on the same line */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-[22px] font-bold text-[#0f1a2e] leading-tight tracking-tight">
                   {profile.name || "—"}
                 </h1>
-
-                {/* Public / Private toggle + loading + View Public Profile */}
                 {editable && (
                   <div className="flex items-center gap-1.5">
-                    {/* View Public Profile / Profile is Private button */}
-                    {viewProfileHref && (
-                      isProfilePublic ? (
-                        <a
-                          href={viewProfileHref}
-                          rel="noopener noreferrer"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            router.push(viewProfileHref);
-                          }}
-                          className="inline-flex items-center gap-1 justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-all duration-500 ease-in-out"
-                        >
-                          View Public Profile
-                        </a>
-                      ) : (
-                        <span
-                          title="Toggle the switch to make your profile public and visible to others."
-                          className="inline-flex items-center gap-1 justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed select-none"
-                        >
-                          Profile is Private
-                        </span>
-                      )
-                    )}
-
                     <ToggleSwitch
                       checked={isProfilePublic}
                       onChange={onToggleProfilePublic}
@@ -200,161 +164,125 @@ export default function UserProfileInfoHeader({
                   </div>
                 )}
               </div>
+              {answers?.basic_information?.personal_job_title && (
+                <p className="text-[14px] text-[#4a5568] mt-1">
+                  {answers.basic_information.personal_job_title}
+                </p>
+              )}
+              {fullAddress && (
+                <p className="text-[13px] text-[#6b7280] mt-[6px]">
+                  📍 {fullAddress}
+                </p>
+              )}
+            </div>
+            {editable && (
+              <button
+                onClick={onEdit}
+                className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0 mt-1"
+                title="Edit profile information"
+              >
+                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+              </button>
+            )}
+          </div>
 
-              {/* Edit button */}
-              {editable && (
+          {/* Editable-only: profile ID + view public profile link */}
+          {editable && profile.profile_id && (
+            <div className="flex items-center gap-2 mt-2">
+              <p className="text-[13px] text-[#6b7280]">ID: {String(profile.profile_id)}</p>
+              {onEditProfileId && (
                 <button
-                  onClick={onEdit}
-                  className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-                  title="Edit profile information"
+                  onClick={(e) => { e.stopPropagation(); onEditProfileId(); }}
+                  className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                  title="Edit profile ID"
                 >
-                  <EditOutlined
-                    style={{ fontSize: "16px", color: "#4A5565" }}
-                  />
+                  <EditOutlined style={{ fontSize: "13px", color: "#4A5565" }} />
                 </button>
               )}
             </div>
-
-            {/* Job title */}
-            {answers?.basic_information?.personal_job_title && (
-              <p className="text-sm text-[#3E3E3E] mb-1">
-                {answers?.basic_information?.personal_job_title}
-              </p>
-            )}
-
-            {/* Profile ID */}
-            {editable && profile.profile_id && (
-              <div className="flex items-center gap-2 mb-2">
-                <p className="text-[#3E3E3E] text-sm">
-                  Profile ID: {String(profile.profile_id)}
-                </p>
-                {onEditProfileId && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEditProfileId();
-                    }}
-                    className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-                    title="Edit profile ID"
-                  >
-                    <EditOutlined
-                      style={{ fontSize: "14px", color: "#4A5565" }}
-                    />
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Address */}
-            {fullAddress && (
-              <div className="text-[#3E3E3E] text-sm mb-2 flex items-start gap-2">
-                <EnvironmentOutlined className="text-[#3E3E3E] mt-0.5 flex-shrink-0" />
-                <span className="break-words leading-relaxed">
-                  {fullAddress}
+          )}
+          {editable && viewProfileHref && (
+            <div className="flex items-center gap-2 mt-2">
+              {isProfilePublic ? (
+                <a
+                  href={viewProfileHref}
+                  onClick={(e) => { e.preventDefault(); router.push(viewProfileHref); }}
+                  className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm hover:bg-gray-50 transition-colors"
+                >
+                  View Public Profile
+                </a>
+              ) : (
+                <span className="inline-flex items-center px-3 py-[3px] text-xs font-medium rounded-full border border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed select-none">
+                  Profile is Private
                 </span>
-              </div>
-            )}
-
-            {/* Contact + QR Code row */}
-            <div className="flex items-start gap-4 pr-8">
-              {/* Left: Contact & Social */}
-              <div className="flex-1">
-                {/* Unified contact + social links */}
-                {(profile.phone_primary ||
-                  profile.email ||
-                  answers?.social_profiles?.website_url ||
-                  answers?.social_profiles?.linkedin_profile_url ||
-                  answers?.social_profiles?.twitter_profile_url) && (
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {profile.phone_primary && (
-                      <a
-                        href={`tel:${profile.phone_primary}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
-                      >
-                        <PhoneOutlined style={{ fontSize: "12px" }} />
-                        {profile.phone_primary}
-                      </a>
-                    )}
-                    {(editable ? profile.email : false) && (
-                      <a
-                        href={`mailto:${profile.email}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
-                      >
-                        <MailOutlined style={{ fontSize: "12px" }} />
-                        {profile.email}
-                      </a>
-                    )}
-                    {!editable && profile.email && (
-                      <a
-                        href={`mailto:${profile.email}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
-                      >
-                        <MailOutlined style={{ fontSize: "12px" }} />
-                        {profile.email}
-                      </a>
-                    )}
-                    {answers?.social_profiles?.linkedin_profile_url && (
-                      <a
-                        href={answers.social_profiles.linkedin_profile_url.startsWith("http") ? answers.social_profiles.linkedin_profile_url : `https://${answers.social_profiles.linkedin_profile_url}`}
-                        target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs text-blue-700 hover:bg-blue-100 transition-colors"
-                      >
-                        <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/linkedin.svg" alt="LinkedIn" className="w-3 h-3 opacity-80" />
-                        {answers.social_profiles.linkedin_profile_url.replace(/^https?:\/\/(www\.)?/, "")}
-                      </a>
-                    )}
-                    {answers?.social_profiles?.twitter_profile_url && (
-                      <a
-                        href={answers.social_profiles.twitter_profile_url.startsWith("http") ? answers.social_profiles.twitter_profile_url : `https://${answers.social_profiles.twitter_profile_url}`}
-                        target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
-                      >
-                        <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/x.svg" alt="X / Twitter" className="w-3 h-3 opacity-70" />
-                        {answers.social_profiles.twitter_profile_url.replace(/^https?:\/\/(www\.)?/, "")}
-                      </a>
-                    )}
-                    {answers?.social_profiles?.website_url && (
-                      <a
-                        href={answers.social_profiles.website_url.startsWith("http") ? answers.social_profiles.website_url : `https://${answers.social_profiles.website_url}`}
-                        target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
-                      >
-                        <GlobalOutlined style={{ fontSize: "12px" }} />
-                        {answers.social_profiles.website_url.replace(/^https?:\/\/(www\.)?/, "")}
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Right: QR Code */}
-              {qrCodeUrl && (
-                <div className="flex-shrink-0">
-                  <div
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setIsQRCodeModalOpen(true);
-                    }}
-                    className="cursor-pointer hover:opacity-80 transition-opacity"
-                    title="Click to view enlarged QR code"
-                  >
-                    <Image
-                      src={qrCodeUrl}
-                      alt="QR Code"
-                      width={73}
-                      height={73}
-                      className="rounded"
-                    />
-                  </div>
-                </div>
               )}
             </div>
-          </div>
+          )}
         </div>
+
+        {/* QR Code */}
+        {qrCodeUrl && (
+          <div className="flex-shrink-0 flex flex-col items-center gap-1">
+            <div
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsQRCodeModalOpen(true); }}
+              className="cursor-pointer hover:opacity-80 transition-opacity"
+              title="Click to view enlarged QR code"
+            >
+              <Image
+                src={qrCodeUrl}
+                alt="QR Code"
+                width={90}
+                height={90}
+                className="rounded-lg border border-[#dde3ef]"
+              />
+            </div>
+            <span className="text-[9px] font-semibold text-[#b0bac9] uppercase tracking-wider">
+              Scan / Share
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* Photo Crop Modal */}
+      {/* Contact + social row */}
+      {(profile.phone_primary || profile.email || answers?.social_profiles?.website_url || Object.keys(socialProfiles).length > 0) && (
+        <div className="flex flex-wrap items-center gap-[10px] mt-3 pt-3 border-t border-[#f1f4f9]">
+          {profile.phone_primary && (
+            <a href={`tel:${profile.phone_primary}`} className="flex items-center gap-[5px] text-[13px] text-[#374151] hover:text-[#3395FF] transition-colors">
+              <span className="text-[#6b7280]">📞</span>
+              {profile.phone_primary}
+            </a>
+          )}
+          {profile.email && (
+            <a href={`mailto:${profile.email}`} className="flex items-center gap-[5px] text-[13px] text-[#374151] hover:text-[#3395FF] transition-colors">
+              <span className="text-[#6b7280]">✉</span>
+              {profile.email}
+            </a>
+          )}
+          {answers?.social_profiles?.website_url && (
+            <SocialPill
+              icon="🌐"
+              label={answers.social_profiles.website_url}
+              href={answers.social_profiles.website_url}
+            />
+          )}
+          {answers?.social_profiles?.twitter_profile_url && (
+            <SocialPill
+              icon="𝕏"
+              label="Twitter / X"
+              href={answers.social_profiles.twitter_profile_url}
+            />
+          )}
+          {answers?.social_profiles?.linkedin_profile_url && (
+            <SocialPill
+              icon={<span style={{ fontWeight: 700, fontSize: 13 }}>in</span>}
+              label="LinkedIn"
+              href={answers.social_profiles.linkedin_profile_url}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Modals */}
       {showCropModal && selectedImage && (
         <PhotoCropModal
           image={selectedImage}
@@ -363,8 +291,6 @@ export default function UserProfileInfoHeader({
           isUploading={isUploading}
         />
       )}
-
-      {/* QR Code Modal */}
       {qrCodeUrl && (
         <QRCodeModal
           isOpen={isQRCodeModalOpen}
@@ -374,5 +300,30 @@ export default function UserProfileInfoHeader({
         />
       )}
     </>
+  );
+}
+
+function SocialPill({
+  icon,
+  label,
+  href,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  href: string;
+}) {
+  const normalized = href.startsWith("http") ? href : `https://${href}`;
+  return (
+    <a
+      href={normalized}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-[6px] px-[10px] py-[5px] rounded-[7px] border border-[#e5e7eb] bg-[#f9fafb] text-[13px] font-medium text-[#1a1a2e] hover:border-[#3395FF] hover:bg-[#eff6ff] hover:text-[#2563eb] transition-colors"
+    >
+      <span className="w-5 h-5 flex items-center justify-center text-[13px] flex-shrink-0">
+        {icon}
+      </span>
+      {label}
+    </a>
   );
 }

@@ -1,8 +1,17 @@
 import React from "react";
 import Link from "next/link";
-
 import { EditOutlined } from "@ant-design/icons";
 import { UserInfoProfile } from "@/types/user-profile";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+}
 
 export default function UserProfileAssociatedOrganizations({
   userInfo,
@@ -11,13 +20,10 @@ export default function UserProfileAssociatedOrganizations({
   userInfo: UserInfoProfile;
   setEditOrgsOpen?: (open: boolean) => void;
 }) {
-  const cardBase =
-    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
-
   const orgs = userInfo.associated_orgs ?? [];
 
   return (
-    <div className={`${cardBase}`}>
+    <ProfileCard>
       {setEditOrgsOpen && (
         <button
           onClick={() => setEditOrgsOpen(true)}
@@ -27,32 +33,46 @@ export default function UserProfileAssociatedOrganizations({
           <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
         </button>
       )}
-      <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-        Associated Organizations
-      </h3>
-      <div className="flex flex-wrap gap-2 px-4 sm:px-8 pb-2">
+      <div className="px-[22px] pt-5 pb-1">
+        <h3 className="text-[15px] font-bold text-[#133882]">Associated Organizations</h3>
+      </div>
+      <div className="px-[22px] pb-4 flex flex-col gap-[8px]">
         {orgs.map((org) => {
-          const chipClass = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border transition-colors ${org.is_public
-            ? "bg-blue-50 text-blue-700 border-blue-200"
-            : "bg-gray-100 text-gray-500 border-gray-200"
-          }`;
-          const title = org.is_public ? "Public · visible on profile" : "Private · hidden from profile";
+          const rowClass =
+            "flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]";
+          const logoBox = (
+            <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
+              {getInitials(org.name)}
+            </div>
+          );
+          const content = (
+            <>
+              {logoBox}
+              <div>
+                <p className="text-[14px] font-semibold text-[#0f1a2e]">{org.name}</p>
+                {org.role && (
+                  <p className="text-[12px] text-[#6b7280] mt-[1px]">
+                    {org.role}{org.is_active ? " · Active" : ""}
+                  </p>
+                )}
+              </div>
+            </>
+          );
+
           return org.profile_id ? (
-            <Link
-              key={org.id}
-              href={`/o/${org.profile_id}`}
-              title={title}
-              className={`${chipClass} hover:opacity-80 cursor-pointer`}
-            >
-              {org.name}
+            <Link key={org.id} href={`/o/${org.profile_id}`} className={`${rowClass} hover:border-[#c7d2fe] transition-colors`}>
+              {content}
             </Link>
           ) : (
-            <span key={org.id} title={title} className={chipClass}>
-              {org.name}
-            </span>
+            <div key={org.id} className={rowClass}>
+              {content}
+            </div>
           );
         })}
+        {orgs.length === 0 && (
+          <p className="text-[14px] text-gray-400">No organizations yet.</p>
+        )}
       </div>
-    </div>
+    </ProfileCard>
   );
 }

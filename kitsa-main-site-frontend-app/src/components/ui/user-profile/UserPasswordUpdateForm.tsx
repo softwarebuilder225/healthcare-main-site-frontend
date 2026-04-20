@@ -10,6 +10,7 @@ import {
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
 interface UserPasswordUpdateFormProps {
   isPasswordUpdating: boolean;
@@ -63,15 +64,12 @@ export default function UserPasswordUpdateForm({
     passwordsMatch &&
     currentPassword !== "";
 
-  const cardBase =
-    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
-
   return (
-    <div className={`${cardBase}`}>
-      <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
+    <ProfileCard>
+      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center">
         {shouldShowSetPassword ? "Set Password" : "Change Password"}
       </h3>
-      <div className="px-4 sm:px-8">
+      <div className="px-5">
         {shouldShowSetPassword && (
           <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <p className="text-sm text-blue-800">
@@ -157,7 +155,7 @@ export default function UserPasswordUpdateForm({
             </div>
             <div className="flex flex-col w-full lg:max-w-sm">
               <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
-                <div className="font-medium mb-3 text-[#133882] text-sm">
+                <div className="font-medium mb-3 text-website-100 dark:text-primary-300 text-sm">
                   Password Requirements
                 </div>
                 <ul className="space-y-3">
@@ -191,6 +189,6 @@ export default function UserPasswordUpdateForm({
           </div>
         </form>
       </div>
-    </div>
+    </ProfileCard>
   );
 }

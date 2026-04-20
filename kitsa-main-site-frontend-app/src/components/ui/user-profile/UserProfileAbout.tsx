@@ -2,6 +2,7 @@ import React from "react";
 
 import { EditOutlined } from "@ant-design/icons";
 import { UserAnswer } from "@/types/user";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
 interface UserProfileAboutProps {
   answers: UserAnswer;
@@ -14,12 +15,8 @@ export default function UserProfileAbout({
   editable = false,
   setEditAboutOpen,
 }: UserProfileAboutProps) {
-  const cardBase =
-    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
-
   return (
-    <div className={`${cardBase}`}>
-      {/* EditOutlined */}
+    <ProfileCard>
       {editable && (
         <button
           onClick={() => setEditAboutOpen?.(true)}
@@ -29,18 +26,16 @@ export default function UserProfileAbout({
           <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
         </button>
       )}
-      <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-        About
-      </h3>
-      <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-        <div className="flex flex-1 items-start text-left px-4 sm:px-8">
-          <p className="text-sm text-gray-600 leading-relaxed">
-            {answers?.basic_information?.personal_bio || (
-              <span className="text-gray-400">No bio added yet.</span>
-            )}
-          </p>
-        </div>
+      <div className="px-[22px] pt-5 pb-1">
+        <h3 className="text-[15px] font-bold text-[#133882]">About</h3>
       </div>
-    </div>
+      <div className="px-[22px] pb-5">
+        <p className="text-[14px] text-[#374151] leading-relaxed">
+          {answers?.basic_information?.personal_bio || (
+            <span className="text-gray-400">No bio added yet.</span>
+          )}
+        </p>
+      </div>
+    </ProfileCard>
   );
 }

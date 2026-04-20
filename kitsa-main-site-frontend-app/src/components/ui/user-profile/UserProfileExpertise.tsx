@@ -2,8 +2,8 @@
 
 import React from "react";
 import { EditOutlined } from "@ant-design/icons";
-import ChipItems from "@/components/ui/ChipItems";
 import { UserAnswer } from "@/types/user";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
 interface UserProfileExpertiseCardProps {
   answers: UserAnswer;
@@ -11,29 +11,29 @@ interface UserProfileExpertiseCardProps {
   onEdit?: () => void;
 }
 
-const SectionBlock = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) => (
-  <div>
-    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-      {title}
-    </p>
-    {children}
-  </div>
+const GroupLabel = ({ text }: { text: string }) => (
+  <p className="text-[11px] font-semibold text-[#9ca3af] uppercase tracking-wider mb-[7px]">
+    {text}
+  </p>
 );
 
-const EmptyHint = ({ text }: { text: string }) => (
-  <p className="text-sm text-gray-400 italic">{text}</p>
+const TagList = ({ items }: { items: string[] }) => (
+  <div className="flex flex-wrap gap-[6px]">
+    {items.map((item, i) => (
+      <span
+        key={i}
+        className="text-[13px] font-medium px-3 py-[5px] rounded-md bg-[#f3f4f6] text-[#374151] border border-[#e5e7eb]"
+      >
+        {item}
+      </span>
+    ))}
+  </div>
 );
 
 export default function UserProfileExpertiseCard({
   answers,
   editable = false,
-  onEdit = () => { },
+  onEdit = () => {},
 }: UserProfileExpertiseCardProps) {
   const {
     personal_specializations: specializations = [],
@@ -41,8 +41,6 @@ export default function UserProfileExpertiseCard({
     personal_skills: skills = [],
     personal_certifications: certifications = [],
   } = answers?.team_expertise || {};
-  const cardBase =
-    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
   const hasAny =
     specializations?.length ||
@@ -51,52 +49,54 @@ export default function UserProfileExpertiseCard({
     certifications?.length;
 
   return (
-    <div className={cardBase}>
-      {/* Card header */}
-      <div className="flex items-center justify-between px-5 pt-1">
-        <h2 className="text-base font-medium text-[#133882]">
-          Expertise &amp; Skills
-        </h2>
+    <ProfileCard>
+      <div className="flex items-center justify-between px-[22px] pt-5 pb-1">
+        <h3 className="text-[15px] font-bold text-[#133882]">Skills &amp; Expertise</h3>
         {editable && (
           <button
             type="button"
             onClick={onEdit}
-            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
             title="Edit Expertise & Skills"
           >
             <EditOutlined style={{ fontSize: "16px" }} />
           </button>
         )}
       </div>
-
-      <div className="px-4 sm:px-8">
+      <div className="px-[22px] pb-5 flex flex-col gap-[14px]">
         {hasAny ? (
           <>
             {!!specializations?.length && (
-              <SectionBlock title="Specializations">
-                <ChipItems items={specializations} size="medium" />
-              </SectionBlock>
+              <div>
+                <GroupLabel text="Specializations" />
+                <TagList items={specializations as string[]} />
+              </div>
             )}
             {!!languages?.length && (
-              <SectionBlock title="Languages">
-                <ChipItems items={languages} size="medium" />
-              </SectionBlock>
+              <div>
+                <GroupLabel text="Languages" />
+                <TagList items={languages as string[]} />
+              </div>
             )}
             {!!skills?.length && (
-              <SectionBlock title="Skills">
-                <ChipItems items={skills} size="medium" />
-              </SectionBlock>
+              <div>
+                <GroupLabel text="Skills" />
+                <TagList items={skills as string[]} />
+              </div>
             )}
             {!!certifications?.length && (
-              <SectionBlock title="Certifications &amp; Licenses">
-                <ChipItems items={certifications.map((c) => (typeof c === "string" ? c : c.name ?? String(c)))} size="medium" />
-              </SectionBlock>
+              <div>
+                <GroupLabel text="Certifications &amp; Licenses" />
+                <TagList
+                  items={certifications.map((c) => c.name)}
+                />
+              </div>
             )}
           </>
         ) : (
-          <EmptyHint text="No expertise or skills added yet." />
+          <p className="text-[14px] text-gray-400">No expertise or skills added yet.</p>
         )}
       </div>
-    </div>
+    </ProfileCard>
   );
 }
