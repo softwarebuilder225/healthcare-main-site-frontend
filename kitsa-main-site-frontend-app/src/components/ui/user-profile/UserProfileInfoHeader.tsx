@@ -11,8 +11,6 @@ import {
 } from "@ant-design/icons";
 
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import ContactInfo from "@/components/ui/ContactInfo";
-import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
 import QRCodeModal from "@/components/ui/manage/common/QRCodeModal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
@@ -110,14 +108,6 @@ export default function UserProfileInfoHeader({
   const fullAddress = locationParts.join(", ");
 
   const initials = getInitials(profile.name || "?");
-
-  const socialProfiles: Record<string, string> = {};
-  if (answers?.social_profiles?.linkedin_profile_url)
-    socialProfiles.linkedin_profile_url =
-      answers.social_profiles.linkedin_profile_url;
-  if (answers?.social_profiles?.twitter_profile_url)
-    socialProfiles.twitter_profile_url =
-      answers.social_profiles.twitter_profile_url;
 
   return (
     <>
@@ -269,53 +259,70 @@ export default function UserProfileInfoHeader({
             <div className="flex items-start gap-4 pr-8">
               {/* Left: Contact & Social */}
               <div className="flex-1">
-                {/* Contact */}
-                <div className="mb-2">
-                  <div className="flex gap-3 flex-wrap">
+                {/* Unified contact + social links */}
+                {(profile.phone_primary ||
+                  profile.email ||
+                  answers?.social_profiles?.website_url ||
+                  answers?.social_profiles?.linkedin_profile_url ||
+                  answers?.social_profiles?.twitter_profile_url) && (
+                  <div className="flex flex-wrap gap-2 mt-1">
                     {profile.phone_primary && (
-                      <ContactInfo
-                        icon={
-                          <PhoneOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Phone"
-                        value={profile.phone_primary}
-                        linkType="tel"
-                        showTitle={false}
-                      />
+                      <a
+                        href={`tel:${profile.phone_primary}`}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
+                      >
+                        <PhoneOutlined style={{ fontSize: "12px" }} />
+                        {profile.phone_primary}
+                      </a>
                     )}
-                    {profile.email && (
-                      <ContactInfo
-                        icon={
-                          <MailOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Email"
-                        value={profile.email}
-                        linkType="mailto"
-                        showTitle={false}
-                      />
+                    {(editable ? profile.email : false) && (
+                      <a
+                        href={`mailto:${profile.email}`}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
+                      >
+                        <MailOutlined style={{ fontSize: "12px" }} />
+                        {profile.email}
+                      </a>
+                    )}
+                    {!editable && profile.email && (
+                      <a
+                        href={`mailto:${profile.email}`}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
+                      >
+                        <MailOutlined style={{ fontSize: "12px" }} />
+                        {profile.email}
+                      </a>
+                    )}
+                    {answers?.social_profiles?.linkedin_profile_url && (
+                      <a
+                        href={answers.social_profiles.linkedin_profile_url.startsWith("http") ? answers.social_profiles.linkedin_profile_url : `https://${answers.social_profiles.linkedin_profile_url}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs text-blue-700 hover:bg-blue-100 transition-colors"
+                      >
+                        <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/linkedin.svg" alt="LinkedIn" className="w-3 h-3 opacity-80" />
+                        {answers.social_profiles.linkedin_profile_url.replace(/^https?:\/\/(www\.)?/, "")}
+                      </a>
+                    )}
+                    {answers?.social_profiles?.twitter_profile_url && (
+                      <a
+                        href={answers.social_profiles.twitter_profile_url.startsWith("http") ? answers.social_profiles.twitter_profile_url : `https://${answers.social_profiles.twitter_profile_url}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
+                      >
+                        <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/x.svg" alt="X / Twitter" className="w-3 h-3 opacity-70" />
+                        {answers.social_profiles.twitter_profile_url.replace(/^https?:\/\/(www\.)?/, "")}
+                      </a>
                     )}
                     {answers?.social_profiles?.website_url && (
-                      <ContactInfo
-                        icon={
-                          <GlobalOutlined className="text-sm text-[#4A5565]" />
-                        }
-                        title="Website"
-                        value={answers.social_profiles.website_url}
-                        linkType="url"
-                        showTitle={false}
-                      />
+                      <a
+                        href={answers.social_profiles.website_url.startsWith("http") ? answers.social_profiles.website_url : `https://${answers.social_profiles.website_url}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700 hover:bg-gray-100 transition-colors"
+                      >
+                        <GlobalOutlined style={{ fontSize: "12px" }} />
+                        {answers.social_profiles.website_url.replace(/^https?:\/\/(www\.)?/, "")}
+                      </a>
                     )}
-                  </div>
-                </div>
-
-                {/* Social profiles */}
-                {Object.keys(socialProfiles).length > 0 && (
-                  <div className="flex gap-3 items-center mb-2">
-                    <SocialProfiles
-                      socialProfiles={socialProfiles}
-                      iconOnly={true}
-                      className=""
-                    />
                   </div>
                 )}
               </div>
