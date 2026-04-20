@@ -244,7 +244,7 @@ export default function UserProfileInfoHeader({
       </div>
 
       {/* Contact + social row */}
-      {(profile.phone_primary || profile.email || answers?.social_profiles?.website_url || Object.keys(socialProfiles).length > 0) && (
+      {(profile.phone_primary || profile.email || answers?.social_profiles?.website_url || answers?.social_profiles?.twitter_profile_url || answers?.social_profiles?.linkedin_profile_url) && (
         <div className="flex flex-wrap items-center gap-[10px] mt-3 pt-3 border-t border-[#f1f4f9]">
           {profile.phone_primary && (
             <a href={`tel:${profile.phone_primary}`} className="flex items-center gap-[5px] text-[13px] text-[#374151] hover:text-[#3395FF] transition-colors">

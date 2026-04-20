@@ -131,6 +131,7 @@ const CreatePostBox = ({ onPostCreated }: CreatePostBoxProps = {}) => {
         onClose={() => setIsModalOpen(false)}
         initialTemplateId={modalTemplateId}
         onPostCreated={handlePostCreated}
+        templates={templates}
       />
     </>
   );

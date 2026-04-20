@@ -24,8 +24,6 @@ export default function SiteQRRedirectPage() {
           user_uq_id: String(id),
         });
 
-        console.log(response);
-
         if (response.redirect_url) {
           // Redirect to the profile page
           window.location.href = response.redirect_url;

@@ -5,7 +5,7 @@ import { LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { MyTrial } from "@/types/my-trials";
+import { MyTrial, MyTrialsDashboardFilterValues } from "@/types/my-trials";
 import Spin from "@/components/ui/Spin";
 import { adminGetTrialDetail, adminEditTrial } from "@/app/api/kitsa-admin/manage/my-trials";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
@@ -20,6 +20,9 @@ export default function KitsaManagementEditMyTrialPage() {
   const [trialLoading, setTrialLoading] = useState(true);
   const [filterLoading, setFilterLoading] = useState(true);
   const loading = trialLoading || filterLoading;
+  const [filterValues, setFilterValues] = useState<MyTrialsDashboardFilterValues | null>(
+    null
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [changed, setChanged] = useState(false);
   const [myTrial, setMyTrial] = useState<MyTrial>({
@@ -50,6 +53,11 @@ export default function KitsaManagementEditMyTrialPage() {
 
   useEffect(() => {
     agenticPlatformGeneralFilterValues({ module: "my_trials_dashboard" })
+      .then((data) => {
+        if (data) {
+          setFilterValues(data);
+        }
+      })
       .catch(console.error)
       .finally(() => {
         setFilterLoading(false);
@@ -210,6 +218,7 @@ export default function KitsaManagementEditMyTrialPage() {
             trial={myTrial}
             isAddMode={false}
             isAdmin={true}
+            initialFilterValues={filterValues}
             docFiles={docFiles}
             onChange={handleMyTrialChange}
             onChangeConditions={handleConditionsChange}

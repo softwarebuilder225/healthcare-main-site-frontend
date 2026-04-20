@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -123,7 +123,6 @@ const ClaimSite = () => {
       try {
         const responseData = await getMyProfile();
         const updatedProfile = { ...user, ...responseData };
-        console.log("updatedProfile", updatedProfile);
         setProfile(updatedProfile);
       } catch (err: any) {
         setProfile({});
@@ -143,12 +142,16 @@ const ClaimSite = () => {
     const fetchData = async () => {
       setLoaded(false);
       await fetchSiteSimplifiedDetails();
-      await fetchUserProfile();
       setLoaded(true);
     };
 
     fetchData();
   }, [profileId]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    fetchUserProfile();
+  }, [user?.id]);
 
   // Pre-populate form fields when profile data loads
   useEffect(() => {
@@ -256,16 +259,16 @@ const ClaimSite = () => {
                         <span className="text-base font-medium text-green-700 dark:text-white">
                           {siteDetails?.locations?.[0]?.address ||
                             "" +
-                              " " +
-                              [
-                                siteDetails?.locations?.[0]?.city,
-                                siteDetails?.locations?.[0]?.state,
-                                siteDetails?.locations?.[0]?.zip,
-                              ]
-                                .filter(Boolean)
-                                .join(", ") +
-                              " " +
-                              siteDetails?.locations?.[0]?.country ||
+                            " " +
+                            [
+                              siteDetails?.locations?.[0]?.city,
+                              siteDetails?.locations?.[0]?.state,
+                              siteDetails?.locations?.[0]?.zip,
+                            ]
+                              .filter(Boolean)
+                              .join(", ") +
+                            " " +
+                            siteDetails?.locations?.[0]?.country ||
                             "" ||
                             "N/A"}
                         </span>

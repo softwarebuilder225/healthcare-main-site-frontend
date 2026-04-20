@@ -62,17 +62,6 @@ export default function OrganizationViewPage() {
     initialize();
   }, [profileId]);
 
-  const fetchOrgDetails = async () => {
-    try {
-      const responseData = await getOrgInfo(String(profileId));
-      if (responseData.status === "success") {
-        setOrgDetails(responseData.data);
-      }
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to fetch organization details.");
-    }
-  };
-
   const fetchOrgQA = async () => {
     try {
       const responseData = await getOrgDetailQA(String(profileId));
@@ -365,8 +354,8 @@ export default function OrganizationViewPage() {
             <button
               onClick={() => setActiveTab("about")}
               className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about"
-                  ? "text-gray-900 bg-gray-100"
-                  : "text-gray-500"
+                ? "text-gray-900 bg-gray-100"
+                : "text-gray-500"
                 }`}
             >
               About
@@ -376,8 +365,8 @@ export default function OrganizationViewPage() {
             <button
               onClick={() => setActiveTab("sites")}
               className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites"
-                  ? "text-gray-900 bg-gray-100"
-                  : "text-gray-500"
+                ? "text-gray-900 bg-gray-100"
+                : "text-gray-500"
                 }`}
             >
               Sites

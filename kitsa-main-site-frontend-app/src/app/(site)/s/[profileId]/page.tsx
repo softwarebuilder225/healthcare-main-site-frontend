@@ -108,10 +108,7 @@ export default function SiteViewPage() {
     "site-details" | "trials" | "private"
   >("site-details");
   const [privateContacts, setPrivateContacts] = useState<PrivateContact[]>([]);
-
-  const activeOrganization = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
+  const [activeOrganization, setActiveOrganization] = useState<any>(null);
 
   const eligibileToViewPrivateTab =
     activeOrganization?.org_type === "kitsa" ||
@@ -126,12 +123,50 @@ export default function SiteViewPage() {
   };
 
   useEffect(() => {
+    const syncActiveOrganization = () => {
+      try {
+        const raw = localStorage.getItem("active-org");
+        setActiveOrganization(raw ? JSON.parse(raw) : null);
+      } catch {
+        setActiveOrganization(null);
+      }
+    };
+
+    syncActiveOrganization();
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "active-org") {
+        syncActiveOrganization();
+      }
+    };
+
+    const handleCustomStorageChange = (e: any) => {
+      if (e.detail?.key === "active-org") {
+        syncActiveOrganization();
+      }
+    };
+
+    const handleFocus = () => {
+      syncActiveOrganization();
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("localStorageChange", handleCustomStorageChange);
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("localStorageChange", handleCustomStorageChange);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!profileId) return;
     const initialize = async () => {
       try {
         setLoading(true);
         const apisToInvoke = [
-          eligibileToViewPrivateTab ? fetchSiteTeamMembers() : null,
           fetchSiteDetails(),
           fetchQADefinitions(),
           fetchSitePhotos(),
@@ -146,6 +181,20 @@ export default function SiteViewPage() {
     };
     initialize();
   }, [profileId]);
+
+  useEffect(() => {
+    if (!profileId) return;
+
+    if (!eligibileToViewPrivateTab) {
+      setPrivateContacts([]);
+      if (activeTab === "private") {
+        setActiveTab("site-details");
+      }
+      return;
+    }
+
+    fetchSiteTeamMembers();
+  }, [profileId, eligibileToViewPrivateTab, activeTab]);
 
   const fetchSiteTeamMembers = async () => {
     try {
