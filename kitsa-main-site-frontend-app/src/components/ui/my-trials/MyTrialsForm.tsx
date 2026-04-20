@@ -5,18 +5,11 @@ import Button from "../Button";
 import TextField from "../TextField";
 import CreatableAutocomplete from "../CreatableAutocomplete";
 import FileUploader from "../FileUploader";
-import { MyTrialFormProps } from "@/types/my-trials";
+import {
+  MyTrialFormProps,
+  MyTrialsDashboardFilterValues,
+} from "@/types/my-trials";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-
-interface FilterValues {
-  tags: string[];
-  trial_identifiers: string[];
-  conditions: string[];
-  interventions: string[];
-  primary_sponsors: string[];
-  all_sponsors: string[];
-  status: { value: string; label: string }[];
-}
 
 export default function MyTrialsForm({
   trial,
@@ -28,30 +21,36 @@ export default function MyTrialsForm({
   onChangeDocFile,
   onRemoveDocFile,
   onChangeConditions,
-  onFilterValuesLoaded,
-}: MyTrialFormProps & { onFilterValuesLoaded?: () => void }) {
-  const [filterValues, setFilterValues] = useState<FilterValues>({
-    tags: [],
-    trial_identifiers: [],
-    conditions: [],
-    interventions: [],
-    primary_sponsors: [],
-    all_sponsors: [],
-    status: [],
-  });
+  initialFilterValues,
+}: MyTrialFormProps) {
+  const [filterValues, setFilterValues] = useState<MyTrialsDashboardFilterValues>(
+    initialFilterValues ?? {
+      tags: [],
+      trial_identifiers: [],
+      conditions: [],
+      interventions: [],
+      primary_sponsors: [],
+      all_sponsors: [],
+      status: [],
+    }
+  );
 
   useEffect(() => {
+    if (initialFilterValues !== undefined) {
+      if (initialFilterValues !== null) {
+        setFilterValues(initialFilterValues);
+      }
+      return;
+    }
+
     agenticPlatformGeneralFilterValues({ module: "my_trials_dashboard" })
       .then((data) => {
         if (data) {
           setFilterValues(data);
         }
       })
-      .catch(console.error)
-      .finally(() => {
-        onFilterValuesLoaded?.();
-      });
-  }, []);
+      .catch(console.error);
+  }, [initialFilterValues]);
 
   return (
     <div className="max-w-[83%] mx-auto">

@@ -60,7 +60,7 @@ export default function UserProfilePage({
   const [qaAnswers, setQAAnswers] = useState<UserAnswer>({});
   const [publicOrgs, setPublicOrgs] = useState<import("@/types/user-profile").AssociatedOrg[]>([]);
 
-  const hasFetched = useRef(false);
+  const lastFetchKeyRef = useRef<string | null>(null);
 
   const countryOptions = useMemo(() => getCountryOptions(), []);
 
@@ -70,15 +70,17 @@ export default function UserProfilePage({
   // ── Effects ────────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (hasFetched.current) return;
-    hasFetched.current = true;
+    const userId = user?.id ? String(user.id) : "";
+    const fetchKey = `${profileId}:${userId}`;
+    if (lastFetchKeyRef.current === fetchKey) return;
+    lastFetchKeyRef.current = fetchKey;
 
     const fetchData = async () => {
       setLoading(true);
       try {
         // Fetch profile first — bail early if private or not found
         const responseData = await getPublicUserProfile(profileId);
-        const isOwner = user?.id === String(responseData.user_id);
+        const isOwner = userId === String(responseData.user_id);
 
         if (!responseData?.is_profile_visible && !isOwner) {
           // Profile is private — stop here, do not load QA or set profile state
@@ -86,6 +88,7 @@ export default function UserProfilePage({
           return;
         }
 
+        setIsPrivate(false);
         setProfile(responseData);
 
         // Fetch QA and public orgs in parallel
@@ -120,7 +123,7 @@ export default function UserProfilePage({
     };
 
     fetchData();
-  }, [profileId]);
+  }, [profileId, user?.id]);
 
   // ── Render ─────────────────────────────────────────────────────────────────
 

@@ -81,7 +81,7 @@ export const getSectionComments = async (
   }
 };
 
-export const addComment = async (data: {
+export const addActivityComment = async (data: {
   section_id: number;
   stage_id: number;
   trial_id: number;
@@ -115,7 +115,7 @@ export const addComment = async (data: {
   }
 };
 
-export const replyComment = async (data: {
+export const replyActivityComment = async (data: {
   deliverable_id: number;
   section_id: number;
   stage_id: number;
@@ -145,7 +145,7 @@ export const replyComment = async (data: {
   }
 };
 
-export const editComment = async (data: {
+export const editActivityComment = async (data: {
   section_id: number;
   stage_id: number;
   trial_id: number;
@@ -171,7 +171,7 @@ export const editComment = async (data: {
   }
 };
 
-export const deleteComment = async (
+export const deleteActivityComment = async (
   sectionId: number,
   stageId: number,
   trialId: number,

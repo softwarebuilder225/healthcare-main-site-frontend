@@ -53,11 +53,6 @@ const trialDeliverablesSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
 });
 
-const updateTrialDeliverablesSchema = Yup.object().shape({
-  my_trials_id: Yup.number().required(),
-  deliverable_uq_ids: Yup.array().of(Yup.string().required()).required(),
-});
-
 const sectionIdSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
 });
@@ -83,19 +78,6 @@ const deleteSectionSchema = Yup.object().shape({
   section_id: Yup.number().required(),
 });
 
-const updateSectionMembersSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-  section_id: Yup.number().required(),
-  stage_updates: Yup.array()
-    .of(
-      Yup.object().shape({
-        stage_id: Yup.number().required(),
-        member_ids: Yup.array().of(Yup.number().required()).required(),
-      }),
-    )
-    .required(),
-});
-
 const updateWorkflowStageInstanceSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
@@ -105,30 +87,6 @@ const updateWorkflowStageInstanceSchema = Yup.object().shape({
 
 const availableDeliverablesSchema = Yup.object().shape({
   my_trials_id: Yup.number().required(),
-});
-
-const reorderDeliverablesSchema = Yup.object().shape({
-  my_trials_id: Yup.number().required(),
-  deliverable_ids: Yup.array().of(Yup.number().required()).required(),
-});
-
-const trialContextListSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-});
-
-const updateTrialContextsSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-  trial_contexts: Yup.array()
-    .of(
-      Yup.object().shape({
-        context_type: Yup.string().optional(),
-        trial_info: Yup.string().required(),
-        source: Yup.string().optional(),
-        notes: Yup.string().optional(),
-        tags: Yup.array().of(Yup.string()).optional(),
-      }),
-    )
-    .required(),
 });
 
 /** Mounted alongside other `/my-trials/components/*` admin component routes. */
@@ -498,107 +456,6 @@ export const getAvailableDeliverables = async (my_trials_id: number) => {
   })?.data;
 };
 
-// Update trial deliverables (add/remove by deliverable_uq_ids)
-export const updateTrialDeliverables = async (
-  my_trials_id: number,
-  deliverable_uq_ids: string[],
-) => {
-  const payload = {
-    my_trials_id,
-    deliverable_uq_ids,
-  };
-
-  // validate input
-  await updateTrialDeliverablesSchema.validate(payload);
-
-  // backend expects body: { deliverable_uq_ids }
-  const response = await apbApiClient.put(
-    `/my-trials/deliverables/${my_trials_id}`,
-    { deliverable_uq_ids },
-  );
-
-  // data: {
-  //   my_trials_id,
-  //   deliverables: [...],
-  //   summary: { total, added, removed, unchanged }
-  // }
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to update trial deliverables",
-  })?.data;
-};
-
-// Reorder deliverables for a trial (admin-only backend)
-export const reorderTrialDeliverables = async (
-  my_trials_id: number,
-  deliverable_ids: number[],
-) => {
-  const payload = { my_trials_id, deliverable_ids };
-  await reorderDeliverablesSchema.validate(payload);
-
-  const response = await apbApiClient.put(
-    `/my-trials/deliverables/${my_trials_id}/reorder`,
-    { deliverable_ids },
-  );
-
-  // data: { my_trials_id, deliverables: [{ id, deliverable_uq_id, name, display_order, category, stage }] }
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to reorder trial deliverables",
-  })?.data;
-};
-
-// Get trial contexts for a deliverable
-export const getTrialContexts = async (deliverable_id: number) => {
-  await trialContextListSchema.validate({ deliverable_id });
-
-  const response = await apbApiClient.get(
-    `/my-trials/deliverable/${deliverable_id}/trial-contexts`,
-  );
-
-  // data: {
-  //   deliverable_id,
-  //   deliverable_name,
-  //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, updated_at }]
-  // }
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to fetch trial contexts",
-  })?.data;
-};
-
-// Update trial contexts for a deliverable
-export const updateTrialContexts = async (
-  deliverable_id: number,
-  trial_contexts: Array<{
-    context_type?: string;
-    trial_info: string;
-    source?: string;
-    notes?: string;
-    tags?: string[];
-  }>,
-) => {
-  const payload = { deliverable_id, trial_contexts };
-  await updateTrialContextsSchema.validate(payload);
-
-  const response = await apbApiClient.put(
-    `/my-trials/deliverable/${deliverable_id}/trial-contexts`,
-    { trial_contexts },
-  );
-
-  // data: {
-  //   deliverable_id,
-  //   deliverable_name,
-  //   deleted_count,
-  //   created_count,
-  //   trial_contexts: [{ id, deliverable_id, context_type, trial_info, source, notes, tags, created_at, updated_at }]
-  // }
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to update trial contexts",
-  })?.data;
-};
-
 // --- Deliverable context (MyTrialDeliverableContext) — component_router ---
 
 export const createDeliverableContext = async (params: {
@@ -839,31 +696,6 @@ export const deleteSection = async (
   return handleApiResponse(response, {
     errorStatus: "error",
     defaultErrorMessage: "Failed to delete deliverable section",
-  })?.data;
-};
-
-// Update workflow stage members for a section
-export const updateSectionMembers = async (
-  deliverable_id: number,
-  section_id: number,
-  stage_updates: { stage_id: number; member_ids: number[] }[],
-) => {
-  const payload = {
-    deliverable_id,
-    section_id,
-    stage_updates,
-  };
-
-  await updateSectionMembersSchema.validate(payload);
-
-  const response = await apbApiClient.put(
-    `/my-trials/section/update-members/${deliverable_id}/${section_id}`,
-    payload,
-  );
-
-  return handleApiResponse(response, {
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to update workflow stage members",
   })?.data;
 };
 
@@ -1386,51 +1218,6 @@ export const addCtgovToKnowledgeBase = async (params: {
     errorStatus: "error",
     defaultErrorMessage: "Failed to add CTGov trials to knowledge base",
   })?.data;
-};
-
-const addDataHubToKnowledgeBaseSchema = Yup.object().shape({
-  data_hub_ids: Yup.array().of(Yup.number().required()).min(1).required(),
-  trial_id: Yup.number().required(),
-  module_id: Yup.number().required(),
-  deliverable_id: Yup.number().optional(),
-  section_id: Yup.number().optional(),
-});
-
-// Add Data Hub documents to the Knowledge Base (background, returns 202)
-export const addDataHubToKnowledgeBase = async (params: {
-  data_hub_ids: number[];
-  trial_id: number;
-  module_id: number;
-  deliverable_id?: number;
-  section_id?: number;
-}) => {
-  await addDataHubToKnowledgeBaseSchema.validate(params);
-
-  const { data_hub_ids, trial_id, module_id, deliverable_id, section_id } =
-    params;
-
-  // Build query string manually so data_hub_ids is repeated without brackets:
-  // data_hub_ids=1&data_hub_ids=2 (FastAPI List[int] expects this format)
-  const searchParams = new URLSearchParams();
-  data_hub_ids.forEach((id) => searchParams.append("data_hub_ids", String(id)));
-  searchParams.append("trial_id", String(trial_id));
-  searchParams.append("module_id", String(module_id));
-  if (deliverable_id !== undefined)
-    searchParams.append("deliverable_id", String(deliverable_id));
-  if (section_id !== undefined)
-    searchParams.append("section_id", String(section_id));
-
-  const response = await apbApiClient.post(
-    `/my-trials/kb/data-hub/add?${searchParams.toString()}`,
-    null,
-  );
-
-  // Backend returns 200 with { status: "queued", message, data_hub_ids }
-  return handleApiResponse(response, {
-    checkHttpStatus: 200,
-    errorStatus: "error",
-    defaultErrorMessage: "Failed to queue data hub items for knowledge base",
-  });
 };
 
 // ─── Shared type for all job status responses ────────────────────────────────

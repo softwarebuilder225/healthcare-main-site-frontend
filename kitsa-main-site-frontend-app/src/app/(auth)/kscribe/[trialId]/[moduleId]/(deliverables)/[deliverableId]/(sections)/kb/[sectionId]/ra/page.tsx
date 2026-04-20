@@ -11,10 +11,12 @@ import {
   filterResearchAgentChatHistory,
   enterResearchAgentChat,
   getResearchAgentResults,
-  filterKnowledgeBase,
-  deleteKnowledgeBase,
   addResearchAgentoToKB,
 } from "@/app/api/my-protocols/kb";
+import {
+  getKnowledgeBaseList,
+  deleteKnowledgeBase
+} from "@/app/api/my-trials/apb";
 import {
   startNewChat,
   getProtocolConverstion,
@@ -221,7 +223,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = () => {
         };
 
       const { knowledge_base_items = [], pagination: paginationResponse = {} } =
-        await filterKnowledgeBase({
+        await getKnowledgeBaseList({
           page: kbItemsPagination.page - 1,
           limit: kbItemsPagination.pageSize,
           deliverable_id: deliverableIdNum,

@@ -47,10 +47,10 @@ import {
 } from "@/app/api/my-protocols";
 import {
   getSectionComments,
-  addComment,
-  replyComment,
-  editComment,
-  deleteComment,
+  addActivityComment,
+  replyActivityComment,
+  editActivityComment,
+  deleteActivityComment,
   getSectionFeedbacks,
   updateFeedback,
   deleteFeedback,
@@ -473,7 +473,7 @@ export default function ResearchWorkflowPage() {
 
   useEffect(() => {
     fetchSectionComments();
-  }, [deliverableId, sectionId, sectionContent]);
+  }, [deliverableId, sectionId, currentStage?.stage_id]);
 
   // Load conversation
   const fetchConversation = async (conversationId: number) => {
@@ -832,7 +832,7 @@ export default function ResearchWorkflowPage() {
 
       setSaving(true);
       try {
-        await addComment({
+        await addActivityComment({
           section_id: sectionId,
           stage_id: stageId,
           trial_id: trialId,
@@ -868,7 +868,7 @@ export default function ResearchWorkflowPage() {
     if (stageId == null) return;
     setSaving(true);
     try {
-      await replyComment({
+      await replyActivityComment({
         deliverable_id: deliverableId,
         section_id: sectionId,
         stage_id: stageId,
@@ -890,7 +890,7 @@ export default function ResearchWorkflowPage() {
       try {
         if (comment_type === "comment") {
           setSaving(true);
-          await editComment({
+          await editActivityComment({
             section_id: sectionId,
             stage_id: stageId,
             trial_id: trialId,
@@ -924,7 +924,7 @@ export default function ResearchWorkflowPage() {
       try {
         if (comment_type === "comment") {
           setSaving(true);
-          await editComment({
+          await editActivityComment({
             section_id: sectionId,
             stage_id: stageId,
             trial_id: trialId,
@@ -958,7 +958,7 @@ export default function ResearchWorkflowPage() {
       try {
         if (comment_type === "comment") {
           setSaving(true);
-          await editComment({
+          await editActivityComment({
             section_id: sectionId,
             stage_id: stageId,
             trial_id: trialId,
@@ -992,7 +992,7 @@ export default function ResearchWorkflowPage() {
       try {
         if (comment_type === "comment") {
           setSaving(true);
-          await deleteComment(sectionId, stageId, trialId, comment_id);
+          await deleteActivityComment(sectionId, stageId, trialId, comment_id);
           await fetchSectionComments();
         } else {
           setFeedbackSaving(true);
