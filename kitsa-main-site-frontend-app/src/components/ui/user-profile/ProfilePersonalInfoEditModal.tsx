@@ -405,6 +405,7 @@ export default function ProfilePersonalInfoEditModal({
               onBlur={() => handleBlur("country")}
               error={touched.country && errors.country.error}
               helperText={touched.country ? errors.country.message : ""}
+              openDirection="top"
             />
           </div>
         </div>
