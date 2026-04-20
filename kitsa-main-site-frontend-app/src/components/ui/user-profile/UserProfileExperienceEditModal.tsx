@@ -126,6 +126,11 @@ function MonthYearPicker({
           />
         </div>
       </div>
+      {internalMonth && !internalYear && (
+        <p className="text-xs mt-0.5 text-red-500 flex items-center gap-1">
+          <span>⊘</span> Year is required
+        </p>
+      )}
       {helperText && (
         <p className={`text-xs mt-0.5 ${error ? "text-red-500" : "text-gray-500"}`}>
           {helperText}
