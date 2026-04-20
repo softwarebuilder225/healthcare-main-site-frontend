@@ -530,7 +530,7 @@ export default function UserSettingsPage() {
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto">
+    <div className="w-full max-w-5xl mx-auto">
       {/* ── Top Profile Card — same shell as Card.tsx / SiteInfoHeader ──────── */}
       <div className={`${cardBase} p-4 mb-6`}>
         <UserProfileInfoHeader

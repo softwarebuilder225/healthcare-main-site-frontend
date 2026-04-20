@@ -54,7 +54,7 @@ export default function UserProfileExpertiseCard({
     <div className={cardBase}>
       {/* Card header */}
       <div className="flex items-center justify-between px-5 pt-1">
-        <h2 className="text-base font-semibold text-[#133882]">
+        <h2 className="text-base font-medium text-[#133882]">
           Expertise &amp; Skills
         </h2>
         {editable && (
