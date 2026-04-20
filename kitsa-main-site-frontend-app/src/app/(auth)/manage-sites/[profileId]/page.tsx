@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   EditOutlined,
@@ -91,6 +91,7 @@ import Table from "@/components/ui/table/Table";
 export default function SiteManagePage() {
   const { profileId } = useParams();
   const router = useRouter();
+  const lastInitializedProfileIdRef = useRef<string | null>(null);
 
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
@@ -163,7 +164,13 @@ export default function SiteManagePage() {
   >("site-details");
 
   useEffect(() => {
-    if (!profileId) return;
+    const normalizedProfileId = Array.isArray(profileId)
+      ? profileId[0]
+      : String(profileId || "");
+    if (!normalizedProfileId) return;
+    if (lastInitializedProfileIdRef.current === normalizedProfileId) return;
+    lastInitializedProfileIdRef.current = normalizedProfileId;
+
     const initialize = async () => {
       try {
         setLoading(true);

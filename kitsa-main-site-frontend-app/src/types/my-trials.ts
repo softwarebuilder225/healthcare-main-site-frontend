@@ -26,12 +26,23 @@ export interface MyTrialFormProps {
   trial: MyTrial;
   isAddMode: boolean;
   isAdmin?: boolean;
+  initialFilterValues?: MyTrialsDashboardFilterValues | null;
   docFiles: Array<{ id: number; name?: string }>;
   onChange: (field: string) => (e: any) => void;
   onAddDocFile: () => void;
   onChangeDocFile: (file: File, id: number) => void;
   onRemoveDocFile: (id: number) => void;
   onChangeConditions: (values: string[]) => void;
+}
+
+export interface MyTrialsDashboardFilterValues {
+  tags: string[];
+  trial_identifiers: string[];
+  conditions: string[];
+  interventions: string[];
+  primary_sponsors: string[];
+  all_sponsors: string[];
+  status: { value: string; label: string }[];
 }
 
 export type DeliverableRow = {

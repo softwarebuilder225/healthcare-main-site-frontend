@@ -270,11 +270,13 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       try {
         await Promise.all([
           fetchFilterValues(),
-          fetchKnowledgeBaseDashboard(false),
           fetchMyTrialsDetail(),
           fetchMyTrialsDeliverables(),
-          fetchMyTrialsSectionDashboard(),
         ]);
+        const resolvedKnowledgeBaseId = await fetchMyTrialsSectionDashboard();
+        if (resolvedKnowledgeBaseId != null) {
+          await fetchKnowledgeBaseDashboard(false, resolvedKnowledgeBaseId);
+        }
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -324,8 +326,14 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
     }
   };
 
-  const fetchKnowledgeBaseDashboard = async (isReset: boolean) => {
+  const fetchKnowledgeBaseDashboard = async (
+    isReset: boolean,
+    sectionIdOverride?: number | null
+  ) => {
     try {
+      const resolvedSectionId = sectionIdOverride ?? knowledgeBaseId;
+      if (resolvedSectionId == null) return;
+
       const payload = isReset
         ? {
           document_name: undefined,
@@ -364,7 +372,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
           trial_id: Number(trialId),
           module_id: Number(moduleId),
           deliverable_id: Number(deliverableId),
-          section_id: Number(knowledgeBaseId),
+          section_id: resolvedSectionId,
           page: pagination.page - 1,
           limit: pagination.pageSize,
           sort_by: "id",
@@ -431,7 +439,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
     }
   };
 
-  const fetchMyTrialsSectionDashboard: () => Promise<void> = async () => {
+  const fetchMyTrialsSectionDashboard: () => Promise<number | null> = async () => {
     try {
       const responseData = await getKScribeSections({
         trial_id: Number(trialId),
@@ -445,10 +453,15 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       );
       if (knowledgeBaseSection) {
         setKnowledgeBaseId(knowledgeBaseSection.id);
+        return knowledgeBaseSection.id;
       }
+
+      setKnowledgeBaseId(null);
+      return null;
 
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch sections");
+      return null;
     }
   };
 

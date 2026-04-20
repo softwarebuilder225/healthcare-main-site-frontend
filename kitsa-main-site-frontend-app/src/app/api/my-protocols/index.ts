@@ -40,14 +40,6 @@ const filterChatHistorySchema = Yup.object().shape({
   section_id: Yup.number().required(),
 });
 
-const messageSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-  conversation_id: Yup.number().required(),
-  user_id: Yup.number().default(0),
-  message: Yup.string().required(),
-  additional_metadata: Yup.object().optional(),
-});
-
 const startChatSchema = Yup.object().shape({
   deliverable_id: Yup.number().required(),
   section_id: Yup.number().required(),
@@ -78,14 +70,6 @@ const directContentSaveSchema = Yup.object().shape({
   title: Yup.string().nullable().optional(),
   content: Yup.string().required(),
   block_type: Yup.string().oneOf(["text", "table", "list"]).optional(),
-});
-
-const directContentReorderSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
-  module_id: Yup.number().required(),
-  deliverable_id: Yup.number().required(),
-  section_id: Yup.number().required(),
-  ordered_block_ids: Yup.array().of(Yup.number().required()).min(1).required(),
 });
 
 export const myTrialsDetail = async (data: any) => {
@@ -321,31 +305,6 @@ export const deleteDirectContentBlock = async (params: {
   }
 };
 
-/** Reorder direct content blocks within a section. */
-export const reorderDirectContentBlocks = async (data: any) => {
-  try {
-    await directContentReorderSchema.validate(data);
-
-    const { trial_id, module_id, deliverable_id, section_id, ...payload } =
-      data;
-
-    const response = await apbApiClient.put(
-      `/my-trials/workflow/direct/reorder/${trial_id}/${module_id}/${deliverable_id}/${section_id}`,
-      data,
-    );
-
-    return handleApiResponse(response, {
-      errorStatus: "error",
-      defaultErrorMessage: "Failed to reorder direct content blocks",
-    })?.data;
-  } catch (error) {
-    handleApiError(
-      error,
-      "An unexpected error occurred while reordering direct content blocks.",
-    );
-  }
-};
-
 export const advanceStage = async (data: {
   deliverable_id: number;
   section_id: number;
@@ -528,28 +487,6 @@ export const deleteConversation = async (
     handleApiError(
       error,
       "An unexpected error occurred while deleting a my trials conversation.",
-    );
-  }
-};
-
-export const sendMessage = async (data: any) => {
-  try {
-    await messageSchema.validate(data);
-
-    const { conversation_id: conversationId } = data;
-    const response = await apbApiClient.post(
-      `/my-trials/chat/send/${conversationId}`,
-      data,
-    );
-
-    return handleApiResponse(response, {
-      errorStatus: "error",
-      defaultErrorMessage: "Failed to send my trials message",
-    })?.data;
-  } catch (error) {
-    handleApiError(
-      error,
-      "An unexpected error occurred while sending my trials message.",
     );
   }
 };

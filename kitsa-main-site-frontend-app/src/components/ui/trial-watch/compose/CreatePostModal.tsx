@@ -123,6 +123,7 @@ interface CreatePostModalProps {
   onClose: () => void;
   initialTemplateId?: string | null;
   onPostCreated?: () => void;
+  templates?: PostTemplate[];
 }
 
 const CreatePostModal = ({
@@ -130,19 +131,27 @@ const CreatePostModal = ({
   onClose,
   initialTemplateId = null,
   onPostCreated,
+  templates: providedTemplates,
 }: CreatePostModalProps) => {
   const { user } = useAuth();
+  const hasProvidedTemplates = providedTemplates !== undefined;
 
   // Template state — fetch on mount so the full list is ready when the modal first opens
-  const [templates, setTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
-  const [loadingTemplates, setLoadingTemplates] = useState(true);
+  const [internalTemplates, setInternalTemplates] = useState<PostTemplate[]>(SYSTEM_TEMPLATES);
+  const templates = providedTemplates ?? internalTemplates;
+  const [loadingTemplates, setLoadingTemplates] = useState(!hasProvidedTemplates);
   const [selectedId, setSelectedId] = useState<string | null>(initialTemplateId);
 
   useEffect(() => {
+    if (hasProvidedTemplates) {
+      setLoadingTemplates(false);
+      return;
+    }
+
     listPostTemplates()
-      .then(setTemplates)
+      .then(setInternalTemplates)
       .finally(() => setLoadingTemplates(false));
-  }, []);
+  }, [hasProvidedTemplates]);
 
   // Re-sync selectedId when the modal opens with a specific initialTemplateId
   useEffect(() => {
