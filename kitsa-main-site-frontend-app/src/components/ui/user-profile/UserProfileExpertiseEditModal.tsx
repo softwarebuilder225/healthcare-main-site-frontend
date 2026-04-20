@@ -72,7 +72,7 @@ const toTagOptions = (items: string[] | undefined): TagOption[] =>
 const toCertEntries = (
   items: CertificationEntry[] | undefined
 ): CertificationEntry[] =>
-  items && items.length > 0 ? items : [emptyCert()];
+  items && items.length > 0 ? items : [];
 
 function emptyCert(): CertificationEntry {
   return { id: uuidv4(), name: "" };
@@ -560,8 +560,12 @@ export default function UserProfileExpertiseEditModal({
     onClose();
   };
 
-  const existingCerts = answers?.team_expertise?.personal_certifications as CertificationEntry[] | undefined;
-  const hasExisting = existingCerts && existingCerts.some((c) => c.name?.trim());
+  const te = answers?.team_expertise;
+  const hasExisting =
+    te?.personal_specializations?.length ||
+    te?.personal_languages?.length ||
+    te?.personal_skills?.length ||
+    (te?.personal_certifications as CertificationEntry[] | undefined)?.some((c) => c.name?.trim());
   const modalTitle = hasExisting ? "Edit Expertise & Skills" : "Add Expertise & Skills";
 
   // ── Render ───────────────────────────────────────────────────────────────
@@ -602,8 +606,57 @@ export default function UserProfileExpertiseEditModal({
       <form id="expertise-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
 
+          {/* ── Specializations ──────────────────────────────────────────── */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Specializations
+            </label>
+            <CreatableAutocomplete
+              isMulti
+              options={availableSpecializations.map((s) => ({ value: s, label: s }))}
+              value={formData.specializations}
+              placeholder="Add specialization (e.g. Oncology)"
+              onChange={(vals: any) =>
+                setFormData((prev) => ({ ...prev, specializations: vals ?? [] }))
+              }
+            />
+          </div>
+
+          {/* ── Languages ────────────────────────────────────────────────── */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Languages
+            </label>
+            <CreatableAutocomplete
+              isMulti
+              options={availableLanguages.map((s) => ({ value: s, label: s }))}
+              value={formData.languages}
+              placeholder="Add language (e.g. English)"
+              onChange={(vals: any) =>
+                setFormData((prev) => ({ ...prev, languages: vals ?? [] }))
+              }
+            />
+          </div>
+
+          {/* ── Skills ───────────────────────────────────────────────────── */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Skills
+            </label>
+            <CreatableAutocomplete
+              isMulti
+              options={availableSkills.map((s) => ({ value: s, label: s }))}
+              value={formData.skills}
+              placeholder="Add skill (e.g. Project Management)"
+              onChange={(vals: any) =>
+                setFormData((prev) => ({ ...prev, skills: vals ?? [] }))
+              }
+            />
+          </div>
+
           {/* ── Licenses & Certifications ────────────────────────────────── */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
+            <p className="text-sm font-medium text-gray-700">Licenses &amp; Certifications</p>
             {formData.certifications.map((cert, index) => (
               <CertificationForm
                 key={cert.id}
@@ -613,11 +666,10 @@ export default function UserProfileExpertiseEditModal({
                 onRemove={handleCertRemove}
               />
             ))}
-
             <button
               type="button"
               onClick={handleAddCert}
-              className="mt-2 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+              className="mt-1 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
             >
               <PlusOutlined style={{ fontSize: "13px" }} />
               Add certification
