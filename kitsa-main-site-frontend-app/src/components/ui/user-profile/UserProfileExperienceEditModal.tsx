@@ -308,10 +308,7 @@ export default function UserProfileExperienceEditModal({
   };
 
   const handleRemoveItem = (id: string) => {
-    setItems((prev) => {
-      const next = prev.filter((item) => item.id !== id);
-      return next.length ? next : [emptyItem()];
-    });
+    setItems((prev) => prev.filter((item) => item.id !== id));
     setErrors((prev) => {
       const { [id]: _, ...rest } = prev;
       return rest;
@@ -400,7 +397,7 @@ export default function UserProfileExperienceEditModal({
             size="large"
             type="submit"
             form="experience-form"
-            disabled={loading || !hasFormChanges()}
+            disabled={loading || (!hasFormChanges() && items.length > 0)}
             className="w-full sm:w-auto order-1 sm:order-2"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
@@ -409,6 +406,11 @@ export default function UserProfileExperienceEditModal({
     >
       <form id="experience-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
+          {items.length === 0 && (
+            <p className="text-sm text-gray-400 text-center py-4">
+              No experience entries. Click below to add one.
+            </p>
+          )}
           {items.map((item, index) => {
             const itemErrors = errors[item.id] ?? emptyItemErrors();
             const itemTouched = touched[item.id] ?? {};
