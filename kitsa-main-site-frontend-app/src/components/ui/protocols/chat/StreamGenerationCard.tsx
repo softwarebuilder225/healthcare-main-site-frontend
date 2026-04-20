@@ -263,7 +263,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
 
   const headerLabel =
     status === "complete"
-      ? "Document generated"
+      ? progressLabel || "Document generated"
       : status === "error"
         ? "Generation failed"
         : status === "awaiting_user"
