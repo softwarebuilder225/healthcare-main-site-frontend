@@ -38,7 +38,7 @@ function StreamThinkingItem({ content, isStreaming }: Props) {
                 <DotEllipsis />
               </span>
             ) : (
-              "Thought process"
+              "Thought"
             )}
           </span>
         </button>

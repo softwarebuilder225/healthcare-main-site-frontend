@@ -309,11 +309,15 @@ function normalizeInitialMessages(
     }
 
     if (parsed.baseType === "complete") {
+      const completeLabel =
+        parsed.prefix === "validation"
+          ? "Protocol validated"
+          : "Document generated";
       updateState(jobId, (prev) => ({
         ...prev,
         status: "complete",
         progressPct: 100,
-        progressLabel: "Document ready",
+        progressLabel: completeLabel,
         jobId,
         s3Key: metadata?.s3_key || null,
         documentUrl: metadata?.file_path || null,
@@ -1105,6 +1109,10 @@ export function useStreamChat({
         const jobId = Number(data.job_id);
         if (!Number.isFinite(jobId)) return;
         ensureGenerationCard(jobId);
+        const completeLabel =
+          pipelinePrefix === "validation"
+            ? "Protocol validated"
+            : "Document generated";
         setGenerationStates((prev) => {
           const current = prev[jobId];
           if (!current) return prev;
@@ -1114,7 +1122,7 @@ export function useStreamChat({
               ...current,
               status: "complete",
               progressPct: 100,
-              progressLabel: "Document ready",
+              progressLabel: completeLabel,
               s3Key: data.s3_key || null,
               documentUrl: data.file_path || null,
               stages: current.stages.map((s) =>
