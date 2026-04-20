@@ -28,7 +28,7 @@ const MONTHS = [
 ];
 
 const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 80 }, (_, i) => String(currentYear + 10 - i));
+const YEARS = Array.from({ length: 80 }, (_, i) => String(currentYear - i));
 
 function splitDate(val?: string): { year: string; month: string } {
   if (!val) return { year: "", month: "" };
@@ -52,6 +52,7 @@ function MonthYearPicker({
   error,
   helperText,
   minYear,
+  minMonth,
   required,
 }: {
   label: string;
@@ -60,6 +61,7 @@ function MonthYearPicker({
   error?: boolean;
   helperText?: string;
   minYear?: string;
+  minMonth?: string;
   required?: boolean;
 }) {
   // Track month and year as independent internal state to prevent
@@ -74,6 +76,13 @@ function MonthYearPicker({
     setInternalMonth(m);
   }, [value]);
 
+  const currentMonth = new Date().getMonth() + 1; // 1-based
+  const filteredMonths = MONTHS.filter((m) => {
+    const mVal = parseInt(m.value, 10);
+    if (internalYear === String(currentYear) && mVal > currentMonth) return false;
+    if (minMonth && internalYear === minYear && mVal <= parseInt(minMonth, 10)) return false;
+    return true;
+  });
   const filteredYears = minYear ? YEARS.filter((y) => y >= minYear) : YEARS;
   const yearOptions = filteredYears.map((y) => ({ value: y, label: y }));
 
@@ -99,8 +108,8 @@ function MonthYearPicker({
         <div>
           <p className="text-xs text-gray-500 mb-1">Month</p>
           <Select
-            options={MONTHS}
-            value={MONTHS.find((m) => m.value === internalMonth) ?? null}
+            options={filteredMonths}
+            value={filteredMonths.find((m) => m.value === internalMonth) ?? null}
             onChange={handleMonthChange}
             placeholder="Month"
             styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
@@ -218,7 +227,6 @@ export default function UserProfileExperienceEditModal({
     const errs = emptyItemErrors();
     if (!item.title.trim()) errs.title = "Job title is required";
     if (!item.organization.trim()) errs.organization = "Company is required";
-    if (!item.start_year) errs.start_year = "Start date is required";
     if (
       !item.is_current &&
       item.end_year &&
@@ -472,15 +480,30 @@ export default function UserProfileExperienceEditModal({
                 </div>
 
                 {/* Date range */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-3">
                   <MonthYearPicker
                     label="Start Date"
-                    required
                     value={item.start_year}
                     onChange={(val) => handleChange(item.id, "start_year", val)}
                     error={itemTouched.start_year && !!itemErrors.start_year}
                     helperText={itemTouched.start_year ? itemErrors.start_year : ""}
                   />
+
+                  {/* Current role checkbox — between start and end date, like LinkedIn */}
+                  <label className="flex items-center gap-2 cursor-pointer w-fit">
+                    <input
+                      type="checkbox"
+                      checked={item.is_current}
+                      onChange={(e) =>
+                        handleChange(item.id, "is_current", e.target.checked)
+                      }
+                      className="w-4 h-4 accent-blue-600"
+                    />
+                    <span className="text-sm text-gray-700">
+                      I am currently working in this role
+                    </span>
+                  </label>
+
                   {!item.is_current && (
                     <MonthYearPicker
                       label="End Date"
@@ -489,24 +512,10 @@ export default function UserProfileExperienceEditModal({
                       error={itemTouched.end_year && !!itemErrors.end_year}
                       helperText={itemTouched.end_year ? itemErrors.end_year : ""}
                       minYear={splitDate(item.start_year).year || undefined}
+                      minMonth={splitDate(item.start_year).month || undefined}
                     />
                   )}
                 </div>
-
-                {/* Current role toggle */}
-                <label className="flex items-center gap-2 cursor-pointer w-fit">
-                  <input
-                    type="checkbox"
-                    checked={item.is_current}
-                    onChange={(e) =>
-                      handleChange(item.id, "is_current", e.target.checked)
-                    }
-                    className="w-4 h-4 accent-blue-600"
-                  />
-                  <span className="text-sm text-gray-700">
-                    I currently work here
-                  </span>
-                </label>
 
                 {/* Description */}
                 <TextField
