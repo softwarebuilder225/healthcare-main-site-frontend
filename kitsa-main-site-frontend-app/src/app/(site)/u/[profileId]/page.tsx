@@ -17,6 +17,7 @@ import UserProfileEducation from "@/components/ui/user-profile/UserProfileEducat
 import UserProfilePublications from "@/components/ui/user-profile/UserProfilePublications";
 import UserProfileExpertiseCard from "@/components/ui/user-profile/UserProfileExpertise";
 import UserProfileAssociatedOrganizations from "@/components/ui/user-profile/UserProfileAssociatedOrganizations";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -37,11 +38,6 @@ const initialProfile: PersonalInfoFormData = {
   qr_code_url: "",
   country: "",
 };
-
-// ─── Card shell ───────────────────────────────────────────────────────────────
-
-const cardBase =
-  "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
@@ -162,23 +158,28 @@ export default function UserProfilePage({
     );
   }
 
+  const hasExpertise =
+    !!qaAnswers?.team_expertise?.personal_specializations?.length ||
+    !!qaAnswers?.team_expertise?.personal_languages?.length ||
+    !!qaAnswers?.team_expertise?.personal_skills?.length ||
+    !!qaAnswers?.team_expertise?.personal_certifications?.length;
+
   return (
-    <div className="w-full max-w-3xl mx-auto pt-6 mb-10">
-      {/* ── Top Profile Card ──────────────────────────────────────────────── */}
-      <div className={`${cardBase} p-4 mb-6`}>
+    <div className="w-full max-w-5xl mx-auto pt-6 pb-12 px-4 sm:px-6">
+      {/* ── Header ───────────────────────────────────────────────────────── */}
+      <ProfileCard className="px-5 pt-5 pb-4 mb-5">
         <UserProfileInfoHeader
           profile={profile}
           answers={qaAnswers}
           getCountryNameFromCode={getCountryNameFromCode}
-          // No edit actions for public view
           onEdit={undefined}
           onProfilePhotoUpdate={undefined}
           qrCodeUrl={profile.qr_code_url}
         />
-      </div>
+      </ProfileCard>
 
-      {/* ── Profile Sections ──────────────────────────────────────────────── */}
-      <div className="space-y-6">
+      {/* ── Profile sections — single column ─────────────────────────────── */}
+      <div className="flex flex-col gap-5">
         {qaAnswers?.basic_information?.personal_bio && (
           <UserProfileAbout answers={qaAnswers} setEditAboutOpen={undefined} />
         )}
@@ -197,12 +198,9 @@ export default function UserProfilePage({
           />
         )}
 
-        {(!!qaAnswers?.team_expertise?.personal_specializations?.length ||
-          !!qaAnswers?.team_expertise?.personal_languages?.length ||
-          !!qaAnswers?.team_expertise?.personal_skills?.length ||
-          !!qaAnswers?.team_expertise?.personal_certifications?.length) && (
-            <UserProfileExpertiseCard answers={qaAnswers} onEdit={undefined} />
-          )}
+        {hasExpertise && (
+          <UserProfileExpertiseCard answers={qaAnswers} onEdit={undefined} />
+        )}
 
         {!!qaAnswers?.team_expertise?.personal_research_publications?.length && (
           <UserProfilePublications

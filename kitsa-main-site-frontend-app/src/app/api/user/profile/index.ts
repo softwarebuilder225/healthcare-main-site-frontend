@@ -59,6 +59,7 @@ export const updateMyProfile = async (data: UpdateUserData) => {
   try {
     await UpdateUserDataSchema.validate(data);
 
+    // /profile/user/info only handles identity fields — location goes to updateMyLocation
     const payload = {
       user_id: data.user_id,
       name: data.name,
@@ -66,13 +67,6 @@ export const updateMyProfile = async (data: UpdateUserData) => {
       company_name: data.company_name || null,
       date_of_birth: data.date_of_birth || null,
       is_profile_visible: data.is_profile_visible || false,
-      phone_primary: data.phone_primary || null,
-      address_line1: data.address_line1 || null,
-      address_line2: data.address_line2 || null,
-      city: data.city || null,
-      state: data.state || null,
-      postal_code: data.postal_code || null,
-      country: data.country || null,
     };
 
     const response = await apiClient.put("/profile/user/info", payload);
@@ -87,6 +81,45 @@ export const updateMyProfile = async (data: UpdateUserData) => {
     handleApiError(
       error,
       "An unexpected error occurred while updating user profile"
+    );
+  }
+};
+
+export const updateMyLocation = async (
+  profileId: string,
+  data: {
+    phone_primary?: string | null;
+    address_line1?: string | null;
+    address_line2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postal_code?: string | null;
+    country?: string | null;
+  }
+) => {
+  try {
+    const payload = {
+      phone_primary: data.phone_primary || null,
+      address_line1: data.address_line1 || null,
+      address_line2: data.address_line2 || null,
+      city: data.city || null,
+      state: data.state || null,
+      postal_code: data.postal_code || null,
+      country: data.country || null,
+    };
+    const response = await apiClient.put(
+      `/profile/user/${profileId}/location`,
+      payload
+    );
+    const responseData = handleApiResponse<{ status: string; data: any }>(
+      response,
+      { defaultErrorMessage: "Failed to update location" }
+    );
+    return responseData.data;
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating location"
     );
   }
 };

@@ -8,6 +8,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import {
   getMyProfile,
   updateMyProfile,
+  updateMyLocation,
   updateMyProfileID,
   updateMyProfileVisibility,
   getQADefinitions,
@@ -48,6 +49,7 @@ import UserProfileResearchEditModal from "@/components/ui/user-profile/UserProfi
 import UserProfileOrgsEditModal from "@/components/ui/user-profile/UserProfileOrgsEditModal";
 import UserProfileAssociatedOrganizations from "@/components/ui/user-profile/UserProfileAssociatedOrganizations";
 import ProfileIdModal from "@/components/ui/user-profile/ProfileIdModal";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -73,10 +75,6 @@ const initialProfile: PersonalInfoFormData = {
   country: "",
 };
 
-// ─── Card shell (mirrors Card.tsx / AboutCard.tsx exactly) ───────────────────
-
-const cardBase =
-  "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
 // ─── Shared small helpers ─────────────────────────────────────────────────────
 
@@ -277,20 +275,24 @@ export default function UserSettingsPage() {
     try {
       setIsProfileUpdating(true);
       if (user?.id) {
-        await updateMyProfile({
-          user_id: user.id,
-          name: data.name,
-          email: data.email,
-          company_name: data.company_name || "",
-          date_of_birth: data.date_of_birth || null,
-          phone_primary: data.phone_primary || "",
-          address_line1: data.address_line1 || "",
-          address_line2: data.address_line2 || "",
-          city: data.city || "",
-          state: data.state || "",
-          postal_code: data.postal_code || "",
-          country: data.country || null,
-        });
+        await Promise.all([
+          updateMyProfile({
+            user_id: user.id,
+            name: data.name,
+            email: data.email,
+            company_name: data.company_name || "",
+            date_of_birth: data.date_of_birth || null,
+          }),
+          updateMyLocation(profile.profile_id, {
+            phone_primary: data.phone_primary || null,
+            address_line1: data.address_line1 || null,
+            address_line2: data.address_line2 || null,
+            city: data.city || null,
+            state: data.state || null,
+            postal_code: data.postal_code || null,
+            country: data.country || null,
+          }),
+        ]);
         setProfile((prev) => ({ ...prev, ...data }));
         setEditPersonalOpen(false);
         showSuccessToast("Profile updated successfully!");
@@ -537,7 +539,7 @@ export default function UserSettingsPage() {
   return (
     <div className="w-full max-w-5xl mx-auto">
       {/* ── Top Profile Card — same shell as Card.tsx / SiteInfoHeader ──────── */}
-      <div className={`${cardBase} p-4 mb-6`}>
+      <ProfileCard className="px-5 py-5 mb-6">
         <UserProfileInfoHeader
           profile={profile}
           editable
@@ -554,7 +556,7 @@ export default function UserSettingsPage() {
           onToggleProfilePublic={handleToggleProfilePublic}
           viewProfileHref={user?.id ? `/u/${profile.profile_id}` : undefined}
         />
-      </div>
+      </ProfileCard>
 
       {/* ── Tabs — same pattern as site profile page ──────────────────────── */}
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">

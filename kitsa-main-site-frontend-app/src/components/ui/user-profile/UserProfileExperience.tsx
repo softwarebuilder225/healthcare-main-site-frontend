@@ -1,7 +1,7 @@
 import React from "react";
-
 import { EditOutlined } from "@ant-design/icons";
 import { UserAnswer } from "@/types/user";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
 interface UserProfileExperienceProps {
   answers: UserAnswer;
@@ -14,13 +14,10 @@ export default function UserProfileExperience({
   editable = false,
   setEditExperienceOpen,
 }: UserProfileExperienceProps) {
-  const cardBase =
-    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
-
-  const Divider = () => <div className="border-t border-gray-100 my-3" />;
+  const experiences = answers?.team_expertise?.personal_experience ?? [];
 
   return (
-    <div className={`${cardBase}`}>
+    <ProfileCard>
       {editable && (
         <button
           onClick={() => setEditExperienceOpen?.(true)}
@@ -30,43 +27,54 @@ export default function UserProfileExperience({
           <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
         </button>
       )}
-      <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
-        Experience
-      </h3>
-      <div className="flex flex-col gap-0 px-4 sm:px-8">
-        {answers?.team_expertise?.personal_experience ? (
-          answers?.team_expertise?.personal_experience?.map((exp, i) => (
-            <div key={exp.id ?? i}>
-              {i > 0 && <Divider />}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-semibold text-[#101828]">
-                  {exp.title}
-                </span>
-                {exp.is_current && (
-                  <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded-xl">
-                    Current
-                  </span>
+      <div className="px-[22px] pt-5 pb-1">
+        <h3 className="text-[15px] font-bold text-[#133882]">Experience</h3>
+      </div>
+      <div className="px-[22px] pb-4">
+        {experiences.length ? (
+          experiences.map((exp, i) => (
+            <div key={exp.id ?? i} className="flex gap-[14px] py-3 border-t border-[#f1f4f9] first:border-t-0 first:pt-0">
+              {/* Timeline dot + connector */}
+              <div className="flex flex-col items-center pt-[5px] w-[14px] flex-shrink-0">
+                <div
+                  className={`w-[9px] h-[9px] rounded-full flex-shrink-0 ${
+                    exp.is_current ? "bg-[#3395FF]" : "bg-[#d1d5db]"
+                  }`}
+                />
+                {i < experiences.length - 1 && (
+                  <div className="flex-1 w-px bg-[#e4e8f0] mt-[3px]" />
                 )}
               </div>
-              <p className="text-sm text-[#3B82F6] mt-0.5">
-                {exp.organization}
-              </p>
-              <p className="text-xs text-gray-400 mt-0.5">
-                {exp.start_year} – {exp.is_current ? "Present" : exp.end_year}
-              </p>
-              {exp.description && (
-                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                  {exp.description}
+              {/* Content */}
+              <div className="flex-1 pb-1">
+                <div className="flex items-center gap-[7px] flex-wrap">
+                  <span className="text-[14px] font-semibold text-[#0f1a2e]">
+                    {exp.title}
+                  </span>
+                  {exp.is_current && (
+                    <span className="text-[10.5px] font-semibold px-2 py-[1px] rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0]">
+                      Current
+                    </span>
+                  )}
+                </div>
+                {exp.organization && (
+                  <p className="text-[13px] text-[#3395FF] mt-[3px]">{exp.organization}</p>
+                )}
+                <p className="text-[12px] text-[#9ca3af] mt-[2px]">
+                  {exp.start_year} – {exp.is_current ? "Present" : exp.end_year}
                 </p>
-              )}
+                {exp.description && (
+                  <p className="text-[13px] text-[#6b7280] mt-[5px] leading-relaxed">
+                    {exp.description}
+                  </p>
+                )}
+              </div>
             </div>
           ))
         ) : (
-          <p className="text-sm text-gray-600 leading-relaxed">
-            <span className="text-gray-400">No experience yet.</span>
-          </p>
+          <p className="text-[14px] text-gray-400">No experience yet.</p>
         )}
       </div>
-    </div>
+    </ProfileCard>
   );
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
 function Toggle({
   checked,
@@ -11,7 +12,7 @@ function Toggle({
     <button
       type="button"
       onClick={onChange}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${checked ? "bg-[#3B82F6]" : "bg-gray-300"
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${checked ? "bg-primary" : "bg-gray-300"
         }`}
     >
       <span
@@ -43,16 +44,14 @@ export default function UserNotificationSettings({
   notifications,
   setNotifications,
 }: UserNotificationSettingsProps) {
-  const cardBase =
-    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
   const Divider = () => <div className="border-t border-gray-100 my-3" />;
 
   return (
-    <div className={`${cardBase}`}>
-      <h3 className="flex text-base px-4 font-medium text-[#133882] items-center">
+    <ProfileCard>
+      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center">
         Notification Preferences
       </h3>
-      <div className="px-4 sm:px-8">
+      <div className="px-5">
         {(
           [
             {
@@ -87,6 +86,6 @@ export default function UserNotificationSettings({
           </div>
         ))}
       </div>
-    </div>
+    </ProfileCard>
   );
 }

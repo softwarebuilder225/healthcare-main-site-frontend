@@ -41,6 +41,7 @@ const config: Config = {
           700: "#3E3E3E",
           800: "#292929",
           900: "#111111",
+          950: "#101828",
         },
         tertiary: "#E2E2E2",
         website: {

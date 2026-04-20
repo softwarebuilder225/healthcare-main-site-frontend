@@ -4,6 +4,7 @@ import React from "react";
 import { EditOutlined, LinkOutlined } from "@ant-design/icons";
 import { UserAnswer } from "@/types/user";
 import { CertificationEntry } from "@/types/user-profile";
+import ChipItems from "@/components/ui/ChipItems";
 
 // ─── Month label helper ───────────────────────────────────────────────────────
 
@@ -31,21 +32,9 @@ interface UserProfileExpertiseCardProps {
 // ─── Small helpers ────────────────────────────────────────────────────────────
 
 const SectionLabel = ({ text }: { text: string }) => (
-  <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1.5">
+  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
     {text}
   </p>
-);
-
-const Chip = ({ label }: { label: string }) => (
-  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm bg-gray-100 text-gray-700 border border-gray-200">
-    {label}
-  </span>
-);
-
-const ChipRow = ({ items }: { items: string[] }) => (
-  <div className="flex flex-wrap gap-1.5">
-    {items.map((item) => <Chip key={item} label={item} />)}
-  </div>
 );
 
 const Divider = () => <div className="border-t border-gray-100 my-3" />;
@@ -55,7 +44,7 @@ const Divider = () => <div className="border-t border-gray-100 my-3" />;
 export default function UserProfileExpertiseCard({
   answers,
   editable = false,
-  onEdit = () => {},
+  onEdit = () => { },
 }: UserProfileExpertiseCardProps) {
   const {
     personal_specializations: specializations = [],
@@ -82,7 +71,7 @@ export default function UserProfileExpertiseCard({
           <button
             type="button"
             onClick={onEdit}
-            className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
             title="Edit Expertise & Skills"
           >
             <EditOutlined style={{ fontSize: "16px" }} />
@@ -91,14 +80,14 @@ export default function UserProfileExpertiseCard({
       </div>
 
       {/* ── Body ── */}
-      <div className="px-5 pb-4 pt-2">
+      <div className="px-[22px] pb-4 pt-2 pl-8">
         {hasAny ? (
           <>
             {/* Specializations */}
             {!!specializations?.length && (
               <div>
                 <SectionLabel text="Specializations" />
-                <ChipRow items={specializations} />
+                <ChipItems items={specializations} size="small" />
               </div>
             )}
 
@@ -108,7 +97,7 @@ export default function UserProfileExpertiseCard({
             {!!languages?.length && (
               <div>
                 <SectionLabel text="Languages" />
-                <ChipRow items={languages} />
+                <ChipItems items={languages} size="small" />
               </div>
             )}
 
@@ -118,7 +107,7 @@ export default function UserProfileExpertiseCard({
             {!!skills?.length && (
               <div>
                 <SectionLabel text="Skills" />
-                <ChipRow items={skills} />
+                <ChipItems items={skills} size="small" />
               </div>
             )}
 
@@ -136,10 +125,10 @@ export default function UserProfileExpertiseCard({
                       issueLabel && expiryLabel
                         ? `Issued ${issueLabel} · Expires ${expiryLabel}`
                         : issueLabel
-                        ? `Issued ${issueLabel}`
-                        : expiryLabel
-                        ? `Expires ${expiryLabel}`
-                        : null;
+                          ? `Issued ${issueLabel}`
+                          : expiryLabel
+                            ? `Expires ${expiryLabel}`
+                            : null;
 
                     return (
                       <div
@@ -178,15 +167,8 @@ export default function UserProfileExpertiseCard({
                             </a>
                           )}
                           {!!c.skills?.length && (
-                            <div className="flex flex-wrap gap-1 mt-1.5">
-                              {c.skills.map((s) => (
-                                <span
-                                  key={s}
-                                  className="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 border border-blue-100"
-                                >
-                                  {s}
-                                </span>
-                              ))}
+                            <div className="mt-1.5">
+                              <ChipItems items={c.skills} size="small" chipColor="sponsor" />
                             </div>
                           )}
                         </div>
