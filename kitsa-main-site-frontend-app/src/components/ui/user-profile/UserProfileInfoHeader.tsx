@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { EditOutlined, CameraOutlined } from "@ant-design/icons";
+import { EditOutlined, CameraOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, LinkedinOutlined, XOutlined } from "@ant-design/icons";
 
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
@@ -170,8 +170,9 @@ export default function UserProfileInfoHeader({
                 </p>
               )}
               {fullAddress && (
-                <p className="text-[13px] text-[#6b7280] mt-[6px]">
-                  📍 {fullAddress}
+                <p className="text-[13px] text-[#6b7280] mt-[6px] flex items-center gap-1">
+                  <EnvironmentOutlined style={{ fontSize: "13px" }} />
+                  {fullAddress}
                 </p>
               )}
             </div>
@@ -245,39 +246,57 @@ export default function UserProfileInfoHeader({
 
       {/* Contact + social row */}
       {(profile.phone_primary || profile.email || answers?.social_profiles?.website_url || answers?.social_profiles?.twitter_profile_url || answers?.social_profiles?.linkedin_profile_url) && (
-        <div className="flex flex-wrap items-center gap-[10px] mt-3 pt-3 border-t border-[#f1f4f9]">
+        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-[#f1f4f9]">
           {profile.phone_primary && (
-            <a href={`tel:${profile.phone_primary}`} className="flex items-center gap-[5px] text-[13px] text-[#374151] hover:text-[#3395FF] transition-colors">
-              <span className="text-[#6b7280]">📞</span>
+            <a
+              href={`tel:${profile.phone_primary}`}
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#86efac] hover:bg-[#f0fdf4] hover:text-[#15803d] transition-colors"
+            >
+              <PhoneOutlined style={{ fontSize: "12px", color: "#16a34a" }} />
               {profile.phone_primary}
             </a>
           )}
           {profile.email && (
-            <a href={`mailto:${profile.email}`} className="flex items-center gap-[5px] text-[13px] text-[#374151] hover:text-[#3395FF] transition-colors">
-              <span className="text-[#6b7280]">✉</span>
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#1d4ed8] transition-colors"
+            >
+              <MailOutlined style={{ fontSize: "12px", color: "#2563eb" }} />
               {profile.email}
             </a>
           )}
           {answers?.social_profiles?.website_url && (
-            <SocialPill
-              icon="🌐"
-              label={answers.social_profiles.website_url}
-              href={answers.social_profiles.website_url}
-            />
+            <a
+              href={answers.social_profiles.website_url.startsWith("http") ? answers.social_profiles.website_url : `https://${answers.social_profiles.website_url}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#94a3b8] hover:bg-[#f8fafc] hover:text-[#334155] transition-colors"
+            >
+              <GlobalOutlined style={{ fontSize: "12px", color: "#64748b" }} />
+              {answers.social_profiles.website_url.replace(/^https?:\/\//, "")}
+            </a>
           )}
           {answers?.social_profiles?.twitter_profile_url && (
-            <SocialPill
-              icon="𝕏"
-              label="Twitter / X"
-              href={answers.social_profiles.twitter_profile_url}
-            />
+            <a
+              href={answers.social_profiles.twitter_profile_url.startsWith("http") ? answers.social_profiles.twitter_profile_url : `https://${answers.social_profiles.twitter_profile_url}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#9ca3af] hover:bg-[#f9fafb] hover:text-[#111827] transition-colors"
+            >
+              <XOutlined style={{ fontSize: "12px", color: "#111827" }} />
+              Twitter / X
+            </a>
           )}
           {answers?.social_profiles?.linkedin_profile_url && (
-            <SocialPill
-              icon={<span style={{ fontWeight: 700, fontSize: 13 }}>in</span>}
-              label="LinkedIn"
-              href={answers.social_profiles.linkedin_profile_url}
-            />
+            <a
+              href={answers.social_profiles.linkedin_profile_url.startsWith("http") ? answers.social_profiles.linkedin_profile_url : `https://${answers.social_profiles.linkedin_profile_url}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#0a66c2] transition-colors"
+            >
+              <LinkedinOutlined style={{ fontSize: "12px", color: "#0a66c2" }} />
+              LinkedIn
+            </a>
           )}
         </div>
       )}
@@ -300,30 +319,5 @@ export default function UserProfileInfoHeader({
         />
       )}
     </>
-  );
-}
-
-function SocialPill({
-  icon,
-  label,
-  href,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  href: string;
-}) {
-  const normalized = href.startsWith("http") ? href : `https://${href}`;
-  return (
-    <a
-      href={normalized}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-[6px] px-[10px] py-[5px] rounded-[7px] border border-[#e5e7eb] bg-[#f9fafb] text-[13px] font-medium text-[#1a1a2e] hover:border-[#3395FF] hover:bg-[#eff6ff] hover:text-[#2563eb] transition-colors"
-    >
-      <span className="w-5 h-5 flex items-center justify-center text-[13px] flex-shrink-0">
-        {icon}
-      </span>
-      {label}
-    </a>
   );
 }

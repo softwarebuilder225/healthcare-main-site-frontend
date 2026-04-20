@@ -115,6 +115,8 @@ function MonthYearPicker({
   error,
   helperText,
   minYear,
+  minMonth,
+  maxYear,
 }: {
   label: string;
   value: string;
@@ -122,6 +124,8 @@ function MonthYearPicker({
   error?: boolean;
   helperText?: string;
   minYear?: string;
+  minMonth?: string;
+  maxYear?: string;
 }) {
   const { year: initYear, month: initMonth } = splitDate(value);
   const [internalMonth, setInternalMonth] = React.useState(initMonth);
@@ -134,8 +138,17 @@ function MonthYearPicker({
     setInternalMonth(m);
   }, [value]);
 
-  const filteredYears = minYear ? YEARS.filter((y) => y >= minYear) : YEARS;
+  let filteredYears = minYear ? YEARS.filter((y) => y >= minYear) : YEARS;
+  if (maxYear) filteredYears = filteredYears.filter((y) => y <= maxYear);
   const yearOptions = filteredYears.map((y) => ({ value: y, label: y }));
+
+  // Filter months based on min/max constraints for the currently selected year
+  const currentMonth = String(new Date().getMonth() + 1).padStart(2, "0");
+  let filteredMonths = MONTHS;
+  if (maxYear && internalYear === maxYear)
+    filteredMonths = filteredMonths.filter((m) => m.value <= currentMonth);
+  if (minYear && minMonth && internalYear === minYear)
+    filteredMonths = filteredMonths.filter((m) => m.value >= minMonth);
 
   const handleMonthChange = (opt: any) => {
     const newMonth = opt?.value ?? "";
@@ -147,7 +160,14 @@ function MonthYearPicker({
   const handleYearChange = (opt: any) => {
     const newYear = opt?.value ?? "";
     setInternalYear(newYear);
-    onChange(combineDate(newYear, internalMonth));
+    // Clear month if it falls outside valid range for the newly selected year
+    const newCurrentMonth = String(new Date().getMonth() + 1).padStart(2, "0");
+    const aboveMax = maxYear && newYear === maxYear && internalMonth > newCurrentMonth;
+    const belowMin = minYear && minMonth && newYear === minYear && internalMonth < minMonth;
+    const shouldClear = aboveMax || belowMin;
+    const resolvedMonth = shouldClear ? "" : internalMonth;
+    if (shouldClear) setInternalMonth("");
+    onChange(combineDate(newYear, resolvedMonth));
   };
 
   return (
@@ -157,8 +177,8 @@ function MonthYearPicker({
         <div>
           <p className="text-xs text-gray-500 mb-1">Month</p>
           <Select
-            options={MONTHS}
-            value={MONTHS.find((m) => m.value === internalMonth) ?? null}
+            options={filteredMonths}
+            value={filteredMonths.find((m) => m.value === internalMonth) ?? null}
             onChange={handleMonthChange}
             placeholder="Month"
             styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
@@ -620,6 +640,7 @@ export default function UserProfileEducationEditModal({
                   label="Start date"
                   value={item.start_year ?? ""}
                   onChange={(val) => handleChange(item.id, "start_year", val)}
+                  maxYear={String(currentYear)}
                 />
 
                 {/* End date (or expected) */}
@@ -635,6 +656,7 @@ export default function UserProfileEducationEditModal({
                   error={itemTouched.end_year && !!itemErrors.end_year}
                   helperText={itemTouched.end_year ? itemErrors.end_year : ""}
                   minYear={startYear || undefined}
+                  minMonth={startYear ? splitDate(item.start_year).month || undefined : undefined}
                 />
 
                 {/* Grade */}

@@ -78,7 +78,6 @@ export const CountrySelect = ({
         isDisabled={disabled}
         isSearchable={true}
         isClearable={true}
-        menuPortalTarget={document.body}
         menuPlacement={openDirection} // Control dropdown direction
         styles={{
           control: (base, state) => ({
@@ -135,8 +134,7 @@ export const CountrySelect = ({
           menuPortal: (base) => ({
             ...base,
             zIndex: 9999,
-          }),
-          option: (base, state) => ({
+          }),          option: (base, state) => ({
             ...base,
             backgroundColor: state.isSelected
               ? "#3b82f6"
