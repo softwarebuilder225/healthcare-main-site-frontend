@@ -218,7 +218,6 @@ export default function UserProfileExperienceEditModal({
     const errs = emptyItemErrors();
     if (!item.title.trim()) errs.title = "Job title is required";
     if (!item.organization.trim()) errs.organization = "Company is required";
-    if (!item.start_year) errs.start_year = "Start date is required";
     if (
       !item.is_current &&
       item.end_year &&
@@ -472,15 +471,30 @@ export default function UserProfileExperienceEditModal({
                 </div>
 
                 {/* Date range */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-3">
                   <MonthYearPicker
                     label="Start Date"
-                    required
                     value={item.start_year}
                     onChange={(val) => handleChange(item.id, "start_year", val)}
                     error={itemTouched.start_year && !!itemErrors.start_year}
                     helperText={itemTouched.start_year ? itemErrors.start_year : ""}
                   />
+
+                  {/* Current role checkbox — between start and end date, like LinkedIn */}
+                  <label className="flex items-center gap-2 cursor-pointer w-fit">
+                    <input
+                      type="checkbox"
+                      checked={item.is_current}
+                      onChange={(e) =>
+                        handleChange(item.id, "is_current", e.target.checked)
+                      }
+                      className="w-4 h-4 accent-blue-600"
+                    />
+                    <span className="text-sm text-gray-700">
+                      I am currently working in this role
+                    </span>
+                  </label>
+
                   {!item.is_current && (
                     <MonthYearPicker
                       label="End Date"
@@ -492,21 +506,6 @@ export default function UserProfileExperienceEditModal({
                     />
                   )}
                 </div>
-
-                {/* Current role toggle */}
-                <label className="flex items-center gap-2 cursor-pointer w-fit">
-                  <input
-                    type="checkbox"
-                    checked={item.is_current}
-                    onChange={(e) =>
-                      handleChange(item.id, "is_current", e.target.checked)
-                    }
-                    className="w-4 h-4 accent-blue-600"
-                  />
-                  <span className="text-sm text-gray-700">
-                    I currently work here
-                  </span>
-                </label>
 
                 {/* Description */}
                 <TextField
