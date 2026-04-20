@@ -252,8 +252,13 @@ export default function UserSettingsPage() {
           ([_, value]) => value !== undefined && value !== null && value !== ""
         )
       );
-      if (Object.keys(payload).length > 0) {
-        await updateMyQA(payload);
+      // Also include keys whose value is an empty array (e.g. clearing all publications)
+      const emptyArrayKeys = Object.fromEntries(
+        Object.entries(answers).filter(([_, value]) => Array.isArray(value) && value.length === 0)
+      );
+      const merged = { ...payload, ...emptyArrayKeys };
+      if (Object.keys(merged).length > 0) {
+        await updateMyQA(merged);
         await fetchUserQAData(); // Refresh answers after update
       } else {
         showErrorToast("Please provide answers to at least one question.");

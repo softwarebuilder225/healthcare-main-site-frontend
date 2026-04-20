@@ -52,10 +52,17 @@ const MONTHS = [
 ];
 
 const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 80 }, (_, i) => currentYear + 10 - i);
+const currentMonth = new Date().getMonth() + 1; // 1-based
 
 const MONTH_OPTIONS = MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m }));
-const YEAR_OPTIONS = YEARS.map((y) => ({ value: String(y), label: String(y) }));
+
+// Issue date: past only (up to current month/year)
+const ISSUE_YEAR_OPTIONS = Array.from({ length: 80 }, (_, i) => currentYear - i)
+  .map((y) => ({ value: String(y), label: String(y) }));
+
+// Expiration date: from current year onward (future)
+const EXPIRY_YEAR_OPTIONS = Array.from({ length: 30 }, (_, i) => currentYear + i)
+  .map((y) => ({ value: String(y), label: String(y) }));
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -281,16 +288,56 @@ function CertificationForm({
   onChange: (id: string, field: keyof CertificationEntry, value: any) => void;
   onRemove: (id: string) => void;
 }) {
-  const issueYear = cert.issue_date ? parseInt(cert.issue_date.split("-")[0], 10) : undefined;
-
-  const getMonth = (dateStr?: string) =>
-    dateStr ? String(parseInt(dateStr.split("-")[1] ?? "0", 10)) : "";
-  const getYear = (dateStr?: string) => dateStr?.split("-")[0] ?? "";
-  const combineDate = (m: string, y: string) => {
-    if (!y) return "";
-    const mm = m ? String(m).padStart(2, "0") : "00";
-    return `${y}-${mm}`;
+  const getParts = (dateStr?: string) => {
+    if (!dateStr) return { year: "", month: "" };
+    const [y, m] = dateStr.split("-");
+    return { year: y ?? "", month: m ?? "" };
   };
+
+  // Independent internal state so month can be selected before year
+  const [issueMonth, setIssueMonth] = React.useState(() => getParts(cert.issue_date).month);
+  const [issueYear, setIssueYear] = React.useState(() => getParts(cert.issue_date).year);
+  const [expiryMonth, setExpiryMonth] = React.useState(() => getParts(cert.expiry_date).month);
+  const [expiryYear, setExpiryYear] = React.useState(() => getParts(cert.expiry_date).year);
+
+  // Sync if cert resets externally
+  React.useEffect(() => {
+    const ip = getParts(cert.issue_date);
+    setIssueYear(ip.year); setIssueMonth(ip.month);
+  }, [cert.issue_date]);
+  React.useEffect(() => {
+    const ep = getParts(cert.expiry_date);
+    setExpiryYear(ep.year); setExpiryMonth(ep.month);
+  }, [cert.expiry_date]);
+
+  const commitIssue = (y: string, m: string) => {
+    if (y && m) onChange(cert.id, "issue_date", `${y}-${m}`);
+    else if (y) onChange(cert.id, "issue_date", y);
+    else onChange(cert.id, "issue_date", "");
+  };
+  const commitExpiry = (y: string, m: string) => {
+    if (y && m) onChange(cert.id, "expiry_date", `${y}-${m}`);
+    else if (y) onChange(cert.id, "expiry_date", y);
+    else onChange(cert.id, "expiry_date", "");
+  };
+
+  // Issue month: only up to current month when issue year = current year
+  const issueMontOptions = MONTH_OPTIONS.filter((o) => {
+    if (issueYear === String(currentYear)) return parseInt(o.value, 10) <= currentMonth;
+    return true;
+  });
+
+  // Expiry year: must be >= issue year (if set), min current year
+  const minExpiryYear = issueYear ? Math.max(parseInt(issueYear, 10), currentYear) : currentYear;
+  const expiryYearOptions = EXPIRY_YEAR_OPTIONS.filter((o) => parseInt(o.value, 10) >= minExpiryYear);
+
+  // Expiry month: when expiry year = issue year, must be after issue month
+  const expiryMonthOptions = MONTH_OPTIONS.filter((o) => {
+    if (expiryYear && issueYear && expiryYear === issueYear && issueMonth) {
+      return parseInt(o.value, 10) > parseInt(issueMonth, 10);
+    }
+    return true;
+  });
 
   return (
     <div className="flex flex-col gap-4 border border-gray-200 rounded-lg p-4">
@@ -336,22 +383,35 @@ function CertificationForm({
           <div className="flex flex-col gap-0.5 flex-1">
             <span className="text-xs text-gray-500">Month</span>
             <Select
-              options={MONTH_OPTIONS}
-              value={MONTH_OPTIONS.find((o) => o.value === getMonth(cert.issue_date)) ?? null}
-              onChange={(opt: any) => onChange(cert.id, "issue_date", combineDate(opt?.value ?? "", getYear(cert.issue_date)))}
+              options={issueMontOptions}
+              value={issueMontOptions.find((o) => o.value === issueMonth) ?? null}
+              onChange={(opt: any) => {
+                const m = opt?.value ?? "";
+                setIssueMonth(m);
+                if (issueYear) commitIssue(issueYear, m);
+              }}
               placeholder="Month"
             />
           </div>
           <div className="flex flex-col gap-0.5 flex-1">
             <span className="text-xs text-gray-500">Year</span>
             <Select
-              options={YEAR_OPTIONS}
-              value={getYear(cert.issue_date) ? { value: getYear(cert.issue_date), label: getYear(cert.issue_date) } : null}
-              onChange={(opt: any) => onChange(cert.id, "issue_date", combineDate(getMonth(cert.issue_date), opt?.value ?? ""))}
+              options={ISSUE_YEAR_OPTIONS}
+              value={issueYear ? { value: issueYear, label: issueYear } : null}
+              onChange={(opt: any) => {
+                const y = opt?.value ?? "";
+                const newMonth = (y === String(currentYear) && issueMonth && parseInt(issueMonth, 10) > currentMonth) ? "" : issueMonth;
+                setIssueYear(y);
+                setIssueMonth(newMonth);
+                commitIssue(y, newMonth);
+              }}
               placeholder="Year"
             />
           </div>
         </div>
+        {issueMonth && !issueYear && (
+          <p className="text-xs mt-0.5 text-red-500 flex items-center gap-1"><span>⊘</span> Year is required</p>
+        )}
       </div>
 
       {/* Expiration date */}
@@ -361,22 +421,35 @@ function CertificationForm({
           <div className="flex flex-col gap-0.5 flex-1">
             <span className="text-xs text-gray-500">Month</span>
             <Select
-              options={MONTH_OPTIONS}
-              value={MONTH_OPTIONS.find((o) => o.value === getMonth(cert.expiry_date)) ?? null}
-              onChange={(opt: any) => onChange(cert.id, "expiry_date", combineDate(opt?.value ?? "", getYear(cert.expiry_date)))}
+              options={expiryMonthOptions}
+              value={expiryMonthOptions.find((o) => o.value === expiryMonth) ?? null}
+              onChange={(opt: any) => {
+                const m = opt?.value ?? "";
+                setExpiryMonth(m);
+                if (expiryYear) commitExpiry(expiryYear, m);
+              }}
               placeholder="Month"
             />
           </div>
           <div className="flex flex-col gap-0.5 flex-1">
             <span className="text-xs text-gray-500">Year</span>
             <Select
-              options={issueYear ? YEAR_OPTIONS.filter((o) => parseInt(o.value) >= issueYear) : YEAR_OPTIONS}
-              value={getYear(cert.expiry_date) ? { value: getYear(cert.expiry_date), label: getYear(cert.expiry_date) } : null}
-              onChange={(opt: any) => onChange(cert.id, "expiry_date", combineDate(getMonth(cert.expiry_date), opt?.value ?? ""))}
+              options={expiryYearOptions}
+              value={expiryYear ? { value: expiryYear, label: expiryYear } : null}
+              onChange={(opt: any) => {
+                const y = opt?.value ?? "";
+                const newMonth = (y === issueYear && expiryMonth && issueMonth && parseInt(expiryMonth, 10) <= parseInt(issueMonth, 10)) ? "" : expiryMonth;
+                setExpiryYear(y);
+                setExpiryMonth(newMonth);
+                commitExpiry(y, newMonth);
+              }}
               placeholder="Year"
             />
           </div>
         </div>
+        {expiryMonth && !expiryYear && (
+          <p className="text-xs mt-0.5 text-red-500 flex items-center gap-1"><span>⊘</span> Year is required</p>
+        )}
       </div>
 
       {/* Credential ID */}
@@ -547,7 +620,7 @@ export default function UserProfileExpertiseEditModal({
               className="mt-2 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
             >
               <PlusOutlined style={{ fontSize: "13px" }} />
-              Add license or certification
+              Add certification
             </button>
           </div>
 

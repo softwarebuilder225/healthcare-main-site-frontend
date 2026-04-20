@@ -13,6 +13,7 @@ import { ResearchAndPublication, UserAnswer } from "@/types/user";
 
 type ItemErrors = {
   title: string;
+  year: string;
 };
 
 type FormErrors = Record<string, ItemErrors>;
@@ -31,6 +32,7 @@ const emptyItem = (): PublicationEntry => ({
 
 const emptyItemErrors = (): ItemErrors => ({
   title: "",
+  year: "",
 });
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -69,6 +71,16 @@ function AuthorField({
   onChange: (names: string[]) => void;
 }) {
   const [show, setShow] = useState(authors.length > 0);
+  const [raw, setRaw] = useState(() => authors.join(", "));
+
+  // Sync raw when authors change externally (e.g. modal reset)
+  const prevAuthorsRef = React.useRef(authors);
+  useEffect(() => {
+    if (JSON.stringify(prevAuthorsRef.current) !== JSON.stringify(authors)) {
+      setRaw(authors.join(", "));
+      prevAuthorsRef.current = authors;
+    }
+  }, [authors]);
 
   return (
     <div className="flex flex-col gap-1">
@@ -80,12 +92,12 @@ function AuthorField({
         <TextField
           fullWidth
           placeholder="e.g. Jane Smith, John Doe"
-          value={authors.join(", ")}
-          onChange={(e) =>
-            onChange(
-              e.target.value.split(",").map((a) => a.trim()).filter(Boolean)
-            )
-          }
+          value={raw}
+          onChange={(e) => {
+            const val = e.target.value;
+            setRaw(val);
+            onChange(val.split(",").map((a) => a.trim()).filter(Boolean));
+          }}
         />
       ) : (
         <button
@@ -135,6 +147,12 @@ export default function UserProfileResearchEditModal({
   const validateItem = (item: PublicationEntry): ItemErrors => {
     const errs = emptyItemErrors();
     if (!item.title.trim()) errs.title = "Title is required";
+    if (item.year) {
+      const selected = new Date(item.year);
+      const today = new Date();
+      today.setHours(23, 59, 59, 999);
+      if (selected > today) errs.year = "Publication date cannot be in the future";
+    }
     return errs;
   };
 
@@ -198,11 +216,7 @@ export default function UserProfileResearchEditModal({
   };
 
   const handleRemoveItem = (id: string) => {
-    setItems((prev) => {
-      const next = prev.filter((item) => item.id !== id);
-      // Always keep at least one empty form
-      return next.length > 0 ? next : [emptyItem()];
-    });
+    setItems((prev) => prev.filter((item) => item.id !== id));
     setErrors((prev) => {
       const { [id]: _, ...rest } = prev;
       return rest;
@@ -214,8 +228,11 @@ export default function UserProfileResearchEditModal({
   };
 
   const hasFormChanges = () => {
-    const original = toFormItems(answers);
-    if (items.length !== original.length) return true;
+    const original = answers?.team_expertise?.personal_research_publications ?? [];
+    const originalItems = original.filter((p: any) => p.title?.trim());
+    if (items.length !== originalItems.length) return true;
+    const originalFormed = toFormItems(answers).filter((i) => i.title.trim());
+    if (items.length !== originalFormed.length) return true;
     return items.some((item, i) => {
       const orig = original[i];
       return (
@@ -235,7 +252,7 @@ export default function UserProfileResearchEditModal({
     e.preventDefault();
     const allTouched: Record<string, Record<string, boolean>> = {};
     items.forEach((item) => {
-      allTouched[item.id] = { title: true };
+      allTouched[item.id] = { title: true, year: true };
     });
     setTouched(allTouched);
     if (!validateAll(items)) return;
@@ -295,6 +312,9 @@ export default function UserProfileResearchEditModal({
     >
       <form id="research-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
+          {items.length === 0 && (
+            <p className="text-sm text-gray-400 italic">No publications added yet.</p>
+          )}
           {items.map((item, index) => {
             const itemErrors = errors[item.id] ?? emptyItemErrors();
             const itemTouched = touched[item.id] ?? {};
@@ -349,8 +369,12 @@ export default function UserProfileResearchEditModal({
                   label="Publication Date"
                   type="date"
                   fullWidth
+                  max={new Date().toISOString().split("T")[0]}
                   value={item.year ?? ""}
                   onChange={(e) => handleChange(item.id, "year", e.target.value)}
+                  onBlur={() => handleBlur(item.id, "year")}
+                  error={itemTouched.year && !!itemErrors.year}
+                  helperText={itemTouched.year ? itemErrors.year : ""}
                 />
 
                 {/* Author */}
