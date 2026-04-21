@@ -471,11 +471,35 @@ export function useStreamChat({
 
   const [items, setItems] = useState<StreamItem[]>(() => {
     const base = initialNormalized.items;
-    // When the conversation is already in-progress (second-tab scenario), append
-    // a processing indicator so the input is locked immediately on mount.
-    return initialIsProcessing
-      ? [...base, { kind: "processing" as const }]
-      : base;
+    if (initialIsProcessing) {
+      // Only mark the last agent item as actively streaming if:
+      //   1. It appears AFTER the last user message (we are in an agent turn), AND
+      //   2. It is the very last non-processing item.
+      //      This excludes cases where a generation card or other item follows a
+      //      completed agent answer (e.g. user -> done agent -> generation running).
+      //      In that scenario the agent row is finished, not streaming.
+      const lastAgentIdx = findLastIndex(base, (i) => i.kind === "agent");
+      const lastUserIdx = findLastIndex(base, (i) => i.kind === "user");
+      const lastNonProcessingIdx = findLastIndex(base, (i) => i.kind !== "processing");
+      const hasResumableBubble =
+        lastAgentIdx > lastUserIdx && lastNonProcessingIdx === lastAgentIdx;
+      const withStreaming =
+        hasResumableBubble
+          ? base.map((item, i) =>
+              i === lastAgentIdx
+                ? {
+                    kind: "agent" as const,
+                    message: {
+                      ...(item as { kind: "agent"; message: AgentMessage }).message,
+                      isStreaming: true,
+                    },
+                  }
+                : item,
+            )
+          : base;
+      return [...withStreaming, { kind: "processing" as const }];
+    }
+    return base;
   });
   const [isProcessing, setIsProcessing] = useState(
     initialIsProcessing || initialNormalized.isProcessing,
@@ -490,10 +514,43 @@ export function useStreamChat({
   // Accumulates TOOL_CALL_ARGS deltas per tool-call id
   const toolQueryBufRef = useRef(new Map<string, string>());
 
-  const updateLastAgentMessage = useCallback(
+  // ID of the agent message currently being streamed.
+  // Set by TEXT_MESSAGE_START (or the resume fallback in TEXT_MESSAGE_CONTENT).
+  // Cleared by `done` / `error`. TEXT_MESSAGE_END intentionally does NOT clear
+  // it so that a trailing `done` event can still target the right bubble.
+  //
+  // Pre-populated when a stream is already in progress on mount so that the
+  // first TEXT_MESSAGE_CONTENT delta resumes into the correct history bubble.
+  const _initialActiveAgentId = (() => {
+    if (!initialIsProcessing) return null;
+    // Mirror the same guard used in the items initializer.
+    const items = initialNormalized.items;
+    const lastAgentIdx = findLastIndex(items, (i) => i.kind === "agent");
+    const lastUserIdx = findLastIndex(items, (i) => i.kind === "user");
+    const lastNonProcessingIdx = findLastIndex(items, (i) => i.kind !== "processing");
+    if (lastAgentIdx > lastUserIdx && lastNonProcessingIdx === lastAgentIdx) {
+      return (items[lastAgentIdx] as { kind: "agent"; message: AgentMessage }).message.id;
+    }
+    return null;
+  })();
+  const activeAgentMessageIdRef = useRef<string | null>(_initialActiveAgentId);
+
+  /**
+   * Apply `updater` to the agent message identified by `activeAgentMessageIdRef`.
+   * No-ops when there is no active message, preventing stale metadata / state
+   * changes from landing on historical (already-completed) bubbles.
+   */
+  const updateActiveAgentMessage = useCallback(
     (updater: (msg: AgentMessage) => AgentMessage) => {
+      const activeId = activeAgentMessageIdRef.current;
+      if (!activeId) return;
       setItems((prev) => {
-        const idx = findLastIndex(prev, (i) => i.kind === "agent");
+        const idx = findLastIndex(
+          prev,
+          (i) =>
+            i.kind === "agent" &&
+            (i as { kind: "agent"; message: AgentMessage }).message.id === activeId,
+        );
         if (idx < 0) return prev;
         const next = [...prev];
         const item = prev[idx] as { kind: "agent"; message: AgentMessage };
@@ -789,6 +846,30 @@ export function useStreamChat({
     chatSub("TEXT_MESSAGE_START", (data) => {
       setIsProcessing(true);
       const messageId = data.messageId || `msg-${Date.now()}`;
+
+      // If this start event refers to the same bubble we already have active
+      // (e.g. backend re-sends TEXT_MESSAGE_START after a refresh that loaded
+      // partial agent history), reuse the existing bubble rather than appending
+      // a new empty one. Just ensure the ref and streaming flag are correct.
+      if (messageId === activeAgentMessageIdRef.current) {
+        setItems((prev) =>
+          prev.map((item) =>
+            item.kind === "agent" &&
+            (item as { kind: "agent"; message: AgentMessage }).message.id === messageId
+              ? {
+                  ...item,
+                  message: {
+                    ...(item as { kind: "agent"; message: AgentMessage }).message,
+                    isStreaming: true,
+                  },
+                }
+              : item,
+          ),
+        );
+        return;
+      }
+
+      activeAgentMessageIdRef.current = messageId;
       const newMsg: AgentMessage = {
         id: messageId,
         role: "agent",
@@ -796,32 +877,100 @@ export function useStreamChat({
         createdAt: new Date().toISOString(),
         isStreaming: true,
       };
-      setItems((prev) => [
-        ...prev.filter((i) => i.kind !== "processing"),
-        { kind: "agent", message: newMsg },
-      ]);
+      setItems((prev) => {
+        // Finalize any previously streaming agent message (e.g. the history bubble
+        // marked isStreaming on mount due to initialIsProcessing, or a prior turn).
+        const finalized = prev.map((item) =>
+          item.kind === "agent" &&
+          (item as { kind: "agent"; message: AgentMessage }).message.isStreaming
+            ? {
+                ...item,
+                message: {
+                  ...(item as { kind: "agent"; message: AgentMessage }).message,
+                  isStreaming: false,
+                },
+              }
+            : item,
+        );
+        return [
+          ...finalized.filter((i) => i.kind !== "processing"),
+          { kind: "agent", message: newMsg },
+        ];
+      });
     });
 
     chatSub("TEXT_MESSAGE_CONTENT", (data) => {
       const delta = data.delta || "";
       if (!delta) return;
       setIsProcessing(true);
-      updateLastAgentMessage((msg) => ({
-        ...msg,
-        content: msg.content + delta,
-      }));
+
+      // If we have no active message ID, we missed TEXT_MESSAGE_START (e.g. refresh
+      // mid-stream). Compute the resume bubble ahead of the state updater so the
+      // updater stays pure (no side-effects). Prefer data.messageId when the backend
+      // includes it so the bubble ID matches what TEXT_MESSAGE_END / done will see.
+      if (!activeAgentMessageIdRef.current) {
+        const resumeId = (data.messageId as string | undefined) || `msg-resume-${Date.now()}`;
+        activeAgentMessageIdRef.current = resumeId;
+        const resumeMsg: AgentMessage = {
+          id: resumeId,
+          role: "agent",
+          content: delta,
+          createdAt: new Date().toISOString(),
+          isStreaming: true,
+        };
+        setItems((prev) => [
+          ...prev.filter((i) => i.kind !== "processing"),
+          { kind: "agent", message: resumeMsg },
+        ]);
+        return;
+      }
+
+      // Normal path: append delta to the tracked active bubble.
+      const activeId = activeAgentMessageIdRef.current;
+      setItems((prev) => {
+        const base = prev.filter((i) => i.kind !== "processing");
+        const idx = findLastIndex(
+          base,
+          (i) =>
+            i.kind === "agent" &&
+            (i as { kind: "agent"; message: AgentMessage }).message.id === activeId,
+        );
+        if (idx < 0) return base;
+        const item = base[idx] as { kind: "agent"; message: AgentMessage };
+        const next = [...base];
+        next[idx] = {
+          kind: "agent",
+          message: { ...item.message, content: item.message.content + delta, isStreaming: true },
+        };
+        return next;
+      });
     });
 
     chatSub("TEXT_MESSAGE_END", () => {
-      updateLastAgentMessage((msg) => ({ ...msg, isStreaming: false }));
+      // Mark the active message as no longer streaming. Keep activeAgentMessageIdRef
+      // set so the `done` event (which follows TEXT_MESSAGE_END) can still target it.
+      updateActiveAgentMessage((msg) => ({ ...msg, isStreaming: false }));
     });
 
     chatSub("done", (data) => {
       finalizeAllToolCalls();
       setIsProcessing(false);
+      // Capture and clear the active ID before the state update so that no
+      // subsequent stray `done` event can mutate a historical bubble.
+      const activeId = activeAgentMessageIdRef.current;
+      activeAgentMessageIdRef.current = null;
       setItems((prev) => {
         const filtered = prev.filter((i) => i.kind !== "processing");
-        const idx = findLastIndex(filtered, (i) => i.kind === "agent");
+        // Only finalize a message when we have an explicit active ID — this
+        // prevents follow-up questions / references from landing on historical
+        // bubbles if a `done` arrives with no preceding stream on this mount.
+        if (!activeId) return filtered;
+        const idx = findLastIndex(
+          filtered,
+          (i) =>
+            i.kind === "agent" &&
+            (i as { kind: "agent"; message: AgentMessage }).message.id === activeId,
+        );
         if (idx < 0) return filtered;
         const next = [...filtered];
         const item = filtered[idx] as { kind: "agent"; message: AgentMessage };
@@ -840,6 +989,7 @@ export function useStreamChat({
     chatSub("error", () => {
       finalizeAllToolCalls();
       setIsProcessing(false);
+      activeAgentMessageIdRef.current = null;
       setItems((prev) => prev.filter((i) => i.kind !== "processing"));
     });
 
@@ -1163,7 +1313,7 @@ export function useStreamChat({
     conversationId,
     deliverableId,
     sectionId,
-    updateLastAgentMessage,
+    updateActiveAgentMessage,
     updateGenStage,
     finalizeAllToolCalls,
     ensureGenerationCard,
