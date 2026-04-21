@@ -149,6 +149,7 @@ export type PersonalInfoFormData = {
   postal_code: string;
   country: string;
   qr_code_url?: string;
+  personal_job_title?: string;
 };
 
 export interface UserQADefinition {
