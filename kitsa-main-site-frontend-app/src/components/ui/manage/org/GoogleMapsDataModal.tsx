@@ -32,7 +32,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   // Reset selections when modal opens with new data
   useEffect(() => {
     if (isOpen && data) {
-      const photos = data.photos_sample || [];
+      const photos = data.photos_sample?.photos ?? [];
       // Select first 10 photos (or all if less than 10)
       const photosToSelect = photos.slice(0, 10);
       const defaultSelection = new Set<string>(
@@ -65,7 +65,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
     );
   }
 
-  const photos = data.photos_sample || [];
+  const photos = data.photos_sample?.photos ?? [];
   const about = data.about || {};
   const aboutDetails = about.details || {};
 
@@ -223,7 +223,10 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                         `photo-${thumbnailStartIndex + index}`;
                       const isSelected = selectedPhotos.has(photoId);
                       const imageUrl =
-                        photo.photo_url_large || photo.photo_url || "";
+                        photo.photo_url_large ||
+                        photo.photo_url ||
+                        photo.video_thumbnail_url ||
+                        "";
 
                       return (
                         <div
