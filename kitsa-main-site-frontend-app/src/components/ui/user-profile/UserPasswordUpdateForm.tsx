@@ -16,6 +16,13 @@ interface UserPasswordUpdateFormProps {
   isPasswordUpdating: boolean;
   shouldShowSetPassword: boolean;
   handlePasswordFormSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  currentPassword: string;
+  setCurrentPassword: (v: string) => void;
+  newPassword: string;
+  setNewPassword: (v: string) => void;
+  confirmPassword: string;
+  setConfirmPassword: (v: string) => void;
+  allRequirementsMet: boolean;
 }
 
 function Req({ met, label }: { met: boolean; label: string }) {
@@ -35,13 +42,17 @@ export default function UserPasswordUpdateForm({
   isPasswordUpdating,
   shouldShowSetPassword,
   handlePasswordFormSubmit,
+  currentPassword,
+  setCurrentPassword,
+  newPassword,
+  setNewPassword,
+  confirmPassword,
+  setConfirmPassword,
+  allRequirementsMet,
 }: UserPasswordUpdateFormProps) {
-  const [currentPassword, setCurrentPassword] = useState("");
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
 
   const passwordLength = newPassword.length >= 8;
   const hasLowercase = /[a-z]/.test(newPassword);
@@ -49,27 +60,13 @@ export default function UserPasswordUpdateForm({
   const hasNumber = /[0-9]/.test(newPassword);
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
   const passwordsMatch = newPassword === confirmPassword && newPassword !== "";
-  const allRequirementsMet = shouldShowSetPassword
-    ? passwordLength &&
-    hasLowercase &&
-    hasUppercase &&
-    hasNumber &&
-    hasSpecial &&
-    passwordsMatch
-    : passwordLength &&
-    hasLowercase &&
-    hasUppercase &&
-    hasNumber &&
-    hasSpecial &&
-    passwordsMatch &&
-    currentPassword !== "";
 
   return (
     <ProfileCard>
-      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center">
+      <h3 className="flex text-sm px-6 pt-5 pb-4 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center border-b border-gray-100">
         {shouldShowSetPassword ? "Set Password" : "Change Password"}
       </h3>
-      <div className="px-5">
+      <div className="px-6 py-5">
         {shouldShowSetPassword && (
           <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <p className="text-sm text-blue-800">
@@ -172,7 +169,7 @@ export default function UserPasswordUpdateForm({
               </div>
             </div>
           </div>
-          <div className="flex justify-end mt-4 sm:mt-6">
+          <div className="flex justify-end mt-5 sm:mt-6">
             <Button
               title={shouldShowSetPassword ? "Set Password" : "Update Password"}
               variant="secondary"
