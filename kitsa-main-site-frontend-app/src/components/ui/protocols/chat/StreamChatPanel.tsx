@@ -26,6 +26,8 @@ export interface StreamChatPanelProps {
 
   // ── Initial data (from REST API load) ───────────────────────────────────────
   initialMessages?: InitialMessage[];
+  initialHasMore?: boolean;
+  initialOldestTimestamp?: string | null;
   /**
    * Pass `true` when the REST API returns `chat_status: "in_progress"` so the
    * input is locked on mount (handles the second-tab scenario where a stream is
@@ -118,6 +120,8 @@ function StreamChatPanel({
   deliverableId,
   sectionId,
   initialMessages = [],
+  initialHasMore = false,
+  initialOldestTimestamp = null,
   initialIsProcessing = false,
   title,
   inputPlaceholder,
@@ -136,7 +140,16 @@ function StreamChatPanel({
   onGenerationAnswerSubmit,
   onGenerationRetry,
 }: StreamChatPanelProps) {
-  const { items, isProcessing, generationStates, sendMessage } = useStreamChat({
+  const {
+    items,
+    isProcessing,
+    generationStates,
+    hasMoreOlder,
+    isLoadingOlder,
+    olderLoadError,
+    loadOlderMessages,
+    sendMessage,
+  } = useStreamChat({
     chatAction,
     generateAction,
     pipelineEventPrefix,
@@ -144,6 +157,8 @@ function StreamChatPanel({
     deliverableId,
     sectionId,
     initialMessages,
+    initialHasMore,
+    initialOldestTimestamp,
     initialIsProcessing,
   });
 
@@ -216,6 +231,10 @@ function StreamChatPanel({
         onGenerationDownload={onGenerationDownload}
         onGenerationRetry={onGenerationRetry}
         onGenerationAnswerSubmit={handleGenerationAnswerSubmit}
+        hasMoreOlder={hasMoreOlder}
+        isLoadingOlder={isLoadingOlder}
+        olderLoadError={olderLoadError}
+        onLoadOlder={loadOlderMessages}
         className={`flex-1 overflow-y-auto ${listClassName}`}
       />
 

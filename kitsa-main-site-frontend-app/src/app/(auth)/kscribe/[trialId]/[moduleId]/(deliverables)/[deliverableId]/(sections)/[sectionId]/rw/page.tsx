@@ -1300,6 +1300,8 @@ export default function ResearchWorkflowPage() {
                     deliverableId={deliverableId}
                     sectionId={sectionId}
                     initialIsProcessing={currentConversation?.chat_status === "in_progress"}
+                    initialHasMore={Boolean(currentConversation?.has_more)}
+                    initialOldestTimestamp={currentConversation?.oldest_timestamp ?? null}
                     initialMessages={(messages as any[]).map(
                       (m): InitialMessage => ({
                         id: m.id,
@@ -1310,6 +1312,7 @@ export default function ResearchWorkflowPage() {
                         message_type: m.message_type,
                         turn_group_id: m.turn_group_id,
                         tool_name: m.tool_name,
+                        sequence_order: m.sequence_order,
                       })
                     )}
                     user={user}

@@ -428,10 +428,22 @@ export const enterProtocolSectionChat = async (data: any) => {
 export const getProtocolConverstion = async (
   deliverableId: number,
   conversationID: number,
+  options?: {
+    limit?: number;
+    beforeTimestamp?: string | null;
+  },
 ) => {
   try {
+    const params = new URLSearchParams();
+    if (options?.limit != null) {
+      params.set("limit", String(options.limit));
+    }
+    if (options?.beforeTimestamp) {
+      params.set("before_timestamp", options.beforeTimestamp);
+    }
+    const query = params.toString();
     const response = await apbApiClient.get(
-      `/my-trials/chat/detail/${deliverableId}/${conversationID}`,
+      `/my-trials/chat/detail/${deliverableId}/${conversationID}${query ? `?${query}` : ""}`,
     );
 
     return handleApiResponse(response, {

@@ -215,7 +215,7 @@ export const VALIDATION_PROGRESS_LABEL_MAP: Record<string, string> = {
  *  - agent_final   → { kind: "agent" }  carries `metadata`
  */
 export interface InitialMessage {
-  id: string | number;
+  id?: string | number | null;
   role: string;
   content: string;
   created_at: string;
@@ -225,8 +225,11 @@ export interface InitialMessage {
     | "agent_thinking"
     | "tool_call"
     | "tool_result"
+    | "agent_text"
     | "agent_final"
+    | "agent_error"
     | "pipeline_event";
   turn_group_id?: string | null;
   tool_name?: string | null;
+  sequence_order?: number | null;
 }
