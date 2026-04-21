@@ -454,7 +454,10 @@ export default function UserSettingsPage() {
   };
 
   const handleUpdatePassword = async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      showErrorToast("User session not found. Please refresh and try again.");
+      return;
+    }
     try {
       setIsPasswordUpdating(true);
       await changePassword({
@@ -475,7 +478,10 @@ export default function UserSettingsPage() {
   };
 
   const handleSetPassword = async () => {
-    if (!user?.id) return;
+    if (!user?.id) {
+      showErrorToast("User session not found. Please refresh and try again.");
+      return;
+    }
     try {
       setIsPasswordUpdating(true);
       await setPassword({ new_password: newPassword });
@@ -498,11 +504,14 @@ export default function UserSettingsPage() {
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
-    if (allRequirementsMet && !isPasswordUpdating) {
-      shouldShowSetPassword
-        ? await handleSetPassword()
-        : await handleUpdatePassword();
+    if (isPasswordUpdating) return;
+    if (!allRequirementsMet) {
+      showErrorToast("Please meet all password requirements before submitting.");
+      return;
     }
+    shouldShowSetPassword
+      ? await handleSetPassword()
+      : await handleUpdatePassword();
   };
 
   // ── Password requirements ─────────────────────────────────────────────────
@@ -667,6 +676,13 @@ export default function UserSettingsPage() {
             shouldShowSetPassword={shouldShowSetPassword}
             handlePasswordFormSubmit={handlePasswordFormSubmit}
             isPasswordUpdating={isPasswordUpdating}
+            currentPassword={currentPassword}
+            setCurrentPassword={setCurrentPassword}
+            newPassword={newPassword}
+            setNewPassword={setNewPassword}
+            confirmPassword={confirmPassword}
+            setConfirmPassword={setConfirmPassword}
+            allRequirementsMet={allRequirementsMet}
           />
 
           {/* Notification Preferences */}
