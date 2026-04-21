@@ -184,7 +184,7 @@ interface UserProfileExperienceEditModalProps {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const toFormItems = (answers: UserAnswer): ExperienceEntry[] => {
-  if (!answers?.team_expertise?.personal_experience?.length) return [emptyItem()];
+  if (!answers?.team_expertise?.personal_experience?.length) return [];
   return answers.team_expertise.personal_experience.map((exp: ExperienceEntry) => ({
     id: crypto.randomUUID(),
     title: exp.title || "",
