@@ -1287,11 +1287,12 @@ export default function ResearchWorkflowPage() {
               </div>
             )}
 
-            {/* Chat — Research workspace, or Full workspace when chat is active */}
-            {showChatColumn && (
-              <div
-                className={`${chatColumnWidthClass} flex flex-col overflow-hidden`}
-              >
+            {/* Chat — keep mounted across view switches to preserve in-progress stream UI */}
+            <div
+              className={`${chatColumnWidthClass} ${
+                showChatColumn ? "flex" : "hidden"
+              } flex-col overflow-hidden`}
+            >
                 {hasCoreDataForChat ? (
                   <StreamChatPanel
                     key={currentConversation?.conversation_id ?? "no-conv"}
@@ -1395,8 +1396,7 @@ export default function ResearchWorkflowPage() {
                     showLayoutControls={workspaceView === "full"}
                   />
                 )}
-              </div>
-            )}
+            </div>
 
             {/* Right panel: Approval workflow (ApprovalContent) or Direct workflow (DirectContent) */}
             {showApprovalColumn && hasRightPanel && (
