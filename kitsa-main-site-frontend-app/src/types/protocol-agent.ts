@@ -255,10 +255,16 @@ export interface KnowledgeBase {
 }
 
 export interface Message {
-  id: number;
+  id: number | null;
   role: string;
   content: string;
   created_at: string;
+  metadata?: Record<string, unknown>;
+  message_type?: string;
+  turn_group_id?: string | null;
+  tool_name?: string | null;
+  token_count?: number | null;
+  sequence_order?: number | null;
 }
 
 export interface WebsocketMessage {
@@ -275,6 +281,7 @@ export interface Conversation {
   title?: string;
   messages: Message[];
   message_count: number;
+  oldest_timestamp?: string | null;
 }
 
 export interface ConversationDetailWrapper {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef, useCallback, useLayoutEffect } from "react";
 import type { GenerationStateMap, StreamItem } from "./StreamTypes";
 import StreamAgentBubble from "@/components/ui/protocols/chat/StreamAgentBubble";
 import StreamUserBubble from "@/components/ui/protocols/chat/StreamUserBubble";
@@ -18,6 +18,10 @@ interface Props {
     answers: Record<string, string>,
     mode: "free_text" | "confirm_reject"
   ) => void;
+  hasMoreOlder?: boolean;
+  isLoadingOlder?: boolean;
+  olderLoadError?: string | null;
+  onLoadOlder?: () => void | Promise<void>;
   className?: string;
 }
 
@@ -27,6 +31,7 @@ interface Props {
  */
 // How many pixels from the bottom counts as "at the bottom"
 const SCROLL_THRESHOLD = 80;
+const LOAD_OLDER_THRESHOLD = 160;
 
 export function StreamMessageList({
   items,
@@ -36,9 +41,14 @@ export function StreamMessageList({
   onGenerationDownload,
   onGenerationRetry,
   onGenerationAnswerSubmit,
+  hasMoreOlder = false,
+  isLoadingOlder = false,
+  olderLoadError = null,
+  onLoadOlder,
   className = "",
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const preserveScrollHeightRef = useRef<number | null>(null);
   // true  → user is near the bottom → auto-scroll is active
   // false → user has scrolled up    → auto-scroll is paused
   const isAtBottomRef = useRef(true);
@@ -56,13 +66,45 @@ export function StreamMessageList({
       el.scrollHeight - el.scrollTop - el.clientHeight <= SCROLL_THRESHOLD;
   }, []);
 
-  // Re-enable auto-scroll when the user scrolls back to the bottom
+  const maybeLoadOlder = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || !onLoadOlder || !hasMoreOlder || isLoadingOlder) return;
+    if (el.scrollTop > LOAD_OLDER_THRESHOLD) return;
+
+    preserveScrollHeightRef.current = el.scrollHeight;
+    void onLoadOlder();
+  }, [hasMoreOlder, isLoadingOlder, onLoadOlder]);
+
+  const handleScroll = useCallback(() => {
+    checkIfAtBottom();
+    maybeLoadOlder();
+  }, [checkIfAtBottom, maybeLoadOlder]);
+
+  // Re-enable auto-scroll when the user scrolls back to the bottom; load older
+  // pages when they approach the top.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    el.addEventListener("scroll", checkIfAtBottom, { passive: true });
-    return () => el.removeEventListener("scroll", checkIfAtBottom);
-  }, [checkIfAtBottom]);
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [handleScroll]);
+
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    const previousHeight = preserveScrollHeightRef.current;
+    if (!el || previousHeight == null) return;
+
+    const heightDelta = el.scrollHeight - previousHeight;
+    el.scrollTop += heightDelta;
+    preserveScrollHeightRef.current = null;
+    checkIfAtBottom();
+  }, [items.length, checkIfAtBottom]);
+
+  useEffect(() => {
+    if (!isLoadingOlder) {
+      preserveScrollHeightRef.current = null;
+    }
+  }, [isLoadingOlder]);
 
   // Scroll to bottom only when already pinned there
   useEffect(() => {
@@ -90,6 +132,30 @@ export function StreamMessageList({
     // scrolls rather than expanding the flex item beyond the container height.
     <div ref={scrollRef} className={`min-h-0 ${className}`}>
       <div className="flex flex-col px-4 py-4 min-h-full">
+        {(hasMoreOlder || isLoadingOlder || olderLoadError) && hasContent && (
+          <div className="flex justify-center pb-3">
+            {olderLoadError ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const el = scrollRef.current;
+                  preserveScrollHeightRef.current = el?.scrollHeight ?? null;
+                  void onLoadOlder?.();
+                }}
+                className="text-xs text-red-600 hover:text-red-700"
+              >
+                Retry earlier messages
+              </button>
+            ) : (
+              <div
+                className={`h-5 w-5 rounded-full border-2 border-gray-200 border-t-gray-500 ${
+                  isLoadingOlder ? "animate-spin" : "opacity-0"
+                }`}
+                aria-hidden="true"
+              />
+            )}
+          </div>
+        )}
         {!hasContent && (
           <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
             <svg

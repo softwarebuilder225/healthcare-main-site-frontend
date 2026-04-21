@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { getProtocolConverstion } from "@/app/api/my-protocols";
 import { websocketService } from "@/services/websocket";
 import {
   CHAT_ACTION,
@@ -35,6 +36,108 @@ type NormalizedInitialState = {
   generationStates: GenerationStateMap;
   isProcessing: boolean;
 };
+
+const CHAT_STATUS_ACTION = "my_trials_deliverables_get_chat_status" as const;
+const MESSAGE_PAGE_SIZE = 50;
+
+function isVisibleHistoryMessage(message: InitialMessage): boolean {
+  return (
+    message.role === "user" ||
+    message.role === "agent" ||
+    message.message_type === "user_input" ||
+    message.message_type === "agent_text" ||
+    message.message_type === "agent_final" ||
+    message.message_type === "agent_error"
+  );
+}
+
+function getOldestVisibleTimestamp(messages: InitialMessage[] = []): string | null {
+  let oldest: string | null = null;
+  for (const message of messages) {
+    if (!message.created_at || !isVisibleHistoryMessage(message)) continue;
+    if (!oldest || Date.parse(message.created_at) < Date.parse(oldest)) {
+      oldest = message.created_at;
+    }
+  }
+  return oldest;
+}
+
+function streamItemStableKey(item: StreamItem): string {
+  switch (item.kind) {
+    case "user":
+      return `user:${item.message.id}`;
+    case "agent":
+      return `agent:${item.message.id}`;
+    case "thinking":
+      return `thinking:${item.id}`;
+    case "tool_result":
+      return `tool:${item.toolCall.id}`;
+    case "generation":
+      return `generation:${item.jobId}`;
+    case "processing":
+      return "processing";
+  }
+}
+
+function prependUniqueStreamItems(
+  olderItems: StreamItem[],
+  currentItems: StreamItem[],
+): StreamItem[] {
+  if (olderItems.length === 0) return currentItems;
+  const currentKeys = new Set(currentItems.map(streamItemStableKey));
+  const uniqueOlderItems = olderItems.filter(
+    (item) => !currentKeys.has(streamItemStableKey(item)),
+  );
+  return uniqueOlderItems.length > 0
+    ? [...uniqueOlderItems, ...currentItems]
+    : currentItems;
+}
+
+function getResumableAgentIndex(items: StreamItem[]): number {
+  const lastAgentIdx = findLastIndex(items, (i) => i.kind === "agent");
+  const lastUserIdx = findLastIndex(items, (i) => i.kind === "user");
+  const lastNonProcessingIdx = findLastIndex(
+    items,
+    (i) => i.kind !== "processing",
+  );
+  return lastAgentIdx > lastUserIdx && lastNonProcessingIdx === lastAgentIdx
+    ? lastAgentIdx
+    : -1;
+}
+
+function getResumableAgentId(items: StreamItem[], shouldResume: boolean): string | null {
+  if (!shouldResume) return null;
+  const idx = getResumableAgentIndex(items);
+  if (idx < 0) return null;
+  return (items[idx] as { kind: "agent"; message: AgentMessage }).message.id;
+}
+
+function hydrateItemsForResume(
+  items: StreamItem[],
+  shouldResume: boolean,
+): StreamItem[] {
+  if (!shouldResume) return items;
+
+  const idx = getResumableAgentIndex(items);
+  const hydrated =
+    idx >= 0
+      ? items.map((item, i) =>
+          i === idx
+            ? {
+                kind: "agent" as const,
+                message: {
+                  ...(item as { kind: "agent"; message: AgentMessage }).message,
+                  isStreaming: true,
+                },
+              }
+            : item,
+        )
+      : items;
+
+  return hydrated.some((i) => i.kind === "processing")
+    ? hydrated
+    : [...hydrated, { kind: "processing" as const }];
+}
 
 type PipelineEventBaseType =
   | "started"
@@ -352,7 +455,9 @@ function normalizeInitialMessages(
     const uid =
       m.id != null
         ? String(m.id)
-        : `${m.turn_group_id ?? "ng"}-${m.message_type ?? "msg"}-${i}`;
+        : `${m.turn_group_id ?? "ng"}-${m.message_type ?? "msg"}-${
+            m.sequence_order ?? i
+          }`;
 
     // ── Pipeline generation events ───────────────────────────────────────────
     if (m.message_type === "pipeline_event") {
@@ -401,8 +506,13 @@ function normalizeInitialMessages(
       continue;
     }
 
-    // ── Agent final / legacy agent row ────────────────────────────────────────
-    if (m.message_type === "agent_final" || m.role === "agent") {
+    // ── Agent text (intermediate segment) / final / error / legacy agent row ──
+    if (
+      m.message_type === "agent_text" ||
+      m.message_type === "agent_final" ||
+      m.message_type === "agent_error" ||
+      m.role === "agent"
+    ) {
       result.push({
         kind: "agent",
         message: {
@@ -432,6 +542,424 @@ function normalizeInitialMessages(
   };
 }
 
+// ─── Replay buffered stream events on top of a snapshot ─────────────────────
+
+/**
+ * Replays a list of raw AG-UI stream events (from the backend's
+ * `stream_events` buffer) on top of an existing `StreamItem[]` array.
+ *
+ * This is used on page refresh when the backend sends a
+ * `conversation_history` snapshot. The backend buffer currently contains the
+ * raw in-flight event stream, including events that may already have been
+ * materialized into Redis messages. This helper therefore treats the replay as
+ * idempotent: cached thinking/tool/text blocks are consumed first, and only the
+ * unfinished tail is appended to the UI.
+ */
+function replayStreamEvents(
+  base: StreamItem[],
+  events: any[],
+): StreamItem[] {
+  let result = [...base];
+  let activeAgentId: string | null = getResumableAgentId(result, true);
+  let pendingTextMessageId: string | null = null;
+  let thinkingText = "";
+  const toolQueryMap = new Map<string, string>();
+  const skippedToolIds = new Set<string>();
+
+  const lastUserIdx = findLastIndex(result, (i) => i.kind === "user");
+  const replayBase = result.slice(lastUserIdx + 1);
+  let cachedThinkingBlocksToSkip = replayBase.filter(
+    (i) => i.kind === "thinking" && !(i as any).isStreaming,
+  ).length;
+  let cachedToolResultsToSkip = replayBase.filter(
+    (i) => i.kind === "tool_result" && (i as any).toolCall?.isComplete,
+  ).length;
+  let cachedTextRemaining = replayBase
+    .filter((i) => i.kind === "agent")
+    .map((i) => (i as { kind: "agent"; message: AgentMessage }).message.content)
+    .join("");
+
+  const consumeCachedText = (delta: string): string => {
+    if (!cachedTextRemaining || !delta) return delta;
+
+    if (cachedTextRemaining.startsWith(delta)) {
+      cachedTextRemaining = cachedTextRemaining.slice(delta.length);
+      return "";
+    }
+
+    if (delta.startsWith(cachedTextRemaining)) {
+      const remainingDelta = delta.slice(cachedTextRemaining.length);
+      cachedTextRemaining = "";
+      return remainingDelta;
+    }
+
+    let prefixLength = 0;
+    const max = Math.min(cachedTextRemaining.length, delta.length);
+    while (
+      prefixLength < max &&
+      cachedTextRemaining[prefixLength] === delta[prefixLength]
+    ) {
+      prefixLength += 1;
+    }
+
+    if (prefixLength > 0) {
+      cachedTextRemaining = cachedTextRemaining.slice(prefixLength);
+      const remainingDelta = delta.slice(prefixLength);
+      return cachedTextRemaining ? "" : remainingDelta;
+    }
+
+    return delta;
+  };
+
+  for (const ev of events) {
+    const type = ev.type as string | undefined;
+    if (!type) continue;
+
+    switch (type) {
+      // ── Status ─────────────────────────────────────────────────────────────
+      case "status": {
+        if (ev.message === "processing") {
+          if (!result.some((i) => i.kind === "processing")) {
+            result = [...result, { kind: "processing" as const }];
+          }
+        } else if (ev.message === "complete") {
+          result = result.filter((i) => i.kind !== "processing");
+        }
+        break;
+      }
+
+      // ── Thinking ───────────────────────────────────────────────────────────
+      case "THINKING_TEXT_MESSAGE_CONTENT":
+      case "REASONING_MESSAGE_CONTENT": {
+        const delta = ev.delta || "";
+        if (!delta) break;
+        if (cachedThinkingBlocksToSkip > 0) break;
+        thinkingText += delta;
+        const idx = findLastIndex(
+          result,
+          (i) => i.kind === "thinking" && (i as any).isStreaming,
+        );
+        if (idx >= 0) {
+          result = result.map((item, i) =>
+            i === idx
+              ? { ...(item as any), content: thinkingText }
+              : item,
+          );
+        } else {
+          result = [
+            ...result.filter((i) => i.kind !== "processing"),
+            {
+              kind: "thinking" as const,
+              id: `think-replay-${Date.now()}`,
+              content: thinkingText,
+              isStreaming: true,
+            },
+          ];
+        }
+        break;
+      }
+
+      case "THINKING_END":
+      case "REASONING_END": {
+        if (cachedThinkingBlocksToSkip > 0) {
+          cachedThinkingBlocksToSkip -= 1;
+          thinkingText = "";
+          break;
+        }
+        thinkingText = "";
+        const idx = findLastIndex(
+          result,
+          (i) => i.kind === "thinking" && (i as any).isStreaming,
+        );
+        if (idx >= 0) {
+          result = result.map((item, i) =>
+            i === idx ? { ...(item as any), isStreaming: false } : item,
+          );
+        }
+        break;
+      }
+
+      // ── Tool calls ──────────────────────────────────────────────────────────
+      case "TOOL_CALL_START": {
+        const tcId = ev.toolCallId as string | undefined;
+        if (!tcId) break;
+        if (cachedToolResultsToSkip > 0) {
+          skippedToolIds.add(tcId);
+          break;
+        }
+        toolQueryMap.set(tcId, "");
+        result = [
+          ...result.filter((i) => i.kind !== "processing"),
+          {
+            kind: "tool_result" as const,
+            toolCall: {
+              id: tcId,
+              name: ev.toolCallName || "",
+              displayName: ev.toolCallDisplayName,
+              query: "",
+              isComplete: false,
+            },
+          },
+        ];
+        break;
+      }
+
+      case "TOOL_CALL_ARGS": {
+        const tcId = ev.toolCallId as string | undefined;
+        if (!tcId) break;
+        if (skippedToolIds.has(tcId)) break;
+        const prevQ = toolQueryMap.get(tcId) || "";
+        const nextQ = prevQ + (ev.delta || "");
+        toolQueryMap.set(tcId, nextQ);
+        const idx = findLastIndex(
+          result,
+          (i) =>
+            i.kind === "tool_result" && (i as any).toolCall.id === tcId,
+        );
+        if (idx >= 0) {
+          result = result.map((item, i) =>
+            i === idx
+              ? {
+                  ...(item as any),
+                  toolCall: { ...(item as any).toolCall, query: nextQ },
+                }
+              : item,
+          );
+        }
+        break;
+      }
+
+      case "TOOL_CALL_RESULT": {
+        const tcId = ev.toolCallId as string | undefined;
+        if (!tcId) break;
+        if (skippedToolIds.delete(tcId)) {
+          cachedToolResultsToSkip = Math.max(0, cachedToolResultsToSkip - 1);
+          break;
+        }
+        if (cachedToolResultsToSkip > 0) {
+          cachedToolResultsToSkip -= 1;
+          break;
+        }
+        const query = toolQueryMap.get(tcId) || "";
+        const idx = findLastIndex(
+          result,
+          (i) =>
+            i.kind === "tool_result" && (i as any).toolCall.id === tcId,
+        );
+        if (idx >= 0) {
+          result = result.map((item, i) =>
+            i === idx
+              ? {
+                  ...(item as any),
+                  toolCall: {
+                    ...(item as any).toolCall,
+                    query,
+                    result: ev.content,
+                    isComplete: true,
+                  },
+                }
+              : item,
+          );
+        }
+        break;
+      }
+
+      // ── Text message ────────────────────────────────────────────────────────
+      case "TEXT_MESSAGE_START": {
+        const msgId = ev.messageId || `msg-${Date.now()}`;
+        pendingTextMessageId = msgId;
+        if (cachedTextRemaining) break;
+        // If this start event refers to the bubble we already have active,
+        // just mark it streaming and carry on.
+        if (msgId === activeAgentId) {
+          result = result.map((item) =>
+            item.kind === "agent" && (item as any).message.id === msgId
+              ? {
+                  ...item,
+                  message: {
+                    ...(item as any).message,
+                    isStreaming: true,
+                  },
+                }
+              : item,
+          );
+          break;
+        }
+        activeAgentId = msgId;
+        result = [
+          ...result
+            .filter((i) => i.kind !== "processing")
+            .map((item) =>
+              item.kind === "agent" && (item as any).message.isStreaming
+                ? {
+                    ...item,
+                    message: {
+                      ...(item as any).message,
+                      isStreaming: false,
+                    },
+                  }
+                : item,
+            ),
+          {
+            kind: "agent" as const,
+            message: {
+              id: msgId,
+              role: "agent",
+              content: "",
+              createdAt: new Date().toISOString(),
+              isStreaming: true,
+            },
+          },
+        ];
+        break;
+      }
+
+      case "TEXT_MESSAGE_CONTENT": {
+        const delta = consumeCachedText(ev.delta || "");
+        if (!delta) break;
+        const contentMsgId = ev.messageId as string | undefined;
+
+        if (!activeAgentId) {
+          // Missed TEXT_MESSAGE_START — resume into or create the correct bubble.
+          const resumeId =
+            contentMsgId || pendingTextMessageId || `msg-resume-${Date.now()}`;
+          activeAgentId = resumeId;
+          result = [
+            ...result.filter((i) => i.kind !== "processing"),
+            {
+              kind: "agent" as const,
+              message: {
+                id: resumeId,
+                role: "agent",
+                content: delta,
+                createdAt: new Date().toISOString(),
+                isStreaming: true,
+              },
+            },
+          ];
+          break;
+        }
+
+        // Mid-stream bubble transition: a delta for a different message arrived
+        // without a preceding TEXT_MESSAGE_START. Finalize the old bubble and
+        // open a new one — mirrors the guard in the live TEXT_MESSAGE_START handler.
+        if (contentMsgId && contentMsgId !== activeAgentId) {
+          activeAgentId = contentMsgId;
+          result = [
+            ...result
+              .filter((i) => i.kind !== "processing")
+              .map((item) =>
+                item.kind === "agent" && (item as any).message.isStreaming
+                  ? {
+                      ...item,
+                      message: { ...(item as any).message, isStreaming: false },
+                    }
+                  : item,
+              ),
+            {
+              kind: "agent" as const,
+              message: {
+                id: contentMsgId,
+                role: "agent",
+                content: delta,
+                createdAt: new Date().toISOString(),
+                isStreaming: true,
+              },
+            },
+          ];
+          break;
+        }
+
+        // Normal path: append delta to the tracked active bubble.
+        const idx = findLastIndex(
+          result,
+          (i) =>
+            i.kind === "agent" &&
+            (i as any).message.id === activeAgentId,
+        );
+        if (idx >= 0) {
+          result = result.map((item, i) => {
+            if (i !== idx) return item;
+            const agentItem = item as { kind: "agent"; message: AgentMessage };
+            return {
+              ...agentItem,
+              message: {
+                ...agentItem.message,
+                content: agentItem.message.content + delta,
+                isStreaming: true,
+              },
+            };
+          });
+        }
+        break;
+      }
+
+      case "TEXT_MESSAGE_END": {
+        pendingTextMessageId = null;
+        if (!activeAgentId) break;
+        const idx = findLastIndex(
+          result,
+          (i) =>
+            i.kind === "agent" &&
+            (i as any).message.id === activeAgentId,
+        );
+        if (idx >= 0) {
+          result = result.map((item, i) =>
+            i === idx
+              ? {
+                  ...(item as any),
+                  message: {
+                    ...(item as any).message,
+                    isStreaming: false,
+                  },
+                }
+              : item,
+          );
+        }
+        break;
+      }
+
+      // ── Done / error ────────────────────────────────────────────────────────
+      case "done": {
+        const doneAgentId = activeAgentId;
+        activeAgentId = null;
+        pendingTextMessageId = null;
+        thinkingText = "";
+        result = result
+          .filter((i) => i.kind !== "processing")
+          .map((item) =>
+            item.kind === "agent" &&
+            ((doneAgentId &&
+              (item as { kind: "agent"; message: AgentMessage }).message.id ===
+                doneAgentId) ||
+              (item as { kind: "agent"; message: AgentMessage }).message
+                .isStreaming)
+              ? {
+                  ...item,
+                  message: {
+                    ...(item as any).message,
+                    isStreaming: false,
+                    metadata: ev.metadata,
+                  },
+                }
+              : item,
+          );
+        break;
+      }
+
+      case "error": {
+        activeAgentId = null;
+        pendingTextMessageId = null;
+        thinkingText = "";
+        result = result.filter((i) => i.kind !== "processing");
+        break;
+      }
+    }
+  }
+
+  return result;
+}
+
 // ─── Hook options ─────────────────────────────────────────────────────────────
 
 export interface UseStreamChatOptions {
@@ -445,6 +973,8 @@ export interface UseStreamChatOptions {
   deliverableId: number;
   sectionId?: number;
   initialMessages?: InitialMessage[];
+  initialHasMore?: boolean;
+  initialOldestTimestamp?: string | null;
   /**
    * Set to `true` when the REST API reports `chat_status: "in_progress"` so
    * the input is disabled immediately on mount (e.g. when the same page is
@@ -465,41 +995,17 @@ export function useStreamChat({
   deliverableId,
   sectionId,
   initialMessages = [],
+  initialHasMore = false,
+  initialOldestTimestamp = null,
   initialIsProcessing = false,
 }: UseStreamChatOptions) {
   const initialNormalized = normalizeInitialMessages(initialMessages);
+  const initialOlderCursor =
+    initialOldestTimestamp ?? getOldestVisibleTimestamp(initialMessages);
 
   const [items, setItems] = useState<StreamItem[]>(() => {
     const base = initialNormalized.items;
-    if (initialIsProcessing) {
-      // Only mark the last agent item as actively streaming if:
-      //   1. It appears AFTER the last user message (we are in an agent turn), AND
-      //   2. It is the very last non-processing item.
-      //      This excludes cases where a generation card or other item follows a
-      //      completed agent answer (e.g. user -> done agent -> generation running).
-      //      In that scenario the agent row is finished, not streaming.
-      const lastAgentIdx = findLastIndex(base, (i) => i.kind === "agent");
-      const lastUserIdx = findLastIndex(base, (i) => i.kind === "user");
-      const lastNonProcessingIdx = findLastIndex(base, (i) => i.kind !== "processing");
-      const hasResumableBubble =
-        lastAgentIdx > lastUserIdx && lastNonProcessingIdx === lastAgentIdx;
-      const withStreaming =
-        hasResumableBubble
-          ? base.map((item, i) =>
-              i === lastAgentIdx
-                ? {
-                    kind: "agent" as const,
-                    message: {
-                      ...(item as { kind: "agent"; message: AgentMessage }).message,
-                      isStreaming: true,
-                    },
-                  }
-                : item,
-            )
-          : base;
-      return [...withStreaming, { kind: "processing" as const }];
-    }
-    return base;
+    return hydrateItemsForResume(base, initialIsProcessing);
   });
   const [isProcessing, setIsProcessing] = useState(
     initialIsProcessing || initialNormalized.isProcessing,
@@ -507,6 +1013,30 @@ export function useStreamChat({
   const [generationStates, setGenerationStates] = useState<GenerationStateMap>(
     initialNormalized.generationStates,
   );
+  const [hasMoreOlder, setHasMoreOlder] = useState(initialHasMore);
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false);
+  const [olderLoadError, setOlderLoadError] = useState<string | null>(null);
+  const [oldestTimestamp, setOldestTimestamp] = useState<string | null>(
+    initialOlderCursor,
+  );
+  const isLoadingOlderRef = useRef(false);
+  // Mirrors committed items state so the conversation_history handler can
+  // compute snapshotUsable without calling setState inside a setState updater.
+  const committedItemCountRef = useRef(
+    initialNormalized.items.filter((i) => i.kind !== "processing").length,
+  );
+  const committedHasUserRef = useRef(
+    initialNormalized.items.some((i) => i.kind === "user"),
+  );
+
+  // Keep the committed-items refs in sync after every render so the
+  // conversation_history WS handler can read them without needing `prev`.
+  useLayoutEffect(() => {
+    committedItemCountRef.current = items.filter(
+      (i) => i.kind !== "processing",
+    ).length;
+    committedHasUserRef.current = items.some((i) => i.kind === "user");
+  });
 
   // ── Stream buffering refs ────────────────────────────────────────────────────
   // Accumulates REASONING_TEXT_MESSAGE_CONTENT deltas for the live thinking item
@@ -522,16 +1052,7 @@ export function useStreamChat({
   // Pre-populated when a stream is already in progress on mount so that the
   // first TEXT_MESSAGE_CONTENT delta resumes into the correct history bubble.
   const _initialActiveAgentId = (() => {
-    if (!initialIsProcessing) return null;
-    // Mirror the same guard used in the items initializer.
-    const items = initialNormalized.items;
-    const lastAgentIdx = findLastIndex(items, (i) => i.kind === "agent");
-    const lastUserIdx = findLastIndex(items, (i) => i.kind === "user");
-    const lastNonProcessingIdx = findLastIndex(items, (i) => i.kind !== "processing");
-    if (lastAgentIdx > lastUserIdx && lastNonProcessingIdx === lastAgentIdx) {
-      return (items[lastAgentIdx] as { kind: "agent"; message: AgentMessage }).message.id;
-    }
-    return null;
+    return getResumableAgentId(initialNormalized.items, initialIsProcessing);
   })();
   const activeAgentMessageIdRef = useRef<string | null>(_initialActiveAgentId);
 
@@ -663,6 +1184,94 @@ export function useStreamChat({
         handler(data);
       });
     };
+
+    const statusSub = (type: string, handler: (d: any) => void) => {
+      sub(CHAT_STATUS_ACTION, type, (data) => {
+        if (
+          conversationId !== undefined &&
+          data.conversation_id !== undefined &&
+          data.conversation_id !== conversationId
+        ) {
+          return;
+        }
+        handler(data);
+      });
+    };
+
+    statusSub("conversation_history", (data) => {
+      const messages = Array.isArray(data.messages)
+        ? (data.messages as InitialMessage[])
+        : [];
+      const normalized = normalizeInitialMessages(messages);
+      const snapshotOldestTimestamp =
+        (data.oldest_timestamp as string | undefined) ??
+        getOldestVisibleTimestamp(messages);
+      const hasBufferedStream =
+        Array.isArray(data.stream_events) && data.stream_events.length > 0;
+      const busy = hasBufferedStream || normalized.isProcessing;
+
+      thinkingBufferRef.current = "";
+      toolQueryBufRef.current.clear();
+      setOlderLoadError(null);
+
+      // Determine whether the snapshot is usable using the committed-state
+      // refs rather than inside the setItems updater, which keeps the updater
+      // pure (no nested setState calls).
+      const snapshotHasUser = normalized.items.some((i) => i.kind === "user");
+      const snapshotUsable =
+        normalized.items.length > 0 &&
+        (normalized.items.length >= committedItemCountRef.current ||
+          (snapshotHasUser && !committedHasUserRef.current));
+
+      if (snapshotUsable) {
+        setHasMoreOlder(Boolean(data.has_more));
+        setOldestTimestamp(snapshotOldestTimestamp);
+      }
+
+      setItems((prev) => {
+        let baseItems = snapshotUsable
+          ? hydrateItemsForResume(normalized.items, hasBufferedStream)
+          : prev;
+
+        // Replay buffered raw stream events on top. replayStreamEvents is
+        // idempotent because the buffer can include events that Redis already
+        // materialized into messages.
+        if (hasBufferedStream) {
+          baseItems = replayStreamEvents(baseItems, data.stream_events);
+        }
+
+        if (busy && !baseItems.some((item) => item.kind === "processing")) {
+          baseItems = [...baseItems, { kind: "processing" as const }];
+        } else if (!busy) {
+          baseItems = baseItems.filter((i) => i.kind !== "processing");
+        }
+
+        // Update the ref synchronously so the very next WS delta lands on
+        // the right bubble.
+        activeAgentMessageIdRef.current = getResumableAgentId(
+          baseItems,
+          hasBufferedStream,
+        );
+
+        return baseItems;
+      });
+
+      setGenerationStates(normalized.generationStates);
+      setIsProcessing(busy);
+    });
+
+    statusSub("conversation_status", (data) => {
+      const busy =
+        data.status === "initializing" || data.status === "in_progress";
+      setIsProcessing(busy);
+      setItems((prev) => {
+        const hasProcessing = prev.some((i) => i.kind === "processing");
+        if (busy) {
+          return hasProcessing ? prev : [...prev, { kind: "processing" }];
+        }
+        return prev.filter((i) => i.kind !== "processing");
+      });
+    });
 
     // ── Chat stream ───────────────────────────────────────────────────────────
 
@@ -1305,6 +1914,33 @@ export function useStreamChat({
       });
     }
 
+    let requestedSnapshot = false;
+    const requestConversationSnapshot = () => {
+      if (
+        requestedSnapshot ||
+        conversationId === undefined ||
+        !websocketService.isConnected
+      ) {
+        return;
+      }
+      requestedSnapshot = true;
+      websocketService.getConversationStatus(conversationId);
+    };
+
+    unsubs.push(
+      websocketService.onStateChange((state) => {
+        if (state === "open") {
+          requestConversationSnapshot();
+        } else {
+          // Reset so the snapshot is re-requested after a reconnect,
+          // allowing the client to recover any events missed during disconnection.
+          requestedSnapshot = false;
+        }
+      }),
+    );
+    websocketService.connect();
+    requestConversationSnapshot();
+
     return () => unsubs.forEach((u) => u());
   }, [
     chatAction,
@@ -1317,6 +1953,64 @@ export function useStreamChat({
     updateGenStage,
     finalizeAllToolCalls,
     ensureGenerationCard,
+  ]);
+
+  // ── Older message pagination ─────────────────────────────────────────────────
+
+  const loadOlderMessages = useCallback(async () => {
+    if (
+      !conversationId ||
+      isLoadingOlderRef.current ||
+      !hasMoreOlder ||
+      !oldestTimestamp
+    ) {
+      return;
+    }
+
+    isLoadingOlderRef.current = true;
+    setIsLoadingOlder(true);
+    setOlderLoadError(null);
+
+    try {
+      const page = await getProtocolConverstion(deliverableId, conversationId, {
+        limit: MESSAGE_PAGE_SIZE,
+        beforeTimestamp: oldestTimestamp,
+      });
+      const olderMessages = Array.isArray(page?.messages)
+        ? (page.messages as InitialMessage[])
+        : [];
+      const normalized = normalizeInitialMessages(olderMessages);
+
+      if (normalized.items.length > 0) {
+        setItems((prev) => prependUniqueStreamItems(normalized.items, prev));
+        setGenerationStates((prev) => ({
+          ...normalized.generationStates,
+          ...prev,
+        }));
+      }
+
+      const nextOldestTimestamp =
+        (page?.oldest_timestamp as string | null | undefined) ??
+        getOldestVisibleTimestamp(olderMessages);
+      if (nextOldestTimestamp) {
+        setOldestTimestamp(nextOldestTimestamp);
+      }
+      setHasMoreOlder(Boolean(page?.has_more) && olderMessages.length > 0);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to load older messages.";
+      setOlderLoadError(message);
+    } finally {
+      isLoadingOlderRef.current = false;
+      setIsLoadingOlder(false);
+    }
+  }, [
+    conversationId,
+    deliverableId,
+    hasMoreOlder,
+    oldestTimestamp,
   ]);
 
   // ── Send chat message ───────────────────────────────────────────────────────
@@ -1368,15 +2062,27 @@ export function useStreamChat({
 
   const resetMessages = useCallback((newMessages: InitialMessage[] = []) => {
     const normalized = normalizeInitialMessages(newMessages);
+    activeAgentMessageIdRef.current = null;
+    thinkingBufferRef.current = "";
+    toolQueryBufRef.current.clear();
     setItems(normalized.items);
     setGenerationStates(normalized.generationStates);
     setIsProcessing(normalized.isProcessing);
+    setHasMoreOlder(false);
+    isLoadingOlderRef.current = false;
+    setIsLoadingOlder(false);
+    setOlderLoadError(null);
+    setOldestTimestamp(getOldestVisibleTimestamp(newMessages));
   }, []);
 
   return {
     items,
     isProcessing,
     generationStates,
+    hasMoreOlder,
+    isLoadingOlder,
+    olderLoadError,
+    loadOlderMessages,
     sendMessage,
     resetMessages,
   };

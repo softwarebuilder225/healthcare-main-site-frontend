@@ -424,6 +424,7 @@ export default function KScribeValidatePage() {
         message_type: m.message_type,
         turn_group_id: m.turn_group_id,
         tool_name: m.tool_name,
+        sequence_order: m.sequence_order,
       }),
     );
     return mapped.length > 0 ? mapped : VALIDATOR_WELCOME_FALLBACK;
@@ -535,6 +536,8 @@ export default function KScribeValidatePage() {
                 sectionId={sectionId}
                 deliverableId={deliverableId}
                 initialIsProcessing={currentConversation?.chat_status === "in_progress"}
+                initialHasMore={Boolean(currentConversation?.has_more)}
+                initialOldestTimestamp={currentConversation?.oldest_timestamp ?? null}
                 initialMessages={initialMessagesForPanel}
                 user={user}
                 title={currentConversation?.title || "KScribe Validator"}
