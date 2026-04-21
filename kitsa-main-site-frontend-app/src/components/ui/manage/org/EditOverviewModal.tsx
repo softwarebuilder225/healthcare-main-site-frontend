@@ -47,6 +47,9 @@ export default function EditOverviewModal({
   isDeletingPhotos = false,
 }: EditOverviewModalProps) {
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
+  const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<string | number>>(new Set());
+  const [pendingNewFiles, setPendingNewFiles] = useState<File[]>([]);
+  const [isProcessingPhotos, setIsProcessingPhotos] = useState(false);
 
   // Initialize local form data only when modal opens
   React.useEffect(() => {
@@ -61,6 +64,8 @@ export default function EditOverviewModal({
           sectionData[question.question_id] = formData[question.question_id];
         });
       setLocalFormData(sectionData);
+      setPendingDeleteIds(new Set());
+      setPendingNewFiles([]);
     }
   }, [isOpen, questions, formData]);
 
@@ -69,12 +74,31 @@ export default function EditOverviewModal({
     setLocalFormData((prev) => ({ ...prev, [questionId]: value }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    try {
+      setIsProcessingPhotos(true);
+      // Execute staged photo deletions
+      if (pendingDeleteIds.size > 0 && onDeletePhoto) {
+        for (const id of Array.from(pendingDeleteIds)) {
+          await onDeletePhoto(id);
+        }
+        setPendingDeleteIds(new Set());
+      }
+      // Upload new files
+      if (pendingNewFiles.length > 0 && onUploadPhotos) {
+        await onUploadPhotos(pendingNewFiles);
+        setPendingNewFiles([]);
+      }
+    } finally {
+      setIsProcessingPhotos(false);
+    }
     onConfirm(localFormData);
   };
 
   const handleClose = () => {
     setLocalFormData({});
+    setPendingDeleteIds(new Set());
+    setPendingNewFiles([]);
     onClose();
   };
 
@@ -395,8 +419,8 @@ export default function EditOverviewModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit}
-            disabled={loading}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+            disabled={loading || isProcessingPhotos}
+            endIcon={(loading || isProcessingPhotos) ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       }
@@ -415,13 +439,17 @@ export default function EditOverviewModal({
       {onUploadPhotos && (
         <div className="pt-6 border-t border-gray-200">
           <PhotoManagement
-            photos={photos}
+            photos={photos.filter((p) => !pendingDeleteIds.has(p.photo_id!))}
             maxPhotos={maxPhotos}
             onUpload={onUploadPhotos}
-            onDelete={onDeletePhoto || (() => Promise.resolve())}
+            onDelete={async (photoId) => {
+              setPendingDeleteIds((prev) => new Set(prev).add(photoId));
+            }}
             onDeleteAll={onDeleteAllPhotos}
             isUploading={isUploadingPhotos}
             isDeleting={isDeletingPhotos}
+            pendingFiles={pendingNewFiles}
+            onPendingFilesChange={setPendingNewFiles}
           />
         </div>
       )}
