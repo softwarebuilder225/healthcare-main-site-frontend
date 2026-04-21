@@ -3,7 +3,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 
-import MainCard from "@/components/ui/MainCard";
+import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import SitesList from "@/components/ui/manage/org/SitesList";
 import ProfileImage from "@/components/ui/ProfileImage";
@@ -35,7 +35,6 @@ export default function OrganizationViewPage() {
     const initialize = async () => {
       try {
         setLoading(true);
-        // Fetch org info first so we can check visibility before calling other APIs
         const responseData = await getOrgInfo(String(profileId));
         if (responseData.status === "success") {
           const data = responseData.data;
@@ -45,16 +44,13 @@ export default function OrganizationViewPage() {
             return;
           }
         }
-        // Only fetch remaining data if the profile is publicly visible
         await Promise.all([
           fetchOrgPhotos(),
           fetchOrgSites(),
           fetchOrgQA(),
         ]);
       } catch (err: any) {
-        console.error(
-          err?.message || "Failed to fetch organization information."
-        );
+        console.error(err?.message || "Failed to fetch organization information.");
       } finally {
         setLoading(false);
       }
@@ -74,33 +70,24 @@ export default function OrganizationViewPage() {
           "linkedIn_page_url",
           "youtube_channel_url",
         ];
-
         const parsedGroups: Record<string, any> = {};
-
         Object.entries(responseData.data.groups).forEach(
           ([groupName, groupData]: [string, any]) => {
-            if (
-              groupName === "social_profiles" &&
-              typeof groupData === "object"
-            ) {
+            if (groupName === "social_profiles" && typeof groupData === "object") {
               const parsedSocialProfiles: Record<string, any> = {};
-              Object.entries(groupData).forEach(
-                ([questionId, value]: [string, any]) => {
-                  if (socialProfileFields.includes(questionId)) {
-                    parsedSocialProfiles[questionId] =
-                      parseSocialProfileValue(value);
-                  } else {
-                    parsedSocialProfiles[questionId] = value;
-                  }
+              Object.entries(groupData).forEach(([questionId, value]: [string, any]) => {
+                if (socialProfileFields.includes(questionId)) {
+                  parsedSocialProfiles[questionId] = parseSocialProfileValue(value);
+                } else {
+                  parsedSocialProfiles[questionId] = value;
                 }
-              );
+              });
               parsedGroups[groupName] = parsedSocialProfiles;
             } else {
               parsedGroups[groupName] = groupData;
             }
           }
         );
-
         setQAData(parsedGroups);
       }
     } catch (error: any) {
@@ -200,19 +187,11 @@ export default function OrganizationViewPage() {
     ]
   );
 
-  const socialProfiles = useMemo(() => {
-    return qaData?.social_profiles || {};
-  }, [qaData]);
+  const socialProfiles = useMemo(() => qaData?.social_profiles || {}, [qaData]);
 
-  // Check if there's any about content to show
   const hasAboutContent = useMemo(() => {
-    // Check if there's overview text (same logic as OverviewCard)
     const hasOverviewText = qaData?.basic_information?.org_overview;
-
-    // Check if there are photos
     const hasPhotos = orgPhotos && orgPhotos.length > 0;
-
-    // Check if there are key contacts
     const hasKeyContacts =
       primaryContact?.name ||
       primaryContact?.role ||
@@ -222,11 +201,9 @@ export default function OrganizationViewPage() {
       secondaryContact?.role ||
       secondaryContact?.email ||
       secondaryContact?.phone;
-
     return hasOverviewText || hasPhotos || hasKeyContacts;
   }, [qaData, orgPhotos, primaryContact, secondaryContact]);
 
-  // Update active tab if about content is not available but sites are
   useEffect(() => {
     if (!hasAboutContent && orgSites.length > 0 && activeTab === "about") {
       setActiveTab("sites");
@@ -243,28 +220,32 @@ export default function OrganizationViewPage() {
 
   if (isPrivate) {
     return (
-      <div className="w-full flex flex-col items-center justify-center py-24 gap-4">
-        <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
-          <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+      <div className="w-full flex items-center justify-center py-20 px-4">
+        <div className="w-full max-w-md bg-white border border-[#c8d0de] rounded-2xl shadow-md flex flex-col items-center gap-4 px-8 py-12 text-center">
+          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+            <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-gray-800 mb-1">Private Organization</h2>
+            <p className="text-sm text-gray-500 leading-relaxed">
+              This organization&apos;s profile is not publicly visible.
+            </p>
+          </div>
+          <div className="w-full border-t border-gray-100 pt-4">
+            <button
+              onClick={() => router.back()}
+              className="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+            >
+              <Icon icon="tabler:arrow-left" className="w-4 h-4" />
+              Go back
+            </button>
+          </div>
         </div>
-        <h2 className="text-xl font-semibold text-gray-700">Private Organization</h2>
-        <p className="text-sm text-gray-500">
-          This organization&apos;s profile is not publicly visible.
-        </p>
-        <button
-          onClick={() => router.back()}
-          className="mt-2 inline-flex items-center gap-2 text-sm text-blue-600 hover:underline"
-        >
-          <Icon icon="tabler:arrow-left" className="w-4 h-4" />
-          Go back
-        </button>
       </div>
     );
   }
 
-  if (!orgDetails) {
-    return null;
-  }
+  if (!orgDetails) return null;
 
   const isVerified = orgDetails?.is_verified;
   const isAIEnabled = orgDetails?.is_ehr_connected;
@@ -280,61 +261,71 @@ export default function OrganizationViewPage() {
     }
   };
 
+  const orgInitials = getInitials(orgDetails?.name || "");
+  const logoSrc =
+    orgDetails?.profile_photo_medium_url ||
+    orgDetails?.profile_photo_thumbnail_url ||
+    orgDetails?.logo_url;
+
+  // Normalize contacts to arrays
+  const normalizeContact = (raw: any): any[] => {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === "object") {
+      const numericKeys = Object.keys(raw).filter((k) => /^\d+$/.test(k));
+      if (numericKeys.length > 0) {
+        return numericKeys.sort((a, b) => Number(a) - Number(b)).map((k) => raw[k]);
+      }
+      if (raw.name || raw.role || raw.email || raw.phone) return [raw];
+    }
+    return [];
+  };
+
+  const primaryContacts = normalizeContact(contactInfo?.primary_contact_info);
+  const secondaryContacts = normalizeContact(contactInfo?.secondary_contact_info);
+
+  const hasKeyContacts =
+    primaryContacts.some((c: any) => c.name || c.role) ||
+    secondaryContacts.some((c: any) => c.name || c.role);
+
   return (
-    <div className="w-full">
+    <div className="w-full max-w-5xl mx-auto pt-6 pb-12 px-4 sm:px-6">
+      {/* Share button */}
       <div className="flex items-center justify-end mb-4">
         <button
           onClick={handleShare}
-          className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors"
         >
-          <Icon
-            icon="tabler:share"
-            style={{ fontSize: "12px", color: "#4A5565" }}
-          />
-          <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
-            Share
-          </span>
+          <Icon icon="tabler:share" className="w-4 h-4" />
+          Share
         </button>
       </div>
-      <MainCard
-        className="p-6 mb-6"
-        border={true}
-        boxShadow={true}
-        rounded="rounded-lg"
-      >
-        <div className="flex flex-col md:flex-row gap-6">
-          <div className="flex-shrink-0">
-            {orgDetails?.profile_photo_medium_url ||
-              orgDetails?.profile_photo_thumbnail_url ||
-              orgDetails?.logo_url ? (
-              <div className="w-24 h-24 rounded-lg overflow-hidden">
+
+      {/* ── Header card ── */}
+      <ProfileCard className="px-5 pt-5 pb-4 mb-5">
+        <div className="flex items-start gap-[18px]">
+          {/* Org logo */}
+          <div className="relative flex-shrink-0">
+            {logoSrc ? (
+              <div className="w-20 h-20 rounded-xl overflow-hidden">
                 <ProfileImage
-                  src={
-                    orgDetails?.profile_photo_medium_url ||
-                    orgDetails?.profile_photo_thumbnail_url ||
-                    orgDetails?.logo_url ||
-                    "/images/profile.png"
-                  }
+                  src={logoSrc}
                   fallbackSrc="/images/profile.png"
                   alt={orgDetails?.name || "Organization"}
                   className="w-full h-full object-cover"
                 />
               </div>
             ) : (
-              <div
-                className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center shadow-md`}
-              >
-                <span className="text-2xl font-display font-bold text-[#1677FF]">
-                  {getInitials(orgDetails?.name || "")}
-                </span>
+              <div className="w-20 h-20 rounded-xl bg-[#133882] flex items-center justify-center text-white text-[26px] font-bold select-none">
+                {orgInitials}
               </div>
             )}
           </div>
 
+          {/* Header info */}
           <SiteInfoHeader
             orgName={orgDetails?.name || ""}
             profileId={String(profileId)}
-            orgUqId={orgDetails?.org_uq_id || ""}
             qrCodeUrl={orgDetails?.qr_code_url}
             locationLine={locationLine}
             phone={contactInfo?.phone}
@@ -345,18 +336,17 @@ export default function OrganizationViewPage() {
             isAIEnabled={isAIEnabled}
           />
         </div>
-      </MainCard>
+      </ProfileCard>
 
-      {/* Tabs */}
+      {/* ── Tabs ── */}
       {(hasAboutContent || orgSites.length > 0) && (
         <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
           {hasAboutContent && (
             <button
               onClick={() => setActiveTab("about")}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about"
-                ? "text-gray-900 bg-gray-100"
-                : "text-gray-500"
-                }`}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                activeTab === "about" ? "text-gray-900 bg-gray-100" : "text-gray-500"
+              }`}
             >
               About
             </button>
@@ -364,21 +354,22 @@ export default function OrganizationViewPage() {
           {orgSites.length > 0 && (
             <button
               onClick={() => setActiveTab("sites")}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites"
-                ? "text-gray-900 bg-gray-100"
-                : "text-gray-500"
-                }`}
+              className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                activeTab === "sites" ? "text-gray-900 bg-gray-100" : "text-gray-500"
+              }`}
             >
               Sites
+              <span className="text-xs bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full leading-none">
+                {orgSites.length}
+              </span>
             </button>
           )}
         </div>
       )}
 
-      {/* Tab Content */}
+      {/* ── Tab content ── */}
       {hasAboutContent && activeTab === "about" && (
-        <div className="space-y-6">
-          {/* Overview Section */}
+        <div className="flex flex-col gap-5">
           <OverviewCard
             title="Overview"
             qaData={qaData}
@@ -388,91 +379,71 @@ export default function OrganizationViewPage() {
             siteName={orgDetails?.name}
           />
 
-          {/* Key Contacts Section */}
-          {(primaryContact?.name ||
-            primaryContact?.role ||
-            primaryContact?.email ||
-            primaryContact?.phone ||
-            secondaryContact?.name ||
-            secondaryContact?.role ||
-            secondaryContact?.email ||
-            secondaryContact?.phone) && (
-              <MainCard
-                className="p-4"
-                border={true}
-                boxShadow={true}
-                rounded="rounded-lg"
-              >
-                <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
-                  <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
-                  <h2 className="text-base font-medium text-[#133882]">
-                    Key Contacts
-                  </h2>
-                </div>
-
-                <div className="space-y-4">
-                  {/* Primary Contact */}
-                  {primaryContact?.name && (
-                    <div className="flex items-start gap-4">
-                      <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                      >
-                        {getInitials(primaryContact.name)}
+          {hasKeyContacts && (
+            <ProfileCard>
+              <div className="px-[22px] pt-5 pb-1">
+                <h3 className="text-[15px] font-bold text-[#133882]">Key Contacts</h3>
+              </div>
+              <div className="px-[22px] pb-4 flex flex-col gap-[8px] mt-3">
+                {primaryContacts
+                  .filter((c: any) => c.name || c.role)
+                  .map((contact: any, index: number) => (
+                    <div
+                      key={`primary-${index}`}
+                      className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]"
+                    >
+                      <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
+                        {getInitials(contact.name || "?")}
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-medium text-gray-800">
-                            {primaryContact.name}
-                          </h3>
-                          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                            Primary
-                          </span>
-                        </div>
-                        {primaryContact.role && (
-                          <p className="text-sm text-gray-500">
-                            {primaryContact.role}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[14px] font-semibold text-[#0f1a2e]">
+                          {contact.name || "—"}
+                        </p>
+                        {contact.role && (
+                          <p className="text-[12px] text-[#6b7280] mt-[1px]">
+                            {contact.role} · Primary
                           </p>
                         )}
                       </div>
                     </div>
-                  )}
+                  ))}
 
-                  {/* Secondary Contact */}
-                  {secondaryContact?.name && (
-                    <div className="flex items-start gap-4">
-                      <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
-                      >
-                        {getInitials(secondaryContact.name)}
+                {secondaryContacts
+                  .filter((c: any) => c.name || c.role)
+                  .map((contact: any, index: number) => (
+                    <div
+                      key={`secondary-${index}`}
+                      className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]"
+                    >
+                      <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
+                        {getInitials(contact.name || "?")}
                       </div>
-                      <div className="flex-1">
-                        <h3 className="font-medium text-gray-800 mb-1">
-                          {secondaryContact.name}
-                        </h3>
-                        {secondaryContact.role && (
-                          <p className="text-sm text-gray-500">
-                            {secondaryContact.role}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[14px] font-semibold text-[#0f1a2e]">
+                          {contact.name || "—"}
+                        </p>
+                        {contact.role && (
+                          <p className="text-[12px] text-[#6b7280] mt-[1px]">
+                            {contact.role} · Secondary
                           </p>
                         )}
                       </div>
                     </div>
-                  )}
-                </div>
-              </MainCard>
-            )}
+                  ))}
+              </div>
+            </ProfileCard>
+          )}
         </div>
       )}
 
       {orgSites.length > 0 && activeTab === "sites" && (
-        <div>
-          <SitesList
-            sites={orgSites}
-            isLoading={isLoadingSites}
-            getSiteHref={(profileId) => `/s/${profileId}`}
-            linkTarget="_blank"
-            showVisibilityToggle={false}
-          />
-        </div>
+        <SitesList
+          sites={orgSites}
+          isLoading={isLoadingSites}
+          getSiteHref={(profileId) => `/s/${profileId}`}
+          linkTarget="_blank"
+          showVisibilityToggle={false}
+        />
       )}
     </div>
   );

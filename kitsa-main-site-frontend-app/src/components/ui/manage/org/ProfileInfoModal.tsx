@@ -395,7 +395,7 @@ export default function ProfileInfoModal({
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Basic Info Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
                 Basic Information
               </h3>
               <TextField
@@ -418,7 +418,7 @@ export default function ProfileInfoModal({
 
             {/* Address Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
                 Address
               </h3>
 
@@ -546,12 +546,12 @@ export default function ProfileInfoModal({
                   </div>
                   {/* Address summary */}
                   {watch("city") && watch("postal_code") && watch("country") && (
-                    <div className="bg-green-50 p-3 rounded">
+                    <div className="bg-[#f0f9ff] border border-[#bae6fd] p-3 rounded-lg">
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm text-green-800 dark:text-white">
-                          Please Verify Complete Address:
+                        <span className="text-[12px] font-semibold text-[#133882] uppercase tracking-wide">
+                          Verify Complete Address
                         </span>
-                        <span className="text-base font-medium text-green-700 dark:text-white">
+                        <span className="text-[14px] font-medium text-[#0f1a2e]">
                           {[
                             watch("address1"),
                             watch("address2"),
@@ -677,7 +677,7 @@ export default function ProfileInfoModal({
 
             {/* Contact Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
                 Contact Information
               </h3>
               <TextField
@@ -733,7 +733,7 @@ export default function ProfileInfoModal({
 
             {/* Social Profiles Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
                 Social Profiles
               </h3>
               {socialFields.map((field) => (
