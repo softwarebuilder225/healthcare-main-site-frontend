@@ -36,7 +36,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
   // Reset selections when modal opens with new data
   useEffect(() => {
     if (isOpen && data) {
-      const photos = data.photos_sample || [];
+      const photos = data.photos_sample?.photos ?? [];
       const slots = Math.max(0, maxPhotos - existingPhotos.length);
       // Select up to availableSlots photos by default
       const photosToSelect = photos.slice(0, slots);
@@ -85,7 +85,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
     );
   }
 
-  const photos = data.photos_sample || [];
+  const photos = data.photos_sample?.photos ?? [];
   const about = data.about || {};
   const aboutDetails = about.details || {};
 
@@ -215,6 +215,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                   const imageUrl =
                     googlePhoto?.photo_url_large ||
                     googlePhoto?.photo_url ||
+                    googlePhoto?.video_thumbnail_url ||
                     photo.url ||
                     photo.medium_url ||
                     photo.thumbnail_url ||
@@ -285,7 +286,10 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                   const isSelectable = isSelected || selectedPhotos.size < availableSlots;
                   const isDisabled = availableSlots === 0 || (!isSelected && !isSelectable);
                   const imageUrl =
-                    photo.photo_url_large || photo.photo_url || "";
+                    photo.photo_url_large ||
+                    photo.photo_url ||
+                    photo.video_thumbnail_url ||
+                    "";
 
                   return (
                     <div
