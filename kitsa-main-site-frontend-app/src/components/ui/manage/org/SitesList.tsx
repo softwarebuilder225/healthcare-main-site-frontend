@@ -28,6 +28,11 @@ interface Site {
   longitude?: number;
   primary_photo_url?: string;
   is_visible?: boolean;
+  organization_association?: {
+    is_public?: boolean;
+    tags?: string[];
+    notes?: string | null;
+  };
   statistics?: {
     recruiting_trials_count?: number;
     unique_sponsors_count?: number;
@@ -64,7 +69,7 @@ export default function SitesList({
   >(() => {
     const initial: Record<string, boolean> = {};
     sites.forEach((site) => {
-      initial[site.profile_id] = site.is_visible !== false;
+      initial[site.profile_id] = site.organization_association?.is_public ?? site.is_visible ?? true;
     });
     return initial;
   });
@@ -73,7 +78,7 @@ export default function SitesList({
   useEffect(() => {
     const newVisibility: Record<string, boolean> = {};
     sites.forEach((site) => {
-      newVisibility[site.profile_id] = site.is_visible !== false;
+      newVisibility[site.profile_id] = site.organization_association?.is_public ?? site.is_visible ?? true;
     });
     setSitesVisibility((prev) => ({ ...prev, ...newVisibility }));
   }, [sites]);
@@ -83,7 +88,7 @@ export default function SitesList({
 
     const siteId = site.profile_id;
     const currentVisibility =
-      sitesVisibility[siteId] ?? site.is_visible !== false;
+      sitesVisibility[siteId] ?? site.organization_association?.is_public ?? site.is_visible ?? true;
     const newVisibility = !currentVisibility;
 
     // Optimistic update
@@ -91,8 +96,8 @@ export default function SitesList({
     setTogglingSites((prev) => new Set(prev).add(siteId));
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      // Call the actual API via the prop
+      await onToggleVisibility(siteId, newVisibility);
 
       showSuccessToast(
         `Site visibility ${newVisibility ? "enabled" : "disabled"
@@ -207,18 +212,21 @@ export default function SitesList({
               {/* Visibility Toggle */}
               {showVisibilityToggle && (
                 <div
-                  className="flex-shrink-0"
-                  onClick={(e) => e.stopPropagation()}
+                  className="flex-shrink-0 flex items-center gap-2"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
                 >
                   <ToggleSwitch
                     checked={
                       sitesVisibility[site.profile_id] ??
-                      site.is_visible !== false
+                      site.organization_association?.is_public ??
+                      site.is_visible ??
+                      true
                     }
                     onChange={() => handleToggleVisibility(site)}
                     disabled={isToggling}
                     className="h-5 w-9"
                   />
+                  {isToggling && <Spin size="small" />}
                 </div>
               )}
             </a>

@@ -93,7 +93,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
           <>
             <div
               className={`w-10 h-10 rounded-full flex items-center justify-center text-[#344545] font-semibold text-sm flex-shrink-0 ${
-                activeOrganization.logo_url ? "" : "bg-blue-500"
+                activeOrganization.logo_url ? "border border-gray-200" : "bg-blue-500"
               }`}
             >
               {activeOrganization.logo_url ? (
