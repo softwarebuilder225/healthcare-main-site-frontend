@@ -7,12 +7,13 @@ import {
   PhoneOutlined,
   GlobalOutlined,
   EnvironmentOutlined,
+  DownloadOutlined,
 } from "@ant-design/icons";
-import Button from "@/components/ui/Button";
-import ContactInfo from "@/components/ui/ContactInfo";
-import SocialProfiles from "@/components/ui/manage/common/SocialProfiles";
+import { Icon } from "@iconify/react";
 import QRCodeModal from "@/components/ui/manage/common/QRCodeModal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
+import Spin from "@/components/ui/Spin";
+import { normalizeUrl, parseSocialProfileValue } from "@/utils/index";
 
 interface SiteInfoHeaderProps {
   orgName: string;
@@ -22,7 +23,6 @@ interface SiteInfoHeaderProps {
   email?: string;
   websiteUrl?: string;
   socialProfiles?: Record<string, string>;
-  // Optional props for manage version
   isManagePage?: boolean;
   viewProfileHref?: string;
   onEdit?: () => void;
@@ -30,11 +30,20 @@ interface SiteInfoHeaderProps {
   isVerified?: boolean;
   isAIEnabled?: boolean;
   qrCodeUrl?: string;
-  orgUqId?: string;
   isProfilePublic?: boolean;
   isProfilePublicToggling?: boolean;
   onToggleProfilePublic?: (value: boolean) => void;
+  onImportFromMaps?: () => void;
 }
+
+const socialConfig = [
+  { key: "facebook_page_url",     label: "Facebook",  icon: "simple-icons:facebook",  color: "#1877F2" },
+  { key: "instagram_profile_url", label: "Instagram", icon: "simple-icons:instagram", color: "#E4405F" },
+  { key: "yelp_business_page_url",label: "Yelp",      icon: "simple-icons:yelp",      color: "#FF1A1A" },
+  { key: "twitter_profile_url",   label: "Twitter",   icon: "simple-icons:twitter",   color: "#000000" },
+  { key: "linkedIn_page_url",     label: "LinkedIn",  icon: "simple-icons:linkedin",  color: "#0A66C2" },
+  { key: "youtube_channel_url",   label: "YouTube",   icon: "simple-icons:youtube",   color: "#FF0000" },
+];
 
 const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   orgName,
@@ -51,191 +60,211 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
   isVerified = false,
   isAIEnabled = false,
   qrCodeUrl,
-  orgUqId,
   isProfilePublic = true,
   isProfilePublicToggling = false,
   onToggleProfilePublic,
+  onImportFromMaps,
 }) => {
   const router = useRouter();
   const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState(false);
+
+  const activeSocials = socialConfig
+    .map((cfg) => {
+      const raw = socialProfiles[cfg.key];
+      const parsed = parseSocialProfileValue(raw);
+      if (!parsed) return null;
+      return { ...cfg, url: normalizeUrl(parsed) };
+    })
+    .filter((s): s is NonNullable<typeof s> => s !== null);
+
+  const hasContactRow = !!(phone || email || websiteUrl);
+  const hasSocials = activeSocials.length > 0;
+
   return (
-    <div className="flex-1">
-      {/* Organization Name with View Profile and Edit buttons */}
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl font-bold text-gray-800">{orgName}</h1>
-          {isManagePage && viewProfileHref && (
-            <a
-              href={viewProfileHref}
-              rel="noopener noreferrer"
-              onClick={(e) => { e.preventDefault(); router.push(viewProfileHref!); }}
-              className="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-[3px] text-xs font-normal rounded-full border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50 active:bg-gray-100 transition-all duration-500 ease-in-out"
-            >
-              View Profile
-            </a>
-          )}
-          {isManagePage && onToggleProfilePublic && (
-            <div className="flex items-center gap-1.5">
-              <ToggleSwitch
-                checked={isProfilePublic}
-                onChange={onToggleProfilePublic}
-                disabled={isProfilePublicToggling}
-                className="h-5 w-9"
-              />
-              <span className="text-xs text-gray-500">
+    <div className="flex-1 min-w-0">
+      <div className="flex items-start gap-3">
+
+        {/* ── Info column ── */}
+        <div className="flex-1 min-w-0">
+
+          {/* Org name + visibility inline */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-[22px] font-bold text-[#0f1a2e] leading-tight tracking-tight">
+              {orgName}
+            </h1>
+            {isManagePage && onToggleProfilePublic ? (
+              <>
+                {viewProfileHref && (
+                  <a
+                    href={viewProfileHref}
+                    onClick={(e) => { e.preventDefault(); router.push(viewProfileHref!); }}
+                    className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm hover:bg-gray-50 transition-colors"
+                  >
+                    View Profile
+                  </a>
+                )}
+                <ToggleSwitch
+                  checked={isProfilePublic}
+                  onChange={onToggleProfilePublic}
+                  disabled={isProfilePublicToggling}
+                  className="h-5 w-9"
+                />
+                {isProfilePublicToggling ? (
+                  <Spin size="small" />
+                ) : (
+                  <span className="text-xs text-gray-500">
+                    {isProfilePublic ? "Public" : "Private"}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                isProfilePublic ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
+              }`}>
                 {isProfilePublic ? "Public" : "Private"}
               </span>
+            )}
+          </div>
+
+          {/* Profile ID (manage only) */}
+          {isManagePage && profileId && (
+            <div className="flex items-center gap-1 mt-[3px]">
+              <span className="text-[13px] text-[#6b7280]">ID: {String(profileId)}</span>
+              {onEditProfileId && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onEditProfileId(); }}
+                  className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+                  aria-label="Edit profile ID"
+                >
+                  <EditOutlined style={{ fontSize: "11px" }} />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Location + Import from Maps inline */}
+          {locationLine && (
+            <div className="flex items-center gap-2 mt-[6px] flex-wrap">
+              <p className="text-[13px] text-[#6b7280] flex items-center gap-1">
+                <EnvironmentOutlined style={{ fontSize: "13px" }} />
+                {locationLine}
+              </p>
+              {isManagePage && onImportFromMaps && (
+                <button
+                  type="button"
+                  onClick={onImportFromMaps}
+                  className="inline-flex items-center gap-[5px] px-2.5 py-[3px] rounded-full border border-[#e5e7eb] bg-white text-[12px] font-medium text-[#6b7280] hover:bg-[#f0fdf4] hover:border-[#86efac] hover:text-[#15803d] transition-colors"
+                >
+                  <DownloadOutlined style={{ fontSize: "10px" }} />
+                  Import from Maps
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Social pills — directly after location, no gap from QR */}
+          {hasSocials && (
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              {activeSocials.map((s) => (
+                <a
+                  key={s.key}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#c7d2fe] hover:bg-[#f5f3ff] transition-colors"
+                >
+                  <Icon icon={s.icon} style={{ fontSize: "13px", color: s.color, flexShrink: 0 }} />
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          )}
+
+          {/* Contact pills */}
+          {hasContactRow && (
+            <div className={`flex flex-wrap items-center gap-2 ${
+              hasSocials ? "mt-2 pt-2 border-t border-[#f1f4f9]" : "mt-2 pt-2 border-t border-[#f1f4f9]"
+            }`}>
+              {phone && (
+                <a
+                  href={`tel:${phone}`}
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#86efac] hover:bg-[#f0fdf4] hover:text-[#15803d] transition-colors"
+                >
+                  <PhoneOutlined style={{ fontSize: "12px", color: "#16a34a" }} />
+                  {phone}
+                </a>
+              )}
+              {email && (
+                <a
+                  href={`mailto:${email}`}
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#1d4ed8] transition-colors"
+                >
+                  <MailOutlined style={{ fontSize: "12px", color: "#2563eb" }} />
+                  {email}
+                </a>
+              )}
+              {websiteUrl && (
+                <a
+                  href={websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#94a3b8] hover:bg-[#f8fafc] hover:text-[#334155] transition-colors"
+                >
+                  <GlobalOutlined style={{ fontSize: "12px", color: "#64748b" }} />
+                  {websiteUrl.replace(/^https?:\/\//, "")}
+                </a>
+              )}
             </div>
           )}
         </div>
-        {isManagePage && onEdit && (
-          <button
-            onClick={onEdit}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-            title="Edit profile information"
-          >
-            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-          </button>
-        )}
-      </div>
 
-      {isManagePage && profileId && (
-        <div className="flex items-center gap-2 mb-2">
-          <p className="text-[#3E3E3E] text-sm">
-            Profile ID: {String(profileId)}
-          </p>
-          {isManagePage && onEditProfileId && (
+        {/* ── Actions + QR column ── */}
+        <div className="flex items-start gap-2 flex-shrink-0">
+          {isManagePage && onEdit && (
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onEditProfileId();
-              }}
-              className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
-              title="Edit profile ID"
+              type="button"
+              onClick={onEdit}
+              className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors mt-1"
+              aria-label="Edit profile information"
             >
-              <EditOutlined style={{ fontSize: "14px", color: "#4A5565" }} />
+              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
             </button>
           )}
-        </div>
-      )}
 
-      {/* Location, Contact, Social Profiles and Badges/QR Code */}
-      <div className="flex items-start gap-4 pr-8">
-        {/* Left: Location, Contact, Social Profiles */}
-        <div className="flex-1">
-          {/* Location */}
-          {locationLine && (
-            <p className="text-sm text-[#3E3E3E] mb-1">
-              <EnvironmentOutlined className="text-[#3E3E3E] pr-2" />
-              {locationLine}
-            </p>
+          {!isManagePage && (isVerified || isAIEnabled) && (
+            <div className="flex items-center gap-2 mt-1">
+              {isVerified && (
+                <Image src="/images/Sites/verified_badge.svg" alt="Verified" width={40} height={40} />
+              )}
+              {isAIEnabled && (
+                <Image src="/images/Sites/ai_enabled_badge.svg" alt="AI Enabled" width={40} height={40} />
+              )}
+            </div>
           )}
 
-          {/* Contact Information */}
-          {(() => {
-            const contactItems = [
-              phone && { type: "phone", value: phone },
-              email && { type: "email", value: email },
-              websiteUrl && { type: "website", value: websiteUrl },
-            ].filter(Boolean);
-            const hasThreeItems = contactItems.length === 3;
-
-            return (
-              <>
-                {/* First line: phone and email if 3 items, otherwise all items */}
-                <div className="flex gap-2 mb-1">
-                  {phone && (
-                    <ContactInfo
-                      icon={<PhoneOutlined className="text-[#4A5565]" />}
-                      value={phone}
-                      linkType="tel"
-                      inline={true}
-                    />
-                  )}
-                  {email && (
-                    <ContactInfo
-                      icon={<MailOutlined className="text-[#4A5565]" />}
-                      value={email}
-                      linkType="mailto"
-                      inline={true}
-                    />
-                  )}
-                  {websiteUrl && !hasThreeItems && (
-                    <ContactInfo
-                      icon={<GlobalOutlined className="text-[#4A5565]" />}
-                      value={websiteUrl}
-                      linkType="url"
-                      inline={true}
-                      stripProtocol={true}
-                    />
-                  )}
-                </div>
-                {/* Second line: website only if 3 items */}
-                {hasThreeItems && websiteUrl && (
-                  <div className="flex gap-1 mb-4">
-                    <ContactInfo
-                      icon={<GlobalOutlined className="text-[#4A5565]" />}
-                      value={websiteUrl}
-                      linkType="url"
-                      inline={true}
-                      stripProtocol={true}
-                    />
-                  </div>
-                )}
-              </>
-            );
-          })()}
-
-          {/* Social Profiles */}
-          <div className="flex gap-3 items-center">
-            <SocialProfiles
-              socialProfiles={socialProfiles}
-              iconOnly={true}
-              className=""
-            />
-          </div>
-        </div>
-
-        {/* Right: Badges and QR Code */}
-        {(isVerified || isAIEnabled || qrCodeUrl) && (
-          <div className="flex flex-row gap-2 items-end flex-shrink-0">
-            {isVerified && (
-              <Image
-                src="/images/Sites/verified_badge.svg"
-                alt="Verified"
-                width={73}
-                height={73}
-              />
-            )}
-            {isAIEnabled && (
-              <Image
-                src="/images/Sites/ai_enabled_badge.svg"
-                alt="AI Enabled"
-                width={73}
-                height={73}
-              />
-            )}
-            {qrCodeUrl && (
-              <div
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setIsQRCodeModalOpen(true);
-                }}
-                className="cursor-pointer hover:opacity-80 transition-opacity"
-                title="Click to view enlarged QR code"
+          {qrCodeUrl && (
+            <div className="flex-shrink-0 flex flex-col items-center gap-1">
+              <button
+                type="button"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsQRCodeModalOpen(true); }}
+                className="cursor-pointer hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3395FF] focus-visible:ring-offset-2 rounded-lg"
+                aria-label="View QR code enlarged"
               >
                 <Image
                   src={qrCodeUrl}
                   alt="QR Code"
-                  width={73}
-                  height={73}
-                  className="rounded"
+                  width={90}
+                  height={90}
+                  className="rounded-lg border border-[#dde3ef]"
                 />
-              </div>
-            )}
-          </div>
-        )}
+              </button>
+              <span className="text-[9px] font-semibold text-[#b0bac9] uppercase tracking-wider">
+                Scan / Share
+              </span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* QR Code Modal */}

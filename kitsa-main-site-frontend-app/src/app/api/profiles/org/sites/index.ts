@@ -93,6 +93,28 @@ export const getOrgSitesList = async (data: {
   }
 };
 
+// Toggle is_public for an org-site association
+export const toggleOrgSiteIsPublic = async (data: {
+  org_id: number;
+  profile_id: string;
+  is_public: boolean;
+}) => {
+  try {
+    const response = await apiClient.patch(
+      "/profile/org/sites/association_is_public",
+      data
+    );
+    return handleApiResponse(response, {
+      defaultErrorMessage: "Failed to update site visibility",
+    });
+  } catch (error) {
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating site visibility"
+    );
+  }
+};
+
 export const getManagedSites = async (data: ManageSiteFilter = {}) => {
   try {
     await GetManagedSiteSchema.validate(data);

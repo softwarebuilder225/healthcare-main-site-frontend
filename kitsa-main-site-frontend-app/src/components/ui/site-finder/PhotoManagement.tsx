@@ -23,6 +23,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import ProfileImage from "@/components/ui/ProfileImage";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
@@ -77,18 +78,17 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-gray-200 ${
-        isDragDisabled
+      className={`relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-gray-200 ${isDragDisabled
           ? "cursor-not-allowed"
           : "cursor-grab active:cursor-grabbing"
-      }`}
+        }`}
       {...attributes}
       {...(isDragDisabled ? {} : listeners)}
     >
       <ProfileImage
         src={photo.medium_url || photo.thumbnail_url || ""}
         alt={photo.title || `Photo ${index + 1}`}
-        fallbackSrc="/images/profile.png"
+        fallbackSrc="/images/site_placeholder.png"
         className="w-full h-full object-cover"
       />
 
@@ -149,10 +149,9 @@ const AddPhotoButton: React.FC<AddPhotoButtonProps> = ({
     <label
       htmlFor="photo-upload-inline"
       className={`w-full h-full flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed text-sm transition-colors
-        ${
-          disabled
-            ? "border-gray-200 text-gray-300 cursor-not-allowed"
-            : "border-blue-300 text-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50"
+        ${disabled
+          ? "border-gray-200 text-gray-300 cursor-not-allowed"
+          : "border-blue-300 text-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50"
         }`}
     >
       <PlusOutlined style={{ fontSize: 20 }} />
@@ -344,48 +343,58 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
       )}
 
       {/* Upload confirmation modal */}
-      {showUploadModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold mb-4">Upload Photos</h3>
-            <div className="mb-4">
-              <p className="text-sm text-gray-600 mb-2">
-                Selected {selectedFiles.length} file(s)
-              </p>
-              <div className="space-y-1 max-h-40 overflow-y-auto">
-                {selectedFiles.map((file, index) => (
-                  <div key={index} className="text-sm text-gray-700">
-                    {file.name}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                title="Cancel"
-                variant="tertiary"
-                onClick={handleCancelUpload}
-                className="flex-1"
-                disabled={isUploading}
-              />
-              <Button
-                title={isUploading ? "Uploading..." : "Upload"}
-                variant="secondary"
-                onClick={handleUpload}
-                disabled={isUploading}
-                endIcon={
-                  isUploading ? (
-                    <Spin size="small" color="white" />
-                  ) : (
-                    <UploadOutlined />
-                  )
-                }
-                className="flex-1"
-              />
-            </div>
+      <Modal
+        isOpen={showUploadModal}
+        onClose={handleCancelUpload}
+        title="Upload Photos"
+        size="md"
+        disableBackdropClose={isUploading}
+        disableEscapeClose={isUploading}
+        footer={
+          <div className="flex gap-3 w-full">
+            <Button
+              title="Cancel"
+              variant="tertiary"
+              onClick={handleCancelUpload}
+              className="flex-1"
+              disabled={isUploading}
+            />
+            <Button
+              title={isUploading ? "Uploading..." : "Upload"}
+              variant="secondary"
+              onClick={handleUpload}
+              disabled={isUploading}
+              endIcon={
+                isUploading ? (
+                  <Spin size="small" color="white" />
+                ) : (
+                  <UploadOutlined />
+                )
+              }
+              className="flex-1"
+            />
           </div>
+        }
+      >
+        <div className="flex items-center gap-2.5 p-3 rounded-lg bg-blue-50 border border-blue-100">
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-blue-500 flex-shrink-0 shadow-sm">
+            <CameraOutlined style={{ fontSize: 15 }} />
+          </span>
+          <p className="text-sm text-gray-600">
+            <span className="font-semibold text-gray-800">{selectedFiles.length}</span> file{selectedFiles.length !== 1 ? "s" : ""} ready to upload
+          </p>
         </div>
-      )}
+        <div className="rounded-lg border border-gray-200 bg-gray-50 divide-y divide-gray-100 max-h-52 overflow-y-auto">
+          {selectedFiles.map((file, index) => (
+            <div key={index} className="flex items-center gap-3 px-4 py-2.5">
+              <span className="w-8 h-8 rounded-md bg-blue-100 text-blue-500 flex items-center justify-center flex-shrink-0 text-[10px] font-bold uppercase">
+                {file.name.split(".").pop()}
+              </span>
+              <span className="text-sm text-gray-700 truncate">{file.name}</span>
+            </div>
+          ))}
+        </div>
+      </Modal>
     </div>
   );
 };

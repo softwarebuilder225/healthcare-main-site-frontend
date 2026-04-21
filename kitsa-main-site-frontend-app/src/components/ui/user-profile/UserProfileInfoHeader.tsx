@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { EditOutlined, CameraOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, LinkedinOutlined, XOutlined } from "@ant-design/icons";
+import { EditOutlined, CameraOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, GlobalOutlined } from "@ant-design/icons";
+import { Icon } from "@iconify/react";
 
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
@@ -277,7 +278,7 @@ export default function UserProfileInfoHeader({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#9ca3af] hover:bg-[#f9fafb] hover:text-[#111827] transition-colors"
             >
-              <XOutlined style={{ fontSize: "12px", color: "#111827" }} />
+              <Icon icon="simple-icons:twitter" style={{ fontSize: "12px", color: "#000000", flexShrink: 0 }} />
               Twitter / X
             </a>
           )}
@@ -288,7 +289,7 @@ export default function UserProfileInfoHeader({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#0a66c2] transition-colors"
             >
-              <LinkedinOutlined style={{ fontSize: "12px", color: "#0a66c2" }} />
+              <Icon icon="simple-icons:linkedin" style={{ fontSize: "12px", color: "#0A66C2", flexShrink: 0 }} />
               LinkedIn
             </a>
           )}

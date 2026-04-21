@@ -113,24 +113,26 @@ export default function EditOverviewModal({
         return (
           <div key={question_id} className="mb-4 w-full">
             <TextField
-              label={label}
+              label={isOverviewField ? undefined : label}
               multiple={true}
-              rows={4}
+              rows={5}
               value={value || ""}
               onChange={(e) => {
                 const newValue = e.target.value;
                 if (isOverviewField && newValue.length > 2600) {
-                  return; // Prevent input beyond limit
+                  return;
                 }
                 handleLocalInputChange(question_id, newValue);
               }}
-              placeholder={`Enter ${label.toLowerCase()}`}
+              placeholder="Write a brief overview of your organization..."
               fullWidth
               maxLength={maxLength}
             />
             {isOverviewField && (
-              <div className="mt-1 text-sm text-gray-500">
-                {currentLength} / {maxLength} characters
+              <div className="mt-1 flex justify-end">
+                <span className="text-[11px] text-gray-400">
+                  {currentLength} / {maxLength}
+                </span>
               </div>
             )}
           </div>
