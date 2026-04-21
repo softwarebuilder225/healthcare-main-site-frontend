@@ -36,6 +36,7 @@ const initialErrors: FormValidationErrors = {
   state: { error: false, message: "" },
   postal_code: { error: false, message: "" },
   country: { error: false, message: "" },
+  personal_job_title: { error: false, message: "" },
 };
 
 const initialTouched: FormTouchedFields = {
@@ -53,6 +54,7 @@ const initialTouched: FormTouchedFields = {
   state: false,
   postal_code: false,
   country: false,
+  personal_job_title: false,
 };
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -158,6 +160,10 @@ export default function ProfilePersonalInfoEditModal({
             ? ""
             : "Country must be a valid 3-letter ISO code"
         );
+      case "personal_job_title":
+        if (value.length > 100)
+          return setError("Headline must be 100 characters or fewer");
+        return setError("");
       default:
         return setError("");
     }
@@ -281,6 +287,20 @@ export default function ProfilePersonalInfoEditModal({
               onBlur={() => handleBlur("name")}
               error={touched.name && errors.name.error}
               helperText={touched.name ? errors.name.message : ""}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <TextField
+              label="Headline"
+              fullWidth
+              showCounter
+              maxLength={100}
+              placeholder="Ex: Software Engineer"
+              value={formData.personal_job_title ?? ""}
+              onChange={(e) => handleChange("personal_job_title", e.target.value)}
+              onBlur={() => handleBlur("personal_job_title")}
+              error={touched.personal_job_title && errors.personal_job_title?.error}
+              helperText={touched.personal_job_title ? errors.personal_job_title?.message : ""}
             />
           </div>
           <TextField

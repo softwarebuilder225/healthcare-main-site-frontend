@@ -87,7 +87,7 @@ interface UserProfileEducationEditModalProps {
 
 const toFormItems = (answers: UserAnswer): EducationEntry[] => {
   const edus = answers?.team_expertise?.personal_education;
-  if (!edus?.length) return [emptyItem()];
+  if (!edus?.length) return [];
   return edus.map((edu) => ({
     id: crypto.randomUUID(),
     institution: edu.institution || "",
@@ -491,10 +491,7 @@ export default function UserProfileEducationEditModal({
   };
 
   const handleRemoveItem = (id: string) => {
-    setItems((prev) => {
-      const next = prev.filter((item) => item.id !== id);
-      return next.length > 0 ? next : [emptyItem()];
-    });
+    setItems((prev) => prev.filter((item) => item.id !== id));
     setErrors((prev) => { const { [id]: _, ...rest } = prev; return rest; });
     setTouched((prev) => { const { [id]: _, ...rest } = prev; return rest; });
   };
@@ -579,6 +576,9 @@ export default function UserProfileEducationEditModal({
     >
       <form id="education-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
+          {items.length === 0 && (
+            <p className="text-sm text-gray-400 italic text-center py-4">No education added yet. Click "Add education" below to get started.</p>
+          )}
           {items.map((item, index) => {
             const itemErrors = errors[item.id] ?? emptyItemErrors();
             const itemTouched = touched[item.id] ?? {};

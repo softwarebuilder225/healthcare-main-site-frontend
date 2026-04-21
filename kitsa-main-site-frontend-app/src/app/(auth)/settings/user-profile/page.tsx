@@ -275,7 +275,7 @@ export default function UserSettingsPage() {
     try {
       setIsProfileUpdating(true);
       if (user?.id) {
-        await Promise.all([
+        const saves: Promise<any>[] = [
           updateMyProfile({
             user_id: user.id,
             name: data.name,
@@ -292,7 +292,11 @@ export default function UserSettingsPage() {
             postal_code: data.postal_code || null,
             country: data.country || null,
           }),
-        ]);
+        ];
+        if (data.personal_job_title !== undefined) {
+          saves.push(handleSaveAnswers({ personal_job_title: data.personal_job_title }));
+        }
+        await Promise.all(saves);
         setProfile((prev) => ({ ...prev, ...data }));
         setEditPersonalOpen(false);
         showSuccessToast("Profile updated successfully!");
@@ -681,7 +685,7 @@ export default function UserSettingsPage() {
       <ProfilePersonalInfoEditModal
         isOpen={editPersonalOpen}
         onClose={() => setEditPersonalOpen(false)}
-        initialData={profile}
+        initialData={{ ...profile, personal_job_title: qaAnswers?.basic_information?.personal_job_title ?? "" }}
         onConfirm={handleSavePersonalInfo}
         loading={isProfileUpdating}
       />
