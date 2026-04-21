@@ -596,6 +596,8 @@ export default function KScribeGenerateDocumentPage({
                 inputPlaceholder="Ask the generation agent anything..."
                 className="h-full"
                 attachedResources={attachedResources}
+                datahubItemsForLookup={datahubResources}
+                kbItemsForLookup={kbResources}
                 onDropResource={handleDropResource}
                 onRemoveResource={handleRemoveResource}
                 onClearAttachments={() => setAttachedResources([])}

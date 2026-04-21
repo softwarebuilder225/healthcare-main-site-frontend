@@ -68,6 +68,10 @@ export interface StreamChatPanelProps {
   onRemoveResource?: (id: number, resourceType: "datahub" | "kb") => void;
   /** Called right after a message is sent — use to clear attached resources. */
   onClearAttachments?: () => void;
+  /** Full Data Hub list used to resolve attachment IDs in message history. */
+  datahubItemsForLookup?: ResourceItem[];
+  /** Full KB list used to resolve attachment IDs in message history. */
+  kbItemsForLookup?: ResourceItem[];
 
   // ── Callbacks ───────────────────────────────────────────────────────────────
   /** Called when the user clicks a follow-up question chip. Default: sends as chat message. */
@@ -135,6 +139,8 @@ function StreamChatPanel({
   onDropResource,
   onRemoveResource,
   onClearAttachments,
+  datahubItemsForLookup = [],
+  kbItemsForLookup = [],
   onFollowUpClick,
   onGenerationDownload,
   onGenerationAnswerSubmit,
@@ -227,6 +233,8 @@ function StreamChatPanel({
         items={items}
         generationStates={generationStates}
         user={user}
+        datahubItemsForLookup={datahubItemsForLookup}
+        kbItemsForLookup={kbItemsForLookup}
         onFollowUpClick={handleFollowUp}
         onGenerationDownload={onGenerationDownload}
         onGenerationRetry={onGenerationRetry}

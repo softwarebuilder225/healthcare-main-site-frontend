@@ -474,6 +474,7 @@ function normalizeInitialMessages(
           role: "user",
           content: m.content,
           createdAt: m.created_at,
+          metadata: m.metadata,
         },
       });
       continue;
@@ -2028,6 +2029,10 @@ export function useStreamChat({
         role: "user",
         content,
         createdAt: new Date().toISOString(),
+        metadata: {
+          ...(datahubIds.length > 0 && { data_hub_ids: datahubIds }),
+          ...(kbIds.length > 0 && { kb_ids: kbIds }),
+        },
       };
 
       // Optimistically add the user bubble + processing indicator immediately so
