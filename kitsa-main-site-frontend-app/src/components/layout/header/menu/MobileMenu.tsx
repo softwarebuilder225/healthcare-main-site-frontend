@@ -147,7 +147,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg w-full">
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium flex-shrink-0 ${
-                      activeOrganization.logo_url ? "" : "bg-blue-500"
+                      activeOrganization.logo_url ? "border border-gray-200" : "bg-blue-500"
                     }`}
                   >
                     {activeOrganization.logo_url ? (

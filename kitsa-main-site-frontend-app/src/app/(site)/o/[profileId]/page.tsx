@@ -16,10 +16,13 @@ import { getOrgDetailQA } from "@/app/api/profiles/org/qa";
 import { getOrgPhotos } from "@/app/api/profiles/org/photos";
 import { getOrgSitesList } from "@/app/api/profiles/org/sites";
 import { parseSocialProfileValue, getInitials } from "@/utils/index";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { getActiveOrgRole, getActiveOrgProfileId, getActiveOrgType } from "@/utils/appPermissions";
 
 export default function OrganizationViewPage() {
   const { profileId } = useParams();
   const router = useRouter();
+  const { user } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
@@ -40,8 +43,22 @@ export default function OrganizationViewPage() {
           const data = responseData.data;
           setOrgDetails(data);
           if (data.is_profile_visible === false) {
-            setIsPrivate(true);
-            return;
+            // Allow access if the logged-in user is an admin/superadmin of this org,
+            // or a Kitsa admin/superadmin
+            let canView = false;
+            if (user?.id) {
+              const activeOrgRole = getActiveOrgRole();
+              const activeOrgType = getActiveOrgType();
+              const activeOrgProfileId = getActiveOrgProfileId();
+              const isPrivilegedRole = activeOrgRole === "admin" || activeOrgRole === "superadmin";
+              const isKitsa = activeOrgType === "kitsa";
+              const isOrgMatch = activeOrgProfileId === String(profileId);
+              canView = isPrivilegedRole && (isKitsa || isOrgMatch);
+            }
+            if (!canView) {
+              setIsPrivate(true);
+              return;
+            }
           }
         }
         await Promise.all([
@@ -307,10 +324,10 @@ export default function OrganizationViewPage() {
           {/* Org logo */}
           <div className="relative flex-shrink-0">
             {logoSrc ? (
-              <div className="w-20 h-20 rounded-xl overflow-hidden">
+              <div className="w-20 h-20 rounded-xl overflow-hidden border border-gray-200">
                 <ProfileImage
                   src={logoSrc}
-                  fallbackSrc="/images/profile.png"
+                  fallbackSrc="/images/site_placeholder.png"
                   alt={orgDetails?.name || "Organization"}
                   className="w-full h-full object-cover"
                 />
@@ -334,6 +351,7 @@ export default function OrganizationViewPage() {
             socialProfiles={socialProfiles}
             isVerified={isVerified}
             isAIEnabled={isAIEnabled}
+            isProfilePublic={orgDetails?.is_profile_visible !== false}
           />
         </div>
       </ProfileCard>
@@ -344,9 +362,8 @@ export default function OrganizationViewPage() {
           {hasAboutContent && (
             <button
               onClick={() => setActiveTab("about")}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                activeTab === "about" ? "text-gray-900 bg-gray-100" : "text-gray-500"
-              }`}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about" ? "text-gray-900 bg-gray-100" : "text-gray-500"
+                }`}
             >
               About
             </button>
@@ -354,9 +371,8 @@ export default function OrganizationViewPage() {
           {orgSites.length > 0 && (
             <button
               onClick={() => setActiveTab("sites")}
-              className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                activeTab === "sites" ? "text-gray-900 bg-gray-100" : "text-gray-500"
-              }`}
+              className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites" ? "text-gray-900 bg-gray-100" : "text-gray-500"
+                }`}
             >
               Sites
               <span className="text-xs bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full leading-none">

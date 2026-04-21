@@ -94,20 +94,15 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             </h1>
             {isManagePage && onToggleProfilePublic ? (
               <>
-                {viewProfileHref &&
-                  (isProfilePublic ? (
-                    <a
-                      href={viewProfileHref}
-                      onClick={(e) => { e.preventDefault(); router.push(viewProfileHref!); }}
-                      className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm hover:bg-gray-50 transition-colors"
-                    >
-                      View Public Profile
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center px-3 py-[3px] text-xs font-medium rounded-full border border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed select-none">
-                      Profile is Private
-                    </span>
-                  ))}
+                {viewProfileHref && (
+                  <a
+                    href={viewProfileHref}
+                    onClick={(e) => { e.preventDefault(); router.push(viewProfileHref!); }}
+                    className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm hover:bg-gray-50 transition-colors"
+                  >
+                    View Profile
+                  </a>
+                )}
                 <ToggleSwitch
                   checked={isProfilePublic}
                   onChange={onToggleProfilePublic}

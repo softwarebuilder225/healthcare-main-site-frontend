@@ -53,9 +53,10 @@ import {
   deleteOrgProfilePhoto,
 } from "@/app/api/profiles/org/profile_photo";
 
-import { getOrgSitesList } from "@/app/api/profiles/org/sites";
+import { getOrgSitesList, toggleOrgSiteIsPublic } from "@/app/api/profiles/org/sites";
 
 import PhotoCropModal from "@/components/ui/profile/PhotoCropModal";
+import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 import GoogleMapsDataModal from "@/components/ui/manage/org/GoogleMapsDataModal";
 import { fetchOrgGoogleMaps } from "@/app/api/profiles/common/google_maps/fetch";
 import {
@@ -577,7 +578,7 @@ export default function ManageOrgProfilePage() {
 
       // Update preview to show placeholder
       if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
-      setLogoPreviewUrl("/images/profile.png");
+      setLogoPreviewUrl("/images/site_placeholder.png");
       setCroppedPhotoBlob(null);
       setShouldDeletePhoto(false);
 
@@ -854,7 +855,7 @@ export default function ManageOrgProfilePage() {
     [contactInfo?.secondary_contact_info]
   );
 
-  const [activeTab, setActiveTab] = useState<"about" | "sites">("about");
+  const [activeTab, setActiveTab] = useState(0);
 
   if (loading) {
     return (
@@ -899,22 +900,21 @@ export default function ManageOrgProfilePage() {
               orgDetails?.profile_photo_medium_url ||
               orgDetails?.profile_photo_thumbnail_url ||
               orgDetails?.logo_url ? (
-              <div className="w-20 h-20 rounded-xl overflow-hidden relative">
+              <div className="w-20 h-20 rounded-xl overflow-hidden relative border border-gray-200">
                 <ProfileImage
                   src={
                     logoPreviewUrl ||
                     orgDetails?.profile_photo_medium_url ||
                     orgDetails?.profile_photo_thumbnail_url ||
                     orgDetails?.logo_url ||
-                    "/images/profile.png"
+                    "/images/site_placeholder.png"
                   }
-                  fallbackSrc="/images/profile.png"
+                  fallbackSrc="/images/site_placeholder.png"
                   alt={orgDetails?.name || "Organization"}
-                  className={`w-full h-full object-cover transition-all duration-200 ${
-                    isUploadingLogo || isDeletingLogo
+                  className={`w-full h-full object-cover transition-all duration-200 ${isUploadingLogo || isDeletingLogo
                       ? "cursor-not-allowed opacity-50"
                       : "cursor-pointer"
-                  }`}
+                    }`}
                   onClick={() => {
                     if (!isUploadingLogo && !isDeletingLogo) {
                       logoFileInputRef.current?.click();
@@ -924,9 +924,8 @@ export default function ManageOrgProfilePage() {
                 <button
                   type="button"
                   aria-label="Change organization logo"
-                  className={`absolute inset-0 rounded-xl flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${
-                    isUploadingLogo || isDeletingLogo ? "cursor-not-allowed" : "cursor-pointer"
-                  }`}
+                  className={`absolute inset-0 rounded-xl flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-50 transition-opacity duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${isUploadingLogo || isDeletingLogo ? "cursor-not-allowed" : "cursor-pointer"
+                    }`}
                   onClick={() => {
                     if (!isUploadingLogo && !isDeletingLogo) {
                       logoFileInputRef.current?.click();
@@ -945,11 +944,10 @@ export default function ManageOrgProfilePage() {
                     }
                   }}
                   disabled={isUploadingLogo || isDeletingLogo}
-                  className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all duration-200 shadow-md z-10 ${
-                    isUploadingLogo || isDeletingLogo
+                  className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all duration-200 shadow-md z-10 ${isUploadingLogo || isDeletingLogo
                       ? "opacity-50 cursor-not-allowed"
                       : "opacity-90 hover:opacity-100 cursor-pointer"
-                  }`}
+                    }`}
                   title="Delete logo"
                   aria-label="Delete organization logo"
                 >
@@ -960,9 +958,8 @@ export default function ManageOrgProfilePage() {
               <button
                 type="button"
                 aria-label="Upload organization logo"
-                className={`w-20 h-20 rounded-xl bg-[#133882] flex items-center justify-center text-white text-[26px] font-bold select-none transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3395FF] focus-visible:ring-offset-2 ${
-                  isUploadingLogo || isDeletingLogo ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-                }`}
+                className={`w-20 h-20 rounded-xl bg-[#133882] flex items-center justify-center text-white text-[26px] font-bold select-none transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3395FF] focus-visible:ring-offset-2 ${isUploadingLogo || isDeletingLogo ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                  }`}
                 onClick={() => {
                   if (!isUploadingLogo && !isDeletingLogo) {
                     logoFileInputRef.current?.click();
@@ -1048,7 +1045,7 @@ export default function ManageOrgProfilePage() {
             <p className="text-sm text-secondary-500 mb-3">
               Pull your location, hours, and photos directly from your Google Maps listing.
             </p>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full">
+            <div className="flex flex-col sm:flex-row items-end gap-3 w-full">
               <div className="flex-1 w-full">
                 <TextField
                   label="Google Maps Link"
@@ -1060,19 +1057,21 @@ export default function ManageOrgProfilePage() {
                   helperText={googleMapsLinkError}
                 />
               </div>
-              <Button
-                title={"Import"}
-                variant="secondary"
-                type="button"
-                onClick={handleFetchGoogleInfo}
-                disabled={isFetchingGoogleMaps}
-                className="w-full sm:w-auto flex-shrink-0"
-                endIcon={
-                  isFetchingGoogleMaps ? (
-                    <Spin size="small" color="white" />
-                  ) : undefined
-                }
-              />
+              <div className={`w-full sm:w-auto flex-shrink-0 ${googleMapsLinkError ? "mb-[22px]" : ""}`}>
+                <Button
+                  title={"Import"}
+                  variant="secondary"
+                  type="button"
+                  onClick={handleFetchGoogleInfo}
+                  disabled={isFetchingGoogleMaps}
+                  className="w-full"
+                  endIcon={
+                    isFetchingGoogleMaps ? (
+                      <Spin size="small" color="white" />
+                    ) : undefined
+                  }
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -1086,26 +1085,22 @@ export default function ManageOrgProfilePage() {
       >
         <button
           role="tab"
-          id="tab-about"
-          aria-selected={activeTab === "about"}
-          aria-controls="tabpanel-about"
-          onClick={() => setActiveTab("about")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "about" ? "text-gray-900 bg-gray-100" : "text-gray-500"
-          }`}
+          {...a11yProps(0)}
+          aria-selected={activeTab === 0}
+          onClick={() => setActiveTab(0)}
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 0 ? "text-gray-900 bg-gray-100" : "text-gray-500"
+            }`}
         >
           About
         </button>
         {orgSites.length > 0 && (
           <button
             role="tab"
-            id="tab-sites"
-            aria-selected={activeTab === "sites"}
-            aria-controls="tabpanel-sites"
-            onClick={() => setActiveTab("sites")}
-            className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-              activeTab === "sites" ? "text-gray-900 bg-gray-100" : "text-gray-500"
-            }`}
+            {...a11yProps(1)}
+            aria-selected={activeTab === 1}
+            onClick={() => setActiveTab(1)}
+            className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 1 ? "text-gray-900 bg-gray-100" : "text-gray-500"
+              }`}
           >
             Sites
             <span className="text-xs bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full leading-none">
@@ -1116,124 +1111,109 @@ export default function ManageOrgProfilePage() {
       </div>
 
       {/* Tab Content */}
-      {activeTab === "about" && (
-        <div
-          role="tabpanel"
-          id="tabpanel-about"
-          aria-labelledby="tab-about"
-          tabIndex={0}
-          className="flex flex-col gap-5"
-        >
-          {/* Overview Section */}
-          <OverviewCard
-            title="Overview"
-            qaData={formData}
-            sitePhotos={orgPhotos}
-            latitude={addressDetails.latitude}
-            longitude={addressDetails.longitude}
-            siteName={orgDetails?.name}
-            onEdit={() => setIsOrgInfoQAModalOpen(true)}
-          />
+      <TabPanel value={activeTab} index={0} className="flex flex-col gap-5">
+        {/* Overview Section */}
+        <OverviewCard
+          title="Overview"
+          qaData={formData}
+          sitePhotos={orgPhotos}
+          latitude={addressDetails.latitude}
+          longitude={addressDetails.longitude}
+          siteName={orgDetails?.name}
+          onEdit={() => setIsOrgInfoQAModalOpen(true)}
+        />
 
-          {/* Key Contacts Section */}
-          <ProfileCard className="relative">
-            <button
-              type="button"
-              onClick={() => setIsKeyContactModalOpen(true)}
-              className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors z-10"
-              title="Edit key contacts"
-              aria-label="Edit key contacts"
-            >
-              <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-            </button>
-            <div className="px-[22px] pt-5 pb-1">
-              <h3 className="text-[15px] font-bold text-[#133882]">Key Contacts</h3>
-            </div>
-            <div className="px-[22px] pb-4 flex flex-col gap-[8px] mt-3">
-              {primaryContactsList
-                .filter((c) => c.name || c.role || c.email || c.phone)
-                .map((contact, index) => (
-                  <div key={`primary-${index}`} className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]">
-                    <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
-                      {getInitials(contact.name || "?")}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[14px] font-semibold text-[#0f1a2e] truncate">
-                        {contact.name || "—"}
-                      </p>
-                      {contact.role && (
-                        <p className="text-[12px] text-[#6b7280] mt-[1px] truncate">
-                          {contact.role} · Primary
-                        </p>
-                      )}
-                    </div>
+        {/* Key Contacts Section */}
+        <ProfileCard className="relative">
+          <button
+            type="button"
+            onClick={() => setIsKeyContactModalOpen(true)}
+            className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors z-10"
+            title="Edit key contacts"
+            aria-label="Edit key contacts"
+          >
+            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+          </button>
+          <div className="px-[22px] pt-5 pb-1">
+            <h3 className="text-[15px] font-bold text-[#133882]">Key Contacts</h3>
+          </div>
+          <div className="px-[22px] pb-4 flex flex-col gap-[8px] mt-3">
+            {primaryContactsList
+              .filter((c) => c.name || c.role || c.email || c.phone)
+              .map((contact, index) => (
+                <div key={`primary-${index}`} className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]">
+                  <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
+                    {getInitials(contact.name || "?")}
                   </div>
-                ))}
-
-              {secondaryContactsList
-                .filter((c) => c.name || c.role || c.email || c.phone)
-                .map((contact, index) => (
-                  <div key={`secondary-${index}`} className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]">
-                    <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
-                      {getInitials(contact.name || "?")}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[14px] font-semibold text-[#0f1a2e] truncate">
-                        {contact.name || "—"}
-                      </p>
-                      {contact.role && (
-                        <p className="text-[12px] text-[#6b7280] mt-[1px] truncate">
-                          {contact.role} · Secondary
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-
-              {primaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 &&
-                secondaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 && (
-                  <div className="flex flex-col items-start gap-2 py-1">
-                    <p className="text-[14px] text-[#374151]">No contacts added yet.</p>
-                    <p className="text-[13px] text-[#9ca3af]">
-                      Add a primary contact so trial coordinators and sponsors know exactly who to reach.
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[14px] font-semibold text-[#0f1a2e] truncate">
+                      {contact.name || "—"}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => setIsKeyContactModalOpen(true)}
-                      className="mt-1 text-[13px] font-medium text-[#3395FF] hover:text-[#2277cc] transition-colors"
-                    >
-                      Add your first contact →
-                    </button>
+                    {contact.role && (
+                      <p className="text-[12px] text-[#6b7280] mt-[1px] truncate">
+                        {contact.role} · Primary
+                      </p>
+                    )}
                   </div>
-                )}
-            </div>
-          </ProfileCard>
-        </div>
-      )}
+                </div>
+              ))}
 
-      {orgSites.length > 0 && activeTab === "sites" && (
-        <div
-          role="tabpanel"
-          id="tabpanel-sites"
-          aria-labelledby="tab-sites"
-          tabIndex={0}
-        >
+            {secondaryContactsList
+              .filter((c) => c.name || c.role || c.email || c.phone)
+              .map((contact, index) => (
+                <div key={`secondary-${index}`} className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]">
+                  <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
+                    {getInitials(contact.name || "?")}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[14px] font-semibold text-[#0f1a2e] truncate">
+                      {contact.name || "—"}
+                    </p>
+                    {contact.role && (
+                      <p className="text-[12px] text-[#6b7280] mt-[1px] truncate">
+                        {contact.role} · Secondary
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+            {primaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 &&
+              secondaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 && (
+                <div className="flex flex-col items-start gap-2 py-1">
+                  <p className="text-[14px] text-[#374151]">No contacts added yet.</p>
+                  <p className="text-[13px] text-[#9ca3af]">
+                    Add a primary contact so trial coordinators and sponsors know exactly who to reach.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsKeyContactModalOpen(true)}
+                    className="mt-1 text-[13px] font-medium text-[#3395FF] hover:text-[#2277cc] transition-colors"
+                  >
+                    Add your first contact →
+                  </button>
+                </div>
+              )}
+          </div>
+        </ProfileCard>
+      </TabPanel>
+
+      {orgSites.length > 0 && (
+        <TabPanel value={activeTab} index={1}>
           <SitesList
             sites={orgSites}
             isLoading={isLoadingSites}
             getSiteHref={(profileId) => `/manage-sites/${profileId}`}
             linkRel="noopener noreferrer"
             onToggleVisibility={async (profileId, isVisible) => {
-              // Placeholder API call - to be replaced with actual API
-              // await updateOrgSiteVisibility({ org_id: orgDetails.org_id, profile_id: profileId, is_visible: isVisible });
-              console.log(
-                "Update site visibility - Placeholder:",
-                profileId,
-                isVisible
-              );
+              await toggleOrgSiteIsPublic({
+                org_id: orgDetails.org_id,
+                profile_id: profileId,
+                is_public: isVisible,
+              });
             }}
           />
-        </div>
+        </TabPanel>
       )}
 
       {/* ProfileIdModal - Modal for editing profile ID */}
