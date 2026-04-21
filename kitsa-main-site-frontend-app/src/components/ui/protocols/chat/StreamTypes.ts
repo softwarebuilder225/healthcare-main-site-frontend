@@ -27,6 +27,8 @@ export interface MessageMetadata {
   follow_up_questions?: string[];
   references_list?: string[];
   progress_updates?: string[];
+  data_hub_ids?: number[];
+  kb_ids?: number[];
   [key: string]: unknown;
 }
 
@@ -37,6 +39,7 @@ export interface UserMessage {
   role: "user";
   content: string;
   createdAt: string;
+  metadata?: MessageMetadata;
 }
 
 export interface AgentMessage {

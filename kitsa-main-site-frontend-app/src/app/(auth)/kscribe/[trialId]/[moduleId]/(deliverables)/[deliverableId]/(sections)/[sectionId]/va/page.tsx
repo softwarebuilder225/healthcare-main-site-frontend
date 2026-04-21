@@ -544,6 +544,8 @@ export default function KScribeValidatePage() {
                 inputPlaceholder="Ask the validator anything..."
                 className="h-full"
                 attachedResources={attachedResources}
+                datahubItemsForLookup={datahubResources}
+                kbItemsForLookup={kbResources}
                 onDropResource={handleDropResource}
                 onRemoveResource={handleRemoveResource}
                 onClearAttachments={() => setAttachedResources([])}

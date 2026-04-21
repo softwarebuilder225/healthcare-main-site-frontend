@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback, useLayoutEffect } from "react";
 import type { GenerationStateMap, StreamItem } from "./StreamTypes";
+import type { ResourceItem } from "@/types/chat-resources";
 import StreamAgentBubble from "@/components/ui/protocols/chat/StreamAgentBubble";
 import StreamUserBubble from "@/components/ui/protocols/chat/StreamUserBubble";
 import StreamGenerationCard from "@/components/ui/protocols/chat/StreamGenerationCard";
@@ -11,6 +12,8 @@ interface Props {
   items: StreamItem[];
   generationStates: GenerationStateMap;
   user?: { name?: string; image?: string | null } | null;
+  datahubItemsForLookup?: ResourceItem[];
+  kbItemsForLookup?: ResourceItem[];
   onFollowUpClick?: (q: string) => void;
   onGenerationDownload?: (s3Key: string, url: string) => void;
   onGenerationRetry?: () => void;
@@ -37,6 +40,8 @@ export function StreamMessageList({
   items,
   generationStates,
   user,
+  datahubItemsForLookup = [],
+  kbItemsForLookup = [],
   onFollowUpClick,
   onGenerationDownload,
   onGenerationRetry,
@@ -198,6 +203,8 @@ export function StreamMessageList({
                   key={item.message.id}
                   message={item.message}
                   user={user}
+                  datahubItems={datahubItemsForLookup}
+                  kbItems={kbItemsForLookup}
                 />
               );
 

@@ -1319,6 +1319,8 @@ export default function ResearchWorkflowPage() {
                     title={currentConversation?.title || "Chat"}
                     className="h-full"
                     attachedResources={attachedResources}
+                    datahubItemsForLookup={datahubResources}
+                    kbItemsForLookup={kbResources}
                     onDropResource={handleDropResource}
                     onRemoveResource={handleRemoveResource}
                     onClearAttachments={() => setAttachedResources([])}

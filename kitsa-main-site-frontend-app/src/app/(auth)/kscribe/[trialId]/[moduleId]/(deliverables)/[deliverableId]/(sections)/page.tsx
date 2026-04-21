@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import {
@@ -71,18 +72,14 @@ export default function MyTrialDeliverableSectionsPage() {
       label: "Section",
       accessor: "title",
       renderCell: (row: DeliverableSection) => {
+        const sectionPath = `/kscribe/${trialId}/${moduleId}/${deliverableId}/${row.id}/rw`;
         return (
-          <Button
-            variant="quaternary"
-            size="small"
-            title={row.title}
-            onClick={() => {
-              router.push(
-                `/kscribe/${trialId}/${moduleId}/${deliverableId}/${row.id}/rw`
-              );
-            }}
-            className="whitespace-nowrap shadow-md"
-          />
+          <Link
+            href={sectionPath}
+            className="inline-flex items-center justify-center whitespace-nowrap shadow-md border border-solid text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-gray-300 rounded-full shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] transition-all duration-500 ease-in-out px-[10px] py-[3px] text-[0.825rem]"
+          >
+            {row.title}
+          </Link>
         );
       },
       sortable: true,
