@@ -125,10 +125,8 @@ export default function DeliverableContextPage() {
   };
 
   const handleRemoveRow = (index: number) => {
-    if (contexts.length > 1) {
-      setContexts((prev) => prev.filter((_, i) => i !== index));
-      setChanged(true);
-    }
+    setContexts((prev) => prev.filter((_, i) => i !== index));
+    setChanged(true);
   };
 
   const handleSave = async () => {
@@ -155,6 +153,7 @@ export default function DeliverableContextPage() {
         if (!content) {
           if (ctx.id != null) {
             await deleteDeliverableContext(ctx.id);
+            showSuccessToast("Deliverable context deleted.");
           }
           continue;
         }
@@ -172,15 +171,16 @@ export default function DeliverableContextPage() {
             info_type: type,
             info_content: content,
           });
+          showSuccessToast("Deliverable context saved.");
         } else {
           await updateDeliverableContext(ctx.id, {
             info_type: type,
             info_content: content,
           });
+          showSuccessToast("Deliverable context updated.");
         }
       }
 
-      showSuccessToast("Deliverable context saved.");
       setChanged(false);
       await loadContexts();
     } catch (err: any) {
@@ -316,8 +316,7 @@ export default function DeliverableContextPage() {
                       <button
                         type="button"
                         onClick={() => handleRemoveRow(index)}
-                        disabled={contexts.length === 1}
-                        className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                        className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
                         aria-label="Remove row"
                       >
                         <DeleteOutlined />
