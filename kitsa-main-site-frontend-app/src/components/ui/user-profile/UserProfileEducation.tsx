@@ -69,6 +69,16 @@ export default function UserProfileEducation({
                 {edu.grade && (
                   <p className="text-[12px] text-[#6b7280] mt-[2px]">Grade: {edu.grade}</p>
                 )}
+                {edu.activities && (
+                  <p className="text-[12px] text-[#6b7280] mt-[2px]">
+                    <span>Activities and societies: </span>
+                    {edu.activities.split(",").map((act, idx, arr) => (
+                      <span key={idx} className="font-medium text-[#4b5563]">
+                        {act.trim()}{idx < arr.length - 1 ? ", " : ""}
+                      </span>
+                    ))}
+                  </p>
+                )}
                 {edu.description && (
                   <p className="text-[13px] text-[#6b7280] mt-[4px] leading-relaxed">{edu.description}</p>
                 )}
