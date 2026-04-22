@@ -462,18 +462,25 @@ export default function ListViewPage() {
           {/* Site Cards List */}
           <div
             ref={listContainerRef}
-            className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3"
+            className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 relative"
           >
-            {loading ? (
+            {/* Full spinner only on initial load */}
+            {loading && isInitialLoad ? (
               <div className="flex items-center justify-center py-12">
                 <Spin size="medium" color="#1677ff" />
               </div>
-            ) : data.length === 0 ? (
+            ) : data.length === 0 && !loading ? (
               <div className="text-center py-12 text-gray-500 text-sm">
                 No results found.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className={`space-y-3 transition-opacity duration-150 ${loading ? "opacity-40 pointer-events-none" : "opacity-100"}`}>
+                {/* Overlay spinner for page-change loads */}
+                {loading && !isInitialLoad && (
+                  <div className="absolute inset-0 flex items-center justify-center z-10">
+                    <Spin size="medium" color="#1677ff" />
+                  </div>
+                )}
                 {data.map((site) => (
                   <a
                     key={site.id}
@@ -623,7 +630,7 @@ export default function ListViewPage() {
           </div>
 
           {/* Pagination */}
-          {totalPages > 1 && !loading && (
+          {totalPages > 1 && (
             <div className="px-4 py-3">
               <div className="flex items-center justify-center gap-2">
                 <button
