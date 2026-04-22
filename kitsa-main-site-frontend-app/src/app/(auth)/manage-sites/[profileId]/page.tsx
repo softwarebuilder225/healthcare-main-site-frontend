@@ -726,28 +726,36 @@ export default function SiteManagePage() {
         secondary_contact_info?: Record<string, ContactEntry>;
       } = {};
 
-      if (updates.primary && updates.primary.length > 0) {
-        const arr = updates.primary.map((c) => ({
-          name: c.name?.trim() || "",
-          role: c.role?.trim() || "",
-          email: c.email?.trim() || null,
-          phone: c.phone?.trim() || "",
-        }));
-        contactUpdates.primary_contact_info = Object.fromEntries(
-          arr.map((c, i) => [String(i), c])
-        );
+      if (updates.primary !== undefined) {
+        if (updates.primary.length > 0) {
+          const arr = updates.primary.map((c) => ({
+            name: c.name?.trim() || "",
+            role: c.role?.trim() || "",
+            email: c.email?.trim() || null,
+            phone: c.phone?.trim() || "",
+          }));
+          contactUpdates.primary_contact_info = Object.fromEntries(
+            arr.map((c, i) => [String(i), c])
+          );
+        } else {
+          contactUpdates.primary_contact_info = {};
+        }
       }
 
-      if (updates.secondary && updates.secondary.length > 0) {
-        const arr = updates.secondary.map((c) => ({
-          name: c.name?.trim() || "",
-          role: c.role?.trim() || "",
-          email: c.email?.trim() || null,
-          phone: c.phone?.trim() || "",
-        }));
-        contactUpdates.secondary_contact_info = Object.fromEntries(
-          arr.map((c, i) => [String(i), c])
-        );
+      if (updates.secondary !== undefined) {
+        if (updates.secondary.length > 0) {
+          const arr = updates.secondary.map((c) => ({
+            name: c.name?.trim() || "",
+            role: c.role?.trim() || "",
+            email: c.email?.trim() || null,
+            phone: c.phone?.trim() || "",
+          }));
+          contactUpdates.secondary_contact_info = Object.fromEntries(
+            arr.map((c, i) => [String(i), c])
+          );
+        } else {
+          contactUpdates.secondary_contact_info = {};
+        }
       }
 
       const updateData = {
@@ -768,13 +776,17 @@ export default function SiteManagePage() {
         setSiteDetails((prev: any) => ({
           ...prev,
           primary_contact_info:
-            response?.data?.contact?.primary_contact_info ??
-            contactUpdates.primary_contact_info ??
-            prev.primary_contact_info,
+            response?.data?.contact !== undefined
+              ? response.data.contact.primary_contact_info
+              : "primary_contact_info" in contactUpdates
+              ? contactUpdates.primary_contact_info
+              : prev.primary_contact_info,
           secondary_contact_info:
-            response?.data?.contact?.secondary_contact_info ??
-            contactUpdates.secondary_contact_info ??
-            prev.secondary_contact_info,
+            response?.data?.contact !== undefined
+              ? response.data.contact.secondary_contact_info
+              : "secondary_contact_info" in contactUpdates
+              ? contactUpdates.secondary_contact_info
+              : prev.secondary_contact_info,
         }));
         setIsPrimaryContactModalOpen(false);
       }
