@@ -704,7 +704,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Desktop Sidebar - Always visible on desktop, hidden on mobile */}
       <aside
         data-filter-sidebar
-        className={`hidden md:flex bg-white flex-col relative z-10 border-r border-gray-200 overflow-hidden`}
+        className={`hidden md:flex shrink-0 min-w-[260px] bg-white flex-col relative z-10 border-r border-gray-200 overflow-hidden`}
         style={{
           width: "260px",
           height: `calc(100dvh - 64px)`,
@@ -756,7 +756,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       )}
 
       {/* Main content */}
-      <main className={`flex-1 relative`} style={{ height: "calc(100dvh - 64px)" }}>
+      <main className={`flex-1 min-w-0 overflow-x-hidden relative`} style={{ height: "calc(100dvh - 64px)" }}>
         {/* Mobile Toggle Button - Only visible on mobile when sidebar is closed */}
         {children}
       </main>
