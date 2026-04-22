@@ -7,7 +7,6 @@ import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
-import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { EducationEntry } from "@/types/user-profile";
 import { UserAnswer } from "@/types/user";
 
@@ -64,8 +63,7 @@ const emptyItem = (): EducationEntry => ({
   grade: "",
   activities: "",
   description: "",
-  skills: [],
-  media: [],
+  // media: [],
 });
 
 const emptyItemErrors = (): ItemErrors => ({
@@ -98,7 +96,6 @@ const toFormItems = (answers: UserAnswer): EducationEntry[] => {
     grade: edu.grade || "",
     activities: edu.activities || "",
     description: edu.description || "",
-    skills: edu.skills || [],
     media: edu.media || [],
   }));
 };
@@ -370,53 +367,6 @@ function MediaSection({
   );
 }
 
-// ─── Skills section ───────────────────────────────────────────────────────────
-
-function SkillsSection({
-  itemId,
-  skills,
-  onSkillsChange,
-}: {
-  itemId: string;
-  skills: string[];
-  onSkillsChange: (id: string, skills: string[]) => void;
-}) {
-  const [showSelect, setShowSelect] = React.useState(skills.length > 0);
-
-  const options = skills.map((s) => ({ value: s, label: s }));
-  const value = skills.map((s) => ({ value: s, label: s }));
-
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-base font-semibold text-gray-900">Skills</p>
-      <p className="text-sm text-gray-500">
-        We recommend adding your top 5 skills used in this experience. They&apos;ll also appear in your Skills section.
-      </p>
-      {showSelect ? (
-        <CreatableAutocomplete
-          isMulti
-          options={options}
-          value={value}
-          placeholder="Skill (ex: Project Management)"
-          onChange={(selected: any) => {
-            const names = (selected ?? []).map((s: any) => s.value);
-            onSkillsChange(itemId, names);
-          }}
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={() => setShowSelect(true)}
-          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-blue-600 border border-blue-500 rounded-full hover:bg-blue-50 transition-colors"
-        >
-          <PlusOutlined style={{ fontSize: "11px" }} />
-          Add skill
-        </button>
-      )}
-    </div>
-  );
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function UserProfileEducationEditModal({
@@ -510,7 +460,6 @@ export default function UserProfileEducationEditModal({
         item.grade !== orig.grade ||
         item.activities !== orig.activities ||
         item.description !== orig.description ||
-        JSON.stringify(item.skills) !== JSON.stringify(orig.skills) ||
         JSON.stringify(item.media) !== JSON.stringify(orig.media)
       );
     });
@@ -692,15 +641,6 @@ export default function UserProfileEducationEditModal({
                   maxLength={1000}
                   value={item.description ?? ""}
                   onChange={(e) => handleChange(item.id, "description", e.target.value)}
-                />
-
-                {/* Skills */}
-                <SkillsSection
-                  itemId={item.id}
-                  skills={item.skills ?? []}
-                  onSkillsChange={(id, skills) =>
-                    setItems((prev) => prev.map((it) => it.id === id ? { ...it, skills } : it))
-                  }
                 />
 
                 {/* Media — temporarily hidden, component kept for future use */}
