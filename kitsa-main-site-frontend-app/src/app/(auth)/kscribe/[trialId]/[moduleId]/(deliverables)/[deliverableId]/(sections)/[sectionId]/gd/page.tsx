@@ -146,7 +146,12 @@ export default function KScribeGenerateDocumentPage({
 
   const fetchDatahubResources = async (page: number, append: boolean) => {
     try {
-      const resp = await listDataHubItems({ my_trials_id: trialId, page, limit: 20 });
+      const resp = await listDataHubItems({
+        my_trials_id: trialId,
+        associated_deliverable_id: deliverableId,
+        page,
+        limit: 20,
+      });
       const items: any[] = Array.isArray(resp?.items) ? resp.items : [];
       const total: number = resp?.total_items ?? resp?.total ?? items.length;
       const mapped: ResourceItem[] = items.map((item: any) => ({

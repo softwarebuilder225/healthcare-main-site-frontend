@@ -229,6 +229,7 @@ export default function ResearchWorkflowPage() {
     try {
       const resp = await listDataHubItems({
         my_trials_id: trialId,
+        associated_deliverable_id: deliverableId,
         page,
         limit: 20,
       });
