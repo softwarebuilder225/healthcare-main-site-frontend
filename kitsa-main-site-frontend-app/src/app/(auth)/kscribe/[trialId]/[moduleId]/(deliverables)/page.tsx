@@ -374,7 +374,7 @@ export default function MyTrialDeliverablesPage() {
               </div>
               <button
                 onClick={handleUpdateNotes}
-                disabled={!notes.trim() || isNoteUpdating}
+                disabled={isNoteUpdating}
                 className="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-label="save-notes"
               >

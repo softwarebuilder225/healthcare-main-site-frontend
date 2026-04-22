@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
 import { EnvironmentOutlined } from "@ant-design/icons";
@@ -118,6 +118,7 @@ export default function ListViewPage() {
     pageSize: 20,
     total: 0,
   });
+  const listContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Update loading state
   const updateLoadingState = useCallback(
@@ -258,6 +259,12 @@ export default function ListViewPage() {
     if (loading) return;
     fetchData();
   }, [pagination.page, pagination.pageSize]);
+
+  useEffect(() => {
+    if (listContainerRef.current) {
+      listContainerRef.current.scrollTop = 0;
+    }
+  }, [pagination.page]);
 
   const fetchSites = async (isReset: boolean, page: number, filterOverride?: FilterState) => {
     try {
@@ -417,9 +424,9 @@ export default function ListViewPage() {
       }
       isMapView={false}
     >
-      <div className="flex flex-1 h-full relative">
+      <div className="flex flex-1 min-w-0 h-full relative">
         <div
-          className="flex-1 flex-col w-full relative"
+          className="flex-1 min-w-0 flex flex-col relative overflow-x-hidden"
           style={{ height: "calc(100vh - 64px)" }}
         >
           {/* Header with White Background and Bottom Border */}
@@ -453,7 +460,10 @@ export default function ListViewPage() {
           </div>
 
           {/* Site Cards List */}
-          <div className="flex-1 overflow-y-auto px-4 py-3">
+          <div
+            ref={listContainerRef}
+            className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3"
+          >
             {loading ? (
               <div className="flex items-center justify-center py-12">
                 <Spin size="medium" color="#1677ff" />
@@ -469,10 +479,10 @@ export default function ListViewPage() {
                     key={site.id}
                     href={`/s/${site.profile_id}`}
                     onClick={(e) => { e.preventDefault(); router.push(`/s/${site.profile_id}`); }}
-                    className="block bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 relative cursor-pointer hover:border-[#BDBDBD] hover:shadow-md transition-all"
+                    className="block w-full max-w-full overflow-hidden bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 relative cursor-pointer hover:border-[#BDBDBD] hover:shadow-md transition-all"
                   >
                     {/* Cards stack vertically on < 1024px, row layout on desktop */}
-                    <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
+                    <div className="flex min-w-0 flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
                       {/* Part 1: Name + Location (40% on desktop) */}
                       <div className="lg:w-[40%] w-full min-w-0">
                         <h2 className="text-[#262626] text-sm font-semibold line-clamp-2 lg:truncate">
@@ -533,10 +543,10 @@ export default function ListViewPage() {
                       </div>
 
                       {/* Part 3: Sponsors & Conditions (40% on desktop - rest) */}
-                      <div className="hidden lg:flex flex-col gap-1 lg:w-[40%] min-w-0">
+                      <div className="hidden lg:flex flex-col gap-1 lg:w-[40%] min-w-0 overflow-hidden">
                         {/* Sponsors */}
                         {site.all_sponsors && site.all_sponsors.length > 0 && (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
                             <ChipItems
                               items={site.all_sponsors}
                               size="small"
@@ -547,7 +557,7 @@ export default function ListViewPage() {
                         )}
                         {/* Conditions */}
                         {site.all_conditions && site.all_conditions.length > 0 && (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
                             <ChipItems
                               items={site.all_conditions}
                               size="small"
