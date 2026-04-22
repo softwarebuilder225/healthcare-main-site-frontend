@@ -1,10 +1,9 @@
 "use client";
+// PhotoManagement — inline photo management with pending previews (no upload modal)
 import React, { useState } from "react";
 import {
   CloseOutlined,
   PlusOutlined,
-  UploadOutlined,
-  CameraOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
 import {
@@ -23,7 +22,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Button from "@/components/ui/Button";
-import Modal from "@/components/ui/Modal";
 import ProfileImage from "@/components/ui/ProfileImage";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast } from "@/components/ui/Toast";
@@ -39,6 +37,9 @@ interface PhotoManagementProps {
   isUploading?: boolean;
   isDeleting?: boolean;
   uploadLabel?: string;
+  // Pending mode: new files are shown as previews, not uploaded immediately
+  pendingFiles?: File[];
+  onPendingFilesChange?: (files: File[]) => void;
 }
 
 // --- Sortable Photo Item ---
@@ -79,8 +80,8 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
       ref={setNodeRef}
       style={style}
       className={`relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-gray-200 ${isDragDisabled
-          ? "cursor-not-allowed"
-          : "cursor-grab active:cursor-grabbing"
+        ? "cursor-not-allowed"
+        : "cursor-grab active:cursor-grabbing"
         }`}
       {...attributes}
       {...(isDragDisabled ? {} : listeners)}
@@ -126,16 +127,11 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
 // --- Add Photo Button Item ---
 interface AddPhotoButtonProps {
   disabled: boolean;
-  isUploading: boolean;
   uploadLabel: string;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const AddPhotoButton: React.FC<AddPhotoButtonProps> = ({
-  disabled,
-  uploadLabel,
-  onChange,
-}) => (
+const AddPhotoButton: React.FC<AddPhotoButtonProps> = ({ disabled, uploadLabel, onChange }) => (
   <div className="flex-shrink-0 w-36 h-36">
     <input
       type="file"
@@ -160,6 +156,46 @@ const AddPhotoButton: React.FC<AddPhotoButtonProps> = ({
   </div>
 );
 
+// --- Pending Photo Item (not yet uploaded) ---
+interface PendingPhotoItemProps {
+  file: File;
+  index: number;
+  onRemove: () => void;
+}
+
+const PendingPhotoItem: React.FC<PendingPhotoItemProps> = ({ file, index, onRemove }) => {
+  const [previewUrl, setPreviewUrl] = React.useState<string>("");
+
+  React.useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  return (
+    <div className="relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-dashed border-blue-300">
+      {previewUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={previewUrl} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
+      )}
+      {/* Hover overlay */}
+      <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+      {/* New badge */}
+      <div className="absolute top-1 left-1 bg-blue-500 text-white text-xs px-1.5 py-0.5 rounded pointer-events-none z-10">
+        New
+      </div>
+      {/* Remove button */}
+      <button
+        className="absolute top-1 right-1 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-opacity-80 z-10"
+        onClick={(e) => { e.stopPropagation(); onRemove(); }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <CloseOutlined style={{ fontSize: 11 }} />
+      </button>
+    </div>
+  );
+};
+
 // --- Main Component ---
 export const PhotoManagement: React.FC<PhotoManagementProps> = ({
   photos = [],
@@ -171,9 +207,9 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
   isUploading = false,
   isDeleting = false,
   uploadLabel = "Add Photo",
+  pendingFiles,
+  onPendingFilesChange,
 }) => {
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [showUploadModal, setShowUploadModal] = useState(false);
   const [orderedPhotos, setOrderedPhotos] =
     useState<SiteProfilePhoto[]>(photos);
   const [isSaving, setIsSaving] = useState(false);
@@ -228,48 +264,33 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
     event.target.value = "";
     if (!files.length) return;
 
-    const totalPhotos = orderedPhotos.length + files.length;
+    const existingCount = orderedPhotos.length + (pendingFiles?.length ?? 0);
+    const totalPhotos = existingCount + files.length;
     if (totalPhotos > maxPhotos) {
       showErrorToast(
-        `You can upload a maximum of ${maxPhotos} photos. You currently have ${orderedPhotos.length}.`
+        `You can upload a maximum of ${maxPhotos} photos. You currently have ${existingCount}.`
       );
       return;
     }
 
-    setSelectedFiles(files);
-    setShowUploadModal(true);
-  };
-
-  const handleUpload = async () => {
-    if (!selectedFiles.length) return;
-    try {
-      await onUpload(selectedFiles);
-      setSelectedFiles([]);
-      setShowUploadModal(false);
-    } catch (error) {
-      console.error("Failed to upload photos:", error);
+    // Pending mode: show previews instead of upload modal
+    if (onPendingFilesChange) {
+      onPendingFilesChange([...(pendingFiles ?? []), ...files]);
     }
   };
 
-  const handleCancelUpload = () => {
-    setSelectedFiles([]);
-    setShowUploadModal(false);
-  };
-
-  const sortableIds = orderedPhotos.map((p, i) => String(p.photo_id ?? i));
-  const canAddMore = orderedPhotos.length < maxPhotos;
+  const totalDisplayCount = orderedPhotos.length + (pendingFiles?.length ?? 0);
+  const canAddMore = totalDisplayCount < maxPhotos;
   const isDragDisabled = isUploading || isSaving;
+  const sortableIds = orderedPhotos.map((p, i) => String(p.photo_id ?? i));
 
   return (
     <div className="w-full">
-      {/* Header — action buttons aligned right */}
+      {/* Header */}
       <div className="flex justify-between items-center mb-4 gap-2">
-        {/* Left side — photo count */}
         <span className="text-sm text-gray-500">
-          {orderedPhotos.length} of {maxPhotos} photos
+          {totalDisplayCount} of {maxPhotos} photos
         </span>
-
-        {/* Right side — status indicators + actions */}
         <div className="flex items-center gap-2">
           {isUploading && (
             <span className="flex items-center gap-1.5 text-xs text-gray-400">
@@ -284,12 +305,10 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
               size="medium"
               onClick={handleSaveOrder}
               disabled={isSaving || isUploading}
-              endIcon={
-                isSaving ? <Spin size="small" color="white" /> : undefined
-              }
+              endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
             />
           )}
-          {orderedPhotos.length > 0 && onDeleteAll && (
+          {(orderedPhotos.length > 0 || (pendingFiles?.length ?? 0) > 0) && onDeleteAll && (
             <Button
               title="Delete All"
               variant="tertiary"
@@ -304,97 +323,37 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
       </div>
 
       {/* Photo grid */}
-      {orderedPhotos.length === 0 && !canAddMore ? (
-        <div className="text-center py-8 text-gray-500">
-          <CameraOutlined className="text-4xl mb-2" />
-          <p>No photos uploaded yet</p>
-        </div>
-      ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-5 gap-4">
-              {orderedPhotos.map((photo, index) => (
-                <SortablePhotoItem
-                  key={String(photo.photo_id ?? index)}
-                  photo={photo}
-                  index={index}
-                  isDeleting={isDeleting}
-                  isDragDisabled={isDragDisabled}
-                  onDelete={onDelete}
-                />
-              ))}
-
-              {/* Inline Add Photo button at the end */}
-              {canAddMore && (
-                <AddPhotoButton
-                  disabled={isUploading || isSaving}
-                  isUploading={isUploading}
-                  uploadLabel={uploadLabel}
-                  onChange={handleFileSelect}
-                />
-              )}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
-
-      {/* Upload confirmation modal */}
-      <Modal
-        isOpen={showUploadModal}
-        onClose={handleCancelUpload}
-        title="Upload Photos"
-        size="md"
-        disableBackdropClose={isUploading}
-        disableEscapeClose={isUploading}
-        footer={
-          <div className="flex gap-3 w-full">
-            <Button
-              title="Cancel"
-              variant="tertiary"
-              onClick={handleCancelUpload}
-              className="flex-1"
-              disabled={isUploading}
-            />
-            <Button
-              title={isUploading ? "Uploading..." : "Upload"}
-              variant="secondary"
-              onClick={handleUpload}
-              disabled={isUploading}
-              endIcon={
-                isUploading ? (
-                  <Spin size="small" color="white" />
-                ) : (
-                  <UploadOutlined />
-                )
-              }
-              className="flex-1"
-            />
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
+          <div className="grid grid-cols-5 gap-4">
+            {orderedPhotos.map((photo, index) => (
+              <SortablePhotoItem
+                key={String(photo.photo_id ?? index)}
+                photo={photo}
+                index={index}
+                isDeleting={isDeleting}
+                isDragDisabled={isDragDisabled}
+                onDelete={onDelete}
+              />
+            ))}
+            {pendingFiles && pendingFiles.map((file, index) => (
+              <PendingPhotoItem
+                key={`pending-${index}`}
+                file={file}
+                index={index}
+                onRemove={() => onPendingFilesChange!(pendingFiles.filter((_, i) => i !== index))}
+              />
+            ))}
+            {canAddMore && (
+              <AddPhotoButton
+                disabled={isUploading || isSaving}
+                uploadLabel={uploadLabel}
+                onChange={handleFileSelect}
+              />
+            )}
           </div>
-        }
-      >
-        <div className="flex items-center gap-2.5 p-3 rounded-lg bg-blue-50 border border-blue-100">
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-blue-500 flex-shrink-0 shadow-sm">
-            <CameraOutlined style={{ fontSize: 15 }} />
-          </span>
-          <p className="text-sm text-gray-600">
-            <span className="font-semibold text-gray-800">{selectedFiles.length}</span> file{selectedFiles.length !== 1 ? "s" : ""} ready to upload
-          </p>
-        </div>
-        <div className="rounded-lg border border-gray-200 bg-gray-50 divide-y divide-gray-100 max-h-52 overflow-y-auto">
-          {selectedFiles.map((file, index) => (
-            <div key={index} className="flex items-center gap-3 px-4 py-2.5">
-              <span className="w-8 h-8 rounded-md bg-blue-100 text-blue-500 flex items-center justify-center flex-shrink-0 text-[10px] font-bold uppercase">
-                {file.name.split(".").pop()}
-              </span>
-              <span className="text-sm text-gray-700 truncate">{file.name}</span>
-            </div>
-          ))}
-        </div>
-      </Modal>
+        </SortableContext>
+      </DndContext>
     </div>
   );
 };
