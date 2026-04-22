@@ -168,6 +168,7 @@ export const updateOrgLocation = async (data: {
 
 export const updateOrgContact = async (data: {
   org_id: number;
+  profile_id?: string;
   website_url?: string;
   phone?: string;
   email?: string | null;
@@ -176,13 +177,16 @@ export const updateOrgContact = async (data: {
   secondary_contact_info?: Record<string, { name?: string; role?: string; email?: string | null; phone?: string }>;
 }) => {
   try {
-    const { org_id, ...contactData } = data;
+    const { org_id, profile_id: directProfileId, ...contactData } = data;
     await UpdateOrgContactSchema.validate(contactData);
 
-    // Resolve profile_id from org_id
-    const profileResponse = await getOrgProfileId({ org_id });
-    const profileId =
-      profileResponse?.data?.profile_id || profileResponse?.profile_id;
+    // Use provided profile_id directly if available to skip an extra API call
+    let profileId = directProfileId;
+    if (!profileId) {
+      const profileResponse = await getOrgProfileId({ org_id });
+      profileId =
+        profileResponse?.data?.profile_id || profileResponse?.profile_id;
+    }
 
     if (!profileId) {
       throw new Error(
