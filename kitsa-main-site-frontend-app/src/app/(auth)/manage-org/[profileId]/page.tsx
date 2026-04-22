@@ -385,6 +385,7 @@ export default function ManageOrgProfilePage() {
       if (updates.contact) {
         await updateOrgContact({
           org_id: orgDetails.org_id,
+          profile_id: String(profileId),
           email: updates.contact.email === "" || updates.contact.email === undefined ? null : updates.contact.email,
           website_url: updates.contact.website,
           phone: updates.contact.phone,
@@ -464,44 +465,51 @@ export default function ManageOrgProfilePage() {
         secondary_contact_info?: Record<string, ContactEntry>;
       } = {};
 
-      if (updates.primary && updates.primary.length > 0) {
-        const arr = updates.primary.map((c) => ({
-          name: c.name?.trim() || "",
-          role: c.role?.trim() || "",
-          email: c.email?.trim() || null,
-          phone: c.phone?.trim() || "",
-        }));
-        contactUpdates.primary_contact_info = Object.fromEntries(
-          arr.map((c, i) => [String(i), c])
-        );
+      if (updates.primary !== undefined) {
+        if (updates.primary.length > 0) {
+          const arr = updates.primary.map((c) => ({
+            name: c.name?.trim() || "",
+            role: c.role?.trim() || "",
+            email: c.email?.trim() || null,
+            phone: c.phone?.trim() || "",
+          }));
+          contactUpdates.primary_contact_info = Object.fromEntries(
+            arr.map((c, i) => [String(i), c])
+          );
+        } else {
+          contactUpdates.primary_contact_info = {};
+        }
       }
 
-      if (updates.secondary && updates.secondary.length > 0) {
-        const arr = updates.secondary.map((c) => ({
-          name: c.name?.trim() || "",
-          role: c.role?.trim() || "",
-          email: c.email?.trim() || null,
-          phone: c.phone?.trim() || "",
-        }));
-        contactUpdates.secondary_contact_info = Object.fromEntries(
-          arr.map((c, i) => [String(i), c])
-        );
+      if (updates.secondary !== undefined) {
+        if (updates.secondary.length > 0) {
+          const arr = updates.secondary.map((c) => ({
+            name: c.name?.trim() || "",
+            role: c.role?.trim() || "",
+            email: c.email?.trim() || null,
+            phone: c.phone?.trim() || "",
+          }));
+          contactUpdates.secondary_contact_info = Object.fromEntries(
+            arr.map((c, i) => [String(i), c])
+          );
+        } else {
+          contactUpdates.secondary_contact_info = {};
+        }
       }
 
-      if (Object.keys(contactUpdates).length > 0) {
-        await updateOrgContact({
-          org_id: orgDetails.org_id,
+      await updateOrgContact({
+        org_id: orgDetails.org_id,
+        profile_id: String(profileId),
+        ...contactUpdates,
+      });
+
+      setOrgDetails((prev: any) => ({
+        ...prev,
+        contact: {
+          ...prev.contact,
           ...contactUpdates,
-        });
-
-        setOrgDetails((prev: any) => ({
-          ...prev,
-          contact: {
-            ...prev.contact,
-            ...contactUpdates,
-          },
-        }));
-      }
+        },
+      }));
 
       showSuccessToast("Contacts updated successfully!");
       setIsKeyContactModalOpen(false);
