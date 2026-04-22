@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import Modal from "@/components/ui/Modal";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
+import Select from "@/components/ui/Select";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -60,6 +60,7 @@ export default function AddUserModal({
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isDirty },
     clearErrors,
     watch,
@@ -214,90 +215,121 @@ export default function AddUserModal({
         </div>
       }
     >
-          {/* Message display */}
-          {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-              onClose={clearMessage}
+      {/* Message display */}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div className="space-y-4">
+          <TextField
+            label="Full Name"
+            fullWidth
+            required
+            showCounter={true}
+            minLength={2}
+            maxLength={50}
+            placeholder="Enter user's full name"
+            disabled={loading}
+            error={!!errors.name}
+            helperText={errors.name?.message}
+            {...register("name")}
+            onChange={(e) => {
+              handleInputChange();
+              register("name").onChange(e);
+            }}
+          />
+
+          <TextField
+            label="Email Address"
+            type="email"
+            showCounter={true}
+            maxLength={250}
+            fullWidth
+            placeholder="Enter user's email address"
+            required
+            disabled={loading}
+            error={!!errors.email}
+            helperText={errors.email?.message}
+            {...register("email")}
+            onChange={(e) => {
+              handleInputChange();
+              register("email").onChange(e);
+            }}
+          />
+
+          <div className="space-y-2">
+            <label className="block text-sm font-normal text-[#595959]">
+              Role <span className="text-red-500">*</span>
+            </label>
+            <Controller
+              name="role"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  inputId="role"
+                  options={roles}
+                  value={roles.find((r) => r.value === field.value) ?? null}
+                  onChange={(option) => {
+                    field.onChange(option ? (option as { value: string }).value : "");
+                    handleInputChange();
+                  }}
+                  onBlur={field.onBlur}
+                  isDisabled={loading}
+                  placeholder="Select a role"
+                  styles={{
+                    control: (provided: any, state: any) => ({
+                      ...provided,
+                      borderRadius: "10px",
+                      borderWidth: "1px",
+                      borderColor: errors.role
+                        ? "#ef4444"
+                        : state.isFocused
+                          ? "#3b82f6"
+                          : "#d1d5db",
+                      boxShadow: state.isFocused
+                        ? "0 0 0 1px #3b82f6"
+                        : "0 1px 2px 0 rgba(0,0,0,0.05)",
+                      fontSize: "14px",
+                      "&:hover": {
+                        borderColor: errors.role ? "#ef4444" : "#d1d5db",
+                      },
+                    }),
+                    singleValue: (provided: any) => ({
+                      ...provided,
+                      color: "#111111",
+                      fontSize: "14px",
+                    }),
+                    placeholder: (provided: any) => ({
+                      ...provided,
+                      color: "#9ca3af",
+                      fontSize: "14px",
+                    }),
+                    input: (provided: any) => ({
+                      ...provided,
+                      fontSize: "14px",
+                    }),
+                  }}
+                />
+              )}
             />
-          )}
+            {errors.role && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.role.message}
+              </p>
+            )}
+          </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <MainCard className="px-4 py-8" border={true}>
-              <div className="space-y-4">
-                <TextField
-                  label="Full Name"
-                  fullWidth
-                  required
-                  showCounter={true}
-                  minLength={2}
-                  maxLength={50}
-                  placeholder="Enter user's full name"
-                  disabled={loading}
-                  error={!!errors.name}
-                  helperText={errors.name?.message}
-                  {...register("name")}
-                  onChange={(e) => {
-                    handleInputChange();
-                    register("name").onChange(e);
-                  }}
-                />
-
-                <TextField
-                  label="Email Address"
-                  type="email"
-                  showCounter={true}
-                  maxLength={250}
-                  fullWidth
-                  placeholder="Enter user's email address"
-                  required
-                  disabled={loading}
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
-                  {...register("email")}
-                  onChange={(e) => {
-                    handleInputChange();
-                    register("email").onChange(e);
-                  }}
-                />
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-normal text-[#595959]">
-                    Role <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-[#d1d5db]"
-                      }`}
-                    disabled={loading}
-                    {...register("role")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("role").onChange(e);
-                    }}
-                    style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
-                  >
-                    <option value="" disabled>Select a role</option>
-                    {roles.map((role) => (
-                      <option key={role.value} value={role.value}>
-                        {role.label}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.role && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {errors.role.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
-                  <strong>Note:</strong> Only superadmin or admin can add a
-                  user to an organization.
-                </div>
-              </div>
-            </MainCard>
-          </form>
+          <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
+            <strong>Note:</strong> Only superadmin or admin can add a
+            user to an organization.
+          </div>
+        </div>
+      </form>
     </Modal>
   );
 }
