@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { DeleteOutlined, PlusOutlined, LinkOutlined, FileOutlined, PictureOutlined } from "@ant-design/icons";
+import { GraduationCap } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
@@ -495,12 +496,14 @@ export default function UserProfileEducationEditModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={answers?.team_expertise?.personal_education?.length ? "Edit Education" : "Add Education"}
-      size="xl"
+      subtitle="Degrees, certifications, and academic training."
+      headerIcon={<GraduationCap className="h-5 w-5" />}
+      size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       bodyClassName="p-6"
       footer={
-        <div className="flex flex-col sm:flex-row justify-end gap-3">
+        <div className="flex flex-row justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -508,16 +511,16 @@ export default function UserProfileEducationEditModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="w-full sm:w-auto order-2 sm:order-1"
+            className="rounded-full px-6"
           />
           <Button
-            title="Save"
+            title="Save changes"
             variant="secondary"
             size="large"
             type="submit"
             form="education-form"
             disabled={loading || !hasFormChanges()}
-            className="w-full sm:w-auto order-1 sm:order-2"
+            className="rounded-full px-6 min-w-[130px]"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
@@ -536,20 +539,21 @@ export default function UserProfileEducationEditModal({
             return (
               <div
                 key={item.id}
-                className="flex flex-col gap-4 border border-gray-200 rounded-lg p-4"
+                className="flex flex-col gap-4 bg-white border border-gray-200 rounded-xl p-5 relative shadow-sm"
               >
                 {/* Header */}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">
-                    Education {index + 1}
+                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    {`Education ${index + 1}`}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveItem(item.id)}
-                    className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 transition-colors"
                     title="Remove education"
                   >
-                    <DeleteOutlined style={{ fontSize: "16px" }} />
+                    <DeleteOutlined style={{ fontSize: "14px" }} />
+                    Remove
                   </button>
                 </div>
 
@@ -623,7 +627,7 @@ export default function UserProfileEducationEditModal({
                   label="Activities and societies"
                   fullWidth
                   multiple
-                  rows={3}
+                  rows={2}
                   showCounter
                   maxLength={500}
                   placeholder="Ex: Alpha Phi Omega, Marching Band, Volleyball"
@@ -636,7 +640,7 @@ export default function UserProfileEducationEditModal({
                   label="Description"
                   fullWidth
                   multiple
-                  rows={4}
+                  rows={3}
                   showCounter
                   maxLength={1000}
                   value={item.description ?? ""}
@@ -659,7 +663,7 @@ export default function UserProfileEducationEditModal({
         <button
           type="button"
           onClick={() => setItems((prev) => [...prev, emptyItem()])}
-          className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+          className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold transition-colors w-full justify-center border border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add education

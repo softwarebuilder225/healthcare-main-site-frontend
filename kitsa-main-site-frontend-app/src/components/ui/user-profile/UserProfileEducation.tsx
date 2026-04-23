@@ -1,5 +1,6 @@
 import React from "react";
 import { EditOutlined } from "@ant-design/icons";
+import { GraduationCap } from "lucide-react";
 import { UserAnswer } from "@/types/user";
 import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
@@ -43,7 +44,10 @@ export default function UserProfileEducation({
         </button>
       )}
       <div className="px-[22px] pt-5 pb-1">
-        <h3 className="text-[15px] font-bold text-[#133882]">Education</h3>
+        <h3 className="text-[15px] font-bold text-[#133882] flex items-center gap-2">
+            <GraduationCap className="h-4 w-4 text-blue-500" />
+            Education
+          </h3>
       </div>
       <div className="px-[22px] pb-4 flex flex-col gap-3">
         {educations.length ? (
@@ -55,32 +59,31 @@ export default function UserProfileEducation({
               </div>
               {/* Content */}
               <div className="flex-1">
-                <p className="text-[14px] font-semibold text-[#0f1a2e]">{edu.institution}</p>
-                {edu.degree && (
-                  <p className="text-[13px] text-[#4b5563] mt-[2px]">
-                    {edu.degree}{edu.field_of_study ? `, ${edu.field_of_study}` : ""}
-                  </p>
-                )}
-                {(edu.start_year || edu.end_year) && (
-                  <p className="text-[12px] text-[#9ca3af] mt-[2px]">
-                    {formatDate(edu.start_year)}{edu.end_year ? ` – ${formatDate(edu.end_year)}` : ""}
-                  </p>
-                )}
-                {edu.grade && (
-                  <p className="text-[12px] text-[#6b7280] mt-[2px]">Grade: {edu.grade}</p>
-                )}
-                {edu.activities && (
-                  <p className="text-[12px] text-[#6b7280] mt-[2px]">
-                    <span>Activities and societies: </span>
-                    {edu.activities.split(",").map((act, idx, arr) => (
-                      <span key={idx} className="font-medium text-[#4b5563]">
-                        {act.trim()}{idx < arr.length - 1 ? ", " : ""}
+                {/* Line 1: institution */}
+                <p className="text-[14px] font-semibold text-[#0f1a2e] leading-tight">{edu.institution}</p>
+                {/* Line 2: degree, field · date range */}
+                {(edu.degree || edu.start_year || edu.end_year) && (
+                  <p className="text-[12px] text-[#4b5563] mt-[2px]">
+                    {edu.degree && <span>{edu.degree}{edu.field_of_study ? `, ${edu.field_of_study}` : ""}</span>}
+                    {edu.degree && (edu.start_year || edu.end_year) && <span className="mx-1 text-[#9ca3af]">·</span>}
+                    {(edu.start_year || edu.end_year) && (
+                      <span className="text-[#9ca3af]">
+                        {formatDate(edu.start_year)}{edu.end_year ? ` – ${formatDate(edu.end_year)}` : ""}
                       </span>
-                    ))}
+                    )}
                   </p>
                 )}
+                {/* Line 3: grade · activities (truncated) */}
+                {(edu.grade || edu.activities) && (
+                  <p className="text-[12px] text-[#6b7280] mt-[2px] truncate">
+                    {edu.grade && <span>Grade: {edu.grade}</span>}
+                    {edu.grade && edu.activities && <span className="mx-1">·</span>}
+                    {edu.activities && <span>Activities: <span className="font-medium text-[#4b5563]">{edu.activities}</span></span>}
+                  </p>
+                )}
+                {/* Line 4: description (single truncated line) */}
                 {edu.description && (
-                  <p className="text-[13px] text-[#6b7280] mt-[4px] leading-relaxed">{edu.description}</p>
+                  <p className="text-[12px] text-[#6b7280] mt-[2px] truncate">{edu.description}</p>
                 )}
               </div>
             </div>

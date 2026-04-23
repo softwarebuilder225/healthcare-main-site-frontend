@@ -98,10 +98,11 @@ export default function KeyContactModal({
   loading,
 }: KeyContactModalProps) {
   const prevIsOpenRef = useRef(false);
+  const initialPrimaryRef = useRef<KeyContactEntry[]>([]);
+  const initialSecondaryRef = useRef<KeyContactEntry[]>([]);
   const [primaryContacts, setPrimaryContacts] = useState<KeyContactEntry[]>([]);
   const [secondaryContacts, setSecondaryContacts] = useState<KeyContactEntry[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
@@ -109,17 +110,34 @@ export default function KeyContactModal({
       const secondary = normalizeContactInfo(currentData.secondary_contact_info);
       setPrimaryContacts(primary);
       setSecondaryContacts(secondary);
+      initialPrimaryRef.current = primary.map((c) => ({ ...c }));
+      initialSecondaryRef.current = secondary.map((c) => ({ ...c }));
       setErrors({});
-      setIsDirty(false);
+    } else if (!isOpen && prevIsOpenRef.current) {
+      initialPrimaryRef.current = [];
+      initialSecondaryRef.current = [];
     }
     prevIsOpenRef.current = isOpen;
   }, [isOpen, currentData]);
+
+  const contactsEqual = (a: KeyContactEntry[], b: KeyContactEntry[]): boolean => {
+    const clean = (arr: KeyContactEntry[]) =>
+      arr
+        .filter((c) => c.name || c.role || c.email || c.phone)
+        .map((c) => `${c.name}|${c.role}|${c.email}|${c.phone}`);
+    const ca = clean(a);
+    const cb = clean(b);
+    return ca.length === cb.length && ca.every((v, i) => v === cb[i]);
+  };
+
+  const hasChanges = (): boolean =>
+    !contactsEqual(primaryContacts, initialPrimaryRef.current) ||
+    !contactsEqual(secondaryContacts, initialSecondaryRef.current);
 
   const updatePrimary = (index: number, field: keyof KeyContactEntry, value: string) => {
     setPrimaryContacts((prev) =>
       prev.map((c, i) => (i === index ? { ...c, [field]: value } : c))
     );
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       delete next[`primary_${index}_${field}`];
@@ -131,7 +149,6 @@ export default function KeyContactModal({
     setSecondaryContacts((prev) =>
       prev.map((c, i) => (i === index ? { ...c, [field]: value } : c))
     );
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       delete next[`secondary_${index}_${field}`];
@@ -142,18 +159,15 @@ export default function KeyContactModal({
   const addPrimary = () => {
     if (primaryContacts.length >= MAX_PRIMARY) return;
     setPrimaryContacts((prev) => [...prev, { ...emptyEntry }]);
-    setIsDirty(true);
   };
 
   const addSecondary = () => {
     if (secondaryContacts.length >= MAX_SECONDARY) return;
     setSecondaryContacts((prev) => [...prev, { ...emptyEntry }]);
-    setIsDirty(true);
   };
 
   const removePrimary = (index: number) => {
     setPrimaryContacts((prev) => prev.filter((_, i) => i !== index));
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       Object.keys(next).forEach((k) => {
@@ -165,7 +179,6 @@ export default function KeyContactModal({
 
   const removeSecondary = (index: number) => {
     setSecondaryContacts((prev) => prev.filter((_, i) => i !== index));
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       Object.keys(next).forEach((k) => {
@@ -228,8 +241,9 @@ export default function KeyContactModal({
   const handleClose = () => {
     setPrimaryContacts([]);
     setSecondaryContacts([]);
+    initialPrimaryRef.current = [];
+    initialSecondaryRef.current = [];
     setErrors({});
-    setIsDirty(false);
     prevIsOpenRef.current = false;
     onClose();
   };
@@ -316,7 +330,7 @@ export default function KeyContactModal({
             variant="secondary"
             size="large"
             onClick={onSubmit}
-            disabled={loading || !isDirty}
+            disabled={loading || !hasChanges()}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>

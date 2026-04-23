@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import Modal from "@/components/ui/Modal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
+import { Building2 } from "lucide-react";
 import { UserInfoProfile } from "@/types/user-profile";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -72,6 +73,8 @@ export default function UserProfileOrgsEditModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Associated Organizations"
+      subtitle="Institutions you're affiliated with. Mark your primary one as Active."
+      headerIcon={<Building2 className="h-5 w-5" />}
       size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}

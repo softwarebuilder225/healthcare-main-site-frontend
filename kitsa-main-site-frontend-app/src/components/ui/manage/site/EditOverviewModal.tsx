@@ -145,6 +145,24 @@ export default function EditOverviewModal({
         );
 
       case "textarea":
+        if (isOverviewField) {
+          return (
+            <div key={question_id} className="mb-4 w-full">
+              <label className="block text-sm text-link-100 mb-2">{label}</label>
+              <TiptapEditor
+                value={value || ""}
+                onChange={(htmlContent) =>
+                  handleLocalInputChange(question_id, htmlContent)
+                }
+                readOnly={false}
+                setSelectedText={() => {}}
+                setSelectedRange={() => {}}
+                selectedComment={null}
+                removeToolbars={true}
+              />
+            </div>
+          );
+        }
         return (
           <div key={question_id} className="mb-4 w-full">
             <TextField
@@ -154,20 +172,12 @@ export default function EditOverviewModal({
               value={value || ""}
               onChange={(e) => {
                 const newValue = e.target.value;
-                if (isOverviewField && newValue.length > 2600) {
-                  return; // Prevent input beyond limit
-                }
                 handleLocalInputChange(question_id, newValue);
               }}
               placeholder={`Enter ${label.toLowerCase()}`}
               fullWidth
               maxLength={maxLength}
             />
-            {isOverviewField && (
-              <div className="mt-1 text-sm text-gray-500">
-                {currentLength} / {maxLength} characters
-              </div>
-            )}
           </div>
         );
 
