@@ -22,25 +22,33 @@ interface CreatableAutocompleteProps {
   menuPortalTarget?: HTMLElement | null;
   styles?: any;
   isDisabled?: boolean;
+  backgroundColor?: string;
   // Any other react-select props can be added as needed
 }
 
-const baseStyles = {
+const makeBaseStyles = (backgroundColor = "white") => ({
   control: (provided: any, state: any) => ({
     ...provided,
-    minHeight: "41.13px",
-    borderRadius: "10px",
-    borderColor: state.isFocused ? "#1677ff" : "#D1D5DB",
-    boxShadow: state.isFocused ? "0 0 0 1.5px #1677ff" : provided.boxShadow,
+    minHeight: "41.7px",
+    borderRadius: "8px",
+    borderWidth: "2px",
+    borderStyle: "solid",
+    borderColor: state.isFocused ? "#3395FF" : "#E2E2E2",
+    outline: "none",
+    outlineOffset: "0",
+    boxShadow: state.isFocused
+      ? "0 0 0 4px rgba(51,149,255,0.15)"
+      : "none",
+    backgroundColor: state.isDisabled ? "#e5e7eb" : backgroundColor,
+    transition: "border-color 0.15s ease, box-shadow 0.15s ease",
     "&:hover": {
-      borderColor: "#1677ff",
+      borderColor: state.isFocused ? "#3395FF" : "rgba(23,23,23,0.3)",
     },
-    backgroundColor: state.isDisabled ? "#f4f4f5" : "#fff",
   }),
   multiValue: (provided: any) => ({
     ...provided,
-    backgroundColor: "#e6fffb",
-    border: "1px solid #e6fffb",
+    backgroundColor: "#EFF6FF",
+    border: "1px solid #BFDBFE",
     borderRadius: "4px",
     padding: "0 4px",
     display: "flex",
@@ -51,21 +59,21 @@ const baseStyles = {
   }),
   multiValueLabel: (provided: any) => ({
     ...provided,
-    color: "#262626",
+    color: "#1D4ED8",
     fontWeight: 400,
-    fontSize: "1em",
+    fontSize: "0.875em",
     padding: "2px 4px 0 4px",
     lineHeight: 1.2,
     display: "flex",
     alignItems: "center",
   }),
-  multiValueRemove: (provided: any, state: any) => ({
+  multiValueRemove: (provided: any) => ({
     ...provided,
-    background: "#13c2c2",
+    background: "#3395FF",
     borderRadius: "20px",
     color: "#fff",
     fontSize: "10px",
-    margin: "0 0 0 0",
+    margin: "0",
     cursor: "pointer",
     padding: 0,
     display: "flex",
@@ -75,7 +83,7 @@ const baseStyles = {
     width: "14px",
     minWidth: "14px",
     ":hover": {
-      backgroundColor: "#13c2c2",
+      backgroundColor: "#0073FF",
       color: "#fff",
     },
   }),
@@ -87,10 +95,21 @@ const baseStyles = {
     ...provided,
     padding: "0 !important",
     margin: "0 !important",
+    color: "#111827",
+    fontSize: "15px",
+    fontWeight: 400,
+    fontFamily: "Roboto, sans-serif",
   }),
   valueContainer: (provided: any) => ({
     ...provided,
-    padding: "3px 9px",
+    padding: "2px 14px",
+  }),
+  singleValue: (provided: any) => ({
+    ...provided,
+    color: "#111827",
+    fontSize: "15px",
+    fontWeight: 400,
+    fontFamily: "Roboto, sans-serif",
   }),
   option: (provided: any, state: any) => ({
     ...provided,
@@ -100,15 +119,16 @@ const baseStyles = {
       : state.isFocused
       ? "#F0F7FF"
       : "#fff",
-    fontWeight: state.isSelected ? 600 : 500,
+    fontWeight: 400,
     borderRadius: "8px",
     padding: "8px 12px",
     cursor: "pointer",
   }),
   menu: (provided: any, state: any) => ({
     ...provided,
-    borderRadius: "10px",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+    borderRadius: "8px",
+    boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)",
+    border: "1px solid #e5e7eb",
     zIndex: 20,
     display:
       state.selectProps.options?.length === 0 && !state.inputValue
@@ -121,10 +141,11 @@ const baseStyles = {
   }),
   placeholder: (provided: any) => ({
     ...provided,
-    color: "#A0A0A0",
-    fontSize: "14px",
+    color: "#9ca3af",
+    fontSize: "15px",
+    fontWeight: 400,
   }),
-};
+});
 
 const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
   (
@@ -148,6 +169,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
       menuPortalTarget,
       styles,
       isDisabled = false,
+      backgroundColor = "white",
       ...otherProps
     },
     ref
@@ -155,7 +177,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <label className="block text-sm text-link-100 mb-1">{label}</label>
+          <label className="block text-sm font-semibold text-foreground mb-1">{label}</label>
         )}
         <CreatableSelect
           ref={ref}
@@ -163,7 +185,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
             "block w-full text-sm shadow-sm focus:outline-none",
             className
           )}
-          styles={{ ...baseStyles, ...styles }}
+          styles={{ ...makeBaseStyles(backgroundColor), ...styles }}
           isMulti={isMulti}
           options={options}
           value={value}

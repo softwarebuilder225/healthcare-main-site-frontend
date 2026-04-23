@@ -13,6 +13,7 @@ interface RichTextEditorProps {
   maxLength?: number;
   showCounter?: boolean;
   className?: string;
+  backgroundColor?: string;
 }
 
 const RichTextEditor = ({
@@ -23,6 +24,7 @@ const RichTextEditor = ({
   maxLength,
   showCounter = false,
   className = "",
+  backgroundColor = "white",
 }: RichTextEditorProps) => {
   const editor = useEditor({
     extensions: [
@@ -87,7 +89,10 @@ const RichTextEditor = ({
   const isOverLimit = maxLength !== undefined && charCount > maxLength;
 
   return (
-    <div className="tiptap-editor relative border border-gray-200 rounded-lg overflow-hidden bg-white [&_.ProseMirror]:px-3 [&_.ProseMirror]:py-2 [&_.ProseMirror]:outline-none [&_.ProseMirror]:text-sm">
+    <div
+      className="tiptap-editor relative rounded-lg border-2 border-[#E2E2E2] hover:border-gray-400 transition-colors"
+      style={{ backgroundColor: disabled ? "#e5e7eb" : backgroundColor }}
+    >
       {/* Editor Content */}
       <div className="relative">
         <EditorContent editor={editor} />

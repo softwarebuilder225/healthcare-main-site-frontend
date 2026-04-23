@@ -8,11 +8,13 @@ import {
 interface SelectProps extends ReactSelectProps {
   styles?: StylesConfig;
   placeholderFontSize?: string | number; // Font size for placeholder text (default: 14px)
+  backgroundColor?: string; // Background color for the control (default: white)
 }
 
 const Select: React.FC<SelectProps> = ({
   styles,
   placeholderFontSize = "14px",
+  backgroundColor = "white",
   ...otherProps
 }) => {
   const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement | null>(
@@ -38,10 +40,21 @@ const Select: React.FC<SelectProps> = ({
   const baseStyles: StylesConfig = {
     control: (provided: any, state: any) => ({
       ...provided,
-      minHeight: "39px",
-      borderRadius: "10px",
-      // Add Tailwind classes compatibility if needed
-      // This keeps react-select's styling approach but could integrate Tailwind if required
+      minHeight: "41.7px",
+      borderRadius: "8px",
+      borderWidth: "2px",
+      borderStyle: "solid",
+      borderColor: state.isFocused ? "#3395FF" : "#E2E2E2",
+      outline: "none",
+      outlineOffset: "0",
+      boxShadow: state.isFocused
+        ? "0 0 0 4px rgba(51,149,255,0.15)"
+        : "none",
+      backgroundColor: state.isDisabled ? "#e5e7eb" : backgroundColor,
+      transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+      "&:hover": {
+        borderColor: state.isFocused ? "#3395FF" : "rgba(23,23,23,0.3)",
+      },
     }),
     option: (provided: any, state: any) => ({
       ...provided,
@@ -49,8 +62,8 @@ const Select: React.FC<SelectProps> = ({
       backgroundColor: state.isSelected
         ? "#E0F2FE"
         : state.isFocused
-        ? "#F0F7FF"
-        : "#fff",
+          ? "#F0F7FF"
+          : "#fff",
       fontWeight: 400,
       borderRadius: "8px",
       padding: "8px 12px",
@@ -58,17 +71,27 @@ const Select: React.FC<SelectProps> = ({
     }),
     singleValue: (provided: any, state: any) => ({
       ...provided,
-      color: "#111111",
+      color: "#111827",
       fontWeight: 400,
+      fontSize: "15px",
+      fontFamily: "Roboto, sans-serif",
     }),
     placeholder: (provided: any, state: any) => ({
       ...provided,
-      color: "#A0A0A0",
+      color: "#9ca3af",
       fontWeight: 400,
+      fontFamily: "Roboto, sans-serif",
       fontSize:
         typeof placeholderFontSize === "number"
           ? `${placeholderFontSize}px`
           : placeholderFontSize,
+    }),
+    valueContainer: (provided: any) => ({
+      ...provided,
+      padding: "2px 14px",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
     }),
     menu: (provided: any) => ({
       ...provided,
@@ -90,61 +113,61 @@ const Select: React.FC<SelectProps> = ({
   // Properly merge the base styles with user-provided styles
   const mergedStyles: StylesConfig = styles
     ? {
-        ...baseStyles,
-        ...styles,
-        // Deep merge for nested objects
-        control: (provided: any, state: any) => {
-          const baseControlStyles = baseStyles.control?.(provided, state) || {};
-          const userControlStyles = styles.control?.(provided, state) || {};
-          return { ...baseControlStyles, ...userControlStyles };
-        },
-        option: (provided: any, state: any) => {
-          const baseOptionStyles = baseStyles.option?.(provided, state) || {};
-          const userOptionStyles = styles.option?.(provided, state) || {};
-          return { ...baseOptionStyles, ...userOptionStyles };
-        },
-        singleValue: (provided: any, state: any) => {
-          const baseSingleValueStyles =
-            baseStyles.singleValue?.(provided, state) || {};
-          const userSingleValueStyles =
-            styles.singleValue?.(provided, state) || {};
-          return { ...baseSingleValueStyles, ...userSingleValueStyles };
-        },
-        placeholder: (provided: any, state: any) => {
-          const basePlaceholderStyles =
-            baseStyles.placeholder?.(provided, state) || {};
-          const userPlaceholderStyles =
-            styles.placeholder?.(provided, state) || {};
-          // Ensure placeholderFontSize is applied even if user provides custom styles
-          return {
-            ...basePlaceholderStyles,
-            ...userPlaceholderStyles,
-            fontSize:
-              userPlaceholderStyles.fontSize ||
-              (typeof placeholderFontSize === "number"
-                ? `${placeholderFontSize}px`
-                : placeholderFontSize),
-          };
-        },
-        menu: (provided: any, state: any) => {
-          const baseMenuStyles = baseStyles.menu?.(provided, state) || {};
-          const userMenuStyles = styles.menu?.(provided, state) || {};
-          return { ...baseMenuStyles, ...userMenuStyles };
-        },
-        menuList: (provided: any, state: any) => {
-          const baseMenuListStyles =
-            baseStyles.menuList?.(provided, state) || {};
-          const userMenuListStyles = styles.menuList?.(provided, state) || {};
-          return { ...baseMenuListStyles, ...userMenuListStyles };
-        },
-        menuPortal: (provided: any, state: any) => {
-          const baseMenuPortalStyles =
-            baseStyles.menuPortal?.(provided, state) || {};
-          const userMenuPortalStyles =
-            styles.menuPortal?.(provided, state) || {};
-          return { ...baseMenuPortalStyles, ...userMenuPortalStyles };
-        },
-      }
+      ...baseStyles,
+      ...styles,
+      // Deep merge for nested objects
+      control: (provided: any, state: any) => {
+        const baseControlStyles = baseStyles.control?.(provided, state) || {};
+        const userControlStyles = styles.control?.(provided, state) || {};
+        return { ...baseControlStyles, ...userControlStyles };
+      },
+      option: (provided: any, state: any) => {
+        const baseOptionStyles = baseStyles.option?.(provided, state) || {};
+        const userOptionStyles = styles.option?.(provided, state) || {};
+        return { ...baseOptionStyles, ...userOptionStyles };
+      },
+      singleValue: (provided: any, state: any) => {
+        const baseSingleValueStyles =
+          baseStyles.singleValue?.(provided, state) || {};
+        const userSingleValueStyles =
+          styles.singleValue?.(provided, state) || {};
+        return { ...baseSingleValueStyles, ...userSingleValueStyles };
+      },
+      placeholder: (provided: any, state: any) => {
+        const basePlaceholderStyles =
+          baseStyles.placeholder?.(provided, state) || {};
+        const userPlaceholderStyles =
+          styles.placeholder?.(provided, state) || {};
+        // Ensure placeholderFontSize is applied even if user provides custom styles
+        return {
+          ...basePlaceholderStyles,
+          ...userPlaceholderStyles,
+          fontSize:
+            userPlaceholderStyles.fontSize ||
+            (typeof placeholderFontSize === "number"
+              ? `${placeholderFontSize}px`
+              : placeholderFontSize),
+        };
+      },
+      menu: (provided: any, state: any) => {
+        const baseMenuStyles = baseStyles.menu?.(provided, state) || {};
+        const userMenuStyles = styles.menu?.(provided, state) || {};
+        return { ...baseMenuStyles, ...userMenuStyles };
+      },
+      menuList: (provided: any, state: any) => {
+        const baseMenuListStyles =
+          baseStyles.menuList?.(provided, state) || {};
+        const userMenuListStyles = styles.menuList?.(provided, state) || {};
+        return { ...baseMenuListStyles, ...userMenuListStyles };
+      },
+      menuPortal: (provided: any, state: any) => {
+        const baseMenuPortalStyles =
+          baseStyles.menuPortal?.(provided, state) || {};
+        const userMenuPortalStyles =
+          styles.menuPortal?.(provided, state) || {};
+        return { ...baseMenuPortalStyles, ...userMenuPortalStyles };
+      },
+    }
     : baseStyles;
 
   const selectProps: ReactSelectProps = {

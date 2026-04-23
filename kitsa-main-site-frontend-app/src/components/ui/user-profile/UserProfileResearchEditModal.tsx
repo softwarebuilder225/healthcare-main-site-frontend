@@ -85,14 +85,15 @@ function AuthorField({
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm font-semibold text-gray-800">Author</p>
-      <p className="text-xs text-gray-500">
+      <p className="text-sm font-semibold text-foreground">Author</p>
+      <p className="text-xs text-muted-foreground">
         You are an author. Add others that contributed to the publication.
       </p>
       {show ? (
         <TextField
           fullWidth
           placeholder="e.g. Jane Smith, John Doe"
+          backgroundColor="#f3f4f6"
           value={raw}
           onChange={(e) => {
             const val = e.target.value;
@@ -104,7 +105,7 @@ function AuthorField({
         <button
           type="button"
           onClick={() => setShow(true)}
-          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-blue-600 border border-blue-500 rounded-full hover:bg-blue-50 transition-colors"
+          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-primary border border-primary rounded-full hover:bg-primary/10 transition-colors"
         >
           <PlusOutlined style={{ fontSize: "12px" }} />
           Add author
@@ -288,7 +289,7 @@ export default function UserProfileResearchEditModal({
       size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      bodyClassName="p-6"
+      bodyClassName="p-6 bg-gray-100"
       footer={
         <div className="flex flex-row justify-end gap-3">
           <Button
@@ -316,7 +317,7 @@ export default function UserProfileResearchEditModal({
       <form id="research-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
           {items.length === 0 && (
-            <p className="text-sm text-gray-400 italic">No publications added yet.</p>
+            <p className="text-sm text-muted-foreground italic">No publications added yet.</p>
           )}
           {items.map((item, index) => {
             const itemErrors = errors[item.id] ?? emptyItemErrors();
@@ -325,17 +326,17 @@ export default function UserProfileResearchEditModal({
             return (
               <div
                 key={item.id}
-                className="flex flex-col gap-4 bg-white border border-gray-200 rounded-xl p-5 relative shadow-sm"
+                className="rounded-xl border border-gray-200 bg-white p-5 relative space-y-4 shadow-sm"
               >
                 {/* Header */}
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">
-                    {`Publication ${index + 1}`}
+                <div className="flex items-center justify-between -mb-1">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {`Entry ${index + 1}`}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveItem(item.id)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
                     title="Remove publication"
                   >
                     <DeleteOutlined style={{ fontSize: "14px" }} />
@@ -350,6 +351,7 @@ export default function UserProfileResearchEditModal({
                   required
                   showCounter
                   maxLength={300}
+                  backgroundColor="#f3f4f6"
                   value={item.title}
                   onChange={(e) => handleChange(item.id, "title", e.target.value)}
                   onBlur={() => handleBlur(item.id, "title")}
@@ -364,6 +366,7 @@ export default function UserProfileResearchEditModal({
                   showCounter
                   maxLength={200}
                   placeholder="e.g. Nature, Journal of Clinical Oncology"
+                  backgroundColor="#f3f4f6"
                   value={item.publisher ?? ""}
                   onChange={(e) => handleChange(item.id, "publisher", e.target.value)}
                 />
@@ -374,6 +377,7 @@ export default function UserProfileResearchEditModal({
                   type="date"
                   fullWidth
                   max={new Date().toISOString().split("T")[0]}
+                  backgroundColor="#f3f4f6"
                   value={item.year ?? ""}
                   onChange={(e) => handleChange(item.id, "year", e.target.value)}
                   onBlur={() => handleBlur(item.id, "year")}
@@ -392,6 +396,7 @@ export default function UserProfileResearchEditModal({
                   label="Publication URL"
                   fullWidth
                   placeholder="https://"
+                  backgroundColor="#f3f4f6"
                   value={item.url ?? ""}
                   onChange={(e) => handleChange(item.id, "url", e.target.value)}
                 />
@@ -405,6 +410,7 @@ export default function UserProfileResearchEditModal({
                   showCounter
                   maxLength={2000}
                   placeholder="Briefly describe this publication..."
+                  backgroundColor="#f3f4f6"
                   value={item.description ?? ""}
                   onChange={(e) => handleChange(item.id, "description", e.target.value)}
                 />
@@ -416,7 +422,7 @@ export default function UserProfileResearchEditModal({
         <button
           type="button"
           onClick={() => setItems((prev) => [...prev, emptyItem()])}
-          className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold transition-colors w-full justify-center border border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
+          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add publication

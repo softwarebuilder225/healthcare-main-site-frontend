@@ -228,7 +228,7 @@ export default function UserProfileAboutEditModal({
       <form id="about-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">About you</label>
+            <label className="text-sm font-semibold text-foreground">About you</label>
             <RichTextEditor
               value={formData.personal_bio ?? ""}
               onChange={(html) => handleChange("personal_bio", html)}
@@ -238,12 +238,12 @@ export default function UserProfileAboutEditModal({
               disabled={loading}
             />
             {touched.personal_bio && errors.personal_bio?.error && (
-              <p className="text-xs text-red-500">{errors.personal_bio.message}</p>
+              <p className="text-xs text-destructive">{errors.personal_bio.message}</p>
             )}
           </div>
 
           <div className="border-t border-gray-100 pt-4">
-            <p className="text-sm font-medium text-gray-700 mb-3">
+            <p className="text-sm font-semibold text-foreground mb-3">
               Online Presence
             </p>
             <div className="flex flex-col gap-4">
