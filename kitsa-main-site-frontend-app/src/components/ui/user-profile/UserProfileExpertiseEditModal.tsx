@@ -105,8 +105,8 @@ function SkillsSection({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-base font-semibold text-gray-900">Skills</p>
-      <p className="text-sm text-gray-500">
+      <p className="text-base font-semibold text-foreground">Skills</p>
+      <p className="text-sm text-muted-foreground">
         Associate at least 1 skill to this license or certification. It&apos;ll also appear in your Skills section.
       </p>
       {showSelect ? (
@@ -115,6 +115,7 @@ function SkillsSection({
           options={options}
           value={value}
           placeholder="Skill (ex: Project Management)"
+          backgroundColor="#f3f4f6"
           onChange={(selected: any) => {
             const names = (selected ?? []).map((s: any) => s.value);
             onSkillsChange(itemId, names);
@@ -124,7 +125,7 @@ function SkillsSection({
         <button
           type="button"
           onClick={() => setShowSelect(true)}
-          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-blue-600 border border-blue-500 rounded-full hover:bg-blue-50 transition-colors"
+          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-primary border border-primary rounded-full hover:bg-primary/10 transition-colors"
         >
           <PlusOutlined style={{ fontSize: "11px" }} />
           Add skill
@@ -341,16 +342,16 @@ function CertificationForm({
   });
 
   return (
-    <div className="flex flex-col gap-4 bg-white border border-gray-200 rounded-xl p-5 relative shadow-sm">
+    <div className="rounded-xl border border-gray-200 bg-white p-5 relative space-y-4 shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">
-          {`Certification ${index + 1}`}
+      <div className="flex items-center justify-between -mb-1">
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {`Entry ${index + 1}`}
         </span>
         <button
           type="button"
           onClick={() => onRemove(cert.id)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
           title="Remove certification"
         >
           <DeleteOutlined style={{ fontSize: "14px" }} />
@@ -363,6 +364,7 @@ function CertificationForm({
         label="Name"
         fullWidth
         required
+        backgroundColor="#f3f4f6"
         value={cert.name}
         onChange={(e) => onChange(cert.id, "name", e.target.value)}
         placeholder="Ex: Microsoft certified network associate security"
@@ -373,6 +375,7 @@ function CertificationForm({
         label="Issuing organization"
         fullWidth
         required
+        backgroundColor="#f3f4f6"
         value={cert.issuer ?? ""}
         onChange={(e) => onChange(cert.id, "issuer", e.target.value)}
         placeholder="Ex: Microsoft"
@@ -380,10 +383,10 @@ function CertificationForm({
 
       {/* Issue date */}
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-gray-700">Issue date</p>
+        <p className="text-sm font-semibold text-foreground">Issue date</p>
         <div className="flex gap-4">
           <div className="flex flex-col gap-0.5 flex-1">
-            <span className="text-xs text-gray-500">Month</span>
+            <span className="text-xs text-muted-foreground">Month</span>
             <Select
               options={issueMontOptions}
               value={issueMontOptions.find((o) => o.value === issueMonth) ?? null}
@@ -393,10 +396,11 @@ function CertificationForm({
                 if (issueYear) commitIssue(issueYear, m);
               }}
               placeholder="Month"
+              backgroundColor="#f3f4f6"
             />
           </div>
           <div className="flex flex-col gap-0.5 flex-1">
-            <span className="text-xs text-gray-500">Year</span>
+            <span className="text-xs text-muted-foreground">Year</span>
             <Select
               options={ISSUE_YEAR_OPTIONS}
               value={issueYear ? { value: issueYear, label: issueYear } : null}
@@ -408,20 +412,21 @@ function CertificationForm({
                 commitIssue(y, newMonth);
               }}
               placeholder="Year"
+              backgroundColor="#f3f4f6"
             />
           </div>
         </div>
         {issueMonth && !issueYear && (
-          <p className="text-xs mt-0.5 text-red-500 flex items-center gap-1"><span>⊘</span> Year is required</p>
+          <p className="text-xs mt-0.5 text-destructive flex items-center gap-1"><span>⊘</span> Year is required</p>
         )}
       </div>
 
       {/* Expiration date */}
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-gray-700">Expiration date</p>
+        <p className="text-sm font-semibold text-foreground">Expiration date</p>
         <div className="flex gap-4">
           <div className="flex flex-col gap-0.5 flex-1">
-            <span className="text-xs text-gray-500">Month</span>
+            <span className="text-xs text-muted-foreground">Month</span>
             <Select
               options={expiryMonthOptions}
               value={expiryMonthOptions.find((o) => o.value === expiryMonth) ?? null}
@@ -431,10 +436,11 @@ function CertificationForm({
                 if (expiryYear) commitExpiry(expiryYear, m);
               }}
               placeholder="Month"
+              backgroundColor="#f3f4f6"
             />
           </div>
           <div className="flex flex-col gap-0.5 flex-1">
-            <span className="text-xs text-gray-500">Year</span>
+            <span className="text-xs text-muted-foreground">Year</span>
             <Select
               options={expiryYearOptions}
               value={expiryYear ? { value: expiryYear, label: expiryYear } : null}
@@ -446,11 +452,12 @@ function CertificationForm({
                 commitExpiry(y, newMonth);
               }}
               placeholder="Year"
+              backgroundColor="#f3f4f6"
             />
           </div>
         </div>
         {expiryMonth && !expiryYear && (
-          <p className="text-xs mt-0.5 text-red-500 flex items-center gap-1"><span>⊘</span> Year is required</p>
+          <p className="text-xs mt-0.5 text-destructive flex items-center gap-1"><span>⊘</span> Year is required</p>
         )}
       </div>
 
@@ -460,6 +467,7 @@ function CertificationForm({
         fullWidth
         showCounter
         maxLength={80}
+        backgroundColor="#f3f4f6"
         value={cert.credential_id ?? ""}
         onChange={(e) => onChange(cert.id, "credential_id", e.target.value)}
       />
@@ -468,6 +476,7 @@ function CertificationForm({
       <TextField
         label="Credential URL"
         fullWidth
+        backgroundColor="#f3f4f6"
         value={cert.credential_url ?? ""}
         onChange={(e) => onChange(cert.id, "credential_url", e.target.value)}
         placeholder="https://"
@@ -617,7 +626,7 @@ export default function UserProfileExpertiseEditModal({
       size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      bodyClassName="p-6"
+      bodyClassName="p-6 bg-gray-100"
       footer={
         <div className="flex flex-row justify-end gap-3">
           <Button
@@ -647,7 +656,7 @@ export default function UserProfileExpertiseEditModal({
 
           {/* ── Specializations ──────────────────────────────────────────── */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-semibold text-foreground mb-1">
               Specializations
             </label>
             <CreatableAutocomplete
@@ -655,6 +664,7 @@ export default function UserProfileExpertiseEditModal({
               options={availableSpecializations.map((s) => ({ value: s, label: s }))}
               value={formData.specializations}
               placeholder="Add specialization (e.g. Oncology)"
+              backgroundColor="#f3f4f6"
               onChange={(vals: any) =>
                 setFormData((prev) => ({ ...prev, specializations: vals ?? [] }))
               }
@@ -663,7 +673,7 @@ export default function UserProfileExpertiseEditModal({
 
           {/* ── Languages ────────────────────────────────────────────────── */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-semibold text-foreground mb-1">
               Languages
             </label>
             <CreatableAutocomplete
@@ -671,6 +681,7 @@ export default function UserProfileExpertiseEditModal({
               options={availableLanguages.map((s) => ({ value: s, label: s }))}
               value={formData.languages}
               placeholder="Add language (e.g. English)"
+              backgroundColor="#f3f4f6"
               onChange={(vals: any) =>
                 setFormData((prev) => ({ ...prev, languages: vals ?? [] }))
               }
@@ -679,7 +690,7 @@ export default function UserProfileExpertiseEditModal({
 
           {/* ── Skills ───────────────────────────────────────────────────── */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-semibold text-foreground mb-1">
               Skills
             </label>
             <CreatableAutocomplete
@@ -687,6 +698,7 @@ export default function UserProfileExpertiseEditModal({
               options={availableSkills.map((s) => ({ value: s, label: s }))}
               value={formData.skills}
               placeholder="Add skill (e.g. Project Management)"
+              backgroundColor="#f3f4f6"
               onChange={(vals: any) =>
                 setFormData((prev) => ({ ...prev, skills: vals ?? [] }))
               }
@@ -695,7 +707,7 @@ export default function UserProfileExpertiseEditModal({
 
           {/* ── Licenses & Certifications ────────────────────────────────── */}
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-medium text-gray-700">Licenses &amp; Certifications</p>
+            <p className="text-sm font-semibold text-foreground">Licenses &amp; Certifications</p>
             {formData.certifications.map((cert, index) => (
               <CertificationForm
                 key={cert.id}
@@ -708,7 +720,7 @@ export default function UserProfileExpertiseEditModal({
             <button
               type="button"
               onClick={handleAddCert}
-              className="mt-1 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold transition-colors w-full justify-center border border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
+              className="mt-1 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
             >
               <PlusOutlined style={{ fontSize: "13px" }} />
               Add certification

@@ -204,17 +204,22 @@ body {
 
 /* TiptapEditor Styles - Cleaned and Optimized */
 .tiptap-editor .ProseMirror {
-  padding: 1.5rem;
+  padding: 10px 14px;
   outline: none;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: Roboto, sans-serif;
   line-height: 1.6;
-  font-size: 16px;
-  color: #1f2937;
-  min-height: 200px;
+  font-size: 15px;
+  color: #111827;
+  min-height: 80px;
 }
 
 .tiptap-editor .ProseMirror.ProseMirror-focused {
   outline: none;
+}
+
+.tiptap-editor:has(.ProseMirror-focused) {
+  border-color: #3395FF !important;
+  box-shadow: 0 0 0 4px rgba(51, 149, 255, 0.15);
 }
 
 /* Typography */

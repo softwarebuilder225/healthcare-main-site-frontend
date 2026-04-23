@@ -102,38 +102,40 @@ function MonthYearPicker({
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm font-medium text-gray-700">
-        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      <p className="text-sm font-semibold text-foreground">
+        {label}{required && <span className="text-destructive ml-0.5">*</span>}
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <p className="text-xs text-gray-500 mb-1">Month</p>
+          <p className="text-xs text-muted-foreground mb-1">Month</p>
           <Select
             options={filteredMonths}
             value={filteredMonths.find((m) => m.value === internalMonth) ?? null}
             onChange={handleMonthChange}
             placeholder="Month"
+            backgroundColor="#f3f4f6"
             styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
           />
         </div>
         <div>
-          <p className="text-xs text-gray-500 mb-1">Year</p>
+          <p className="text-xs text-muted-foreground mb-1">Year</p>
           <Select
             options={yearOptions}
             value={internalYear ? { value: internalYear, label: internalYear } : null}
             onChange={handleYearChange}
             placeholder="Year"
+            backgroundColor="#f3f4f6"
             styles={error ? { control: (b: any) => ({ ...b, borderColor: "#ef4444" }) } : undefined}
           />
         </div>
       </div>
       {internalMonth && !internalYear && (
-        <p className="text-xs mt-0.5 text-red-500 flex items-center gap-1">
+        <p className="text-xs mt-0.5 text-destructive flex items-center gap-1">
           <span>⊘</span> Year is required
         </p>
       )}
       {helperText && (
-        <p className={`text-xs mt-0.5 ${error ? "text-red-500" : "text-gray-500"}`}>
+        <p className={`text-xs mt-0.5 ${error ? "text-destructive" : "text-muted-foreground"}`}>
           {helperText}
         </p>
       )}
@@ -387,7 +389,7 @@ export default function UserProfileExperienceEditModal({
       size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      bodyClassName="p-6"
+      bodyClassName="p-6 bg-gray-100"
       footer={
         <div className="flex flex-row justify-end gap-3">
           <Button
@@ -415,7 +417,7 @@ export default function UserProfileExperienceEditModal({
       <form id="experience-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
           {items.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-4">
+            <p className="text-sm text-muted-foreground text-center py-4">
               No experience entries. Click below to add one.
             </p>
           )}
@@ -426,17 +428,17 @@ export default function UserProfileExperienceEditModal({
             return (
               <div
                 key={item.id}
-                className="flex flex-col gap-4 bg-white border border-gray-200 rounded-xl p-5 relative shadow-sm"
+                className="rounded-xl border border-gray-200 bg-white p-5 relative space-y-4 shadow-sm"
               >
                 {/* Header row */}
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">
-                    {`Experience ${index + 1}`}
+                <div className="flex items-center justify-between -mb-1">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {`Entry ${index + 1}`}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveItem(item.id)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-normal text-muted-foreground hover:text-destructive transition-colors"
                     title="Remove experience"
                   >
                     <DeleteOutlined style={{ fontSize: "14px" }} />
@@ -452,6 +454,7 @@ export default function UserProfileExperienceEditModal({
                     required
                     showCounter
                     maxLength={100}
+                    backgroundColor="#f3f4f6"
                     value={item.title}
                     onChange={(e) =>
                       handleChange(item.id, "title", e.target.value)
@@ -466,6 +469,7 @@ export default function UserProfileExperienceEditModal({
                     required
                     showCounter
                     maxLength={150}
+                    backgroundColor="#f3f4f6"
                     value={item.organization}
                     onChange={(e) =>
                       handleChange(item.id, "organization", e.target.value)
@@ -483,6 +487,7 @@ export default function UserProfileExperienceEditModal({
                     fullWidth
                     showCounter
                     maxLength={150}
+                    backgroundColor="#f3f4f6"
                     value={item.department}
                     onChange={(e) =>
                       handleChange(item.id, "department", e.target.value)
@@ -510,7 +515,7 @@ export default function UserProfileExperienceEditModal({
                       }
                       className="w-4 h-4 accent-blue-600"
                     />
-                    <span className="text-sm text-gray-700">
+                    <span className="text-sm text-foreground">
                       I am currently working in this role
                     </span>
                   </label>
@@ -536,6 +541,7 @@ export default function UserProfileExperienceEditModal({
                   rows={3}
                   showCounter
                   maxLength={500}
+                  backgroundColor="#f3f4f6"
                   value={item.description}
                   onChange={(e) =>
                     handleChange(item.id, "description", e.target.value)
@@ -550,7 +556,7 @@ export default function UserProfileExperienceEditModal({
         <button
           type="button"
           onClick={handleAddItem}
-          className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold transition-colors w-full justify-center border border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
+          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add another experience

@@ -133,7 +133,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
       {accountNavbarOpen && (
         <div
-          className="absolute right-0 mt-2 top-full rounded-xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50"
+          className="absolute right-0 mt-2 top-full rounded-xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50 overflow-x-hidden"
           style={{
             width: dimensions.width,
             minHeight:
@@ -347,7 +347,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 {/* Switch Organization section */}
                 {availableOrganizations?.filter((o) => o.org_uq_id !== "no-org").length > 0 && (
                   <div className="py-2">
-                    <p className="px-4 pt-1 pb-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Switch Organization</p>
+                    <p className="px-4 pt-1 pb-2 text-[12px] font-medium text-gray-700 uppercase tracking-wider">Switch Organization</p>
                     <div className="px-3 pb-2">
                       <input
                         type="text"
@@ -370,7 +370,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                             <Building2 size={14} className="text-gray-400" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-gray-900 truncate leading-tight">No Organization</p>
+                            <p className="text-sm font-normal text-gray-900 truncate leading-tight">No Organization</p>
                           </div>
                           {isNoOrgActive && (
                             updatingActiveOrg
@@ -395,11 +395,11 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                           return (
                             <button
                               key={org.id}
-                              className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors rounded-lg mx-1 ${isActiveOrg
-                                  ? "bg-blue-50 cursor-not-allowed"
-                                  : isDisabled
-                                    ? "cursor-not-allowed opacity-50"
-                                    : "hover:bg-gray-50 cursor-pointer"
+                              className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors rounded-lg ${isActiveOrg
+                                ? "bg-blue-50 cursor-not-allowed"
+                                : isDisabled
+                                  ? "cursor-not-allowed opacity-50"
+                                  : "hover:bg-gray-50 cursor-pointer"
                                 }`}
                               onClick={() => !isDisabled && handleOrganizationClick(org.org_uq_id)}
                               disabled={isDisabled}
@@ -423,7 +423,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                                 })()}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className={`text-sm font-medium truncate leading-tight ${isActiveOrg ? "text-blue-700" : "text-gray-900"}`}>{org.name}</p>
+                                <p className={`text-sm font-normal truncate leading-tight ${isActiveOrg ? "text-blue-700" : "text-gray-800"}`}>{org.name}</p>
                                 <p className={`text-xs truncate leading-tight ${isActiveOrg ? "text-blue-400" : "text-gray-400"}`}>{org.role}</p>
                               </div>
                               {isActiveOrg && (
