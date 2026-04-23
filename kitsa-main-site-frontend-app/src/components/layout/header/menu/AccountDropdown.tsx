@@ -133,7 +133,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
       {accountNavbarOpen && (
         <div
-          className="absolute right-0 mt-2 top-full rounded-xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50"
+          className="absolute right-0 mt-2 top-full rounded-xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50 overflow-x-hidden"
           style={{
             width: dimensions.width,
             minHeight:
@@ -395,7 +395,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                           return (
                             <button
                               key={org.id}
-                              className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors rounded-lg mx-1 ${isActiveOrg
+                              className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors rounded-lg ${isActiveOrg
                                 ? "bg-blue-50 cursor-not-allowed"
                                 : isDisabled
                                   ? "cursor-not-allowed opacity-50"
