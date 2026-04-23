@@ -17,6 +17,7 @@ import {
 } from "@ant-design/icons";
 import { UserAnswer } from "@/types/user";
 import { CertificationEntry } from "@/types/user-profile";
+import { Sparkles } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -340,19 +341,20 @@ function CertificationForm({
   });
 
   return (
-    <div className="flex flex-col gap-4 border border-gray-200 rounded-lg p-4">
+    <div className="flex flex-col gap-4 bg-white border border-gray-200 rounded-xl p-5 relative shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-gray-700">
-          Certification {index + 1}
+        <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+          {`Certification ${index + 1}`}
         </span>
         <button
           type="button"
           onClick={() => onRemove(cert.id)}
-          className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 transition-colors"
           title="Remove certification"
         >
-          <DeleteOutlined style={{ fontSize: "16px" }} />
+          <DeleteOutlined style={{ fontSize: "14px" }} />
+          Remove
         </button>
       </div>
 
@@ -560,6 +562,41 @@ export default function UserProfileExpertiseEditModal({
     onClose();
   };
 
+  // ── Change detection ────────────────────────────────────────────────────
+
+  const hasFormChanges = (): boolean => {
+    const original = toFormData(answers);
+    const origSpecVals = original.specializations.map((s) => s.value).sort().join(",");
+    const currSpecVals = formData.specializations.map((s) => s.value).sort().join(",");
+    if (origSpecVals !== currSpecVals) return true;
+
+    const origLangVals = original.languages.map((s) => s.value).sort().join(",");
+    const currLangVals = formData.languages.map((s) => s.value).sort().join(",");
+    if (origLangVals !== currLangVals) return true;
+
+    const origSkillVals = original.skills.map((s) => s.value).sort().join(",");
+    const currSkillVals = formData.skills.map((s) => s.value).sort().join(",");
+    if (origSkillVals !== currSkillVals) return true;
+
+    const origCerts = original.certifications.filter((c) => c.name.trim());
+    const currCerts = formData.certifications.filter((c) => c.name.trim());
+    if (origCerts.length !== currCerts.length) return true;
+    for (let i = 0; i < origCerts.length; i++) {
+      const o = origCerts[i];
+      const c = currCerts[i];
+      if (
+        o.name !== c.name ||
+        o.issuer !== c.issuer ||
+        o.issue_date !== c.issue_date ||
+        o.expiry_date !== c.expiry_date ||
+        o.credential_id !== c.credential_id ||
+        o.credential_url !== c.credential_url ||
+        JSON.stringify(o.skills ?? []) !== JSON.stringify(c.skills ?? [])
+      ) return true;
+    }
+    return false;
+  };
+
   const te = answers?.team_expertise;
   const hasExisting =
     te?.personal_specializations?.length ||
@@ -575,12 +612,14 @@ export default function UserProfileExpertiseEditModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={modalTitle}
-      size="xl"
+      subtitle="Skills, languages, specializations, and certifications."
+      headerIcon={<Sparkles className="h-5 w-5" />}
+      size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       bodyClassName="p-6"
       footer={
-        <div className="flex flex-col sm:flex-row justify-end gap-3">
+        <div className="flex flex-row justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -588,16 +627,16 @@ export default function UserProfileExpertiseEditModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="w-full sm:w-auto order-2 sm:order-1"
+            className="rounded-full px-6"
           />
           <Button
-            title="Save"
+            title="Save changes"
             variant="secondary"
             size="large"
             type="submit"
             form="expertise-form"
-            disabled={loading}
-            className="w-full sm:w-auto order-1 sm:order-2"
+            disabled={loading || !hasFormChanges()}
+            className="rounded-full px-6"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
@@ -669,7 +708,7 @@ export default function UserProfileExpertiseEditModal({
             <button
               type="button"
               onClick={handleAddCert}
-              className="mt-1 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+              className="mt-1 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold transition-colors w-full justify-center border border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
             >
               <PlusOutlined style={{ fontSize: "13px" }} />
               Add certification

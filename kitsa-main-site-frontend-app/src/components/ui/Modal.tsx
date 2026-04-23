@@ -49,6 +49,12 @@ export interface ModalProps {
 
   /** Custom header content (overrides title) */
   customHeader?: ReactNode;
+
+  /** Subtitle/description shown below the title in the header */
+  subtitle?: string;
+
+  /** Icon shown in the header icon box (ReactNode) */
+  headerIcon?: ReactNode;
 }
 
 /**
@@ -71,6 +77,8 @@ export default function Modal({
   footer,
   showHeader = true,
   customHeader,
+  subtitle,
+  headerIcon,
 }: ModalProps) {
 
   // Handle escape key
@@ -103,46 +111,37 @@ export default function Modal({
   // Get modal size classes
   const getSizeClasses = () => {
     let sizeClass;
-    let borderRadiusClass = "rounded-lg"; // Default
 
     switch (size) {
       case "sm":
         sizeClass = "max-w-sm";
-        borderRadiusClass = "rounded-[12px]";
         break;
       case "md":
         sizeClass = "max-w-md";
-        borderRadiusClass = "rounded-[14px]";
         break;
       case "lg":
         sizeClass = "max-w-2xl";
-        borderRadiusClass = "rounded-[16px]";
         break;
       case "xl":
         sizeClass = "max-w-4xl";
-        borderRadiusClass = "rounded-[20px]"; // 20px for xl
         break;
       case "2xl":
         sizeClass = "max-w-6xl";
-        borderRadiusClass = "rounded-[20px]"; // 20px for 2xl
         break;
       case "3xl":
         sizeClass = "max-w-7xl";
-        borderRadiusClass = "rounded-[20px]"; // 20px for 3xl
         break;
       case "4xl":
         sizeClass = "max-w-full mx-4 my-4";
-        borderRadiusClass = "rounded-[20px]"; // 20px for 4xl
         break;
       case "full":
         sizeClass = "max-w-full mx-4 my-4";
-        borderRadiusClass = "rounded-[20px]"; // 20px for full
         break;
       default:
         sizeClass = "max-w-md";
     }
 
-    return `${sizeClass} ${borderRadiusClass}`;
+    return `${sizeClass} rounded-lg`;
   };
 
   // Don't render if not open
@@ -158,9 +157,9 @@ export default function Modal({
     >
       <div
         className={`
-          bg-white overflow-hidden w-full shadow-xl
+          bg-white overflow-hidden w-full border border-gray-200 shadow-lg
           transform transition-all duration-200 ease-out
-          flex flex-col
+          flex flex-col relative
           ${getSizeClasses()}
           ${fullHeight || size === "full" ? "h-[calc(100vh-2rem)]" : "max-h-[90vh]"}
           ${contentClassName}
@@ -169,41 +168,54 @@ export default function Modal({
       >
         {/* Modal Header */}
         {showHeader && (
-          <div className={`flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0 ${headerClassName}`}>
+          <div className={`relative px-6 py-4 min-h-[72px] flex items-center border-b-2 border-gray-200 bg-white flex-shrink-0 ${headerClassName}`}>
             {customHeader ? (
               customHeader
             ) : (
-              <>
-                {title && (
-                  <h2
-                    id="modal-title"
-                    className="text-xl font-semibold text-gray-900 flex-1"
-                  >
-                    {title}
-                  </h2>
+              <div className="flex items-center gap-3 w-full">
+                {headerIcon && (
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-blue-600">
+                    {headerIcon}
+                  </div>
                 )}
-                {showCloseButton && (
-                  <button
-                    onClick={onClose}
-                    className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100 ml-4"
-                    aria-label="Close modal"
-                  >
-                    <CloseOutlined className="text-lg" />
-                  </button>
-                )}
-              </>
+                <div className="min-w-0 flex-1 pr-10">
+                  {title && (
+                    <h2
+                      id="modal-title"
+                      className="tracking-tight text-lg font-semibold leading-tight text-gray-900"
+                    >
+                      {title}
+                    </h2>
+                  )}
+                  {subtitle && (
+                    <p className="text-gray-500 text-sm mt-1 leading-snug">
+                      {subtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+            {showCloseButton && (
+              <button
+                onClick={onClose}
+                className="absolute right-3 top-3 h-6 w-6 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors focus:outline-none"
+                aria-label="Close modal"
+              >
+                <CloseOutlined style={{ fontSize: "12px" }} />
+                <span className="sr-only">Close</span>
+              </button>
             )}
           </div>
         )}
 
         {/* Modal Content - Scrollable */}
-        <div className={`flex-1 overflow-y-auto ${bodyClassName}`}>
+        <div className={`flex-1 overflow-y-auto bg-gray-100/50 ${bodyClassName}`}>
           {children}
         </div>
 
         {/* Modal Footer */}
         {footer && (
-          <div className="p-6 border-t border-gray-200 bg-gray-50 flex-shrink-0">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-center gap-2 px-6 py-4 min-h-[72px] border-t-2 border-gray-200 bg-white flex-shrink-0">
             {footer}
           </div>
         )}

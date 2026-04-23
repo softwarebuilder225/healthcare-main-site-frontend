@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { FileText } from "lucide-react";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
@@ -106,10 +108,12 @@ export default function UserProfileAboutEditModal({
       }));
 
     switch (field) {
-      case "personal_bio":
-        if (value.length > 2000)
+      case "personal_bio": {
+        const plain = value.replace(/<[^>]*>/g, "");
+        if (plain.length > 2000)
           return setError("Bio must be 2000 characters or fewer");
         return setError("");
+      }
       case "website_url":
         return setError(validateUrl(value) ? "" : "Must be a valid URL");
       case "linkedin_profile_url":
@@ -126,7 +130,7 @@ export default function UserProfileAboutEditModal({
       validateField(f, data[f])
     );
     return (
-      (data.personal_bio?.length ?? 0) <= 2000 &&
+      (data.personal_bio?.replace(/<[^>]*>/g, "").length ?? 0) <= 2000 &&
       validateUrl(data.website_url ?? "") &&
       validateUrl(data.linkedin_profile_url ?? "") &&
       validateUrl(data.twitter_profile_url ?? "")
@@ -191,12 +195,14 @@ export default function UserProfileAboutEditModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={modalTitle}
-      size="xl"
+      subtitle="Share a short summary of your background, focus areas, and interests."
+      headerIcon={<FileText className="h-5 w-5" />}
+      size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       bodyClassName="p-6"
       footer={
-        <div className="flex flex-col sm:flex-row justify-end gap-3">
+        <div className="flex flex-row justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -204,16 +210,16 @@ export default function UserProfileAboutEditModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="w-full sm:w-auto order-2 sm:order-1"
+            className="rounded-full px-6"
           />
           <Button
-            title="Save"
+            title="Save changes"
             variant="secondary"
             size="large"
             type="submit"
             form="about-form"
             disabled={loading || !hasFormChanges()}
-            className="w-full sm:w-auto order-1 sm:order-2"
+            className="rounded-full px-6 min-w-[130px]"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
@@ -221,19 +227,20 @@ export default function UserProfileAboutEditModal({
     >
       <form id="about-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-4">
-          <TextField
-            label="Bio"
-            fullWidth
-            multiple
-            rows={5}
-            showCounter
-            maxLength={2000}
-            value={formData.personal_bio}
-            onChange={(e) => handleChange("personal_bio", e.target.value)}
-            onBlur={() => handleBlur("personal_bio")}
-            error={touched.personal_bio && errors.personal_bio?.error}
-            helperText={touched.personal_bio ? errors.personal_bio?.message : ""}
-          />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-gray-700">About you</label>
+            <RichTextEditor
+              value={formData.personal_bio ?? ""}
+              onChange={(html) => handleChange("personal_bio", html)}
+              placeholder="Share a short summary of your background, focus areas, and interests..."
+              maxLength={2000}
+              showCounter
+              disabled={loading}
+            />
+            {touched.personal_bio && errors.personal_bio?.error && (
+              <p className="text-xs text-red-500">{errors.personal_bio.message}</p>
+            )}
+          </div>
 
           <div className="border-t border-gray-100 pt-4">
             <p className="text-sm font-medium text-gray-700 mb-3">

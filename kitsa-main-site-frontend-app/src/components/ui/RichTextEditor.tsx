@@ -62,7 +62,7 @@ const RichTextEditor = ({
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm max-w-none focus:outline-none min-h-[80px] p-2 [&_p]:my-0 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 ${className}`,
+        class: `prose prose-sm max-w-none focus:outline-none min-h-[80px] [&_p]:my-0 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 ${className}`,
       },
     },
   });
@@ -83,17 +83,26 @@ const RichTextEditor = ({
     return null;
   }
 
+  const charCount = editor.getText().length;
+  const isOverLimit = maxLength !== undefined && charCount > maxLength;
+
   return (
-    <div className="tiptap-editor border border-gray-200 rounded-lg overflow-hidden">
+    <div className="tiptap-editor relative border border-gray-200 rounded-lg overflow-hidden bg-white [&_.ProseMirror]:px-3 [&_.ProseMirror]:py-2 [&_.ProseMirror]:outline-none [&_.ProseMirror]:text-sm">
       {/* Editor Content */}
       <div className="relative">
         <EditorContent editor={editor} />
         {!value && (
-          <div className="absolute top-2 left-2 text-gray-400 pointer-events-none">
+          <div className="absolute top-2 left-3 text-gray-400 pointer-events-none text-sm">
             {placeholder}
           </div>
         )}
       </div>
+      {/* Character counter */}
+      {showCounter && maxLength !== undefined && (
+        <div className={`absolute bottom-1.5 right-3 text-xs pointer-events-none ${isOverLimit ? "text-red-500" : "text-gray-400"}`}>
+          {charCount}/{maxLength}
+        </div>
+      )}
     </div>
   );
 };

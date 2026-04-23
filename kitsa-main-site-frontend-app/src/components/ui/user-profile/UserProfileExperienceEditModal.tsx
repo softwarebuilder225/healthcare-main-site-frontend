@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Briefcase } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
@@ -381,12 +382,14 @@ export default function UserProfileExperienceEditModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={modalTitle}
-      size="xl"
+      subtitle="Add roles you've held. The most recent should be at the top."
+      headerIcon={<Briefcase className="h-5 w-5" />}
+      size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       bodyClassName="p-6"
       footer={
-        <div className="flex flex-col sm:flex-row justify-end gap-3">
+        <div className="flex flex-row justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -394,16 +397,16 @@ export default function UserProfileExperienceEditModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="w-full sm:w-auto order-2 sm:order-1"
+            className="rounded-full px-6"
           />
           <Button
-            title="Save"
+            title="Save changes"
             variant="secondary"
             size="large"
             type="submit"
             form="experience-form"
             disabled={loading || (!hasFormChanges() && items.length > 0)}
-            className="w-full sm:w-auto order-1 sm:order-2"
+            className="rounded-full px-6 min-w-[130px]"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
@@ -423,20 +426,21 @@ export default function UserProfileExperienceEditModal({
             return (
               <div
                 key={item.id}
-                className="flex flex-col gap-4 border border-gray-200 rounded-lg p-4 relative"
+                className="flex flex-col gap-4 bg-white border border-gray-200 rounded-xl p-5 relative shadow-sm"
               >
                 {/* Header row */}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">
-                    Experience {index + 1}
+                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    {`Experience ${index + 1}`}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveItem(item.id)}
-                    className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 transition-colors"
                     title="Remove experience"
                   >
-                    <DeleteOutlined style={{ fontSize: "16px" }} />
+                    <DeleteOutlined style={{ fontSize: "14px" }} />
+                    Remove
                   </button>
                 </div>
 
@@ -546,7 +550,7 @@ export default function UserProfileExperienceEditModal({
         <button
           type="button"
           onClick={handleAddItem}
-          className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+          className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-semibold transition-colors w-full justify-center border border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add another experience

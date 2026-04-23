@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { UserRound } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
@@ -244,12 +245,14 @@ export default function ProfilePersonalInfoEditModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Edit Personal Information"
-      size="xl"
+      subtitle="Update your personal details and contact information."
+      headerIcon={<UserRound className="h-5 w-5" />}
+      size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       bodyClassName="p-6"
       footer={
-        <div className="flex flex-col sm:flex-row justify-end gap-3">
+        <div className="flex flex-row justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -257,16 +260,16 @@ export default function ProfilePersonalInfoEditModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="w-full sm:w-auto order-2 sm:order-1"
+            className="rounded-full px-6"
           />
           <Button
-            title="Save"
+            title="Save changes"
             variant="secondary"
             size="large"
             type="submit"
             form="personal-info-form"
             disabled={loading || !hasFormChanges()}
-            className="w-full sm:w-auto order-1 sm:order-2"
+            className="rounded-full px-6 min-w-[130px]"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { EditOutlined } from "@ant-design/icons";
+import { Building2 } from "lucide-react";
 import { UserInfoProfile } from "@/types/user-profile";
 import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
@@ -34,7 +35,10 @@ export default function UserProfileAssociatedOrganizations({
         </button>
       )}
       <div className="px-[22px] pt-5 pb-1">
-        <h3 className="text-[15px] font-bold text-[#133882]">Associated Organizations</h3>
+        <h3 className="text-[15px] font-bold text-[#133882] flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-blue-500" />
+            Associated Organizations
+          </h3>
       </div>
       <div className="px-[22px] pb-4 flex flex-col gap-[8px]">
         {orgs.map((org) => {
