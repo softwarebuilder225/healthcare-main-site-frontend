@@ -7,6 +7,7 @@ import React, {
 } from "react";
 import { Icon } from "@iconify/react";
 import { EditOutlined } from "@ant-design/icons";
+import { LayoutList } from "lucide-react";
 
 import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 import ProfileImage from "@/components/ui/ProfileImage";
@@ -132,9 +133,8 @@ const CustomSlider: React.FC<{
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-200 ${
-                index === currentIndex ? "bg-white scale-125" : "bg-white/50 hover:bg-white/75"
-              }`}
+              className={`w-2 h-2 rounded-full transition-all duration-200 ${index === currentIndex ? "bg-white scale-125" : "bg-white/50 hover:bg-white/75"
+                }`}
               aria-label={`Go to slide ${index + 1}`}
             />
           ))}
@@ -208,28 +208,29 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
     <ProfileCard
       className={`relative ${onClick ? "cursor-pointer" : ""} ${className}`}
     >
-      {onEdit && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdit();
-          }}
-          className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors z-10"
-          title="Edit overview"
-          aria-label="Edit overview"
-        >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-        </button>
-      )}
-
       {/* Section header */}
-      <div className="px-[22px] pt-5 pb-1" onClick={onClick}>
-        <h3 className="text-[15px] font-bold text-[#133882]">{title}</h3>
+      <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+            <LayoutList className="w-4 h-4 text-blue-500" />
+          </div>
+          <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>
+        </div>
+        {onEdit && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onEdit(); }}
+            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            title="Edit overview"
+            aria-label="Edit overview"
+          >
+            <EditOutlined style={{ fontSize: "14px" }} />
+          </button>
+        )}
       </div>
 
       {/* Content */}
-      <div className="px-[22px] pb-5" onClick={onClick}>
+      <div className="px-6 py-4" onClick={onClick}>
         {orgOverview || sliderItems.length > 0 ? (
           <div className="flex flex-col md:flex-row gap-5 mt-3">
             {orgOverview ? (

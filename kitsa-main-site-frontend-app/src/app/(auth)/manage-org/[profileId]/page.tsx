@@ -1117,9 +1117,10 @@ export default function ManageOrgProfilePage() {
           {...a11yProps(0)}
           aria-selected={activeTab === 0}
           onClick={() => setActiveTab(0)}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 0 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 0 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
             }`}
         >
+          <Icon icon="tabler:info-circle" className="w-4 h-4" />
           About
         </button>
         {orgSites.length > 0 && (
@@ -1128,9 +1129,10 @@ export default function ManageOrgProfilePage() {
             {...a11yProps(1)}
             aria-selected={activeTab === 1}
             onClick={() => setActiveTab(1)}
-            className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 1 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+            className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 1 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               }`}
           >
+            <Icon icon="tabler:building-hospital" className="w-4 h-4" />
             Sites
             <span className={`text-xs px-1.5 py-0.5 rounded-full leading-none ${activeTab === 1 ? "bg-blue-100 text-blue-600" : "bg-gray-200 text-gray-600"
               }`}>
@@ -1154,21 +1156,23 @@ export default function ManageOrgProfilePage() {
         />
 
         {/* Key Contacts Section */}
-        <ProfileCard className="relative">
-          <button
-            type="button"
-            onClick={() => setIsKeyContactModalOpen(true)}
-            className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors z-10"
-            title="Edit key contacts"
-            aria-label="Edit key contacts"
-          >
-            <EditOutlined style={{ fontSize: "15px" }} />
-          </button>
-          <div className="px-6 pt-5 pb-3 flex items-center gap-2 border-b border-gray-100">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-              <Icon icon="tabler:users" className="w-4 h-4 text-blue-500" />
+        <ProfileCard>
+          <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                <Icon icon="tabler:users" className="w-4 h-4 text-blue-500" />
+              </div>
+              <h3 className="text-[14px] font-semibold text-gray-800">Key Contacts</h3>
             </div>
-            <h3 className="text-[14px] font-semibold text-gray-800">Key Contacts</h3>
+            <button
+              type="button"
+              onClick={() => setIsKeyContactModalOpen(true)}
+              className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              title="Edit key contacts"
+              aria-label="Edit key contacts"
+            >
+              <EditOutlined style={{ fontSize: "14px" }} />
+            </button>
           </div>
           <div className="px-6 py-4 flex flex-col gap-3">
             {primaryContactsList
