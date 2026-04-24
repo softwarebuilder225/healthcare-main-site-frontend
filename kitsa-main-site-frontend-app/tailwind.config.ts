@@ -109,6 +109,9 @@ const config: Config = {
           300: "#262626",
           400: "#1E293B",
         },
+        destructive: "var(--destructive)",
+        foreground: "var(--foreground)",
+        "muted-foreground": "var(--muted-foreground)",
       },
       spacing: {
         "60%": "60%",

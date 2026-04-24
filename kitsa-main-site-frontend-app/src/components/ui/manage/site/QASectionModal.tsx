@@ -14,6 +14,8 @@ interface QASectionModalProps {
   onClose: () => void;
   onConfirm: (data: Record<string, any>) => void;
   title: string;
+  subtitle?: string;
+  headerIcon?: React.ReactNode;
   questions: any[];
   formData: Record<string, any>;
   onInputChange: (questionId: string, value: any) => void;
@@ -25,6 +27,8 @@ export default function QASectionModal({
   onClose,
   onConfirm,
   title,
+  subtitle,
+  headerIcon,
   questions,
   formData,
   onInputChange,
@@ -272,7 +276,7 @@ export default function QASectionModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <Autocomplete
               isMulti={true}
               options={availableMultiselectOptions}
@@ -457,7 +461,7 @@ export default function QASectionModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <div className="flex gap-3 flex-col xl:flex-row">
               <div className="flex-1">
                 <Autocomplete
@@ -498,7 +502,7 @@ export default function QASectionModal({
       case "richtext":
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-2">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <TiptapEditor
               value={value || ""}
               onChange={(htmlContent) =>
@@ -546,6 +550,8 @@ export default function QASectionModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={title}
+      subtitle={subtitle}
+      headerIcon={headerIcon}
       size="xl"
       bodyClassName="p-6"
       footer={
@@ -558,7 +564,7 @@ export default function QASectionModal({
             disabled={loading}
           />
           <Button
-            title={"Save"}
+            title={"Save Changes"}
             variant="secondary"
             size="large"
             onClick={handleSubmit}

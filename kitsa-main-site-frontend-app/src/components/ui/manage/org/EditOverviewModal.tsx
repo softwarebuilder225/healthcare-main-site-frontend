@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Modal from "@/components/ui/Modal";
+import { LayoutList } from "lucide-react";
 import PhotoManagement from "@/components/ui/site-finder/PhotoManagement";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
@@ -49,7 +50,6 @@ export default function EditOverviewModal({
   const [localFormData, setLocalFormData] = useState<Record<string, any>>({});
   const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<string | number>>(new Set());
   const [pendingNewFiles, setPendingNewFiles] = useState<File[]>([]);
-  const [isProcessingPhotos, setIsProcessingPhotos] = useState(false);
 
   // Initialize local form data only when modal opens
   React.useEffect(() => {
@@ -74,32 +74,19 @@ export default function EditOverviewModal({
     setLocalFormData((prev) => ({ ...prev, [questionId]: value }));
   };
 
-  const handleSubmit = async () => {
-    try {
-      setIsProcessingPhotos(true);
-      // Execute staged photo deletions
-      if (pendingDeleteIds.size > 0 && onDeletePhoto) {
-        for (const id of Array.from(pendingDeleteIds)) {
-          await onDeletePhoto(id);
-        }
-        setPendingDeleteIds(new Set());
-      }
-      // Upload new files
-      if (pendingNewFiles.length > 0 && onUploadPhotos) {
-        await onUploadPhotos(pendingNewFiles);
-        setPendingNewFiles([]);
-      }
-    } finally {
-      setIsProcessingPhotos(false);
-    }
-    onConfirm(localFormData);
-  };
-
   const handleClose = () => {
     setLocalFormData({});
     setPendingDeleteIds(new Set());
     setPendingNewFiles([]);
     onClose();
+  };
+
+  const handleSave = async () => {
+    if (pendingNewFiles.length > 0 && onUploadPhotos) {
+      await onUploadPhotos(pendingNewFiles);
+      setPendingNewFiles([]);
+    }
+    onConfirm(localFormData);
   };
 
   const renderFormField = (question: any) => {
@@ -184,7 +171,7 @@ export default function EditOverviewModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <Autocomplete
               isMulti={true}
               options={multiselectOptions}
@@ -320,7 +307,7 @@ export default function EditOverviewModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <div className="flex gap-3 flex-col xl:flex-row">
               <div className="flex-1">
                 <Autocomplete
@@ -361,7 +348,7 @@ export default function EditOverviewModal({
       case "richtext":
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-2">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <TiptapEditor
               value={value || ""}
               onChange={(htmlContent) =>
@@ -403,6 +390,8 @@ export default function EditOverviewModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={title}
+      subtitle="Update your organization's overview, affiliated groups, and associated organizations."
+      headerIcon={<LayoutList className="h-5 w-5" />}
       size="xl"
       bodyClassName="p-6"
       footer={
@@ -415,12 +404,11 @@ export default function EditOverviewModal({
             disabled={loading}
           />
           <Button
-            title="Save"
+            title="Save Changes"
             variant="secondary"
-            size="large"
-            onClick={handleSubmit}
-            disabled={loading || isProcessingPhotos}
-            endIcon={(loading || isProcessingPhotos) ? <Spin size="small" color="white" /> : undefined}
+            onClick={handleSave}
+            disabled={loading || isUploadingPhotos}
+            endIcon={(loading || isUploadingPhotos) ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       }

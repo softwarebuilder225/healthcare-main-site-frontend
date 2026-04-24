@@ -195,6 +195,11 @@ export default function PrivateMemberModal({
   });
 
   const handleSubmit = async () => {
+    if (!isEditing && entries.length === 0) {
+      addEntry();
+      return;
+    }
+
     const errMap: Record<string, EntryErrors> = {};
     let hasErrors = false;
 
@@ -218,12 +223,7 @@ export default function PrivateMemberModal({
     }
   };
 
-  const isSingle = entries.length === 1;
-  const submitLabel = isEditing
-    ? "Save Changes"
-    : isSingle
-    ? "Add Member"
-    : `Add ${entries.length} Members`;
+  const submitLabel = "Save Changes";
 
   return (
     <Modal
@@ -232,23 +232,9 @@ export default function PrivateMemberModal({
       size="4xl"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      customHeader={
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-2">
-            <Icon icon="tabler:lock" className="w-5 h-5 text-[#133882]" />
-            <h2 className="text-xl font-semibold text-gray-900">
-              {isEditing ? "Edit Team Member" : "Add Team Member(s)"}
-            </h2>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={loading}
-            className="text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50"
-          >
-            <Icon icon="tabler:x" className="w-5 h-5" />
-          </button>
-        </div>
-      }
+      title={isEditing ? "Edit Team Member" : "Add Team Members"}
+      headerIcon={<Icon icon="tabler:lock" className="h-5 w-5" />}
+      subtitle="Private team members are only visible to sponsors & Kitsa admins."
       footer={
         <div className="flex justify-end gap-3">
           <Button
@@ -288,17 +274,17 @@ export default function PrivateMemberModal({
               {/* Card header */}
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  {isEditing ? "Team Member" : `Member ${idx + 1}`}
+                  {isEditing ? "Team Member" : `Entry ${idx + 1}`}
                 </span>
-                {!isEditing && !isSingle && (
+                {!isEditing && (
                   <button
                     type="button"
                     onClick={() => removeEntry(entry._id)}
                     disabled={loading}
-                    className="text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50"
-                    title="Remove member"
+                    className="flex items-center gap-1 text-xs text-gray-500 hover:text-red-500 transition-colors disabled:opacity-50"
                   >
-                    <Icon icon="tabler:trash" className="w-4 h-4" />
+                    <Icon icon="tabler:trash" className="w-3.5 h-3.5" />
+                    Remove
                   </button>
                 )}
               </div>
@@ -435,7 +421,7 @@ export default function PrivateMemberModal({
             type="button"
             onClick={addEntry}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-[#133882] hover:text-[#133882] transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-gray-300 rounded-lg text-sm font-semibold text-gray-700 hover:border-gray-400 hover:text-gray-900 transition-colors disabled:opacity-50"
           >
             <PlusOutlined />
             Add Another Member

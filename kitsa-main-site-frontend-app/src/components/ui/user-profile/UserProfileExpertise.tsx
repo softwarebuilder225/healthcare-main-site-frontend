@@ -66,16 +66,18 @@ export default function UserProfileExpertiseCard({
     <div className="flex flex-col rounded-[12px] bg-white border border-solid border-[#DDDDDD] shadow-md overflow-hidden">
 
       {/* ── Header ── */}
-      <div className="flex items-center justify-between px-5 pt-4 pb-1">
-        <h2 className="text-base font-medium text-[#133882] flex items-center gap-2">
+      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
             <Sparkles className="h-4 w-4 text-blue-500" />
-            Expertise &amp; Skills
-          </h2>
+          </div>
+          <h3 className="text-[14px] font-semibold text-gray-800">Expertise &amp; Skills</h3>
+        </div>
         {editable && (
           <button
             type="button"
             onClick={onEdit}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             title="Edit Expertise & Skills"
           >
             <EditOutlined style={{ fontSize: "16px" }} />
@@ -191,7 +193,22 @@ export default function UserProfileExpertiseCard({
             )}
           </>
         ) : (
-          <p className="text-sm text-gray-400 italic">No expertise or skills added yet.</p>
+          <div className="flex flex-col items-center py-6 gap-2 text-center">
+            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-1">
+              <Sparkles className="h-5 w-5 text-gray-400" />
+            </div>
+            <p className="text-sm font-medium text-gray-500">No expertise added yet</p>
+            <p className="text-xs text-gray-400">Add your specializations, skills, and certifications.</p>
+            {editable && (
+              <button
+                type="button"
+                onClick={onEdit}
+                className="mt-2 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+              >
+                + Add expertise
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>
