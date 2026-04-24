@@ -608,7 +608,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       onApply?.();
                     }
                   }}
-                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-xs focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                  className="w-full px-3 py-2 text-base rounded-lg border-2 border-[#E2E2E2] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm hover:border-gray-400 focus:outline-none focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors"
                 />
               )}
             </div>
