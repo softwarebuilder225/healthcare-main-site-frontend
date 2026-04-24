@@ -398,7 +398,7 @@ export default function ProfileInfoModal({
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Basic Info Section */}
             <div className="space-y-4">
-              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
+              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
                 Basic Information
               </h3>
               <TextField
@@ -421,7 +421,7 @@ export default function ProfileInfoModal({
 
             {/* Address Section */}
             <div className="space-y-4">
-              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
+              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
                 Address
               </h3>
 
@@ -680,7 +680,7 @@ export default function ProfileInfoModal({
 
             {/* Contact Section */}
             <div className="space-y-4">
-              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
+              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
                 Contact Information
               </h3>
               <TextField
@@ -736,7 +736,7 @@ export default function ProfileInfoModal({
 
             {/* Social Profiles Section */}
             <div className="space-y-4">
-              <h3 className="text-[13px] font-semibold text-[#133882] uppercase tracking-wider">
+              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
                 Social Profiles
               </h3>
               {socialFields.map((field) => (
