@@ -173,6 +173,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
     status,
     stages,
     toolCalls,
+    validationSummary,
     progressPct,
     progressLabel,
     error,
@@ -323,6 +324,27 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
           {groupedToolCalls.map((toolCall) => (
             <StreamToolCallPill key={toolCall.id} toolCall={toolCall} />
           ))}
+        </div>
+      )}
+
+      {validationSummary && (
+        <div className="px-4 pb-3">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 leading-relaxed">
+            <div className="space-y-0.5">
+              {validationSummary.total_findings !== undefined && (
+                <p>Total Findings: {validationSummary.total_findings}</p>
+              )}
+              {validationSummary.critical_count !== undefined && (
+                <p>Critical Count: {validationSummary.critical_count}</p>
+              )}
+              {validationSummary.major_count !== undefined && (
+                <p>Major Count: {validationSummary.major_count}</p>
+              )}
+              {validationSummary.overall_assessment && (
+                <p>Overall Assessment: {validationSummary.overall_assessment}</p>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
