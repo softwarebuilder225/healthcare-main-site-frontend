@@ -132,7 +132,7 @@ export default function ManageSitesPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -229,34 +229,34 @@ export default function ManageSitesPage() {
       const payload = isReset
         ? {}
         : {
-            conditions:
-              filters
-                .filter((f) => f.key === "conditions")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            sponsors:
-              filters
-                .filter((f) => f.key === "sponsors")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            facility_name:
-              filters
-                .filter((f) => f.key === "facility_name")
-                .map((f) => f.value)[0] || "",
-            nct_id:
-              filters
-                .filter((f) => f.key === "nct_id")
-                .map((f) => f.value)[0] || "",
-            state:
-              filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
-              "",
-            city:
-              filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
-              "",
-            zip:
-              filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
-              "",
-          };
+          conditions:
+            filters
+              .filter((f) => f.key === "conditions")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || undefined,
+          sponsors:
+            filters
+              .filter((f) => f.key === "sponsors")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || undefined,
+          facility_name:
+            filters
+              .filter((f) => f.key === "facility_name")
+              .map((f) => f.value)[0] || "",
+          nct_id:
+            filters
+              .filter((f) => f.key === "nct_id")
+              .map((f) => f.value)[0] || "",
+          state:
+            filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
+            "",
+          city:
+            filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
+            "",
+          zip:
+            filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
+            "",
+        };
 
       const responseData = await getManagedSites({
         page: pagination.page - 1,
@@ -304,14 +304,14 @@ export default function ManageSitesPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "autocomplete" ||
                 f.type === "creatableautocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -319,7 +319,7 @@ export default function ManageSitesPage() {
 
   const tableButtons = [
     {
-      icon: <PlusOutlined />,
+      // icon: <PlusOutlined />,
       onClick: () =>
         router.push(`/manage-org/${activeOrganization?.profile_id}`),
       ariaLabel: "manage-organization",

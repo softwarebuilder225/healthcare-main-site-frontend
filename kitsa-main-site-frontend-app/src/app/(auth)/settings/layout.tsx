@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { UserOutlined, SolutionOutlined } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 
 const tabs = [
   {
@@ -46,9 +45,8 @@ export default function SettingsLayout({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
+      <div
+        className="relative w-full max-w-5xl mx-auto p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
       >
         <div className="mb-2 md:mb-4">
           <h1 className="text-xl font-medium text-[#262626]">Settings</h1>
@@ -84,7 +82,7 @@ export default function SettingsLayout({
         )}
 
         <div className="w-full">{children}</div>
-      </MainCard>
+      </div>
     </div>
   );
 }

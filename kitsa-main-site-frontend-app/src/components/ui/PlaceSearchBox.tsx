@@ -433,7 +433,6 @@ const PlaceSearchBox: React.FC<PlaceSearchBoxProps> = ({
     height: "40px",
     paddingLeft: "16px",
     paddingRight: "48px",
-    border: "1px solid #DDDDDD",
     fontFamily: "Inter",
     fontWeight: 400,
     fontSize: "14px",
@@ -491,6 +490,16 @@ const PlaceSearchBox: React.FC<PlaceSearchBoxProps> = ({
       <style jsx>{`
         .geocoder-input {
           width: 100%;
+          border: 2px solid #E2E2E2;
+          transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .geocoder-input:hover {
+          border-color: #9ca3af;
+        }
+        .geocoder-input:focus {
+          border-color: #3395FF;
+          box-shadow: 0 0 0 4px rgba(51, 149, 255, 0.15);
+          outline: none;
         }
         .geocoder-input::placeholder {
           color: #8fa0c1;
@@ -510,7 +519,7 @@ const PlaceSearchBox: React.FC<PlaceSearchBoxProps> = ({
           onKeyDown={handleKeyDown}
           onFocus={handleInputFocus}
           placeholder={placeholder}
-          className="geocoder-input rounded-full focus:outline-none focus:border-transparent"
+          className="geocoder-input rounded-full focus:outline-none"
           style={getInputStyling()}
           autoComplete="off"
           aria-autocomplete="list"

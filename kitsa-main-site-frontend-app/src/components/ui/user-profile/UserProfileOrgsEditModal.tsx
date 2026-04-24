@@ -111,17 +111,28 @@ export default function UserProfileOrgsEditModal({
               return (
                 <div
                   key={org.id}
-                  className="flex items-center justify-between gap-4 border border-gray-200 rounded-lg px-4 py-3"
+                  className={`flex items-center justify-between gap-4 rounded-xl px-4 py-3 border transition-colors ${
+                    isPublic
+                      ? "bg-blue-50/60 border-blue-200"
+                      : "bg-gray-50 border-gray-200"
+                  }`}
                 >
-                  {/* Org info */}
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-medium text-gray-800 truncate">
-                      {org.name}
-                    </span>
-                    <span className="text-xs text-gray-400 truncate">
-                      {org.role}
-                      {org.department ? ` · ${org.department}` : ""}
-                    </span>
+                  {/* Org avatar + info */}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-sm font-bold ${
+                      isPublic ? "bg-blue-100 text-blue-600" : "bg-gray-200 text-gray-500"
+                    }`}>
+                      {org.name?.charAt(0)?.toUpperCase() || "O"}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-semibold text-gray-800 truncate">
+                        {org.name}
+                      </span>
+                      <span className="text-xs text-gray-400 truncate">
+                        {org.role}
+                        {org.department ? ` · ${org.department}` : ""}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Visibility toggle */}

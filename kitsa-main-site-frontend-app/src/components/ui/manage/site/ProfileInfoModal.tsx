@@ -631,12 +631,12 @@ export default function ProfileInfoModal({
                   </div>
                   {/* Address summary — shown when all key fields are populated */}
                   {watch("city") && watch("state") && watch("zip") && (
-                    <div className="bg-green-50 p-3 rounded">
+                    <div className="bg-[#f0f9ff] border border-[#bae6fd] p-3 rounded-lg">
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm text-green-800 dark:text-white">
+                        <span className="text-[12px] font-semibold text-[#133882] uppercase tracking-wide">
                           Please Verify Complete Address:
                         </span>
-                        <span className="text-base font-medium text-green-700 dark:text-white">
+                        <span className="text-[14px] font-medium text-[#0f1a2e]">
                           {[
                             watch("address"),
                             watch("address2"),

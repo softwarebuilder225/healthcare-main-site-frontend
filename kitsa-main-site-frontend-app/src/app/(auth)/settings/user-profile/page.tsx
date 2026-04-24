@@ -549,7 +549,7 @@ export default function UserSettingsPage() {
 
   if (loading) {
     return (
-      <div className="w-full max-w-5xl mx-auto space-y-6 animate-pulse">
+      <div className="w-full space-y-6 animate-pulse">
         {/* Profile card skeleton */}
         <div className="bg-white rounded-xl border border-gray-200 shadow-md p-6">
           <div className="flex items-center gap-5">
@@ -577,7 +577,7 @@ export default function UserSettingsPage() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto">
+    <div className="w-full">
       {/* ── Top Profile Card — same shell as Card.tsx / SiteInfoHeader ──────── */}
       <ProfileCard className="px-5 py-5 mb-6">
         <UserProfileInfoHeader
