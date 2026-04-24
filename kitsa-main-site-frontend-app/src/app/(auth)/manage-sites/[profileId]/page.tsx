@@ -1561,8 +1561,10 @@ export default function SiteManagePage() {
           >
             <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <h2 className="flex text-base font-medium text-[#133882] hover:text-[#0056D2] items-center hover:cursor-pointer">
-                  <Icon icon="tabler:users" className="mr-2 w-3.5 h-3.5 flex-shrink-0" /> Key Contacts</h2>
+                <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                  <Icon icon="tabler:users" className="w-4 h-4 text-blue-500" />
+                </div>
+                <h2 className="text-[14px] font-semibold text-gray-800">Key Contacts</h2>
               </div>
               <button
                 onClick={() => setIsPrimaryContactModalOpen(true)}
@@ -1703,7 +1705,7 @@ export default function SiteManagePage() {
             boxShadow={true}
             rounded="rounded-lg"
           >
-            <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+            <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center flex-shrink-0">
                   <Icon icon="tabler:lock" className="w-4 h-4 text-purple-600" />

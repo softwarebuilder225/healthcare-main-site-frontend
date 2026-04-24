@@ -25,22 +25,24 @@ export default function UserProfileAssociatedOrganizations({
 
   return (
     <ProfileCard>
-      {setEditOrgsOpen && (
-        <button
-          onClick={() => setEditOrgsOpen(true)}
-          className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
-          title="Edit Associated Organizations"
-        >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-        </button>
-      )}
-      <div className="px-[22px] pt-5 pb-1">
-        <h3 className="text-[15px] font-bold text-[#133882] flex items-center gap-2">
+      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
             <Building2 className="h-4 w-4 text-blue-500" />
-            Associated Organizations
-          </h3>
+          </div>
+          <h3 className="text-[14px] font-semibold text-gray-800">Associated Organizations</h3>
+        </div>
+        {setEditOrgsOpen && (
+          <button
+            onClick={() => setEditOrgsOpen(true)}
+            className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
+            title="Edit Associated Organizations"
+          >
+            <EditOutlined style={{ fontSize: "15px" }} />
+          </button>
+        )}
       </div>
-      <div className="px-[22px] pb-4 flex flex-col gap-[8px]">
+      <div className="px-6 py-4 flex flex-col gap-[8px]">
         {orgs.map((org) => {
           const rowClass =
             "flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]";
