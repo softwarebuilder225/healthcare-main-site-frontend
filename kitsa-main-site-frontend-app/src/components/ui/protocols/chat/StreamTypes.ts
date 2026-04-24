@@ -76,6 +76,13 @@ export interface GenerationToolCall {
   outputSummary: string;
 }
 
+export interface ValidationCompletionSummary {
+  total_findings?: number;
+  critical_count?: number;
+  major_count?: number;
+  overall_assessment?: string;
+}
+
 export type GenerationStatus =
   | "idle"
   | "starting"
@@ -96,6 +103,7 @@ export interface GenerationState {
   awaitingQuestions: string[];
   questionMode: "free_text" | "confirm_reject";
   toolCalls: GenerationToolCall[];
+  validationSummary: ValidationCompletionSummary | null;
 }
 
 export type GenerationStateMap = Record<number, GenerationState>;
@@ -181,6 +189,7 @@ export const IDLE_GENERATION_STATE: GenerationState = {
   awaitingQuestions: [],
   questionMode: "free_text",
   toolCalls: [],
+  validationSummary: null,
 };
 
 export const PROGRESS_LABEL_MAP: Record<string, string> = {

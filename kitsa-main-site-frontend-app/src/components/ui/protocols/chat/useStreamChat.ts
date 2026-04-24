@@ -196,6 +196,30 @@ function getPipelineEventName(prefix: string, baseType: PipelineEventBaseType): 
   return `${prefix}_${baseType}`;
 }
 
+function buildValidationSummary(data: Record<string, any>) {
+  const hasAny =
+    data?.total_findings !== undefined ||
+    data?.critical_count !== undefined ||
+    data?.major_count !== undefined ||
+    data?.overall_assessment !== undefined ||
+    data?.overall_asseement !== undefined;
+  if (!hasAny) return null;
+  return {
+    total_findings:
+      typeof data?.total_findings === "number" ? data.total_findings : undefined,
+    critical_count:
+      typeof data?.critical_count === "number" ? data.critical_count : undefined,
+    major_count:
+      typeof data?.major_count === "number" ? data.major_count : undefined,
+    overall_assessment:
+      typeof data?.overall_assessment === "string"
+        ? data.overall_assessment
+        : typeof data?.overall_asseement === "string"
+          ? data.overall_asseement
+          : undefined,
+  };
+}
+
 /**
  * Converts REST history rows into initial chat + generation state.
  *
@@ -416,6 +440,7 @@ function normalizeInitialMessages(
         parsed.prefix === "validation"
           ? "Protocol validated"
           : "Document generated";
+      const validationSummary = buildValidationSummary(metadata);
       updateState(jobId, (prev) => ({
         ...prev,
         status: "complete",
@@ -424,6 +449,7 @@ function normalizeInitialMessages(
         jobId,
         s3Key: metadata?.s3_key || null,
         documentUrl: metadata?.file_path || null,
+        validationSummary,
         stages: prev.stages.map((s) =>
           s.status === "pending" || s.status === "in_progress"
             ? { ...s, status: "completed" as StageStatus }
@@ -1873,6 +1899,7 @@ export function useStreamChat({
           pipelinePrefix === "validation"
             ? "Protocol validated"
             : "Document generated";
+        const validationSummary = buildValidationSummary(data);
         setGenerationStates((prev) => {
           const current = prev[jobId];
           if (!current) return prev;
@@ -1885,6 +1912,7 @@ export function useStreamChat({
               progressLabel: completeLabel,
               s3Key: data.s3_key || null,
               documentUrl: data.file_path || null,
+              validationSummary,
               stages: current.stages.map((s) =>
                 s.status === "pending" || s.status === "in_progress"
                   ? { ...s, status: "completed" as StageStatus }
