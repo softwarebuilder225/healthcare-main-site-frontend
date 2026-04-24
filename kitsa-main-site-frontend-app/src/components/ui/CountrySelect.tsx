@@ -64,7 +64,7 @@ export const CountrySelect = ({
         <div className="flex items-center mb-1 h-6">
           <label className="block text-sm font-semibold text-foreground">{label}</label>
           {required && (
-            <span className="text-destructive ml-1" aria-label="required">
+            <span className="text-red-500 ml-1" aria-label="required">
               *
             </span>
           )}

@@ -1,12 +1,13 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import { LayoutList } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
 import Checkbox from "@/components/ui/Checkbox";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
-import TiptapEditor from "@/components/ui/protocols/chat/TiptapEditor";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 import Modal from "@/components/ui/Modal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 
@@ -148,17 +149,14 @@ export default function EditOverviewModal({
         if (isOverviewField) {
           return (
             <div key={question_id} className="mb-4 w-full">
-              <label className="block text-sm text-link-100 mb-2">{label}</label>
-              <TiptapEditor
+              <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
+              <RichTextEditor
                 value={value || ""}
                 onChange={(htmlContent) =>
                   handleLocalInputChange(question_id, htmlContent)
                 }
-                readOnly={false}
-                setSelectedText={() => {}}
-                setSelectedRange={() => {}}
-                selectedComment={null}
-                removeToolbars={true}
+                maxLength={maxLength}
+                showCounter
               />
             </div>
           );
@@ -203,7 +201,7 @@ export default function EditOverviewModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <Autocomplete
               isMulti={true}
               options={multiselectOptions}
@@ -339,7 +337,7 @@ export default function EditOverviewModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <div className="flex gap-3 flex-col xl:flex-row">
               <div className="flex-1">
                 <Autocomplete
@@ -380,17 +378,12 @@ export default function EditOverviewModal({
       case "richtext":
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-2">{label}</label>
-            <TiptapEditor
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
+            <RichTextEditor
               value={value || ""}
               onChange={(htmlContent) =>
                 handleLocalInputChange(question_id, htmlContent)
               }
-              readOnly={false}
-              setSelectedText={() => { }}
-              setSelectedRange={() => { }}
-              selectedComment={null}
-              removeToolbars={true}
             />
           </div>
         );
@@ -424,6 +417,8 @@ export default function EditOverviewModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={title}
+      subtitle="Update your site's overview, affiliated groups, and associated organizations."
+      headerIcon={<LayoutList className="h-5 w-5" />}
       size="xl"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
@@ -438,7 +433,7 @@ export default function EditOverviewModal({
             disabled={loading}
           />
           <Button
-            title="Save"
+            title="Save Changes"
             variant="secondary"
             size="large"
             onClick={handleSubmit}
@@ -497,7 +492,7 @@ export default function EditOverviewModal({
               return (
                 <div
                   key={org.org_id}
-                  className="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-xl border border-gray-100"
+                  className="flex items-center justify-between px-4 py-3 bg-white rounded-xl border border-gray-200 shadow-sm"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-gray-800 truncate">{org.name}</p>

@@ -21,28 +21,40 @@ export default function UserProfileAbout({
       {editable && (
         <button
           onClick={() => setEditAboutOpen?.(true)}
-          className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors z-10"
           title="Edit About"
         >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+          <EditOutlined style={{ fontSize: "15px" }} />
         </button>
       )}
-      <div className="px-[22px] pt-5 pb-1">
-        <h3 className="text-[15px] font-bold text-[#133882] flex items-center gap-2">
-            <UserRound className="h-4 w-4 text-blue-500" />
-            About
-          </h3>
+      <div className="px-6 pt-5 pb-3 flex items-center gap-2 border-b border-gray-100">
+        <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+          <UserRound className="h-4 w-4 text-blue-500" />
+        </div>
+        <h3 className="text-[14px] font-semibold text-gray-800">About</h3>
       </div>
-      <div className="px-[22px] pb-5">
+      <div className="px-6 py-4">
         {answers?.basic_information?.personal_bio ? (
-          <div className="bg-gray-50 border border-gray-100 rounded-lg px-4 py-3">
-            <div
-              className="text-[14px] text-[#374151] leading-relaxed prose prose-sm max-w-none [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
-              dangerouslySetInnerHTML={{ __html: answers.basic_information.personal_bio }}
-            />
-          </div>
+          <div
+            className="text-[14px] text-gray-700 leading-relaxed prose prose-sm max-w-none [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
+            dangerouslySetInnerHTML={{ __html: answers.basic_information.personal_bio }}
+          />
         ) : (
-          <span className="text-gray-400 text-[14px]">No bio added yet.</span>
+          <div className="flex flex-col items-center py-6 gap-2 text-center">
+            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-1">
+              <UserRound className="h-5 w-5 text-gray-400" />
+            </div>
+            <p className="text-sm font-medium text-gray-500">No bio added yet</p>
+            <p className="text-xs text-gray-400">Share your background, focus areas, and interests.</p>
+            {editable && (
+              <button
+                onClick={() => setEditAboutOpen?.(true)}
+                className="mt-2 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+              >
+                + Add bio
+              </button>
+            )}
+          </div>
         )}
       </div>
     </ProfileCard>

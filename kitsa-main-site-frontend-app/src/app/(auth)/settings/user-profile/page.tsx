@@ -243,7 +243,7 @@ export default function UserSettingsPage() {
     }
   };
 
-  const handleSaveAnswers = async (answers: Record<string, any>) => {
+  const handleSaveAnswers = async (answers: Record<string, any>, allowEmpty = false) => {
     try {
       const payload = Object.fromEntries(
         Object.entries(answers).filter(
@@ -254,13 +254,18 @@ export default function UserSettingsPage() {
       const emptyArrayKeys = Object.fromEntries(
         Object.entries(answers).filter(([_, value]) => Array.isArray(value) && value.length === 0)
       );
-      const merged = { ...payload, ...emptyArrayKeys };
+      // When allowEmpty is true, also include explicitly null/empty string values (e.g. clearing a bio or URL)
+      const emptyStringKeys = allowEmpty
+        ? Object.fromEntries(
+          Object.entries(answers).filter(([_, value]) => value === null || value === "")
+        )
+        : {};
+      const merged = { ...payload, ...emptyArrayKeys, ...emptyStringKeys };
       if (Object.keys(merged).length > 0) {
         await updateMyQA(merged);
         await fetchUserQAData(); // Refresh answers after update
-      } else {
-        showErrorToast("Please provide answers to at least one question.");
       }
+      // No error toast when nothing changed — saving empty is a valid no-op
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to update Q&A answers.");
     }
@@ -319,7 +324,7 @@ export default function UserSettingsPage() {
   }) => {
     try {
       setIsProfileUpdating(true);
-      await handleSaveAnswers(data);
+      await handleSaveAnswers(data, true);
       setEditAboutOpen(false);
       showSuccessToast("About updated successfully!");
     } catch (err: any) {
@@ -543,8 +548,29 @@ export default function UserSettingsPage() {
 
   if (loading) {
     return (
-      <div className="w-full flex justify-center py-10">
-        <Spin size="large" />
+      <div className="w-full max-w-5xl mx-auto space-y-6 animate-pulse">
+        {/* Profile card skeleton */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-md p-6">
+          <div className="flex items-center gap-5">
+            <div className="w-20 h-20 rounded-full bg-gray-200 flex-shrink-0" />
+            <div className="flex-1 space-y-2">
+              <div className="h-5 bg-gray-200 rounded w-48" />
+              <div className="h-4 bg-gray-100 rounded w-32" />
+              <div className="h-4 bg-gray-100 rounded w-56" />
+            </div>
+          </div>
+        </div>
+        {/* Tab bar skeleton */}
+        <div className="bg-white rounded-xl border border-gray-200 h-11 w-52" />
+        {/* Section cards skeleton */}
+        {[180, 220, 160].map((h, i) => (
+          <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-md p-6 space-y-3">
+            <div className="h-4 bg-gray-200 rounded w-28" />
+            <div className="h-3 bg-gray-100 rounded w-full" />
+            <div className="h-3 bg-gray-100 rounded w-5/6" />
+            <div className="h-3 bg-gray-100 rounded w-4/6" />
+          </div>
+        ))}
       </div>
     );
   }
@@ -572,13 +598,15 @@ export default function UserSettingsPage() {
       </ProfileCard>
 
       {/* ── Tabs — same pattern as site profile page ──────────────────────── */}
-      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
+      <div className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         {(["user_info", "security"] as ActiveTab[]).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === tab ? "text-gray-900 bg-gray-100" : "text-gray-500"
+            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === tab
+                ? "text-blue-600 bg-blue-50 shadow-sm"
+                : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               }`}
           >
             {tab === "user_info" ? "User Info" : "Security"}

@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { EditOutlined } from "@ant-design/icons";
-import { Activity } from "lucide-react";
+import { LayoutList } from "lucide-react";
 
 interface AssociatedOrganization {
   org_id: number;
@@ -66,7 +66,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
     >
       <div className="flex items-center justify-between mb-4">
         <h3 className="flex text-base font-medium text-[#133882] hover:text-[#0056D2] items-center hover:cursor-pointer">
-          <Activity className="mr-2 w-3.5 h-3.5 flex-shrink-0" />
+          <LayoutList className="mr-2 w-3.5 h-3.5 flex-shrink-0" />
           {title}
         </h3>
         {onEdit && (

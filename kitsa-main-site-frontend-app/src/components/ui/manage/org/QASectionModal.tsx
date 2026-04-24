@@ -126,7 +126,7 @@ export default function QASectionModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <Autocomplete
               isMulti={true}
               options={multiselectOptions}
@@ -263,7 +263,7 @@ export default function QASectionModal({
 
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-1">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <div className="flex gap-3 flex-col xl:flex-row">
               <div className="flex-1">
                 <Autocomplete
@@ -304,7 +304,7 @@ export default function QASectionModal({
       case "richtext":
         return (
           <div key={question_id} className="mb-4 w-full">
-            <label className="block text-sm text-link-100 mb-2">{label}</label>
+            <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <TiptapEditor
               value={value || ""}
               onChange={(htmlContent) =>

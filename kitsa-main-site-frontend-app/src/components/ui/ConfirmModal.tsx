@@ -15,6 +15,12 @@ export interface ConfirmModalProps {
   /** Modal title */
   title?: string;
 
+  /** Optional subtitle shown below the title */
+  subtitle?: string;
+
+  /** Optional icon shown in the header icon box */
+  headerIcon?: ReactNode;
+
   /** Description content - can be string or React component */
   description: string | ReactNode;
 
@@ -90,6 +96,8 @@ export default function ConfirmModal({
   onClose,
   onConfirm,
   title = "Confirm Action",
+  subtitle,
+  headerIcon,
   description,
   confirmText = "Confirm",
   confirmLoadingStartIcon,
@@ -110,7 +118,6 @@ export default function ConfirmModal({
     try {
       await onConfirm();
     } catch (error) {
-      // Let parent handle error - we just ensure loading state is consistent
       console.error("Confirm action failed:", error);
     }
   };
@@ -127,21 +134,7 @@ export default function ConfirmModal({
     }
   };
 
-  // Don't render if not open
   if (!isOpen) return null;
-
-  // Determine button variant classes
-  const getConfirmButtonProps = () => {
-    const baseProps = {
-      // loading,
-      disabled: loading,
-      onClick: handleConfirm,
-      className: "px-6 py-2 min-w-[100px]",
-    };
-
-    // we can add more variants in the future
-    return baseProps;
-  };
 
   return (
     <div
@@ -151,32 +144,45 @@ export default function ConfirmModal({
       tabIndex={-1}
     >
       <div
-        className={`bg-white rounded-[20px] max-w-md w-full overflow-hidden shadow-xl ${contentClassName}`}
+        className={`bg-white rounded-lg max-w-md w-full overflow-hidden shadow-xl border border-gray-200 flex flex-col ${contentClassName}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-description"
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2
-            id="confirm-modal-title"
-            className="text-xl font-semibold text-gray-900"
-          >
-            {title}
-          </h2>
+        <div className="relative px-6 py-4 min-h-[72px] flex items-center border-b-2 border-gray-200 bg-white flex-shrink-0">
+          <div className="flex items-center gap-3 w-full">
+            {headerIcon && (
+              <div className="h-10 w-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-blue-600">
+                {headerIcon}
+              </div>
+            )}
+            <div className="min-w-0 flex-1 pr-10">
+              <h2
+                id="confirm-modal-title"
+                className="tracking-tight text-lg font-semibold leading-tight text-gray-900"
+              >
+                {title}
+              </h2>
+              {subtitle && (
+                <p className="text-gray-500 text-sm mt-1 leading-snug">{subtitle}</p>
+              )}
+            </div>
+          </div>
           <button
             onClick={handleCancel}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
+            className="absolute right-3 top-3 h-6 w-6 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors focus:outline-none"
             disabled={loading}
             aria-label="Close modal"
           >
-            <CloseOutlined className="text-lg" />
+            <CloseOutlined style={{ fontSize: "12px" }} />
+            <span className="sr-only">Close</span>
           </button>
         </div>
 
         {/* Modal Content */}
-        <div className="p-6">
+        <div className="p-6 bg-gray-100/50">
           <div
             id="confirm-modal-description"
             className="text-gray-700 leading-relaxed"
@@ -190,7 +196,7 @@ export default function ConfirmModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-end space-x-3 p-6 border-t bg-gray-50">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-center gap-2 px-6 py-4 min-h-[72px] border-t-2 border-gray-200 bg-white flex-shrink-0">
           <Button
             type="button"
             onClick={handleCancel}
@@ -204,7 +210,8 @@ export default function ConfirmModal({
             startIcon={loading ? confirmLoadingStartIcon : null}
             endIcon={loading ? confirmLoadingEndIcon : null}
             title={confirmText}
-            {...getConfirmButtonProps()}
+            disabled={loading}
+            onClick={handleConfirm}
           />
         </div>
       </div>

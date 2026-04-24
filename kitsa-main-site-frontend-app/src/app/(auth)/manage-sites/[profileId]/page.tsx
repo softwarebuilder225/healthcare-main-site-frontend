@@ -8,6 +8,7 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
+import { MapPin, Users, Lock, Map, LayoutList, Zap, Cpu, Info } from "lucide-react";
 
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
@@ -779,14 +780,14 @@ export default function SiteManagePage() {
             response?.data?.contact !== undefined
               ? response.data.contact.primary_contact_info
               : "primary_contact_info" in contactUpdates
-              ? contactUpdates.primary_contact_info
-              : prev.primary_contact_info,
+                ? contactUpdates.primary_contact_info
+                : prev.primary_contact_info,
           secondary_contact_info:
             response?.data?.contact !== undefined
               ? response.data.contact.secondary_contact_info
               : "secondary_contact_info" in contactUpdates
-              ? contactUpdates.secondary_contact_info
-              : prev.secondary_contact_info,
+                ? contactUpdates.secondary_contact_info
+                : prev.secondary_contact_info,
         }));
         setIsPrimaryContactModalOpen(false);
       }
@@ -1210,8 +1211,49 @@ export default function SiteManagePage() {
 
   if (loading) {
     return (
-      <div className="w-full flex justify-center py-10">
-        <Spin size="large" />
+      <div className="w-full animate-pulse space-y-6">
+        {/* Header card skeleton */}
+        <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="flex flex-col sm:flex-row gap-6">
+            <div className="w-full sm:w-[45%] h-56 bg-gray-200 rounded-lg" />
+            <div className="w-full sm:w-[55%] space-y-3 pt-2">
+              <div className="h-6 bg-gray-200 rounded w-2/3" />
+              <div className="h-4 bg-gray-200 rounded w-1/2" />
+              <div className="h-4 bg-gray-200 rounded w-1/3" />
+              <div className="h-4 bg-gray-200 rounded w-2/5" />
+              <div className="flex gap-2 mt-4">
+                <div className="h-8 bg-gray-200 rounded-full w-24" />
+                <div className="h-8 bg-gray-200 rounded-full w-24" />
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* Google Maps skeleton */}
+        <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="flex gap-4">
+            <div className="flex-1 h-10 bg-gray-200 rounded-lg" />
+            <div className="h-10 w-36 bg-gray-200 rounded-full" />
+          </div>
+        </div>
+        {/* Tab bar skeleton */}
+        <div className="flex gap-2 bg-white border border-gray-200 rounded-xl p-1">
+          <div className="h-9 w-28 bg-gray-200 rounded-lg" />
+          <div className="h-9 w-20 bg-gray-200 rounded-lg" />
+          <div className="h-9 w-20 bg-gray-200 rounded-lg" />
+        </div>
+        {/* Content skeleton */}
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white border border-gray-200 rounded-lg p-6">
+              <div className="h-5 bg-gray-200 rounded w-40 mb-4" />
+              <div className="space-y-2">
+                <div className="h-4 bg-gray-200 rounded w-full" />
+                <div className="h-4 bg-gray-200 rounded w-5/6" />
+                <div className="h-4 bg-gray-200 rounded w-4/6" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -1421,35 +1463,46 @@ export default function SiteManagePage() {
 
       {/* Google Maps Fetch Section */}
       <MainCard
-        className="p-6 mb-6"
+        className="mb-6 overflow-hidden"
         border={true}
         boxShadow={true}
         rounded="rounded-lg"
       >
-        <div className="flex flex-row justify-start gap-4 w-full">
-          <div className="text-website-400 flex-1">
-            <TextField
-              label=""
-              id="google_maps_link"
-              placeholder="Enter Google Maps Link - https://maps.app.goo.gl/....."
-              value={googleMapsLink}
-              onChange={handleGoogleMapsLinkChange}
-              error={!!googleMapsLinkError}
-              helperText={googleMapsLinkError}
+        <div className="px-6 pt-5 pb-3 flex items-center gap-2 border-b border-gray-100">
+          <div className="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
+            <Icon icon="tabler:map-pin" className="w-4 h-4 text-green-600" />
+          </div>
+          <div>
+            <h2 className="text-[14px] font-semibold text-gray-800">Google Maps</h2>
+            <p className="text-xs text-gray-400">Fetch and sync site info from Google Maps</p>
+          </div>
+        </div>
+        <div className="p-6">
+          <div className="flex flex-row justify-start gap-4 w-full">
+            <div className="flex-1">
+              <TextField
+                label=""
+                id="google_maps_link"
+                placeholder="Paste a Google Maps link — https://maps.app.goo.gl/..."
+                value={googleMapsLink}
+                onChange={handleGoogleMapsLinkChange}
+                error={!!googleMapsLinkError}
+                helperText={googleMapsLinkError}
+              />
+            </div>
+            <Button
+              title={"Fetch Info"}
+              variant="secondary"
+              type="button"
+              onClick={handleFetchGoogleInfo}
+              disabled={isFetchingGoogleMaps}
+              endIcon={
+                isFetchingGoogleMaps ? (
+                  <Spin size="small" color="white" />
+                ) : undefined
+              }
             />
           </div>
-          <Button
-            title={"Fetch Google Info"}
-            variant="secondary"
-            type="button"
-            onClick={handleFetchGoogleInfo}
-            disabled={isFetchingGoogleMaps}
-            endIcon={
-              isFetchingGoogleMaps ? (
-                <Spin size="small" color="white" />
-              ) : undefined
-            }
-          />
         </div>
       </MainCard>
 
@@ -1457,30 +1510,32 @@ export default function SiteManagePage() {
       <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
+            ? "text-blue-600 bg-blue-50 shadow-sm"
+            : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
             }`}
         >
+          <Icon icon="tabler:building-hospital" className="w-4 h-4" />
           Site Details
         </button>
         <button
           onClick={() => setActiveTab("trials")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
+            ? "text-blue-600 bg-blue-50 shadow-sm"
+            : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
             }`}
         >
+          <Icon icon="tabler:clipboard-list" className="w-4 h-4" />
           Trials
         </button>
         <button
           onClick={() => setActiveTab("private")}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "private"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
-          }`}
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "private"
+            ? "text-blue-600 bg-blue-50 shadow-sm"
+            : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+            }`}
         >
+          <Icon icon="tabler:lock" className="w-4 h-4" />
           Private
         </button>
       </div>
@@ -1499,85 +1554,83 @@ export default function SiteManagePage() {
 
           {/* Primary Contact Section */}
           <MainCard
-            className="p-4"
+            className="overflow-hidden"
             border={true}
             boxShadow={true}
             rounded="rounded-lg"
           >
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2 hover:cursor-pointer">
-                <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
-                <h2 className="text-base font-medium text-[#133882]">
-                  Key Contacts
-                </h2>
+            <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <h2 className="flex text-base font-medium text-[#133882] hover:text-[#0056D2] items-center hover:cursor-pointer">
+                  <Icon icon="tabler:users" className="mr-2 w-3.5 h-3.5 flex-shrink-0" /> Key Contacts</h2>
               </div>
               <button
                 onClick={() => setIsPrimaryContactModalOpen(true)}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                 title="Edit key contacts"
               >
-                <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+                <EditOutlined style={{ fontSize: "14px" }} />
               </button>
             </div>
 
-            <div className="space-y-4">
-              {primaryContactsList
-                .filter((c) => c.name || c.role || c.email || c.phone)
-                .map((contact, index) => (
-                  <div
-                    key={`primary-${index}`}
-                    className="flex items-start gap-4"
-                  >
-                    <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500 flex-shrink-0">
-                      {getInitials(contact.name || "?")}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-gray-800">
-                          {contact.name || "—"}
-                        </h3>
-                        <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl flex-shrink-0">
-                          Primary
-                        </span>
+            <div className="p-6">
+              {(() => {
+                const allContacts = [
+                  ...primaryContactsList
+                    .filter((c) => c.name || c.role || c.email || c.phone)
+                    .map((c) => ({ ...c, type: "Primary" as const })),
+                  ...secondaryContactsList
+                    .filter((c) => c.name || c.role || c.email || c.phone)
+                    .map((c) => ({ ...c, type: "Secondary" as const })),
+                ];
+                if (allContacts.length === 0) {
+                  return (
+                    <div className="flex flex-col items-center justify-center py-8 text-center">
+                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-3">
+                        <Icon icon="tabler:users" className="w-5 h-5 text-gray-400" />
                       </div>
-                      {contact.role && (
-                        <p className="text-sm text-gray-500">{contact.role}</p>
-                      )}
+                      <p className="text-sm font-medium text-gray-500">No contacts added yet</p>
+                      <p className="text-xs text-gray-400 mt-1">Add primary and secondary contacts for this site</p>
+                      <button
+                        onClick={() => setIsPrimaryContactModalOpen(true)}
+                        className="mt-3 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+                      >
+                        + Add contact
+                      </button>
                     </div>
+                  );
+                }
+                return (
+                  <div className="space-y-3">
+                    {allContacts.map((contact, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-3 p-3 bg-white border border-gray-200 shadow-sm rounded-xl"
+                      >
+                        <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
+                          {getInitials(contact.name || "?")}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-gray-800 truncate">
+                              {contact.name || "—"}
+                            </span>
+                            <span className={`px-2 py-0.5 text-[11px] font-medium rounded-full flex-shrink-0 ${contact.type === "Primary"
+                              ? "bg-blue-50 text-blue-600"
+                              : "bg-gray-100 text-gray-500"
+                              }`}>
+                              {contact.type}
+                            </span>
+                          </div>
+                          {contact.role && (
+                            <p className="text-xs text-gray-400 truncate mt-0.5">{contact.role}</p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-
-              {secondaryContactsList
-                .filter((c) => c.name || c.role || c.email || c.phone)
-                .map((contact, index) => (
-                  <div
-                    key={`secondary-${index}`}
-                    className="flex items-start gap-4"
-                  >
-                    <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500 flex-shrink-0">
-                      {getInitials(contact.name || "?")}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-800 mb-1">
-                        {contact.name || "—"}
-                      </h3>
-                      {contact.role && (
-                        <p className="text-sm text-gray-500">{contact.role}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-
-              {primaryContactsList.filter(
-                (c) => c.name || c.role || c.email || c.phone
-              ).length === 0 &&
-                secondaryContactsList.filter(
-                  (c) => c.name || c.role || c.email || c.phone
-                ).length === 0 && (
-                  <p className="text-sm text-gray-500">
-                    Click "Edit" to add contacts.
-                  </p>
-                )}
+                );
+              })()}
             </div>
           </MainCard>
 
@@ -1585,7 +1638,7 @@ export default function SiteManagePage() {
           <TeamCard
             title="Team & Expertise"
             className="mt-4"
-            icon="/images/Sites/team.svg"
+            icon={<Icon icon="tabler:users-group" className="w-4 h-4" />}
             qaData={qaData}
             showWhenEmpty={true}
             showEditIcon={true}
@@ -1596,7 +1649,7 @@ export default function SiteManagePage() {
           <CapabilitiesCard
             title="Capabilities & Experience"
             className="mt-4"
-            icon="/images/Sites/capabilities.svg"
+            icon={<Icon icon="tabler:bolt" className="w-4 h-4" />}
             qaData={qaData}
             showWhenEmpty={true}
             showEditIcon={true}
@@ -1607,7 +1660,7 @@ export default function SiteManagePage() {
           <InfrastructureCard
             title="Infrastructure"
             className="mt-4"
-            icon="/images/Sites/infrastructure.svg"
+            icon={<Icon icon="tabler:building-factory-2" className="w-4 h-4" />}
             qaData={qaData}
             showWhenEmpty={true}
             showEditIcon={true}
@@ -1618,7 +1671,7 @@ export default function SiteManagePage() {
           <AboutCard
             title="About"
             className="mt-4"
-            icon="/images/Sites/overview.svg"
+            icon={<Icon icon="tabler:info-circle" className="w-4 h-4" />}
             qaData={qaData}
             showWhenEmpty={true}
             showEditIcon={true}
@@ -1644,19 +1697,21 @@ export default function SiteManagePage() {
 
       {activeTab === "private" && (
         <div className="space-y-4">
-          {/* Header */}
           <MainCard
-            className="p-4"
+            className="overflow-hidden"
             border={true}
             boxShadow={true}
             rounded="rounded-lg"
           >
-            <div className="flex items-center justify-between mb-4">
+            <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <Icon icon="tabler:lock" className="w-4 h-4 text-[#133882]" />
-                <h2 className="text-base font-medium text-[#133882]">
-                  Private Team Members
-                </h2>
+                <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center flex-shrink-0">
+                  <Icon icon="tabler:lock" className="w-4 h-4 text-purple-600" />
+                </div>
+                <div>
+                  <h2 className="text-[14px] font-semibold text-gray-800">Private Team Members</h2>
+                  <p className="text-xs text-gray-400">Only visible to your organization</p>
+                </div>
               </div>
               <Button
                 title="Add Member"
@@ -1669,101 +1724,103 @@ export default function SiteManagePage() {
                 startIcon={<PlusOutlined />}
               />
             </div>
+            <div className="p-6">
 
-            <Table
-              id="private-team-members-table"
-              columns={[
-                {
-                  label: "Name",
-                  accessor: "display_name",
-                  sortable: true,
-                  renderCell: (row: PrivateContact) => (
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
-                        {getInitials(row.full_name || "?")}
+              <Table
+                id="private-team-members-table"
+                columns={[
+                  {
+                    label: "Name",
+                    accessor: "display_name",
+                    sortable: true,
+                    renderCell: (row: PrivateContact) => (
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
+                          {getInitials(row.full_name || "?")}
+                        </div>
+                        <span className="font-medium text-gray-800 text-sm">
+                          {row.display_name || row.full_name || "—"}
+                        </span>
                       </div>
-                      <span className="font-medium text-gray-800 text-sm">
-                        {row.display_name || row.full_name || "—"}
+                    ),
+                  },
+                  {
+                    label: "Department",
+                    accessor: "department",
+                    sortable: true,
+                    renderCell: (row: PrivateContact) => (
+                      <span className="text-sm text-gray-600">
+                        {row.department || "—"}
                       </span>
-                    </div>
-                  ),
-                },
-                {
-                  label: "Department",
-                  accessor: "department",
-                  sortable: true,
-                  renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
-                      {row.department || "—"}
-                    </span>
-                  ),
-                },
-                {
-                  label: "Role",
-                  accessor: "role",
-                  sortable: true,
-                  renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
-                      {row.role || "—"}
-                    </span>
-                  ),
-                },
-                {
-                  label: "Email",
-                  accessor: "email",
-                  sortable: true,
-                  renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
-                      {row.email || "—"}
-                    </span>
-                  ),
-                },
-                {
-                  label: "Phone",
-                  accessor: "phone",
-                  sortable: false,
-                  renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
-                      {row.phone || row.mobile_phone || "—"}
-                    </span>
-                  ),
-                },
-                {
-                  label: "Actions",
-                  accessor: "actions",
-                  sortable: false,
-                  renderCell: (row: PrivateContact) => (
-                    <ActionCell
-                      buttons={[
-                        {
-                          icon: <EditOutlined className="text-[#1890ff]" />,
-                          onClick: () => handleEditMember(row),
-                          ariaLabel: "edit-member",
-                        },
-                        {
-                          icon:
-                            isDeletingMember === row.id ? (
-                              <LoadingOutlined className="text-red-400" />
-                            ) : (
-                              <DeleteOutlined className="text-red-400" />
-                            ),
-                          onClick: () => handleDeleteMember(row),
-                          ariaLabel: "delete-member",
-                        },
-                      ]}
-                    />
-                  ),
-                },
-              ]}
-              data={privateContacts}
-              loading={isLoadingPrivateContacts}
-              searchPlaceholder="Search team members..."
-              filters={[]}
-              onFilterChange={() => {}}
-              onApplyFilters={() => {}}
-              onRemoveFilter={() => {}}
-              onResetFilters={() => {}}
-            />
+                    ),
+                  },
+                  {
+                    label: "Role",
+                    accessor: "role",
+                    sortable: true,
+                    renderCell: (row: PrivateContact) => (
+                      <span className="text-sm text-gray-600">
+                        {row.role || "—"}
+                      </span>
+                    ),
+                  },
+                  {
+                    label: "Email",
+                    accessor: "email",
+                    sortable: true,
+                    renderCell: (row: PrivateContact) => (
+                      <span className="text-sm text-gray-600">
+                        {row.email || "—"}
+                      </span>
+                    ),
+                  },
+                  {
+                    label: "Phone",
+                    accessor: "phone",
+                    sortable: false,
+                    renderCell: (row: PrivateContact) => (
+                      <span className="text-sm text-gray-600">
+                        {row.phone || row.mobile_phone || "—"}
+                      </span>
+                    ),
+                  },
+                  {
+                    label: "Actions",
+                    accessor: "actions",
+                    sortable: false,
+                    renderCell: (row: PrivateContact) => (
+                      <ActionCell
+                        buttons={[
+                          {
+                            icon: <EditOutlined className="text-[#1890ff]" />,
+                            onClick: () => handleEditMember(row),
+                            ariaLabel: "edit-member",
+                          },
+                          {
+                            icon:
+                              isDeletingMember === row.id ? (
+                                <LoadingOutlined className="text-red-400" />
+                              ) : (
+                                <DeleteOutlined className="text-red-400" />
+                              ),
+                            onClick: () => handleDeleteMember(row),
+                            ariaLabel: "delete-member",
+                          },
+                        ]}
+                      />
+                    ),
+                  },
+                ]}
+                data={privateContacts}
+                loading={isLoadingPrivateContacts}
+                searchPlaceholder="Search team members..."
+                filters={[]}
+                onFilterChange={() => { }}
+                onApplyFilters={() => { }}
+                onRemoveFilter={() => { }}
+                onResetFilters={() => { }}
+              />
+            </div>
           </MainCard>
         </div>
       )}
@@ -1897,7 +1954,9 @@ export default function SiteManagePage() {
                 isOpen={isTeamExpertiseModalOpen}
                 onClose={() => setIsTeamExpertiseModalOpen(false)}
                 onConfirm={(data) => handleUpdateQA("team_expertise", data)}
-                title="Edit Team & Expertise"
+                title="Team & Expertise"
+                subtitle="Update your site's team qualifications and area of expertise."
+                headerIcon={<Icon icon="tabler:users-group" className="h-5 w-5" />}
                 questions={teamExpertiseGroup.questions || []}
                 formData={formData}
                 onInputChange={handleInputChange}
@@ -1911,7 +1970,9 @@ export default function SiteManagePage() {
                 onConfirm={(data) =>
                   handleUpdateQA("capabilities_experience", data)
                 }
-                title="Edit Capabilities & Experience"
+                title="Capabilities & Experience"
+                subtitle="Update your site's phase capabilities, therapy areas, and experience."
+                headerIcon={<Icon icon="tabler:bolt" className="h-5 w-5" />}
                 questions={capabilitiesGroup.questions || []}
                 formData={formData}
                 onInputChange={handleInputChange}
@@ -1923,7 +1984,9 @@ export default function SiteManagePage() {
                 isOpen={isInfrastructureModalOpen}
                 onClose={() => setIsInfrastructureModalOpen(false)}
                 onConfirm={(data) => handleUpdateQA("infrastructure", data)}
-                title="Edit Infrastructure"
+                title="Infrastructure"
+                subtitle="Update your site's facilities, equipment, and laboratory capabilities."
+                headerIcon={<Icon icon="tabler:building-factory-2" className="h-5 w-5" />}
                 questions={infrastructureGroup.questions || []}
                 formData={formData}
                 onInputChange={handleInputChange}
@@ -1935,7 +1998,9 @@ export default function SiteManagePage() {
                 isOpen={isAboutModalOpen}
                 onClose={() => setIsAboutModalOpen(false)}
                 onConfirm={(data) => handleUpdateQA("about", data)}
-                title="Edit About"
+                title="About"
+                subtitle="Update your site's accessibility and amenities information."
+                headerIcon={<Icon icon="tabler:info-circle" className="h-5 w-5" />}
                 questions={aboutGroup.questions || []}
                 formData={formData}
                 onInputChange={handleInputChange}
@@ -2067,9 +2132,8 @@ export default function SiteManagePage() {
         }}
         onConfirm={handleConfirmDeleteMember}
         title="Remove Team Member"
-        description={`Are you sure you want to remove "${
-          memberToDelete?.full_name || "this member"
-        }"? This action cannot be undone.`}
+        description={`Are you sure you want to remove "${memberToDelete?.full_name || "this member"
+          }"? This action cannot be undone.`}
         confirmText="Remove"
         loading={!!isDeletingMember}
         confirmLoadingEndIcon={<LoadingOutlined />}

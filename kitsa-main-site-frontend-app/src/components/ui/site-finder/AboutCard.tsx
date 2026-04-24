@@ -8,7 +8,7 @@ interface AboutCardProps {
   className?: string;
   title: string;
   onClick?: () => void;
-  icon?: string;
+  icon?: React.ReactNode;
   qaData?: any;
   showWhenEmpty?: boolean;
   onEditClick?: () => void;
@@ -109,17 +109,10 @@ const AboutCard: React.FC<AboutCardProps> = ({
           <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
         </button>
       )}
-      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] hover:cursor-pointer w-full sm:w-[30%] flex items-center">
+      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] hover:cursor-pointer w-full sm:w-[30%] items-center">
         {icon && (
-          <div
-            className="mr-[8px]"
-            style={{
-              width: "14px",
-              height: "14px",
-              flexShrink: 0,
-            }}
-          >
-            <Image src={icon} width={14} height={14} alt={title} />
+          <div className="mr-2 flex-shrink-0 flex items-center justify-center">
+            {icon}
           </div>
         )}
         {title}
