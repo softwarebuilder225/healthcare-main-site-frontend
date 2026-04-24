@@ -61,10 +61,10 @@ export const CountrySelect = ({
   return (
     <div className="flex flex-col w-full">
       {label && (
-        <div className="flex mb-[6px]">
-          <label className="block text-sm text-link-100">{label}</label>
+        <div className="flex items-center mb-1 h-6">
+          <label className="block text-sm font-semibold text-foreground">{label}</label>
           {required && (
-            <span className="text-red-600 ml-1" aria-label="required">
+            <span className="text-destructive ml-1" aria-label="required">
               *
             </span>
           )}
@@ -82,46 +82,55 @@ export const CountrySelect = ({
         styles={{
           control: (base, state) => ({
             ...base,
-            minHeight: "39px", // Match TextField height
+            minHeight: "41.7px", // Match TextField height
             backgroundColor: disabled ? "#f9fafb" : "white",
             borderColor: error
-              ? "#ef4444"
+              ? "#E11D48"
               : state.isFocused
-              ? "#3b82f6"
-              : "#d1d5db",
-            borderRadius: "10px",
-            borderWidth: "1px",
+                ? "#3395FF"
+                : "#E2E2E2",
+            borderRadius: "8px",
+            borderWidth: "2px",
+            borderStyle: "solid",
+            outline: "none",
+            outlineOffset: "0",
             boxShadow: state.isFocused
-              ? `0 0 0 1px ${error ? "#ef4444" : "#3b82f6"}`
+              ? `0 0 0 4px ${error ? "rgba(225,29,72,0.15)" : "rgba(51,149,255,0.15)"}`
               : "none",
             "&:hover": {
               borderColor: error
-                ? "#ef4444"
+                ? "#E11D48"
                 : state.isFocused
-                ? "#3b82f6"
-                : "#9ca3af",
+                  ? "#3395FF"
+                  : "rgba(23,23,23,0.3)",
             },
             cursor: disabled ? "not-allowed" : "default",
+            transition: "border-color 0.15s ease, box-shadow 0.15s ease",
           }),
           valueContainer: (base) => ({
             ...base,
-            padding: "6px 12px",
+            padding: "2px 14px",
           }),
           input: (base) => ({
             ...base,
             margin: "0",
             paddingTop: "0",
             paddingBottom: "0",
+            fontFamily: "Roboto, sans-serif",
           }),
           placeholder: (base) => ({
             ...base,
             color: "#9ca3af",
-            fontSize: "14px",
+            fontSize: "15px",
+            fontWeight: "400",
+            fontFamily: "Roboto, sans-serif",
           }),
           singleValue: (base) => ({
             ...base,
-            color: "#374151",
-            fontSize: "16px",
+            color: "#111827",
+            fontSize: "15px",
+            fontWeight: 400,
+            fontFamily: "Roboto, sans-serif",
           }),
           menu: (base) => ({
             ...base,
@@ -134,14 +143,14 @@ export const CountrySelect = ({
           menuPortal: (base) => ({
             ...base,
             zIndex: 9999,
-          }),          option: (base, state) => ({
+          }), option: (base, state) => ({
             ...base,
             backgroundColor: state.isSelected
               ? "#3b82f6"
               : state.isFocused
-              ? "#eff6ff"
-              : "white",
-            color: state.isSelected ? "white" : "#374151",
+                ? "#eff6ff"
+                : "white",
+            color: state.isSelected ? "white" : "#111827",
             cursor: "pointer",
             fontSize: "16px",
             padding: "12px 16px",
@@ -155,7 +164,7 @@ export const CountrySelect = ({
             color: "#6b7280",
             padding: "8px",
             "&:hover": {
-              color: "#374151",
+              color: "#111827",
             },
           }),
           indicatorSeparator: () => ({
@@ -166,7 +175,7 @@ export const CountrySelect = ({
             color: "#6b7280",
             padding: "8px",
             "&:hover": {
-              color: "#374151",
+              color: "#111827",
             },
           }),
         }}
@@ -174,7 +183,7 @@ export const CountrySelect = ({
       />
       {helperText && (
         <p
-          className={`mt-1 text-sm ${error ? "text-red-600" : "text-gray-600"}`}
+          className={`mt-1 text-sm ${error ? "text-destructive" : "text-gray-600"}`}
         >
           {helperText}
         </p>

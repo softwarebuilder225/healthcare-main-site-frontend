@@ -1,5 +1,6 @@
 import React from "react";
 import { EditOutlined } from "@ant-design/icons";
+import { Briefcase } from "lucide-react";
 import { UserAnswer } from "@/types/user";
 import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
@@ -28,7 +29,10 @@ export default function UserProfileExperience({
         </button>
       )}
       <div className="px-[22px] pt-5 pb-1">
-        <h3 className="text-[15px] font-bold text-[#133882]">Experience</h3>
+        <h3 className="text-[15px] font-bold text-[#133882] flex items-center gap-2">
+            <Briefcase className="h-4 w-4 text-blue-500" />
+            Experience
+          </h3>
       </div>
       <div className="px-[22px] pb-4">
         {experiences.length ? (
@@ -47,6 +51,7 @@ export default function UserProfileExperience({
               </div>
               {/* Content */}
               <div className="flex-1 pb-1">
+                {/* Line 1: title + badge */}
                 <div className="flex items-center gap-[7px] flex-wrap">
                   <span className="text-[14px] font-semibold text-[#0f1a2e]">
                     {exp.title}
@@ -57,14 +62,17 @@ export default function UserProfileExperience({
                     </span>
                   )}
                 </div>
-                {exp.organization && (
-                  <p className="text-[13px] text-[#3395FF] mt-[3px]">{exp.organization}</p>
-                )}
+                {/* Line 2: org · date range */}
                 <p className="text-[12px] text-[#9ca3af] mt-[2px]">
+                  {exp.organization && (
+                    <span className="text-[#3395FF] font-medium">{exp.organization}</span>
+                  )}
+                  {exp.organization && <span className="mx-1">·</span>}
                   {exp.start_year} – {exp.is_current ? "Present" : exp.end_year}
                 </p>
+                {/* Line 3: description (single line, truncated) */}
                 {exp.description && (
-                  <p className="text-[13px] text-[#6b7280] mt-[5px] leading-relaxed">
+                  <p className="text-[12px] text-[#6b7280] mt-[3px] truncate">
                     {exp.description}
                   </p>
                 )}

@@ -13,6 +13,7 @@ interface RichTextEditorProps {
   maxLength?: number;
   showCounter?: boolean;
   className?: string;
+  backgroundColor?: string;
 }
 
 const RichTextEditor = ({
@@ -23,6 +24,7 @@ const RichTextEditor = ({
   maxLength,
   showCounter = false,
   className = "",
+  backgroundColor = "white",
 }: RichTextEditorProps) => {
   const editor = useEditor({
     extensions: [
@@ -62,7 +64,7 @@ const RichTextEditor = ({
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm max-w-none focus:outline-none min-h-[80px] p-2 [&_p]:my-0 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 ${className}`,
+        class: `prose prose-sm max-w-none focus:outline-none min-h-[80px] [&_p]:my-0 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 ${className}`,
       },
     },
   });
@@ -83,17 +85,29 @@ const RichTextEditor = ({
     return null;
   }
 
+  const charCount = editor.getText().length;
+  const isOverLimit = maxLength !== undefined && charCount > maxLength;
+
   return (
-    <div className="tiptap-editor border border-gray-200 rounded-lg overflow-hidden">
+    <div
+      className="tiptap-editor relative rounded-lg border-2 border-[#E2E2E2] hover:border-gray-400 transition-colors"
+      style={{ backgroundColor: disabled ? "#e5e7eb" : backgroundColor }}
+    >
       {/* Editor Content */}
       <div className="relative">
         <EditorContent editor={editor} />
         {!value && (
-          <div className="absolute top-2 left-2 text-gray-400 pointer-events-none">
+          <div className="absolute top-2 left-3 text-gray-400 pointer-events-none text-sm">
             {placeholder}
           </div>
         )}
       </div>
+      {/* Character counter */}
+      {showCounter && maxLength !== undefined && (
+        <div className={`absolute bottom-1.5 right-3 text-xs pointer-events-none ${isOverLimit ? "text-red-500" : "text-gray-400"}`}>
+          {charCount}/{maxLength}
+        </div>
+      )}
     </div>
   );
 };

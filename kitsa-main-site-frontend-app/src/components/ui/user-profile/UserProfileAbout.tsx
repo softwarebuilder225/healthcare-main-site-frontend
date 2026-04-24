@@ -1,6 +1,7 @@
 import React from "react";
 
 import { EditOutlined } from "@ant-design/icons";
+import { UserRound } from "lucide-react";
 import { UserAnswer } from "@/types/user";
 import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
@@ -27,14 +28,22 @@ export default function UserProfileAbout({
         </button>
       )}
       <div className="px-[22px] pt-5 pb-1">
-        <h3 className="text-[15px] font-bold text-[#133882]">About</h3>
+        <h3 className="text-[15px] font-bold text-[#133882] flex items-center gap-2">
+            <UserRound className="h-4 w-4 text-blue-500" />
+            About
+          </h3>
       </div>
       <div className="px-[22px] pb-5">
-        <p className="text-[14px] text-[#374151] leading-relaxed">
-          {answers?.basic_information?.personal_bio || (
-            <span className="text-gray-400">No bio added yet.</span>
-          )}
-        </p>
+        {answers?.basic_information?.personal_bio ? (
+          <div className="bg-gray-50 border border-gray-100 rounded-lg px-4 py-3">
+            <div
+              className="text-[14px] text-[#374151] leading-relaxed prose prose-sm max-w-none [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
+              dangerouslySetInnerHTML={{ __html: answers.basic_information.personal_bio }}
+            />
+          </div>
+        ) : (
+          <span className="text-gray-400 text-[14px]">No bio added yet.</span>
+        )}
       </div>
     </ProfileCard>
   );

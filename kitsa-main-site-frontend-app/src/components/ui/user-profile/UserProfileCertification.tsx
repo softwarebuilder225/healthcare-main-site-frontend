@@ -1,6 +1,7 @@
 import React from "react";
 
 import { EditOutlined } from "@ant-design/icons";
+import { BadgeCheck } from "lucide-react";
 import { UserInfoProfile } from "@/types/user-profile";
 import ChipItems from "@/components/ui/ChipItems";
 import ProfileCard from "@/components/ui/user-profile/ProfileCard";
@@ -21,7 +22,8 @@ export default function UserProfileCErtification({
       >
         <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
       </button>
-      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center">
+      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center gap-2">
+        <BadgeCheck className="h-4 w-4 text-blue-500 normal-case" />
         Certifications
       </h3>
       {userInfo.certifications?.length ? (

@@ -18,6 +18,7 @@ interface BaseTextFieldProps {
   onIconClick?: () => void;
   showArrow?: boolean;
   scrollable?: boolean;
+  backgroundColor?: string;
 }
 
 interface InputTextFieldProps
@@ -57,6 +58,7 @@ const TextField = forwardRef<
       onIconClick,
       showArrow = true,
       scrollable = false,
+      backgroundColor = "white",
       value,
       defaultValue,
       onChange,
@@ -163,16 +165,16 @@ const TextField = forwardRef<
     // Define variant-based styles
     const variantStyles = {
       primary:
-        "rounded-[10px] border border-gray-300 focus:border-blue-500 focus:ring-blue-500",
+        "rounded-lg border-2 border-[#E2E2E2] bg-white text-gray-900 hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors",
       secondary:
-        "rounded-[10px] bg-[#F4F4F5] border border-[#DDDDDD] hover:border-[#DDDDDD] focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
+        "rounded-lg bg-[#f3f4f6] border-2 border-[#E2E2E2] text-gray-900 hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors",
       outlined:
-        "rounded-[10px] border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
+        "rounded-lg border-2 border-[#E2E2E2] bg-white text-gray-900 hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors",
     };
 
     // Base input styles - adjusted padding for counter and icon
     const baseStyles = (() => {
-      let padding = "px-3 py-2";
+      let padding = "px-3.5 py-2";
 
       if (effectiveMaxLength && showCounter) {
         padding += " pr-16";
@@ -182,12 +184,12 @@ const TextField = forwardRef<
         padding += " pr-12";
       }
 
-      return `block w-full ${padding} text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none`;
+      return `block w-full ${padding} text-[15px] font-normal text-gray-900 placeholder:font-normal placeholder:text-muted-foreground/70 focus:outline-none`;
     })();
 
     // Error styles
     const errorStyles = error
-      ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+      ? "border-destructive focus:border-destructive focus:ring-destructive/15"
       : "";
 
     // Full width style
@@ -237,9 +239,9 @@ const TextField = forwardRef<
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
           <div className="flex items-center mb-1 h-6">
-            <label className="block text-sm text-link-100">{label}</label>
+            <label className="block text-sm font-semibold text-foreground">{label}</label>
             {required && (
-              <span className="text-red-600 ml-1" aria-label="required">
+              <span className="text-destructive ml-1" aria-label="required">
                 *
               </span>
             )}
@@ -250,6 +252,7 @@ const TextField = forwardRef<
             <textarea
               ref={combinedRef as React.Ref<HTMLTextAreaElement>}
               className={inputClasses}
+              style={{ backgroundColor }}
               rows={rows}
               maxLength={effectiveMaxLength}
               value={value}
@@ -261,6 +264,7 @@ const TextField = forwardRef<
             <input
               ref={combinedRef as React.Ref<HTMLInputElement>}
               className={inputClasses}
+              style={{ backgroundColor }}
               maxLength={effectiveMaxLength}
               value={value}
               defaultValue={defaultValue}
@@ -295,7 +299,7 @@ const TextField = forwardRef<
         {helperText && (
           <p
             className={`mt-1 text-sm ${
-              error ? "text-red-600" : "text-gray-500"
+              error ? "text-destructive" : "text-muted-foreground"
             }`}
           >
             {helperText}

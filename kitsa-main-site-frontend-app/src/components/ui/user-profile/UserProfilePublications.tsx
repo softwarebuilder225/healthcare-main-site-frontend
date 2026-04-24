@@ -1,5 +1,6 @@
 import React from "react";
 import { EditOutlined, LinkOutlined } from "@ant-design/icons";
+import { BookOpen } from "lucide-react";
 import { UserAnswer } from "@/types/user";
 import ProfileCard from "@/components/ui/user-profile/ProfileCard";
 
@@ -36,46 +37,54 @@ export default function UserProfilePublications({
         </button>
       )}
       <div className="px-[22px] pt-5 pb-1">
-        <h3 className="text-[15px] font-bold text-[#133882]">Research &amp; Publications</h3>
+        <h3 className="text-[15px] font-bold text-[#133882] flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-blue-500" />
+            Research &amp; Publications
+          </h3>
       </div>
       <div className="px-[22px] pb-4 flex flex-col gap-[8px]">
         {publications.length ? (
           publications.map((pub, i) => (
             <div
               key={i}
-              className="p-[10px_12px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]"
+              className="p-[10px_12px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5] flex items-start gap-3"
             >
-              <div className="flex items-start gap-[6px]">
-                <p className="text-[13px] font-semibold text-[#0f1a2e] leading-snug flex-1">
-                  {pub.title}
-                </p>
-                {pub.url && (
-                  <a
-                    href={pub.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#3395FF] hover:text-blue-700 flex-shrink-0 mt-[1px]"
-                    title="Open publication"
-                  >
-                    <LinkOutlined style={{ fontSize: "12px" }} />
-                  </a>
-                )}
-              </div>
-              {pub.publisher && (
-                <p className="text-[12px] text-[#4b5563] mt-[3px]">{pub.publisher}</p>
-              )}
-              {(pub.authors?.length || pub.year) && (
-                <p className="text-[11px] text-[#9ca3af] mt-[3px]">
-                  {[pub.authors?.filter(Boolean).join(", "), formatPublicationDate(pub.year)]
+              {/* Right: content */}
+              <div className="flex-1 min-w-0">
+                {/* Line 1: title + link */}
+                <div className="flex items-start gap-2">
+                  <p className="text-[13px] font-semibold text-[#0f1a2e] leading-tight flex-1">
+                    {pub.title}
+                  </p>
+                  {pub.url && (
+                    <a
+                      href={pub.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#3395FF] hover:text-blue-700 flex-shrink-0 mt-[2px]"
+                      title="Open publication"
+                    >
+                      <LinkOutlined style={{ fontSize: "11px" }} />
+                    </a>
+                  )}
+                </div>
+                {/* Line 2: publisher · year · authors */}
+                <p className="text-[11.5px] text-[#9ca3af] truncate">
+                  {[
+                    pub.publisher,
+                    formatPublicationDate(pub.year),
+                    pub.authors?.filter(Boolean).join(", "),
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-              )}
-              {pub.description && (
-                <p className="text-[13px] text-[#6b7280] mt-[5px] leading-relaxed">
-                  {pub.description}
-                </p>
-              )}
+                {/* Line 3: description (truncated) */}
+                {pub.description && (
+                  <p className="text-[11.5px] text-[#6b7280] mt-[1px] truncate">
+                    {pub.description}
+                  </p>
+                )}
+              </div>
             </div>
           ))
         ) : (

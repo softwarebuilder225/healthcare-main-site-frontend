@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { UserAvatar } from "@/components/ui/Avatar";
 import { AccountDropdownProps } from "@/types/header-menu";
-import { ChevronRight, Check, ChevronLeft, LoaderCircle } from "lucide-react";
+import { ChevronRight, Check, ChevronLeft, LoaderCircle, Building2 } from "lucide-react";
 import ProfileImage from "@/components/ui/ProfileImage";
 
 const DROPDOWN_DIMENSIONS = {
-  authenticated: { width: 250, height: 150 },
-  unauthenticated: { width: 250, height: 48 },
-  hasActiveOrg: { width: 250, height: "auto" },
-  orgSwitcher: { width: 250, height: "auto" }, // Dynamic height for org list
+  authenticated: { width: 280, height: 150 },
+  unauthenticated: { width: 280, height: 48 },
+  hasActiveOrg: { width: 280, height: "auto" },
+  orgSwitcher: { width: 280, height: "auto" },
 };
 
 export const AccountDropdown: React.FC<AccountDropdownProps> = ({
@@ -30,10 +31,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   const dimensions = showOrgSwitcher
     ? DROPDOWN_DIMENSIONS.orgSwitcher
     : isAuthenticated
-    ? activeOrganization
-      ? DROPDOWN_DIMENSIONS.hasActiveOrg
-      : DROPDOWN_DIMENSIONS.authenticated
-    : DROPDOWN_DIMENSIONS.unauthenticated;
+      ? activeOrganization
+        ? DROPDOWN_DIMENSIONS.hasActiveOrg
+        : DROPDOWN_DIMENSIONS.authenticated
+      : DROPDOWN_DIMENSIONS.unauthenticated;
 
   const handleOrgSwitchClick = () => {
     setShowOrgSwitcher(true);
@@ -46,6 +47,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
   const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const router = useRouter();
 
   const userData = localStorage.getItem("user-data");
 
@@ -82,44 +84,45 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   return (
     <div className="relative font-roboto" ref={accountMenuRef}>
       <div
-        className={`overflow-hidden rounded-full text-[#344545] flex items-center hover:cursor-pointer ${
-          activeOrganization?.id
-            ? "px-3 py-2 gap-3"
-            : "h-10 w-10 justify-center"
-        }`}
+        className={`text-[#344545] flex items-center hover:cursor-pointer ${activeOrganization?.id
+          ? "px-3 py-2 gap-3 rounded-xl hover:bg-gray-50 transition-colors"
+          : "h-10 w-10 justify-center overflow-hidden rounded-full"
+          }`}
         onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
       >
         {activeOrganization?.id ? (
           <>
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-[#344545] font-semibold text-sm flex-shrink-0 ${
-                activeOrganization.logo_url ? "border border-gray-200" : "bg-blue-500"
-              }`}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden ${activeOrganization.logo_url ? "border border-gray-200 bg-white" : "bg-gray-100"
+                }`}
             >
               {activeOrganization.logo_url ? (
                 <ProfileImage
-                  src={activeOrganization?.logo_url || "/images/profile.png"}
-                  fallbackSrc="/images/profile.png"
+                  src={activeOrganization?.logo_url || ""}
+                  fallbackSrc=""
                   alt={activeOrganization?.name?.charAt(0)?.toUpperCase()}
-                  className="h-full w-full object-cover rounded-full"
+                  className="h-full w-full object-cover"
                 />
-              ) : null}
-              <span
-                className={`text-white font-semibold text-base ${
-                  activeOrganization.logo_url ? "hidden" : ""
-                }`}
-              >
-                {activeOrganization?.name?.charAt(0)?.toUpperCase()}
-              </span>
+              ) : (
+                <Building2 size={20} className="text-gray-400" />
+              )}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-[#344545] text-sm truncate">
+              <h3 className="font-semibold text-[#344545] text-sm truncate leading-tight">
                 {activeOrganization?.name}
               </h3>
-              <p className="text-xs text-[#344545] truncate">
-                {activeOrganization?.role}
+              <p className="text-xs text-[#344545] truncate leading-tight mt-0.5">
+                {user?.name || user?.email || ""}
+                {activeOrganization?.role ? (
+                  <> · {activeOrganization.role}</>
+                ) : null}
               </p>
             </div>
+            <ChevronRight
+              size={14}
+              className={`flex-shrink-0 text-gray-400 transition-transform duration-200 ${accountNavbarOpen ? "-rotate-90" : "rotate-90"
+                }`}
+            />
           </>
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -130,7 +133,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
       {accountNavbarOpen && (
         <div
-          className="absolute right-0 mt-2 top-full rounded-2xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50"
+          className="absolute right-0 mt-2 top-full rounded-xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50 overflow-x-hidden"
           style={{
             width: dimensions.width,
             minHeight:
@@ -169,11 +172,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                     {/* No Organization option - always visible */}
                     <div className="pt-2">
                       <button
-                        className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
-                          isNoOrgActive || updatingActiveOrg
-                            ? "cursor-not-allowed"
-                            : "hover:bg-gray-50 cursor-pointer"
-                        }`}
+                        className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${isNoOrgActive || updatingActiveOrg
+                          ? "cursor-not-allowed"
+                          : "hover:bg-gray-50 cursor-pointer"
+                          }`}
                         onClick={() =>
                           !isNoOrgActive &&
                           !updatingActiveOrg &&
@@ -216,11 +218,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                             return (
                               <button
                                 key={org.id}
-                                className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
-                                  isDisabled
-                                    ? "cursor-not-allowed"
-                                    : "hover:bg-gray-50 cursor-pointer"
-                                }`}
+                                className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${isDisabled
+                                  ? "cursor-not-allowed"
+                                  : "hover:bg-gray-50 cursor-pointer"
+                                  }`}
                                 onClick={() =>
                                   !isDisabled &&
                                   handleOrganizationClick(org.org_uq_id)
@@ -266,11 +267,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         return (
                           <button
                             key={org.id}
-                            className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${
-                              isDisabled
-                                ? "cursor-not-allowed"
-                                : "hover:bg-gray-50 cursor-pointer"
-                            }`}
+                            className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${isDisabled
+                              ? "cursor-not-allowed"
+                              : "hover:bg-gray-50 cursor-pointer"
+                              }`}
                             onClick={() =>
                               !isDisabled &&
                               handleOrganizationClick(org.org_uq_id)
@@ -308,34 +308,150 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               </div>
             ) : (
               // Main Dropdown View
-              <div>
-                {/* User Menu Items */}
-                <div className="py-3 px-1">
-                  {availableOrganizations?.length > 1 && (
-                    <button
-                      className="flex items-center justify-between w-full px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                      onClick={handleOrgSwitchClick}
-                    >
-                      <span>Switch Organization</span>
-                      <ChevronRight className="h-4 w-4 text-gray-400" />
-                    </button>
-                  )}
-                  <Link
-                    href="/settings/user-profile"
-                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                    role="menuitem"
-                    onClick={() => setAccountNavbarOpen(false)}
+              <div className="py-2">
+                {/* User info card */}
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <div className="w-9 h-9 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0 text-white font-semibold text-sm overflow-hidden">
+                    {user?.image ? (
+                      <ProfileImage
+                        src={user.image}
+                        fallbackSrc="/images/profile.png"
+                        alt={user?.name || ""}
+                        className="w-full h-full object-cover rounded-full"
+                      />
+                    ) : (
+                      user?.name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || "U"
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-gray-900 truncate leading-tight">{user?.name || ""}</p>
+                    <p className="text-xs text-gray-500 truncate leading-tight mt-0.5">{user?.email || ""}</p>
+                  </div>
+                </div>
+
+                {/* Profile & settings button */}
+                <div className="px-3 pb-3">
+                  <button
+                    className="flex items-center justify-center w-full px-3 py-1.5 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                    onClick={() => {
+                      setAccountNavbarOpen(false);
+                      router.push("/settings/user-profile");
+                    }}
                   >
-                    Settings
-                  </Link>
-                  <Link
-                    href="#"
-                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                    role="menuitem"
+                    Profile &amp; Settings
+                  </button>
+                </div>
+
+                <div className="border-t border-gray-100" />
+
+                {/* Switch Organization section */}
+                {availableOrganizations?.filter((o) => o.org_uq_id !== "no-org").length > 0 && (
+                  <div className="py-2">
+                    <p className="px-4 pt-1 pb-2 text-[12px] font-medium text-gray-700 uppercase tracking-wider">Switch Organization</p>
+                    <div className="px-3 pb-2">
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search organizations..."
+                        className="w-full px-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                      />
+                    </div>
+                    <div className="max-h-48 overflow-y-auto">
+                      {/* No Organization option */}
+                      {!searchQuery.trim() && (
+                        <button
+                          className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors ${isNoOrgActive || updatingActiveOrg ? "cursor-not-allowed" : "hover:bg-gray-50 cursor-pointer"
+                            }`}
+                          onClick={() => !isNoOrgActive && !updatingActiveOrg && handleOrganizationClick("no-org")}
+                          disabled={isNoOrgActive || updatingActiveOrg}
+                        >
+                          <div className="w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center flex-shrink-0">
+                            <Building2 size={14} className="text-gray-400" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-normal text-gray-900 truncate leading-tight">No Organization</p>
+                          </div>
+                          {isNoOrgActive && (
+                            updatingActiveOrg
+                              ? <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
+                              : <Check size={16} className="text-blue-500 flex-shrink-0" />
+                          )}
+                          {!isNoOrgActive && updatingActiveOrg && selectedOrg === "no-org" && (
+                            <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
+                          )}
+                        </button>
+                      )}
+                      {availableOrganizations
+                        .filter((o) => {
+                          if (o.org_uq_id === "no-org") return false;
+                          if (!searchQuery.trim()) return true;
+                          const q = searchQuery.trim().toLowerCase();
+                          return o.name?.toLowerCase().includes(q) || o.org_uq_id?.toLowerCase().includes(q);
+                        })
+                        .map((org) => {
+                          const isActiveOrg = activeOrganization?.id === org.id;
+                          const isDisabled = isActiveOrg || updatingActiveOrg;
+                          return (
+                            <button
+                              key={org.id}
+                              className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors rounded-lg ${isActiveOrg
+                                ? "bg-blue-50 cursor-not-allowed"
+                                : isDisabled
+                                  ? "cursor-not-allowed opacity-50"
+                                  : "hover:bg-gray-50 cursor-pointer"
+                                }`}
+                              onClick={() => !isDisabled && handleOrganizationClick(org.org_uq_id)}
+                              disabled={isDisabled}
+                            >
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border ${isActiveOrg ? "border-blue-200 bg-blue-50" : "border-gray-200 bg-white"
+                                }`}>
+                                {(() => {
+                                  const logoUrl = isActiveOrg ? activeOrganization?.logo_url : org.logo_url;
+                                  return logoUrl ? (
+                                    <ProfileImage
+                                      src={logoUrl}
+                                      fallbackSrc=""
+                                      alt={org.name}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <span className="text-xs font-semibold text-gray-500">
+                                      {org.name?.charAt(0)?.toUpperCase()}
+                                    </span>
+                                  );
+                                })()}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className={`text-sm font-normal truncate leading-tight ${isActiveOrg ? "text-blue-700" : "text-gray-800"}`}>{org.name}</p>
+                                <p className={`text-xs truncate leading-tight ${isActiveOrg ? "text-blue-400" : "text-gray-400"}`}>{org.role}</p>
+                              </div>
+                              {isActiveOrg && (
+                                updatingActiveOrg
+                                  ? <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
+                                  : <Check size={16} className="text-blue-500 flex-shrink-0" />
+                              )}
+                              {!isActiveOrg && updatingActiveOrg && selectedOrg === org.org_uq_id && (
+                                <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t border-gray-100" />
+
+                {/* Sign out */}
+                <div className="py-1">
+                  <button
+                    className="flex items-center gap-2 w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-50 transition-colors"
                     onClick={onLogout}
                   >
-                    Log out
-                  </Link>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
+                    Sign out
+                  </button>
                 </div>
               </div>
             )

@@ -61,10 +61,11 @@ export default function PrimaryContactModal({
   loading,
 }: PrimaryContactModalProps) {
   const prevIsOpenRef = useRef(false);
+  const initialPrimaryRef = useRef<KeyContactEntry[]>([]);
+  const initialSecondaryRef = useRef<KeyContactEntry[]>([]);
   const [primaryContacts, setPrimaryContacts] = useState<KeyContactEntry[]>([]);
   const [secondaryContacts, setSecondaryContacts] = useState<KeyContactEntry[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
     if (isOpen && !prevIsOpenRef.current) {
@@ -72,17 +73,34 @@ export default function PrimaryContactModal({
       const secondary = normalizeContactInfo(currentData.secondary_contact_info);
       setPrimaryContacts(primary);
       setSecondaryContacts(secondary);
+      initialPrimaryRef.current = primary.map((c) => ({ ...c }));
+      initialSecondaryRef.current = secondary.map((c) => ({ ...c }));
       setErrors({});
-      setIsDirty(false);
+    } else if (!isOpen && prevIsOpenRef.current) {
+      initialPrimaryRef.current = [];
+      initialSecondaryRef.current = [];
     }
     prevIsOpenRef.current = isOpen;
   }, [isOpen, currentData]);
+
+  const contactsEqual = (a: KeyContactEntry[], b: KeyContactEntry[]): boolean => {
+    const clean = (arr: KeyContactEntry[]) =>
+      arr
+        .filter((c) => c.name || c.role || c.email || c.phone)
+        .map((c) => `${c.name}|${c.role}|${c.email}|${c.phone}`);
+    const ca = clean(a);
+    const cb = clean(b);
+    return ca.length === cb.length && ca.every((v, i) => v === cb[i]);
+  };
+
+  const hasChanges = (): boolean =>
+    !contactsEqual(primaryContacts, initialPrimaryRef.current) ||
+    !contactsEqual(secondaryContacts, initialSecondaryRef.current);
 
   const updatePrimary = (index: number, field: keyof KeyContactEntry, value: string) => {
     setPrimaryContacts((prev) =>
       prev.map((c, i) => (i === index ? { ...c, [field]: value } : c))
     );
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       delete next[`primary_${index}_${field}`];
@@ -94,7 +112,6 @@ export default function PrimaryContactModal({
     setSecondaryContacts((prev) =>
       prev.map((c, i) => (i === index ? { ...c, [field]: value } : c))
     );
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       delete next[`secondary_${index}_${field}`];
@@ -105,18 +122,15 @@ export default function PrimaryContactModal({
   const addPrimary = () => {
     if (primaryContacts.length >= MAX_PRIMARY) return;
     setPrimaryContacts((prev) => [...prev, { ...emptyEntry }]);
-    setIsDirty(true);
   };
 
   const addSecondary = () => {
     if (secondaryContacts.length >= MAX_SECONDARY) return;
     setSecondaryContacts((prev) => [...prev, { ...emptyEntry }]);
-    setIsDirty(true);
   };
 
   const removePrimary = (index: number) => {
     setPrimaryContacts((prev) => prev.filter((_, i) => i !== index));
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       Object.keys(next).forEach((k) => {
@@ -128,7 +142,6 @@ export default function PrimaryContactModal({
 
   const removeSecondary = (index: number) => {
     setSecondaryContacts((prev) => prev.filter((_, i) => i !== index));
-    setIsDirty(true);
     setErrors((e) => {
       const next = { ...e };
       Object.keys(next).forEach((k) => {
@@ -191,8 +204,9 @@ export default function PrimaryContactModal({
   const handleClose = () => {
     setPrimaryContacts([]);
     setSecondaryContacts([]);
+    initialPrimaryRef.current = [];
+    initialSecondaryRef.current = [];
     setErrors({});
-    setIsDirty(false);
     prevIsOpenRef.current = false;
     onClose();
   };
@@ -203,14 +217,12 @@ export default function PrimaryContactModal({
     type: "primary" | "secondary",
     update: (index: number, field: keyof KeyContactEntry, value: string) => void,
     onRemove: (index: number) => void,
-    canRemove: boolean
   ) => (
-    <div key={index} className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-end">
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 flex-1 min-w-0">
+    <div key={index} className="flex items-start gap-2 py-2.5 border-b border-[#f1f4f9] last:border-0">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 min-w-0">
         <TextField
-          label="Contact Person"
+          placeholder="Name"
           fullWidth
-          placeholder="Enter contact person"
           disabled={loading}
           value={contact.name}
           onChange={(e) => update(index, "name", e.target.value)}
@@ -218,9 +230,8 @@ export default function PrimaryContactModal({
           helperText={errors[`${type}_${index}_name`]}
         />
         <TextField
-          label="Role"
+          placeholder="Role"
           fullWidth
-          placeholder="Enter role"
           disabled={loading}
           value={contact.role}
           onChange={(e) => update(index, "role", e.target.value)}
@@ -228,10 +239,9 @@ export default function PrimaryContactModal({
           helperText={errors[`${type}_${index}_role`]}
         />
         <TextField
-          label="Email"
+          placeholder="Email"
           type="email"
           fullWidth
-          placeholder="Email"
           disabled={loading}
           value={contact.email}
           onChange={(e) => update(index, "email", e.target.value)}
@@ -239,9 +249,8 @@ export default function PrimaryContactModal({
           helperText={errors[`${type}_${index}_email`]}
         />
         <TextField
-          label="Phone"
-          fullWidth
           placeholder="Phone"
+          fullWidth
           disabled={loading}
           value={contact.phone}
           onChange={(e) => update(index, "phone", e.target.value)}
@@ -249,17 +258,15 @@ export default function PrimaryContactModal({
           helperText={errors[`${type}_${index}_phone`]}
         />
       </div>
-      <div className="flex sm:flex-shrink-0 items-center">
-        <button
-          type="button"
-          onClick={() => onRemove(index)}
-          disabled={!canRemove || loading}
-          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-          aria-label="Remove contact"
-        >
-          <DeleteOutlined />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => onRemove(index)}
+        disabled={loading}
+        className="mt-[7px] p-1.5 text-gray-300 hover:text-red-400 transition-colors rounded flex-shrink-0 disabled:opacity-40"
+        aria-label="Remove contact"
+      >
+        <DeleteOutlined style={{ fontSize: "12px" }} />
+      </button>
     </div>
   );
 
@@ -268,7 +275,7 @@ export default function PrimaryContactModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Key Contacts"
-      size="xl"
+      size="3xl"
       bodyClassName="p-6"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
@@ -286,60 +293,66 @@ export default function PrimaryContactModal({
             variant="secondary"
             size="large"
             onClick={onSubmit}
-            disabled={loading || !isDirty}
+            disabled={loading || !hasChanges()}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       }
     >
-      <div className="space-y-6">
-        <div className="space-y-4">
-          <h3 className="text-md font-medium">Primary Contact</h3>
-          <div className="space-y-3">
-            {primaryContacts.map((contact, index) =>
-              renderRow(
-                contact,
-                index,
-                "primary",
-                updatePrimary,
-                removePrimary,
-                true
-              )
+      <div className="space-y-5">
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <h3 className="text-[11px] font-semibold text-[#133882] uppercase tracking-wider">
+              Primary Contact
+            </h3>
+            {primaryContacts.length < MAX_PRIMARY && (
+              <button
+                type="button"
+                onClick={addPrimary}
+                disabled={loading}
+                className="inline-flex items-center gap-1 text-[12px] text-[#3395FF] hover:text-[#1a7de0] font-medium disabled:opacity-40 transition-colors"
+              >
+                <PlusOutlined style={{ fontSize: "10px" }} />
+                Add
+              </button>
             )}
           </div>
-          {primaryContacts.length < MAX_PRIMARY && (
-            <Button
-              title="Add New"
-              variant="secondary"
-              onClick={addPrimary}
-              startIcon={<PlusOutlined />}
-              disabled={loading}
-            />
+          {primaryContacts.length === 0 ? (
+            <p className="text-[12px] text-gray-400 py-2">No primary contacts added.</p>
+          ) : (
+            <div>
+              {primaryContacts.map((contact, index) =>
+                renderRow(contact, index, "primary", updatePrimary, removePrimary)
+              )}
+            </div>
           )}
         </div>
 
-        <div className="space-y-4">
-          <h3 className="text-md font-medium">Secondary Contact</h3>
-          <div className="space-y-3">
-            {secondaryContacts.map((contact, index) =>
-              renderRow(
-                contact,
-                index,
-                "secondary",
-                updateSecondary,
-                removeSecondary,
-                true
-              )
+        <div className="border-t border-[#f1f4f9] pt-5">
+          <div className="flex items-center justify-between mb-1">
+            <h3 className="text-[11px] font-semibold text-[#133882] uppercase tracking-wider">
+              Secondary Contact
+            </h3>
+            {secondaryContacts.length < MAX_SECONDARY && (
+              <button
+                type="button"
+                onClick={addSecondary}
+                disabled={loading}
+                className="inline-flex items-center gap-1 text-[12px] text-[#3395FF] hover:text-[#1a7de0] font-medium disabled:opacity-40 transition-colors"
+              >
+                <PlusOutlined style={{ fontSize: "10px" }} />
+                Add
+              </button>
             )}
           </div>
-          {secondaryContacts.length < MAX_SECONDARY && (
-            <Button
-              title="Add New"
-              variant="secondary"
-              onClick={addSecondary}
-              startIcon={<PlusOutlined />}
-              disabled={loading}
-            />
+          {secondaryContacts.length === 0 ? (
+            <p className="text-[12px] text-gray-400 py-2">No secondary contacts added.</p>
+          ) : (
+            <div>
+              {secondaryContacts.map((contact, index) =>
+                renderRow(contact, index, "secondary", updateSecondary, removeSecondary)
+              )}
+            </div>
           )}
         </div>
       </div>

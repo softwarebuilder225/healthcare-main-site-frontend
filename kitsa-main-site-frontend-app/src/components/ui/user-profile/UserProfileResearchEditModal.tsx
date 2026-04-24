@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { BookOpen } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import TextField from "@/components/ui/TextField";
@@ -84,14 +85,15 @@ function AuthorField({
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm font-semibold text-gray-800">Author</p>
-      <p className="text-xs text-gray-500">
+      <p className="text-sm font-semibold text-foreground">Author</p>
+      <p className="text-xs text-muted-foreground">
         You are an author. Add others that contributed to the publication.
       </p>
       {show ? (
         <TextField
           fullWidth
           placeholder="e.g. Jane Smith, John Doe"
+          backgroundColor="#f3f4f6"
           value={raw}
           onChange={(e) => {
             const val = e.target.value;
@@ -103,7 +105,7 @@ function AuthorField({
         <button
           type="button"
           onClick={() => setShow(true)}
-          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-blue-600 border border-blue-500 rounded-full hover:bg-blue-50 transition-colors"
+          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-sm font-medium text-primary border border-primary rounded-full hover:bg-primary/10 transition-colors"
         >
           <PlusOutlined style={{ fontSize: "12px" }} />
           Add author
@@ -282,12 +284,14 @@ export default function UserProfileResearchEditModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={modalTitle}
-      size="xl"
+      subtitle="Selected publications you want featured on your profile."
+      headerIcon={<BookOpen className="h-5 w-5" />}
+      size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      bodyClassName="p-6"
+      bodyClassName="p-6 bg-gray-100"
       footer={
-        <div className="flex flex-col sm:flex-row justify-end gap-3">
+        <div className="flex flex-row justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
@@ -295,16 +299,16 @@ export default function UserProfileResearchEditModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="w-full sm:w-auto order-2 sm:order-1"
+            className="rounded-full px-6"
           />
           <Button
-            title="Save"
+            title="Save changes"
             variant="secondary"
             size="large"
             type="submit"
             form="research-form"
             disabled={loading || !hasFormChanges()}
-            className="w-full sm:w-auto order-1 sm:order-2"
+            className="rounded-full px-6"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
@@ -313,7 +317,7 @@ export default function UserProfileResearchEditModal({
       <form id="research-form" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-6">
           {items.length === 0 && (
-            <p className="text-sm text-gray-400 italic">No publications added yet.</p>
+            <p className="text-sm text-muted-foreground italic">No publications added yet.</p>
           )}
           {items.map((item, index) => {
             const itemErrors = errors[item.id] ?? emptyItemErrors();
@@ -322,20 +326,21 @@ export default function UserProfileResearchEditModal({
             return (
               <div
                 key={item.id}
-                className="flex flex-col gap-4 border border-gray-200 rounded-lg p-4"
+                className="rounded-xl border border-gray-200 bg-white p-5 relative space-y-4 shadow-sm"
               >
                 {/* Header */}
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">
-                    Publication {index + 1}
+                <div className="flex items-center justify-between -mb-1">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {`Entry ${index + 1}`}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveItem(item.id)}
-                    className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
                     title="Remove publication"
                   >
-                    <DeleteOutlined style={{ fontSize: "16px" }} />
+                    <DeleteOutlined style={{ fontSize: "14px" }} />
+                    Remove
                   </button>
                 </div>
 
@@ -346,6 +351,7 @@ export default function UserProfileResearchEditModal({
                   required
                   showCounter
                   maxLength={300}
+                  backgroundColor="#f3f4f6"
                   value={item.title}
                   onChange={(e) => handleChange(item.id, "title", e.target.value)}
                   onBlur={() => handleBlur(item.id, "title")}
@@ -360,6 +366,7 @@ export default function UserProfileResearchEditModal({
                   showCounter
                   maxLength={200}
                   placeholder="e.g. Nature, Journal of Clinical Oncology"
+                  backgroundColor="#f3f4f6"
                   value={item.publisher ?? ""}
                   onChange={(e) => handleChange(item.id, "publisher", e.target.value)}
                 />
@@ -370,6 +377,7 @@ export default function UserProfileResearchEditModal({
                   type="date"
                   fullWidth
                   max={new Date().toISOString().split("T")[0]}
+                  backgroundColor="#f3f4f6"
                   value={item.year ?? ""}
                   onChange={(e) => handleChange(item.id, "year", e.target.value)}
                   onBlur={() => handleBlur(item.id, "year")}
@@ -388,6 +396,7 @@ export default function UserProfileResearchEditModal({
                   label="Publication URL"
                   fullWidth
                   placeholder="https://"
+                  backgroundColor="#f3f4f6"
                   value={item.url ?? ""}
                   onChange={(e) => handleChange(item.id, "url", e.target.value)}
                 />
@@ -401,6 +410,7 @@ export default function UserProfileResearchEditModal({
                   showCounter
                   maxLength={2000}
                   placeholder="Briefly describe this publication..."
+                  backgroundColor="#f3f4f6"
                   value={item.description ?? ""}
                   onChange={(e) => handleChange(item.id, "description", e.target.value)}
                 />
@@ -412,7 +422,7 @@ export default function UserProfileResearchEditModal({
         <button
           type="button"
           onClick={() => setItems((prev) => [...prev, emptyItem()])}
-          className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add publication

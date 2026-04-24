@@ -2,6 +2,7 @@
 
 import React from "react";
 import { EditOutlined, LinkOutlined } from "@ant-design/icons";
+import { Sparkles, Award } from "lucide-react";
 import { UserAnswer } from "@/types/user";
 import { CertificationEntry } from "@/types/user-profile";
 import ChipItems from "@/components/ui/ChipItems";
@@ -66,7 +67,10 @@ export default function UserProfileExpertiseCard({
 
       {/* ── Header ── */}
       <div className="flex items-center justify-between px-5 pt-4 pb-1">
-        <h2 className="text-base font-medium text-[#133882]">Expertise &amp; Skills</h2>
+        <h2 className="text-base font-medium text-[#133882] flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-blue-500" />
+            Expertise &amp; Skills
+          </h2>
         {editable && (
           <button
             type="button"
@@ -135,37 +139,44 @@ export default function UserProfileExpertiseCard({
                         key={c.id ?? i}
                         className={`flex gap-3 ${i > 0 ? "pt-3 mt-3 border-t border-gray-100" : ""}`}
                       >
-                        {/* Initial badge */}
-                        <div className="flex-shrink-0 w-8 h-8 rounded-md bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-500 font-bold text-xs select-none">
-                          {(c.name?.[0] ?? "C").toUpperCase()}
+                        {/* Cert icon */}
+                        <div className="flex-shrink-0 w-8 h-8 rounded-md bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-500 select-none">
+                          <Award className="h-4 w-4" />
                         </div>
 
                         {/* Details */}
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-gray-900 leading-snug">{c.name}</p>
-                          {c.issuer && (
-                            <p className="text-xs text-gray-500 mt-0.5">{c.issuer}</p>
-                          )}
-                          {dateRange && (
-                            <p className="text-xs text-gray-400 mt-0.5">{dateRange}</p>
-                          )}
-                          {c.credential_id && (
+                          {/* Line 1: name */}
+                          <p className="text-sm font-semibold text-gray-900 leading-tight">{c.name}</p>
+                          {/* Line 2: issuer · date range */}
+                          {(c.issuer || dateRange) && (
                             <p className="text-xs text-gray-400 mt-0.5">
-                              Credential ID:&nbsp;
-                              <span className="font-medium text-gray-600">{c.credential_id}</span>
+                              {c.issuer && <span className="text-gray-500">{c.issuer}</span>}
+                              {c.issuer && dateRange && <span className="mx-1">·</span>}
+                              {dateRange && <span>{dateRange}</span>}
                             </p>
                           )}
-                          {c.credential_url && (
-                            <a
-                              href={c.credential_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline"
-                            >
-                              <LinkOutlined style={{ fontSize: "11px" }} />
-                              Show credential
-                            </a>
+                          {/* Line 3: credential ID · show credential link */}
+                          {(c.credential_id || c.credential_url) && (
+                            <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1 flex-wrap">
+                              {c.credential_id && (
+                                <span>Credential ID: <span className="font-medium text-gray-600">{c.credential_id}</span></span>
+                              )}
+                              {c.credential_id && c.credential_url && <span>·</span>}
+                              {c.credential_url && (
+                                <a
+                                  href={c.credential_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-0.5 font-medium text-blue-600 hover:text-blue-700 hover:underline"
+                                >
+                                  <LinkOutlined style={{ fontSize: "11px" }} />
+                                  Show credential
+                                </a>
+                              )}
+                            </p>
                           )}
+                          {/* Skills chips */}
                           {!!c.skills?.length && (
                             <div className="mt-1.5">
                               <ChipItems items={c.skills} size="small" chipColor="sponsor" />
