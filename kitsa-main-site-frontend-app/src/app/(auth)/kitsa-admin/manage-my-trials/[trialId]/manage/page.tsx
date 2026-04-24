@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
@@ -23,6 +23,8 @@ export default function ManageMyTrialTabsPage() {
     ? params.trialId[0]
     : (params.trialId as string | undefined);
   const [value, setValue] = useState(0);
+  const [moduleActions, setModuleActions] = useState<React.ReactNode>(null);
+  const handleSetModuleActions = useCallback((node: React.ReactNode) => setModuleActions(node), []);
   const [trialDetails, setTrialDetails] = useState<
     (MyTrial & { trial_display_id?: string | number }) | null
   >(null);
@@ -59,14 +61,14 @@ export default function ManageMyTrialTabsPage() {
   ];
   return (
     <div className="flex-1 min-h-0">
-      <div className="mb-4 flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-4">
         <Breadcrumbs
           links={breadcrumbLinks}
           heading={breadcrumbTitle || undefined}
           subheading={"KScribe Design Studio"}
         />
       </div>
-      <div className="mb-4">
+      <div className="mb-4 flex items-center justify-between gap-4">
         <nav className="inline-flex max-w-full overflow-x-auto rounded-lg bg-gray-100 p-1">
           {tabs.map((tab) => (
             <button
@@ -83,10 +85,11 @@ export default function ManageMyTrialTabsPage() {
             </button>
           ))}
         </nav>
+        {value === 0 && moduleActions}
       </div>
 
       <TabPanel value={value} index={0}>
-        <ModulesTab />
+        <ModulesTab setHeaderActions={handleSetModuleActions} />
       </TabPanel>
       <TabPanel value={value} index={1}>
         <AccessTab />
