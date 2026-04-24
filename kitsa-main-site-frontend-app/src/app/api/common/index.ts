@@ -94,6 +94,7 @@ const AgenticPlatformFilterValuesSchema = Yup.object().shape({
 interface AgenticPlatformFilterValuesData {
   module: string;
   deliverable_id?: number;
+  trial_id?: number;
 }
 
 export const agenticPlatformGeneralFilterValues = async (

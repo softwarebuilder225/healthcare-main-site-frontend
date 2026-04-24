@@ -300,6 +300,10 @@ const setPermissionsSchema = Yup.object().shape({
 
 const workflowStagesScopeSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
+  module_ids: Yup.array().of(Yup.number()).optional(),
+  deliverable_ids: Yup.array().of(Yup.number()).optional(),
+  section_ids: Yup.array().of(Yup.number()).optional(),
+  stage_ids: Yup.array().of(Yup.number()).optional(),
 });
 
 const workflowStageMemberAddSchema = Yup.object().shape({
@@ -319,6 +323,34 @@ const workflowStageMemberAddSchema = Yup.object().shape({
 const workflowStageMemberRemoveSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   stage_id: Yup.number().required(),
+  members: Yup.array()
+    .of(
+      Yup.object().shape({
+        user_id: Yup.number().required(),
+        org_id: Yup.number().required(),
+      })
+    )
+    .min(1)
+    .required(),
+});
+
+const workflowStageMemberBulkAddSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  stage_ids: Yup.array().of(Yup.number().required()).min(1).required(),
+  members: Yup.array()
+    .of(
+      Yup.object().shape({
+        user_id: Yup.number().required(),
+        org_id: Yup.number().required(),
+      })
+    )
+    .min(1)
+    .required(),
+});
+
+const workflowStageMemberBulkRemoveSchema = Yup.object().shape({
+  trial_id: Yup.number().required(),
+  stage_ids: Yup.array().of(Yup.number().required()).min(1).required(),
   members: Yup.array()
     .of(
       Yup.object().shape({
@@ -1279,12 +1311,31 @@ export const adminSetPermissions = async (
 };
 
 // Get all workflow stages for a trial with full hierarchy context and assigned members
-export const adminGetWorkflowStagesScope = async (trial_id: number) => {
-  await workflowStagesScopeSchema.validate({ trial_id });
+export const adminGetWorkflowStagesScope = async (
+  trial_id: number,
+  filters?: {
+    module_ids?: number[];
+    deliverable_ids?: number[];
+    section_ids?: number[];
+    stage_ids?: number[];
+  }
+) => {
+  const payload = {
+    trial_id,
+    module_ids: filters?.module_ids,
+    deliverable_ids: filters?.deliverable_ids,
+    section_ids: filters?.section_ids,
+    stage_ids: filters?.stage_ids,
+  };
+  await workflowStagesScopeSchema.validate(payload);
 
-  const response = await apbApiClient.get("/manage/access/workflows/stages", {
-    params: { trial_id },
-  });
+  const params: Record<string, any> = { trial_id };
+  if (filters?.module_ids?.length) params.module_ids = filters.module_ids;
+  if (filters?.deliverable_ids?.length) params.deliverable_ids = filters.deliverable_ids;
+  if (filters?.section_ids?.length) params.section_ids = filters.section_ids;
+  if (filters?.stage_ids?.length) params.stage_ids = filters.stage_ids;
+
+  const response = await apbApiClient.get("/manage/access/workflows/stages", { params });
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to get workflow stages scope");
@@ -1328,6 +1379,46 @@ export const adminRemoveWorkflowStageMember = async (
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to remove workflow stage members");
+  }
+
+  return response.data?.data;
+};
+
+// Assign multiple members to multiple workflow stages at once
+export const adminBulkAddWorkflowStageMembers = async (data: {
+  trial_id: number;
+  stage_ids: number[];
+  members: { user_id: number; org_id: number }[];
+}) => {
+  await workflowStageMemberBulkAddSchema.validate(data);
+
+  const response = await apbApiClient.post(
+    "/manage/access/workflows/stages/members/bulk-add",
+    data
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to bulk add workflow stage members");
+  }
+
+  return response.data?.data;
+};
+
+// Remove multiple members from multiple workflow stages at once (soft delete)
+export const adminBulkRemoveWorkflowStageMembers = async (data: {
+  trial_id: number;
+  stage_ids: number[];
+  members: { user_id: number; org_id: number }[];
+}) => {
+  await workflowStageMemberBulkRemoveSchema.validate(data);
+
+  const response = await apbApiClient.delete(
+    "/manage/access/workflows/stages/members/bulk-remove",
+    { data }
+  );
+
+  if (response.data?.status === "error") {
+    throw new Error(response.data?.message || "Failed to bulk remove workflow stage members");
   }
 
   return response.data?.data;
