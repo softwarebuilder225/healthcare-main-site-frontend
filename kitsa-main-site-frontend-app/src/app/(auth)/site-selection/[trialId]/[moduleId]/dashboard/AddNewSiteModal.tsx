@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Select from "react-select";
 import countryList from "react-select-country-list";
+import { MapPin } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import TextField from "@/components/ui/TextField";
@@ -473,32 +474,9 @@ export default function AddNewSiteModal({
       fullHeight={true}
       disableBackdropClose={isSaving}
       disableEscapeClose={isSaving}
-      customHeader={
-        <div className="flex items-center justify-between w-full">
-          <h2 className="text-xl font-semibold text-gray-900">Add Sites</h2>
-          <button
-            onClick={handleClose}
-            disabled={isSaving}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
-            aria-label="Close modal"
-            type="button"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-      }
+      title="Add Sites"
+      subtitle="Search and select sites to add to this trial."
+      headerIcon={<MapPin className="h-5 w-5" />}
     >
       <div className="px-6 py-5 space-y-4">
         <div className="border border-gray-200 rounded-xl p-5 bg-gradient-to-br from-gray-50 to-gray-100 shadow-sm">
@@ -557,16 +535,19 @@ export default function AddNewSiteModal({
                 className="react-select-container"
                 classNamePrefix="react-select"
                 styles={{
-                  control: (base: any) => ({
+                  control: (base: any, state: any) => ({
                     ...base,
                     backgroundColor: "white",
-                    borderColor: "#D1D5DB",
-                    borderRadius: "9999px", // match rounded-full TextField look
+                    borderWidth: "2px",
+                    borderStyle: "solid",
+                    borderColor: state.isFocused ? "#3395FF" : "#E2E2E2",
+                    borderRadius: "9999px",
                     minHeight: "40px",
                     height: "40px",
-                    boxShadow: "none",
+                    boxShadow: state.isFocused ? "0 0 0 4px rgba(51,149,255,0.15)" : "none",
+                    transition: "border-color 0.15s ease, box-shadow 0.15s ease",
                     "&:hover": {
-                      borderColor: "#9CA3AF",
+                      borderColor: state.isFocused ? "#3395FF" : "#9ca3af",
                     },
                   }),
                   menu: (base: any) => ({

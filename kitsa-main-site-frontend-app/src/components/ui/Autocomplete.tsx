@@ -118,11 +118,14 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       control: (provided: any, state: any) => ({
         ...provided,
         minHeight: "41.13px",
-        borderRadius: "10px",
-        borderColor: error ? "#EF4444" : "#D1D5DB",
-        boxShadow: state.isFocused ? "0 0 0 1.5px #1677ff" : provided.boxShadow,
+        borderRadius: "8px",
+        borderWidth: "2px",
+        borderStyle: "solid",
+        borderColor: error ? "#EF4444" : state.isFocused ? "#3395FF" : "#E2E2E2",
+        boxShadow: state.isFocused ? "0 0 0 4px rgba(51,149,255,0.15)" : "none",
+        transition: "border-color 0.15s ease, box-shadow 0.15s ease",
         "&:hover": {
-          borderColor: error ? "#EF4444" : "#1677ff",
+          borderColor: error ? "#EF4444" : state.isFocused ? "#3395FF" : "#9ca3af",
         },
         backgroundColor: state.isDisabled ? "#f4f4f5" : "#fff",
       }),
