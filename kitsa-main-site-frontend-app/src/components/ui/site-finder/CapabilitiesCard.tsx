@@ -105,7 +105,7 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
           <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
         </button>
       )}
-      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] hover:cursor-pointer w-full sm:w-[30%] flex items-center">
+      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] hover:cursor-pointer w-full sm:w-[30%] items-center">
         {icon && (
           <div className="mr-2 flex-shrink-0 flex items-center justify-center">
             {icon}
@@ -142,7 +142,7 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
             <div className="flex flex-wrap">
               {essentialCapabilitiesArray.map((item, index) => (
                 <div
-                  className="flex text-sm text-[#3E3E3E] w-full md:w-1/2 lg:w-1/3 flex items-center gap-1 my-1"
+                  className="flex text-sm text-[#3E3E3E] w-full md:w-1/2 lg:w-1/3 items-center gap-1 my-1"
                   key={index}
                 >
                   <div
