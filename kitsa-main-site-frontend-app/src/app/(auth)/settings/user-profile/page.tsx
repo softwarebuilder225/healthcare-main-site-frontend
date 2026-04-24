@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { Icon } from "@iconify/react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import Spin from "@/components/ui/Spin";
@@ -599,19 +600,22 @@ export default function UserSettingsPage() {
 
       {/* ── Tabs — same pattern as site profile page ──────────────────────── */}
       <div className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
-        {(["user_info", "security"] as ActiveTab[]).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === tab
-                ? "text-blue-600 bg-blue-50 shadow-sm"
-                : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-              }`}
-          >
-            {tab === "user_info" ? "User Info" : "Security"}
-          </button>
-        ))}
+        <button
+          type="button"
+          onClick={() => setActiveTab("user_info")}
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "user_info" ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"}`}
+        >
+          <Icon icon="tabler:user" className="w-4 h-4" />
+          User Info
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("security")}
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "security" ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"}`}
+        >
+          <Icon icon="tabler:shield-lock" className="w-4 h-4" />
+          Security
+        </button>
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════

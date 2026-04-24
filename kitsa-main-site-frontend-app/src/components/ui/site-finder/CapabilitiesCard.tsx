@@ -93,26 +93,25 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      {showEditIcon && onEditClick && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onEditClick();
-          }}
-          className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
-          title={`Edit ${title}`}
-        >
-          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
-        </button>
-      )}
-      <h3 className="flex text-base p-4 font-medium text-[#133882] hover:text-[#0056D2] hover:cursor-pointer w-full sm:w-[30%] items-center">
-        {icon && (
-          <div className="mr-2 flex-shrink-0 flex items-center justify-center">
-            {icon}
-          </div>
+      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center gap-2">
+          {icon && (
+            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 text-blue-500">
+              {icon}
+            </div>
+          )}
+          <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>
+        </div>
+        {showEditIcon && onEditClick && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onEditClick(); }}
+            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            title={`Edit ${title}`}
+          >
+            <EditOutlined style={{ fontSize: "14px" }} />
+          </button>
         )}
-        {title}
-      </h3>
+      </div>
       {phaseCapabilities && phaseCapabilities.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
           <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
