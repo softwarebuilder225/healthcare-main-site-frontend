@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { Users } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import * as Yup from "yup";
 
@@ -312,6 +313,8 @@ export default function KeyContactModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Key Contacts"
+      subtitle="Manage your organization's primary and secondary contacts."
+      headerIcon={<Users className="h-5 w-5" />}
       size="3xl"
       bodyClassName="p-6"
       disableBackdropClose={loading}
@@ -326,7 +329,7 @@ export default function KeyContactModal({
             disabled={loading}
           />
           <Button
-            title="Save"
+            title="Save Changes"
             variant="secondary"
             size="large"
             onClick={onSubmit}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { Hash } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -117,6 +118,8 @@ export default function ProfileIdModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Edit Profile ID"
+      subtitle="Your profile ID is used in your public profile URL."
+      headerIcon={<Hash className="h-5 w-5" />}
       size="lg"
       bodyClassName="p-6"
       disableBackdropClose={loading}
@@ -131,7 +134,7 @@ export default function ProfileIdModal({
             disabled={loading}
           />
           <Button
-            title="Save"
+            title="Save Changes"
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}

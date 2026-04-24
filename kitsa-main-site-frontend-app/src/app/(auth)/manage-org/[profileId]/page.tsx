@@ -867,8 +867,29 @@ export default function ManageOrgProfilePage() {
 
   if (loading) {
     return (
-      <div className="w-full flex justify-center py-10">
-        <Spin size="large" />
+      <div className="w-full space-y-5 animate-pulse">
+        {/* Header card skeleton */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-md p-5">
+          <div className="flex items-center gap-5">
+            <div className="w-20 h-20 rounded-xl bg-gray-200 flex-shrink-0" />
+            <div className="flex-1 space-y-2">
+              <div className="h-5 bg-gray-200 rounded w-48" />
+              <div className="h-4 bg-gray-100 rounded w-32" />
+              <div className="h-4 bg-gray-100 rounded w-64" />
+            </div>
+          </div>
+        </div>
+        {/* Tab bar skeleton */}
+        <div className="bg-white rounded-xl border border-gray-200 h-11 w-48" />
+        {/* Content cards skeleton */}
+        {[240, 180].map((h, i) => (
+          <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-md p-6 space-y-3">
+            <div className="h-4 bg-gray-200 rounded w-28" />
+            <div className="h-3 bg-gray-100 rounded w-full" />
+            <div className="h-3 bg-gray-100 rounded w-5/6" />
+            <div className="h-3 bg-gray-100 rounded w-4/6" />
+          </div>
+        ))}
       </div>
     );
   }
@@ -920,8 +941,8 @@ export default function ManageOrgProfilePage() {
                   fallbackSrc="/images/site_placeholder.png"
                   alt={orgDetails?.name || "Organization"}
                   className={`w-full h-full object-cover transition-all duration-200 ${isUploadingLogo || isDeletingLogo
-                      ? "cursor-not-allowed opacity-50"
-                      : "cursor-pointer"
+                    ? "cursor-not-allowed opacity-50"
+                    : "cursor-pointer"
                     }`}
                   onClick={() => {
                     if (!isUploadingLogo && !isDeletingLogo) {
@@ -953,8 +974,8 @@ export default function ManageOrgProfilePage() {
                   }}
                   disabled={isUploadingLogo || isDeletingLogo}
                   className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all duration-200 shadow-md z-10 ${isUploadingLogo || isDeletingLogo
-                      ? "opacity-50 cursor-not-allowed"
-                      : "opacity-90 hover:opacity-100 cursor-pointer"
+                    ? "opacity-50 cursor-not-allowed"
+                    : "opacity-90 hover:opacity-100 cursor-pointer"
                     }`}
                   title="Delete logo"
                   aria-label="Delete organization logo"
@@ -1089,14 +1110,14 @@ export default function ManageOrgProfilePage() {
       <div
         role="tablist"
         aria-label="Organization sections"
-        className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6"
+        className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6"
       >
         <button
           role="tab"
           {...a11yProps(0)}
           aria-selected={activeTab === 0}
           onClick={() => setActiveTab(0)}
-          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 0 ? "text-gray-900 bg-gray-100" : "text-gray-500"
+          className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 0 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
             }`}
         >
           About
@@ -1107,11 +1128,12 @@ export default function ManageOrgProfilePage() {
             {...a11yProps(1)}
             aria-selected={activeTab === 1}
             onClick={() => setActiveTab(1)}
-            className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 1 ? "text-gray-900 bg-gray-100" : "text-gray-500"
+            className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 1 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               }`}
           >
             Sites
-            <span className="text-xs bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full leading-none">
+            <span className={`text-xs px-1.5 py-0.5 rounded-full leading-none ${activeTab === 1 ? "bg-blue-100 text-blue-600" : "bg-gray-200 text-gray-600"
+              }`}>
               {orgSites.length}
             </span>
           </button>
@@ -1136,20 +1158,23 @@ export default function ManageOrgProfilePage() {
           <button
             type="button"
             onClick={() => setIsKeyContactModalOpen(true)}
-            className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors z-10"
+            className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors z-10"
             title="Edit key contacts"
             aria-label="Edit key contacts"
           >
-            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
+            <EditOutlined style={{ fontSize: "15px" }} />
           </button>
-          <div className="px-[22px] pt-5 pb-1">
-            <h3 className="text-[15px] font-bold text-[#133882]">Key Contacts</h3>
+          <div className="px-6 pt-5 pb-3 flex items-center gap-2 border-b border-gray-100">
+            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+              <Icon icon="tabler:users" className="w-4 h-4 text-blue-500" />
+            </div>
+            <h3 className="text-[14px] font-semibold text-gray-800">Key Contacts</h3>
           </div>
-          <div className="px-[22px] pb-4 flex flex-col gap-[8px] mt-3">
+          <div className="px-6 py-4 flex flex-col gap-3">
             {primaryContactsList
               .filter((c) => c.name || c.role || c.email || c.phone)
               .map((contact, index) => (
-                <div key={`primary-${index}`} className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]">
+                <div key={`primary-${index}`} className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 shadow-sm">
                   <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
                     {getInitials(contact.name || "?")}
                   </div>
@@ -1169,7 +1194,7 @@ export default function ManageOrgProfilePage() {
             {secondaryContactsList
               .filter((c) => c.name || c.role || c.email || c.phone)
               .map((contact, index) => (
-                <div key={`secondary-${index}`} className="flex items-center gap-3 p-[10px_14px] rounded-lg bg-[#f8f9fb] border border-[#e8edf5]">
+                <div key={`secondary-${index}`} className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 shadow-sm">
                   <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
                     {getInitials(contact.name || "?")}
                   </div>
@@ -1188,17 +1213,18 @@ export default function ManageOrgProfilePage() {
 
             {primaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 &&
               secondaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 && (
-                <div className="flex flex-col items-start gap-2 py-1">
-                  <p className="text-[14px] text-[#374151]">No contacts added yet.</p>
-                  <p className="text-[13px] text-[#9ca3af]">
-                    Add a primary contact so trial coordinators and sponsors know exactly who to reach.
-                  </p>
+                <div className="flex flex-col items-center py-6 gap-2 text-center">
+                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-1">
+                    <Icon icon="tabler:users" className="w-5 h-5 text-gray-400" />
+                  </div>
+                  <p className="text-sm font-medium text-gray-500">No contacts added yet</p>
+                  <p className="text-xs text-gray-400">Add a primary contact so coordinators and sponsors know who to reach.</p>
                   <button
                     type="button"
                     onClick={() => setIsKeyContactModalOpen(true)}
-                    className="mt-1 text-[13px] font-medium text-[#3395FF] hover:text-[#2277cc] transition-colors"
+                    className="mt-2 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
                   >
-                    Add your first contact →
+                    + Add contact
                   </button>
                 </div>
               )}

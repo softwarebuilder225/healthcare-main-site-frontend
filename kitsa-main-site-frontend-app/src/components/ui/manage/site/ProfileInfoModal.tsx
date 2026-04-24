@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
+import { Building2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -424,6 +425,8 @@ export default function ProfileInfoModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Edit Profile Information"
+      subtitle="Update your site's name, address, contact details, and social links."
+      headerIcon={<Building2 className="h-5 w-5" />}
       size="2xl"
       bodyClassName="p-6"
       disableBackdropClose={loading}
@@ -438,7 +441,7 @@ export default function ProfileInfoModal({
             disabled={loading}
           />
           <Button
-            title="Save"
+            title="Save Changes"
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}
@@ -495,7 +498,7 @@ export default function ProfileInfoModal({
                 watch("zip")) && (
                 <div className="mb-4">
                   <div className="flex items-center mb-1 h-6">
-                    <label className="block text-sm text-link-100">
+                    <label className="block text-sm font-semibold text-foreground">
                       Site Address
                     </label>
                     <span className="text-red-600 ml-1" aria-label="required">

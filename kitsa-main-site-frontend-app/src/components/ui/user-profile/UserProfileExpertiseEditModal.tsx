@@ -639,7 +639,7 @@ export default function UserProfileExpertiseEditModal({
             className="rounded-full px-6"
           />
           <Button
-            title="Save changes"
+            title="Save Changes"
             variant="secondary"
             size="large"
             type="submit"

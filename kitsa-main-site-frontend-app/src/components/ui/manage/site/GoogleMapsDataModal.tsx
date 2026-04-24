@@ -554,41 +554,48 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
               )}
               {Object.keys(aboutDetails).length > 0 && (
                 <div className="space-y-4">
-                  {Object.entries(aboutDetails).map(
-                    ([category, items]: [string, any]) => (
-                      <div key={category}>
-                        <h4 className="text-sm font-semibold text-gray-800 mb-2">
-                          {category}
-                        </h4>
-                        {typeof items === "object" && items !== null ? (
-                          <div className="space-y-1 ml-4">
-                            {Object.entries(items).map(
-                              ([key, value]: [string, any]) => (
+                  {Object.entries(aboutDetails)
+                    .filter(([, items]) => items !== null && items !== undefined)
+                    .map(([category, items]: [string, any]) => {
+                      const label = category.replace(/_/g, " ");
+                      if (typeof items === "object" && items !== null) {
+                        const trueItems = Object.entries(items).filter(
+                          ([, v]) => v === true
+                        );
+                        if (trueItems.length === 0) return null;
+                        return (
+                          <div key={category}>
+                            <h4 className="text-sm font-semibold text-gray-800 mb-2">
+                              {label}
+                            </h4>
+                            <div className="space-y-1 ml-1">
+                              {trueItems.map(([key]) => (
                                 <div
                                   key={key}
                                   className="flex items-center gap-2 text-sm text-gray-700"
                                 >
-                                  {value === true && (
-                                    <>
-                                      <Icon
-                                        icon="material-symbols:check-circle"
-                                        className="w-4 h-4 text-green-600"
-                                      />
-                                      <span>{key}</span>
-                                    </>
-                                  )}
+                                  <Icon
+                                    icon="material-symbols:check-circle"
+                                    className="w-4 h-4 text-green-600 flex-shrink-0"
+                                  />
+                                  <span>{key}</span>
                                 </div>
-                              )
-                            )}
+                              ))}
+                            </div>
                           </div>
-                        ) : (
-                          <p className="text-sm text-gray-700 ml-4">
-                            {String(items)}
-                          </p>
-                        )}
-                      </div>
-                    )
-                  )}
+                        );
+                      }
+                      const display = String(items);
+                      if (!display || display === "null" || display === "undefined") return null;
+                      return (
+                        <div key={category}>
+                          <h4 className="text-sm font-semibold text-gray-800 mb-1">
+                            {label}
+                          </h4>
+                          <p className="text-sm text-gray-700 ml-1">{display}</p>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
             </div>

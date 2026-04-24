@@ -131,7 +131,7 @@ export default function EditFeedbackModal({
             }
             size="small"
             disabled={loading}
-            title={loading ? "Saving..." : "Save changes"}
+            title={loading ? "Saving..." : "Save Changes"}
           />
         </div>
       </div>
