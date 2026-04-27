@@ -149,18 +149,18 @@ export default function KitsaAdminRegisterSitePage() {
       label: "Name",
       accessor: "site_name",
       sortable: true,
-      width: "130px",
     },
     {
       label: "Contact Name",
       accessor: "contact_name",
       sortable: true,
-      width: "100px",
+      width: "180px",
     },
     {
       label: "Contact Email",
       accessor: "contact_email",
       sortable: true,
+      width: "200px",
     },
     {
       label: "Contact Phone",
@@ -569,7 +569,7 @@ export default function KitsaAdminRegisterSitePage() {
             onClose={() => setShowDeleteModal(false)}
             onConfirm={handleDeleteSiteRegisterRequest}
             title="Delete Site Registration Request"
-            description={`Are you sure you want to delete the site registration request for ${selectedRequest.site_name}? This action cannot be undone.`}
+            description={<>Are you sure you want to delete the site registration request for <strong>{selectedRequest.site_name}</strong>? This action cannot be undone.</>}
             confirmText="Delete"
             loading={loading}
           />

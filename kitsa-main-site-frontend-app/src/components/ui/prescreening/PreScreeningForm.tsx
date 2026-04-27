@@ -5,6 +5,7 @@ import Button from "../Button";
 import TextField from "../TextField";
 import CreatableAutocomplete from "../CreatableAutocomplete";
 import FileUploader from "../FileUploader";
+import Select from "../Select";
 import { PreScreeningDetails } from "@/types/prescreenings";
 
 const statusOptions = [
@@ -189,21 +190,14 @@ export default function PreScreeningForm({
               </label>
             </div>
             <div className="col-span-9">
-              <select
-                value={data.status || "draft"}
-                onChange={(e) =>
-                  onChange("status")({
-                    target: { value: e.target.value },
-                  } as any)
+              <Select
+                value={statusOptions.find((o) => o.value === (data.status || "draft")) || null}
+                onChange={(option: any) =>
+                  onChange("status")({ target: { value: option?.value ?? "" } } as any)
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-              >
-                {statusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                options={statusOptions}
+                className="w-full"
+              />
             </div>
           </>
         )}

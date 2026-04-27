@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import { Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 
 // Delete Confirmation Modal Component for Organizations
@@ -79,75 +80,24 @@ export const DeleteConfirmModal = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="delete-modal-title"
-      aria-describedby="delete-modal-description"
-    >
-      <div className="bg-white rounded-lg max-w-md w-full overflow-hidden shadow-xl">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 id="delete-modal-title" className="text-xl font-semibold">
-            Delete Organization
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-            aria-label="Close modal"
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6">
-          {/* Display message if any */}
-          {message && messageType && (
-            <InlineMessage type={messageType} message={message} />
-          )}
-
-          <div className="text-center">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Are you sure you want to delete this organization?
-            </h3>
-            <p
-              id="delete-modal-description"
-              className="text-sm text-gray-500 mb-4"
-            >
-              You are about to delete{" "}
-              <span className="font-semibold text-red-600">
-                "{organizationName}"
-              </span>
-              . This action cannot be undone and will permanently remove the
-              organization and all associated data from the system.
-            </p>
-            <div
-              className="bg-yellow-50 border border-yellow-200 rounded-md p-3 mb-4"
-              role="alert"
-            >
-              <p className="text-xs text-yellow-800">
-                <strong>Warning:</strong> This will also affect all users
-                associated with this organization.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Delete Organization"
+      headerIcon={<Trash2 className="h-5 w-5" />}
+      size="md"
+      bodyClassName="p-6"
+      disableBackdropClose={loading}
+      footer={
+        <>
           <Button
             title="Cancel"
             variant="tertiary"
             size="large"
             onClick={onClose}
             disabled={loading}
-            aria-label="Cancel deletion"
+            className="rounded-full px-6"
           />
           <Button
             title={loading ? "Deleting..." : "Delete Organization"}
@@ -155,12 +105,39 @@ export const DeleteConfirmModal = ({
             size="large"
             onClick={handleConfirm}
             disabled={loading}
-            aria-label={`Delete organization ${organizationName}`}
-            className={`bg-red-600 hover:bg-red-700 text-white transition-colors ${loading ? "opacity-50 cursor-not-allowed" : ""
-              }`}
+            className="rounded-full px-6 bg-red-600 hover:bg-red-700 text-white"
           />
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {message && messageType && (
+          <InlineMessage type={messageType} message={message} />
+        )}
+
+        <div className="text-center">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            Are you sure you want to delete this organization?
+          </h3>
+          <p className="text-sm text-gray-500 mb-4">
+            You are about to delete{" "}
+            <span className="font-semibold text-red-600">
+              &quot;{organizationName}&quot;
+            </span>
+            . This action cannot be undone and will permanently remove the
+            organization and all associated data from the system.
+          </p>
+          <div
+            className="bg-yellow-50 border border-yellow-200 rounded-md p-3 mb-4"
+            role="alert"
+          >
+            <p className="text-xs text-yellow-800">
+              <strong>Warning:</strong> This will also affect all users
+              associated with this organization.
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

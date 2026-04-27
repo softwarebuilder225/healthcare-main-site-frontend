@@ -176,7 +176,7 @@ export default function CatalogSelectModal<T, Id extends string | number>({
       onClose={onClose}
       size={size}
       showHeader={true}
-      showCloseButton={false}
+      showCloseButton={true}
       customHeader={
         <div className="flex items-center justify-between w-full">
           <div>
@@ -192,7 +192,7 @@ export default function CatalogSelectModal<T, Id extends string | number>({
       }
       footer={
         <div className="flex justify-end gap-3">
-          <Button title="Cancel" onClick={onClose} variant="primary" />
+          <Button title="Cancel" onClick={onClose} variant="tertiary" />
           <Button
             title="Save Selection"
             onClick={onSave}

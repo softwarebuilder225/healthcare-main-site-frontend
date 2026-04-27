@@ -190,10 +190,11 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
         </h3>
         <div>
           <Button
-            variant="primary"
+            variant="secondary"
             title="Save Filter"
             onClick={handleSaveFilter}
             disabled={isSaving}
+            className="rounded-full px-6"
             endIcon={
               isSaving ? <LoadingOutlined className="animate-spin" /> : null
             }
@@ -212,21 +213,22 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
       </div>
 
       {/* Table Headers */}
-      <div className="grid grid-cols-12 gap-4 mb-2">
-        <div className="col-span-1"></div>
-        <div className="col-span-2">
-          <span className="text-sm text-gray-500">Table</span>
+      <div className="flex items-center mb-2">
+        <div className="w-[4.17%]"></div>
+        <div className="w-[22.08%] px-1">
+          <span className="text-sm font-medium text-gray-900">Table</span>
         </div>
-        <div className="col-span-2">
-          <span className="text-sm text-gray-500">Column</span>
+        <div className="w-[22.08%] px-1">
+          <span className="text-sm font-medium text-gray-900">Column</span>
         </div>
-        <div className="col-span-2">
-          <span className="text-sm text-gray-500">Comparator</span>
+        <div className="w-[22.08%] px-1">
+          <span className="text-sm font-medium text-gray-900">Comparator</span>
         </div>
-        <div className="col-span-2">
-          <span className="text-sm text-gray-500">Value</span>
+        <div className="w-[22.08%] px-1">
+          <span className="text-sm font-medium text-gray-900">Value</span>
         </div>
-        <div className="col-span-1"></div>
+        <div className="w-[4.17%]"></div>
+        <div className="w-[3.33%]"></div>
       </div>
 
       {/* Condition Rows */}
@@ -264,6 +266,7 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
           variant="primary"
           title="Add Condition"
           onClick={addCondition}
+          className="rounded-full px-6"
           endIcon={<PlusOutlined />}
         >
           Add Condition

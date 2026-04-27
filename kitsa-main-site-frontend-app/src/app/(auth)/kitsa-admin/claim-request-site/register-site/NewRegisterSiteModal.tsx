@@ -228,7 +228,7 @@ export default function CreateSiteModal({
           />
           <Button
             type="submit"
-            variant="primary"
+            variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit, onFormError)}
             disabled={loading || !isDirty}

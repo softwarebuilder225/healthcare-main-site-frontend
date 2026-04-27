@@ -276,10 +276,8 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
           menuPosition="fixed"
           menuShouldScrollIntoView={true}
           styles={{
-            control: (provided) => ({
-              ...provided,
+            control: () => ({
               minHeight: "41.13px",
-              borderRadius: "8px",
             }),
             singleValue: (provided) => ({
               ...provided,
@@ -319,10 +317,8 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
   };
 
   const selectStyles = {
-    control: (provided: any) => ({
-      ...provided,
+    control: () => ({
       minHeight: "41.13px",
-      borderRadius: "8px",
     }),
     indicatorSeparator: () => ({ display: "none" }),
     dropdownIndicator: (provided: any) => ({

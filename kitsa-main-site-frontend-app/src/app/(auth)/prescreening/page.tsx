@@ -59,7 +59,7 @@ export default function PreScreeningPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -178,16 +178,10 @@ export default function PreScreeningPage() {
           <ActionCell
             buttons={[
               {
-                icon: (
-                  <div className="group relative">
-                    <EditOutlined className="text-[#1890ff]" />
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                      Edit Pre-Screening
-                    </div>
-                  </div>
-                ),
+                icon: <EditOutlined className="text-[#1890ff]" />,
                 onClick: () => router.push(`/prescreening/${row.id}`),
                 ariaLabel: "edit-prescreening",
+                title: "Edit Pre-Screening",
                 disabled: isDeleting,
               },
             ]}
@@ -280,26 +274,26 @@ export default function PreScreeningPage() {
     try {
       const payload = isReset
         ? {
-            trial_name: "",
-            status: [],
-            tags: [],
-          }
+          trial_name: "",
+          status: [],
+          tags: [],
+        }
         : {
-            trial_name:
-              filters
-                .filter((f) => f.key === "trial_name")
-                .map((f) => f.value)[0] || "",
-            status:
-              filters
-                .filter((f) => f.key === "status")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-          };
+          trial_name:
+            filters
+              .filter((f) => f.key === "trial_name")
+              .map((f) => f.value)[0] || "",
+          status:
+            filters
+              .filter((f) => f.key === "status")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+        };
 
       const {
         data: {
@@ -344,8 +338,8 @@ export default function PreScreeningPage() {
           f.key === "status"
             ? statusOptions
             : f.key === "tags"
-            ? availableTags
-            : [],
+              ? availableTags
+              : [],
       }))
     );
     if (typeof window !== "undefined") {
@@ -361,14 +355,14 @@ export default function PreScreeningPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );

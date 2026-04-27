@@ -4,9 +4,9 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AddUserForm } from "@/types/org";
@@ -195,13 +195,14 @@ export default function AddUserModal({
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       footer={
-        <div className="flex justify-end gap-3">
+        <>
           <Button
             title="Cancel"
             variant="tertiary"
             size="large"
             onClick={handleClose}
             disabled={loading}
+            className="rounded-full px-6"
           />
           <Button
             title="Add User"
@@ -209,9 +210,10 @@ export default function AddUserModal({
             size="large"
             onClick={handleSubmit(onSubmit)}
             disabled={loading || !isFormValid()}
+            className="rounded-full px-6"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
-        </div>
+        </>
       }
     >
           {/* Message display */}
@@ -224,79 +226,71 @@ export default function AddUserModal({
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <MainCard className="px-4 py-8" border={true}>
-              <div className="space-y-4">
-                <TextField
-                  label="Full Name"
-                  fullWidth
-                  required
-                  showCounter={true}
-                  minLength={2}
-                  maxLength={50}
-                  placeholder="Enter user's full name"
-                  disabled={loading}
-                  error={!!errors.name}
-                  helperText={errors.name?.message}
-                  {...register("name")}
-                  onChange={(e) => {
+            <div className="space-y-4">
+              <TextField
+                label="Full Name"
+                fullWidth
+                required
+                showCounter={true}
+                minLength={2}
+                maxLength={50}
+                placeholder="Enter user's full name"
+                disabled={loading}
+                error={!!errors.name}
+                helperText={errors.name?.message}
+                {...register("name")}
+                onChange={(e) => {
+                  handleInputChange();
+                  register("name").onChange(e);
+                }}
+              />
+
+              <TextField
+                label="Email Address"
+                type="email"
+                showCounter={true}
+                maxLength={250}
+                fullWidth
+                placeholder="Enter user's email address"
+                required
+                disabled={loading}
+                error={!!errors.email}
+                helperText={errors.email?.message}
+                {...register("email")}
+                onChange={(e) => {
+                  handleInputChange();
+                  register("email").onChange(e);
+                }}
+              />
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-900">
+                  Role <span className="text-red-500">*</span>
+                </label>
+                <Select
+                  value={roles.find(r => r.value === watch("role")) || null}
+                  onChange={(option: any) => {
                     handleInputChange();
-                    register("name").onChange(e);
+                    const event = { target: { value: option?.value || "" } } as any;
+                    register("role").onChange(event);
                   }}
+                  options={roles}
+                  placeholder="Select a role"
+                  isDisabled={loading}
+                  className="w-full"
                 />
-
-                <TextField
-                  label="Email Address"
-                  type="email"
-                  showCounter={true}
-                  maxLength={250}
-                  fullWidth
-                  placeholder="Enter user's email address"
-                  required
-                  disabled={loading}
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
-                  {...register("email")}
-                  onChange={(e) => {
-                    handleInputChange();
-                    register("email").onChange(e);
-                  }}
-                />
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-normal text-[#595959]">
-                    Role <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-[#d1d5db]"
-                      }`}
-                    disabled={loading}
-                    {...register("role")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("role").onChange(e);
-                    }}
-                    style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
-                  >
-                    <option value="" disabled>Select a role</option>
-                    {roles.map((role) => (
-                      <option key={role.value} value={role.value}>
-                        {role.label}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.role && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {errors.role.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
-                  <strong>Note:</strong> Only superadmin or admin can add a
-                  user to an organization.
-                </div>
+                {errors.role && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.role.message}
+                  </p>
+                )}
               </div>
-            </MainCard>
+
+              <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
+                <strong>Note:</strong> Only superadmin or admin can add a
+                user to an organization.
+              </div>
+            </div>
           </form>
     </Modal>
   );
