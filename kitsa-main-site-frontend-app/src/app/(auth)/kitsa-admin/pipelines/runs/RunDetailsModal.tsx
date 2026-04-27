@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  CloseOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
   ClockCircleOutlined,
@@ -8,7 +7,8 @@ import {
   MinusCircleOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import MainCard from "@/components/ui/MainCard";
+import { FileText } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 import { PipelineRun } from "@/types/pipelines";
 import { formatRelativeTime } from "@/utils";
 
@@ -128,33 +128,30 @@ export default function RunDetailsModal({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden text-sm">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">Run #{runDetails.id}</h2>
-            <span
-              className={`px-2 py-0.5 rounded text-xs font-medium flex items-center gap-1 ${getStatusColor(
-                runDetails.status
-              )}`}
-            >
-              {getStatusIcon(runDetails.status)}
-              {runDetails.status.toUpperCase()}
-            </span>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined />
-          </button>
-        </div>
+  const titleWithStatus = (
+    <div className="flex items-center gap-2">
+      <span>Run #{runDetails.id}</span>
+      <span
+        className={`px-2 py-0.5 rounded text-xs font-medium flex items-center gap-1 ${getStatusColor(
+          runDetails.status
+        )}`}
+      >
+        {getStatusIcon(runDetails.status)}
+        {runDetails.status.toUpperCase()}
+      </span>
+    </div>
+  );
 
-        {/* Content */}
-        <div className="max-h-[80vh] overflow-y-auto p-4 space-y-3">
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`Run #${runDetails.id}`}
+      headerIcon={<FileText className="h-5 w-5" />}
+      size="xl"
+      bodyClassName="p-4"
+    >
+      <div className="space-y-3 text-sm">
           {loading ? (
             <div className="flex justify-center items-center py-12">
               <LoadingOutlined className="text-4xl text-blue-600" spin />
@@ -162,7 +159,7 @@ export default function RunDetailsModal({
           ) : (
             <>
               {/* Overview Section */}
-              <MainCard className="p-3" border>
+              <div className="border border-gray-200 rounded-lg p-3">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
                     <div className="text-gray-500 text-xs">Pipeline</div>
@@ -206,11 +203,11 @@ export default function RunDetailsModal({
                     </div>
                   </div>
                 </div>
-              </MainCard>
+              </div>
 
               {/* Resource Config */}
               {runDetails.run_config?.resource_config && (
-                <MainCard className="p-3" border>
+                <div className="border border-gray-200 rounded-lg p-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <div className="text-gray-500 text-xs">CPU</div>
@@ -225,13 +222,13 @@ export default function RunDetailsModal({
                       </div>
                     </div>
                   </div>
-                </MainCard>
+              </div>
               )}
 
               {/* Common Parameters */}
               {common.length > 0 && (
-                <MainCard className="p-3" border>
-                  <div className="mb-2 font-semibold text-gray-700">
+                <div className="border border-gray-200 rounded-lg p-3">
+                  <div className="mb-2 font-semibold text-gray-900">
                     Common Parameters
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -249,13 +246,13 @@ export default function RunDetailsModal({
                       </div>
                     ))}
                   </div>
-                </MainCard>
+                </div>
               )}
 
               {/* Pipeline Stages */}
               {runDetails.stages && runDetails.stages.length > 0 && (
-                <MainCard className="p-3" border>
-                  <div className="mb-2 font-semibold text-gray-700">
+                <div className="border border-gray-200 rounded-lg p-3">
+                  <div className="mb-2 font-semibold text-gray-900">
                     Pipeline Stages
                   </div>
                   <div className="space-y-2">
@@ -347,34 +344,33 @@ export default function RunDetailsModal({
                       </div>
                     ))}
                   </div>
-                </MainCard>
+                </div>
               )}
 
               {/* Error Details */}
               {runDetails.error_details && (
-                <MainCard className="p-3" border>
+                <div className="border border-gray-200 rounded-lg p-3">
                   <div className="text-sm font-semibold text-red-600 mb-2">
                     Error Details
                   </div>
                   <pre className="bg-red-50 p-2 rounded text-xs text-red-700 max-h-40 overflow-auto border border-red-200">
                     {JSON.stringify(runDetails.error_details, null, 2)}
                   </pre>
-                </MainCard>
+                </div>
               )}
 
               {/* Notes */}
               {runDetails.notes && (
-                <MainCard className="p-3" border>
+                <div className="border border-gray-200 rounded-lg p-3">
                   <div className="font-semibold mb-1">Notes</div>
                   <div className="text-sm text-gray-700">
                     {runDetails.notes}
                   </div>
-                </MainCard>
+                </div>
               )}
             </>
           )}
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

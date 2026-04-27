@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 
-import { CloseOutlined } from "@ant-design/icons";
+import { Building2 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import MainCard from "../MainCard";
+import Modal from "@/components/ui/Modal";
 import { IESourceItem } from "@/types/ie";
 import { AdminOrganization } from "@/types/user";
 import { AutocompleteOption } from "@/types/pipelines";
@@ -29,44 +29,10 @@ export default function CriteriaOrganizationsUpdateModal({
   onClose,
   onSave,
 }: CriteriaOrganizationsUpdateModalProps) {
-  if (!isOpen) return null;
-
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | "info" | ""
-  >("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
   const [orgOptions, setOrgOptions] = useState<AutocompleteOption[]>([]);
   const [selectedOrgs, setSelectedOrgs] = useState<AutocompleteOption[]>([]);
-
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "",
-    };
-
-    return (
-      <div
-        className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}
-      >
-        <div className="pr-8">{message}</div>
-        <button
-          type="button"
-          onClick={() => {
-            setMessage("");
-            setMessageType("");
-          }}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
-  };
 
   useEffect(() => {
     setSelectedOrgs(
@@ -80,10 +46,7 @@ export default function CriteriaOrganizationsUpdateModal({
   }, [sourceItem]);
 
   useEffect(() => {
-    const curOrgIds: number[] = selectedOrgs.map((item) =>
-      parseInt(item.value)
-    );
-
+    const curOrgIds: number[] = selectedOrgs.map((item) => parseInt(item.value));
     setOrgOptions(
       organizations
         .filter((org) => !curOrgIds.includes(org.org_id))
@@ -91,88 +54,42 @@ export default function CriteriaOrganizationsUpdateModal({
     );
   }, [organizations, selectedOrgs]);
 
+  const renderMessage = () => {
+    if (!message) return null;
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "",
+    };
+    return (
+      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
+        <div className="pr-6">{message}</div>
+        <button type="button" onClick={() => { setMessage(""); setMessageType(""); }} className="absolute top-2 right-2 text-current hover:text-gray-600 rounded-sm" aria-label="Close message">✕</button>
+      </div>
+    );
+  };
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-5xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Assign Organizations</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          {/* Display message */}
-          {renderMessage()}
-
-          <MainCard className="p-6 mb-4" border={true}>
-            <p>
-              Please choose the organization you want to assign to this
-              criteria.
-            </p>
-            <Autocomplete
-              options={orgOptions}
-              value={selectedOrgs}
-              isMulti
-              onChange={setSelectedOrgs}
-              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
-              menuPosition="fixed"
-            />
-          </MainCard>
-          <MainCard className="p-6" border={true}>
-            <h4>The organizations that has access to the criteria</h4>
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead>
-                <tr className="bg-[#f5f5f5]">
-                  <th
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none`}
-                  >
-                    ID
-                  </th>
-                  <th
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none`}
-                  >
-                    Name
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="font-normal text-sm">
-                {sourceItem.org_ids && sourceItem.org_ids.length > 0 ? (
-                  sourceItem.org_ids.map((item, idx) => (
-                    <tr
-                      key={idx}
-                      className={`hover:bg-gray-50 border-b border-[#E0E0E0]`}
-                    >
-                      <td className="px-4 py-2">{item.id}</td>
-                      <td className="px-4 py-2">{item.name}</td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={2} className="px-4 py-2">
-                      No organization has access to this trial.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </MainCard>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Assign Organizations"
+      subtitle="Choose organizations to assign access to this criteria."
+      headerIcon={<Building2 className="h-5 w-5" />}
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      bodyClassName="p-6"
+      footer={
+        <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
             size="large"
             onClick={onClose}
             disabled={loading}
+            className="rounded-full px-6"
           />
           <Button
             title={loading ? "Saving changes" : "Save changes"}
@@ -186,9 +103,58 @@ export default function CriteriaOrganizationsUpdateModal({
               );
             }}
             disabled={loading}
+            className="rounded-full px-6"
           />
         </div>
-      </div>
-    </div>
+      }
+    >
+          {renderMessage()}
+
+          {/* Org picker */}
+          <div className="mb-6">
+            <p className="text-sm text-gray-600 mb-3">
+              Please choose the organizations you want to assign to this criteria.
+            </p>
+            <Autocomplete
+              options={orgOptions}
+              value={selectedOrgs}
+              isMulti
+              onChange={setSelectedOrgs}
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
+            />
+          </div>
+
+          {/* Current organizations */}
+          <div>
+            <h3 className="text-base font-semibold text-gray-900 border-b border-gray-100 pb-3 mb-3">
+              Organizations with access
+            </h3>
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead>
+                <tr className="bg-gray-50">
+                  <th className="px-4 py-2 text-left text-sm text-gray-700 font-semibold">ID</th>
+                  <th className="px-4 py-2 text-left text-sm text-gray-700 font-semibold">Name</th>
+                </tr>
+              </thead>
+              <tbody className="text-sm">
+                {sourceItem.org_ids && sourceItem.org_ids.length > 0 ? (
+                  sourceItem.org_ids.map((item, idx) => (
+                    <tr key={idx} className="hover:bg-gray-50 border-b border-gray-100">
+                      <td className="px-4 py-2 text-gray-600">{item.id}</td>
+                      <td className="px-4 py-2 text-gray-900">{item.name}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={2} className="px-4 py-3 text-sm text-gray-500">
+                      No organization has access to this trial.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+    </Modal>
   );
 }

@@ -176,6 +176,7 @@ export default function CatalogSelectModal<T, Id extends string | number>({
       onClose={onClose}
       size={size}
       showHeader={true}
+      showCloseButton={false}
       customHeader={
         <div className="flex items-center justify-between w-full">
           <div>

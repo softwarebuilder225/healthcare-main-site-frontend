@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import { RotateCcw } from "lucide-react";
 
 import Autocomplete from "@/components/ui/Autocomplete";
-import MainCard from "@/components/ui/MainCard";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 
 import {
@@ -105,22 +105,35 @@ export default function RerunModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-5xl w-full overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">{`Run pipeline ${pipelineRun.pipeline_id}`}</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`Run pipeline ${pipelineRun.pipeline_id}`}
+      headerIcon={<RotateCcw className="h-5 w-5" />}
+      size="xl"
+      bodyClassName="p-6"
+      footer={
+        <>
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Main Content */}
-        <MainCard className="p-6 space-y-4 max-h-[70vh] overflow-y-auto" border>
+            className="rounded-full px-6"
+          />
+          <Button
+            title={loading ? "Starting..." : "Start now"}
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit}
+            disabled={loading}
+            className="rounded-full px-6"
+          />
+        </>
+      }
+    >
+      <div className="space-y-4">
           <div className="grid grid-cols-12 gap-4 font-semibold text-sm text-gray-600 border-b pb-2">
             <div className="col-span-4">Stages</div>
             <div className="col-span-8">
@@ -213,26 +226,7 @@ export default function RerunModal({
               </div>
             </div>
           ))}
-        </MainCard>
-
-        {/* Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={onClose}
-            disabled={loading}
-          />
-          <Button
-            title={loading ? "Starting..." : "Start now"}
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit}
-            disabled={loading}
-          />
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
+import { RefreshCw, X } from "lucide-react";
 
-import MainCard from "@/components/ui/MainCard";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Autocomplete from "@/components/ui/Autocomplete";
@@ -446,7 +446,7 @@ export default function RecurringRunModal({
           className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
           aria-label="Close message"
         >
-          <CloseOutlined className="text-sm" />
+          <X className="h-4 w-4" />
         </button>
       </div>
     );
@@ -461,29 +461,42 @@ export default function RecurringRunModal({
   const loadingText = mode === "add" ? "Creating..." : "Saving...";
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-3xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">{modalTitle}</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={modalTitle}
+      headerIcon={<RefreshCw className="h-5 w-5" />}
+      size="lg"
+      bodyClassName="p-6"
+      footer={
+        <>
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
+            className="rounded-full px-6"
+          />
+          <Button
+            title={loading ? loadingText : submitButtonText}
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit(onSubmit, onFormError)}
+            disabled={loading || (!isDirty && mode === "edit")}
+            className="rounded-full px-6"
+          />
+        </>
+      }
+    >
+      <div className="space-y-6">
+        {renderMessage()}
 
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          {renderMessage()}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">
-                Recurring Run Information
-              </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div>
+            <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+              Recurring Run Information
+            </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Recurring Run Name */}
@@ -511,7 +524,7 @@ export default function RecurringRunModal({
                     control={control}
                     render={({ field, fieldState }) => (
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-gray-900 mb-2">
                           Status <span className="text-red-500">*</span>
                         </label>
                         <Autocomplete
@@ -547,7 +560,7 @@ export default function RecurringRunModal({
                     control={control}
                     render={({ field, fieldState }) => (
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-gray-900 mb-2">
                           Schedule Type <span className="text-red-500">*</span>
                         </label>
                         <Autocomplete
@@ -584,7 +597,7 @@ export default function RecurringRunModal({
                       control={control}
                       render={({ field, fieldState }) => (
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                          <label className="block text-sm font-medium text-gray-900 mb-2">
                             Interval <span className="text-red-500">*</span>
                           </label>
                           <Autocomplete
@@ -677,28 +690,9 @@ export default function RecurringRunModal({
                   />
                 </div>
               </div>
-            </MainCard>
-          </form>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading}
-          />
-          <Button
-            title={loading ? loadingText : submitButtonText}
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading || (!isDirty && mode === "edit")}
-          />
-        </div>
+          </div>
+        </form>
       </div>
-    </div>
+    </Modal>
   );
 }
