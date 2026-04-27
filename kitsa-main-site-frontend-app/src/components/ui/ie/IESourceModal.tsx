@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { FlaskConical } from "lucide-react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
-import MainCard from "@/components/ui/MainCard";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import CreatableAutocomplete from "../CreatableAutocomplete";
@@ -379,44 +380,53 @@ export default function IESourceModal({
     );
   };
 
-  if (!isOpen) return null;
-
   const modalTitle = mode === "add" ? "Add IE Source" : "Edit IE Source";
   const submitButtonText = mode === "add" ? "Create IE Source" : "Save Changes";
   const savingText = mode === "add" ? "Creating..." : "Saving...";
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-5xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">
-            {modalTitle}
-            {loading && " (Loading details...)"}
-          </h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={modalTitle + (loading ? " (Loading details...)" : "")}
+      subtitle="Configure trial eligibility source information and criteria."
+      headerIcon={<FlaskConical className="h-5 w-5" />}
+      size="xl"
+      disableBackdropClose={loading || saving}
+      disableEscapeClose={loading || saving}
+      bodyClassName="p-6"
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading || saving}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+            className="rounded-full px-6"
+          />
+          <Button
+            title={saving ? savingText : submitButtonText}
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit(onSubmit, onFormError)}
+            disabled={loading || saving || (!isDirty && mode === "edit")}
+            className="rounded-full px-6"
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          {/* Display message */}
+      }
+    >
           {renderMessage()}
 
           <form
             onSubmit={handleSubmit(onSubmit, onFormError)}
-            className="space-y-6"
+            className="flex flex-col gap-6"
           >
             {/* Trial Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                 Trial Information
-              </div>
+              </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
@@ -490,7 +500,7 @@ export default function IESourceModal({
                 </div>
 
                 <div className="col-span-1 md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
                     Conditions
                   </label>
                   <Controller
@@ -518,7 +528,7 @@ export default function IESourceModal({
                 </div>
 
                 <div className="col-span-1 md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
                     Sponsors
                   </label>
                   <Controller
@@ -546,7 +556,7 @@ export default function IESourceModal({
                 </div>
 
                 <div className="col-span-1 md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
                     Tags
                   </label>
                   <Controller
@@ -589,16 +599,16 @@ export default function IESourceModal({
                   />
                 </div>
               </div>
-            </MainCard>
+            </div>
 
             {/* Basic Criteria */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Basic Criteria</div>
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">Basic Criteria</h3>
 
               <div className="space-y-6">
                 {/* Age Range */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-3">
                     Age Range
                   </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -642,7 +652,7 @@ export default function IESourceModal({
 
                 {/* Gender */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-3">
                     Gender
                   </label>
                   <div className="flex flex-wrap gap-4">
@@ -664,13 +674,13 @@ export default function IESourceModal({
                   </div>
                 </div>
               </div>
-            </MainCard>
+            </div>
 
             {/* Eligibility Criteria */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                 Eligibility Criteria
-              </div>
+              </h3>
 
               <TextField
                 fullWidth
@@ -689,28 +699,8 @@ export default function IESourceModal({
                   register("eligibility_criteria").onChange(e);
                 }}
               />
-            </MainCard>
+            </div>
           </form>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading || saving}
-          />
-          <Button
-            title={saving ? savingText : submitButtonText}
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading || saving || (!isDirty && mode === "edit")}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

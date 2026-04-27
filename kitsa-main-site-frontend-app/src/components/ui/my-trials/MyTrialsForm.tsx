@@ -4,6 +4,7 @@ import { DeleteOutlined } from "@ant-design/icons";
 import Button from "../Button";
 import TextField from "../TextField";
 import CreatableAutocomplete from "../CreatableAutocomplete";
+import Select from "../Select";
 import FileUploader from "../FileUploader";
 import {
   MyTrialFormProps,
@@ -395,21 +396,15 @@ export default function MyTrialsForm({
           </label>
         </div>
         <div className="col-span-9">
-          <select
-            value={trial.status || "draft"}
-            onChange={(e) =>
+          <Select
+            value={filterValues.status.find((o) => o.value === (trial.status || "draft")) ?? null}
+            onChange={(opt: any) =>
               onChange("status")({
-                target: { value: e.target.value },
+                target: { value: opt?.value ?? "" },
               } as any)
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-          >
-            {filterValues.status.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            options={filterValues.status}
+          />
         </div>
 
         {/* Tags */}

@@ -299,7 +299,7 @@ export default function AddUserModal({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="block text-sm font-normal text-[#595959]">
+              <label className="block text-sm font-medium text-gray-900">
                 Organization <span className="text-red-500">*</span>
               </label>
               <Select
@@ -336,7 +336,7 @@ export default function AddUserModal({
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-normal text-[#595959]">
+              <label className="block text-sm font-medium text-gray-900">
                 Email Address <span className="text-red-500">*</span>
               </label>
               <div className="flex gap-2">
@@ -411,7 +411,7 @@ export default function AddUserModal({
             />
 
             <div className="space-y-2">
-              <label className="block text-sm font-normal text-[#595959]">
+              <label className="block text-sm font-medium text-gray-900">
                 Role <span className="text-red-500">*</span>
               </label>
               <Select

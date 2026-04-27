@@ -199,6 +199,7 @@ export default function AddMyTrialModal({
       isOpen={isOpen}
       onClose={handleClose}
       size="xl"
+      showCloseButton={false}
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       customHeader={

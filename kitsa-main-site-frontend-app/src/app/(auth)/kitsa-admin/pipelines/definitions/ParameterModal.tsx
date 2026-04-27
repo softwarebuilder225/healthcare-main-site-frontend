@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 
-import { CloseOutlined } from "@ant-design/icons";
+import { Settings2 } from "lucide-react";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
-import MainCard from "@/components/ui/MainCard";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 
 import { ParameterConfigurator } from "@/components/ui/kitsa-admin/pipelines";
@@ -82,55 +82,43 @@ export default function PipelineParameterModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-        {/* Modal Header - Fixed */}
-        <div className="flex items-center justify-between p-6 border-b flex-shrink-0">
-          <h2 className="text-xl font-semibold">{`Configure parameters for ${definition.pipeline_id}`}</h2>
-          <button
-            onClick={() => onClose()}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Pipeline Information - Scrollable */}
-        <div className="overflow-y-auto flex-1">
-          <MainCard className="p-6" border={true}>
-            <ParameterConfigurator
-              parameters={parameters}
-              stageOptions={definition.stages.map(
-                (item) =>
-                  ({ id: item.id, stage_id: item.stage_id } as StageReference)
-              )}
-              onChange={setParameters}
-              disabled={loading}
-            />
-          </MainCard>
-        </div>
-
-        {/* Modal Footer - Fixed */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50 flex-shrink-0">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`Configure parameters for ${definition.pipeline_id}`}
+      headerIcon={<Settings2 className="h-5 w-5" />}
+      size="xl"
+      bodyClassName="p-6"
+      footer={
+        <>
           <Button
             title="Cancel"
             variant="tertiary"
             size="large"
             onClick={onClose}
             disabled={loading}
+            className="rounded-full px-6"
           />
           <Button
             title={loading ? "Saving changes..." : "Save Changes"}
             variant="secondary"
             size="large"
-            onClick={() => {
-              onSubmit(parameters);
-            }}
+            onClick={() => onSubmit(parameters)}
             disabled={loading}
+            className="rounded-full px-6"
           />
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <ParameterConfigurator
+          parameters={parameters}
+          stageOptions={definition.stages.map(
+            (item) =>
+              ({ id: item.id, stage_id: item.stage_id } as StageReference)
+          )}
+          onChange={setParameters}
+          disabled={loading}
+        />
+    </Modal>
   );
 }

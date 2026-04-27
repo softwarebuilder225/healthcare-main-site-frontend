@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Modal from "@/components/ui/Modal";
+import { UserCircle } from "lucide-react";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
-
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -522,6 +521,7 @@ export default function EditUserModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Edit User Profile"
+      headerIcon={<UserCircle className="h-5 w-5" />}
       size="xl"
       bodyClassName="p-6"
       disableBackdropClose={loading || fetchLoading}
@@ -534,6 +534,7 @@ export default function EditUserModal({
             size="large"
             onClick={handleClose}
             disabled={loading || fetchLoading}
+            className="rounded-full px-6"
           />
           <Button
             title="Save Changes"
@@ -542,6 +543,7 @@ export default function EditUserModal({
             onClick={onSubmit}
             disabled={loading || fetchLoading || !hasFormChanges()}
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+            className="rounded-full px-6"
           />
         </div>
       }
@@ -564,10 +566,10 @@ export default function EditUserModal({
       ) : (
             <form onSubmit={onSubmit} className="space-y-6">
               {/* User Information */}
-              <MainCard className="p-6" border={true}>
-                <div className="text-lg font-semibold mb-6">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                   Personal Information
-                </div>
+                </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <TextField
@@ -641,13 +643,13 @@ export default function EditUserModal({
                     }
                   />
                 </div>
-              </MainCard>
+              </div>
 
               {/* Address Information */}
-              <MainCard className="p-6" border={true}>
-                <div className="text-lg font-semibold mb-6">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                   Address Information
-                </div>
+                </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="col-span-2">
@@ -760,7 +762,7 @@ export default function EditUserModal({
                     />
                   </div>
                 </div>
-              </MainCard>
+              </div>
             </form>
           )}
     </Modal>

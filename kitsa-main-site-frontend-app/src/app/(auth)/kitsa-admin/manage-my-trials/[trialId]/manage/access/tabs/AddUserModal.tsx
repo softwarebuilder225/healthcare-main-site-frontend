@@ -155,6 +155,7 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
       onClose={onClose}
       size="lg"
       showHeader={true}
+      showCloseButton={false}
       customHeader={
         <div className="flex w-full items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">Add User to Trial</h3>

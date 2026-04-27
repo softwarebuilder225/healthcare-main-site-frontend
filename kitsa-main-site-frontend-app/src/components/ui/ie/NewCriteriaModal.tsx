@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 
-import { CloseOutlined } from "@ant-design/icons";
+import { ListChecks } from "lucide-react";
 import Button from "@/components/ui/Button";
-import MainCard from "../MainCard";
+import Modal from "@/components/ui/Modal";
 import { weightOptions } from "@/constants";
 import { AutocompleteOption } from "@/types/pipelines";
 import Autocomplete from "../Autocomplete";
@@ -18,8 +18,6 @@ export default function NewCriteriaModal({
   onAdd,
   onClose,
 }: NewCriteriaModalProps) {
-  if (!isOpen) return null;
-
   const [criteriaType, setCriteriaType] = useState<AutocompleteOption | null>(
     null
   );
@@ -34,58 +32,62 @@ export default function NewCriteriaModal({
 
   const renderMessage = () => {
     if (!message) return null;
-
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
       info: "bg-blue-50 border-blue-200 text-blue-800",
       "": "",
     };
-
     return (
-      <div
-        className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}
-      >
-        <div className="pr-8">{message}</div>
-        <button
-          type="button"
-          onClick={() => {
-            setMessage("");
-            setMessageType("");
-          }}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
+      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
+        <div className="pr-6">{message}</div>
+        <button type="button" onClick={() => { setMessage(""); setMessageType(""); }} className="absolute top-2 right-2 text-current hover:text-gray-600 rounded-sm" aria-label="Close message">✕</button>
       </div>
     );
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-5xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add New Criteria</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Add New Criteria"
+      subtitle="Define the criteria type, weight, and text."
+      headerIcon={<ListChecks className="h-5 w-5" />}
+      size="lg"
+      bodyClassName="p-6"
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            title="Close"
+            variant="tertiary"
+            size="large"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+            className="rounded-full px-6"
+          />
+          <Button
+            title="Add Criteria"
+            variant="secondary"
+            size="large"
+            onClick={() => {
+              if (!criteriaType || !criteriaWeight || !criteriaText) return;
+              onAdd(criteriaType.value, criteriaWeight.value, criteriaText);
+              setCriteriaText("");
+              setCriteriaType(null);
+              setCriteriaWeight(null);
+            }}
+            disabled={!criteriaType || !criteriaWeight || !criteriaText}
+            className="rounded-full px-6"
+          />
         </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-          {/* Display message */}
+      }
+    >
           {renderMessage()}
 
-          <MainCard className="p-6 flex flex-col h-[500px]" border={true}>
-            {/* Type and Weight in a row */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
+          <div className="flex flex-col gap-6">
+            {/* Type and Weight */}
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-900 mb-2">
                   Criteria Type
                 </label>
                 <Autocomplete
@@ -100,7 +102,7 @@ export default function NewCriteriaModal({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-900 mb-2">
                   Criteria Weight
                 </label>
                 <Autocomplete
@@ -116,46 +118,19 @@ export default function NewCriteriaModal({
               </div>
             </div>
 
-            {/* Criteria Text - fills remaining space */}
-            <div className="flex flex-col flex-1 min-h-0">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            {/* Criteria Text */}
+            <div className="flex flex-col" style={{ minHeight: "220px" }}>
+              <label className="block text-sm font-medium text-gray-900 mb-2">
                 Criteria Text
               </label>
               <textarea
-                className="flex-1 w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="flex-1 w-full p-3 rounded-lg border-2 border-[#E2E2E2] hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 focus:outline-none transition-colors resize-none text-sm"
                 value={criteriaText}
-                onChange={(e) => {
-                  setCriteriaText(e.target.value);
-                }}
+                onChange={(e) => setCriteriaText(e.target.value)}
                 placeholder="Enter criteria text..."
               />
             </div>
-          </MainCard>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Close"
-            variant="tertiary"
-            size="large"
-            onClick={onClose}
-          />
-          <Button
-            title="Add Criteria"
-            variant="secondary"
-            size="large"
-            onClick={() => {
-              if (!criteriaType || !criteriaWeight || !criteriaText) return;
-              onAdd(criteriaType.value, criteriaWeight.value, criteriaText);
-              setCriteriaText("");
-              setCriteriaType(null);
-              setCriteriaWeight(null);
-            }}
-            disabled={!criteriaType || !criteriaWeight || !criteriaText}
-          />
-        </div>
-      </div>
-    </div>
+          </div>
+    </Modal>
   );
 }
