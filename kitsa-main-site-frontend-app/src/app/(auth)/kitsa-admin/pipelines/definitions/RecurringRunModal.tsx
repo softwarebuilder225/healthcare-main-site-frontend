@@ -521,6 +521,8 @@ export default function RecurringRunModal({
                               (opt) => opt.value === field.value
                             ) || null
                           }
+                          menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                          menuPosition="fixed"
                           onChange={(option) => {
                             field.onChange(option?.value || "active");
                             clearMessage();
@@ -598,6 +600,8 @@ export default function RecurringRunModal({
                             }}
                             placeholder="Select interval"
                             isDisabled={loading}
+                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                            menuPosition="fixed"
                           />
                           {fieldState.error && (
                             <p className="mt-1 text-sm text-red-600">

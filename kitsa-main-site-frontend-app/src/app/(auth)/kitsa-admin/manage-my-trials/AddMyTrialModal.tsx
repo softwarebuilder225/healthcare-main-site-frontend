@@ -353,6 +353,8 @@ export default function AddMyTrialModal({
                     field.onChange((newValues || []).map((v: any) => v.value))
                   }
                   placeholder="Enter trial identifiers"
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                  menuPosition="fixed"
                 />
               )}
             />
@@ -405,6 +407,8 @@ export default function AddMyTrialModal({
                     field.onChange((newValues || []).map((v: any) => v.value))
                   }
                   placeholder="Enter interventions"
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                  menuPosition="fixed"
                 />
               )}
             />
@@ -499,6 +503,8 @@ export default function AddMyTrialModal({
                     field.onChange((newValues || []).map((v: any) => v.value))
                   }
                   placeholder="Enter all sponsors"
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                  menuPosition="fixed"
                 />
               )}
             />

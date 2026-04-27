@@ -300,6 +300,8 @@ export function RegisterNewFieldModal({
               }}
               placeholder="Select or create tags"
               hideCreateLabel
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
           </div>
 

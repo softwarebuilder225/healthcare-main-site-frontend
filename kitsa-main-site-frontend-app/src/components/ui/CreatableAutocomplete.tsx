@@ -20,6 +20,7 @@ interface CreatableAutocompleteProps {
   isSearchable?: boolean;
   hideCreateLabel?: boolean;
   menuPortalTarget?: HTMLElement | null;
+  menuPosition?: "absolute" | "fixed";
   styles?: any;
   isDisabled?: boolean;
   backgroundColor?: string;
@@ -134,6 +135,10 @@ const makeBaseStyles = (backgroundColor = "white") => ({
       state.selectProps.options?.length === 0 && !state.inputValue
         ? "none"
         : "block",
+  }),
+  menuPortal: (provided: any) => ({
+    ...provided,
+    zIndex: 9999,
   }),
   menuList: (provided: any) => ({
     ...provided,

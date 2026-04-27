@@ -120,6 +120,8 @@ function SkillsSection({
             const names = (selected ?? []).map((s: any) => s.value);
             onSkillsChange(itemId, names);
           }}
+          menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+          menuPosition="fixed"
         />
       ) : (
         <button
@@ -668,6 +670,8 @@ export default function UserProfileExpertiseEditModal({
               onChange={(vals: any) =>
                 setFormData((prev) => ({ ...prev, specializations: vals ?? [] }))
               }
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
           </div>
 
@@ -685,6 +689,8 @@ export default function UserProfileExpertiseEditModal({
               onChange={(vals: any) =>
                 setFormData((prev) => ({ ...prev, languages: vals ?? [] }))
               }
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
           </div>
 
@@ -702,6 +708,8 @@ export default function UserProfileExpertiseEditModal({
               onChange={(vals: any) =>
                 setFormData((prev) => ({ ...prev, skills: vals ?? [] }))
               }
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
           </div>
 

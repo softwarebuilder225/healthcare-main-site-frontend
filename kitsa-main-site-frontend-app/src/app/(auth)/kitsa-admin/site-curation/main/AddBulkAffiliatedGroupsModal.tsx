@@ -125,6 +125,8 @@ export const AddBulkAffiliatedGroupsModal = ({
             isClearable={true}
             isSearchable={true}
             hideCreateLabel={false}
+            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+            menuPosition="fixed"
           />
           {selectedGroups.length === 0 && message?.type === "error" && (
             <p className="mt-1 text-sm text-red-600">

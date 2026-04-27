@@ -321,6 +321,8 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                     onChange={(selected: any) => {
                       handleCategoryChange(entry.id, selected?.value ?? "");
                     }}
+                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                    menuPosition="fixed"
                   />
                 </div>
 
@@ -336,6 +338,8 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                     onChange={(selected: any) => {
                       handleSourceChange(entry.id, selected?.value ?? "");
                     }}
+                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                    menuPosition="fixed"
                   />
                 </div>
 

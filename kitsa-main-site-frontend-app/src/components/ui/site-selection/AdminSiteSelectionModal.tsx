@@ -147,6 +147,8 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
                     org_id: Number.isFinite(orgId) ? orgId : 0,
                   }));
                 }}
+                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                menuPosition="fixed"
               />
             </div>
 

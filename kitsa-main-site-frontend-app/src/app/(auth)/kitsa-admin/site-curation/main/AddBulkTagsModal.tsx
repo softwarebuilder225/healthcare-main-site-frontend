@@ -124,6 +124,8 @@ export const AddBulkTagsModal = ({
             className="w-full"
             isClearable={true}
             isSearchable={true}
+            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+            menuPosition="fixed"
           />
           {selectedTags.length === 0 && message?.type === "error" && (
             <p className="mt-1 text-sm text-red-600">

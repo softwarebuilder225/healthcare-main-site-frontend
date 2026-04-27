@@ -438,6 +438,8 @@ export default function EditTeamMemberModal({
               }}
               placeholder="Add Credentials"
               fullWidth
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
 
             {/* Tags */}
@@ -465,6 +467,8 @@ export default function EditTeamMemberModal({
               }}
               placeholder="Add Tags"
               fullWidth
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
 
             {/* Qualifications */}
@@ -486,6 +490,8 @@ export default function EditTeamMemberModal({
               }}
               placeholder="Enter Educational Qualifications"
               fullWidth
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
 
             {/* Social Profile */}

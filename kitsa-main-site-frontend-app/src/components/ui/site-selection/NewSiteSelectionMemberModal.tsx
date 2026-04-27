@@ -240,6 +240,8 @@ export default function NewSiteSelectionMemberModal({
               }}
               placeholder="Select a user"
               isDisabled={loading}
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
             {errors.user_id && (
               <p className="mt-1 text-sm text-red-600">

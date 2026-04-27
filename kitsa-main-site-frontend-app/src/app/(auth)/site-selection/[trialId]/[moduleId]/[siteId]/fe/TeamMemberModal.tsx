@@ -650,6 +650,8 @@ export default function TeamMemberModal({
           }}
           placeholder="Add credentials (e.g., MD, PhD, RN)"
           fullWidth
+          menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+          menuPosition="fixed"
         />
 
         <CreatableAutocomplete
@@ -663,6 +665,8 @@ export default function TeamMemberModal({
           }}
           placeholder="Add tags (e.g., oncology, clinical-trials)"
           fullWidth
+          menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+          menuPosition="fixed"
         />
 
         <CreatableAutocomplete
@@ -676,6 +680,8 @@ export default function TeamMemberModal({
           }}
           placeholder="Add educational qualifications (e.g., MBBS, MD)"
           fullWidth
+          menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+          menuPosition="fixed"
         />
 
         {/* Social Profiles (dynamic key/value pairs) */}

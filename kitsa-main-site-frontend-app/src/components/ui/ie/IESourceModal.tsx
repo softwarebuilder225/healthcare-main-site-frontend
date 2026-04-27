@@ -510,6 +510,8 @@ export default function IESourceModal({
                           clearMessage();
                         }}
                         placeholder="Add conditions"
+                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                        menuPosition="fixed"
                       />
                     )}
                   />
@@ -536,6 +538,8 @@ export default function IESourceModal({
                           clearMessage();
                         }}
                         placeholder="Add sponsors"
+                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                        menuPosition="fixed"
                       />
                     )}
                   />
@@ -562,6 +566,8 @@ export default function IESourceModal({
                           clearMessage();
                         }}
                         placeholder="Add tags"
+                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                        menuPosition="fixed"
                       />
                     )}
                   />

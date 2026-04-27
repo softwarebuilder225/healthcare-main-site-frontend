@@ -520,6 +520,8 @@ export default function PipelineDefinitionModal({
                     onChange={handleTemplateChange}
                     placeholder="Select a pipeline template (optional)"
                     isDisabled={loading}
+                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                    menuPosition="fixed"
                   />
                   <div className="text-xs text-gray-500 mt-1">
                     Selecting a template will populate the form with predefined

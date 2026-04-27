@@ -341,6 +341,8 @@ export default function AddNewAppModal({
                 }
                 placeholder="Enter categories"
                 className="w-full"
+                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                menuPosition="fixed"
               />
             </div>
 
@@ -362,6 +364,8 @@ export default function AddNewAppModal({
                 }
                 placeholder="Enter types"
                 className="w-full"
+                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                menuPosition="fixed"
               />
             </div>
 

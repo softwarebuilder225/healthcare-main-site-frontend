@@ -136,6 +136,8 @@ export default function RerunModal({
                 value={selectedStages}
                 onChange={setSelectedStages}
                 placeholder="Choose stages..."
+                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                menuPosition="fixed"
               />
             </div>
           </div>

@@ -112,6 +112,8 @@ export const AddBulkTeamMembersModal = ({
             onChange={(selected: any) => setSelectedUsers(selected || [])}
             placeholder="Type to search users..."
             className="w-full"
+            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+            menuPosition="fixed"
           />
         </div>
       </div>

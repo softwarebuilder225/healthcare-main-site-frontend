@@ -95,6 +95,8 @@ export default function NewCriteriaModal({
                   ]}
                   value={criteriaType}
                   onChange={setCriteriaType}
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                  menuPosition="fixed"
                 />
               </div>
               <div>
@@ -108,6 +110,8 @@ export default function NewCriteriaModal({
                   }))}
                   value={criteriaWeight}
                   onChange={setCriteriaWeight}
+                  menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                  menuPosition="fixed"
                 />
               </div>
             </div>

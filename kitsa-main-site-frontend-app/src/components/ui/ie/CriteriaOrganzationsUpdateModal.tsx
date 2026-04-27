@@ -121,6 +121,8 @@ export default function CriteriaOrganizationsUpdateModal({
               value={selectedOrgs}
               isMulti
               onChange={setSelectedOrgs}
+              menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+              menuPosition="fixed"
             />
           </MainCard>
           <MainCard className="p-6" border={true}>
