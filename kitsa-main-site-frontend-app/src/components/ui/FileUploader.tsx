@@ -21,7 +21,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
   className = "",
   disabled = false,
   multiple = false,
-  maxSize = 10, // 10MB default
+  maxSize, // no limit by default
   children,
   compact = false,
 }) => {
@@ -36,7 +36,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
     // Check file size and type
     const validFiles = fileArray.filter((file) => {
       const fileSizeMB = file.size / (1024 * 1024);
-      if (fileSizeMB > maxSize) {
+      if (maxSize !== undefined && fileSizeMB > maxSize) {
         console.warn(
           `File ${file.name} is too large. Maximum size is ${maxSize}MB`
         );
@@ -129,7 +129,7 @@ const FileUploader: React.FC<FileUploaderProps> = ({
         or drag and drop
       </div>
       <div className="text-xs text-gray-500">
-        {types.join(", ")} files up to {maxSize}MB
+        {types.join(", ")} files{maxSize !== undefined ? ` up to ${maxSize}MB` : ""}
       </div>
     </div>
   );
