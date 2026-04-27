@@ -187,13 +187,6 @@ export default function CatalogSelectModal<T, Id extends string | number>({
               <p className="text-sm text-gray-600 mt-1">{headerMeta}</p>
             ) : null}
           </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
-            aria-label="Close modal"
-          >
-            <CloseOutlined />
-          </button>
         </div>
       }
       footer={
