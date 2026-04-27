@@ -8,7 +8,7 @@ interface InfrastructureCardProps {
   className?: string;
   title: string;
   onClick?: () => void;
-  icon?: React.ReactNode;
+  icon?: string;
   qaData?: any;
   showWhenEmpty?: boolean;
   onEditClick?: () => void;
@@ -98,8 +98,8 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
       <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
         <div className="flex items-center gap-2">
           {icon && (
-            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 text-blue-500">
-              {icon}
+            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+              <Image src={icon} width={16} height={16} alt={title} />
             </div>
           )}
           <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>

@@ -474,8 +474,8 @@ export default function SiteViewPage() {
         <button
           onClick={() => setActiveTab("site-details")}
           className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+            ? "text-gray-900 bg-gray-100"
+            : "text-gray-500"
             }`}
         >
           Site Details
@@ -483,8 +483,8 @@ export default function SiteViewPage() {
         <button
           onClick={() => setActiveTab("trials")}
           className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+            ? "text-gray-900 bg-gray-100"
+            : "text-gray-500"
             }`}
         >
           Trials
@@ -493,8 +493,8 @@ export default function SiteViewPage() {
           <button
             onClick={() => setActiveTab("private")}
             className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "private"
-                ? "text-gray-900 bg-gray-100"
-                : "text-gray-500"
+              ? "text-gray-900 bg-gray-100"
+              : "text-gray-500"
               }`}
           >
             Private
@@ -534,9 +534,11 @@ export default function SiteViewPage() {
                 boxShadow={true}
                 rounded="rounded-lg"
               >
-                <div className="flex items-center gap-2 mb-4 hover:cursor-pointer">
-                  <Icon icon="tabler:users" className="w-4 h-4 text-[#133882]" />
-                  <h2 className="text-base font-medium text-[#133882]">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                    <Icon icon="tabler:users" className="w-4 h-4" />
+                  </div>
+                  <h2 className="text-[14px] font-semibold text-gray-800">
                     Primary Contact
                   </h2>
                 </div>
