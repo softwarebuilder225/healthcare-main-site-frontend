@@ -131,6 +131,21 @@ export function StreamMessageList({
   }, [items, scrollToBottom]);
 
   const hasContent = items.length > 0;
+  const isActiveGenerationItem = (item: StreamItem) => {
+    if (item.kind !== "generation") return false;
+    const state = generationStates[item.jobId];
+    if (!state) return false;
+    return (
+      state.status === "starting" ||
+      state.status === "running" ||
+      state.status === "awaiting_user"
+    );
+  };
+  const activeGenerationItems = items.filter(isActiveGenerationItem);
+  const displayItems =
+    activeGenerationItems.length > 0
+      ? [...items.filter((item) => !isActiveGenerationItem(item)), ...activeGenerationItems]
+      : items;
 
   return (
     // min-h-0 is required so that flex-1 + overflow-y-auto actually clips and
@@ -181,11 +196,12 @@ export function StreamMessageList({
             <p className="text-xs text-gray-400">Ask anything about the protocol</p>
           </div>
         )}
-        {items.map((item, idx) => {
+        {displayItems.map((item, idx) => {
           const isAgentSide = (kind: string) =>
             ["thinking", "tool_result", "agent", "processing", "generation"].includes(kind);
           const isFirstOfAgentTurn =
-            isAgentSide(item.kind) && (idx === 0 || !isAgentSide(items[idx - 1].kind));
+            isAgentSide(item.kind) &&
+            (idx === 0 || !isAgentSide(displayItems[idx - 1].kind));
 
           const agentLogo = isFirstOfAgentTurn ? (
             <div className="flex items-center gap-2 mt-3 mb-1">

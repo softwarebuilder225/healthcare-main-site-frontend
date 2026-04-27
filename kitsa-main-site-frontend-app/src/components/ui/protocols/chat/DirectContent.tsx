@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { PlusOutlined, DownOutlined, UpOutlined, MenuOutlined, DeleteOutlined, EditOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
@@ -59,6 +59,8 @@ interface DirectContentProps {
   onSwitchToChat?: () => void;
   /** Hide "Add Content Block" when no workflow stages are configured. */
   hasWorkflowStages?: boolean;
+  /** External trigger to open Add modal (increments on each request). */
+  openAddModalSignal?: number;
 }
 
 export default function DirectContent({
@@ -73,6 +75,7 @@ export default function DirectContent({
   isNarrowMobile = false,
   onSwitchToChat,
   hasWorkflowStages = false,
+  openAddModalSignal = 0,
 }: DirectContentProps) {
   const [expandedBlockId, setExpandedBlockId] = useState<number | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -102,6 +105,10 @@ export default function DirectContent({
     setDraftContent("");
     setIsAddModalOpen(true);
   };
+
+  useEffect(() => {
+    if (openAddModalSignal > 0) handleOpenAddModal();
+  }, [openAddModalSignal]);
 
   const handleSubmitAdd = async () => {
     if (!draftContent.trim()) return;
@@ -261,8 +268,14 @@ export default function DirectContent({
         {normalizedBlocks.length === 0 ? (
           <div className="border border-dashed border-gray-300 rounded-xl p-6 text-center text-gray-500 bg-white">
             No content blocks yet. Click{" "}
-            <span className="font-medium">Add Content Block</span> to get
-            started.
+            <button
+              type="button"
+              onClick={handleOpenAddModal}
+              className="font-medium text-blue-600 hover:text-blue-700 underline underline-offset-2"
+            >
+              Add Content Block
+            </button>{" "}
+            to get started.
           </div>
         ) : (
           normalizedBlocks.map((block) => {
