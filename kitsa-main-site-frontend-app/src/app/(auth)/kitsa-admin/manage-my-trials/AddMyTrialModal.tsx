@@ -4,9 +4,9 @@ import { useForm, Controller, Resolver } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 import Modal from "@/components/ui/Modal";
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import {
   AdminAddMyTrialRequest,
@@ -198,38 +198,25 @@ export default function AddMyTrialModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
+      title="Add New My Trial"
       size="xl"
-      showCloseButton={false}
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      customHeader={
-        <div className="flex items-center justify-between w-full">
-          <h2 className="text-xl font-semibold text-gray-900">Add New My Trial</h2>
-          <button
-            onClick={handleClose}
-            disabled={loading}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
-            aria-label="Close modal"
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-      }
       footer={
         <div className="flex justify-end gap-3">
           <Button
             title="Cancel"
             variant="tertiary"
-            size="large"
             onClick={handleClose}
             disabled={loading}
+            className="rounded-full px-6"
           />
           <Button
             title={loading ? "Adding..." : "Add"}
             variant="secondary"
-            size="large"
             onClick={handleSubmit(onSubmit, onFormError)}
             disabled={loading}
+            className="rounded-full px-6"
           />
         </div>
       }
@@ -563,13 +550,10 @@ export default function AddMyTrialModal({
               name="brief_summary"
               control={control}
               render={({ field }) => (
-                <TextField
-                  id="brief_summary"
-                  multiple
-                  rows={2}
+                <RichTextEditor
                   value={field.value || ""}
+                  onChange={(html) => field.onChange(html)}
                   placeholder="Enter brief summary"
-                  {...register("brief_summary")}
                 />
               )}
             />
@@ -584,13 +568,10 @@ export default function AddMyTrialModal({
               name="detailed_description"
               control={control}
               render={({ field }) => (
-                <TextField
-                  id="detailed_description"
-                  multiple
-                  rows={5}
+                <RichTextEditor
                   value={field.value || ""}
+                  onChange={(html) => field.onChange(html)}
                   placeholder="Enter detailed description"
-                  {...register("detailed_description")}
                 />
               )}
             />

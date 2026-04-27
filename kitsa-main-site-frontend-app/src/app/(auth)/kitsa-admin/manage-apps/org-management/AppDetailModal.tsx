@@ -1,5 +1,7 @@
 "use client";
 import React from "react";
+import { LayoutGrid } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 
 // App Details Modal Component (for individual app details)
@@ -16,43 +18,26 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
   app,
   organizationName,
 }) => {
-  if (!isOpen || !app) return null;
+  if (!app) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div className="relative bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
-        {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-gray-50 rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
-          <h3 className="text-lg font-semibold text-gray-900">App Details</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="App Details"
+      headerIcon={<LayoutGrid className="h-5 w-5" />}
+      size="lg"
+      bodyClassName="p-6"
+      footer={
+        <Button
+          title="Close"
+          variant="tertiary"
+          onClick={onClose}
+          className="rounded-full px-6"
+        />
+      }
+    >
+      <div className="space-y-4">
           {/* Organization Info */}
           <div className="bg-blue-50 p-4 rounded-lg">
             <h4 className="font-medium text-blue-900 mb-2">
@@ -64,13 +49,13 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
           {/* App Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-900 mb-1">
                 App ID
               </label>
               <p className="text-gray-900 bg-gray-50 p-2 rounded">{app.id}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-900 mb-1">
                 App Name
               </label>
               <p className="text-gray-900 bg-gray-50 p-2 rounded">
@@ -81,7 +66,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-900 mb-1">
                 App Unique Name ID
               </label>
               <p className="text-gray-900 bg-gray-50 p-2 rounded">
@@ -89,7 +74,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-900 mb-1">
                 Access Level
               </label>
               <span
@@ -108,7 +93,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           {/* App Status */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-900 mb-1">
               Status
             </label>
             <span
@@ -127,7 +112,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {app.subscription_start && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-900 mb-1">
                     Subscription Start
                   </label>
                   <p className="text-gray-900 bg-gray-50 p-2 rounded">
@@ -137,7 +122,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
               )}
               {app.subscription_end && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-900 mb-1">
                     Subscription End
                   </label>
                   <p className="text-gray-900 bg-gray-50 p-2 rounded">
@@ -151,7 +136,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
           {/* Tags */}
           {app.tags && app.tags.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-900 mb-1">
                 Tags
               </label>
               <div className="flex flex-wrap gap-1">
@@ -170,7 +155,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
           {/* Notes */}
           {app.notes && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-900 mb-1">
                 Notes
               </label>
               <p className="text-gray-900 bg-gray-50 p-2 rounded">
@@ -181,21 +166,15 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           {/* Raw App Data */}
           <div>
-            <h4 className="font-medium text-gray-900 mb-2">Raw App Data</h4>
+            <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">Raw App Data</h3>
             <div className="bg-gray-50 p-4 rounded-lg">
               <pre className="text-sm text-gray-700 whitespace-pre-wrap">
                 {JSON.stringify(app, null, 2)}
               </pre>
             </div>
           </div>
-        </div>
-
-        {/* Sticky Footer */}
-        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end">
-          <Button title="Close" onClick={onClose} />
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

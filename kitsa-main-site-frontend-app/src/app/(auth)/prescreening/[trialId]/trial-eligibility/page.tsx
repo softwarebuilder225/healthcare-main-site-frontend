@@ -354,7 +354,7 @@ const TrialEligibilityPage = ({
   useEffect(() => {
     if (
       JSON.stringify(incriteriaList) ===
-        JSON.stringify(updatedInCriteriaList) &&
+      JSON.stringify(updatedInCriteriaList) &&
       JSON.stringify(excriteriaList) === JSON.stringify(updatedExCriteriaList)
     ) {
       setWeightChanged(false);
@@ -432,24 +432,24 @@ const TrialEligibilityPage = ({
 
   const breadcrumbLinks = preScreening
     ? [
-        { title: "My PreScreenings", to: "/prescreening" },
-        {
-          title: preScreening.trial_identifier,
-          to: `/prescreening/${trialId}/volunteers`,
-        },
-        {
-          title: "Trial Eligibility",
-        },
-      ]
+      { title: "My PreScreenings", to: "/prescreening" },
+      {
+        title: preScreening.trial_identifier,
+        to: `/prescreening/${trialId}/volunteers`,
+      },
+      {
+        title: "Trial Eligibility",
+      },
+    ]
     : [
-        {
-          title: "My PreScreenings",
-          to: "/prescreening",
-        },
-        {
-          title: "Trial Eligibility",
-        },
-      ];
+      {
+        title: "My PreScreenings",
+        to: "/prescreening",
+      },
+      {
+        title: "Trial Eligibility",
+      },
+    ];
 
   // Show single loading state
   if (isLoading) {
@@ -477,13 +477,15 @@ const TrialEligibilityPage = ({
           heading={
             preScreening
               ? `${preScreening.trial_identifier}: Trial Eligibility`
-              : `Trial Eligibility`
+              : "Trial Eligibility"
           }
           links={breadcrumbLinks}
         />
-        <div className="w-full space-y-6">
-          {/* QueryBuilder section */}
-          <div className="space-y-4">
+        <div className="space-y-6">
+
+          {/* Query Builder card */}
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <h2 className="text-base font-semibold text-gray-900 mb-4">Local Query Builder</h2>
             <QueryBuilder
               tableDefinitions={tableDefinitions}
               queryData={queryData}
@@ -494,164 +496,136 @@ const TrialEligibilityPage = ({
             />
           </div>
 
-          {/* Criteria sections */}
-          <div className="space-y-4">
-            {/* Tabs + Save Weights Button */}
-            <div className="flex items-center justify-between border-b border-gray-200">
+          {/* Criteria card */}
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+            {/* Tab bar */}
+            <div className="flex items-center justify-between border-b border-gray-200 px-6">
               <div className="flex">
-                {["Inclusion Criteria", "Exclusion Criteria"].map(
-                  (label, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveTab(idx)}
-                      className={`px-5 py-2 text-sm font-medium transition-colors focus:outline-none ${
-                        activeTab === idx
-                          ? "border-b-2 border-blue-600 text-blue-600"
-                          : "text-gray-500 hover:text-gray-700"
+                {["Inclusion Criteria", "Exclusion Criteria"].map((label, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActiveTab(idx)}
+                    className={`px-5 py-4 text-sm font-medium transition-colors focus:outline-none ${activeTab === idx
+                        ? "border-b-2 border-blue-600 text-blue-600"
+                        : "text-gray-500 hover:text-gray-700"
                       }`}
+                  >
+                    {label}
+                    <span
+                      className={`ml-2 px-2 py-0.5 rounded-full text-xs font-medium ${activeTab === idx
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-gray-100 text-gray-500"
+                        }`}
                     >
-                      {label}
-                    </button>
-                  )
-                )}
+                      {idx === 0 ? updatedInCriteriaList.length : updatedExCriteriaList.length}
+                    </span>
+                  </button>
+                ))}
               </div>
               <Button
-                variant="primary"
+                variant="secondary"
                 title="Save Weights"
                 onClick={handleClickSaveWeights}
                 disabled={!weightChanged}
-              >
-                Save Weights
-              </Button>
+                className="rounded-full px-5"
+              />
             </div>
 
-            {/* Header Row */}
-            <div className="flex gap-4 p-4 bg-gray-50 border-t border-b border-gray-200">
-              <div className="w-[160px] shrink-0">
-                <h4 className="text-sm font-medium text-gray-900">Weights</h4>
-              </div>
-              <div className="flex-1">
-                <h4 className="text-sm font-medium text-gray-900">
-                  Criteria Text
-                </h4>
-              </div>
-              <div className="w-[60px] shrink-0">
-                <h4 className="text-sm font-medium text-gray-900">
-                  Query Mapping Relation
-                </h4>
-              </div>
-              <div className="flex-[2]">
-                <h4 className="text-sm font-medium text-gray-900 text-center">
-                  Queries
-                </h4>
-              </div>
+            {/* Column headers */}
+            <div className="flex gap-4 px-6 py-3 bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <div className="w-[160px] shrink-0">Weights</div>
+              <div className="flex-1">Criteria Text</div>
+              <div className="w-[60px] shrink-0 text-center">Map</div>
+              <div className="flex-[2] text-center">Queries</div>
             </div>
 
-            {/* Inclusion Criteria Tab */}
+            {/* Inclusion tab */}
             <TabPanel value={activeTab} index={0}>
-              <div className="space-y-2">
-                {updatedInCriteriaList?.map((criteria, index) => (
-                  <MainCard key={index} className="p-4">
-                    <div className="flex gap-4">
+              <div className="divide-y divide-gray-100">
+                {updatedInCriteriaList.length === 0 ? (
+                  <p className="px-6 py-10 text-center text-sm text-gray-400">No inclusion criteria found.</p>
+                ) : (
+                  updatedInCriteriaList.map((criteria, index) => (
+                    <div key={index} className="flex gap-4 px-6 py-4 hover:bg-gray-50 transition-colors">
                       <div className="w-[160px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
                           onChange={(newWeight) =>
-                            handleInclusionWeightChange(
-                              newWeight,
-                              criteria?.criteria_id
-                            )
+                            handleInclusionWeightChange(newWeight, criteria.criteria_id)
                           }
                         />
                       </div>
-
                       <div className="flex-1">
-                        <p className="text-sm text-gray-700 pr-5">
-                          {criteria?.criteria_text}
-                        </p>
+                        <p className="text-sm text-gray-700 leading-relaxed">{criteria.criteria_text}</p>
                       </div>
-
-                      <div className="w-[60px] shrink-0">
-                        <p className="text-sm text-gray-700 text-center">
-                          {criteria?.query_map}
-                        </p>
+                      <div className="w-[60px] shrink-0 flex justify-center pt-0.5">
+                        <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                          {criteria.query_map}
+                        </span>
                       </div>
-
-                      <div className="flex-[2]">
-                        <div className="space-y-2">
-                          {criteria?.queries.map((query, idx) => (
-                            <div key={idx}>
-                              <p className="text-sm text-gray-700">
-                                {query.query_display_id && (
-                                  <span className="font-semibold">
-                                    {query.query_display_id}.
-                                  </span>
-                                )}{" "}
-                                {query.query_text}
-                              </p>
-                              {idx < criteria.queries.length - 1 && (
-                                <hr className="my-2 border-gray-200" />
+                      <div className="flex-[2] space-y-2">
+                        {criteria.queries.map((query, idx) => (
+                          <div key={idx}>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                              {query.query_display_id && (
+                                <span className="font-semibold text-blue-600 mr-1">{query.query_display_id}.</span>
                               )}
-                            </div>
-                          ))}
-                        </div>
+                              {query.query_text}
+                            </p>
+                            {idx < criteria.queries.length - 1 && (
+                              <hr className="mt-2 border-gray-200" />
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  </MainCard>
-                ))}
+                  ))
+                )}
               </div>
             </TabPanel>
 
-            {/* Exclusion Criteria Tab */}
+            {/* Exclusion tab */}
             <TabPanel value={activeTab} index={1}>
-              <div className="space-y-2">
-                {updatedExCriteriaList?.map((criteria, index) => (
-                  <MainCard key={index} className="p-4">
-                    <div className="flex gap-4">
+              <div className="divide-y divide-gray-100">
+                {updatedExCriteriaList.length === 0 ? (
+                  <p className="px-6 py-10 text-center text-sm text-gray-400">No exclusion criteria found.</p>
+                ) : (
+                  updatedExCriteriaList.map((criteria, index) => (
+                    <div key={index} className="flex gap-4 px-6 py-4 hover:bg-gray-50 transition-colors">
                       <div className="w-[160px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
                           onChange={(newWeight) =>
-                            handleExclusionWeightChange(
-                              newWeight,
-                              criteria?.criteria_id
-                            )
+                            handleExclusionWeightChange(newWeight, criteria.criteria_id)
                           }
                         />
                       </div>
-
                       <div className="flex-1">
-                        <p className="text-sm text-gray-700 pr-5">
-                          {criteria?.criteria_text}
-                        </p>
+                        <p className="text-sm text-gray-700 leading-relaxed">{criteria.criteria_text}</p>
                       </div>
-
-                      <div className="w-[60px] shrink-0">
-                        <p className="text-sm text-gray-700 text-center">
-                          {criteria?.query_map}
-                        </p>
+                      <div className="w-[60px] shrink-0 flex justify-center pt-0.5">
+                        <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                          {criteria.query_map}
+                        </span>
                       </div>
-
-                      <div className="flex-[2]">
-                        <div className="space-y-2">
-                          {criteria?.queries.map((query, idx) => (
-                            <div key={idx}>
-                              <p className="text-sm text-gray-700">
-                                <span className="font-semibold">
-                                  {query.query_display_id}
-                                </span>
-                                . {query.query_text}
-                              </p>
-                              {idx < criteria.queries.length - 1 && (
-                                <hr className="my-2 border-gray-200" />
+                      <div className="flex-[2] space-y-2">
+                        {criteria.queries.map((query, idx) => (
+                          <div key={idx}>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                              {query.query_display_id && (
+                                <span className="font-semibold text-blue-600 mr-1">{query.query_display_id}.</span>
                               )}
-                            </div>
-                          ))}
-                        </div>
+                              {query.query_text}
+                            </p>
+                            {idx < criteria.queries.length - 1 && (
+                              <hr className="mt-2 border-gray-200" />
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  </MainCard>
-                ))}
+                  ))
+                )}
               </div>
             </TabPanel>
           </div>

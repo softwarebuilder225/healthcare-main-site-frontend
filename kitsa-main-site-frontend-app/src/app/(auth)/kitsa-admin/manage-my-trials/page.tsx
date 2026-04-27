@@ -87,6 +87,7 @@ export default function ManageMyTrialsPage() {
         accessor: "phase",
         renderCell: (row: any) => row.phase || "—",
         sortable: true,
+        width: "180px",
       },
       {
         label: "Conditions",
