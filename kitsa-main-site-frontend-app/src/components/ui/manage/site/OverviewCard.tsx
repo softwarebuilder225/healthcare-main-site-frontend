@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { EditOutlined } from "@ant-design/icons";
-import { LayoutList } from "lucide-react";
+import { Icon } from "@iconify/react";
 
 interface AssociatedOrganization {
   org_id: number;
@@ -64,14 +64,10 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
         <div className="flex items-center gap-2">
-          {/* <h3 className="flex text-base font-medium text-[#133882] hover:text-[#0056D2] items-center hover:cursor-pointer">
-            <LayoutList className="mr-2 w-3.5 h-3.5 flex-shrink-0" />
-            {title}
-          </h3> */}
           <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-            <LayoutList className="w-4 h-4 text-blue-500" />
+            <Icon icon="tabler:layout-list" className="w-4 h-4" />
           </div>
           <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>
         </div>

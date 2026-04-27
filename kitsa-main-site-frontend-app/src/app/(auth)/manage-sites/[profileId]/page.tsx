@@ -1468,7 +1468,7 @@ export default function SiteManagePage() {
         boxShadow={true}
         rounded="rounded-lg"
       >
-        <div className="px-6 pt-5 pb-3 flex items-center gap-2 border-b border-gray-100">
+        <div className="px-6 pt-4 pb-3 flex items-center gap-2 border-b border-gray-100">
           <div className="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
             <Icon icon="tabler:map-pin" className="w-4 h-4 text-green-600" />
           </div>
@@ -1559,10 +1559,10 @@ export default function SiteManagePage() {
             boxShadow={true}
             rounded="rounded-lg"
           >
-            <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+            <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-                  <Icon icon="tabler:users" className="w-4 h-4 text-blue-500" />
+                  <Icon icon="tabler:users" className="w-4 h-4" />
                 </div>
                 <h2 className="text-[14px] font-semibold text-gray-800">Key Contacts</h2>
               </div>
@@ -1705,7 +1705,7 @@ export default function SiteManagePage() {
             boxShadow={true}
             rounded="rounded-lg"
           >
-            <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+            <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center flex-shrink-0">
                   <Icon icon="tabler:lock" className="w-4 h-4 text-purple-600" />

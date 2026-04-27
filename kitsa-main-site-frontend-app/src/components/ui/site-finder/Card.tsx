@@ -6,7 +6,7 @@ interface CardProps {
   className?: string;
   title: string;
   onClick?: () => void;
-  icon?: string;
+  icon?: React.ReactNode;
 }
 
 const Card: React.FC<CardProps> = ({
@@ -17,7 +17,7 @@ const Card: React.FC<CardProps> = ({
   icon,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 pb-4 pt-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
+    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -29,7 +29,7 @@ const Card: React.FC<CardProps> = ({
       <div className="px-4 pt-4 pb-3 flex items-center border-b border-gray-100">
         {icon && (
           <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 mr-2">
-            <Image src={icon} width={16} height={16} alt={title} />
+            {icon}
           </div>
         )}
         <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>

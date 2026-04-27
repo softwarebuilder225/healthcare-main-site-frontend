@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -578,7 +579,7 @@ export default function SiteViewPage() {
             <Card
               className="mt-4"
               title="Conditions"
-              icon="/images/Sites/conditions.svg"
+              icon={<Image src="/images/Sites/conditions.svg" width={16} height={16} alt="Conditions" />}
             >
               <div className="flex flex-wrap gap-2">
                 <ChipItems items={formattedConditions} size="medium" />
@@ -591,7 +592,7 @@ export default function SiteViewPage() {
             <Card
               className="mt-4"
               title="Sponsors"
-              icon="/images/Sites/sponsors.svg"
+              icon={<Image src="/images/Sites/sponsors.svg" width={16} height={16} alt="Sponsors" />}
             >
               <div className="flex flex-wrap gap-2">
                 <ChipItems items={formattedSponsors} size="medium" />
@@ -603,7 +604,7 @@ export default function SiteViewPage() {
           <TeamCard
             title="Team & Expertise"
             className="mt-4"
-            icon="/images/Sites/team.svg"
+            icon={<Icon icon="tabler:users-group" className="w-4 h-4" />}
             qaData={qaData}
           />
 
@@ -611,7 +612,7 @@ export default function SiteViewPage() {
           <CapabilitiesCard
             title="Capabilities & Experience"
             className="mt-4"
-            icon="/images/Sites/capabilities.svg"
+            icon={<Icon icon="tabler:bolt" className="w-4 h-4" />}
             qaData={qaData}
           />
 
@@ -619,7 +620,7 @@ export default function SiteViewPage() {
           <InfrastructureCard
             title="Infrastructure"
             className="mt-4"
-            icon="/images/Sites/infrastructure.svg"
+            icon={<Icon icon="tabler:building-factory-2" className="w-4 h-4" />}
             qaData={qaData}
           />
 
@@ -627,7 +628,7 @@ export default function SiteViewPage() {
           <AboutCard
             title="About"
             className="mt-4"
-            icon="/images/Sites/overview.svg"
+            icon={<Icon icon="tabler:info-circle" className="w-4 h-4" />}
             qaData={qaData}
           />
         </div>
