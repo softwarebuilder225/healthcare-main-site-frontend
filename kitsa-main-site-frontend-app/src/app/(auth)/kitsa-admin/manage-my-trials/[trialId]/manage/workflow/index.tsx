@@ -9,13 +9,12 @@ import {
   PlusOutlined,
   SearchOutlined,
   LoadingOutlined,
-  TeamOutlined,
   DownOutlined,
 } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { showSuccessToast } from "@/components/ui/Toast";
 import Table from "@/components/ui/table/Table";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
@@ -28,7 +27,9 @@ import {
   adminListTeams,
 } from "@/app/api/kitsa-admin/manage/my-trials";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
-import type { OrgWithUsers, OrgUser, ApiTeam, ApiTeamMember } from "@/types/my-trial-manage";
+import type { OrgWithUsers, OrgUser, ApiTeam } from "@/types/my-trial-manage";
+import { AddBulkUserModal } from "./AddBulkUserModal";
+import { RemoveBulkUserModal } from "./RemoveBulkUserModal";
 
 // ─── Local types ──────────────────────────────────────────────────────────────
 
@@ -37,6 +38,7 @@ type WorkflowAssignee = {
   org_id: number;
   name: string;
   org_name?: string;
+  email?: string;
 };
 
 type WorkflowRow = {
@@ -62,181 +64,10 @@ function buildSectionPath(s: {
 
 // ─── Raw filter hierarchy types ───────────────────────────────────────────────
 
-type RawModule      = { id: number; name: string };
+type RawModule = { id: number; name: string };
 type RawDeliverable = { id: number; module_id: number; name: string };
-type RawSection     = { id: number; module_id: number; deliverable_id: number; name: string };
-type RawStage       = { id: number; module_id: number; deliverable_id: number; section_id: number; name: string };
-
-// ─── BulkAddDropdown ─────────────────────────────────────────────────────────
-
-type BulkAddDropdownProps = {
-  teams: ApiTeam[];
-  isBulkLoading: boolean;
-  onSelectUser: (user: OrgUser) => void;
-  onSelectTeam: (team: ApiTeam) => void;
-};
-
-function BulkAddDropdown({ teams, isBulkLoading, onSelectUser, onSelectTeam }: BulkAddDropdownProps) {
-  const [search, setSearch] = useState("");
-  const [orgUsers, setOrgUsers] = useState<OrgUser[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [page, setPage] = useState(0);
-  const [hasNext, setHasNext] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-
-  const loadUsers = useCallback(
-    async (pageNum: number, append: boolean, keyword: string) => {
-      if (append) setIsLoadingMore(true);
-      else setIsLoading(true);
-      try {
-        const params: any = { page: pageNum, limit: 10, kitsa_admin: true };
-        if (keyword.trim()) params.name = keyword.trim();
-        const res = await getOrgUsers(params);
-        const data = res?.data as {
-          organizations?: OrgWithUsers[];
-          pagination?: { has_next: boolean };
-        };
-        const orgs = Array.isArray(data?.organizations) ? data.organizations : [];
-        const entries: OrgUser[] = [];
-        for (const org of orgs) {
-          if (org.org_id === "no_org") continue;
-          const orgId =
-            typeof org.org_id === "number" ? org.org_id : Number(org.org_id);
-          if (!orgId) continue;
-          for (const user of org.users || []) {
-            entries.push({
-              user_id: user.user_id,
-              org_id: orgId,
-              org_name: org.name,
-              name: user.name,
-              full_name: user.full_name,
-              email: user.email,
-            });
-          }
-        }
-        const seen = new Set<string>();
-        const deduped = entries.filter((e) => {
-          const k = `${e.user_id}:${e.org_id}`;
-          if (seen.has(k)) return false;
-          seen.add(k);
-          return true;
-        });
-        setOrgUsers((prev) => (append ? [...prev, ...deduped] : deduped));
-        setHasNext(Boolean(data?.pagination?.has_next));
-        setPage(pageNum);
-      } catch (err) {
-        console.error("Failed to load users", err);
-      } finally {
-        if (append) setIsLoadingMore(false);
-        else setIsLoading(false);
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    const handle = setTimeout(() => loadUsers(0, false, search), 300);
-    return () => clearTimeout(handle);
-  }, [search, loadUsers]);
-
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    if (isLoading || isLoadingMore || !hasNext) return;
-    const t = e.currentTarget;
-    if (t.scrollTop + t.clientHeight >= t.scrollHeight - 8) {
-      loadUsers(page + 1, true, search);
-    }
-  };
-
-  return (
-    <div className="w-72 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden">
-      {/* USERS */}
-      <div className="border-b border-gray-100">
-        <div className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-          Users
-        </div>
-        <div className="px-3 pb-2">
-          <TextField
-            placeholder="Search users..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            variant="primary"
-            className="w-full"
-            icon={<SearchOutlined />}
-          />
-        </div>
-        <div className="max-h-44 overflow-y-auto" onScroll={handleScroll}>
-          {isLoading ? (
-            <div className="flex justify-center py-4">
-              <Spin size="small" />
-            </div>
-          ) : orgUsers.length === 0 ? (
-            <div className="px-4 py-3 text-xs text-gray-400">
-              {search ? "No users found." : "Type to search users."}
-            </div>
-          ) : (
-            <>
-              {orgUsers.map((user) => (
-                <button
-                  key={`${user.user_id}:${user.org_id}`}
-                  type="button"
-                  disabled={isBulkLoading}
-                  onClick={() => onSelectUser(user)}
-                  className="flex w-full items-start gap-2 px-4 py-2 text-left text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                >
-                  <UserOutlined className="mt-0.5 text-gray-400 flex-shrink-0" />
-                  <span className="flex flex-col min-w-0">
-                    <span className="truncate">
-                      {user.name || user.full_name || `User ${user.user_id}`}
-                      {user.email ? (
-                        <span className="text-gray-400"> ({user.email})</span>
-                      ) : null}
-                    </span>
-                    {user.org_name ? (
-                      <span className="text-[10px] text-gray-400 truncate">
-                        {user.org_name}
-                      </span>
-                    ) : null}
-                  </span>
-                </button>
-              ))}
-              {isLoadingMore && (
-                <div className="flex justify-center py-2">
-                  <Spin size="small" />
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* TEAMS */}
-      {teams.length > 0 && (
-        <div className="pb-1">
-          <div className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-            Teams
-          </div>
-          {teams.map((team) => (
-            <button
-              key={team.id}
-              type="button"
-              disabled={isBulkLoading || team.members.length === 0}
-              onClick={() => onSelectTeam(team)}
-              className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-            >
-              <TeamOutlined className="text-gray-400 flex-shrink-0" />
-              <span className="flex flex-col min-w-0">
-                <span className="font-medium truncate">{team.name}</span>
-                <span className="text-[10px] text-gray-400">
-                  {team.members.length} member{team.members.length !== 1 ? "s" : ""}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+type RawSection = { id: number; module_id: number; deliverable_id: number; name: string };
+type RawStage = { id: number; module_id: number; deliverable_id: number; section_id: number; name: string };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -248,13 +79,13 @@ export default function WorkflowTab() {
   const [rows, setRows] = useState<WorkflowRow[]>([]);
   const [filteredData, setFilteredData] = useState<WorkflowRow[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [teams, setTeams] = useState<ApiTeam[]>([]);
+  const [orgUsers, setOrgUsers] = useState<OrgUser[]>([]);
 
   // ── Raw filter hierarchy (from workflow_stages_dashboard filter values) ───
-  const [rawModules,      setRawModules]      = useState<RawModule[]>([]);
+  const [rawModules, setRawModules] = useState<RawModule[]>([]);
   const [rawDeliverables, setRawDeliverables] = useState<RawDeliverable[]>([]);
-  const [rawSections,     setRawSections]     = useState<RawSection[]>([]);
-  const [rawStages,       setRawStages]       = useState<RawStage[]>([]);
+  const [rawSections, setRawSections] = useState<RawSection[]>([]);
+  const [rawStages, setRawStages] = useState<RawStage[]>([]);
 
   // ── Per-row "Add" dropdown state ──────────────────────────────────────────
   const [activeRowStageId, setActiveRowStageId] = useState<number | null>(null);
@@ -272,18 +103,19 @@ export default function WorkflowTab() {
 
   // ── Bulk action state ─────────────────────────────────────────────────────
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
-  const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
-  const [isBulkRemoveOpen, setIsBulkRemoveOpen] = useState(false);
-  const [isBulkLoading, setIsBulkLoading] = useState(false);
-  const [bulkLoadingId, setBulkLoadingId] = useState<string | null>(null);
+  const [isRemoveUsersDropdownOpen, setIsRemoveUsersDropdownOpen] = useState(false);
+  const [isAddUsersModalOpen, setIsAddUsersModalOpen] = useState(false);
+  const [isRemoveUsersModalOpen, setIsRemoveUsersModalOpen] = useState(false);
+  const [addUsersLoading, setAddUsersLoading] = useState(false);
+  const [removeUsersLoading, setRemoveUsersLoading] = useState(false);
   const bulkContainerRef = useRef<HTMLDivElement | null>(null);
 
   // ── Filters ───────────────────────────────────────────────────────────────
   const [filters, setFilters] = useState<FilterField[]>([
-    { key: "module",      label: "Module",      chipLabel: "Module",      type: "select" as const, value: "", options: [] },
+    { key: "module", label: "Module", chipLabel: "Module", type: "select" as const, value: "", options: [] },
     { key: "deliverable", label: "Deliverable", chipLabel: "Deliverable", type: "select" as const, value: "", options: [] },
-    { key: "section",     label: "Section",     chipLabel: "Section",     type: "select" as const, value: "", options: [] },
-    { key: "stage",       label: "Stage",       chipLabel: "Stage",       type: "select" as const, value: "", options: [] },
+    { key: "section", label: "Section", chipLabel: "Section", type: "select" as const, value: "", options: [] },
+    { key: "stage", label: "Stage", chipLabel: "Stage", type: "select" as const, value: "", options: [] },
   ]);
 
   const [pagination, setPagination] = useState({
@@ -301,6 +133,14 @@ export default function WorkflowTab() {
     [selectedRows]
   );
 
+  const selectedRowObjects = useMemo(
+    () =>
+      (filteredData.length > 0 ? filteredData : rows).filter(
+        (row) => selectedRows[row.id]
+      ),
+    [filteredData, rows, selectedRows]
+  );
+
   const availableAssignees = useMemo(() => {
     if (!activeRowStageId) return [];
     const row = rows.find((r) => r.stageId === activeRowStageId);
@@ -312,10 +152,10 @@ export default function WorkflowTab() {
   // ── Fetch stages (server-side filtered) ──────────────────────────────────
 
   const fetchStages = useCallback(async (filterIds?: {
-    module_ids?:      number[];
+    module_ids?: number[];
     deliverable_ids?: number[];
-    section_ids?:     number[];
-    stage_ids?:       number[];
+    section_ids?: number[];
+    stage_ids?: number[];
   }) => {
     if (!trialId) return;
     setIsLoading(true);
@@ -324,23 +164,24 @@ export default function WorkflowTab() {
       const stages: any[] = Array.isArray(stagesData?.stages)
         ? stagesData.stages
         : Array.isArray(stagesData)
-        ? stagesData
-        : [];
+          ? stagesData
+          : [];
 
       const newRows: WorkflowRow[] = stages.map((s) => ({
-        id:              s.stage_id,
-        stageId:         s.stage_id,
-        sectionPath:     buildSectionPath(s),
-        stage:           s.stage_name,
-        assigned:        (s.assigned_members ?? []).map((m: any) => ({
-          user_id:  m.user_id,
-          org_id:   m.org_id,
-          name:     m.name || m.full_name || `User ${m.user_id}`,
+        id: s.stage_id,
+        stageId: s.stage_id,
+        sectionPath: buildSectionPath(s),
+        stage: s.stage_name,
+        assigned: (s.assigned_members ?? []).map((m: any) => ({
+          user_id: m.user_id,
+          org_id: m.org_id,
+          name: m.name || m.full_name || `User ${m.user_id}`,
           org_name: m.org_name,
+          email: m.email,
         })),
-        moduleName:      s.module_name      || "",
+        moduleName: s.module_name || "",
         deliverableName: s.deliverable_name || "",
-        sectionName:     s.section_name     || "",
+        sectionName: s.section_name || "",
       }));
 
       setRows(newRows);
@@ -362,17 +203,16 @@ export default function WorkflowTab() {
         trial_id: trialId,
       });
 
-      const modules:      RawModule[]      = data?.modules      ?? [];
+      const modules: RawModule[] = data?.modules ?? [];
       const deliverables: RawDeliverable[] = data?.deliverables ?? [];
-      const sections:     RawSection[]     = data?.sections     ?? [];
-      const stages:       RawStage[]       = data?.stages       ?? [];
+      const sections: RawSection[] = data?.sections ?? [];
+      const stages: RawStage[] = data?.stages ?? [];
 
       setRawModules(modules);
       setRawDeliverables(deliverables);
       setRawSections(sections);
       setRawStages(stages);
 
-      // Populate filter options (full lists — no cascading yet)
       setFilters((prev) =>
         prev.map((f) => {
           switch (f.key) {
@@ -394,58 +234,75 @@ export default function WorkflowTab() {
     }
   }, [trialId]);
 
+  // ── Fetch users for bulk Add Users modal (via adminListTeams members) ───────
+
+  const fetchOrgUsers = useCallback(async () => {
+    if (!trialId) return;
+    try {
+      const teamsData = await adminListTeams(trialId, true).catch(() => null);
+      if (!teamsData) return;
+
+      const teamsList: ApiTeam[] = Array.isArray(teamsData?.teams)
+        ? teamsData.teams
+        : Array.isArray(teamsData)
+          ? teamsData
+          : [];
+
+      const seen = new Set<string>();
+      const users: OrgUser[] = [];
+
+      for (const team of teamsList) {
+        for (const member of team.members || []) {
+          const k = `${member.user_id}:${member.org_id}`;
+          if (!seen.has(k)) {
+            seen.add(k);
+            users.push({
+              user_id: member.user_id,
+              org_id: member.org_id,
+              org_name: member.org_name,
+              name: member.name || member.full_name || `User ${member.user_id}`,
+              full_name: member.full_name,
+              email: member.email || "",
+            });
+          }
+        }
+      }
+
+      setOrgUsers(users);
+    } catch (err) {
+      console.error("Failed to load team users", err);
+    }
+  }, [trialId]);
+
   // ── Load all initial data ─────────────────────────────────────────────────
 
   const loadData = useCallback(async () => {
     if (!trialId) return;
     try {
-      const [, teamsData] = await Promise.all([
-        Promise.all([fetchStages(), fetchFilterValues()]),
-        adminListTeams(trialId, true).catch(() => null),
-      ]);
-
-      if (teamsData) {
-        const teamsList = Array.isArray(teamsData?.teams)
-          ? teamsData.teams
-          : Array.isArray(teamsData)
-          ? teamsData
-          : [];
-        setTeams(
-          teamsList.map((t: any) => ({
-            id:          t.id ?? t.team_id,
-            name:        t.name,
-            description: t.description,
-            members:     Array.isArray(t.members) ? t.members : [],
-          }))
-        );
-      }
+      await Promise.all([fetchStages(), fetchFilterValues(), fetchOrgUsers()]);
     } catch (err: any) {
       console.error("Failed to load workflow data:", err);
     }
-  }, [trialId, fetchStages, fetchFilterValues]);
+  }, [trialId, fetchStages, fetchFilterValues, fetchOrgUsers]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  // ── Close bulk dropdowns on outside click ─────────────────────────────────
+  // ── Close remove-users dropdown on outside click ──────────────────────────
 
   useEffect(() => {
-    if (!isBulkAddOpen && !isBulkRemoveOpen) return;
+    if (!isRemoveUsersDropdownOpen) return;
     const handler = (e: MouseEvent) => {
       if (
         bulkContainerRef.current &&
         !bulkContainerRef.current.contains(e.target as Node)
       ) {
-        setIsBulkAddOpen(false);
-        setIsBulkRemoveOpen(false);
+        setIsRemoveUsersDropdownOpen(false);
       }
     };
     const keyHandler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsBulkAddOpen(false);
-        setIsBulkRemoveOpen(false);
-      }
+      if (e.key === "Escape") setIsRemoveUsersDropdownOpen(false);
     };
     document.addEventListener("mousedown", handler);
     document.addEventListener("keydown", keyHandler);
@@ -453,7 +310,7 @@ export default function WorkflowTab() {
       document.removeEventListener("mousedown", handler);
       document.removeEventListener("keydown", keyHandler);
     };
-  }, [isBulkAddOpen, isBulkRemoveOpen]);
+  }, [isRemoveUsersDropdownOpen]);
 
   // ── Per-row user loader ───────────────────────────────────────────────────
 
@@ -584,7 +441,7 @@ export default function WorkflowTab() {
         );
       setRows(updater);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to remove assignee");
+      console.error(err?.message || "Failed to remove assignee");
     } finally {
       setRemovingKeys((prev) => {
         const next = { ...prev };
@@ -606,6 +463,7 @@ export default function WorkflowTab() {
         org_id: user.org_id,
         name: user.name || user.full_name || `User ${user.user_id}`,
         org_name: user.org_name,
+        email: user.email,
       };
       const updater = (prev: WorkflowRow[]) =>
         prev.map((row) =>
@@ -616,7 +474,7 @@ export default function WorkflowTab() {
       setRows(updater);
       setActiveRowStageId(null);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to add assignee");
+      console.error(err?.message || "Failed to add assignee");
     } finally {
       setAddingKey(null);
     }
@@ -640,147 +498,87 @@ export default function WorkflowTab() {
 
   // ── Bulk handlers ─────────────────────────────────────────────────────────
 
-  const handleBulkAddUser = async (user: OrgUser) => {
+  const handleConfirmAddUsers = async (
+    members: { user_id: number; org_id: number }[]
+  ) => {
     if (selectedStageIds.length === 0) return;
-    setIsBulkAddOpen(false);
-    setIsBulkLoading(true);
-    setBulkLoadingId("bulk-add");
-    try {
-      await adminBulkAddWorkflowStageMembers({
-        trial_id: trialId,
-        stage_ids: selectedStageIds,
-        members: [{ user_id: user.user_id, org_id: user.org_id }],
-      });
-      const newAssignee: WorkflowAssignee = {
-        user_id: user.user_id,
-        org_id: user.org_id,
-        name: user.name || user.full_name || `User ${user.user_id}`,
-        org_name: user.org_name,
-      };
-      const updater = (prev: WorkflowRow[]) =>
-        prev.map((row) =>
-          selectedStageIds.includes(row.stageId)
-            ? {
-              ...row,
-              assigned: row.assigned.some(
-                (a) => a.user_id === user.user_id && a.org_id === user.org_id
-              )
-                ? row.assigned
-                : [...row.assigned, newAssignee],
-            }
-            : row
-        );
-      setRows(updater);
-      showSuccessToast(
-        `Added ${user.name || "user"} to ${selectedStageIds.length} stage(s)`
-      );
-      setSelectedRows({});
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to bulk add user");
-    } finally {
-      setIsBulkLoading(false);
-      setBulkLoadingId(null);
-    }
-  };
 
-  const handleBulkAddTeam = async (team: ApiTeam) => {
-    if (selectedStageIds.length === 0 || team.members.length === 0) return;
-    setIsBulkAddOpen(false);
-    setIsBulkLoading(true);
-    setBulkLoadingId("bulk-add");
+    setAddUsersLoading(true);
     try {
-      const members = (team.members as ApiTeamMember[]).map((m) => ({
-        user_id: m.user_id,
-        org_id: m.org_id,
-      }));
       await adminBulkAddWorkflowStageMembers({
         trial_id: trialId,
         stage_ids: selectedStageIds,
         members,
       });
       showSuccessToast(
-        `Added ${team.name} (${members.length} member${members.length !== 1 ? "s" : ""}) to ${selectedStageIds.length} stage(s)`
+        `Successfully added users to ${selectedStageIds.length} stage(s)`
       );
-      await loadData();
+      setIsAddUsersModalOpen(false);
       setSelectedRows({});
+
+      setAddUsersLoading(false);
+
+      setIsLoading(true);
+      await fetchStages(extractFilterIds(filters));
+      setIsLoading(false);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to bulk add team members");
+      throw new Error(err?.message || "Failed to add users to stages");
     } finally {
-      setIsBulkLoading(false);
-      setBulkLoadingId(null);
+      setAddUsersLoading(false);
     }
   };
 
-  const handleBulkRemoveAll = async () => {
+  const handleConfirmRemoveUsers = async (
+    members: { user_id: number; org_id: number }[]
+  ) => {
     if (selectedStageIds.length === 0) return;
-    setIsBulkRemoveOpen(false);
 
-    const lookupRows = filteredData.length > 0 ? filteredData : rows;
-    const selectedRowObjects = lookupRows.filter((row) => selectedRows[row.id]);
-    const membersMap = new Map<string, { user_id: number; org_id: number }>();
-    selectedRowObjects.forEach((row) =>
-      row.assigned.forEach((a) =>
-        membersMap.set(`${a.user_id}:${a.org_id}`, { user_id: a.user_id, org_id: a.org_id })
-      )
-    );
-    const members = Array.from(membersMap.values());
-
-    if (members.length === 0) {
-      showSuccessToast("No assignments to remove from selected stages");
-      return;
-    }
-
-    setIsBulkLoading(true);
-    setBulkLoadingId("bulk-remove");
+    setRemoveUsersLoading(true);
     try {
       await adminBulkRemoveWorkflowStageMembers({
         trial_id: trialId,
         stage_ids: selectedStageIds,
         members,
       });
-      const updater = (prev: WorkflowRow[]) =>
-        prev.map((row) =>
-          selectedStageIds.includes(row.stageId) ? { ...row, assigned: [] } : row
-        );
-      setRows(updater);
       showSuccessToast(
-        `Removed all assignments from ${selectedStageIds.length} stage(s)`
+        `Successfully removed users from ${selectedStageIds.length} stage(s)`
       );
+      setIsRemoveUsersModalOpen(false);
       setSelectedRows({});
+
+      setRemoveUsersLoading(false);
+
+      setIsLoading(true);
+      await fetchStages(extractFilterIds(filters));
+      setIsLoading(false);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to bulk remove assignments");
+      throw new Error(err?.message || "Failed to remove users from stages");
     } finally {
-      setIsBulkLoading(false);
-      setBulkLoadingId(null);
+      setRemoveUsersLoading(false);
     }
   };
 
   // ── Filter helpers ────────────────────────────────────────────────────────
 
-  /** Extract numeric IDs from the current filter values for a server-side request. */
   const extractFilterIds = (currentFilters: FilterField[]) => {
     const get = (key: string) => currentFilters.find((f) => f.key === key)?.value || "";
-    const moduleVal      = get("module");
+    const moduleVal = get("module");
     const deliverableVal = get("deliverable");
-    const sectionVal     = get("section");
-    const stageVal       = get("stage");
+    const sectionVal = get("section");
+    const stageVal = get("stage");
     return {
-      module_ids:      moduleVal      ? [Number(moduleVal)]      : undefined,
+      module_ids: moduleVal ? [Number(moduleVal)] : undefined,
       deliverable_ids: deliverableVal ? [Number(deliverableVal)] : undefined,
-      section_ids:     sectionVal     ? [Number(sectionVal)]     : undefined,
-      stage_ids:       stageVal       ? [Number(stageVal)]       : undefined,
+      section_ids: sectionVal ? [Number(sectionVal)] : undefined,
+      stage_ids: stageVal ? [Number(stageVal)] : undefined,
     };
   };
 
-  /**
-   * Recompute cascaded options for all four filters based on the current
-   * selection values and the raw hierarchy data.
-   */
   const withCascadedOptions = (
     currentFilters: FilterField[],
-    moduleVal:      string,
+    moduleVal: string,
     deliverableVal: string,
-    sectionVal:     string
+    sectionVal: string
   ): FilterField[] => {
     const delOpts = rawDeliverables
       .filter((d) => !moduleVal || d.module_id === Number(moduleVal))
@@ -788,7 +586,7 @@ export default function WorkflowTab() {
 
     const secOpts = rawSections
       .filter((s) => {
-        if (moduleVal      && s.module_id      !== Number(moduleVal))      return false;
+        if (moduleVal && s.module_id !== Number(moduleVal)) return false;
         if (deliverableVal && s.deliverable_id !== Number(deliverableVal)) return false;
         return true;
       })
@@ -796,20 +594,20 @@ export default function WorkflowTab() {
 
     const stgOpts = rawStages
       .filter((st) => {
-        if (moduleVal      && st.module_id      !== Number(moduleVal))      return false;
+        if (moduleVal && st.module_id !== Number(moduleVal)) return false;
         if (deliverableVal && st.deliverable_id !== Number(deliverableVal)) return false;
-        if (sectionVal     && st.section_id     !== Number(sectionVal))     return false;
+        if (sectionVal && st.section_id !== Number(sectionVal)) return false;
         return true;
       })
       .map((st) => ({ label: st.name, value: String(st.id) }));
 
     return currentFilters.map((f) => {
       switch (f.key) {
-        case "module":      return { ...f, options: rawModules.map((m)  => ({ label: m.name,  value: String(m.id)  })) };
+        case "module": return { ...f, options: rawModules.map((m) => ({ label: m.name, value: String(m.id) })) };
         case "deliverable": return { ...f, options: delOpts };
-        case "section":     return { ...f, options: secOpts };
-        case "stage":       return { ...f, options: stgOpts };
-        default:            return f;
+        case "section": return { ...f, options: secOpts };
+        case "stage": return { ...f, options: stgOpts };
+        default: return f;
       }
     });
   };
@@ -818,20 +616,19 @@ export default function WorkflowTab() {
 
   const handleFilterChange = (newFilters: FilterField[]) => {
     const prevGet = (key: string) => filters.find((f) => f.key === key)?.value || "";
-    const newGet  = (key: string) => newFilters.find((f) => f.key === key)?.value || "";
+    const newGet = (key: string) => newFilters.find((f) => f.key === key)?.value || "";
 
-    const prevModule      = prevGet("module");
+    const prevModule = prevGet("module");
     const prevDeliverable = prevGet("deliverable");
-    const prevSection     = prevGet("section");
+    const prevSection = prevGet("section");
 
-    const newModule      = newGet("module");
+    const newModule = newGet("module");
     const newDeliverable = newGet("deliverable");
-    const newSection     = newGet("section");
+    const newSection = newGet("section");
 
     let updated = [...newFilters];
 
     if (newModule !== prevModule) {
-      // Module changed → clear and recompute downstream
       updated = updated.map((f) => {
         if (f.key === "deliverable" || f.key === "section" || f.key === "stage")
           return { ...f, value: "" };
@@ -839,14 +636,12 @@ export default function WorkflowTab() {
       });
       updated = withCascadedOptions(updated, newModule, "", "");
     } else if (newDeliverable !== prevDeliverable) {
-      // Deliverable changed → clear and recompute section + stage
       updated = updated.map((f) => {
         if (f.key === "section" || f.key === "stage") return { ...f, value: "" };
         return f;
       });
       updated = withCascadedOptions(updated, newModule, newDeliverable, "");
     } else if (newSection !== prevSection) {
-      // Section changed → clear and recompute stage
       updated = updated.map((f) => {
         if (f.key === "stage") return { ...f, value: "" };
         return f;
@@ -870,9 +665,9 @@ export default function WorkflowTab() {
 
   const handleRemoveFilter = (key: string) => {
     const cleared = filters.map((f) => (f.key === key ? { ...f, value: "" } : f));
-    const moduleVal      = cleared.find((f) => f.key === "module")?.value      || "";
+    const moduleVal = cleared.find((f) => f.key === "module")?.value || "";
     const deliverableVal = cleared.find((f) => f.key === "deliverable")?.value || "";
-    const sectionVal     = cleared.find((f) => f.key === "section")?.value     || "";
+    const sectionVal = cleared.find((f) => f.key === "section")?.value || "";
     const updated = withCascadedOptions(cleared, moduleVal, deliverableVal, sectionVal);
     setFilters(updated);
     fetchStages(extractFilterIds(updated));
@@ -1044,9 +839,8 @@ export default function WorkflowTab() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   const hasSelection = selectedStageIds.length > 0;
+  const isBulkLoading = addUsersLoading || removeUsersLoading;
 
-  // Bulk-action split button — passed as headerActions so it renders inside
-  // the Table's own header row, visually identical to ActionButtons in site-curation.
   const bulkActionsNode = (
     <div
       ref={bulkContainerRef}
@@ -1059,15 +853,15 @@ export default function WorkflowTab() {
           </span>
         )}
 
-        {/* Split button: mirrors ActionButtons exactly */}
+        {/* Split button: primary action "Add Users", down arrow reveals "Remove Users" */}
         <div className="flex items-stretch">
           <Button
             variant="primary"
-            title="Bulk Add"
+            title="Add Users"
             disabled={!hasSelection || isBulkLoading}
             onClick={() => {
-              setIsBulkAddOpen((v) => !v);
-              setIsBulkRemoveOpen(false);
+              setIsRemoveUsersDropdownOpen(false);
+              setIsAddUsersModalOpen(true);
             }}
             norightborder={true}
           />
@@ -1075,10 +869,7 @@ export default function WorkflowTab() {
             variant="primary"
             title=""
             disabled={!hasSelection || isBulkLoading}
-            onClick={() => {
-              setIsBulkRemoveOpen((v) => !v);
-              setIsBulkAddOpen(false);
-            }}
+            onClick={() => setIsRemoveUsersDropdownOpen((v) => !v)}
             endIcon={
               isBulkLoading ? (
                 <Spin size="small" color="#007BFF" />
@@ -1093,28 +884,18 @@ export default function WorkflowTab() {
         </div>
       </div>
 
-      {/* Bulk Add dropdown — same absolute positioning as ActionButtons popover */}
-      {isBulkAddOpen && (
-        <div className="absolute top-10 right-0 z-40">
-          <BulkAddDropdown
-            teams={teams}
-            isBulkLoading={isBulkLoading}
-            onSelectUser={handleBulkAddUser}
-            onSelectTeam={handleBulkAddTeam}
-          />
-        </div>
-      )}
-
-      {/* Bulk Remove dropdown */}
-      {isBulkRemoveOpen && (
+      {/* Remove Users dropdown */}
+      {isRemoveUsersDropdownOpen && (
         <div className="absolute top-10 right-0 z-40 w-52 rounded-[10px] border border-gray-200 bg-white shadow-lg overflow-hidden">
           <button
             type="button"
-            disabled={isBulkLoading}
-            onClick={handleBulkRemoveAll}
-            className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={() => {
+              setIsRemoveUsersDropdownOpen(false);
+              setIsRemoveUsersModalOpen(true);
+            }}
+            className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
           >
-            Remove All Assignments
+            Remove Users
           </button>
         </div>
       )}
@@ -1139,6 +920,21 @@ export default function WorkflowTab() {
         onRowSelectionChange={handleRowSelectionChange}
         onFilteredDataChange={setFilteredData}
         headerActions={bulkActionsNode}
+      />
+
+      <AddBulkUserModal
+        isOpen={isAddUsersModalOpen}
+        onClose={() => setIsAddUsersModalOpen(false)}
+        onConfirm={handleConfirmAddUsers}
+        loading={addUsersLoading}
+      />
+
+      <RemoveBulkUserModal
+        isOpen={isRemoveUsersModalOpen}
+        onClose={() => setIsRemoveUsersModalOpen(false)}
+        onConfirm={handleConfirmRemoveUsers}
+        selectedRows={selectedRowObjects}
+        loading={removeUsersLoading}
       />
     </div>
   );
