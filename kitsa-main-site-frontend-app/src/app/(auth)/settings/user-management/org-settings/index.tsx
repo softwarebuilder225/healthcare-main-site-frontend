@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Building2 } from "lucide-react";
 
 import Table from "@/components/ui/table/Table";
 import { OrganizationData } from "@/types/org";
@@ -229,28 +230,29 @@ export default function OrganizationManagementSection({
   };
 
   return (
-    <div className="flex-1 min-h-0">
-      <div>
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg font-medium text-[#262626]">
-            Organization Settings
-          </h2>
+    <div className="flex flex-col rounded-xl bg-white border border-[#DDDDDD] shadow-md overflow-hidden">
+      {/* Card header */}
+      <div className="px-6 pt-5 pb-4 flex items-center gap-2 border-b border-gray-100">
+        <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+          <Building2 className="h-4 w-4 text-blue-500" />
         </div>
+        <h2 className="text-[14px] font-semibold text-gray-800">Organization Settings</h2>
+      </div>
 
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"organization-management-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            filters={[]}
-            onFilterChange={() => {}}
-            onApplyFilters={() => {}}
-            onResetFilters={() => {}}
-            onRemoveFilter={() => {}}
-            isBasicTable={true}
-          />
-        </div>
+      {/* Card body */}
+      <div className="p-6">
+        <Table
+          id={"organization-management-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          filters={[]}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
+          isBasicTable={true}
+        />
       </div>
     </div>
   );
