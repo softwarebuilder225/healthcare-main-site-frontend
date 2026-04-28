@@ -31,6 +31,7 @@ import {
   updateOrgUserProfile,
 } from "@/app/api/organization";
 import { USER_ROLE_TYPES } from "@/constants";
+import { Users } from "lucide-react";
 
 export default function UserManagementSection({
   activeOrganization,
@@ -668,15 +669,18 @@ export default function UserManagementSection({
   }
 
   return (
-    <div className="flex-1 min-h-0">
-      <div>
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg font-medium text-[#262626]">
-            Organization Users
-          </h2>
+    <div>
+      <div className="flex flex-col rounded-xl bg-white border border-[#DDDDDD] shadow-md overflow-hidden">
+        {/* Card header */}
+        <div className="px-6 pt-5 pb-4 flex items-center gap-2 border-b border-gray-100">
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+            <Users className="h-4 w-4 text-blue-500" />
+          </div>
+          <h2 className="text-[14px] font-semibold text-gray-800">Organization Users</h2>
         </div>
 
-        <div className="flex-1 min-h-0">
+        {/* Card body */}
+        <div className="p-6">
           <Table
             id={"user-management-table"}
             columns={columns}

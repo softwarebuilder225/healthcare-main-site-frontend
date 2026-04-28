@@ -179,7 +179,7 @@ export default function QASectionModal({
         return (
           <div
             key={question_id}
-            className="mb-4 w-full md:w-full lg:w-1/3 pr-2"
+            className="col-span-1"
           >
             <TextField
               label={label}
@@ -200,7 +200,7 @@ export default function QASectionModal({
 
       case "textarea":
         return (
-          <div key={question_id} className="mb-4 w-full">
+          <div key={question_id} className="col-span-3">
             <TextField
               label={label}
               multiple={true}
@@ -217,7 +217,7 @@ export default function QASectionModal({
 
       case "boolean":
         return (
-          <div key={question_id} className="mb-4 w-full">
+          <div key={question_id} className="col-span-3">
             <Checkbox
               label={label}
               checked={value || false}
@@ -275,7 +275,7 @@ export default function QASectionModal({
         });
 
         return (
-          <div key={question_id} className="mb-4 w-full">
+          <div key={question_id} className="col-span-3">
             <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <Autocomplete
               isMulti={true}
@@ -460,7 +460,7 @@ export default function QASectionModal({
         );
 
         return (
-          <div key={question_id} className="mb-4 w-full">
+          <div key={question_id} className="col-span-3">
             <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <div className="flex gap-3 flex-col xl:flex-row">
               <div className="flex-1">
@@ -501,7 +501,7 @@ export default function QASectionModal({
 
       case "richtext":
         return (
-          <div key={question_id} className="mb-4 w-full">
+          <div key={question_id} className="col-span-3">
             <label className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
             <TiptapEditor
               value={value || ""}
@@ -518,7 +518,7 @@ export default function QASectionModal({
 
       default:
         return (
-          <div key={question_id} className="mb-4 w-full">
+          <div key={question_id} className="col-span-3">
             <TextField
               label={label}
               type="text"
@@ -574,7 +574,7 @@ export default function QASectionModal({
         </div>
       }
     >
-      <div className="lg:flex lg:flex-wrap">
+      <div className="grid grid-cols-3 gap-x-4 gap-y-5">
         {questions
           .filter(
             (question: any) =>

@@ -1,6 +1,7 @@
 import React, { ReactNode } from "react";
 import Image from "next/image";
 import { EditOutlined } from "@ant-design/icons";
+import { Zap } from "lucide-react";
 
 import ChipItems from "@/components/ui/ChipItems";
 
@@ -15,6 +16,14 @@ interface CapabilitiesCardProps {
   showEditIcon?: boolean;
 }
 
+const SectionLabel = ({ text }: { text: string }) => (
+  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+    {text}
+  </p>
+);
+
+const Divider = () => <div className="border-t border-gray-100 my-3" />;
+
 const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
   className = "",
   onClick,
@@ -25,75 +34,52 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
   onEditClick,
   showEditIcon = false,
 }) => {
-  const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
-
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
-  // Get capabilities data from qa data
   const phaseCapabilitiesData = qaData?.phase_capabilities;
   const additionalCapabilitiesData = qaData?.additional_capabilities;
   const essentialCapabilitiesData = qaData?.essential_capabilities;
 
   const hasData =
     (phaseCapabilitiesData && Object.keys(phaseCapabilitiesData).length > 0) ||
-    (additionalCapabilitiesData &&
-      Object.keys(additionalCapabilitiesData).length > 0) ||
-    (essentialCapabilitiesData &&
-      Object.keys(essentialCapabilitiesData).length > 0);
+    (additionalCapabilitiesData && Object.keys(additionalCapabilitiesData).length > 0) ||
+    (essentialCapabilitiesData && Object.keys(essentialCapabilitiesData).length > 0);
 
-  // Don't render if all capabilities data is empty (unless showWhenEmpty is true)
-  if (!showWhenEmpty && !hasData) {
-    return null;
-  }
+  if (!showWhenEmpty && !hasData) return null;
 
   const phaseCapabilitiesRaw = phaseCapabilitiesData?.phase_capabilities;
-  const additionalCapabilities =
-    additionalCapabilitiesData?.additional_capabilities;
-  const essentialCapabilities =
-    essentialCapabilitiesData?.essential_capabilities;
+  const additionalCapabilities = additionalCapabilitiesData?.additional_capabilities;
+  const essentialCapabilities = essentialCapabilitiesData?.essential_capabilities;
 
-  // Deduplicate phase capabilities
   const phaseCapabilities = Array.isArray(phaseCapabilitiesRaw)
     ? (Array.from(new Set(phaseCapabilitiesRaw)) as string[])
     : phaseCapabilitiesRaw;
 
-  // Build additional capabilities array (standard first, then custom) and deduplicate
   const additionalCapabilitiesArray: string[] = [];
-  if (additionalCapabilities?.standard) {
-    const deduplicatedStandard = Array.from(
-      new Set(additionalCapabilities.standard)
-    ) as string[];
-    additionalCapabilitiesArray.push(...deduplicatedStandard);
-  }
-  if (additionalCapabilities?.custom) {
-    const deduplicatedCustom = Array.from(
-      new Set(additionalCapabilities.custom)
-    ) as string[];
-    additionalCapabilitiesArray.push(...deduplicatedCustom);
-  }
+  if (additionalCapabilities?.standard)
+    additionalCapabilitiesArray.push(...(Array.from(new Set(additionalCapabilities.standard)) as string[]));
+  if (additionalCapabilities?.custom)
+    additionalCapabilitiesArray.push(...(Array.from(new Set(additionalCapabilities.custom)) as string[]));
 
-  // Build essential capabilities array (standard first, then custom) and deduplicate
   const essentialCapabilitiesArray: string[] = [];
-  if (essentialCapabilities?.standard) {
-    const deduplicatedStandard = Array.from(
-      new Set(essentialCapabilities.standard)
-    ) as string[];
-    essentialCapabilitiesArray.push(...deduplicatedStandard);
-  }
-  if (essentialCapabilities?.custom) {
-    const deduplicatedCustom = Array.from(
-      new Set(essentialCapabilities.custom)
-    ) as string[];
-    essentialCapabilitiesArray.push(...deduplicatedCustom);
-  }
+  if (essentialCapabilities?.standard)
+    essentialCapabilitiesArray.push(...(Array.from(new Set(essentialCapabilities.standard)) as string[]));
+  if (essentialCapabilities?.custom)
+    essentialCapabilitiesArray.push(...(Array.from(new Set(essentialCapabilities.custom)) as string[]));
+
+  const sections = [
+    { key: "phase", label: "Phase Capabilities", items: phaseCapabilities?.length ? phaseCapabilities : [] },
+    { key: "additional", label: "Additional Capabilities", items: additionalCapabilitiesArray },
+    { key: "essential", label: "Essential Capabilities", items: essentialCapabilitiesArray, isChecklist: true },
+  ].filter((s) => s.items.length > 0);
 
   return (
     <div
-      className={`${baseStyles} ${interactiveStyles} ${className}`}
+      className={`flex flex-col rounded-[12px] bg-white border border-solid border-[#DDDDDD] shadow-md overflow-hidden transition-shadow duration-200 hover:shadow-lg ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
+      {/* Header */}
+      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
         <div className="flex items-center gap-2">
           {icon && (
             <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
@@ -105,67 +91,56 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
         {showEditIcon && onEditClick && (
           <button
             onClick={(e) => { e.stopPropagation(); onEditClick(); }}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             title={`Edit ${title}`}
           >
             <EditOutlined style={{ fontSize: "14px" }} />
           </button>
         )}
       </div>
-      {phaseCapabilities && phaseCapabilities.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
-            <div className="pl-0 sm:pl-[22px]">Phase Capabilities</div>
-          </h3>
-          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
-            <ChipItems items={phaseCapabilities} size="medium" />
-          </div>
-        </div>
-      )}
-      {additionalCapabilitiesArray.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
-            <div className="pl-0 sm:pl-[22px]">Additional Capabilities</div>
-          </h3>
-          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
-            <ChipItems items={additionalCapabilitiesArray} size="medium" />
-          </div>
-        </div>
-      )}
-      {essentialCapabilitiesArray.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex ">
-            <div className="pl-0 sm:pl-[22px]">Essential Capabilities</div>
-          </h3>
-          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
-            <div className="flex flex-wrap">
-              {essentialCapabilitiesArray.map((item, index) => (
-                <div
-                  className="flex text-sm text-[#3E3E3E] w-full md:w-1/2 lg:w-1/3 items-center gap-1 my-1"
-                  key={index}
-                >
-                  <div
-                    className="mr-[8px]"
-                    style={{
-                      width: "14px",
-                      height: "14px",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Image
-                      src={"/images/Sites/checkmark.svg"}
-                      width={14}
-                      height={14}
-                      alt={title}
-                    />
+
+      {/* Body */}
+      <div className="px-6 py-4">
+        {sections.length > 0 ? (
+          <>
+            {sections.map((section, idx) => (
+              <div key={section.key}>
+                {idx > 0 && <Divider />}
+                <SectionLabel text={section.label} />
+                {section.isChecklist ? (
+                  <div className="flex flex-wrap">
+                    {section.items.map((item, i) => (
+                      <div key={i} className="flex items-center gap-2 text-sm text-gray-700 w-full md:w-1/2 lg:w-1/3 mb-1.5">
+                        <Image src="/images/Sites/checkmark.svg" width={14} height={14} alt="" />
+                        {item}
+                      </div>
+                    ))}
                   </div>
-                  {item}
-                </div>
-              ))}
+                ) : (
+                  <ChipItems items={section.items} size="small" />
+                )}
+              </div>
+            ))}
+          </>
+        ) : (
+          <div className="flex flex-col items-center py-6 gap-2 text-center">
+            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-1">
+              <Zap className="h-5 w-5 text-gray-400" />
             </div>
+            <p className="text-sm font-medium text-gray-500">No capabilities added yet</p>
+            <p className="text-xs text-gray-400">Add phase, additional, and essential capabilities.</p>
+            {showEditIcon && onEditClick && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onEditClick(); }}
+                className="mt-2 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+              >
+                + Add capabilities
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
