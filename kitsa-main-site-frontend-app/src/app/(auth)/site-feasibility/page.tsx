@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -493,6 +494,7 @@ export default function SiteFeasibilityPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
+        <Breadcrumbs links={[{ title: "Site Feasibility", to: "/site-feasibility" }, { title: "Dashboard" }]} />
         <Table
           id={"site-feasibility-sent-table"}
           columns={columns}
